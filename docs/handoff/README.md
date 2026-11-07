@@ -12,7 +12,7 @@
 
 ## Phase 1: the repo, the cloud and the hello app
 
-Packet ids continue from Q14 (Q3–Q13 are the plan's); decision numbers from D5.
+Packet ids continue from Q15 (Q3–Q13 are the plan's); decision numbers from D5.
 
 | Id | What | Who | Size | Needs | State |
 |---|---|---|---|---|---|
