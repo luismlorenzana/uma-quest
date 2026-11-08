@@ -1,8 +1,8 @@
 # Fights
 
-> **Status: 2026-11-08, Q8 (D13), Q9 (D20), the fight's pause (D21) and runs (Q11, D22).** The fight engine (rules, in
-> `@quest/domain/fight`) and the fight screen that plays its events, on stand-in foes, weapons and battle set until
-> ChatGPT's Q16, UA8 and Q7 land. Fights come in a dungeon run ([dungeons.md](dungeons.md#playing-a-run-q11)), or in the
+> **Status: 2026-11-08, Q8 (D13), Q9 (D20), the fight's pause (D21), runs (Q11, D22) and UA8's weapons (Q18, D25).** The
+> fight engine (rules, in `@quest/domain/fight`) and the fight screen that plays its events, with uma-art's held weapons,
+> on stand-in foes and battle set until ChatGPT's Q16 and Q7 land. Fights come in a dungeon run ([dungeons.md](dungeons.md#playing-a-run-q11)), or in the
 > test room: pause → **Fight** (forest foes, the mini-boss or the boss) → **Start fight**. Visual page:
 > [previews/fights.html](previews/fights.html).
 
@@ -90,7 +90,7 @@ downed Uma), `already-acted`, `invalid-target`, `invalid-skill`, `insufficient-m
 | **The party's stats** | Until the design spec (Q17), the five fight as the Tier 1 classes of their callings (Warrior: Brawler, Healer: Cleric, Mage, Summoner, Spellblade) at the fight's level, from a table frozen from uma-rpg's balance member (Lv 1–10). In the test room a fight is Lv 1, or the floor's number in the dungeon scene |
 | **The foes** | The forest's bestiary, built at the level by the copied foe builder: a beetle (a guard), a wolf (a skirmisher) and a sprout (a caster), each with its element and weaknesses; the boar (the mini-boss, with a wolf) and the guardian (the boss, with two sprouts). A random fight is two or three regulars from its seed. Stand-in bodies drawn in code to Q16's contract until its art lands |
 | **Playing an action** | Its cues are grouped into acts: the actor plays her action (a blade swings, the lance thrusts, the bow shoots, a tome casts; a foe attacks or casts by its move's channel), each hit landing on the action's `impact` or `release` frame and the action repeating for extra hits; the target plays `hurt`, a fallen one `down` (held), a revived one `down` backwards; Breaks, waves, phases and the result show between acts. Numbers pop where they land |
-| **Held items** | Her first weapon in her hand at each frame's grip and angle, before or behind her by the frame's `hold`, her fist drawn again over the handle (format.md §4, §9). Code-drawn placeholders until UA8's `held/` |
+| **Held items** | Her first weapon in her hand at each frame's grip and angle, before or behind her by the frame's `hold`, her fist drawn again over the handle (format.md §4, §9). **uma-art 2.22.0's `held/` family** (UA8, Q18): full-colour cells with their grips and scales (tomes at 0.55); **the bow shows drawn while she shoots, a tome open while she casts**. A kind the atlas lacks falls back to Q9's code-drawn placeholder |
 | **Weary** | An Uma under a quarter of her HP stands `weary` between acts (format.md §7.3) |
 | **Commands** | For the Uma whose turn it is: **Attack**, **Skill** (her loadout, with MP), **Guard** (the most hurt friend), **Limit** (when full and she has one). Tap a foe to aim at it. A Spell Blade's and a Summoner's act is made a pair for them |
 | **Readouts** | The party strip (HP, MP, Limit), and over each foe its HP, shields (or **Broken**) and its intent with its target |

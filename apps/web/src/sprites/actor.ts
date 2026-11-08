@@ -13,7 +13,10 @@ import { AtlasPlayer, type PlayOptions, type SpriteEvent } from './player'
 export interface ActorSource { set: SpriteSet; pages: TexImageSource[] }
 
 /** A held item's art (format.md §9): a 128 cell on a texture, pointing image-left at angle 0, held at its grip. */
-export interface HeldArt { texture: Texture; x: number; y: number; w: number; h: number; pageWidth: number; pageHeight: number; grip: { x: number; y: number }; scale: number }
+/** One held item's cell on its page, the grip she holds it by and its scale (format.md §9). */
+export interface HeldFrame { x: number; y: number; w: number; h: number; grip: { x: number; y: number }; scale: number }
+/** What she holds: a page and a cell, and the cells some actions swap in (a drawn bow while she shoots, Q18). */
+export interface HeldArt extends HeldFrame { texture: Texture; pageWidth: number; pageHeight: number; during?: Record<string, HeldFrame> }
 
 let shadowTexture: CanvasTexture | null = null
 /** A soft round shadow, shared by every actor. */
@@ -154,7 +157,8 @@ export class SpriteActor {
 
   /** Her held item at the frame's grip and angle, before or behind her, with her fist drawn again over the handle. */
   private drawHeld(frame: SpriteFrame): void {
-    const art = this.held, grip = frame.grip
+    const base = this.held, swap = base?.during?.[this.player.actionName]
+    const art = base && swap ? { ...base, ...swap } : base, grip = frame.grip
     const show = !!art && !!grip && frame.hold !== 'none'
     this.item.visible = show
     this.hand.visible = show && frame.hold === 'front' && !!frame.handOcclusion
