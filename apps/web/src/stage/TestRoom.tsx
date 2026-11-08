@@ -4,6 +4,9 @@ import { readPref, writePref } from '@luismlorenzana/uma-kit/ui'
 import { useCallback, useEffect, useRef, useState, type ButtonHTMLAttributes, type PointerEvent as ReactPointerEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { APP_BUILD_ID } from '../app/build'
+import { CONTENT } from '../content/client'
+import { SetCache } from '../sprites/cache'
+import { BATCH_1, decodeImage, loadSpriteSet, type LoadedSet } from '../sprites/loader'
 import { flushMeasurements, saveMeasurement } from '../measure/queue'
 import { batteryPercent, buildMeasurement, chunkSizes, clock } from '../measure/recorder'
 import { StageEngine, type EngineDebug, type SceneName } from './engine'
@@ -13,6 +16,14 @@ import { TurnedStage } from './TurnedStage'
 import { toStage, type Point, type StageLayout } from './turn'
 
 const MODULE_LOADED_AT = performance.now()
+
+/** Batch 1's sets, kept a minute after the room closes so coming back doesn't download or decode them again (N5). */
+const SETS = new SetCache<LoadedSet<HTMLImageElement> | null>(async (id) => {
+  const client = await CONTENT.release()
+  const manifest = await CONTENT.manifest()
+  const art = await client.art(manifest)
+  return art ? loadSpriteSet(client, manifest, art, id, decodeImage) : null
+}, () => undefined)
 /** A measured play: ten minutes of time on screen (R17, N2). */
 export const PLAY_MS = 10 * 60_000
 
@@ -47,6 +58,7 @@ function Room({ layout }: { layout: StageLayout }) {
   const engine = useRef<StageEngine | null>(null)
   const held = useRef(new Set<string>())
   const loads = useRef<Record<string, number>>({})
+  const spriteBytes = useRef<Record<string, number>>({})
   const wake = useRef<{ release: () => Promise<void> } | null>(null)
   const [saver, setSaver] = useState(initialSaver)
   const [auto, setAuto] = useState(false)
@@ -77,7 +89,19 @@ function Room({ layout }: { layout: StageLayout }) {
     const onVisible = () => (document.visibilityState === 'visible' ? e.start() : e.stop())
     document.addEventListener('visibilitychange', onVisible)
     void flushMeasurements()
+    // Batch 1 from master data (Q6, SL3): the stand-ins walk until each set arrives; one that fails keeps its stand-in.
+    let live = true
+    const t0 = performance.now()
+    SETS.sweep(performance.now())
+    void Promise.all(BATCH_1.map((id) => SETS.hold(id).catch(() => null))).then((sets) => {
+      if (!live) return
+      e.setParty(sets.map((l) => (l ? { set: l.set, pages: l.pages } : null)))
+      if (sets.some(Boolean)) loads.current.sprites = performance.now() - t0
+      spriteBytes.current = Object.assign({}, ...sets.map((l) => l?.bytes ?? {}))
+    })
     return () => {
+      live = false
+      for (const id of BATCH_1) SETS.release(id, performance.now())
       document.removeEventListener('visibilitychange', onVisible)
       e.dispose()
       engine.current = null
@@ -179,7 +203,7 @@ function Room({ layout }: { layout: StageLayout }) {
     try {
       const m = buildMeasurement({
         id: crypto.randomUUID(), build: APP_BUILD_ID, scene: scene === 'room' ? 'test-room' : 'test-town', startedAt, endedAt: new Date().toISOString(),
-        durationMs: record.activeMs, fps: record.stats(), loads: loads.current, chunks: await chunkSizes(),
+        durationMs: record.activeMs, fps: record.stats(), loads: loads.current, chunks: { ...(await chunkSizes()), ...spriteBytes.current },
         device: { dpr: window.devicePixelRatio || 1, width: layout.width, height: layout.height, saver, standalone: standalone() },
         battery: batteryStart !== null && end !== null ? { start: batteryStart, end } : null,
       })
@@ -240,6 +264,7 @@ function Room({ layout }: { layout: StageLayout }) {
           style={{ right: inset.right + 8, top: inset.top + 8 }}>
           {[`x ${debug.leader.x.toFixed(2)} z ${debug.leader.z.toFixed(2)} y ${debug.leader.y.toFixed(2)}`,
             `${debug.scene} · ${debug.fps} fps · ${debug.drawCalls} calls · ${debug.triangles} tris`,
+            `party ${debug.party.join(' ')} · ${debug.action}`,
             `lights ${debug.lights} · effects ${debug.effects ? 'on' : 'off'}`,
             `${debug.device.width}×${debug.device.height} @${debug.device.ratio} · saver ${debug.saver ? 'on' : 'off'}`,
             `stage ${layout.width}×${layout.height} ${layout.turned ? 'turned' : 'upright'} · insets ${inset.top} ${inset.right} ${inset.bottom} ${inset.left}`].join('\n')}

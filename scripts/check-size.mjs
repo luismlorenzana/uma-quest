@@ -14,6 +14,8 @@ export const LAZY_MODULES = [
   'src/stage/engine.ts',
   'src/stage/TestRoom.tsx',
   'src/stage/TurnedStage.tsx',
+  'src/stage/world/build.ts',
+  'src/sprites/actor.ts',
   'packages/domain/src/rpg/battle/engine.ts',
 ]
 

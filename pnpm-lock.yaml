@@ -63,6 +63,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@luismlorenzana/uma-data':
+        specifier: 1.4.0
+        version: 1.4.0
       '@luismlorenzana/uma-kit':
         specifier: 0.17.0
         version: 0.17.0(@luismlorenzana/uma-data@1.4.0)(@luismlorenzana/uma-work@0.1.0)(firebase@12.19.0)(motion@12.43.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(phaser@4.2.1)(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
