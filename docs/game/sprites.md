@@ -51,6 +51,10 @@
 
 Her facing follows the larger part of her move, and stays when she stops.
 
+**Walking left (D17):** the format has no left-facing field walk yet, so walking left plays the battle set's fight-stance
+`walk`, which looked off on the owner's phone. uma-platform is asked for `walk-left` and `run-left` (12 frames a
+traveler); the game already plays them, and stands on the left turnaround still, as soon as a set has them.
+
 ## Single file
 
 The four followers walk the leader's path, each **0.8 tile** further back, facing their own way, and stop when she stops
