@@ -1,9 +1,9 @@
 # Handoff: open work
 
-> **Status: 2026-11-08, after D22.** **M1 is met** (Q14). M2's code is in (Q3–Q6) and waits only on ChatGPT's forest kit
-> (Q7); the owner skips the measured plays, and runs record themselves instead (D21). M3: **Q8, Q9, Q10 and Q11 are
-> done**: the forest plays as a run, saved as save v2, on stand-in foes, weapons and kits until Q16, UA8 and Q7. **Q12,
-> the town, the story runner and the world map, is next.** ChatGPT's Q7, Q15 and Q16 are ready. **The current
+> **Status: 2026-11-08, after D23.** **M1 is met** (Q14). M2's code is in (Q3–Q6) and waits only on ChatGPT's forest kit
+> (Q7); the owner skips the measured plays, and runs record themselves instead (D21). **M3's code is done** (Q8–Q12): the
+> stand-in chapter plays from town to the forest's boss and back, saved as save v3, on stand-in kits and foes until
+> ChatGPT's Q7, Q15 and Q16. **Next: M4's packets (Q13, Q17)**, written before M4 starts, and Q18 (UA8's held weapons). **The current
 > initiative is [the first slice](../design/first-slice.md)** (SL1–SL17, [page](../design/previews/first-slice.html)): its
 > requirements and every planned task, from the hello app (Q14) to a slice you play and we measure (Q13).
 >
@@ -18,8 +18,8 @@
 ## The first slice
 
 Each task becomes a packet in [tasks/](tasks/), written by a uma-quest session from
-[first-slice.md](../design/first-slice.md), which has every task's deliverables and checks. Packet ids continue from Q18
-(Q3–Q17 are the doc's); decision numbers from D10.
+[first-slice.md](../design/first-slice.md), which has every task's deliverables and checks. Packet ids continue from Q19
+(Q3–Q17 are the doc's, Q18 the first after them); decision numbers continue from D24.
 **M1's, M2's and M3's packets are written** (D10, D17); M4's (Q13, Q17) are written before M4.
 
 | Milestone | Id | What | Who | Size | Needs | State |
@@ -34,9 +34,10 @@ Each task becomes a packet in [tasks/](tasks/), written by a uma-quest session f
 | | Q9 | The fight screen: [fights.md](../game/fights.md#the-screen-q9) | Claude | L | Q6 ✓, Q8 ✓, Q7 (Q16, UA8; stand-ins until then) | **Done** (D20) |
 | | Q10 | The dungeon generator: [dungeons.md](../game/dungeons.md) | Claude | M | Q5 ✓ (the room-design format) | **Done** (D18) |
 | | Q11 | The dungeon screen and save v2: [dungeons.md](../game/dungeons.md#playing-a-run-q11) | Claude | L | Q9 ✓, Q10 ✓ | **Done** (D22) |
-| | Q12 | [The town, the story runner, the world map](tasks/Q12-town-story-map.md), the stand-in chapter; save v3 | Claude | L | Q5 ✓, Q6 ✓, Q11 ✓, Q15, UA10, UA8 (stand-ins until then) | **Ready** |
+| | Q12 | The town, the story runner, the world map, the stand-in chapter; save v3: [town.md](../game/town.md), [story.md](../game/story.md) | Claude | L | Q5 ✓, Q6 ✓, Q11 ✓, UA10 ✓, UA8 ✓ (bubbles), Q15 (the stand-in kit until then) | **Done** (D23) |
 | | Q15 | [Art: the Warrior region's town kit](tasks/Q15-town-kit.md) (ChatGPT, uma-art) | ChatGPT | M | Q5's kit spec ✓ | **Ready** |
 | | Q16 | [Art: the slice's foes and their contract](tasks/Q16-slice-foes.md) (ChatGPT, uma-art) | ChatGPT | M | Q8 ✓, Q5 ✓ | **Ready** |
+| | Q18 | [UA8's held weapons in fights](tasks/Q18-held-weapons.md) | Claude | S | Q9 ✓, UA8 ✓ | **Ready** |
 | M4, measured | Q13 | The slice, measured | Claude | S | Q11, Q12 | To write |
 | | Q17 | The design spec (the plan's Phase 4) | Claude | L | Q13 (to finish) | To write |
 
@@ -51,10 +52,10 @@ order and the critical path are in [the doc](../design/first-slice.md#the-order)
 - **uma-platform:**
   - P88–P90 are logged;
   - the sprite pipeline (P91, [UA1–UA10](https://github.com/luismlorenzana/uma-platform/blob/main/docs/handoff/README.md#uma-sprites-the-pipeline-ua)): batch 1 is wave 1, UA7 draws its walking every way, `weary` and emotes, and UA5 publishes it before Q6;
-  - UA5 (batch 1 published), UA8 (weapons and bubbles) and UA10 (three townsfolk) are what the slice needs from there;
-  - **left field walks** (the owner's feedback, D17): in the format as uma-platform P105; ChatGPT's UA12 draws batch 1's `walk-left` and `run-left` as new revisions, which the game plays as soon as they publish (no pin);
+  - UA5 (batch 1), UA8 (weapons and bubbles, uma-art 2.22.0) and UA10 (three townsfolk) are all delivered: Q12 uses the townsfolk and the bubbles; Q18 swaps in UA8's held weapons;
+  - **left field walks** (the owner's feedback, D17): in the format as uma-platform P105; ChatGPT's UA12 drew batch 1's `walk-left` and `run-left`, **published in release `7c34dbe2c8de`** (P108) with UA10's three townsfolk; the game plays both from latest with no pin (D23);
   - KL1, the landscape kit layout: requested by Q4 ([kl1-request.md](../design/kl1-request.md)) and **released as uma-kit 0.18.0** (uma-platform P103): `KitStage` inside the turned stage, sheets from the right edge, AppFrame's rails. Phase 5's first menu packet pins it;
-  - `uma-post` (PO1), the parcel format, comes with uma-farm's parcels; uma-quest accepted its **interim accept list** (D19): tonic 10, party meal 5, revive 3 a day, until Q17 confirms it;
+  - `uma-post` (PO1), the parcel format, is **parked**: the owner moved parcels to later (uma-farm D22). uma-quest's **interim accept list** (D19: tonic 10, party meal 5, revive 3 a day) stays recorded for when they return;
   - its side is in its [new-apps doc](https://github.com/luismlorenzana/uma-platform/blob/main/docs/new-apps/README.md).
 
 ## The owner's steps
@@ -75,6 +76,7 @@ Packets finished go here, newest first.
 
 | Id | Task | Commit |
 |---|---|---|
+| Q12 | The town, the story runner, the world map and the stand-in chapter (D23). **Save v3:** gold, the bag of DN14's three items, who leads, and the story (flags, chapter progress, places reached); v2 migrates, and v1 through it; the server backs up a stored v2. **The Warrior town** from its design: the inn (rest an open run's party, who leads), the shop (Tonic, Party meal, Revive for gold), **UA10's three townsfolk** (101401 by the well, 100103 and 109701 strolling) from master data, the south gate. **Chapters as data:** a strict script format (line, emote, walk, face, camera, wait, flag; talk, arrive and boss triggers; needs and unless flags); **the scene runner** with the speaker's **portrait and name from master data**, emotes facing the camera with **uma-art 2.22.0's bubbles** (pinned, UA8), walks, camera pans, Skip and reduced motion. **The world map:** the town and the forest. **The stand-in chapter end to end:** the opening at the marker, the guardian's scene before the boss, the boss flag, the closing back in town, the chapter done. Chests pay into the save; items on the Party sheet; town visits recorded (kind `town`, with the scenes played). Tests: save v3 parse, migration and round trip; the script parser and the chapter's flow; the town design; items, the shop and the inn; the runner headless (order, bubbles, reduced motion, Skip, stand-ins). Checked in the preview: the save migrated to v3; the opening's five lines with portraits and names, bubbles and camera beats; the inn and the shop; the guardian's scene, the boss fight won, the forest cleared, the world map, the closing on arrival; the save at v3 with the chapter done. Production: main 132.4 KB; the town 4.3 KB, the map 1.4 KB. [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42528986092) | `550d4ad` |
 | Q11 | The dungeon screen and save v2 (D22), at `/dungeon` (Home's **Enter the forest** / **Continue the forest · floor n**). **Save v2** holds the open run (seed, floor, waystone, each Uma's HP, MP and down, chests, rooms seen, fights, foes beaten, Springs), never the position; v1 migrates with `run: null` without moving `updatedAt`, and the server backs up the v1 document. **The run:** the danger meter (28 tiles on Normal, faster dashing, the start room safe) and Encounters (Normal, Half); the mini-boss and boss standing visible, fought on contact, gone once beaten; Springs (restore and revive, 2 h recharge); waystones (touched by walking up or arriving down the stairs) and wipes back to them, restored, keeping finds; chests once a run with stand-in rewards; the Party sheet with the Healer's field heals; **Auto-explore** to each unseen room, then beside the stairs, stopping near a visible foe, at low HP or with the floor explored; fights at the floor's level (Lv 1–5) with carried HP, Auto kept between them; stairs up and down; **Leave the forest**, **End the run**, **The forest is cleared**. **Each floor is recorded** as a measurement of kind `run` (minutes, fights, fps). Also **the fight's own pause with Flee** (D21, shipped first in [run 42523941994](https://github.com/luismlorenzana/uma-quest/actions/runs/42523941994)). Tests: save v2 parse, migration and round trip; the run's rules; a full party beating random fights, the mini-boss and the boss on Auto; Auto-explore visiting every room of every floor; the run director playing floors headless (explore with fights, Half, stairs, a wipe, the Spring, a chest, the mini-boss, the boss). Checked in the preview: a new run, Auto-explore through floor 1 with four fights won on Auto, down to floor 2, the floor's record synced, the save at v2 with the run, reopened beside the floor 2 waystone. Production: main 131.8 KB, the dungeon chunk 8.6 KB. [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42525775691) | `b613cdb` |
 | Q9 | The fight screen (D20): the forest's battle set, the five on the right in two staggered columns, the foes on the left; each action's cues grouped into acts whose hits land on the sprite action's `impact` or `release` frames, repeating for extra hits; hurt, down (held), revive (`down` backwards), Break, phase and wave reactions; numbers where they land; held weapons at each frame's grip with the hand crop; `weary` under a quarter HP; the party strip, intents and shields; Attack, Skill, Guard, Limit; 1×/2×/4×, Auto, Skip; the result with HP carried out. The five as their callings' Tier 1 classes from a table frozen from uma-rpg (Lv 1–10); the forest's bestiary (beetle, wolf, sprout, the boar, the guardian) from the copied foe builder; stand-in foes, weapons and battle set. Tests: every cue in one group over many fights, every cue kind played, the shown HP equal to the engine's after every action, every act the screen builds accepted, the party winning over 80 % of random fights on Auto. Checked in the preview: an attack landing, a random fight and a boss fight (both phases) to victory, back to the room. The fight chunk is 40.5 KB. [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42522335595) | `1bb79d5` |
 | Q10 | The dungeon generator (D18): five forest floors from a seed in `@quest/domain` (`generateDungeon`), rooms in slots on a 4 × 4 grid as a random tree with now and then a loop, a design a slot by role and sockets, walled one-tile corridors, every tile and piece reachable or the layout retried; the floor table (Springs on floors 1 and 3, the mini-boss on 3, the boss on 5, 2–3 chests); `fightSeed` for DN7. The forest's **18 designs** pass the room parser; **2,000 seeds (10,000 floors)** pass every check on their first layout. The builder cuts **front walls to a kerb** so the camera never loses the party; the test room's **Scene: Dungeon** walks the floors (28 draw calls). [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42517917756) | `2c8937f` |
