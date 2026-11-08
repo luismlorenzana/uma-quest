@@ -7,7 +7,7 @@
 - **Start with [docs/handoff/README.md](docs/handoff/README.md):** the current phase, the packet queue and the owner's
   steps. The plan is [docs/design/plan.md](docs/design/plan.md) and the campaign
   [docs/design/campaign.md](docs/design/campaign.md); their calls keep their ids (NG, DN, CM, and IN for the cloud).
-  New decisions go in `docs/decisions.md` from D9 (fetch `main` first). Packets are Q-numbered from Q18 (Q3–Q17 are the first slice's).
+  New decisions go in `docs/decisions.md` from D10 (fetch `main` first). Packets are Q-numbered from Q18 (Q3–Q17 are the first slice's).
 - **`docs/game/` is the manual of the game as built.** It starts with Q14. Every rule change keeps it in step.
 - This game stands alone: its own save, rules and economy. It reads master data from uma-platform by stable IDs only,
   and never imports from uma-rpg, uma-racer or uma-farm at runtime.
@@ -22,8 +22,8 @@
     in uma-art or git.
   - Check `git status` before every commit. `scripts/check-private-content.test.mjs` runs in CI.
 - **Sprites are uma-platform's** (P91, D5): the format and the pipeline are its `docs/sprites/`, every set is published in
-  master data's `outfit-sprites` family, and this game loads them by outfit id. Wave 1 is its batch 1. The HD-2D
-  research (HD1–HD10) stays in uma-rpg until H168 closes; Q3 then moves it here.
+  master data's `outfit-sprites` family, and this game loads them by outfit id. Wave 1 is its batch 1. H168 closed
+  (uma-rpg D310), so Q3 moves the HD-2D research (HD1–HD10) here.
 - **Claude commits and pushes to `main`** in Conventional Commits style. Delegated agents use a branch and a pull request.
   Claude merges and deploys its own packets unasked; ChatGPT may merge its own. When Claude reviews a ChatGPT pull
   request, it sends back only must-fixes (a broken rule, original-game content, a failing check, a real bug).
@@ -31,14 +31,39 @@
   uma-art release. The uma-quest packet that first uses the art pins it. Claude never publishes uma-art. If a ChatGPT
   code packet blocks a release, Claude takes it; art stays ChatGPT's.
 
+## Autonomy: what you do without asking
+
+The owner gave every session full autonomy to commit, publish and deploy (2026-11-08). Do the work end to end:
+- **Commit and push to `main`** (Conventional Commits; `git status` first). Every push to `main` checks and deploys
+  production at https://uma-quest.web.app. Watch the run with `gh run watch <id> -R luismlorenzana/uma-quest --exit-status`,
+  and fix forward if it fails.
+- **Write packets ahead:** a milestone's packets before it starts, from the current initiative's brief. Then work them in
+  order, flag each done (delete it, add a Done row) and log its D-decision.
+- **Merge your own pull requests,** and review ChatGPT's with must-fixes only. Take a ChatGPT code packet that blocks you.
+- **Read the cloud freely** with the scoped gcloud (logs, describes, the troubleshooter), and re-run `infra/bootstrap.sh`,
+  which changes nothing once in place.
+- **Sibling repos** sit beside this one in `~/workspace/` (uma-platform, uma-rpg, uma-farm). Read them freely. Change one
+  only for a step a packet names (for example uma-rpg's freeze notes, or a "Both apps" request to uma-platform),
+  following that repo's CLAUDE.md. If this session can't reach it, say in one line which session should take it.
+
+**Ask in one line, then do it yourself:**
+- creating or deleting cloud resources, or changing IAM, beyond what a packet already lists, with a free-tier cost
+  table;
+- making anything public: a repo, a bucket, a URL to private data;
+- editing production data by hand, saves above all (see the production-save rules below);
+- any change to uma-rpg beyond its freeze notes or a packet the owner approved, since it's frozen from uma-quest's Q4.
+
+**Never:** change the active gcloud account, type credentials into a sign-in page, or commit original-game content.
+
 ## How the owner works
 
 - **No open questions:** decide with a recommendation when a sensible default exists, and log it.
 - **Plain answers:** answer the literal question first. Prefer the smallest fix over a redesign, and use a task table
   when work spreads.
 - **Scope:** build the owner's spec literally, with no inherited filters. Deferred topics are discussion only.
-- **The owner runs nothing:** never hand them a command. Ask a one-line go-ahead before a production publish, then run it
-  yourself. Creating cloud resources, changing IAM and anything public need their go.
+- **The owner runs nothing:** never hand them a command. Their steps are only what needs their hands: a phone check, a
+  review, a play, or a console entry with no API. Ask for one in one line, with the link.
+- **Packets ahead:** keep the queue written ahead of the work, so a session can always pick up the next one.
 - **Reviews and status messages:**
   - list every HTML page and doc as a clickable link;
   - present every call (its id and one line), not highlights.
@@ -55,15 +80,16 @@
 
 ## Building and running
 
-Nothing runs yet. Q1 adds the workspace and its commands (in `AGENTS.md`), and `.claude/launch.json` with `quest-api`
-(:8091) and `quest-web` (:5184). The preview pane can't screenshot WebGL: once three.js arrives (Q4), check scenes on a
-canvas fallback, or ask the owner for a phone check.
+`AGENTS.md` has the commands (`NODE_AUTH_TOKEN=$(gh auth token) pnpm install`, then `pnpm lint`, `pnpm test`,
+`pnpm build`). `.claude/launch.json` starts `quest-api` (:8091, auth off) and `quest-web` (:5184, `/api` proxied). To try
+the owner guard locally, run the built API with `ALLOWED_EMAIL` set and no `AUTH_MODE`. The preview pane can't screenshot
+WebGL: once three.js arrives (Q4), check scenes on a canvas fallback, and leave the real look to the owner's phone check.
 
-## Production (from Q2)
+## Production (live since 2026-11-08)
 
 [docs/technical/infrastructure.md](docs/technical/infrastructure.md) has every value. The cloud lives in GCP project
 `uma-rpg`, beside uma-rpg and uma-farm, each app isolated: site https://uma-quest.web.app, Cloud Run `quest-api`, and
-Firestore database `quest`. From Q2, every push to `main` verifies and deploys; watch it with
+Firestore database `quest`. Every push to `main` verifies and deploys; watch it with
 `gh run watch <id> -R luismlorenzana/uma-quest --exit-status`.
 
 **Never change the active gcloud account.** Scope commands with

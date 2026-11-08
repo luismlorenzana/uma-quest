@@ -6,6 +6,7 @@ owner's iPhone as a Home Screen web app, in landscape. Read this before changing
 ## Read first
 
 1. `docs/handoff/README.md`: the current phase and its queue. Your task is a packet in `docs/handoff/tasks/`.
+   The current initiative's brief is `docs/design/first-slice.md`: every planned task, its requirements and its checks.
 2. `docs/game/`: the manual of the game as built. It is empty until Q14; after that, look up any rule or screen there first.
 3. `docs/design/`: the plan and the campaign, their specs and intent. When a design changes a rule, update the manual in the
    same change.

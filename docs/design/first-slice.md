@@ -587,7 +587,7 @@ beside it.
   written packet when an earlier one changes its inputs.
 - **Art packets are ChatGPT's:** Q7, Q15 and Q16. This session writes them, and ChatGPT draws, merges and publishes the
   uma-art release. The first uma-quest packet that draws the art pins it.
-- **Decisions** go in [decisions.md](../decisions.md) from D9 (fetch `main` first). Each packet logs its own.
+- **Decisions** go in [decisions.md](../decisions.md) from D10 (fetch `main` first). Each packet logs its own.
 - **Across repos:** hand KL1 to uma-platform as a "Both apps" request from Q4, and tell uma-farm when Q17's accept list
   is ready.
 

@@ -15,7 +15,7 @@
 
 Each task becomes a packet in [tasks/](tasks/), written by a uma-quest session from
 [first-slice.md](../design/first-slice.md), which has every task's deliverables and checks. Packet ids continue from Q18
-(Q3–Q17 are the doc's); decision numbers from D9.
+(Q3–Q17 are the doc's); decision numbers from D10.
 
 | Milestone | Id | What | Who | Size | Needs | State |
 |---|---|---|---|---|---|---|
