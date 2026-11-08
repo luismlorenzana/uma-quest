@@ -6,8 +6,8 @@ a Home Screen web app, in landscape. It has:
 - 25 towns and 50 dungeons on one world map;
 - one climb from level 1 to 50.
 
-**Status (2026-11-08):** the workspace and its checks are in (Q1): a placeholder web page, an API behind the owner
-guard, and the domain package, installing all five platform packages. Next is Q2, the cloud.
+**Status (2026-11-08):** the workspace and the cloud are live at https://uma-quest.web.app (Q1, Q2). The current
+initiative is [the first slice](docs/design/first-slice.md); Q14, the hello app, is next.
 
 ## Layout
 
@@ -24,6 +24,7 @@ guard, and the domain package, installing all five platform packages. Next is Q2
 | Path | What |
 |---|---|
 | [docs/handoff/README.md](docs/handoff/README.md) | **Start here:** the current phase, its packets and the owner's steps |
+| [docs/design/first-slice.md](docs/design/first-slice.md) | **The current initiative:** the first slice's requirements and planned tasks, SL1–SL17 ([page](docs/design/previews/first-slice.html)) |
 | [docs/design/plan.md](docs/design/plan.md) | The plan: Phases 0–7, the calls NG1–NG18 and DN1–DN28 ([page](docs/design/previews/plan.html)) |
 | [docs/design/campaign.md](docs/design/campaign.md) | The campaign: travelers, stories, the world, waves; CM1–CM36 ([page](docs/design/previews/campaign.html)) |
 | [docs/decisions.md](docs/decisions.md) | The decision log, from D1 |
