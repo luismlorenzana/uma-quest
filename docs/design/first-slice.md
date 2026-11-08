@@ -127,7 +127,7 @@ uma-quest becomes a real app on your iPhone: installed, signed in, its save sync
 
 | Id | Task | Who | Size | Needs | State |
 |---|---|---|---|---|---|
-| [Q14](#q14) | **The hello app**: uma-rpg's stack copied: Google sign-in, save v1 synced, the update prompt and the Home Screen install. | Claude | M | Q2 ✓, the sign-in entries ✓ | Ready |
+| [Q14](#q14) | **The hello app**: uma-rpg's stack copied: Google sign-in, save v1 synced, the update prompt and the Home Screen install. | Claude | M | Q2 ✓, the sign-in entries ✓ | Done (D11) |
 | F3 | **uma-farm's hello app** *(uma-farm)*: Not needed by the slice: the ping already answers. Listed because the same week's sessions run it. | Claude | M | F2 ✓ | Ready |
 
 **Exit:**
@@ -203,7 +203,7 @@ What each task delivers, what it covers, and how we know it's done. The packet a
 
 **The hello app** · Claude · M · Needs: Q2 ✓, the sign-in entries ✓ · Ready
 
-The packet exists: [tasks/Q14-hello-app.md](../handoff/tasks/Q14-hello-app.md). It's ready now.
+**Done 2026-11-08 (D11):** the packet is closed in [the handoff](../handoff/README.md#done), and the app is described in the manual's [architecture.md](../game/architecture.md).
 
 **Delivers:**
 

@@ -92,7 +92,7 @@ are uma-quest's Q1 and Q2 here; the hello app is the bootstrap that follows (D3)
 |---|---|---|---|
 | Q1 | [The workspace and its checks](../handoff/tasks/Q1-workspace.md): pnpm, turbo, `@quest/web`, `@quest/api` and `@quest/domain` as placeholders installing all five packages; lint, test, build, the size and private-content checks; local ports 8091 and 5184 | — | Five GitHub package-access entries |
 | Q2 | [The cloud, the pipeline and the parcel ping](../handoff/tasks/Q2-cloud.md): `infra/bootstrap.sh`'s nine pieces, the deploy workflow, the site check, the parcel ping to `farm-api`, the isolation matrix's uma-quest rows | Q1, uma-rpg H169, uma-farm F2 for the ping | The go for the cloud; two sign-in entries |
-| Q14 | [The hello app](../handoff/tasks/Q14-hello-app.md): uma-rpg's stack, Google sign-in, save v1 in Dexie synced through `uma-server`, the update prompt, the Home Screen install | Q2 | The phone check |
+| Q14 | [The hello app](../game/architecture.md) (done, D11): uma-rpg's stack, Google sign-in, save v1 in Dexie synced through `uma-server`, the update prompt, the Home Screen install | Q2 | The phone check |
 
 **Exit:** uma-quest on your iPhone's Home Screen, signed in, its save synced, and uma-rpg and uma-farm untouched.
 
