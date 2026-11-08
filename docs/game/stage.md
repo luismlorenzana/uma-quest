@@ -78,8 +78,8 @@ the save.** Q13 writes them up.
 
 ## Loading on demand
 
-three.js and the stage load only when the test room opens (N1): the main JS stays **130.7 KB** gzip of the 180 KB budget,
-and the stage's chunk is **138.5 KB** gzip. `LAZY_MODULES` lists three.js, the stage and the fight engine, so the build
+three.js and the stage load only when the test room opens (N1): the main JS stays **131.1 KB** gzip of the 180 KB budget,
+and the stage's chunk is **139.3 KB** gzip. `LAZY_MODULES` lists three.js, the stage and the fight engine, so the build
 fails if any of them reaches the first screen. The build writes every chunk's gzip size to `/build-sizes.json`, which a
 measured play reads.
 
