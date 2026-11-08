@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "sideEffects": false,
-  "description": "uma-quest's game rules and shared contracts: pure, no I/O.",
+  "description": "uma-quest's game rules and shared contracts: pure, no I/O. The save, and the fight engine (copied from uma-rpg, Q8) at @quest/domain/fight.",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
   "exports": {
@@ -15,6 +15,16 @@
       "default": {
         "types": "./src/index.ts",
         "default": "./src/index.ts"
+      }
+    },
+    "./fight": {
+      "require": {
+        "types": "./dist/cjs/fight.d.ts",
+        "default": "./dist/cjs/fight.js"
+      },
+      "default": {
+        "types": "./src/fight.ts",
+        "default": "./src/fight.ts"
       }
     }
   },

@@ -1,0 +1,7 @@
+// The fight engine, for Q9's lazy fight chunk (never the main bundle): uma-rpg's engine copied at 35b4477, engine v21
+// (Q8, D13), with uma-quest's first rules: HP carried between fights and a downed Uma staying down (DN12), heals and revives
+// cast outside a fight (DN13). The manual's fights.md lists every event the screen draws.
+export * from './rpg/battle'
+export * from './rpg/battle/field'
+export { BATTLE_ENGINE_VERSION } from './rpg/battle/caps'
+export { rpgFoe, RPG_FOE_ROLES, type RpgFoeRole } from './rpg/campaign/enemies'

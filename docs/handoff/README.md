@@ -26,9 +26,9 @@ Each task becomes a packet in [tasks/](tasks/), written by a uma-quest session f
 | M2, the engine | Q3 | The HD-2D research moves here from uma-rpg: [hd2d.md](../design/hd2d.md) | Claude | S | H168 ✓ | **Done** (D12) |
 | | Q4 | [The stage](tasks/Q4-stage.md): three.js, the turned stage, the camera, the stick, battery saver, the measurement recorder | Claude | L | Q14 ✓ | **Ready** |
 | | Q5 | [The world builder and the kit spec](tasks/Q5-world-builder.md) | Claude | L | Q4 | Waiting |
-| | Q6 | [Sprites in the engine](tasks/Q6-sprites.md), from master data | Claude | M | Q4, uma-platform UA5 (stand-in until then) | Waiting |
+| | Q6 | [Sprites in the engine](tasks/Q6-sprites.md), from master data | Claude | M | Q4, uma-platform UA5 ✓ (release 4757517816a0) | Waiting (on Q4) |
 | | Q7 | [Art: the forest kit](tasks/Q7-forest-kit.md) (ChatGPT, uma-art) | ChatGPT | M | Q5's kit spec | Waiting (written ahead) |
-| M3, the slice | Q8 | The fight engine copied, then carried HP and out-of-fight heals | Claude | L | Q1 ✓ | **Ready** (no packet yet) |
+| M3, the slice | Q8 | [The fight engine](tasks/Q8-fight-engine.md) copied, then carried HP and out-of-fight heals | Claude | L | Q1 ✓ | **In progress** |
 | | Q9 | The fight screen | Claude | L | Q6, Q8, Q7 (Q16, UA8) | To write |
 | | Q10 | The dungeon generator | Claude | M | Q5 | To write |
 | | Q11 | The dungeon screen; save v2 | Claude | L | Q9, Q10 | To write |

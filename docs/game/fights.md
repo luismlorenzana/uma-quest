@@ -1,0 +1,97 @@
+# Fights
+
+> **Status: 2026-11-08, Q8 (D13).** The fight engine as built: rules only, in `@quest/domain/fight`. Nothing draws a fight
+> yet; Q9's fight screen plays these rules' events. Visual page: [previews/fights.html](previews/fights.html).
+
+## The short answer
+
+- **uma-rpg's fight engine, copied** at uma-rpg **35b4477**, engine **v21**, with its tests (N6). uma-quest owns it from
+  the copy on; it never imports uma-rpg.
+- **The rules produce events, and the screen only plays them back.** A fight is a frozen input plus a list of actions:
+  replaying them always gives the same fight, down to a hash.
+- **uma-quest's first rules:**
+  - **HP carries** from one fight to the next in a dungeon, and **a downed Uma stays down** until revived (DN12);
+  - **heals and revives can be cast outside a fight**, for their MP (DN13).
+
+## A fight
+
+| Part | What |
+|---|---|
+| **The party** | Five Umas. Each brings her class, three weapons, level, stats (HP, MP, ATK, M.ATK, P.DEF, M.DEF, initiative …), her skill loadout, Class Rank, Limit Break charge, accessory effects and the Heroes she learns under. **One healer** a party (a Cleric or a Paladin) |
+| **The foes** | One to eight on the field, and up to two more **waves** that enter when the one before falls. Each has a rank (regular, sub-boss, boss), stats, a **shield** of break points, **weaknesses** (weapon kinds and elements), up to eight moves and an optional second phase |
+| **A round** | Every foe shows its **intent** (its move and target). Each standing Uma acts once: **Attack** with a weapon, **Guard** another Uma, a **Skill** (it costs MP), or a **Limit Break** at full charge. When every standing Uma has acted, the foes move. Then the next round |
+| **Shields and Breaks** | A hit of a kind the foe is weak to takes a shield point; at zero she's **Broken** and loses that round's and the next round's move |
+| **Charged moves** | A foe announces a big move a round ahead, with **locks** drawn from her weaknesses; each matching hit breaks a lock and weakens it; breaking all, or Breaking her, cancels it |
+| **The end** | **Victory** when every foe of the last wave falls; **loss** when every Uma is down |
+| **Auto** | `autoAction` picks a sensible act for a Uma, the same one every time for the same state |
+| **Versions** | Inputs from engine v6 to v21 are accepted and replay as they did. uma-quest's fights are v21 (`BATTLE_ENGINE_VERSION`) |
+
+Foes for a level come from `rpgFoe` (roles: striker, caster, guard, skirmisher, captain, champion), uma-rpg's tuned foe
+builder. The slice's foe art follows Q16's contract.
+
+## Carried HP (DN12)
+
+- A Uma enters a fight at the HP she carries (`BattleAlly.hp`), and at full when none is sent, so every fight from
+  uma-rpg's engine plays exactly as before. MP already carried (`BattleAlly.mp`).
+- **A downed Uma (0 HP)** can't act, no foe aims at her, and she stands only when a revive raises her.
+- **A party with every Uma down can't fight:** it has wiped, and the run sends it to its last waystone (DN16, Q11).
+- After a fight, `fightCarry(state)` reads each Uma's HP and MP; `withCarry(party, carry)` builds the next fight's party.
+
+## Healing outside a fight (DN13)
+
+- `fieldSkills(uma)` lists the heals and revives in her loadout, with their MP. Only skills whose support **mends** or
+  **revives** count: today the Cleric's and the Paladin's.
+- `castInField(party, caster, skill)` pays the skill's MP and applies only its mend and revive, through the engine's own
+  code: **the same amount** the same cast would mend in a fight (the heal boost from her offense, the share, v21's rescue
+  floor for the most hurt), and a revive raises the first downed Uma in party order at a quarter of her HP × the boost.
+- **No hits, Barriers, drains, cleanses, blessings or Regen** outside a fight.
+- **Refused, spending nothing:** a caster who is down, a skill that isn't a heal, too little MP, or a cast that would
+  change nothing (everyone full, nobody down).
+
+## The events the screen draws
+
+Every action returns its **cues**, in order. Q9 draws each one; Q16's foe contract covers the foe's side. Sprite actions
+are uma-platform's [format.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/sprites/format.md) §7.
+
+| Cue | When | Fields | What the screen draws |
+|---|---|---|---|
+| `intent` | A round starts: each foe's coming move | foe, target, move's label | The move's name and its target marked over the foe |
+| `move` | A foe makes her move | foe, target, label | The foe's attack or cast (Q16), before its hits |
+| `hit` | Any hit lands, on a foe or an Uma | attacker, target, amount, channel (physical, magical, status), kind, weak, label | The attacker's weapon action (`swing`, `thrust`, `shoot`, `cast`) reaching its `impact` (or `release`), extra hits replaying its `repeat` frames; the target's `hurt`; the damage number, marked when weak |
+| `shield` | A weak hit takes break points | attacker, foe, points left | The foe's shield pips |
+| `break` | A foe's shield reaches zero | attacker, foe | The Break burst; the foe staggers |
+| `recover` | A Broken foe's shield returns | foe, its shield | The shield refilling |
+| `ko` | A unit falls to 0 HP | attacker, the fallen | An Uma plays `down` and holds; a foe's defeat (Q16) |
+| `heal` | HP restored: a mend, Drain, Regen, Rally, a breather between waves, or a revive (label `Revived`) | healer, target, amount, label | The heal number and a glow; a revive plays `down` backwards |
+| `cover` | A Barrier's new total | caster, target, amount | The Barrier on her |
+| `status` | A status added or cleansed | actor, target, status, stacks | The status mark over her |
+| `guard` | An Uma guards another, or a foe guards an ally | guard, ward | The guard's `guard` action held (`hold` [1, 1]) |
+| `mp` | MP restored (round-end regen, MP steal) | Uma, amount | The MP number |
+| `limit` | A Limit Break | Uma, target, its name, the Hero it came from | The `limit` action and its cut-in; its hits follow as `hit` cues |
+| `summon` | A Summoner's summon arrives or acts | Summoner, target, summon's name | The summon's card effect |
+| `lock` | A hit breaks a charged move's lock | attacker, foe, locks left, the lock's kind | A lock icon breaking |
+| `cancel` | A charged move is cancelled | attacker, foe, the move | The charge fizzling |
+| `phase` | A foe enters her second phase | foe | The phase change (Q16) |
+| `skip` | A foe can't move (Broken, or a cancelled charge) | foe, reason | Its reason over the foe |
+| `wave` | The next wave enters | its first foe, wave number | The "Wave 2 of 3" banner and the foes entering |
+| `result` | The fight ends | `victory` or `loss` | Victory: every standing Uma plays `victory`; loss: the wipe |
+
+**Refusals** (an action the engine won't take, with the state unchanged): `terminal`, `invalid-actor` (including a
+downed Uma), `already-acted`, `invalid-target`, `invalid-skill`, `insufficient-mp`, `invalid-state`, `limit-not-ready`.
+
+## The copy
+
+- **What came from uma-rpg** (paths kept under `packages/domain/src/`): the engine (`rpg/battle/`: engine, types,
+  skills, Limit Breaks, Auto, caps), the class and skill-tree rules it reads (`rpg/rules`, `kinds`, `catalog`,
+  `class-tree`, `node-identity`, `skill-names`, `heroes`, `hero-id`, `tree-view`), the foe builder
+  (`rpg/campaign/enemies`) and Class Ranks (`economy/ranks`), with their tests.
+- **Frozen inputs:** five engine tests built fights from uma-rpg's world, balance party and Rift. Those inputs were
+  generated once from uma-rpg's own source into `rpg/battle/frozen-world.fixture.json`; the tests are unchanged
+  otherwise. The replays of engines v14–v20 come with their JSON, without the code that regenerated them.
+- **Left behind:** uma-rpg's world, Rift, economy and save; their tests; `classes-v19.test.ts`, which needs uma-rpg's
+  planet and presets.
+- **Changed here** (each marked `uma-quest:` in the code): the foe builder's one economy constant copied in place;
+  `BattleAlly.hp` and its checks (DN12); `battleFieldSupport` (DN13). uma-quest's own code is `rpg/battle/field.ts`.
+- **Still uma-rpg's numbers:** tiers, Class Ranks, Heroes and the balance are as copied. uma-quest's growth (one climb
+  to 50, Job Points) is the design spec's (Q17).
+- **Tests:** 427 in `@quest/domain`, all deterministic, no network.
