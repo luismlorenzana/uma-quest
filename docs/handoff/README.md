@@ -1,6 +1,6 @@
 # Handoff: open work
 
-> **Status: 2026-11-08, after D6.** The workspace and its checks are in (Q1). Next is Q2, the cloud.
+> **Status: 2026-11-08, after D7.** The workspace and the cloud are live at https://uma-quest.web.app (Q1, Q2). Next is Q14, the hello app.
 > **The current phase is Phase 1: the repo, the cloud and the hello app** ([the plan](../design/plan.md#phase-1-the-repo-the-cloud-and-the-hello-app-claude-s--m--m)).
 >
 > - **The manual of the game as built** will be [docs/game/](../game/README.md). It starts with Q14.
@@ -12,15 +12,14 @@
 
 ## Phase 1: the repo, the cloud and the hello app
 
-Packet ids continue from Q15 (Q3–Q13 are the plan's); decision numbers from D7.
+Packet ids continue from Q15 (Q3–Q13 are the plan's); decision numbers from D8.
 
 | Id | What | Who | Size | Needs | State |
 |---|---|---|---|---|---|
-| Q2 | [The cloud, the pipeline and the parcel ping](tasks/Q2-cloud.md): `infra/bootstrap.sh`'s nine pieces in the `uma-rpg` project, the deploy, the site check, the ping to `farm-api`, the isolation rows | Claude | M | Q1; uma-rpg's H169; uma-farm's F2 for the ping; the owner's go | Waiting on H169 |
-| Q14 | [The hello app](tasks/Q14-hello-app.md): uma-rpg's stack, Google sign-in, save v1 synced, the update prompt, the Home Screen | Claude | M | Q2; the owner's two sign-in entries | After Q2 |
+| Q14 | [The hello app](tasks/Q14-hello-app.md): uma-rpg's stack, Google sign-in, save v1 synced, the update prompt, the Home Screen | Claude | M | Q2 ✓; the owner's two sign-in entries | **Ready** once the entries are in |
 
-**Order:** Q1 can start now, in parallel with uma-rpg's H169 and uma-farm's F1. Q2 follows H169. Its ping needs F2,
-and if F2 isn't ready the ping's live check waits on it. Q14 follows Q2.
+**Order:** Q1 and Q2 are done (D6, D7), after uma-rpg's H169 and beside uma-farm's F1 and F2. Q14 is next; its first
+signed-in call is also the parcel ping's live check.
 
 ## Later phases
 
@@ -36,7 +35,7 @@ Each phase's packets are written when it starts, from [the plan](../design/plan.
 
 ## Across the repos
 
-- **uma-rpg:** H169 (its project hardened) comes before Q2. Its freeze (NG13) starts with Phase 2 (uma-rpg D308).
+- **uma-rpg:** H169 (its project hardened) is done (uma-rpg D311). Its freeze (NG13) starts with Phase 2 (uma-rpg D308).
 - **uma-farm:** F2 brings `farm-api`'s ping, with `quest-api-runtime` on its list. Parcels of DN14's consumables follow
   Phase 4's item list (D4, P89).
 - **uma-platform:**
@@ -51,7 +50,7 @@ Each phase's packets are written when it starts, from [the plan](../design/plan.
 |---|---|
 | ~~Now~~ Done 2026-11-08 | **Kept private** (the owner's word; D-decision below). One word: make the repo public (NG1, IN14, free Actions minutes) or keep it private |
 | ~~For Q1's CI~~ Done 2026-11-08 | On GitHub, for `uma-data`, `uma-kit`, `uma-work`, `uma-server` and `uma-art`: Package settings → **Manage Actions access** → add `uma-quest` with **Read** |
-| Q2 | The go for the cloud; then the two sign-in entries for `uma-quest.web.app` in the Cloud console |
+| ~~Q2~~ Go given 2026-11-08 | ~~The go for the cloud~~; **still yours:** the two sign-in entries for `uma-quest.web.app` in the Cloud console |
 | Q14 | The phone check: install, sign in, see the save sync |
 
 ## Done
@@ -60,6 +59,7 @@ Packets finished go here, newest first.
 
 | Id | Task | Commit |
 |---|---|---|
+| Q2 | The cloud, the pipeline and the ping (D7): `infra/bootstrap.sh` made every piece (database `quest`, `quest-api-runtime`, images `quest`, `quest-api`, `quest-deploy`, provider `uma-quest`, site `uma-quest`, web app, authorized domain, `gs://uma-quest-content`). [The first deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42499042186) passed every check: health 200 with the commit directly and through the site, `/api/save` 401, the shell `no-cache`, uma-rpg still answering. Every isolation cell came back as planned ([infrastructure.md](../technical/infrastructure.md)). `/api/farm-check` signs in to farm-api as `quest-api-runtime`; its four tests pass, and it answers 401 without the owner's token. **The live ok waits on Q14's sign-in:** the first signed-in call is the check. The budget still lists the project | `9d86de5` |
 | Q1 | The workspace and its checks (D6): pnpm 10.33.0 and turbo; `@quest/web`, `@quest/api` and `@quest/domain`, installing uma-data 1.4.0, uma-kit 0.17.0, uma-work 0.1.0, uma-server 0.2.0 and uma-art 2.21.0; lint, tests, build, the 180 KB size check (69.4 KB) and the private-content guard; CI's verify job. Locally with the guard on: health 200, save 401, farm-check 401, the page and its proxied health on :5184 | `this commit` |
 
 ## How a packet reads

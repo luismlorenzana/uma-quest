@@ -1,13 +1,13 @@
 # Infrastructure
 
-> **Status: 2026-11-07, planned. Nothing in the cloud exists yet.** Q2 creates it and replaces "planned" with live values.
-> The plan for all three apps in the project is uma-rpg's
+> **Status: live since 2026-11-08 (Q2, D7).** Every value below exists and was checked. The plan for all three
+> apps in the project is uma-rpg's
 > [cloud plan](https://github.com/luismlorenzana/uma-rpg/blob/main/docs/design/cloud/plan.md) (IN1–IN26).
 
 ## The shared project
 
 uma-quest lives in GCP project **`uma-rpg`** (number 727687479415, billing account `0101E5-D99B49-A8B713`), beside
-uma-rpg (live) and uma-farm (planned). Each app has its own pieces, and none can reach another's (IN2, IN5, IN6). Four
+uma-rpg and uma-farm, all live. Each app has its own pieces, and none can reach another's (IN2, IN5, IN6). Four
 things are shared (IN3):
 - Firebase Auth: Google sign-in and the one allowed email;
 - the `github-actions` Workload Identity pool;
@@ -23,13 +23,14 @@ CLOUDSDK_ACTIVE_CONFIG_NAME=default CLOUDSDK_CORE_PROJECT=uma-rpg gcloud run ser
 Never run `gcloud config set …`, and never touch uma-rpg's or uma-farm's pieces: `(default)`, `farm`, `rpg-*`, `farm-*`,
 `github-deployer`, `farm-deploy`, and the `uma-rpg` and `uma-farm` sites.
 
-## uma-quest's pieces (planned, Q2)
+## uma-quest's pieces (live, 2026-11-08)
 
 | Piece | Value |
 |---|---|
-| Repo | `luismlorenzana/uma-quest`, private until the owner's word, then public (D1) |
+| Repo | `luismlorenzana/uma-quest`, **private** (the owner, 2026-11-08; D6) |
 | Site | `https://uma-quest.web.app`, Hosting site `uma-quest` (`uma-quest-lm` if taken), 20 versions kept |
 | Firebase web app | Uma Quest web; its public config goes in `apps/web/.env.production` |
+| API URL | `https://quest-api-dadzqf3ula-uc.a.run.app` (also the parcel ping's audience on the farm side) |
 | API | Cloud Run `quest-api`, `us-central1`, min 0, max 1, 512 MiB, 1 CPU, public at the edge, owner guard on every route but `/api/health` |
 | Runtime account | `quest-api-runtime`: `datastore.user` only on `projects/uma-rpg/databases/quest`; reader of the master bucket and of `gs://uma-quest-content` |
 | Database | Firestore `quest`, Native, `us-central1`, delete protection and point-in-time recovery on: `saves/{uid}`, `saveRescues/{uid}` |
@@ -43,6 +44,28 @@ Never run `gcloud config set …`, and never touch uma-rpg's or uma-farm's piece
 
 **Repository variables (Q2):** `GCP_PROJECT_ID=uma-rpg`, `WIF_PROVIDER`, `DEPLOY_SA`, `ALLOWED_EMAIL`, `MASTER_BUCKET`,
 `FIRESTORE_DATABASE=quest`, `HOSTING_SITE=uma-quest`, `CONTENT_BUCKET`, `FARM_API_URL`, `DEPLOY_ENABLED`.
+
+## Isolation, checked 2026-11-08 (IN21)
+
+Policy Troubleshooter (`gcloud policy-troubleshoot iam`) for Cloud Run, images and secrets. It doesn't accept Firestore
+database names, so the database cells come from each grant's condition (one `datastore.user` per runtime account, on its
+own database) and the troubleshooter's project-level answer, which is only conditional.
+
+| Account | Own pieces | Every other app's |
+|---|---|---|
+| `quest-api-runtime` | `quest` database (`resource.name == "projects/uma-rpg/databases/quest"`); reads `gs://uma-quest-content` and master data | No grant on `(default)` or `farm`; no secret; not on `gs://uma-rpg-content` |
+| `quest-deploy` | Deploys `quest-api`, pushes to `quest`: granted | `rpg-api`, `farm-api`, `rpg`, `farm`: refused |
+| `github-deployer`, `farm-deploy` | — | `quest-api` and `quest`: refused |
+
+All three APIs are public at the edge (`allUsers` invoker), and each guards its routes itself.
+
+## Re-run and rollback
+
+- **Re-run:** `CLOUDSDK_ACTIVE_CONFIG_NAME=default bash infra/bootstrap.sh` describes each piece before creating it and
+  re-applies the grants as they are, then prints the repository variables. It changes nothing on a second run.
+- **Rollback,** in this order: delete the provider; then the
+  service, the deployer and the runtime account, and the stories bucket once it is empty. The
+  database keeps its delete protection, so removing it is a separate, deliberate step.
 
 ## What it costs
 
