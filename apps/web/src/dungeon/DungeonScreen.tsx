@@ -1,0 +1,355 @@
+// The dungeon screen (Q11, R12): a run through the forest's five floors on the turned stage. The field is Q4–Q6's engine on
+// Q10's floors; the rules are the run director's (director.ts) and the domain's; this screen draws the slice's own HUD and
+// menus over the canvas (SL10), opens each fight on Q9's fight screen, saves every change to the run (save v2) and records
+// each floor as it's played (R17). Loaded on demand with three.js (N1).
+import { readPref, writePref } from '@luismlorenzana/uma-kit/ui'
+import { FOREST_ROOMS, generateDungeon, type Run } from '@quest/domain'
+import {
+  changeFloor, floorLevel, newRun, runFieldSkills, runFound, runStatus, SLICE_PARTY, type Encounters, type RpgNodeRef,
+} from '@quest/domain/fight'
+import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
+import { APP_BUILD_ID } from '../app/build'
+import type { FightResult } from '../fight/FightScreen'
+import { standInFoe } from '../fight/foeSets'
+import { flushMeasurements, saveMeasurement } from '../measure/queue'
+import { buildMeasurement, chunkSizes } from '../measure/recorder'
+import { saveRun, useGame } from '../save/game'
+import { BATCH_SETS } from '../sprites/batch1'
+import { BATCH_1 } from '../sprites/loader'
+import { capture, initialSaver, MenuButton, standalone, ToggleRow } from '../stage/controls'
+import { StageEngine } from '../stage/engine'
+import { BUTTON_SIZE, DASH_KEYS, INTERACT_KEYS, isStickSide, keyMove, STICK_RADIUS, stickKnob, stickMove, STILL } from '../stage/input'
+import { TurnedStage } from '../stage/TurnedStage'
+import { toStage, type Point, type StageLayout } from '../stage/turn'
+import { FOREST, RunDirector, type DirectorUi, type FightRequest, type FloorStat } from './director'
+
+const FightScreen = lazy(() => import('../fight/FightScreen'))
+/** The visible foes' bodies (Q16's stand-ins until its art lands). */
+const FOE_BODY = { miniboss: ['forest-boar', 'sub-boss'], boss: ['forest-guardian', 'boss'] } as const
+const CALLING: Record<number, string> = Object.fromEntries(SLICE_PARTY.map((p) => [p.outfitId, p.calling.charAt(0).toUpperCase() + p.calling.slice(1)]))
+
+/** Encounters (DN8): Normal or Half, remembered on this device, never in the save. */
+function initialEncounters(): Encounters {
+  return readPref('encounters') === 'half' ? 'half' : 'normal'
+}
+const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0]!
+
+export default function DungeonScreen() {
+  const save = useGame((g) => g.save)
+  if (!save) return <div className="fixed inset-0 flex items-center justify-center bg-page text-ink-soft">Loading</div>
+  return <TurnedStage>{(layout) => <Field layout={layout} />}</TurnedStage>
+}
+
+function Field({ layout }: { layout: StageLayout }) {
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const engine = useRef<StageEngine | null>(null)
+  const director = useRef<RunDirector | null>(null)
+  const held = useRef(new Set<string>())
+  const layoutRef = useRef(layout)
+  const spriteBytes = useRef<Record<string, number>>({})
+  const fightAuto = useRef(false)
+  const [run, setRun] = useState<Run | null>(null)
+  const [fight, setFight] = useState<FightRequest | null>(null)
+  const [exploring, setExploring] = useState(false)
+  const [menu, setMenu] = useState<null | 'pause' | 'party'>(null)
+  const [ending, setEnding] = useState(false)
+  const [cleared, setCleared] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
+  const [hud, setHud] = useState<{ danger: number; prompt: string | null }>({ danger: 0, prompt: null })
+  const [encounters, setEncounters] = useState<Encounters>(initialEncounters)
+  const [saver, setSaver] = useState(initialSaver)
+  const [stick, setStick] = useState<{ id: number; origin: Point; at: Point } | null>(null)
+  const showDebug = params.has('debug')
+  layoutRef.current = layout
+
+  // The run, the engine and the director live as long as the screen.
+  useEffect(() => {
+    const current = useGame.getState().save
+    if (!canvas.current || !current) return
+    // A reopened run starts at its last waystone (DN18); none open starts a new one.
+    let opened = current.run ?? newRun({ dungeonId: FOREST.id, seed: randomSeed(), level: FOREST.level })
+    if (opened.floor !== opened.waystone) opened = changeFloor(opened, opened.waystone, FOREST.level)
+    if (opened !== current.run) void saveRun(opened)
+    setRun(opened)
+    const e = new StageEngine(canvas.current, { saver: initialSaver() })
+    engine.current = e
+    e.resize(layout.width, layout.height, window.devicePixelRatio || 1)
+    let toastTimer = 0
+    const ui: DirectorUi = {
+      say: (text) => {
+        setToast(text)
+        window.clearTimeout(toastTimer)
+        toastTimer = window.setTimeout(() => setToast(null), 2200)
+      },
+      changed: (next) => { setRun(next); void saveRun(next) },
+      fight: (request) => {
+        e.stop()
+        e.setMove(STILL)
+        setStick(null)
+        setMenu(null)
+        setFight(request)
+      },
+      exploring: setExploring,
+      cleared: () => setCleared(true),
+      leave: () => void navigate('/'),
+      floorDone: (stat) => void recordFloor(e, stat),
+    }
+    const recordFloor = async (eng: StageEngine, stat: FloorStat) => {
+      const fps = eng.record.stats()
+      eng.beginRecord()
+      const l = layoutRef.current
+      try {
+        await saveMeasurement(buildMeasurement({
+          id: crypto.randomUUID(), build: APP_BUILD_ID, kind: 'run', fights: stat.fights, scene: `${FOREST.id}-${stat.floor}`,
+          startedAt: stat.startedAt, endedAt: new Date().toISOString(), durationMs: stat.ms, fps, loads: {},
+          chunks: { ...(await chunkSizes()), ...spriteBytes.current },
+          device: { dpr: window.devicePixelRatio || 1, width: l.width, height: l.height, saver: readPref('saver') === 'on', standalone: standalone() },
+          battery: null,
+        }))
+      } catch { /* a record that can't be kept never stops the run */ }
+    }
+    const dungeon = generateDungeon({ id: opened.dungeonId, biome: FOREST.biome, level: FOREST.level, seed: opened.seed, designs: FOREST_ROOMS })
+    const d = new RunDirector(e, dungeon, opened, ui, (kind) => standInFoe(FOE_BODY[kind][0], FOE_BODY[kind][1]),
+      { encounters: initialEncounters(), clock: () => Date.now(), iso: () => new Date().toISOString() })
+    director.current = d
+    d.show(opened.floor, 'waystone')
+    e.beginRecord()
+    e.setOnStep((info) => d.step(info))
+    e.start()
+    const onVisible = () => (document.visibilityState === 'visible' ? (d.fighting ? undefined : e.start()) : e.stop())
+    document.addEventListener('visibilitychange', onVisible)
+    void flushMeasurements()
+    // Batch 1 from master data (Q6): the stand-ins walk until each set arrives.
+    let live = true
+    BATCH_SETS.sweep(performance.now())
+    void Promise.all(BATCH_1.map((id) => BATCH_SETS.hold(id).catch(() => null))).then((sets) => {
+      if (!live) return
+      e.setParty(sets.map((s) => (s ? { set: s.set, pages: s.pages } : null)))
+      spriteBytes.current = Object.assign({}, ...sets.map((s) => s?.bytes ?? {}))
+    })
+    return () => {
+      live = false
+      window.clearTimeout(toastTimer)
+      d.endFloor()
+      for (const id of BATCH_1) BATCH_SETS.release(id, performance.now())
+      document.removeEventListener('visibilitychange', onVisible)
+      e.dispose()
+      engine.current = null
+      director.current = null
+    }
+    // Made once; resizes come through the next effect.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => { if (!fight) engine.current?.resize(layout.width, layout.height, window.devicePixelRatio || 1) }, [layout, fight])
+  useEffect(() => { engine.current?.setSaver(saver); writePref('saver', saver ? 'on' : 'off') }, [saver])
+  useEffect(() => { if (director.current) director.current.encounters = encounters; writePref('encounters', encounters) }, [encounters])
+  useEffect(() => {
+    if (!showDebug) return
+    const w = window as { questStage?: StageEngine | null; questRun?: RunDirector | null }
+    w.questStage = engine.current
+    w.questRun = director.current
+    return () => { w.questStage = null; w.questRun = null }
+  }, [showDebug, run])
+
+  // The HUD: the danger meter and what Interact would do, a few times a second.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const d = director.current
+      if (!d) return
+      const next = { danger: d.danger, prompt: d.prompt(Date.now()) }
+      setHud((h) => (Math.abs(h.danger - next.danger) < 0.01 && h.prompt === next.prompt ? h : next))
+    }, 200)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const busy = !!fight || !!menu || cleared
+  const interact = () => { if (!busy) director.current?.interact() }
+  const manual = () => director.current?.setExplore(false)
+
+  // The keyboard on a desktop (SL17).
+  useEffect(() => {
+    const down = (ev: KeyboardEvent) => {
+      if (fight || cleared) return
+      if (ev.code === 'Escape') { setMenu((m) => (m ? null : 'pause')); return }
+      if (menu) return
+      held.current.add(ev.code)
+      if (DASH_KEYS.includes(ev.code)) engine.current?.setDash(true)
+      if (INTERACT_KEYS.includes(ev.code) && !ev.repeat) director.current?.interact()
+      if (ev.code.startsWith('Arrow') || ev.code === 'Space') ev.preventDefault()
+      const move = keyMove(held.current)
+      if (move !== STILL && (move.x || move.y)) manual()
+      engine.current?.setMove(move)
+    }
+    const up = (ev: KeyboardEvent) => {
+      held.current.delete(ev.code)
+      if (DASH_KEYS.includes(ev.code)) engine.current?.setDash(false)
+      engine.current?.setMove(keyMove(held.current))
+    }
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up) }
+  }, [fight, menu, cleared])
+
+  // The floating stick on the left half (DN26); moving by hand stops Auto-explore.
+  const onDown = (ev: ReactPointerEvent<HTMLDivElement>) => {
+    const p = toStage(layout, ev.clientX, ev.clientY)
+    if (busy || stick || !isStickSide(p.x, layout.width)) return
+    capture(ev.currentTarget, ev.pointerId)
+    manual()
+    setStick({ id: ev.pointerId, origin: p, at: p })
+  }
+  const onMove = (ev: ReactPointerEvent<HTMLDivElement>) => {
+    if (!stick || ev.pointerId !== stick.id) return
+    const at = toStage(layout, ev.clientX, ev.clientY)
+    setStick({ ...stick, at })
+    engine.current?.setMove(stickMove(stick.origin, at))
+  }
+  const onUp = (ev: ReactPointerEvent<HTMLDivElement>) => {
+    if (!stick || ev.pointerId !== stick.id) return
+    setStick(null)
+    engine.current?.setMove(held.current.size ? keyMove(held.current) : STILL)
+  }
+
+  const openMenu = (which: 'pause' | 'party') => { manual(); engine.current?.setMove(STILL); setStick(null); setEnding(false); setMenu(which) }
+  const endFight = (result: FightResult) => {
+    setFight(null)
+    director.current?.fightDone(result)
+    engine.current?.resize(layout.width, layout.height, window.devicePixelRatio || 1)
+    engine.current?.start()
+  }
+  const leaveRun = (end: boolean) => {
+    director.current?.endFloor()
+    if (end) void saveRun(null)
+    void navigate('/')
+  }
+
+  const inset = layout.insets
+  const level = run ? floorLevel(FOREST.level, run.floor) : 1
+  const status = run ? runStatus(run, level) : []
+  const found = run ? runFound(run) : { gold: 0, tonics: 0 }
+  return (
+    <>
+      <canvas ref={canvas} data-testid="stage-canvas" className="absolute inset-0 block size-full" />
+      <div className="absolute inset-0" data-testid="stage-input" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
+
+      {stick && (
+        <div aria-hidden className="pointer-events-none absolute">
+          <div className="absolute rounded-full border-2 border-white/40 bg-black/20"
+            style={{ left: stick.origin.x - STICK_RADIUS, top: stick.origin.y - STICK_RADIUS, width: STICK_RADIUS * 2, height: STICK_RADIUS * 2 }} />
+          {(() => { const k = stickKnob(stick.origin, stick.at); return <div className="absolute size-10 rounded-full bg-white/70" style={{ left: k.x - 20, top: k.y - 20 }} /> })()}
+        </div>
+      )}
+
+      {!fight && run && (
+        <>
+          <button type="button" aria-label="Pause" onClick={() => openMenu('pause')}
+            className="absolute flex size-11 items-center justify-center rounded-full bg-black/40 text-lg font-bold text-white"
+            style={{ left: inset.left + 10, top: inset.top + 10 }}>II</button>
+
+          {/* The floor and the danger meter (DN7): full starts a fight. */}
+          <div className="pointer-events-none absolute flex flex-col items-center gap-1 rounded-md bg-black/45 px-3 py-1.5 text-white"
+            style={{ top: inset.top + 10, left: '50%', transform: 'translateX(-50%)' }} data-testid="danger">
+            <span className="text-xs font-semibold tracking-wide">Floor {run.floor} · Lv {level}</span>
+            <div className="h-1.5 w-28 overflow-hidden rounded-full bg-white/25" role="meter" aria-label="Danger" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(hud.danger * 100)}>
+              <div className="h-full rounded-full" style={{ width: `${hud.danger * 100}%`, background: hud.danger > 0.75 ? '#e5484d' : hud.danger > 0.45 ? '#f5a524' : '#7ff0e0' }} />
+            </div>
+          </div>
+
+          {/* The party strip: each Uma's HP and MP. */}
+          <div className="pointer-events-none absolute flex gap-1.5" style={{ top: inset.top + 10, right: inset.right + 10 }} data-testid="party-strip">
+            {status.map((u) => (
+              <div key={u.outfitId} className={`flex w-12 flex-col gap-0.5 rounded bg-black/45 px-1 py-1 text-[10px] font-semibold text-white ${u.down ? 'opacity-50' : ''}`}>
+                <span className="truncate">{CALLING[u.outfitId]}</span>
+                <div className="h-1 rounded-full bg-white/25"><div className="h-full rounded-full" style={{ width: `${(u.hp / u.maxHp) * 100}%`, background: u.hp < u.maxHp / 4 ? '#e5484d' : '#46a758' }} /></div>
+                <div className="h-1 rounded-full bg-white/25"><div className="h-full rounded-full bg-sky-400" style={{ width: `${u.maxMp ? (u.mp / u.maxMp) * 100 : 0}%` }} /></div>
+              </div>
+            ))}
+          </div>
+
+          <div className="absolute flex items-end gap-4" style={{ right: inset.right + 18, bottom: inset.bottom + 18 }}>
+            <div className="flex flex-col items-center gap-3">
+              <button type="button" aria-pressed={exploring} onClick={() => director.current?.setExplore(!exploring)}
+                className={`min-h-11 rounded-full px-4 text-sm font-bold ${exploring ? 'bg-accent text-accent-ink' : 'bg-black/45 text-white'}`}>Explore</button>
+              <button type="button" aria-label="Dash" className="flex items-center justify-center rounded-full bg-black/45 font-bold text-white active:bg-black/70"
+                style={{ width: BUTTON_SIZE, height: BUTTON_SIZE }}
+                onPointerDown={(ev) => { capture(ev.currentTarget, ev.pointerId); engine.current?.setDash(true) }}
+                onPointerUp={() => engine.current?.setDash(false)} onPointerCancel={() => engine.current?.setDash(false)}>Dash</button>
+            </div>
+            <div className="mb-10 flex flex-col items-center gap-2">
+              {hud.prompt && <span className="rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-white" data-testid="prompt">{hud.prompt}</span>}
+              <button type="button" aria-label="Interact" onClick={interact}
+                className={`flex items-center justify-center rounded-full font-bold ${hud.prompt ? 'bg-accent text-accent-ink' : 'bg-black/45 text-white'}`} style={{ width: BUTTON_SIZE, height: BUTTON_SIZE }}>A</button>
+            </div>
+          </div>
+        </>
+      )}
+
+      {toast && !fight && (
+        <div className="pointer-events-none absolute max-w-[60%] rounded-md bg-black/65 px-3 py-2 text-center text-sm text-white" role="status"
+          style={{ bottom: inset.bottom + 24, left: '50%', transform: 'translateX(-50%)' }}>{toast}</div>
+      )}
+
+      {showDebug && run && (
+        <pre data-testid="stage-debug" className="pointer-events-none absolute rounded bg-black/60 p-2 text-[11px] leading-tight text-white" style={{ left: inset.left + 64, top: inset.top + 8 }}>
+          {[`floor ${run.floor} · waystone ${run.waystone} · fights ${run.fightCount}`, `seen ${run.roomsSeen.length} · chests ${run.chests.join(' ') || '-'}`,
+            `danger ${hud.danger.toFixed(2)} · explore ${exploring ? 'on' : 'off'}`].join('\n')}
+        </pre>
+      )}
+
+      {menu === 'pause' && run && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/50" onPointerDown={(ev) => ev.stopPropagation()}>
+          <div className="flex w-72 flex-col gap-2 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Paused">
+            <p className="font-display text-lg font-bold">Paused</p>
+            <MenuButton onClick={() => setMenu('party')}>Party</MenuButton>
+            <ToggleRow label="Encounters" on={encounters === 'normal'} value={encounters === 'normal' ? 'Normal' : 'Half'} onChange={(on) => setEncounters(on ? 'normal' : 'half')} />
+            <ToggleRow label="Battery saver" on={saver} onChange={setSaver} />
+            <MenuButton onClick={() => leaveRun(false)}>Leave the forest</MenuButton>
+            <MenuButton onClick={() => (ending ? leaveRun(true) : setEnding(true))}>{ending ? 'Tap again to end the run' : 'End the run'}</MenuButton>
+            <MenuButton primary onClick={() => setMenu(null)}>Resume</MenuButton>
+          </div>
+        </div>
+      )}
+
+      {menu === 'party' && run && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/50" onPointerDown={(ev) => ev.stopPropagation()}>
+          <div className="flex max-h-[90%] w-96 flex-col gap-2 overflow-y-auto rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Party">
+            <p className="font-display text-lg font-bold">Party · Floor {run.floor}</p>
+            {status.map((u) => (
+              <div key={u.outfitId} className="flex items-center justify-between gap-3 rounded-sm bg-sunken px-3 py-2 text-sm">
+                <span className="font-semibold">{CALLING[u.outfitId]}{u.down && <span className="ml-2 text-xs text-ink-soft">Down</span>}</span>
+                <span className="tabular-nums">HP {u.hp}/{u.maxHp} · MP {u.mp}/{u.maxMp}</span>
+              </div>
+            ))}
+            {runFieldSkills(run, level).map((caster) => caster.skills.map((s) => (
+              <MenuButton key={`${caster.outfitId}-${s.ref.id}`} disabled={!s.affordable} onClick={() => director.current?.cast(caster.outfitId, s.ref as RpgNodeRef)}>
+                {`${CALLING[caster.outfitId]}: ${s.label} · ${s.mp} MP`}
+              </MenuButton>
+            )))}
+            <p className="text-sm text-ink-soft">Fights {run.fightCount} · found {found.gold} gold{found.tonics ? `, ${found.tonics} tonic${found.tonics > 1 ? 's' : ''}` : ''}</p>
+            <MenuButton primary onClick={() => setMenu('pause')}>Back</MenuButton>
+          </div>
+        </div>
+      )}
+
+      {cleared && run && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/55" onPointerDown={(ev) => ev.stopPropagation()}>
+          <div className="flex w-80 flex-col gap-3 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Forest cleared">
+            <p className="font-display text-xl font-bold">The forest is cleared</p>
+            <p className="text-sm text-ink-soft">{run.fightCount} fights · found {found.gold} gold and {found.tonics} tonic{found.tonics === 1 ? '' : 's'}</p>
+            <MenuButton primary onClick={() => leaveRun(true)}>Leave the forest</MenuButton>
+          </div>
+        </div>
+      )}
+
+      {fight && engine.current && (
+        <Suspense fallback={null}>
+          <FightScreen layout={layout} renderer={engine.current.webgl} party={engine.current.partySources()} kind={fight.kind} level={fight.level} seed={fight.seed}
+            carry={fight.carry} canFlee={fight.kind === 'random'} autoStart={fightAuto.current} onAuto={(on) => { fightAuto.current = on }} onDone={endFight} />
+        </Suspense>
+      )}
+    </>
+  )
+}

@@ -1,7 +1,7 @@
 // The game store and its sync engine (copied from uma-rpg at 30a322a, its D32 and D260, cut to save v1): the save lives
 // on the device (Dexie) and in a Zustand store; every change writes both and schedules a background sync. Play never
 // waits on the network.
-import { newSave, type Save } from '@quest/domain'
+import { newSave, touched, type Run, type Save } from '@quest/domain'
 import { create } from 'zustand'
 import { conflictEnvelope, saveApi } from '../api/client'
 import { addSafetyCopy, readSaveRow, writeSaveRow } from './db'
@@ -67,11 +67,20 @@ export function resetGame(): void {
   useGame.setState(INITIAL)
 }
 
-/** Every change to the save goes through here: the store, the device, then a sync. */
-async function commit(save: Save): Promise<void> {
+/** Every change to the save goes through here: the store, the device, then a sync (soon, so a run's many small changes
+ * share one upload). */
+async function commit(save: Save, syncDelayMs = 0): Promise<void> {
   useGame.setState({ save, dirty: true })
   await persist()
-  scheduleSync(0)
+  scheduleSync(syncDelayMs)
+}
+
+/** The player's run changed (Q11): the save holds it at once on the device, and syncs a few seconds later. Moves
+ * `account.updatedAt`, as the player's own change. */
+export async function saveRun(run: Run | null): Promise<void> {
+  const { save } = useGame.getState()
+  if (!save) return
+  await commit(touched({ ...save, run }, nowIso()), 3_000)
 }
 
 // --- Sync -------------------------------------------------------------------------------------------------------

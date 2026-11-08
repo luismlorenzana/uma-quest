@@ -1,14 +1,14 @@
 // The test room (Q4): the stage, the camera, the stick and buttons, battery saver and a measured play, on stand-in blocks
 // and a stand-in Uma. Loaded on demand with three.js (N1). The slice draws its own few menus over the canvas (SL10).
-import { readPref, writePref } from '@luismlorenzana/uma-kit/ui'
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ButtonHTMLAttributes, type PointerEvent as ReactPointerEvent } from 'react'
+import { writePref } from '@luismlorenzana/uma-kit/ui'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { APP_BUILD_ID } from '../app/build'
-import { CONTENT } from '../content/client'
-import { SetCache } from '../sprites/cache'
-import { BATCH_1, decodeImage, loadSpriteSet, type LoadedSet } from '../sprites/loader'
+import { BATCH_SETS as SETS } from '../sprites/batch1'
+import { BATCH_1 } from '../sprites/loader'
 import { flushMeasurements, saveMeasurement } from '../measure/queue'
 import { batteryPercent, buildMeasurement, chunkSizes, clock } from '../measure/recorder'
+import { capture, initialSaver, MenuButton, standalone, ToggleRow } from './controls'
 import { StageEngine, type EngineDebug, type SceneName } from './engine'
 import { BUTTON_SIZE, DASH_KEYS, INTERACT_KEYS, isStickSide, keyMove, STICK_RADIUS, stickKnob, stickMove, STILL } from './input'
 import { stageRequestedAt } from './timing'
@@ -21,13 +21,6 @@ const FightScreen = lazy(() => import('../fight/FightScreen'))
 type FightKind = 'random' | 'miniboss' | 'boss'
 const FIGHT_LABEL: Record<FightKind, string> = { random: 'Forest foes', miniboss: 'Mini-boss', boss: 'Boss' }
 
-/** Batch 1's sets, kept a minute after the room closes so coming back doesn't download or decode them again (N5). */
-const SETS = new SetCache<LoadedSet<HTMLImageElement> | null>(async (id) => {
-  const client = await CONTENT.release()
-  const manifest = await CONTENT.manifest()
-  const art = await client.art(manifest)
-  return art ? loadSpriteSet(client, manifest, art, id, decodeImage) : null
-}, () => undefined)
 /** A measured play: ten minutes of time on screen (R17, N2). */
 export const PLAY_MS = 10 * 60_000
 
@@ -39,17 +32,6 @@ type Measure =
   | { phase: 'saving' }
   | { phase: 'done'; synced: boolean }
 
-/** Battery saver: on by default on a touch phone (DN27), remembered on this device, never in the save. */
-function initialSaver(): boolean {
-  const stored = readPref('saver')
-  if (stored === 'on' || stored === 'off') return stored === 'on'
-  return window.matchMedia?.('(pointer: coarse)').matches ?? false
-}
-/** Keeps a pointer's moves coming to this element; a capture that fails (an unknown pointer) never drops the touch. */
-function capture(el: Element, id: number): void {
-  try { el.setPointerCapture(id) } catch { /* the touch still works without it */ }
-}
-const standalone = (): boolean => window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
 
 export default function TestRoom() {
   return <TurnedStage>{(layout) => <Room layout={layout} />}</TurnedStage>
@@ -339,24 +321,5 @@ function Room({ layout }: { layout: StageLayout }) {
         </div>
       )}
     </>
-  )
-}
-
-function MenuButton({ children, primary, ...rest }: { children: string; primary?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
-    <button type="button" {...rest}
-      className={`min-h-11 rounded-sm px-3 font-semibold disabled:opacity-40 ${primary ? 'bg-accent text-accent-ink' : 'bg-sunken text-ink'}`}>
-      {children}
-    </button>
-  )
-}
-
-function ToggleRow({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
-  return (
-    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)}
-      className="flex min-h-11 items-center justify-between rounded-sm bg-sunken px-3 text-ink">
-      <span>{label}</span>
-      <span className={`font-semibold ${on ? 'text-accent' : 'text-ink-soft'}`}>{on ? 'On' : 'Off'}</span>
-    </button>
   )
 }

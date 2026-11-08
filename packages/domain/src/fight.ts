@@ -7,3 +7,10 @@ export { BATTLE_ENGINE_VERSION } from './rpg/battle/caps'
 export { rpgFoe, RPG_FOE_ROLES, type RpgFoeRole } from './rpg/campaign/enemies'
 export { actFor, skillChoices, SLICE_LEVELS, SLICE_PARTY, sliceParty } from './slice/party'
 export { FOREST_BODIES, forestFight, forestFoes, type FightKind, type FoeBody } from './slice/foes'
+export {
+  afterFight, beatFoe, castOnRun, changeFloor, chestId, chestReward, DANGER_TILES, DASH_DANGER, fillDanger, floorLevel, foeId, fullParty, isBeaten,
+  LOW_HP, newRun, nextFightSeed, openChest, partyLow, roomId, RUN_FLOORS, runAllies, runCarry, runCleared, runFieldSkills, runFound, runStatus,
+  seeRoom, SPRING_RECHARGE_MS, springLeftMs, touchWaystone, drinkSpring, wiped,
+  type ChestReward, type Encounters, type FightOutcome, type SpringError,
+} from './slice/run'
+export type { RpgNodeRef } from './rpg/rules'

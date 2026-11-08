@@ -15,13 +15,16 @@ export interface PlayInput {
   loads: Record<string, number>
   chunks: Record<string, number>
   battery: { start: number; end: number } | null
+  /** A run's floor (Q11): kind `run` with its fights. */
+  kind?: 'play' | 'run'
+  fights?: number
 }
 
 const ms = (n: number): number => Math.round(n * 10) / 10
 
 /** The play, checked by the same parser the API runs, so a broken one fails here, not on the server. */
 export function buildMeasurement(p: PlayInput): Measurement {
-  return parseMeasurement({ ...p, kind: 'play', durationMs: Math.round(p.durationMs),
+  return parseMeasurement({ ...p, kind: p.kind ?? 'play', durationMs: Math.round(p.durationMs),
     loads: Object.fromEntries(Object.entries(p.loads).filter(([, v]) => Number.isFinite(v) && v >= 0).map(([k, v]) => [k, ms(v)])) })
 }
 

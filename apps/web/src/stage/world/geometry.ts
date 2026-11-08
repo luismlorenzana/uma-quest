@@ -140,15 +140,15 @@ function place(kit: KitAtlas, frame: string, x: number, z: number, level: number
   if (f.light) out.lights.push({ at: v(foot.x, level + 1.2, foot.z), color: f.light.color, radius: f.light.radius, flicker: f.light.flicker ?? false })
 }
 
-/** A room design built from a biome kit. */
-/** A room design, or any grid in its format (a generated floor), built from a biome kit. */
-export function roomGeometry(design: Pick<RoomDesign, 'cells' | 'heights' | 'spots'>, kit: KitAtlas): WorldGeometry {
+/** A room design, or any grid in its format (a generated floor), built from a biome kit. Chests on `opened` tiles
+ * (`x,z`) show open (Q11). */
+export function roomGeometry(design: Pick<RoomDesign, 'cells' | 'heights' | 'spots'>, kit: KitAtlas, opened: ReadonlySet<string> = new Set()): WorldGeometry {
   const g = gridOf(design)
   const out: WorldGeometry = { w: g.w, d: g.d, faces: [], props: [], lights: [], blocked: new Set() }
   grid(g, kit, out.faces)
   const decor = decorations(kit)
   for (const s of design.spots) {
-    const frame = s.kind === 'prop' ? pickVariant(decor, s.x, s.z, 3) : SPOT_FRAME[s.kind]
+    const frame = s.kind === 'prop' ? pickVariant(decor, s.x, s.z, 3) : s.kind === 'chest' && opened.has(`${s.x},${s.z}`) ? 'chest-open' : SPOT_FRAME[s.kind]
     if (frame) place(kit, frame, s.x, s.z, g.level(s.x, s.z), out)
   }
   return out

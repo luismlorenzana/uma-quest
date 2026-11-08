@@ -1,8 +1,8 @@
 # The app as built
 
-> **Status: 2026-11-08, Q14 (D11).** uma-quest as it runs on https://uma-quest.web.app: the pages, the save and how it
-> syncs, sign-in, updates, deploys and local setup. Visual page: [previews/architecture.html](previews/architecture.html).
-> There are no game rules yet; the stage arrives with Q4.
+> **Status: 2026-11-08, Q14 (D11), save v2 from Q11 (D22).** uma-quest as it runs on https://uma-quest.web.app: the
+> pages, the save and how it syncs, sign-in, updates, deploys and local setup. Visual page:
+> [previews/architecture.html](previews/architecture.html). The game's rules are in the other pages of this manual.
 
 ## The short answer
 
@@ -28,22 +28,45 @@ iPhone (Home Screen app)                 Firebase Hosting: uma-quest.web.app
 | (the gates) | uma-kit's boot gates: the splash, then **Sign in with Google** when signed out, then the boot below |
 | `/` | **Home:** the game's name; the account; the save's state (Synced and when, Syncing, Offline, Not synced); its revision; master data's release version; the farm link (Linked, Not answering, or Not set up here); **Sync now** |
 | `/?menu=1` | **The menu** (the account disc, top left): the account, the build id and **Sign out** |
+| `/dungeon` | **The forest** (Q11): a dungeon run, from Home's **Enter the forest** or **Continue the forest · floor n** ([dungeons.md](dungeons.md#playing-a-run-q11)) |
+| `/test-room` | **The test room** (Q4–Q10): the test scenes, test fights and the measured play |
 
 Every other path goes to Home. The update prompt sits outside the gates, so a waiting build shows on any screen.
 
 ## The save
 
-**Save v1** (`packages/domain/src/save/save.ts`):
+**Save v2** (`packages/domain/src/save/save.ts`, Q11): the account and the open dungeon run, or none.
 
 ```json
-{ "version": 1, "account": { "uid": "…", "createdAt": "2026-11-08T17:50:22.332Z", "updatedAt": "2026-11-08T17:50:22.332Z" } }
+{ "version": 2,
+  "account": { "uid": "…", "createdAt": "2026-11-08T17:50:22.332Z", "updatedAt": "2026-11-08T21:40:03.120Z" },
+  "run": { "dungeonId": "forest", "seed": 2029071751, "floor": 2, "waystone": 2,
+           "party": [{ "outfitId": 106801, "hp": 308, "mp": 11, "down": false }, "… four more"],
+           "chests": ["1.0"], "roomsSeen": ["1.0", "1.1", "2.0"], "fightCount": 4, "beaten": [],
+           "springs": { "1": "2026-11-08T21:31:40.004Z" } } }
 ```
+
+| Field | What |
+|---|---|
+| `run` | The open run (one a party, DN17), or `null` |
+| `seed` | The dungeon's seed: the same seed makes the same five floors (DN6), so the map is never saved |
+| `floor`, `waystone` | The floor the party was last on, and the floor whose waystone is its checkpoint (DN16) |
+| `party` | Each Uma's HP and MP, and `down` exactly when HP is 0 (DN12) |
+| `chests`, `roomsSeen`, `beaten` | What the run found: chests `<floor>.<n>`, rooms `<floor>.<room>`, foes `<floor>.miniboss` or `5.boss` |
+| `fightCount` | Fights fought: the next fight's seed (DN7) |
+| `springs` | When each floor's Spring was last used, for its 2 h recharge (DN15) |
+
+- **Never the position** (DN18): a reopened run starts at its last waystone.
+- **v1 migrates to v2** with `run: null`, keeping `account` as it was (so `updatedAt` never moves); a v1 save never
+  carries a run. A device holding a v1 save reads it as v2; the server's first v2 write copies its v1 document to
+  `saveBackups/{uid}-v1`.
 
 - **`account.updatedAt` is the conflict rule's clock.** Only the player's own change moves it (`touched`); parsing,
   syncing and the server never do.
 - **Parsing is strict:** unknown keys and a version newer than the app are refused, so an older app never half-writes a
   newer save. Every change to the shape is a new version with its migration and tests (SL11): v2 holds the dungeon run
-  (Q11), v3 the story flags and the shop (Q12).
+  (Q11), v3 the story flags and the shop (Q12). A run's changes are saved on the phone at once and synced 3 s later, so a
+  burst of them shares one upload.
 - **On the phone** (`apps/web/src/save/db.ts`): IndexedDB database `uma-quest`, one row `main` holding the save, the
   account's uid, the server revision it's based on, a dirty flag and when it last synced. Beside it, **safety copies**:
   the newest five saves this phone kept before anything replaced them (`replaced`), or that it couldn't read

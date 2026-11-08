@@ -1,8 +1,9 @@
 # Fights
 
-> **Status: 2026-11-08, Q8 (D13) and Q9 (D20).** The fight engine (rules, in `@quest/domain/fight`) and the fight screen
-> that plays its events, on stand-in foes, weapons and battle set until ChatGPT's Q16, UA8 and Q7 land. Try one in the test
-> room: pause → **Fight** (forest foes, the mini-boss or the boss) → **Start fight**. Visual page:
+> **Status: 2026-11-08, Q8 (D13), Q9 (D20), the fight's pause (D21) and runs (Q11, D22).** The fight engine (rules, in
+> `@quest/domain/fight`) and the fight screen that plays its events, on stand-in foes, weapons and battle set until
+> ChatGPT's Q16, UA8 and Q7 land. Fights come in a dungeon run ([dungeons.md](dungeons.md#playing-a-run-q11)), or in the
+> test room: pause → **Fight** (forest foes, the mini-boss or the boss) → **Start fight**. Visual page:
 > [previews/fights.html](previews/fights.html).
 
 ## The short answer
@@ -93,8 +94,9 @@ downed Uma), `already-acted`, `invalid-target`, `invalid-skill`, `insufficient-m
 | **Weary** | An Uma under a quarter of her HP stands `weary` between acts (format.md §7.3) |
 | **Commands** | For the Uma whose turn it is: **Attack**, **Skill** (her loadout, with MP), **Guard** (the most hurt friend), **Limit** (when full and she has one). Tap a foe to aim at it. A Spell Blade's and a Summoner's act is made a pair for them |
 | **Readouts** | The party strip (HP, MP, Limit), and over each foe its HP, shields (or **Broken**) and its intent with its target |
-| **Speeds** | **1×, 2×, 4×** scale every action and pause. **Auto** plays each Uma's turn. **Skip** ends the act playing now, or on Auto the whole fight at once |
-| **The end** | **Victory** or **Defeat**, the rounds, **Continue**; each Uma's HP and MP are carried out for the run (DN12, Q11) |
+| **Speeds** | **1×, 2×, 4×** scale every action and pause. **Auto** plays each Uma's turn, and in a run stays on from one fight to the next. **Skip** ends the act playing now, or on Auto the whole fight at once |
+| **Pause** (D21) | The fight's own **II** (top left): **Resume**, or **Flee** a random fight, leaving with the HP and MP the party has then (the fight counts). A mini-boss or boss can't be fled |
+| **The end** | **Victory** or **Defeat**, the rounds, **Continue**; each Uma's HP and MP are carried out for the run (DN12); a defeat sends the run to its last waystone (DN16) |
 | **Reduced motion** | No shakes or flashes are drawn; numbers still show |
 
 ## The copy

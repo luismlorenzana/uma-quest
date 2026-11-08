@@ -19,7 +19,7 @@ interface Popup { key: number; id: string; text: string; tone: 'hit' | 'weak' | 
 const CALLING: Record<string, string> = Object.fromEntries(SLICE_PARTY.map((p) => [String(p.outfitId), p.calling.charAt(0).toUpperCase() + p.calling.slice(1)]))
 const SPEEDS = [1, 2, 4] as const
 
-export default function FightScreen({ layout, renderer, party, kind, level, seed, carry, canFlee = true, onDone }: {
+export default function FightScreen({ layout, renderer, party, kind, level, seed, carry, canFlee = true, autoStart = false, onAuto, onDone }: {
   layout: StageLayout
   renderer: WebGLRenderer
   /** The five's sets in party order. */
@@ -30,6 +30,9 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
   carry?: readonly FightCarry[]
   /** Whether the party may flee (random fights; never a mini-boss or a boss, D21). */
   canFlee?: boolean
+  /** Auto on from the start (a run remembers it between fights, Q11), and told when it changes. */
+  autoStart?: boolean
+  onAuto?: (on: boolean) => void
   onDone: (result: FightResult) => void
 }) {
   const input = useMemo(() => forestFight(kind, level, seed, sliceParty(level, carry ?? [])), [kind, level, seed, carry])
@@ -38,7 +41,7 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
   const shown = useRef<Map<string, Shown>>(shownFrom(state.current))
   const [, redraw] = useState(0)
   const [phase, setPhase] = useState<'start' | 'choose' | 'playing' | 'over'>('start')
-  const [auto, setAuto] = useState(false)
+  const [auto, setAuto] = useState(autoStart)
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1)
   const [menu, setMenu] = useState<'main' | 'skills'>('main')
   const [target, setTarget] = useState<string | null>(null)
@@ -196,7 +199,7 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
       {/* Speed, Auto and Skip. */}
       <div className="absolute flex gap-2" style={{ top: inset.top + 10, right: inset.right + 10 }}>
         <button type="button" className="min-h-11 min-w-11 rounded-full bg-black/45 px-3 text-sm font-bold text-white" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]!)}>{speed}×</button>
-        <button type="button" aria-pressed={auto} className={`min-h-11 rounded-full px-3 text-sm font-bold ${auto ? 'bg-accent text-accent-ink' : 'bg-black/45 text-white'}`} onClick={() => setAuto(!auto)}>Auto</button>
+        <button type="button" aria-pressed={auto} className={`min-h-11 rounded-full px-3 text-sm font-bold ${auto ? 'bg-accent text-accent-ink' : 'bg-black/45 text-white'}`} onClick={() => { setAuto(!auto); onAuto?.(!auto) }}>Auto</button>
         <button type="button" className="min-h-11 rounded-full bg-black/45 px-3 text-sm font-bold text-white" onClick={skip}>Skip</button>
       </div>
 

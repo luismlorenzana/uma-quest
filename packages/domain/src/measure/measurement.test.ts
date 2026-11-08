@@ -12,6 +12,12 @@ const sample = (): Measurement => ({
 
 describe('a measured play (R17)', () => {
   it('round-trips through JSON', () => expect(parseMeasurement(JSON.parse(JSON.stringify(sample())))).toEqual(sample()))
+  it("takes a run's floor with its fights (Q11), and fights only on a run", () => {
+    const floor = { ...sample(), kind: 'run', scene: 'forest-3', battery: null, fights: 4 }
+    expect(parseMeasurement(floor)).toEqual(floor)
+    expect(() => parseMeasurement({ ...floor, fights: undefined })).toThrow('measurement.fights')
+    expect(() => parseMeasurement({ ...sample(), fights: 2 })).toThrow('measurement.fights')
+  })
   it('takes a play measured without the battery', () => expect(parseMeasurement({ ...sample(), battery: null }).battery).toBeNull())
   it('refuses unknown keys and bad values, naming the path', () => {
     expect(() => parseMeasurement({ ...sample(), save: {} })).toThrow(/unknown keys save/)

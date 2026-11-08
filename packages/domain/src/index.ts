@@ -1,9 +1,9 @@
-// uma-quest's rules: pure, no I/O. Q14 brings save v1.
+// uma-quest's rules: pure, no I/O. Q14 brought save v1, Q11 save v2 (the dungeon run).
 export const GAME = 'uma-quest' as const
 
 export {
-  newSave, parseSave, parseSaveEnvelope, parseSavePut, resolveConflict, SAVE_VERSION, SaveParseError, touched, versionOf,
-  type Account, type Save, type SaveEnvelope, type SavePut, type SaveV1,
+  migrateV1, newSave, parseSave, parseSaveEnvelope, parseSavePut, resolveConflict, SAVE_VERSION, SaveParseError, touched, versionOf,
+  type Account, type Run, type RunUma, type Save, type SaveEnvelope, type SavePut, type SaveV1, type SaveV2,
 } from './save/save'
 
 export { batteryPerTenMinutes, MEASUREMENT_MAX_MS, MeasurementParseError, parseMeasurement, type Measurement } from './measure/measurement'
@@ -21,6 +21,7 @@ export {
 export { FOREST_ROOMS } from './dungeon/forest-rooms'
 export { FLOOR_PLAN, floorProblems, generateDungeon, generateFloor, MAX_ATTEMPTS, SLOT, type Dungeon, type Floor, type FloorRoom } from './dungeon/generate'
 export { fightSeed, mix, rng, type Rng } from './dungeon/rng'
+export { exploreGoal, pathTo, roomAt, stepsFrom, type ExploreGoal } from './dungeon/explore'
 
 export { actFor, skillChoices, SLICE_LEVELS, SLICE_PARTY, sliceParty } from './slice/party'
 export { FOREST_BODIES, forestFight, forestFoes, type FightKind, type FoeBody } from './slice/foes'

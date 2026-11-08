@@ -64,6 +64,10 @@ Walking is 3 tiles a second, dashing 5.4. Walls stop her, and the dais's sides a
 
 ## A measured play
 
+The owner skips the ten-minute plays (D21): a dungeon run records each floor as it's played instead
+([dungeons.md](dungeons.md#playing-a-run-q11)), with no prompt. The measured play stays in the test room for a battery
+reading when one is wanted.
+
 1. **Measure 10 min** asks for the battery percentage (iOS doesn't let a web app read it). **Without battery** skips it.
 2. Ten minutes of play count down at the top (**Measuring · 9:41**). Time with the app hidden isn't counted, and the
    screen is kept awake.

@@ -8,9 +8,12 @@ export interface Measurement {
   id: string
   /** The app build that played it. */
   build: string
-  kind: 'play'
-  /** Where it was played: `test-room` from Q4. */
+  /** `play`: a measured play (Q4). `run`: one floor of a dungeon run, recorded as it's played (Q11), with no prompt. */
+  kind: 'play' | 'run'
+  /** Where it was played: `test-room` from Q4; a run's floor as `forest-3` (Q11). */
   scene: string
+  /** A run's fights on that floor; absent from a measured play. */
+  fights?: number
   startedAt: string
   endedAt: string
   /** Time played, with the app hidden left out. */
@@ -71,8 +74,9 @@ const DAY = 24 * 3600 * 1000
 export const MEASUREMENT_MAX_MS = 12 * 3600 * 1000
 
 export function parseMeasurement(value: unknown): Measurement {
-  const o = object(value, 'measurement', ['id', 'build', 'kind', 'scene', 'startedAt', 'endedAt', 'durationMs', 'device', 'fps', 'loads', 'chunks', 'battery'])
-  if (o.kind !== 'play') throw new MeasurementParseError('measurement.kind', "expected 'play'")
+  const o = object(value, 'measurement', ['id', 'build', 'kind', 'scene', 'startedAt', 'endedAt', 'durationMs', 'device', 'fps', 'loads', 'chunks', 'battery', 'fights'])
+  if (o.kind !== 'play' && o.kind !== 'run') throw new MeasurementParseError('measurement.kind', "expected 'play' or 'run'")
+  if ((o.kind === 'run') !== (o.fights !== undefined)) throw new MeasurementParseError('measurement.fights', 'expected exactly on a run')
   const startedAt = time(o.startedAt, 'measurement.startedAt')
   const endedAt = time(o.endedAt, 'measurement.endedAt')
   const span = Date.parse(endedAt) - Date.parse(startedAt)
@@ -84,7 +88,8 @@ export function parseMeasurement(value: unknown): Measurement {
   return {
     id: text(o.id, 'measurement.id', ID),
     build: text(o.build, 'measurement.build', /^[A-Za-z0-9._-]{1,64}$/),
-    kind: 'play',
+    kind: o.kind,
+    ...(o.fights !== undefined ? { fights: num(o.fights, 'measurement.fights', 0, 10_000) } : {}),
     scene: text(o.scene, 'measurement.scene', /^[a-z0-9-]{1,32}$/),
     startedAt,
     endedAt,

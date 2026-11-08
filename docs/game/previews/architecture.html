@@ -148,7 +148,7 @@
 
     <section class="card" id="save">
       <h2>The save</h2>
-      <p><b>Save v1</b>: <code>{ version: 1, account: { uid, createdAt, updatedAt } }</code>. Parsing is strict: unknown keys and newer versions are refused. Every change is a new version with its migration (v2 in Q11, v3 in Q12).</p>
+      <p><b>Save v2</b> (Q11): <code>{ version: 2, account: { uid, createdAt, updatedAt }, run }</code>, where <code>run</code> is the open dungeon run or <code>null</code>: its seed, floor, waystone, each Uma's HP, MP and down, chests opened, rooms seen, fights fought, foes beaten and when each Spring was used. <b>Never the position</b>: a reopened run starts at its last waystone. v1 migrates with <code>run: null</code>, never moving <code>updatedAt</code>; the server backs up the v1 document on the first v2 write. Parsing is strict: unknown keys and newer versions are refused. v3 comes with Q12.</p>
       <table>
         <tr><th>Where</th><th>What</th></tr>
         <tr><td>Phone · IndexedDB <code>uma-quest</code></td><td>Row <code>main</code>: the save, its uid, the revision it's based on, dirty, last synced. Up to five safety copies an account.</td></tr>

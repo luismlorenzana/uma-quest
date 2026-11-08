@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
 export const MAIN_JS_BUDGET = 180_000
-/** Modules that must load on demand (N1): three.js and the stage (Q4), and the fight engine (Q8). */
+/** Modules that must load on demand (N1): three.js and the stage (Q4), the fight engine (Q8), and the dungeon (Q11). */
 export const LAZY_MODULES = [
   'three/build/three.core.js',
   'three/build/three.module.js',
@@ -18,6 +18,8 @@ export const LAZY_MODULES = [
   'src/sprites/actor.ts',
   'src/fight/stage.ts',
   'src/fight/FightScreen.tsx',
+  'src/dungeon/DungeonScreen.tsx',
+  'src/dungeon/director.ts',
   'packages/domain/src/rpg/battle/engine.ts',
 ]
 

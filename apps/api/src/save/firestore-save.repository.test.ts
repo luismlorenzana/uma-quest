@@ -1,6 +1,6 @@
 // The production store against an in-memory Firestore: the `quest` database by name, revisions checked in a transaction,
 // the save stored as JSON text, a backup before a newer version replaces a stored one, and the rescue. Invented data only.
-import { newSave, touched, type Save } from '@quest/domain'
+import { newSave, SAVE_VERSION, touched, type Save } from '@quest/domain'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { FirestoreSaveRepository } from './firestore-save.repository'
 import { RevisionConflict } from './save.repository'
@@ -52,9 +52,9 @@ describe('the Firestore save store', () => {
 
   it('refuses a stale revision with what is stored, writing nothing', async () => {
     const repo = new FirestoreSaveRepository('quest')
-    await repo.put('u', 0, newSave('u', T0), 1)
+    await repo.put('u', 0, newSave('u', T0), SAVE_VERSION)
     const before = structuredClone(store.get('saves/u'))
-    const error = await repo.put('u', 5, newSave('u', T1), 1).catch((e: unknown) => e)
+    const error = await repo.put('u', 5, newSave('u', T1), SAVE_VERSION).catch((e: unknown) => e)
     expect(error).toBeInstanceOf(RevisionConflict)
     expect((error as RevisionConflict).current).toEqual({ revision: 1, save: newSave('u', T0) })
     expect(store.get('saves/u')).toEqual(before)
@@ -65,10 +65,18 @@ describe('the Firestore save store', () => {
     await expect(new FirestoreSaveRepository('quest').put('u', 2, newSave('u', T1), 0)).rejects.toBeInstanceOf(RevisionConflict)
   })
 
+  it('backs up the stored save when a newer version replaces it (Q11: v1 to v2)', async () => {
+    const v1 = JSON.stringify({ version: 1, account: newSave('u', T0).account })
+    store.set('saves/u', { revision: 2, save: v1 })
+    await new FirestoreSaveRepository('quest').put('u', 2, touched(newSave('u', T0), T1), SAVE_VERSION)
+    expect(store.get('saveBackups/u-v1')).toMatchObject({ save: v1 })
+    expect((JSON.parse(store.get('saves/u')!.save as string) as Save).version).toBe(2)
+  })
+
   it('makes no backup while the version stays the same', async () => {
     const repo = new FirestoreSaveRepository('quest')
-    await repo.put('u', 0, newSave('u', T0), 1)
-    await repo.put('u', 1, touched(newSave('u', T0), T1), 1)
+    await repo.put('u', 0, newSave('u', T0), SAVE_VERSION)
+    await repo.put('u', 1, touched(newSave('u', T0), T1), SAVE_VERSION)
     expect([...store.keys()].filter((k) => k.startsWith('saveBackups/'))).toEqual([])
   })
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>uma-quest: dungeons</title>
-<!-- The manual's dungeons page (docs/game/dungeons.md, Q10, D18) as a desktop page. The floor is drawn from the generator's real output (seed 2026, floor 3). Self-contained, light and dark. -->
+<!-- The manual's dungeons page (docs/game/dungeons.md, Q10, D18; a run, Q11, D22) as a desktop page. The floor is drawn from the generator's real output (seed 2026, floor 3). Self-contained, light and dark. -->
 <style>
   :root {
     --page: #edf1f6; --panel: #fff; --raised: #f3f6fa; --sunken: #e4eaf2;
@@ -75,14 +75,77 @@
   svg.fit { min-width: 0; }
   :root { --wall: #7b7f8c; --floor: #5b8a4e; --raised-floor: #87b06e; --stairs: #a0a2ad; }
   .floor svg { max-width: 520px; margin: 0 auto; }
+  .hud { position: relative; aspect-ratio: 19.5 / 9; max-width: 760px; margin: 0 auto 10px; border-radius: 22px; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 70%, #3f6a3a, #16241f 70%); border: 1px solid var(--hairline-strong); color: #fff; font: 600 11px system-ui; }
+  .hud .chip { position: absolute; background: rgb(0 0 0 / 0.45); border-radius: 999px; padding: 6px 10px; }
+  .hud .round { position: absolute; border-radius: 50%; display: grid; place-items: center; background: rgb(0 0 0 / 0.45); font-weight: 800; }
+  .hud .meter { width: 110px; height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.25); margin-top: 4px; overflow: hidden; }
+  .hud .meter i { display: block; height: 100%; width: 62%; background: #f5a524; }
+  .hud .uma { width: 48px; background: rgb(0 0 0 / 0.45); border-radius: 5px; padding: 4px; font-size: 10px; }
+  .hud .bar { height: 4px; border-radius: 2px; background: rgb(255 255 255 / 0.25); margin-top: 3px; overflow: hidden; }
+  .hud .bar i { display: block; height: 100%; }
+  .hud .walker { position: absolute; width: 14px; height: 30px; border-radius: 6px 6px 3px 3px; background: #e8d2b0; box-shadow: 0 2px 0 rgb(0 0 0 / 0.3); }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  .flow span { background: var(--raised); border: 1px solid var(--hairline-strong); border-radius: 10px; padding: 6px 10px; font-size: 12px; color: var(--ink); }
+  .flow b { color: var(--ink-faint); }
 </style>
 
 </head>
 <body>
 <main>
   <h1>uma-quest: dungeons</h1>
-  <p>How a dungeon is generated (<a href="../dungeons.md">dungeons.md</a>, Q10, D18): five floors from a seed and the forest's 18 room designs, every tile and piece reachable, the same seed always the same floors (DN6). Walkable in the test room; a run's play is Q11.</p>
-  <nav><a href="#floor">A floor</a><a href="#table">The floors</a><a href="#how">How it's made</a><a href="#walls">Front walls</a></nav>
+  <p>How a dungeon is generated and played (<a href="../dungeons.md">dungeons.md</a>, Q10, D18; Q11, D22): five floors from a seed and the forest's 18 room designs, every tile and piece reachable, the same seed always the same floors (DN6). Walkable in the test room; a run's play is Q11.</p>
+  <nav><a href="#run">Playing a run</a><a href="#rules">The run's rules</a><a href="#save">What's saved</a><a href="#floor">A floor</a><a href="#table">The floors</a><a href="#how">How it's made</a><a href="#walls">Front walls</a></nav>
+
+  <section class="card" id="run">
+    <h2>Playing a run (Q11)</h2>
+    <p>Home → <b>Enter the forest</b> (or <b>Continue the forest · floor n</b>). The five walk in single file on the generated floor; the slice's own HUD sits over the canvas.</p>
+    <div class="hud" role="img" aria-label="The dungeon screen in landscape: the pause button top left, the floor and danger meter top centre, the party strip top right, Explore, Dash and the A button with its prompt bottom right">
+      <div class="round" style="left:14px;top:12px;width:34px;height:34px">II</div>
+      <div class="chip" style="left:50%;top:12px;transform:translateX(-50%);border-radius:10px;text-align:center">Floor 2 · Lv 2<div class="meter"><i></i></div></div>
+      <div style="position:absolute;right:12px;top:12px;display:flex;gap:5px">
+        <div class="uma">Warrior<div class="bar"><i style="width:86%;background:#46a758"></i></div><div class="bar"><i style="width:22%;background:#38bdf8"></i></div></div>
+        <div class="uma">Healer<div class="bar"><i style="width:95%;background:#46a758"></i></div><div class="bar"><i style="width:10%;background:#38bdf8"></i></div></div>
+        <div class="uma">Mage<div class="bar"><i style="width:18%;background:#e5484d"></i></div><div class="bar"><i style="width:13%;background:#38bdf8"></i></div></div>
+        <div class="uma">Summoner<div class="bar"><i style="width:95%;background:#46a758"></i></div><div class="bar"><i style="width:13%;background:#38bdf8"></i></div></div>
+        <div class="uma">Spellblade<div class="bar"><i style="width:95%;background:#46a758"></i></div><div class="bar"><i style="width:2%;background:#38bdf8"></i></div></div>
+      </div>
+      <div class="walker" style="left:44%;top:52%"></div><div class="walker" style="left:41%;top:58%;opacity:.9"></div><div class="walker" style="left:38%;top:63%;opacity:.85"></div>
+      <div class="chip" style="right:106px;bottom:96px;background:#d39a2b;color:#1b1406">Explore</div>
+      <div class="round" style="right:104px;bottom:20px;width:62px;height:62px">Dash</div>
+      <div class="chip" style="right:22px;bottom:128px">Go down</div>
+      <div class="round" style="right:24px;bottom:58px;width:62px;height:62px;background:#d39a2b;color:#1b1406">A</div>
+      <div class="chip" style="left:50%;bottom:16px;transform:translateX(-50%)">Waystone touched: the party returns here if it falls</div>
+    </div>
+    <p class="note">Left half: the floating stick (moving by hand stops Auto-explore). <b>II</b>: Party, Encounters, Battery saver, Leave the forest, End the run. The meter turns amber, then red, as it nears full.</p>
+  </section>
+
+  <div class="grid2">
+    <section class="card" id="rules">
+      <h2>The run's rules</h2>
+      <table>
+        <tr><th>Rule</th><th>How it plays</th></tr>
+        <tr><td class="step">Random fights (DN7)</td><td>The danger meter fills over 28 tiles walked on Normal, 1.5× as fast dashing; full starts a fight from <code>fightSeed(seed, floor, fights)</code> and empties it. The start room is safe</td></tr>
+        <tr><td class="step">Encounters (DN8)</td><td>Normal or Half (half the fill), set in the pause menu, remembered on this phone</td></tr>
+        <tr><td class="step">Visible foes (DN9)</td><td>The mini-boss (floor 3) and the boss (floor 5) stand on their spots; walking into one starts its fight; beaten, gone for the run. No fleeing them</td></tr>
+        <tr><td class="step">Fights</td><td>Q9's fight screen at the floor's level (Lv 1 on floor 1 to Lv 5 on floor 5), the party at the HP and MP it carries; its own <b>II</b> resumes or <b>Flees</b> a random fight. Auto stays on from fight to fight</td></tr>
+        <tr><td class="step">Springs (DN15)</td><td>Floors 1 and 3: <b>A</b> restores HP and MP and revives, then it recharges for 2 h; a party already well spends nothing</td></tr>
+        <tr><td class="step">Waystones (DN16)</td><td>Walking up to one, or arriving down the stairs beside it, makes it the checkpoint. A wipe returns the party there, restored, keeping chests, rooms and beaten foes</td></tr>
+        <tr><td class="step">Chests (DN22)</td><td><b>A</b> opens one once a run: a stand-in reward of gold and now and then a tonic until Q17's economy</td></tr>
+        <tr><td class="step">Party sheet (DN13)</td><td>HP and MP of each Uma, and the Healer's heals cast outside a fight for their MP</td></tr>
+        <tr><td class="step">Auto-explore (DN26)</td><td><b>Explore</b> walks to the nearest room not yet seen, then beside the stairs down; stops near the mini-boss or boss, when anyone is under a quarter HP, or with the floor explored. It carries on after each fight</td></tr>
+        <tr><td class="step">Stairs</td><td><b>A</b> by the stairs down goes to the next floor; by the entrance, up a floor, or out of the forest on floor 1</td></tr>
+      </table>
+    </section>
+    <section class="card" id="save">
+      <h2>What's saved (save v2)</h2>
+      <p>The run's seed, floor and waystone; each Uma's HP, MP and down; chests opened, rooms seen, foes beaten, fights fought and each Spring's last use. <b>Never the position</b> (DN18): a reopened run starts at its last waystone.</p>
+      <div class="flow"><span>Walk</span><b>→</b><span>meter full</span><b>→</b><span>fight</span><b>→</b><span>victory or flee: HP carried</span></div>
+      <div class="flow"><span>loss, or everyone down</span><b>→</b><span>back at the waystone, restored</span></div>
+      <div class="flow"><span>boss beaten</span><b>→</b><span>The forest is cleared</span><b>→</b><span>the run ends</span></div>
+      <p class="note">Each floor played is recorded as a measurement of kind <code>run</code> (its minutes and fights, fps), synced for Q13 with no prompt.</p>
+    </section>
+  </div>
 
   <div class="grid2">
     <section class="card floor" id="floor">

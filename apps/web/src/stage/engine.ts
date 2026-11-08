@@ -10,7 +10,7 @@ import { facingOf, type Facing } from '../sprites/facing'
 import { standInSet } from '../sprites/standInSet'
 import { tintAt, type TintLight } from '../sprites/tint'
 import { FOLLOW_GAP, Trail } from '../sprites/trail'
-import { FOREST_ROOMS, generateDungeon, type Dungeon, type KitAtlas } from '@quest/domain'
+import { FOREST_ROOMS, generateDungeon, type Dungeon, type Floor, type Grid, type KitAtlas, type Tile } from '@quest/domain'
 import { CAMERA_PITCH, cameraOffset, deviceSize, follow, frustum, snapToGrid, TEXELS_PER_UNIT } from './camera'
 import { FpsRecorder, FramePacer, SAVER_FPS } from './frames'
 import { STILL, type Move } from './input'
@@ -19,7 +19,7 @@ import { TEST_ROOM, TEST_ROOM_LOOP, TEST_TOWN, TEST_TOWN_LOOP } from './world/de
 import { Effects } from './world/effects'
 import { roomGeometry, townGeometry, type LightSource } from './world/geometry'
 import { drawStandInKit, standInKitAtlas } from './world/standInKit'
-import { autoMove, heightAt, walk, walkWorld, type Spot, type WalkWorld } from './world/walk'
+import { autoMove, DASH_SPEED, heightAt, walk, walkWorld, WALK_SPEED, type Spot, type WalkWorld } from './world/walk'
 
 export type SceneName = 'room' | 'town' | 'dungeon'
 /** The test dungeon's seed (Q10): a fixed forest dungeon to walk before Q11. */
@@ -28,6 +28,11 @@ export const TEST_DUNGEON_SEED = 2026
 export const LIVE_LIGHTS = 4
 
 interface World { name: SceneName; group: Group; walk: WalkWorld; lights: LightSource[]; loop: readonly Spot[]; start: Spot }
+
+/** A foe standing visible on a run's floor (DN9): the mini-boss or the boss, on its spot. */
+export interface FieldFoe { kind: 'miniboss' | 'boss'; x: number; z: number; source: ActorSource }
+/** What the leader did this frame, for the run's rules (Q11). */
+export interface StepInfo { at: Spot; moved: number; dash: boolean; dt: number }
 
 export interface EngineDebug {
   scene: SceneName
@@ -79,6 +84,12 @@ export class StageEngine {
   private last = 0
   private firstFrame: (() => void) | null
   private recent: number[] = []
+  private foes: { kind: FieldFoe['kind']; x: number; z: number; actor: SpriteActor }[] = []
+  private floorShown: Floor | null = null
+  private onStep: ((info: StepInfo) => void) | null = null
+  private path: Spot[] | null = null
+  private pathIndex = 0
+  private onPathEnd: (() => void) | null = null
 
   constructor(private readonly canvas: HTMLCanvasElement, options: { saver: boolean; onFirstFrame?: () => void }) {
     this.saver = options.saver
@@ -121,10 +132,9 @@ export class StageEngine {
 
   /** Builds a scene from its design and kit, and puts the leader at its start. */
   load(name: SceneName): void {
-    if (this.world) {
-      this.scene.remove(this.world.group)
-      this.world.group.traverse((o) => { const m = o as Mesh; m.geometry?.dispose(); (m.material as MeshBasicMaterial | undefined)?.dispose?.() })
-    }
+    this.dropWorld()
+    this.clearFoes()
+    this.floorShown = null
     const { kit, page } = this.kitFor(name === 'town' ? 'town' : 'biome')
     if (name === 'dungeon') this.dungeon ??= generateDungeon({ id: 'test-forest', biome: 'forest', level: 1, seed: TEST_DUNGEON_SEED, designs: FOREST_ROOMS })
     const floor = this.dungeon?.floors[this.floor - 1]
@@ -140,12 +150,86 @@ export class StageEngine {
     const fog = name === 'town' ? '#232a38' : '#16241f'
     this.scene.background = new Color(fog)
     this.scene.fog = new Fog(fog, 34, 52)
+    this.placeParty(start)
+  }
+
+  private dropWorld(): void {
+    if (!this.world) return
+    this.scene.remove(this.world.group)
+    this.world.group.traverse((o) => { const m = o as Mesh; m.geometry?.dispose(); (m.material as MeshBasicMaterial | undefined)?.dispose?.() })
+  }
+
+  private placeParty(start: Spot): void {
     this.at = { ...start }
     this.look = { x: start.x, y: heightAt(this.world.walk, start.x, start.z), z: start.z }
     this.trail = new Trail(start, this.party.length - 1)
     this.spots = this.party.map((_, i) => ({ ...this.trail.at(i * FOLLOW_GAP), facing: 'back' as Facing, moving: false }))
     this.autoTarget = 0
+    this.path = null
   }
+
+  private clearFoes(): void {
+    for (const f of this.foes) { this.scene.remove(f.actor.group, f.actor.shadowMesh); f.actor.dispose() }
+    this.foes = []
+  }
+
+  /** A run's floor (Q11): built from the biome kit with its opened chests open and its visible foes standing, the party
+   * arriving on `at`. */
+  loadFloor(floor: Floor, at: Tile, opened: ReadonlySet<string>, foes: readonly FieldFoe[]): void {
+    this.dropWorld()
+    this.clearFoes()
+    this.floorShown = floor
+    this.floor = floor.floor
+    this.buildFloor(floor, opened)
+    for (const f of foes) {
+      const actor = new SpriteActor(f.source)
+      actor.setManual(true, 'right')
+      this.scene.add(actor.group, actor.shadowMesh)
+      this.foes.push({ kind: f.kind, x: f.x + 0.5, z: f.z + 0.5, actor })
+    }
+    this.placeParty({ x: at.x + 0.5, z: at.z + 0.5 })
+  }
+
+  /** Rebuilds the floor shown with these chests open, the party staying where she stands. */
+  openChests(opened: ReadonlySet<string>): void {
+    if (!this.floorShown) return
+    this.dropWorld()
+    this.buildFloor(this.floorShown, opened)
+  }
+
+  private buildFloor(floor: Floor, opened: ReadonlySet<string>): void {
+    const { kit, page } = this.kitFor('biome')
+    const geo = roomGeometry(floor, kit, opened)
+    const group = buildWorld(geo, kit, [page])
+    this.scene.add(group)
+    const start = { x: floor.start.x + 0.5, z: floor.start.z + 0.5 }
+    this.world = { name: 'dungeon', group, walk: walkWorld(floor, geo.blocked), lights: geo.lights, loop: [], start }
+    this.scene.background = new Color('#16241f')
+    this.scene.fog = new Fog('#16241f', 34, 52)
+  }
+
+  /** A visible foe beaten: gone from the floor (DN9). */
+  removeFoe(kind: FieldFoe['kind']): void {
+    for (const f of this.foes.filter((x) => x.kind === kind)) { this.scene.remove(f.actor.group, f.actor.shadowMesh); f.actor.dispose() }
+    this.foes = this.foes.filter((x) => x.kind !== kind)
+  }
+
+  /** Called every frame with what the leader did (the run's danger meter, rooms and pieces). */
+  setOnStep(fn: ((info: StepInfo) => void) | null): void { this.onStep = fn }
+
+  /** Auto-explore's walk (DN26): tile to tile through `path`'s middles while nothing else moves her; `onEnd` when she
+   * reaches its last. Null stops it. */
+  setPath(path: readonly Tile[] | null, onEnd: (() => void) | null = null): void {
+    this.path = path ? path.map((t) => ({ x: t.x + 0.5, z: t.z + 0.5 })) : null
+    this.pathIndex = 0
+    this.onPathEnd = onEnd
+  }
+  get walking(): boolean { return this.path !== null }
+
+  /** Where the leader stands. */
+  get leader(): Spot { return { ...this.at } }
+  /** The grid she walks, with blocking pieces closed. */
+  get walkGrid(): Grid { return this.world.walk.grid }
 
   get sceneName(): SceneName { return this.world.name }
 
@@ -226,6 +310,8 @@ export class StageEngine {
       this.autoTarget = step.target
       move = step.move
     }
+    if (this.path && move === STILL) move = this.followPath(dt)
+    const was = this.at
     this.at = walk(this.world.walk, this.at, move, dt, this.dash)
     this.trail.push(this.at)
     // Single file (DN24): each follower a gap further back along the leader's path, facing her own way.
@@ -236,8 +322,29 @@ export class StageEngine {
       this.spots[i] = { x: now.x, z: now.z, facing, moving }
       actor.update(dt * 1000, facing, moving, this.dash && moving)
     })
+    for (const f of this.foes) f.actor.update(dt * 1000, 'right', false, false)
+    const moved = Math.hypot(this.at.x - was.x, this.at.z - was.z)
+    this.onStep?.({ at: this.at, moved, dash: this.dash && moved > 0, dt })
     const y = heightAt(this.world.walk, this.at.x, this.at.z)
     this.look = { x: follow(this.look.x, this.at.x, dt), y: follow(this.look.y, y, dt), z: follow(this.look.z, this.at.z, dt) }
+  }
+
+  /** The move toward the path's next middle, slowing to land on it exactly; past the last, the path ends. */
+  private followPath(dt: number): Move {
+    const path = this.path!
+    let p = path[this.pathIndex]
+    while (p && Math.hypot(p.x - this.at.x, p.z - this.at.z) < 0.02) p = path[++this.pathIndex]
+    if (!p) {
+      const end = this.onPathEnd
+      this.path = null
+      this.onPathEnd = null
+      end?.()
+      return STILL
+    }
+    const dx = p.x - this.at.x, dz = p.z - this.at.z, d = Math.hypot(dx, dz)
+    const reach = (this.dash ? DASH_SPEED : WALK_SPEED) * dt
+    const k = Math.min(1, d / Math.max(reach, 1e-6)) / d
+    return { x: dx * k, y: dz * k }
   }
 
   private draw(now: number): void {
@@ -253,14 +360,15 @@ export class StageEngine {
     const f = frustum(this.device.width, this.device.height)
     const lights = this.tintLights()
     const base: [number, number, number] = this.world.name === 'room' ? [0.92, 0.94, 0.9] : [1, 1, 1]
-    this.party.forEach((actor, i) => {
-      const spot = this.spots[i]!
-      const ground = new Vector3(spot.x, heightAt(this.world.walk, spot.x, spot.z), spot.z)
+    const stand = (actor: SpriteActor, x: number, z: number) => {
+      const ground = new Vector3(x, heightAt(this.world.walk, x, z), z)
       const rel = ground.clone().sub(snapped)
       const placed = snapped.clone().add(RIGHT.clone().multiplyScalar(snapToGrid(rel.dot(RIGHT), f.left)))
         .add(UP.clone().multiplyScalar(snapToGrid(rel.dot(UP), f.bottom))).add(FORWARD.clone().multiplyScalar(rel.dot(FORWARD)))
-      actor.stand(placed.x, placed.y, placed.z, Math.round(spot.z * 100), tintAt(ground, base, lights))
-    })
+      actor.stand(placed.x, placed.y, placed.z, Math.round(z * 100), tintAt(ground, base, lights))
+    }
+    this.party.forEach((actor, i) => stand(actor, this.spots[i]!.x, this.spots[i]!.z))
+    for (const foe of this.foes) stand(foe.actor, foe.x, foe.z)
     const foot = new Vector3(this.at.x, heightAt(this.world.walk, this.at.x, this.at.z), this.at.z)
     this.placeLights(foot)
     this.renderer.info.reset()
@@ -307,6 +415,7 @@ export class StageEngine {
     this.stop()
     this.effects?.dispose()
     for (const a of this.party) a.dispose()
+    this.clearFoes()
     for (const { page } of this.kits.values()) page.dispose()
     this.scene.traverse((o) => {
       const m = o as Mesh
