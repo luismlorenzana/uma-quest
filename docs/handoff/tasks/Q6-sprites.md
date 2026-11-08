@@ -3,6 +3,19 @@
 **uma-quest · Claude · M · Needs: Q4; uma-platform's UA5 (a stand-in until it publishes) · Unblocks: Q9, Q12, the
 owner's second measured play**
 
+> **Batch 1 is published (uma-platform UA5, 2026-11-08, its P100).** Master data's `latest` is release
+> **`4757517816a0`**; its art index's `sprites` map holds all five: 106701 r2, 106801 r4, 111501 r3, 112901 r4 and
+> 113401 r2. Each set is the whole traveler profile, 27 actions, 118 frames and 7 face patches, checked by reading the
+> release back with the client. What the loader meets:
+> - **One page a set**, lossy WebP (quality 90, alpha exact), about 1,730–1,830 × 1,900–1,960 px and 1.34–1.66 MB. As an
+>   RGBA texture that's about 14 MB of GPU memory a set while she's on screen.
+> - **Frames are trimmed** to their visible pixels: draw the rectangle at `dx`, `dy` inside the 256 cell. `bounds` is
+>   still the opaque rectangle (alpha ≥ 128), for the shadow's size. Identical frames share one rectangle.
+> - **A face patch's** `place` is its face box in the cell, and its `dx`, `dy` are the trim inside that box.
+> - Pin `4757517816a0` to test, or follow `latest`. Later batches publish the same way (uma-platform's pipeline.md §7).
+>
+> Step 4's switch from the stand-in can happen now.
+
 ## Why
 
 The travelers are the game. This packet draws them in the engine from the sets uma-platform's pipeline publishes
@@ -18,8 +31,9 @@ anchors, so nothing waits.
   family. Calls CR2–CR10, CR18.
 - uma-data 1.4.0 (uma-platform P94): `client.spriteSet(manifest, art, outfitId)`, `parseSpriteSet`, the `SpriteSet`
   types in `dist/esm/sprites.d.ts`, and `syntheticSpriteSet()` from `@luismlorenzana/uma-data/testing` for tests.
-- uma-platform's [UA5 packet](https://github.com/luismlorenzana/uma-platform/blob/main/docs/handoff/tasks/UA5-pack-and-publish.md):
-  the encoding it picks and the release it publishes.
+- uma-platform's UA5, done: [format.md §13](https://github.com/luismlorenzana/uma-platform/blob/main/docs/sprites/format.md#13-the-release-family)
+  (the encoding and how sets are packed) and [pipeline.md §7](https://github.com/luismlorenzana/uma-platform/blob/main/docs/sprites/pipeline.md#publishing-a-batch)
+  (how a batch is published).
 - [plan.md](../../design/plan.md): DN24 (single file), DN25 (no mirroring); [hd2d.md](../../design/hd2d.md): HD10.
 - Q4's stage and Q5's builder as built: [docs/game/stage.md](../../game/stage.md), [docs/game/world.md](../../game/world.md).
 - How Q14 reaches master data: uma-kit's content loader and `uma-server`'s proxy (`/api/master/...`).
