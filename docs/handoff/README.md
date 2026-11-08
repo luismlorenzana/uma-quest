@@ -1,8 +1,8 @@
 # Handoff: open work
 
-> **Status: 2026-11-08, after D16.** **M1 is met** (Q14). M2's code is in: Q3, Q4, Q5 and **Q6, batch 1 walking the stage,**
-> plus Q8. **M2 waits on** the owner's two measured plays and ChatGPT's forest kit (Q7); Q15 is ready too. **Next: M3's
-> packets (Q9–Q12, Q16), then Q10.** **The current
+> **Status: 2026-11-08, after D18.** **M1 is met** (Q14). M2's code is in (Q3–Q6) and waits on the owner's two measured
+> plays and ChatGPT's forest kit (Q7). M3: **Q8 and Q10 are done**; Q9's fight screen is next, on stand-ins until Q7, Q16
+> and UA8; ChatGPT's Q7, Q15 and Q16 are ready. **The current
 > initiative is [the first slice](../design/first-slice.md)** (SL1–SL17, [page](../design/previews/first-slice.html)): its
 > requirements and every planned task, from the hello app (Q14) to a slice you play and we measure (Q13).
 >
@@ -31,8 +31,8 @@ Each task becomes a packet in [tasks/](tasks/), written by a uma-quest session f
 | | Q7 | [Art: the forest kit](tasks/Q7-forest-kit.md) (ChatGPT, uma-art) | ChatGPT | M | Q5's kit spec ✓ | **Ready** |
 | M3, the slice | Q8 | The fight engine copied, then carried HP and out-of-fight heals: [fights.md](../game/fights.md) | Claude | L | Q1 ✓ | **Done** (D13) |
 | | Q9 | [The fight screen](tasks/Q9-fight-screen.md) | Claude | L | Q6 ✓, Q8 ✓, Q7 (Q16, UA8; stand-ins until then) | Ready (stand-ins) |
-| | Q10 | [The dungeon generator](tasks/Q10-dungeon-generator.md) | Claude | M | Q5 ✓ (the room-design format) | **In progress** |
-| | Q11 | [The dungeon screen](tasks/Q11-dungeon-screen.md); save v2 | Claude | L | Q9, Q10 | Waiting |
+| | Q10 | The dungeon generator: [dungeons.md](../game/dungeons.md) | Claude | M | Q5 ✓ (the room-design format) | **Done** (D18) |
+| | Q11 | [The dungeon screen](tasks/Q11-dungeon-screen.md); save v2 | Claude | L | Q9, Q10 ✓ | Waiting (Q9) |
 | | Q12 | [The town, the story runner, the world map](tasks/Q12-town-story-map.md), the stand-in chapter; save v3 | Claude | L | Q5 ✓, Q6 ✓, Q15, UA10, UA8 (stand-ins until then) | Waiting (Q11) |
 | | Q15 | [Art: the Warrior region's town kit](tasks/Q15-town-kit.md) (ChatGPT, uma-art) | ChatGPT | M | Q5's kit spec ✓ | **Ready** |
 | | Q16 | [Art: the slice's foes and their contract](tasks/Q16-slice-foes.md) (ChatGPT, uma-art) | ChatGPT | M | Q8 ✓, Q5 ✓ | **Ready** |
@@ -51,6 +51,7 @@ order and the critical path are in [the doc](../design/first-slice.md#the-order)
   - P88–P90 are logged;
   - the sprite pipeline (P91, [UA1–UA10](https://github.com/luismlorenzana/uma-platform/blob/main/docs/handoff/README.md#uma-sprites-the-pipeline-ua)): batch 1 is wave 1, UA7 draws its walking every way, `weary` and emotes, and UA5 publishes it before Q6;
   - UA5 (batch 1 published), UA8 (weapons and bubbles) and UA10 (three townsfolk) are what the slice needs from there;
+  - **left field walks** (the owner's feedback, D17): in the format as uma-platform P105; ChatGPT's UA12 draws batch 1's `walk-left` and `run-left` as new revisions, which the game plays as soon as they publish (no pin);
   - KL1, the landscape kit layout: requested by Q4 ([kl1-request.md](../design/kl1-request.md)) and **released as uma-kit 0.18.0** (uma-platform P103): `KitStage` inside the turned stage, sheets from the right edge, AppFrame's rails. Phase 5's first menu packet pins it;
   - `uma-post` (PO1), the parcel format, comes with uma-farm's parcels;
   - its side is in its [new-apps doc](https://github.com/luismlorenzana/uma-platform/blob/main/docs/new-apps/README.md).
@@ -73,6 +74,7 @@ Packets finished go here, newest first.
 
 | Id | Task | Commit |
 |---|---|---|
+| Q10 | The dungeon generator (D18): five forest floors from a seed in `@quest/domain` (`generateDungeon`), rooms in slots on a 4 × 4 grid as a random tree with now and then a loop, a design a slot by role and sockets, walled one-tile corridors, every tile and piece reachable or the layout retried; the floor table (Springs on floors 1 and 3, the mini-boss on 3, the boss on 5, 2–3 chests); `fightSeed` for DN7. The forest's **18 designs** pass the room parser; **2,000 seeds (10,000 floors)** pass every check on their first layout. The builder cuts **front walls to a kerb** so the camera never loses the party; the test room's **Scene: Dungeon** walks the floors (28 draw calls). [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42517917756) | `2c8937f` |
 | Q6 | Sprites in the engine (D16): batch 1 (106801 leading, 106701, 112901, 111501, 113401) loaded by outfit id from master data's `outfit-sprites` (release `4757517816a0`), hash-checked, cached by the service worker and kept a minute in memory; the atlas player (times at 1×/2×/4×, loops, holds, repeats; `impact`, `release`, `hold`, `end`), face patches on locked frames and blinks in the battle facing; every facing its own drawn action and turnaround stills; single file 0.8 tile apart; tint from the lights at her feet and a soft shadow; feet on the pixel grid; five code-drawn stand-ins until a set arrives. Checked in the preview against the local release: all five load, every facing plays its action, 28 draw calls with the effects. Production: main 131.1 KB, the stage's chunk 154.7 KB. [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42515741087). **The two measured plays are the open step;** their numbers join this row and Q4's | `9ab2c6f` |
 | Q5 | The world builder and the kit spec (D15). **Formats** in `@quest/domain`: room designs (≤ 16 × 16, sockets, spots, tags; the step rule and reachability checked), town designs (buildings, paths, markers, props) and kit atlases (roles, sizes, required frames, a position-hash variant pick). **The builder:** only tops and south faces (the camera never turns), stairs as four steps, risers wherever the ground drops, upright prop cards, buildings from modules with roofs and signs, merged into a mesh a page; a sky and key light, the four nearest live lights, fog, tilt-shift and bloom off under battery saver. **The test room and a test town** from stand-in kits drawn in code (the pause menu's **Scene**): 20 draw calls with the effects, 4 without; walking by the step rule. [The kit spec](../design/kits.md) for ChatGPT; Q7 ready and [Q15](tasks/Q15-town-kit.md) written. Production: main 131.1 KB, the stage's chunk 150.8 KB. [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42515025901) | `cf91ad7` |
 | Q4 | The stage (D14), at `/test-room` (Home's **Test room**): three.js **0.187.0** on demand; the turned stage (90° clockwise upright, touches and safe areas mapped through the turn); an orthographic camera pitched 35°, one texel a device pixel, sprites upright and stretched 1 / cos 35°, camera and foot snapped to the pixel grid; the floating stick, **A** and **Dash**, the keyboard; battery saver (30 fps, on by default on a phone); the pause menu with **Auto-walk** and **Measure 10 min**. **The recorder:** `Measurement` in `@quest/domain`, a Dexie queue, `POST`/`GET /api/measurements` → `measurements/{id}` in `quest` (no new resource, no index, never the save). Main JS **131.1 KB**, the stage's chunk **139.3 KB** gzip; `LAZY_MODULES` lists three.js, the stage and the fight engine. Checked in the preview: walking, collisions, the turn and its touch map, and a measured play reaching the local API. [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42512275589). KL1's [request](../design/kl1-request.md) handed to uma-platform; uma-rpg frozen (its D313). **The owner's measured play is the open step;** its numbers join this row | `094416f` |
