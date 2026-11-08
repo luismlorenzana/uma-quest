@@ -16,15 +16,16 @@
 Each task becomes a packet in [tasks/](tasks/), written by a uma-quest session from
 [first-slice.md](../design/first-slice.md), which has every task's deliverables and checks. Packet ids continue from Q18
 (Q3–Q17 are the doc's); decision numbers from D10.
+**M1's and M2's packets are written** (Q14, Q3–Q7, D10); M3's are written before M3 starts, M4's before M4.
 
 | Milestone | Id | What | Who | Size | Needs | State |
 |---|---|---|---|---|---|---|
 | M1, stood up | Q14 | [The hello app](tasks/Q14-hello-app.md): uma-rpg's stack, Google sign-in, save v1 synced, the update prompt, the Home Screen | Claude | M | Q2 ✓, the sign-in entries ✓ | **Ready** |
-| M2, the engine | Q3 | The HD-2D research moves here from uma-rpg | Claude | S | H168 ✓ | **Ready** (no packet yet) |
-| | Q4 | The stage: three.js, the turned stage, the camera, the stick, battery saver, the measurement recorder | Claude | L | Q14 | To write |
-| | Q5 | The world builder and the kit spec | Claude | L | Q4 | To write |
-| | Q6 | Sprites in the engine, from master data | Claude | M | Q4, uma-platform UA5 | To write |
-| | Q7 | Art: the forest kit (ChatGPT, uma-art) | ChatGPT | M | Q5's kit spec | To write |
+| M2, the engine | Q3 | [The HD-2D research moves here](tasks/Q3-hd2d-research.md) from uma-rpg | Claude | S | H168 ✓ | **Ready** |
+| | Q4 | [The stage](tasks/Q4-stage.md): three.js, the turned stage, the camera, the stick, battery saver, the measurement recorder | Claude | L | Q14 | Waiting |
+| | Q5 | [The world builder and the kit spec](tasks/Q5-world-builder.md) | Claude | L | Q4 | Waiting |
+| | Q6 | [Sprites in the engine](tasks/Q6-sprites.md), from master data | Claude | M | Q4, uma-platform UA5 (stand-in until then) | Waiting |
+| | Q7 | [Art: the forest kit](tasks/Q7-forest-kit.md) (ChatGPT, uma-art) | ChatGPT | M | Q5's kit spec | Waiting (written ahead) |
 | M3, the slice | Q8 | The fight engine copied, then carried HP and out-of-fight heals | Claude | L | Q1 ✓ | **Ready** (no packet yet) |
 | | Q9 | The fight screen | Claude | L | Q6, Q8, Q7 (Q16, UA8) | To write |
 | | Q10 | The dungeon generator | Claude | M | Q5 | To write |
