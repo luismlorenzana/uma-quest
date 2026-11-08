@@ -1,7 +1,7 @@
 // The test room (Q4): the stage, the camera, the stick and buttons, battery saver and a measured play, on stand-in blocks
 // and a stand-in Uma. Loaded on demand with three.js (N1). The slice draws its own few menus over the canvas (SL10).
 import { readPref, writePref } from '@luismlorenzana/uma-kit/ui'
-import { useCallback, useEffect, useRef, useState, type ButtonHTMLAttributes, type PointerEvent as ReactPointerEvent } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ButtonHTMLAttributes, type PointerEvent as ReactPointerEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { APP_BUILD_ID } from '../app/build'
 import { CONTENT } from '../content/client'
@@ -16,6 +16,10 @@ import { TurnedStage } from './TurnedStage'
 import { toStage, type Point, type StageLayout } from './turn'
 
 const MODULE_LOADED_AT = performance.now()
+/** The fight screen (Q9), loaded the first time a fight starts. */
+const FightScreen = lazy(() => import('../fight/FightScreen'))
+type FightKind = 'random' | 'miniboss' | 'boss'
+const FIGHT_LABEL: Record<FightKind, string> = { random: 'Forest foes', miniboss: 'Mini-boss', boss: 'Boss' }
 
 /** Batch 1's sets, kept a minute after the room closes so coming back doesn't download or decode them again (N5). */
 const SETS = new SetCache<LoadedSet<HTMLImageElement> | null>(async (id) => {
@@ -64,6 +68,9 @@ function Room({ layout }: { layout: StageLayout }) {
   const [auto, setAuto] = useState(false)
   const [scene, setScene] = useState<SceneName>('room')
   const [floor, setFloor] = useState(1)
+  const [fightKind, setFightKind] = useState<FightKind>('random')
+  const [fight, setFight] = useState<{ kind: FightKind; level: number; seed: number } | null>(null)
+  const fights = useRef(0)
   const [paused, setPaused] = useState(false)
   const [stick, setStick] = useState<{ id: number; origin: Point; at: Point } | null>(null)
   const [measure, setMeasure] = useState<Measure>({ phase: 'idle' })
@@ -285,6 +292,15 @@ function Room({ layout }: { layout: StageLayout }) {
             {measure.phase === 'running'
               ? <MenuButton onClick={() => setMeasure({ ...measure, phase: 'end' })}>Stop and save</MenuButton>
               : <MenuButton onClick={() => setMeasure({ phase: 'start' })}>Measure 10 min</MenuButton>}
+            <button type="button" onClick={() => setFightKind(fightKind === 'random' ? 'miniboss' : fightKind === 'miniboss' ? 'boss' : 'random')}
+              className="flex min-h-11 items-center justify-between rounded-sm bg-sunken px-3 text-ink">
+              <span>Fight</span><span className="font-semibold text-accent">{FIGHT_LABEL[fightKind]}</span>
+            </button>
+            <MenuButton onClick={() => {
+              engine.current?.stop()
+              setPaused(false)
+              setFight({ kind: fightKind, level: scene === 'dungeon' ? floor : 1, seed: 9_001 + fights.current++ })
+            }}>Start fight</MenuButton>
             <MenuButton onClick={() => void navigate('/')}>Leave</MenuButton>
             <MenuButton primary onClick={() => setPaused(false)}>Resume</MenuButton>
           </div>
@@ -304,6 +320,13 @@ function Room({ layout }: { layout: StageLayout }) {
             <MenuButton onClick={() => (measure.phase === 'start' ? startPlay(null) : void endPlay(null))}>Without battery</MenuButton>
           </form>
         </div>
+      )}
+
+      {fight && engine.current && (
+        <Suspense fallback={null}>
+          <FightScreen layout={layout} renderer={engine.current.webgl} party={engine.current.partySources()} kind={fight.kind} level={fight.level} seed={fight.seed}
+            onDone={() => { setFight(null); engine.current?.resize(layout.width, layout.height, window.devicePixelRatio || 1); engine.current?.start() }} />
+        </Suspense>
       )}
 
       {(measure.phase === 'saving' || measure.phase === 'done') && (

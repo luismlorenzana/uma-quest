@@ -1,7 +1,9 @@
 # Fights
 
-> **Status: 2026-11-08, Q8 (D13).** The fight engine as built: rules only, in `@quest/domain/fight`. Nothing draws a fight
-> yet; Q9's fight screen plays these rules' events. Visual page: [previews/fights.html](previews/fights.html).
+> **Status: 2026-11-08, Q8 (D13) and Q9 (D20).** The fight engine (rules, in `@quest/domain/fight`) and the fight screen
+> that plays its events, on stand-in foes, weapons and battle set until ChatGPT's Q16, UA8 and Q7 land. Try one in the test
+> room: pause → **Fight** (forest foes, the mini-boss or the boss) → **Start fight**. Visual page:
+> [previews/fights.html](previews/fights.html).
 
 ## The short answer
 
@@ -78,6 +80,22 @@ are uma-platform's [format.md](https://github.com/luismlorenzana/uma-platform/bl
 
 **Refusals** (an action the engine won't take, with the state unchanged): `terminal`, `invalid-actor` (including a
 downed Uma), `already-acted`, `invalid-target`, `invalid-skill`, `insufficient-mp`, `invalid-state`, `limit-not-ready`.
+
+## The screen (Q9)
+
+| | |
+|---|---|
+| **The layout** | The forest's battle set (its far layer, a ground strip and mid props, from the biome kit), the five on the right in two staggered columns facing left (the Warrior and the Spell Blade in front), the foes on the left facing right, a big one in the middle of their side (hd2d.md §3.2). Same camera and pixel grid as the field |
+| **The party's stats** | Until the design spec (Q17), the five fight as the Tier 1 classes of their callings (Warrior: Brawler, Healer: Cleric, Mage, Summoner, Spellblade) at the fight's level, from a table frozen from uma-rpg's balance member (Lv 1–10). In the test room a fight is Lv 1, or the floor's number in the dungeon scene |
+| **The foes** | The forest's bestiary, built at the level by the copied foe builder: a beetle (a guard), a wolf (a skirmisher) and a sprout (a caster), each with its element and weaknesses; the boar (the mini-boss, with a wolf) and the guardian (the boss, with two sprouts). A random fight is two or three regulars from its seed. Stand-in bodies drawn in code to Q16's contract until its art lands |
+| **Playing an action** | Its cues are grouped into acts: the actor plays her action (a blade swings, the lance thrusts, the bow shoots, a tome casts; a foe attacks or casts by its move's channel), each hit landing on the action's `impact` or `release` frame and the action repeating for extra hits; the target plays `hurt`, a fallen one `down` (held), a revived one `down` backwards; Breaks, waves, phases and the result show between acts. Numbers pop where they land |
+| **Held items** | Her first weapon in her hand at each frame's grip and angle, before or behind her by the frame's `hold`, her fist drawn again over the handle (format.md §4, §9). Code-drawn placeholders until UA8's `held/` |
+| **Weary** | An Uma under a quarter of her HP stands `weary` between acts (format.md §7.3) |
+| **Commands** | For the Uma whose turn it is: **Attack**, **Skill** (her loadout, with MP), **Guard** (the most hurt friend), **Limit** (when full and she has one). Tap a foe to aim at it. A Spell Blade's and a Summoner's act is made a pair for them |
+| **Readouts** | The party strip (HP, MP, Limit), and over each foe its HP, shields (or **Broken**) and its intent with its target |
+| **Speeds** | **1×, 2×, 4×** scale every action and pause. **Auto** plays each Uma's turn. **Skip** ends the act playing now, or on Auto the whole fight at once |
+| **The end** | **Victory** or **Defeat**, the rounds, **Continue**; each Uma's HP and MP are carried out for the run (DN12, Q11) |
+| **Reduced motion** | No shakes or flashes are drawn; numbers still show |
 
 ## The copy
 

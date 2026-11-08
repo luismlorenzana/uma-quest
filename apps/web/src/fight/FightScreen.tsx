@@ -1,0 +1,239 @@
+// The fight screen (Q9, R10): the fight stage on the canvas and the slice's own controls over it (SL10): the party strip,
+// the foes' intents and shields, the commands, the speeds, Skip and Auto, and the result. Rules come from the copied
+// engine; this screen only plays its cues and sends the player's acts.
+import {
+  actFor, applyBattleAction, autoAction, battleActionsLeft, BATTLE_LIMIT_MAX, createBattle, fightCarry, forestFight, skillChoices, SLICE_PARTY,
+  sliceParty, type BattleAction, type BattleCue, type BattleState, type FightCarry, type FightKind,
+} from '@quest/domain/fight'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { WebGLRenderer } from 'three'
+import type { ActorSource } from '../sprites/actor'
+import type { StageLayout } from '../stage/turn'
+import { applyShown, groupCues, shownFrom, type Shown } from './playback'
+import { FightStage } from './stage'
+
+export interface FightResult { outcome: 'victory' | 'loss'; carry: FightCarry[]; rounds: number }
+
+interface Popup { key: number; id: string; text: string; tone: 'hit' | 'weak' | 'heal' | 'mp' | 'note' }
+
+const CALLING: Record<string, string> = Object.fromEntries(SLICE_PARTY.map((p) => [String(p.outfitId), p.calling.charAt(0).toUpperCase() + p.calling.slice(1)]))
+const SPEEDS = [1, 2, 4] as const
+
+export default function FightScreen({ layout, renderer, party, kind, level, seed, carry, onDone }: {
+  layout: StageLayout
+  renderer: WebGLRenderer
+  /** The five's sets in party order. */
+  party: readonly ActorSource[]
+  kind: FightKind
+  level: number
+  seed: number
+  carry?: readonly FightCarry[]
+  onDone: (result: FightResult) => void
+}) {
+  const input = useMemo(() => forestFight(kind, level, seed, sliceParty(level, carry ?? [])), [kind, level, seed, carry])
+  const stage = useRef<FightStage | null>(null)
+  const state = useRef<BattleState>(createBattle(input).state)
+  const shown = useRef<Map<string, Shown>>(shownFrom(state.current))
+  const [, redraw] = useState(0)
+  const [phase, setPhase] = useState<'start' | 'choose' | 'playing' | 'over'>('start')
+  const [auto, setAuto] = useState(false)
+  const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1)
+  const [menu, setMenu] = useState<'main' | 'skills'>('main')
+  const [target, setTarget] = useState<string | null>(null)
+  const [popups, setPopups] = useState<Popup[]>([])
+  const [banner, setBanner] = useState<string | null>(null)
+  const popupKey = useRef(0)
+  const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+  // The stage borrows the field's renderer for the fight.
+  useEffect(() => {
+    const sources = new Map(input.allies.map((a, i) => [a.id, party[i]!] as const))
+    const s = new FightStage({ renderer, input, party: sources, reducedMotion: reduced })
+    stage.current = s
+    s.resize(layout.width, layout.height, window.devicePixelRatio || 1)
+    s.start()
+    if (new URLSearchParams(window.location.search).has('debug')) (window as { questFight?: FightStage }).questFight = s
+    const first = createBattle(input)
+    state.current = first.state
+    shown.current = shownFrom(first.state)
+    void s.play(groupCues(first.cues, input), () => undefined).then(() => setPhase('choose'))
+    return () => { s.dispose(); stage.current = null }
+    // One stage for the fight's life.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => stage.current?.resize(layout.width, layout.height, window.devicePixelRatio || 1), [layout])
+  useEffect(() => stage.current?.setSpeed(speed), [speed])
+
+  const pop = useCallback((id: string, text: string, tone: Popup['tone']) => {
+    const key = ++popupKey.current
+    setPopups((p) => [...p, { key, id, text, tone }])
+    window.setTimeout(() => setPopups((p) => p.filter((x) => x.key !== key)), 900 / speed)
+  }, [speed])
+
+  const onCue = useCallback((cue: BattleCue) => {
+    applyShown(shown.current, cue, input)
+    if (cue.kind === 'hit') pop(cue.targetId, String(cue.amount), cue.weak ? 'weak' : 'hit')
+    else if (cue.kind === 'heal') pop(cue.targetId, cue.label === 'Revived' ? 'Revived' : `+${cue.amount ?? 0}`, 'heal')
+    else if (cue.kind === 'mp') pop(cue.targetId, `+${cue.amount ?? 0} MP`, 'mp')
+    else if (cue.kind === 'break') pop(cue.targetId, 'Break', 'weak')
+    else if (cue.kind === 'status' && cue.label) pop(cue.targetId, cue.label, 'note')
+    else if (cue.kind === 'limit' || cue.kind === 'summon' || cue.kind === 'wave' || cue.kind === 'phase') setBanner(cue.label ?? null)
+    else if (cue.kind === 'result') setBanner(cue.label === 'victory' ? 'Victory' : 'Defeat')
+    redraw((n) => n + 1)
+  }, [input, pop])
+
+  const actor = state.current.units.find((u) => u.side === 'ally' && u.hp > 0 && battleActionsLeft(state.current, u.id) > 0)
+  const ally = actor ? input.allies.find((a) => a.id === actor.id) : undefined
+  const foes = state.current.units.filter((u) => u.side === 'enemy' && u.hp > 0)
+  const aim = target && foes.some((f) => f.id === target) ? target : foes[0]?.id ?? ''
+
+  const settle = useCallback((next: BattleState) => {
+    state.current = next
+    shown.current = shownFrom(next)
+    for (const a of input.allies) {
+      const s = shown.current.get(a.id)
+      stage.current?.setWeary(a.id, !!s && !s.down && s.hp / s.maxHp < 0.25)
+    }
+    setMenu('main')
+    setBanner(null)
+    setPhase(next.outcome === 'active' ? 'choose' : 'over')
+  }, [input])
+
+  const send = useCallback(async (action: BattleAction) => {
+    const step = applyBattleAction(state.current, action)
+    if (step.error) { setBanner(step.error === 'insufficient-mp' ? 'Not enough MP' : 'Not now'); return }
+    setPhase('playing')
+    await stage.current?.play(groupCues(step.cues, input), onCue)
+    settle(step.state)
+  }, [input, onCue, settle])
+
+  // Auto plays each Uma's act as her turn comes.
+  useEffect(() => {
+    if (phase !== 'choose' || !auto || !actor) return
+    const timer = window.setTimeout(() => void send(autoAction(state.current, actor.id)), 60)
+    return () => window.clearTimeout(timer)
+  }, [phase, auto, actor, send])
+
+  /** Skip: on Auto, the whole fight to its end at once; otherwise the act playing now. */
+  const skip = () => {
+    if (!auto) { stage.current?.skip(); return }
+    stage.current?.skip()
+    let s = state.current
+    for (let n = 0; n < 2_000 && s.outcome === 'active'; n++) {
+      const a = s.units.find((u) => u.side === 'ally' && u.hp > 0 && battleActionsLeft(s, u.id) > 0)
+      if (!a) break
+      const step = applyBattleAction(s, autoAction(s, a.id))
+      if (step.error) break
+      s = step.state
+    }
+    stage.current?.settle(s)
+    settle(s)
+  }
+
+  const limitAct = ally && actor && actor.limit >= BATTLE_LIMIT_MAX
+    ? ([{ kind: 'limit', actorId: ally.id, targetId: aim }, ...(ally.inherits ?? []).map((i) => ({ kind: 'limit', actorId: ally.id, targetId: aim, hero: i.limit }))] as BattleAction[])
+      .find((a) => !applyBattleAction(state.current, a).error)
+    : undefined
+  const hurtFriend = ally ? input.allies.filter((a) => a.id !== ally.id && !(shown.current.get(a.id)?.down))
+    .sort((a, b) => (shown.current.get(a.id)!.hp / shown.current.get(a.id)!.maxHp) - (shown.current.get(b.id)!.hp / shown.current.get(b.id)!.maxHp))[0] : undefined
+  const inset = layout.insets
+  const at = (id: string) => stage.current?.project(id) ?? null
+  const intents = new Map(state.current.intents.map((i) => [i.enemyId, i] as const))
+  const moveLabel = (foeId: string, moveId: string) => {
+    const f = [...input.enemies, ...(input.waves ?? []).flat()].find((e) => e.id === foeId)
+    return [...(f?.moves ?? []), ...(f?.phaseTwo?.moves ?? [])].find((m) => m.id === moveId)?.label ?? ''
+  }
+
+  return (
+    <div className="absolute inset-0" data-testid="fight">
+      {/* Foes: a tap aims at one; above each, its shield and what it will do. */}
+      {[...shown.current.entries()].filter(([id, s]) => s.present && !s.down && !input.allies.some((a) => a.id === id)).map(([id, s]) => {
+        const p = at(id)
+        if (!p) return null
+        const intent = intents.get(id)
+        const toward = intent ? (intent.targetId === 'all' ? 'All' : CALLING[intent.targetId] ?? '') : ''
+        return (
+          <button key={id} type="button" aria-label={`Aim at ${id}`} onClick={() => setTarget(id)}
+            className={`absolute flex w-28 -translate-x-1/2 flex-col items-center gap-0.5 rounded-md p-1 text-[11px] text-white ${aim === id && phase === 'choose' ? 'bg-accent/40' : 'bg-black/35'}`}
+            style={{ left: p.x, top: Math.max(inset.top + 40, p.y - 34) }}>
+            <span className="h-1.5 w-full rounded bg-black/50"><span className="block h-full rounded bg-danger" style={{ width: `${(s.hp / s.maxHp) * 100}%` }} /></span>
+            <span>{s.broken ? 'Broken' : '◆'.repeat(Math.min(8, s.shield))}</span>
+            {intent && <span className="truncate opacity-90">{moveLabel(id, intent.moveId)}{toward ? ` → ${toward}` : ''}</span>}
+          </button>
+        )
+      })}
+
+      {/* Numbers where they land. */}
+      {popups.map((p) => {
+        const q = at(p.id)
+        if (!q) return null
+        const color = p.tone === 'weak' ? 'text-warning' : p.tone === 'heal' ? 'text-success' : p.tone === 'mp' ? 'text-info' : p.tone === 'note' ? 'text-white/80' : 'text-white'
+        return <span key={p.key} className={`pointer-events-none absolute -translate-x-1/2 font-display text-lg font-bold drop-shadow ${color}`} style={{ left: q.x, top: q.y + 10 }}>{p.text}</span>
+      })}
+
+      {banner && <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-4 py-1.5 font-display text-base font-bold text-white" style={{ top: inset.top + 12 }}>{banner}</div>}
+
+      {/* Speed, Auto and Skip. */}
+      <div className="absolute flex gap-2" style={{ top: inset.top + 10, right: inset.right + 10 }}>
+        <button type="button" className="min-h-11 min-w-11 rounded-full bg-black/45 px-3 text-sm font-bold text-white" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]!)}>{speed}×</button>
+        <button type="button" aria-pressed={auto} className={`min-h-11 rounded-full px-3 text-sm font-bold ${auto ? 'bg-accent text-accent-ink' : 'bg-black/45 text-white'}`} onClick={() => setAuto(!auto)}>Auto</button>
+        <button type="button" className="min-h-11 rounded-full bg-black/45 px-3 text-sm font-bold text-white" onClick={skip}>Skip</button>
+      </div>
+
+      {/* The party strip. */}
+      <div className="absolute flex gap-1.5" style={{ left: inset.left + 10, bottom: inset.bottom + 10 }}>
+        {input.allies.map((a) => {
+          const s = shown.current.get(a.id)!
+          const u = state.current.units.find((x) => x.id === a.id)
+          return (
+            <div key={a.id} className={`w-[84px] rounded-md p-1.5 text-[11px] text-white ${actor?.id === a.id && phase === 'choose' ? 'bg-accent/50' : 'bg-black/50'} ${s.down ? 'opacity-50' : ''}`}>
+              <div className="font-semibold">{CALLING[a.id]}</div>
+              <div className="mt-0.5 h-1.5 rounded bg-black/50"><div className="h-full rounded bg-success" style={{ width: `${(s.hp / s.maxHp) * 100}%` }} /></div>
+              <div className="mt-0.5 flex justify-between"><span>{s.hp}</span><span className="text-info">{s.mp} MP</span></div>
+              <div className="mt-0.5 h-1 rounded bg-black/50"><div className="h-full rounded bg-accent" style={{ width: `${((u?.limit ?? 0) / BATTLE_LIMIT_MAX) * 100}%` }} /></div>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* The commands, for the Uma whose turn it is. */}
+      {phase === 'choose' && !auto && ally && (
+        <div className="absolute flex w-56 flex-col gap-1.5 rounded-lg bg-panel/95 p-2 shadow-2" style={{ right: inset.right + 10, bottom: inset.bottom + 10 }}>
+          <div className="flex justify-between text-sm font-semibold"><span>{CALLING[ally.id]}</span><span className="text-info">{shown.current.get(ally.id)?.mp} MP</span></div>
+          {menu === 'main' ? (
+            <div className="grid grid-cols-2 gap-1.5">
+              <Cmd onClick={() => void send(actFor(ally, aim, {}))}>Attack</Cmd>
+              <Cmd onClick={() => setMenu('skills')}>Skill</Cmd>
+              <Cmd disabled={!hurtFriend} onClick={() => hurtFriend && void send({ kind: 'guard', actorId: ally.id, targetId: hurtFriend.id })}>Guard</Cmd>
+              <Cmd disabled={!limitAct} onClick={() => limitAct && void send(limitAct)}>Limit</Cmd>
+            </div>
+          ) : (
+            <div className="flex max-h-44 flex-col gap-1 overflow-y-auto">
+              {skillChoices(ally).map((sk) => (
+                <Cmd key={sk.ref.id} disabled={(shown.current.get(ally.id)?.mp ?? 0) < sk.mp} onClick={() => void send(actFor(ally, aim, { skill: sk.ref }))}>
+                  <span className="flex w-full justify-between"><span className="truncate">{sk.label}</span><span className="text-info">{sk.mp}</span></span>
+                </Cmd>
+              ))}
+              <Cmd onClick={() => setMenu('main')}>Back</Cmd>
+            </div>
+          )}
+        </div>
+      )}
+
+      {phase === 'over' && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+          <div className="flex w-64 flex-col gap-3 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Fight over">
+            <p className="font-display text-xl font-bold">{state.current.outcome === 'victory' ? 'Victory' : 'Defeat'}</p>
+            <p className="text-sm text-ink-soft">Round {state.current.round}</p>
+            <button type="button" className="min-h-11 rounded-sm bg-accent font-semibold text-accent-ink"
+              onClick={() => onDone({ outcome: state.current.outcome === 'victory' ? 'victory' : 'loss', carry: fightCarry(state.current), rounds: state.current.round })}>Continue</button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Cmd({ children, disabled, onClick }: { children: React.ReactNode; disabled?: boolean; onClick: () => void }) {
+  return <button type="button" disabled={disabled} onClick={onClick} className="min-h-11 rounded-sm bg-sunken px-2 text-sm font-semibold text-ink disabled:opacity-40">{children}</button>
+}

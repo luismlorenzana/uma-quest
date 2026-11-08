@@ -57,6 +57,14 @@ describe('the atlas player (format.md §6–§7)', () => {
     expect(p.frameIndex).toBe(2)
     expect(p.held).toBe(true)
   })
+  it('plays an action backwards for a revive, ending on its first frame with no other events', () => {
+    const p = new AtlasPlayer(testSet())
+    p.play('down', { reverse: true })
+    expect(p.frameIndex).toBe(2)
+    const events = p.tick(10_000)
+    expect(p.frameIndex).toBe(0)
+    expect(events.map((e) => e.kind)).toEqual(['end'])
+  })
   it('shows a still and keeps it', () => {
     const p = new AtlasPlayer(testSet())
     expect(p.show('turnaround', 1)).toBe(true)

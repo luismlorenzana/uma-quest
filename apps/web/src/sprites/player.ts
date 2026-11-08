@@ -9,6 +9,8 @@ export interface PlayOptions {
   speed?: number
   /** Extra hits in one act: the `repeat` range plays again this many times (format.md §6). */
   repeats?: number
+  /** Play the frames last to first, once, with no events: a revive is `down` backwards (format.md §7.1). */
+  reverse?: boolean
 }
 
 /** A still frame (a turnaround) shows until another action plays. */
@@ -23,6 +25,7 @@ export class AtlasPlayer {
   private repeatsLeft = 0
   private holding = false
   private ended = false
+  private reverse = false
   private events: SpriteEvent[] = []
 
   constructor(private readonly set: Pick<SpriteSet, 'actions'>) {}
@@ -36,7 +39,7 @@ export class AtlasPlayer {
   play(name: string, options: PlayOptions = {}): boolean {
     const action = this.set.actions[name]
     if (!action || action.frames.length === 0) return false
-    if (name === this.name && action.loop && !this.ended) { this.speed = options.speed ?? 1; return true }
+    if (name === this.name && action.loop && !this.ended && !options.reverse) { this.speed = options.speed ?? 1; return true }
     this.action = action
     this.name = name
     this.index = 0
@@ -45,6 +48,8 @@ export class AtlasPlayer {
     this.repeatsLeft = options.repeats ?? 0
     this.holding = false
     this.ended = false
+    this.reverse = options.reverse ?? false
+    if (this.reverse) { this.index = action.frames.length - 1; return true }
     this.enter(0)
     return true
   }
@@ -89,6 +94,12 @@ export class AtlasPlayer {
 
   private advance(): boolean {
     const a = this.action!, { hold, repeat } = a.events
+    if (this.reverse) {
+      if (this.index > 0) { this.index--; return true }
+      this.ended = true
+      this.events.push({ kind: 'end', frame: 0 })
+      return false
+    }
     if (hold && this.index === hold[1]) {
       // Loop the hold's frames until released (a spell charging, a guard held, lying down).
       this.holding = true

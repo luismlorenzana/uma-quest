@@ -21,3 +21,6 @@ export {
 export { FOREST_ROOMS } from './dungeon/forest-rooms'
 export { FLOOR_PLAN, floorProblems, generateDungeon, generateFloor, MAX_ATTEMPTS, SLOT, type Dungeon, type Floor, type FloorRoom } from './dungeon/generate'
 export { fightSeed, mix, rng, type Rng } from './dungeon/rng'
+
+export { actFor, skillChoices, SLICE_LEVELS, SLICE_PARTY, sliceParty } from './slice/party'
+export { FOREST_BODIES, forestFight, forestFoes, type FightKind, type FoeBody } from './slice/foes'

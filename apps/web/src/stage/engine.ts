@@ -149,6 +149,11 @@ export class StageEngine {
 
   get sceneName(): SceneName { return this.world.name }
 
+  /** The renderer, lent to the fight stage while the field is stopped (Q9). */
+  get webgl(): WebGLRenderer { return this.renderer }
+  /** The party's sets in party order, for a fight (the stand-ins where a set hasn't loaded). */
+  partySources(): ActorSource[] { return this.party.map((a) => a.current) }
+
   /** The test dungeon's floor shown (1–5), and the next one, round again after the fifth. */
   get floorNumber(): number { return this.floor }
   nextFloor(): void {

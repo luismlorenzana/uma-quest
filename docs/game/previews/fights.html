@@ -80,7 +80,7 @@
 <main>
   <h1>uma-quest: fights</h1>
   <p>The fight engine as built (<a href="../fights.md">fights.md</a>, Q8, D13): uma-rpg's engine copied at 35b4477, engine v21, in <code>@quest/domain/fight</code>. The rules produce events and the screen (Q9) only plays them back. Two uma-quest rules on top: HP carries between a dungeon's fights (DN12), and heals and revives can be cast outside a fight (DN13).</p>
-  <nav><a href="#round">A round</a><a href="#carry">Carried HP</a><a href="#field">Healing outside</a><a href="#events">The events</a><a href="#copy">The copy</a></nav>
+  <nav><a href="#round">A round</a><a href="#screen">The screen</a><a href="#carry">Carried HP</a><a href="#field">Healing outside</a><a href="#events">The events</a><a href="#copy">The copy</a></nav>
 
   <section class="card" id="round">
     <h2>A round</h2>
@@ -162,6 +162,31 @@
       <tr><td><code>limit</code></td><td>A Limit Break</td><td>The <code>limit</code> action and its cut-in; its hits follow</td></tr>
       <tr><td><code>summon</code></td><td>A summon arrives or acts</td><td>The summon's card effect</td></tr>
     </table>
+  </section>
+
+  <section class="card" id="screen">
+    <h2>The screen (Q9)</h2>
+    <svg class="fit" viewBox="0 0 852 393" style="min-width:0" role="img" aria-label="The landscape fight: foes on the left facing right, the five on the right in two staggered columns facing left, the party strip bottom left, commands bottom right">
+      <rect x="0" y="0" width="852" height="393" fill="var(--sunken)" rx="18"/>
+      <rect x="0" y="210" width="852" height="183" fill="var(--success-wash)" opacity="0.7"/>
+      <g fill="var(--danger-wash)" stroke="var(--danger)"><rect x="120" y="160" width="56" height="56" rx="10"/><rect x="200" y="190" width="56" height="56" rx="10"/><rect x="90" y="215" width="56" height="56" rx="10"/></g>
+      <g fill="var(--accent-wash)" stroke="var(--accent)"><rect x="560" y="170" width="34" height="56" rx="7"/><rect x="560" y="236" width="34" height="56" rx="7"/><rect x="660" y="150" width="34" height="56" rx="7"/><rect x="680" y="205" width="34" height="56" rx="7"/><rect x="660" y="260" width="34" height="56" rx="7"/></g>
+      <g font-size="11" fill="var(--ink)"><text x="100" y="150">◆◆◆ Strike the front → Warrior</text><text x="560" y="140">front pair · back three</text></g>
+      <g fill="var(--panel)" stroke="var(--hairline-strong)"><rect x="18" y="320" width="76" height="56" rx="8"/><rect x="100" y="320" width="76" height="56" rx="8"/><rect x="182" y="320" width="76" height="56" rx="8"/><rect x="264" y="320" width="76" height="56" rx="8"/><rect x="346" y="320" width="76" height="56" rx="8"/></g>
+      <text x="22" y="312" font-size="11" class="soft">party strip: HP, MP, Limit</text>
+      <rect x="636" y="290" width="200" height="88" rx="10" fill="var(--panel)" stroke="var(--hairline-strong)"/>
+      <g font-size="12" fill="var(--ink)"><text x="650" y="315">Attack</text><text x="740" y="315">Skill</text><text x="650" y="352">Guard</text><text x="740" y="352">Limit</text></g>
+      <g font-size="11" fill="var(--ink)"><text x="700" y="30">1×  Auto  Skip</text></g>
+    </svg>
+    <table>
+      <tr><th>Cue</th><th>Played as</th></tr>
+      <tr><td>An Uma's hit</td><td>Her weapon action (swing, thrust, shoot, cast) to its impact or release; extra hits repeat; the target's <code>hurt</code></td></tr>
+      <tr><td>A foe's move</td><td>Its attack or cast by the move's channel; its hits land on impact</td></tr>
+      <tr><td>ko · revive</td><td><code>down</code> held · <code>down</code> backwards</td></tr>
+      <tr><td>break · recover · phase · wave · result</td><td><code>break</code> loop · back to idle · <code>phase</code> · the next wave enters · <code>victory</code></td></tr>
+      <tr><td>Numbers</td><td>Damage (weak in amber), heals, MP, Break, statuses, where they land</td></tr>
+    </table>
+    <p class="note">The five fight as the Tier 1 classes of their callings at the fight's level (a table frozen from uma-rpg) until Q17; the forest's foes are a beetle, a wolf, a sprout, the boar (mini-boss) and the guardian (boss). Stand-in foes, weapons and battle set until Q16, UA8 and Q7. 1×, 2×, 4×, Auto and Skip.</p>
   </section>
 
   <section class="card" id="copy">
