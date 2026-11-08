@@ -145,7 +145,7 @@ A test room drawn by the new engine: the turned stage, the camera, the stick, a 
 | [Q3](#q3) | **The HD-2D research moves here**: uma-rpg's hd2d.md (HD1–HD10) and its page move to `docs/design/`, revised for the 256 full-colour sprites; uma-rpg keeps a pointer. | Claude | S | H168 closed ✓ | Done (D12) |
 | [Q4](#q4) | **The stage**: three.js on demand, the turned stage, the camera, the stick and buttons, battery saver, the React overlay, and the measurement recorder. | Claude | L | Q14 | Done (D14) |
 | [Q5](#q5) | **The world builder and the kit spec**: Code builds the 3D world from a kit's 2D tiles and flat props, with painted light, a few live lights, fog, tilt-shift and bloom; the kit spec for ChatGPT. | Claude | L | Q4 | Done (D15) |
-| [Q6](#q6) | **Sprites in the engine**: Batch 1's sets from master data's `outfit-sprites`, the atlas played with the face layer and blinks, five in single file, tinted, with soft shadows. | Claude | M | Q4, UA5 (stand-in until then) | Waiting |
+| [Q6](#q6) | **Sprites in the engine**: Batch 1's sets from master data's `outfit-sprites`, the atlas played with the face layer and blinks, five in single file, tinted, with soft shadows. | Claude | M | Q4, UA5 (stand-in until then) | Done (D16) |
 | [Q7](#q7) | **Art: the forest kit**: The forest biome kit to Q5's spec, with its battle set, authored in full colour and released in uma-art. | ChatGPT | M | Q5 (the kit spec) | Waiting |
 | KL1 | **The landscape kit layout** *(uma-platform)*: A uma-kit minor for landscape screens, requested from Q4; needed by Phase 5, not the slice (SL10). | Claude | M | Q4 (the request) | To write |
 | UA5 | **Batch 1's sprites published** *(uma-platform)*: The sprite-only publish into master data. Q6 loads from it. | Claude | M | UA2 ✓, UA4 ✓, your approval ✓ | Ready |
@@ -301,7 +301,9 @@ Done 2026-11-08: [kits.md](kits.md) and the manual's [world.md](../game/world.md
 
 ### Q6
 
-**Sprites in the engine** · Claude · M · Needs: Q4, UA5 (stand-in until then) · Waiting
+**Sprites in the engine** · Claude · M · Needs: Q4, UA5 · **Done (D16)**
+
+Done 2026-11-08: the manual's [sprites.md](../game/sprites.md); the owner's measured plays are the open step.
 
 **Delivers:**
 
