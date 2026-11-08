@@ -109,3 +109,35 @@ describe('town geometry', () => {
     expect(g.lights.length).toBe(3)
   })
 })
+
+describe('front walls cut away (D18)', () => {
+  // A room with a pillar, its south wall row, and a corridor leaving through it flanked by walls.
+  const room = tiny(['#####', '#...#', '#.#.#', '#...#', '##.##', '_#.#_'])
+  const g = roomGeometry(room, biome)
+  const topAt = (x: number, z: number) => g.faces.find((f) => isTop(f) && f.corners[0]!.x === x && f.corners[2]!.z === z)?.corners[0]!.y
+  it('cuts a south-edge wall down to a kerb, and the corridor flanks behind it', () => {
+    expect(topAt(1, 4)).toBe(0.25)
+    expect(topAt(3, 4)).toBe(0.25)
+    expect(topAt(1, 5)).toBe(0.25)
+    expect(topAt(3, 5)).toBe(0.25)
+  })
+  it('keeps back walls, side walls and pillars full height', () => {
+    expect(topAt(2, 0)).toBe(2)
+    expect(topAt(0, 2)).toBe(2)
+    expect(topAt(2, 2)).toBe(2)
+  })
+})
+
+describe('a generated floor', () => {
+  it('builds from the biome kit and walks from its entrance', async () => {
+    const { FOREST_ROOMS, generateDungeon } = await import('@quest/domain')
+    const { walkWorld, heightAt } = await import('./walk')
+    const floor = generateDungeon({ id: 'f', biome: 'forest', level: 1, seed: 7, designs: FOREST_ROOMS }).floors[0]!
+    const geo = roomGeometry(floor, biome)
+    expect(geo.faces.length).toBeGreaterThan(500)
+    expect(geo.props.map((p) => p.frame)).toEqual(expect.arrayContaining(['stairs-up', 'waystone', 'spring', 'stairs-down']))
+    const w = walkWorld(floor, geo.blocked)
+    expect(w.grid.walkable(floor.start.x, floor.start.z)).toBe(true)
+    expect(heightAt(w, floor.start.x + 0.5, floor.start.z + 0.5)).toBe(0)
+  })
+})

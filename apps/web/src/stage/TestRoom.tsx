@@ -63,6 +63,7 @@ function Room({ layout }: { layout: StageLayout }) {
   const [saver, setSaver] = useState(initialSaver)
   const [auto, setAuto] = useState(false)
   const [scene, setScene] = useState<SceneName>('room')
+  const [floor, setFloor] = useState(1)
   const [paused, setPaused] = useState(false)
   const [stick, setStick] = useState<{ id: number; origin: Point; at: Point } | null>(null)
   const [measure, setMeasure] = useState<Measure>({ phase: 'idle' })
@@ -202,7 +203,7 @@ function Room({ layout }: { layout: StageLayout }) {
     setMeasure({ phase: 'saving' })
     try {
       const m = buildMeasurement({
-        id: crypto.randomUUID(), build: APP_BUILD_ID, scene: scene === 'room' ? 'test-room' : 'test-town', startedAt, endedAt: new Date().toISOString(),
+        id: crypto.randomUUID(), build: APP_BUILD_ID, scene: scene === 'room' ? 'test-room' : scene === 'town' ? 'test-town' : 'test-dungeon', startedAt, endedAt: new Date().toISOString(),
         durationMs: record.activeMs, fps: record.stats(), loads: loads.current, chunks: { ...(await chunkSizes()), ...spriteBytes.current },
         device: { dpr: window.devicePixelRatio || 1, width: layout.width, height: layout.height, saver, standalone: standalone() },
         battery: batteryStart !== null && end !== null ? { start: batteryStart, end } : null,
@@ -263,7 +264,7 @@ function Room({ layout }: { layout: StageLayout }) {
         <pre data-testid="stage-debug" className="pointer-events-none absolute rounded bg-black/60 p-2 text-[11px] leading-tight text-white"
           style={{ right: inset.right + 8, top: inset.top + 8 }}>
           {[`x ${debug.leader.x.toFixed(2)} z ${debug.leader.z.toFixed(2)} y ${debug.leader.y.toFixed(2)}`,
-            `${debug.scene} · ${debug.fps} fps · ${debug.drawCalls} calls · ${debug.triangles} tris`,
+            `${debug.scene}${debug.floor ? ` ${debug.floor}` : ''} · ${debug.fps} fps · ${debug.drawCalls} calls · ${debug.triangles} tris`,
             `party ${debug.party.join(' ')} · ${debug.action}`,
             `lights ${debug.lights} · effects ${debug.effects ? 'on' : 'off'}`,
             `${debug.device.width}×${debug.device.height} @${debug.device.ratio} · saver ${debug.saver ? 'on' : 'off'}`,
@@ -277,9 +278,10 @@ function Room({ layout }: { layout: StageLayout }) {
             <p className="font-display text-lg font-bold">Paused</p>
             <ToggleRow label="Battery saver" on={saver} onChange={setSaver} />
             <ToggleRow label="Auto-walk" on={auto} onChange={setAuto} />
-            <button type="button" onClick={() => setScene(scene === 'room' ? 'town' : 'room')} className="flex min-h-11 items-center justify-between rounded-sm bg-sunken px-3 text-ink">
-              <span>Scene</span><span className="font-semibold text-accent">{scene === 'room' ? 'Room' : 'Town'}</span>
+            <button type="button" onClick={() => setScene(scene === 'room' ? 'town' : scene === 'town' ? 'dungeon' : 'room')} className="flex min-h-11 items-center justify-between rounded-sm bg-sunken px-3 text-ink">
+              <span>Scene</span><span className="font-semibold text-accent">{scene === 'room' ? 'Room' : scene === 'town' ? 'Town' : `Dungeon · ${floor}`}</span>
             </button>
+            {scene === 'dungeon' && <MenuButton onClick={() => { engine.current?.nextFloor(); setFloor(engine.current?.floorNumber ?? 1) }}>Next floor</MenuButton>}
             {measure.phase === 'running'
               ? <MenuButton onClick={() => setMeasure({ ...measure, phase: 'end' })}>Stop and save</MenuButton>
               : <MenuButton onClick={() => setMeasure({ phase: 'start' })}>Measure 10 min</MenuButton>}

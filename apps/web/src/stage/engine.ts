@@ -10,7 +10,7 @@ import { facingOf, type Facing } from '../sprites/facing'
 import { standInSet } from '../sprites/standInSet'
 import { tintAt, type TintLight } from '../sprites/tint'
 import { FOLLOW_GAP, Trail } from '../sprites/trail'
-import type { KitAtlas } from '@quest/domain'
+import { FOREST_ROOMS, generateDungeon, type Dungeon, type KitAtlas } from '@quest/domain'
 import { CAMERA_PITCH, cameraOffset, deviceSize, follow, frustum, snapToGrid, TEXELS_PER_UNIT } from './camera'
 import { FpsRecorder, FramePacer, SAVER_FPS } from './frames'
 import { STILL, type Move } from './input'
@@ -21,7 +21,9 @@ import { roomGeometry, townGeometry, type LightSource } from './world/geometry'
 import { drawStandInKit, standInKitAtlas } from './world/standInKit'
 import { autoMove, heightAt, walk, walkWorld, type Spot, type WalkWorld } from './world/walk'
 
-export type SceneName = 'room' | 'town'
+export type SceneName = 'room' | 'town' | 'dungeon'
+/** The test dungeon's seed (Q10): a fixed forest dungeon to walk before Q11. */
+export const TEST_DUNGEON_SEED = 2026
 /** Live lights at once: the four nearest the party (Q5). */
 export const LIVE_LIGHTS = 4
 
@@ -29,6 +31,8 @@ interface World { name: SceneName; group: Group; walk: WalkWorld; lights: LightS
 
 export interface EngineDebug {
   scene: SceneName
+  /** The test dungeon's floor, in the dungeon scene. */
+  floor: number | null
   /** The party's outfit ids, leader first (the stand-ins are 9002xx). */
   party: number[]
   action: string
@@ -57,6 +61,8 @@ export class StageEngine {
   private recorder = new FpsRecorder()
   private device = { width: 1, height: 1, ratio: 1 }
   private world!: World
+  private dungeon: Dungeon | null = null
+  private floor = 1
   private readonly kits = new Map<string, { kit: KitAtlas; page: CanvasTexture }>()
   private readonly live: PointLight[] = []
   private effects: Effects | null = null
@@ -119,15 +125,19 @@ export class StageEngine {
       this.scene.remove(this.world.group)
       this.world.group.traverse((o) => { const m = o as Mesh; m.geometry?.dispose(); (m.material as MeshBasicMaterial | undefined)?.dispose?.() })
     }
-    const { kit, page } = this.kitFor(name === 'room' ? 'biome' : 'town')
-    const geo = name === 'room' ? roomGeometry(TEST_ROOM, kit) : townGeometry(TEST_TOWN, kit)
+    const { kit, page } = this.kitFor(name === 'town' ? 'town' : 'biome')
+    if (name === 'dungeon') this.dungeon ??= generateDungeon({ id: 'test-forest', biome: 'forest', level: 1, seed: TEST_DUNGEON_SEED, designs: FOREST_ROOMS })
+    const floor = this.dungeon?.floors[this.floor - 1]
+    const design = name === 'room' ? TEST_ROOM : name === 'town' ? TEST_TOWN : floor!
+    const geo = name === 'town' ? townGeometry(TEST_TOWN, kit) : roomGeometry(name === 'room' ? TEST_ROOM : floor!, kit)
     const group = buildWorld(geo, kit, [page])
     this.scene.add(group)
     const entrance = TEST_ROOM.spots.find((s) => s.kind === 'entrance')!, spawn = TEST_TOWN.markers.find((m) => m.kind === 'spawn')!
-    const start = name === 'room' ? { x: entrance.x + 0.5, z: entrance.z + 0.5 } : { x: spawn.x + 0.5, z: spawn.z + 0.5 }
-    this.world = { name, group, walk: walkWorld(name === 'room' ? TEST_ROOM : TEST_TOWN, geo.blocked), lights: geo.lights,
-      loop: name === 'room' ? TEST_ROOM_LOOP : TEST_TOWN_LOOP, start }
-    const fog = name === 'room' ? '#16241f' : '#232a38'
+    const at = name === 'room' ? entrance : name === 'town' ? spawn : floor!.start
+    const start = { x: at.x + 0.5, z: at.z + 0.5 }
+    this.world = { name, group, walk: walkWorld(design, geo.blocked), lights: geo.lights,
+      loop: name === 'room' ? TEST_ROOM_LOOP : name === 'town' ? TEST_TOWN_LOOP : [], start }
+    const fog = name === 'town' ? '#232a38' : '#16241f'
     this.scene.background = new Color(fog)
     this.scene.fog = new Fog(fog, 34, 52)
     this.at = { ...start }
@@ -138,6 +148,13 @@ export class StageEngine {
   }
 
   get sceneName(): SceneName { return this.world.name }
+
+  /** The test dungeon's floor shown (1–5), and the next one, round again after the fifth. */
+  get floorNumber(): number { return this.floor }
+  nextFloor(): void {
+    this.floor = this.floor % 5 + 1
+    if (this.world.name === 'dungeon') this.load('dungeon')
+  }
 
   /** Puts the published sets on the party, leader first (Q6); a missing one keeps its stand-in. */
   setParty(sources: readonly (ActorSource | null)[]): void {
@@ -273,7 +290,7 @@ export class StageEngine {
 
   get debug(): EngineDebug {
     const info = this.renderer.info.render
-    return { scene: this.world.name, party: this.party.map((a) => a.outfitId), action: this.party[0]?.action ?? '', lights: this.live.filter((l) => l.intensity > 0).length, effects: !this.saver,
+    return { scene: this.world.name, floor: this.world.name === 'dungeon' ? this.floor : null, party: this.party.map((a) => a.outfitId), action: this.party[0]?.action ?? '', lights: this.live.filter((l) => l.intensity > 0).length, effects: !this.saver,
       leader: { ...this.at, y: heightAt(this.world.walk, this.at.x, this.at.z) }, drawCalls: info.calls, triangles: info.triangles, saver: this.saver,
       device: { ...this.device }, fps: this.recent.length }
   }

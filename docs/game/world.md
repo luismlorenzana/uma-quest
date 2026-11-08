@@ -25,6 +25,7 @@
 | Stairs | Four steps climbing one level, each with its top and its front |
 | A drop | Nothing, or the kit's dark `void` a level below |
 | Faces built | Only tops and south faces: the camera never turns, so east, west and north faces are never seen |
+| Front walls | A wall at the south edge of walkable ground is cut down to a kerb (a quarter level) so it can't hide the party; pillars and back walls stay full (Q10, D18) |
 | Props | Upright cards at a tile's middle, stretched like the sprites; the dungeon's pieces on their spots, decorations on `prop` spots; a blocking prop closes its tile |
 | Town buildings | A front of modules a level per column (a door on the ground storey, a wall and a window a storey elsewhere), a roof slope to a ridge over the middle, a flat roof behind it, a sign beside an inn's or shop's door |
 | Drawing | The ground and walls merged into one mesh a kit page, the props into another: the room draws in **20** calls with the effects on, the town in **4** with battery saver |

@@ -13,7 +13,7 @@ const RADIUS = 0.3
 /** What she walks: the design's grid with buildings and blocking props closed. */
 export interface WalkWorld { grid: Grid }
 
-export function walkWorld(design: RoomDesign | TownDesign, blocked: ReadonlySet<string>): WalkWorld {
+export function walkWorld(design: Pick<RoomDesign, 'cells' | 'heights'> | TownDesign, blocked: ReadonlySet<string>): WalkWorld {
   const base = 'buildings' in design ? townGrid(design) : gridOf(design)
   const grid: Grid = { ...base, walkable: (x, z) => base.walkable(x, z) && !blocked.has(`${x},${z}`) }
   return { grid }
@@ -64,6 +64,7 @@ export function walk(w: WalkWorld, at: Spot, move: Move, dt: number, dash: boole
 
 /** The move toward Auto-walk's next waypoint, and which waypoint that is (advancing within 0.2 tiles of it). */
 export function autoMove(loop: readonly Spot[], at: Spot, target: number): { move: Move; target: number } {
+  if (loop.length === 0) return { move: { x: 0, y: 0 }, target: 0 }
   let i = target % loop.length
   let p = loop[i]!
   if (Math.hypot(p.x - at.x, p.z - at.z) < 0.2) { i = (i + 1) % loop.length; p = loop[i]! }

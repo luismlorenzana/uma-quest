@@ -28,7 +28,7 @@ map (DN18), and thousands of seeds can be tested.
   are reached by stairs inside the room. Tags say what a room can be: `start` (has `entrance` and `waystone` spots, and a
   `spring` spot), `end` (an `exit-down` spot, and a `miniboss` spot for floor 3's), `boss-room` (a `boss` spot), and
   ordinary rooms (`chest` and `prop` spots).
-- **A floor** is rooms in slots on a small grid (slots 20 tiles apart, a room ≤ 16 × 16 centred in its slot), joined by
+- **A floor** is rooms in slots on a small grid (slots 18 tiles apart, a room ≤ 16 × 16 centred in its slot, so the largest rooms are two tiles apart), joined by
   corridors one tile wide between facing sockets: out of one socket, across the gap, and in at the other, with a turn in
   the gap when they don't line up. The rooms are linked as a random spanning tree over the chosen slots plus at most one
   extra link, so floors have a loop now and then. A socket no corridor uses is walled off. The floor is one grid in the

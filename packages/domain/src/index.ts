@@ -17,3 +17,7 @@ export {
   KIT_REQUIRED, KIT_ROLES, KIT_SIZES, KIT_TILE, kitMissing, KitParseError, kitVariants, parseKitAtlas, pickVariant,
   type KitAtlas, type KitFrame, type KitLight, type KitRole,
 } from './world/kit'
+
+export { FOREST_ROOMS } from './dungeon/forest-rooms'
+export { FLOOR_PLAN, floorProblems, generateDungeon, generateFloor, MAX_ATTEMPTS, SLOT, type Dungeon, type Floor, type FloorRoom } from './dungeon/generate'
+export { fightSeed, mix, rng, type Rng } from './dungeon/rng'

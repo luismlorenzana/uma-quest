@@ -21,6 +21,21 @@ export interface WorldGeometry {
 }
 
 const STEPS = 4
+/** A front wall's height when cut away (D18): a kerb, a quarter of a level. */
+export const KERB = 0.25
+
+/** A wall at the south edge of walkable ground, which would hide what stands behind it from the 35° camera, is cut down to
+ * a kerb (D18): its south side isn't walkable, and walkable ground lies just north of it (through at most two more walls,
+ * the flanks of a corridor leaving the room). Pillars, with ground on both sides, and back walls stay full height. */
+export function isFrontWall(g: Grid, x: number, z: number): boolean {
+  if (g.kind(x, z) !== 'wall' || g.walkable(x, z + 1)) return false
+  for (let k = 1; k <= 3; k++) {
+    if (g.walkable(x, z - k)) return true
+    if (g.kind(x, z - k) !== 'wall' || z - k < 0) return false
+  }
+  return false
+}
+const wallTop = (g: Grid, x: number, z: number): number => g.level(x, z) + (isFrontWall(g, x, z) ? KERB : WALL_LEVELS)
 const FULL: [number, number, number, number] = [0, 0, 1, 1]
 const v = (x: number, y: number, z: number): Vec3 => ({ x, y, z })
 /** A top face over x0..x1, z0..z1 at height y; its texture's top edge is toward the back. */
@@ -35,7 +50,7 @@ function southEdge(g: Grid, x: number, z: number, u = 0.5): number {
   if (x < 0 || z < 0 || x >= g.w || z >= g.d) return -1
   const k = g.kind(x, z), l = g.level(x, z)
   if (k === 'void') return -1
-  if (k === 'wall') return l + WALL_LEVELS
+  if (k === 'wall') return wallTop(g, x, z)
   if (k === 'stairs-s') return l + 1
   if (k === 'stairs-e') return l + Math.ceil(u * STEPS) / STEPS
   if (k === 'stairs-w') return l + Math.ceil((1 - u) * STEPS) / STEPS
@@ -65,7 +80,8 @@ function risers(kit: KitAtlas, x: number, z: number, y0: number, y1: number, fac
 function southFace(g: Grid, kit: KitAtlas, x: number, z: number, own: number, faces: Face[]): void {
   const below = Math.max(-1, northEdge(g, x, z + 1))
   if (own <= below) return
-  if (g.kind(x, z) === 'wall') {
+  if (g.kind(x, z) === 'wall' && isFrontWall(g, x, z)) risers(kit, x, z, below, own, faces)
+  else if (g.kind(x, z) === 'wall') {
     // The wall's own face covers its top two levels; anything below it shows risers.
     const wallBase = own - WALL_LEVELS, from = Math.max(below, wallBase)
     faces.push(front(pickVariant(kitVariants(kit, 'wall'), x, z)!, x, x + 1, z + 1, from, own, [0, (from - wallBase) / WALL_LEVELS, 1, 1]))
@@ -101,7 +117,7 @@ function grid(g: Grid, kit: KitAtlas, faces: Face[]): void {
     const k = g.kind(x, z), l = g.level(x, z)
     if (k === 'void') { if (kit.frames.void) faces.push(top('void', x, x + 1, z, z + 1, -1)); continue }
     if (k.startsWith('stairs')) { stairs(g, kit, x, z, faces); continue }
-    const height = k === 'wall' ? l + WALL_LEVELS : l
+    const height = k === 'wall' ? wallTop(g, x, z) : l
     faces.push(top(k === 'wall' ? 'wall-top' : pickVariant(floors, x, z)!, x, x + 1, z, z + 1, height))
     southFace(g, kit, x, z, height, faces)
   }
@@ -125,7 +141,8 @@ function place(kit: KitAtlas, frame: string, x: number, z: number, level: number
 }
 
 /** A room design built from a biome kit. */
-export function roomGeometry(design: RoomDesign, kit: KitAtlas): WorldGeometry {
+/** A room design, or any grid in its format (a generated floor), built from a biome kit. */
+export function roomGeometry(design: Pick<RoomDesign, 'cells' | 'heights' | 'spots'>, kit: KitAtlas): WorldGeometry {
   const g = gridOf(design)
   const out: WorldGeometry = { w: g.w, d: g.d, faces: [], props: [], lights: [], blocked: new Set() }
   grid(g, kit, out.faces)
