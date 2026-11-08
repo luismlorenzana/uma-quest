@@ -3,7 +3,7 @@
 > **Status: 2026-11-08, after D23.** **M1 is met** (Q14). M2's code is in (Q3–Q6) and waits only on ChatGPT's forest kit
 > (Q7); the owner skips the measured plays, and runs record themselves instead (D21). **M3's code is done** (Q8–Q12): the
 > stand-in chapter plays from town to the forest's boss and back, saved as save v3, on stand-in kits and foes until
-> ChatGPT's Q7, Q15 and Q16. **Next: M4's packets (Q13, Q17)**, written before M4 starts, and Q18 (UA8's held weapons). **The current
+> ChatGPT's Q7, Q15 and Q16. **M4's packets are written** (Q13, Q17); **Q18 (UA8's held weapons) is next**, then Q17. **The current
 > initiative is [the first slice](../design/first-slice.md)** (SL1–SL17, [page](../design/previews/first-slice.html)): its
 > requirements and every planned task, from the hello app (Q14) to a slice you play and we measure (Q13).
 >
@@ -20,7 +20,7 @@
 Each task becomes a packet in [tasks/](tasks/), written by a uma-quest session from
 [first-slice.md](../design/first-slice.md), which has every task's deliverables and checks. Packet ids continue from Q19
 (Q3–Q17 are the doc's, Q18 the first after them); decision numbers continue from D24.
-**M1's, M2's and M3's packets are written** (D10, D17); M4's (Q13, Q17) are written before M4.
+**Every packet of the first slice is written** (D10, D17, D24): M4's Q13 and Q17 too.
 
 | Milestone | Id | What | Who | Size | Needs | State |
 |---|---|---|---|---|---|---|
@@ -38,8 +38,8 @@ Each task becomes a packet in [tasks/](tasks/), written by a uma-quest session f
 | | Q15 | [Art: the Warrior region's town kit](tasks/Q15-town-kit.md) (ChatGPT, uma-art) | ChatGPT | M | Q5's kit spec ✓ | **Ready** |
 | | Q16 | [Art: the slice's foes and their contract](tasks/Q16-slice-foes.md) (ChatGPT, uma-art) | ChatGPT | M | Q8 ✓, Q5 ✓ | **Ready** |
 | | Q18 | [UA8's held weapons in fights](tasks/Q18-held-weapons.md) | Claude | S | Q9 ✓, UA8 ✓ | **Ready** |
-| M4, measured | Q13 | The slice, measured | Claude | S | Q11, Q12 | To write |
-| | Q17 | The design spec (the plan's Phase 4) | Claude | L | Q13 (to finish) | To write |
+| M4, measured | Q13 | [The slice, measured](tasks/Q13-slice-measured.md) | Claude | S | Q11 ✓, Q12 ✓; best after Q7, Q15, Q16, Q18 | **Ready** (waits on the owner's play) |
+| | Q17 | [The design spec (the plan's Phase 4)](tasks/Q17-design-spec.md) | Claude | L | Q13 (to finish) | **Ready** (start now) |
 
 **Order:** Q14 first; Q3 and Q8 can run beside it. Then Q4 → Q5 → Q6, the art from Q5's spec, and the slice. The full
 order and the critical path are in [the doc](../design/first-slice.md#the-order).
