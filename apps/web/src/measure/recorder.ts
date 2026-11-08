@@ -16,8 +16,9 @@ export interface PlayInput {
   chunks: Record<string, number>
   battery: { start: number; end: number } | null
   /** A run's floor (Q11): kind `run` with its fights. */
-  kind?: 'play' | 'run'
+  kind?: 'play' | 'run' | 'town'
   fights?: number
+  marks?: string[]
 }
 
 const ms = (n: number): number => Math.round(n * 10) / 10

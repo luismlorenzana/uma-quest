@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uma-quest: the story</title>
+<!-- The manual's story page (docs/game/story.md, Q12, D23) as a desktop page: the script format, the runner, the stand-in chapter and the world map. Self-contained, light and dark. -->
+<style>
+  :root {
+    --page: #edf1f6; --panel: #fff; --raised: #f3f6fa; --sunken: #e4eaf2;
+    --ink: #101a24; --ink-soft: #5a6b84; --ink-faint: #8a98ac;
+    --accent: #d39a2b; --accent-wash: #fbf1dd; --info: #2f6fe0; --info-wash: #e3ecfc; --success: #2f7a4f;
+    --success-wash: #e1f1e7; --danger: #c23b33; --danger-wash: #fbe7e5;
+    --hairline: rgb(16 26 36 / 0.08); --hairline-strong: rgb(16 26 36 / 0.16);
+    --radius: 12px; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+      --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+      --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+      --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2c1513;
+      --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+    --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+    --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+    --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2c1513;
+    --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, 'Inter', sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font: 700 24px/1.2 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; margin: 0 0 6px; }
+  h2 { font: 700 17px/1.25 ui-rounded, system-ui, sans-serif; margin: 0 0 10px; }
+  p, li { color: var(--ink-soft); max-width: 86ch; }
+  a { color: var(--info); }
+  code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--sunken); padding: 1px 5px; border-radius: 5px; color: var(--ink); }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 20px; }
+  nav a { font: 600 12px system-ui; padding: 6px 12px; border-radius: 999px; background: var(--sunken); color: var(--ink-soft); text-decoration: none; }
+  .card { background: var(--panel); border-radius: var(--radius); padding: 16px; box-shadow: 0 1px 0 var(--hairline-strong); margin-bottom: 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .scroll { overflow-x: auto; }
+  svg { display: block; width: 100%; height: auto; min-width: 860px; }
+  svg text { font: 12px system-ui, sans-serif; fill: var(--ink); }
+  svg .soft { fill: var(--ink-soft); font-size: 11px; }
+  svg .title { font: 700 13px system-ui, sans-serif; }
+  .box { fill: var(--raised); stroke: var(--hairline-strong); }
+  .box.phone { fill: var(--accent-wash); stroke: color-mix(in srgb, var(--accent) 50%, transparent); }
+  .box.cloud { fill: var(--info-wash); stroke: color-mix(in srgb, var(--info) 40%, transparent); }
+  .box.data { fill: var(--success-wash); stroke: color-mix(in srgb, var(--success) 40%, transparent); }
+  .wire { stroke: var(--ink-faint); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  th { font: 700 12px system-ui; color: var(--ink-soft); background: var(--raised); }
+  td.step { font-weight: 700; white-space: nowrap; }
+  .tag { display: inline-block; font: 700 11px system-ui; padding: 2px 8px; border-radius: 999px; }
+  .tag.push { background: var(--info-wash); color: var(--info); }
+  .tag.adopt { background: var(--success-wash); color: var(--success); }
+  .tag.none { background: var(--sunken); color: var(--ink-soft); }
+  .tag.new { background: var(--accent-wash); color: var(--accent); }
+  .rule { border-left: 3px solid var(--danger); padding: 6px 12px; background: var(--danger-wash); border-radius: 0 8px 8px 0; margin: 6px 0; color: var(--ink); }
+  .phone-mock { width: 260px; border-radius: 28px; background: var(--sunken); padding: 14px; margin: 0 auto; border: 1px solid var(--hairline-strong); }
+  .phone-mock .bar { display: flex; align-items: center; gap: 8px; padding: 6px; border-bottom: 1px solid var(--hairline); }
+  .phone-mock .disc { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #1b1406; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .phone-mock h3 { text-align: center; font: 700 20px ui-rounded, system-ui; margin: 14px 0 10px; }
+  .phone-mock .rows { background: var(--panel); border-radius: 10px; padding: 2px 10px; }
+  .phone-mock .row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--hairline); font-size: 12px; }
+  .phone-mock .row:last-child { border-bottom: 0; }
+  .phone-mock .row span:first-child { color: var(--ink-soft); }
+  .phone-mock .btn { margin-top: 10px; text-align: center; padding: 9px; border-radius: 10px; background: var(--panel); font-size: 12px; font-weight: 600; border: 1px solid var(--hairline-strong); }
+  .note { font-size: 12px; color: var(--ink-faint); }
+  svg.fit { min-width: 0; }
+  :root { --wall: #7b7f8c; --floor: #5b8a4e; --raised-floor: #87b06e; --stairs: #a0a2ad; }
+  .floor svg { max-width: 520px; margin: 0 auto; }
+  .hud { position: relative; aspect-ratio: 19.5 / 9; max-width: 760px; margin: 0 auto 10px; border-radius: 22px; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 70%, #3f6a3a, #16241f 70%); border: 1px solid var(--hairline-strong); color: #fff; font: 600 11px system-ui; }
+  .hud .chip { position: absolute; background: rgb(0 0 0 / 0.45); border-radius: 999px; padding: 6px 10px; }
+  .hud .round { position: absolute; border-radius: 50%; display: grid; place-items: center; background: rgb(0 0 0 / 0.45); font-weight: 800; }
+  .hud .meter { width: 110px; height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.25); margin-top: 4px; overflow: hidden; }
+  .hud .meter i { display: block; height: 100%; width: 62%; background: #f5a524; }
+  .hud .uma { width: 48px; background: rgb(0 0 0 / 0.45); border-radius: 5px; padding: 4px; font-size: 10px; }
+  .hud .bar { height: 4px; border-radius: 2px; background: rgb(255 255 255 / 0.25); margin-top: 3px; overflow: hidden; }
+  .hud .bar i { display: block; height: 100%; }
+  .hud .walker { position: absolute; width: 14px; height: 30px; border-radius: 6px 6px 3px 3px; background: #e8d2b0; box-shadow: 0 2px 0 rgb(0 0 0 / 0.3); }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  .flow span { background: var(--raised); border: 1px solid var(--hairline-strong); border-radius: 10px; padding: 6px 10px; font-size: 12px; color: var(--ink); }
+  .flow b { color: var(--ink-faint); }
+</style>
+<style>
+  .box2 { background: var(--raised); border: 1px solid var(--hairline-strong); border-radius: 10px; padding: 10px 12px; }
+  .tbox { display: flex; gap: 12px; align-items: flex-start; background: #101820; color: #fff; border-radius: 12px; padding: 12px; max-width: 560px; }
+  .tbox .pic { width: 72px; height: 72px; border-radius: 8px; background: repeating-linear-gradient(45deg, #2a3442, #2a3442 6px, #323e4f 6px, #323e4f 12px); flex: none; }
+  .tbox b { color: var(--accent); font-size: 13px; }
+  .tbox p { color: #fff; margin: 4px 0 0; }
+  .bubble { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #101820; font-weight: 800; border: 2px solid #101820; margin-right: 6px; }
+  .wmap { position: relative; height: 220px; border-radius: 14px; background: radial-gradient(ellipse at 40% 60%, #4f7a45, #2c4a33 55%, #1b2b24); }
+  .wmap .pl { position: absolute; transform: translate(-50%,-50%); background: rgb(0 0 0 / .55); color: #fff; border-radius: 10px; padding: 8px 12px; font: 700 12px system-ui; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>uma-quest: the story</h1>
+  <p>How chapters are written and played (<a href="../story.md">story.md</a>, Q12, D23). Written stories are private (CM16); git holds the format and a stand-in chapter with no story in it.</p>
+  <nav><a href="#format">The format</a><a href="#box">The text box</a><a href="#chapter">The stand-in chapter</a><a href="#map">The world map</a></nav>
+  <div class="grid2">
+    <section class="card" id="format">
+      <h2>Scenes as data (CM17)</h2>
+      <table>
+        <tr><th>Step</th><th>Plays as</th></tr>
+        <tr><td class="step">line</td><td>The text box: portrait, name, ≤ 160 characters; a tap moves on</td></tr>
+        <tr><td class="step">emote</td><td>She turns to the camera, her bubble shows, the emote plays (nod, surprise, laugh, sad, angry, wave)</td></tr>
+        <tr><td class="step">walk · face</td><td>She walks to a tile, or turns</td></tr>
+        <tr><td class="step">camera</td><td>Pan to a tile and hold, or back to the leader; cut under reduced motion</td></tr>
+        <tr><td class="step">wait · flag</td><td>A pause; a story flag set or cleared in the save</td></tr>
+      </table>
+      <p class="note">Triggers: <code>talk</code> at a town marker, <code>arrive</code> in a place, <code>boss</code> before the dungeon's boss. Each scene needs some flags and must not have others. Skip plays the rest at once and keeps every flag.</p>
+    </section>
+    <section class="card" id="box">
+      <h2>The text box and bubbles</h2>
+      <div class="tbox"><div class="pic" aria-label="portrait from master data"></div><div><b>Her name, from master data</b><p>There you are! Something is wrong in the forest east of town.</p></div></div>
+      <p style="margin-top:12px"><span class="bubble">!</span><span class="bubble">?</span><span class="bubble">…</span><span class="bubble">♪</span><span class="bubble">💧</span><span class="bubble">💢</span><span class="bubble">♥</span><span class="bubble">z</span></p>
+      <p class="note">Speakers are outfit ids: the name is her character's English name and the portrait her outfit's bust, both read from master data at run time, never from git. The bubbles are uma-art 2.22.0's eight (UA8), drawn at one texel a device pixel over her head (here, stand-in marks).</p>
+    </section>
+  </div>
+  <section class="card" id="chapter">
+    <h2>The stand-in chapter</h2>
+    <table>
+      <tr><th>Scene</th><th>Where, when</th><th>What happens</th><th>Sets</th></tr>
+      <tr><td class="step">opening</td><td>Town: Talk to the townsperson by the well</td><td>A wave, trouble in the forest, a surprised lead, a nod; the camera pans to the gate and back</td><td><code>stand-in.opened</code> · open</td></tr>
+      <tr><td class="step">guardian</td><td>Forest floor 5: walking into the boss</td><td>The lead, the Mage (a sweat drop) and the Healer face the forest guardian</td><td><code>stand-in.boss-met</code>, then the fight</td></tr>
+      <tr><td class="step">(the fight)</td><td>The boss beaten, the chapter open</td><td>—</td><td><code>stand-in.boss</code></td></tr>
+      <tr><td class="step">closing</td><td>Town: arriving with the boss beaten</td><td>The townsperson walks over; a laugh, a heart, a wave</td><td><code>stand-in.done</code> · done</td></tr>
+    </table>
+    <div class="flow" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">
+      <span class="box2">Talk in town</span><b>→</b><span class="box2">world map</span><b>→</b><span class="box2">the forest, five floors</span><b>→</b><span class="box2">the guardian's scene and fight</span><b>→</b><span class="box2">world map</span><b>→</b><span class="box2">closing in town</span>
+    </div>
+  </section>
+  <section class="card" id="map">
+    <h2>The world map (CM24)</h2>
+    <div class="wmap" role="img" aria-label="The world map: the Warrior town and the forest joined by a road">
+      <div class="pl" style="left:30%;top:58%">⌂ Warrior town</div>
+      <div class="pl" style="left:72%;top:38%">♣ The forest · Lv 1<br><span style="font-weight:400;opacity:.8">Run · floor 3</span></div>
+    </div>
+    <p class="note">A screen, not a walked field: tap a reached place, or one next to it. Home's <b>Play</b> goes to the town (or the open run); <b>Leave the forest</b> and the town's gate come here. Save v3 keeps the places reached.</p>
+  </section>
+</main>
+</body>
+</html>

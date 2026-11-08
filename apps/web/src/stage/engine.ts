@@ -10,7 +10,7 @@ import { facingOf, type Facing } from '../sprites/facing'
 import { standInSet } from '../sprites/standInSet'
 import { tintAt, type TintLight } from '../sprites/tint'
 import { FOLLOW_GAP, Trail } from '../sprites/trail'
-import { FOREST_ROOMS, generateDungeon, type Dungeon, type Floor, type Grid, type KitAtlas, type Tile } from '@quest/domain'
+import { FOREST_ROOMS, generateDungeon, type Dungeon, type Floor, type Grid, type KitAtlas, type Tile, type TownDesign } from '@quest/domain'
 import { CAMERA_PITCH, cameraOffset, deviceSize, follow, frustum, snapToGrid, TEXELS_PER_UNIT } from './camera'
 import { FpsRecorder, FramePacer, SAVER_FPS } from './frames'
 import { STILL, type Move } from './input'
@@ -31,6 +31,15 @@ interface World { name: SceneName; group: Group; walk: WalkWorld; lights: LightS
 
 /** A foe standing visible on a run's floor (DN9): the mini-boss or the boss, on its spot. */
 export interface FieldFoe { kind: 'miniboss' | 'boss'; x: number; z: number; source: ActorSource }
+/** A townsperson (Q12): who she is, her set, and where she stands or the route she walks. */
+export interface TownFolk { outfitId: number; source: ActorSource; stand?: Tile; route?: readonly Tile[] }
+/** How fast townsfolk stroll, in tiles a second, and how long they pause at each point of their route. */
+const FOLK_SPEED = 1.2
+const FOLK_PAUSE = 1.2
+/** Where a bubble sits over a traveler's feet, in world units (format.md §7.4). */
+const HEAD_Y = 2.15
+interface Body { actor: SpriteActor; x: number; z: number; facing: Facing; moving: boolean }
+interface Folk extends Body { outfitId: number; route: Spot[]; leg: number; pause: number; home: Spot | null }
 /** What the leader did this frame, for the run's rules (Q11). */
 export interface StepInfo { at: Spot; moved: number; dash: boolean; dt: number }
 
@@ -90,6 +99,13 @@ export class StageEngine {
   private path: Spot[] | null = null
   private pathIndex = 0
   private onPathEnd: (() => void) | null = null
+  private folk: Folk[] = []
+  private partyIds: number[] = []
+  private sceneMode = false
+  private walks = new Map<SpriteActor, { to: Spot; done: () => void }>()
+  private emotes = new Map<SpriteActor, { left: number; done: () => void }>()
+  private camPan: { from: Spot & { y: number }; to: (Spot & { y: number }) | null; t: number; ms: number; done: () => void } | null = null
+  private camHold: (Spot & { y: number }) | null = null
 
   constructor(private readonly canvas: HTMLCanvasElement, options: { saver: boolean; onFirstFrame?: () => void }) {
     this.saver = options.saver
@@ -134,6 +150,7 @@ export class StageEngine {
   load(name: SceneName): void {
     this.dropWorld()
     this.clearFoes()
+    this.clearFolk()
     this.floorShown = null
     const { kit, page } = this.kitFor(name === 'town' ? 'town' : 'biome')
     if (name === 'dungeon') this.dungeon ??= generateDungeon({ id: 'test-forest', biome: 'forest', level: 1, seed: TEST_DUNGEON_SEED, designs: FOREST_ROOMS })
@@ -178,6 +195,7 @@ export class StageEngine {
   loadFloor(floor: Floor, at: Tile, opened: ReadonlySet<string>, foes: readonly FieldFoe[]): void {
     this.dropWorld()
     this.clearFoes()
+    this.clearFolk()
     this.floorShown = floor
     this.floor = floor.floor
     this.buildFloor(floor, opened)
@@ -188,6 +206,135 @@ export class StageEngine {
       this.foes.push({ kind: f.kind, x: f.x + 0.5, z: f.z + 0.5, actor })
     }
     this.placeParty({ x: at.x + 0.5, z: at.z + 0.5 })
+  }
+
+  /** A town (Q12): built from the town kit, its townsfolk standing or strolling their routes, the party arriving on `at`. */
+  loadTown(design: TownDesign, at: Tile, folk: readonly TownFolk[]): void {
+    this.dropWorld()
+    this.clearFoes()
+    this.clearFolk()
+    this.floorShown = null
+    const { kit, page } = this.kitFor('town')
+    const geo = townGeometry(design, kit)
+    const group = buildWorld(geo, kit, [page])
+    this.scene.add(group)
+    const start = { x: at.x + 0.5, z: at.z + 0.5 }
+    this.world = { name: 'town', group, walk: walkWorld(design, geo.blocked), lights: geo.lights, loop: [], start }
+    this.scene.background = new Color('#232a38')
+    this.scene.fog = new Fog('#232a38', 34, 52)
+    for (const f of folk) {
+      const actor = new SpriteActor(f.source)
+      this.scene.add(actor.group, actor.shadowMesh)
+      const route = (f.route ?? []).map((t) => ({ x: t.x + 0.5, z: t.z + 0.5 }))
+      const home = f.stand ? { x: f.stand.x + 0.5, z: f.stand.z + 0.5 } : null
+      const first = home ?? route[0] ?? start
+      this.folk.push({ outfitId: f.outfitId, actor, x: first.x, z: first.z, facing: 'front', moving: false, route, leg: route.length > 1 ? 1 : 0, pause: 0, home })
+    }
+    this.placeParty(start)
+  }
+
+  /** A townsperson's set arrived: she swaps her stand-in for it. */
+  setFolkSource(outfitId: number, source: ActorSource): void {
+    for (const f of this.folk) if (f.outfitId === outfitId) f.actor.setSource(source)
+  }
+
+  private clearFolk(): void {
+    for (const f of this.folk) { this.scene.remove(f.actor.group, f.actor.shadowMesh); f.actor.dispose() }
+    this.folk = []
+  }
+
+  /** The townsperson nearest the leader within `reach` tiles, by outfit id. */
+  folkNear(reach: number): number | null {
+    let best: Folk | null = null, bestD = reach
+    for (const f of this.folk) { const d = Math.hypot(f.x - this.at.x, f.z - this.at.z); if (d <= bestD) { best = f; bestD = d } }
+    return best?.outfitId ?? null
+  }
+
+  /** The party's outfit ids in field order, leader first, whatever sets have loaded: how scenes find each one. */
+  setPartyOrder(ids: readonly number[]): void { this.partyIds = [...ids] }
+
+  // --- Scenes (Q12, CM17): everyone a puppet the scene runner moves --------------------------------------------------
+
+  /** Starts a scene: the party stops following, and townsfolk stop strolling, until `endScene`. */
+  beginScene(): void {
+    this.sceneMode = true
+    this.path = null
+    this.move = STILL
+    this.dash = false
+  }
+
+  /** Ends a scene: the leader leads from where she stands, the others falling in behind; the camera follows her again. */
+  endScene(): void {
+    this.sceneMode = false
+    this.camPan = null
+    this.camHold = null
+    for (const [, w] of this.walks) w.done()
+    for (const [actor, e] of this.emotes) { actor.releaseHold(); actor.setManual(false); e.done() }
+    this.walks.clear()
+    this.emotes.clear()
+    const lead = this.spots[0]!
+    this.at = { x: lead.x, z: lead.z }
+    const last = this.spots.at(-1)!
+    this.trail = new Trail({ x: last.x, z: last.z }, 0)
+    for (let i = this.spots.length - 2; i >= 0; i--) this.trail.push(this.spots[i]!)
+  }
+  get inScene(): boolean { return this.sceneMode }
+
+  private bodyOf(outfitId: number): Body | null {
+    const i = this.partyIds.indexOf(outfitId)
+    if (i >= 0 && this.party[i]) return Object.assign(this.spots[i]!, { actor: this.party[i]! }) as unknown as Body
+    return this.folk.find((f) => f.outfitId === outfitId) ?? null
+  }
+
+  /** Puts someone on a tile, facing a way. */
+  placeActor(outfitId: number, at: Tile, facing?: Facing): void {
+    const b = this.bodyOf(outfitId)
+    if (!b) return
+    b.x = at.x + 0.5
+    b.z = at.z + 0.5
+    if (facing) b.facing = facing
+    if (this.partyIds[0] === outfitId) this.at = { x: b.x, z: b.z }
+  }
+
+  faceActor(outfitId: number, facing: Facing): void {
+    const b = this.bodyOf(outfitId)
+    if (b) b.facing = facing
+  }
+
+  /** Walks someone in a straight line to a tile's middle; resolves when she's there. */
+  walkActor(outfitId: number, to: Tile): Promise<void> {
+    const b = this.bodyOf(outfitId)
+    if (!b) return Promise.resolve()
+    return new Promise((done) => this.walks.set(b.actor, { to: { x: to.x + 0.5, z: to.z + 0.5 }, done }))
+  }
+
+  /** Plays an emote facing the camera (format.md §7.4); resolves when it has played (a loop twice, a hold a moment).
+   * False at once when her set has no such action (a stand-in). */
+  emoteActor(outfitId: number, name: string): Promise<boolean> {
+    const b = this.bodyOf(outfitId)
+    if (!b || !b.actor.hasAction(name)) return Promise.resolve(false)
+    const action = b.actor.current.set.actions[name]!
+    const once = action.frames.reduce((ms, f) => ms + (f.ms ?? 200), 0)
+    const left = action.loop ? Math.max(1000, once * 2) : once + (action.events.hold ? 600 : 150)
+    b.facing = 'front'
+    b.actor.setManual(true, 'front')
+    b.actor.act(name)
+    return new Promise((done) => this.emotes.set(b.actor, { left, done: () => done(true) }))
+  }
+
+  /** A camera beat: pans to a tile and holds there, or back to the leader with `null`; `ms` 0 cuts. */
+  cameraTo(to: Tile | null, ms: number): Promise<void> {
+    const at = to ? { x: to.x + 0.5, z: to.z + 0.5 } : this.at
+    const target = { ...at, y: heightAt(this.world.walk, at.x, at.z) }
+    return new Promise((done) => { this.camPan = { from: { ...this.look }, to: to ? target : null, t: 0, ms: Math.max(1, ms), done } })
+  }
+
+  /** Where someone's head is on the screen, in CSS pixels, for her bubble; null when she isn't here. */
+  headOf(outfitId: number): { x: number; y: number } | null {
+    const b = this.bodyOf(outfitId)
+    if (!b) return null
+    const p = new Vector3(b.x, heightAt(this.world.walk, b.x, b.z) + HEAD_Y, b.z).project(this.camera)
+    return { x: ((p.x + 1) / 2) * this.cssSize.width, y: ((1 - p.y) / 2) * this.cssSize.height }
   }
 
   /** Rebuilds the floor shown with these chests open, the party staying where she stands. */
@@ -237,6 +384,10 @@ export class StageEngine {
   get webgl(): WebGLRenderer { return this.renderer }
   /** The party's sets in party order, for a fight (the stand-ins where a set hasn't loaded). */
   partySources(): ActorSource[] { return this.party.map((a) => a.current) }
+  /** The sets of these outfits, by the field order `setPartyOrder` gave (a fight's own order, Q12). */
+  partySourcesFor(ids: readonly number[]): ActorSource[] {
+    return ids.map((id, i) => this.party[this.partyIds.indexOf(id)]?.current ?? this.party[i]!.current)
+  }
 
   /** The test dungeon's floor shown (1–5), and the next one, round again after the fifth. */
   get floorNumber(): number { return this.floor }
@@ -281,7 +432,8 @@ export class StageEngine {
     this.last = performance.now()
     const tick = (now: number) => {
       this.raf = requestAnimationFrame(tick)
-      const dt = Math.min(0.1, (now - this.last) / 1000)
+      // A frame's time can come in a hair before the clock read at start: never a negative step.
+      const dt = Math.max(0, Math.min(0.1, (now - this.last) / 1000))
       this.last = now
       this.update(dt)
       if (this.pacer.shouldDraw(now)) this.draw(now)
@@ -310,23 +462,76 @@ export class StageEngine {
       this.autoTarget = step.target
       move = step.move
     }
-    if (this.path && move === STILL) move = this.followPath(dt)
-    const was = this.at
-    this.at = walk(this.world.walk, this.at, move, dt, this.dash)
-    this.trail.push(this.at)
-    // Single file (DN24): each follower a gap further back along the leader's path, facing her own way.
-    this.party.forEach((actor, i) => {
-      const was = this.spots[i]!, now = i === 0 ? this.at : this.trail.at(i * FOLLOW_GAP)
-      const dx = now.x - was.x, dz = now.z - was.z, moving = Math.hypot(dx, dz) > 1e-4
-      const facing = moving ? facingOf(dx, dz, was.facing) : was.facing
-      this.spots[i] = { x: now.x, z: now.z, facing, moving }
-      actor.update(dt * 1000, facing, moving, this.dash && moving)
-    })
     for (const f of this.foes) f.actor.update(dt * 1000, 'right', false, false)
-    const moved = Math.hypot(this.at.x - was.x, this.at.z - was.z)
-    this.onStep?.({ at: this.at, moved, dash: this.dash && moved > 0, dt })
-    const y = heightAt(this.world.walk, this.at.x, this.at.z)
-    this.look = { x: follow(this.look.x, this.at.x, dt), y: follow(this.look.y, y, dt), z: follow(this.look.z, this.at.z, dt) }
+    if (this.sceneMode) {
+      this.party.forEach((actor, i) => this.stepPuppet(Object.assign(this.spots[i]!, { actor }) as unknown as Body, dt))
+      for (const f of this.folk) this.stepPuppet(f, dt)
+      const lead = this.spots[0]!
+      this.at = { x: lead.x, z: lead.z }
+    } else {
+      if (this.path && move === STILL) move = this.followPath(dt)
+      const was = this.at
+      this.at = walk(this.world.walk, this.at, move, dt, this.dash)
+      this.trail.push(this.at)
+      // Single file (DN24): each follower a gap further back along the leader's path, facing her own way.
+      this.party.forEach((actor, i) => {
+        const was = this.spots[i]!, now = i === 0 ? this.at : this.trail.at(i * FOLLOW_GAP)
+        const dx = now.x - was.x, dz = now.z - was.z, moving = Math.hypot(dx, dz) > 1e-4
+        const facing = moving ? facingOf(dx, dz, was.facing) : was.facing
+        this.spots[i] = { x: now.x, z: now.z, facing, moving }
+        actor.update(dt * 1000, facing, moving, this.dash && moving)
+      })
+      for (const f of this.folk) this.stepFolk(f, dt)
+      const moved = Math.hypot(this.at.x - was.x, this.at.z - was.z)
+      this.onStep?.({ at: this.at, moved, dash: this.dash && moved > 0, dt })
+    }
+    this.moveCamera(dt)
+  }
+
+  /** The camera: a scene's pan or hold, else following the leader. */
+  private moveCamera(dt: number): void {
+    const leader = { x: this.at.x, y: heightAt(this.world.walk, this.at.x, this.at.z), z: this.at.z }
+    if (this.camPan) {
+      const pan = this.camPan
+      pan.t = Math.min(1, pan.t + (dt * 1000) / pan.ms)
+      const to = pan.to ?? leader, k = pan.t * pan.t * (3 - 2 * pan.t)
+      this.look = { x: pan.from.x + (to.x - pan.from.x) * k, y: pan.from.y + (to.y - pan.from.y) * k, z: pan.from.z + (to.z - pan.from.z) * k }
+      if (pan.t >= 1) { this.camPan = null; this.camHold = pan.to; pan.done() }
+      return
+    }
+    if (this.camHold) { this.look = { ...this.camHold }; return }
+    this.look = { x: follow(this.look.x, leader.x, dt), y: follow(this.look.y, leader.y, dt), z: follow(this.look.z, leader.z, dt) }
+  }
+
+  /** A scene's puppet: her scripted walk, her emote's clock, her pose. */
+  private stepPuppet(b: Body, dt: number): void {
+    const w = this.walks.get(b.actor)
+    if (w) {
+      const dx = w.to.x - b.x, dz = w.to.z - b.z, d = Math.hypot(dx, dz), step = WALK_SPEED * dt
+      if (d <= Math.max(step, 1e-6)) { b.x = w.to.x; b.z = w.to.z; b.moving = false; this.walks.delete(b.actor); w.done() }
+      else { b.x += (dx / d) * step; b.z += (dz / d) * step; b.moving = true; b.facing = facingOf(dx, dz, b.facing) }
+    } else b.moving = false
+    const e = this.emotes.get(b.actor)
+    if (e) {
+      e.left -= dt * 1000
+      if (e.left <= 0) { this.emotes.delete(b.actor); b.actor.releaseHold(); b.actor.setManual(false); e.done() }
+    }
+    b.actor.update(dt * 1000, b.facing, b.moving, false)
+  }
+
+  /** A townsperson's day: standing at home facing the street, or strolling her route with a pause at each point. */
+  private stepFolk(f: Folk, dt: number): void {
+    const target = f.home ?? f.route[f.leg]
+    if (!target || f.pause > 0) { f.pause = Math.max(0, f.pause - dt); f.moving = false }
+    else {
+      const dx = target.x - f.x, dz = target.z - f.z, d = Math.hypot(dx, dz), step = FOLK_SPEED * dt
+      if (d <= Math.max(step, 1e-6)) {
+        f.x = target.x; f.z = target.z; f.moving = false
+        if (f.home) f.facing = 'front'
+        else { f.leg = (f.leg + 1) % f.route.length; f.pause = FOLK_PAUSE }
+      } else { f.x += (dx / d) * step; f.z += (dz / d) * step; f.moving = true; f.facing = facingOf(dx, dz, f.facing) }
+    }
+    f.actor.update(dt * 1000, f.facing, f.moving, false)
   }
 
   /** The move toward the path's next middle, slowing to land on it exactly; past the last, the path ends. */
@@ -369,6 +574,7 @@ export class StageEngine {
     }
     this.party.forEach((actor, i) => stand(actor, this.spots[i]!.x, this.spots[i]!.z))
     for (const foe of this.foes) stand(foe.actor, foe.x, foe.z)
+    for (const f of this.folk) stand(f.actor, f.x, f.z)
     const foot = new Vector3(this.at.x, heightAt(this.world.walk, this.at.x, this.at.z), this.at.z)
     this.placeLights(foot)
     this.renderer.info.reset()
@@ -416,6 +622,7 @@ export class StageEngine {
     this.effects?.dispose()
     for (const a of this.party) a.dispose()
     this.clearFoes()
+    this.clearFolk()
     for (const { page } of this.kits.values()) page.dispose()
     this.scene.traverse((o) => {
       const m = o as Mesh

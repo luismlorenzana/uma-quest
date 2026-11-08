@@ -5,7 +5,8 @@
 import { exploreGoal, roomAt, type Dungeon, type Floor, type Grid, type Run, type Tile } from '@quest/domain'
 import {
   afterFight, beatFoe, castOnRun, changeFloor, drinkSpring, fillDanger, floorLevel, isBeaten, nextFightSeed, openChest, partyLow, roomId, runCarry,
-  runCleared, seeRoom, springLeftMs, touchWaystone, type Encounters, type FightCarry, type FightKind, type FightOutcome, type RpgNodeRef,
+  runCleared, seeRoom, springLeftMs, touchWaystone, type ChestReward, type Encounters, type FightCarry, type FightKind, type FightOutcome,
+  type RpgNodeRef,
 } from '@quest/domain/fight'
 import type { ActorSource } from '../sprites/actor'
 import type { FieldFoe, StepInfo } from '../stage/engine'
@@ -45,6 +46,10 @@ export interface DirectorUi {
   cleared(): void
   leave(): void
   floorDone(stat: FloorStat): void
+  /** A chest's reward, for the save's gold and bag (Q12). */
+  found?(reward: ChestReward): void
+  /** A visible foe beaten: the chapter's boss sets its flag (Q12, CM26). */
+  beaten?(kind: 'miniboss' | 'boss'): void
 }
 
 const visible = (p: Piece): p is Piece & { kind: 'miniboss' | 'boss' } => p.kind === 'miniboss' || p.kind === 'boss'
@@ -165,6 +170,7 @@ export class RunDirector {
     if (!wipe && result.outcome === 'victory' && fight.kind !== 'random') {
       next = beatFoe(next, this.floor.floor, fight.kind)
       this.engine.removeFoe(fight.kind)
+      this.ui.beaten?.(fight.kind)
     }
     this.danger = 0
     this.commit(next)
@@ -209,6 +215,7 @@ export class RunDirector {
       if (!opened) return
       this.commit(opened.run)
       this.engine.openChests(new Set(this.pieces.filter((c) => c.kind === 'chest' && this.run.chests.includes(c.id)).map((c) => `${c.x},${c.z}`)))
+      this.ui.found?.(opened.reward)
       this.ui.say(`Found ${opened.reward.gold} gold${opened.reward.tonics ? ' and a tonic' : ''}`)
       return
     }
@@ -230,6 +237,9 @@ export class RunDirector {
     this.show(n, arrive)
     if (arrive === 'entrance') this.touchWaystone(false)
   }
+
+  /** The run changed outside the field (an item used from the Party sheet, Q12). */
+  replaceRun(run: Run): void { this.commit(run) }
 
   /** A heal or revive cast from the Party sheet (DN13). */
   cast(outfitId: number, ref: RpgNodeRef): void {

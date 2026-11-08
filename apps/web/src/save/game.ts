@@ -78,9 +78,17 @@ async function commit(save: Save, syncDelayMs = 0): Promise<void> {
 /** The player's run changed (Q11): the save holds it at once on the device, and syncs a few seconds later. Moves
  * `account.updatedAt`, as the player's own change. */
 export async function saveRun(run: Run | null): Promise<void> {
+  await changeSave((save) => ({ ...save, run }))
+}
+
+/** Any other change the player makes (Q12: gold, the bag, the leader, the story): the same as a run's. A change that
+ * returns the save as it was writes nothing. */
+export async function changeSave(change: (save: Save) => Save): Promise<void> {
   const { save } = useGame.getState()
   if (!save) return
-  await commit(touched({ ...save, run }, nowIso()), 3_000)
+  const next = change(save)
+  if (next === save) return
+  await commit(touched(next, nowIso()), 3_000)
 }
 
 // --- Sync -------------------------------------------------------------------------------------------------------

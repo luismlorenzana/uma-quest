@@ -34,9 +34,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@luismlorenzana/uma-art": "2.22.0",
     "@luismlorenzana/uma-data": "1.4.0",
-    "@luismlorenzana/uma-work": "0.1.0",
-    "@luismlorenzana/uma-art": "2.21.0"
+    "@luismlorenzana/uma-work": "0.1.0"
   },
   "devDependencies": {
     "typescript": "~5.9.3",

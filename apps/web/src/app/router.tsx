@@ -1,4 +1,5 @@
-// The routes: Home, the test room (Q4) and the forest dungeon (Q11), each loading three.js and the stage on demand (N1).
+// The routes: Home, the town (Q12), the world map (Q12), the forest dungeon (Q11) and the test room (Q4), each loading the
+// stage on demand (N1).
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { Home } from '../home/Home'
@@ -15,6 +16,12 @@ const DungeonScreen = lazy(() => {
   return import('../dungeon/DungeonScreen')
 })
 
+const TownScreen = lazy(() => {
+  markStageRequested()
+  return import('../town/TownScreen')
+})
+const WorldMap = lazy(() => import('../map/WorldMap'))
+
 function StageLoading() {
   return <div className="fixed inset-0 flex items-center justify-center bg-page text-ink-soft">Loading</div>
 }
@@ -25,6 +32,8 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <Home /> },
       { path: 'test-room', element: <Suspense fallback={<StageLoading />}><TestRoom /></Suspense> },
+      { path: 'town', element: <Suspense fallback={<StageLoading />}><TownScreen /></Suspense> },
+      { path: 'map', element: <Suspense fallback={<StageLoading />}><WorldMap /></Suspense> },
       { path: 'dungeon', element: <Suspense fallback={<StageLoading />}><DungeonScreen /></Suspense> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],

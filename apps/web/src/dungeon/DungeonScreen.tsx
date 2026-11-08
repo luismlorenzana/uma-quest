@@ -1,39 +1,46 @@
 // The dungeon screen (Q11, R12): a run through the forest's five floors on the turned stage. The field is Q4–Q6's engine on
 // Q10's floors; the rules are the run director's (director.ts) and the domain's; this screen draws the slice's own HUD and
-// menus over the canvas (SL10), opens each fight on Q9's fight screen, saves every change to the run (save v2) and records
-// each floor as it's played (R17). Loaded on demand with three.js (N1).
+// menus over the canvas (SL10), opens each fight on Q9's fight screen, saves every change to the run and records each
+// floor as it's played (R17). Q12 adds the chapter's boss scene, chests paying into the save's gold and bag, and items on
+// the Party sheet. Loaded on demand with three.js (N1).
 import { readPref, writePref } from '@luismlorenzana/uma-kit/ui'
-import { FOREST_ROOMS, generateDungeon, type Run } from '@quest/domain'
+import { dueScene, FOREST_ROOMS, generateDungeon, ITEM_IDS, STAND_IN_CHAPTER, withFlag, type ItemId, type Run } from '@quest/domain'
 import {
-  changeFloor, floorLevel, newRun, runFieldSkills, runFound, runStatus, SLICE_PARTY, type Encounters, type RpgNodeRef,
+  BAG_MAX, changeFloor, floorLevel, ITEMS, newRun, runFieldSkills, runFound, runStatus, SLICE_PARTY, applyItem, type Encounters, type RpgNodeRef,
 } from '@quest/domain/fight'
-import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { APP_BUILD_ID } from '../app/build'
 import type { FightResult } from '../fight/FightScreen'
 import { standInFoe } from '../fight/foeSets'
 import { flushMeasurements, saveMeasurement } from '../measure/queue'
 import { buildMeasurement, chunkSizes } from '../measure/recorder'
-import { saveRun, useGame } from '../save/game'
+import { changeSave, saveRun, useGame } from '../save/game'
 import { BATCH_SETS } from '../sprites/batch1'
 import { BATCH_1 } from '../sprites/loader'
 import { capture, initialSaver, MenuButton, standalone, ToggleRow } from '../stage/controls'
 import { StageEngine } from '../stage/engine'
-import { BUTTON_SIZE, DASH_KEYS, INTERACT_KEYS, isStickSide, keyMove, STICK_RADIUS, stickKnob, stickMove, STILL } from '../stage/input'
+import { BUTTON_SIZE, STILL } from '../stage/input'
+import { fieldOrder } from '../stage/order'
 import { TurnedStage } from '../stage/TurnedStage'
-import { toStage, type Point, type StageLayout } from '../stage/turn'
+import type { StageLayout } from '../stage/turn'
+import { useFieldInput } from '../stage/useFieldInput'
+import { useScenes } from '../story/useScenes'
 import { FOREST, RunDirector, type DirectorUi, type FightRequest, type FloorStat } from './director'
 
 const FightScreen = lazy(() => import('../fight/FightScreen'))
 /** The visible foes' bodies (Q16's stand-ins until its art lands). */
 const FOE_BODY = { miniboss: ['forest-boar', 'sub-boss'], boss: ['forest-guardian', 'boss'] } as const
 const CALLING: Record<number, string> = Object.fromEntries(SLICE_PARTY.map((p) => [p.outfitId, p.calling.charAt(0).toUpperCase() + p.calling.slice(1)]))
+const FIGHT_ORDER = SLICE_PARTY.map((p) => p.outfitId as number)
+const CHAPTER = STAND_IN_CHAPTER
 
 /** Encounters (DN8): Normal or Half, remembered on this device, never in the save. */
 function initialEncounters(): Encounters {
   return readPref('encounters') === 'half' ? 'half' : 'normal'
 }
 const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0]!
+const setFlag = (flag: string, set: boolean) => void changeSave((s) => { const story = withFlag(s.story, CHAPTER, flag, set); return story === s.story ? s : { ...s, story } })
 
 export default function DungeonScreen() {
   const save = useGame((g) => g.save)
@@ -44,10 +51,10 @@ export default function DungeonScreen() {
 function Field({ layout }: { layout: StageLayout }) {
   const navigate = useNavigate()
   const [params] = useSearchParams()
+  const save = useGame((g) => g.save)!
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<StageEngine | null>(null)
   const director = useRef<RunDirector | null>(null)
-  const held = useRef(new Set<string>())
   const layoutRef = useRef(layout)
   const spriteBytes = useRef<Record<string, number>>({})
   const fightAuto = useRef(false)
@@ -55,13 +62,16 @@ function Field({ layout }: { layout: StageLayout }) {
   const [fight, setFight] = useState<FightRequest | null>(null)
   const [exploring, setExploring] = useState(false)
   const [menu, setMenu] = useState<null | 'pause' | 'party'>(null)
+  const [item, setItem] = useState<ItemId | null>(null)
   const [ending, setEnding] = useState(false)
   const [cleared, setCleared] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const [hud, setHud] = useState<{ danger: number; prompt: string | null }>({ danger: 0, prompt: null })
   const [encounters, setEncounters] = useState<Encounters>(initialEncounters)
   const [saver, setSaver] = useState(initialSaver)
-  const [stick, setStick] = useState<{ id: number; origin: Point; at: Point } | null>(null)
+  const scenes = useScenes(engine, layout, (id) => CALLING[id] ?? 'Someone')
+  const playScene = useRef(scenes.play)
+  playScene.current = scenes.play
   const showDebug = params.has('debug')
   layoutRef.current = layout
 
@@ -73,29 +83,40 @@ function Field({ layout }: { layout: StageLayout }) {
     let opened = current.run ?? newRun({ dungeonId: FOREST.id, seed: randomSeed(), level: FOREST.level })
     if (opened.floor !== opened.waystone) opened = changeFloor(opened, opened.waystone, FOREST.level)
     if (opened !== current.run) void saveRun(opened)
+    // The forest is a reached place on the world map (CM24).
+    void changeSave((s) => (s.story.places.includes(FOREST.id) ? s : { ...s, story: { ...s.story, places: [...s.story.places, FOREST.id] } }))
     setRun(opened)
     const e = new StageEngine(canvas.current, { saver: initialSaver() })
     engine.current = e
+    const order = fieldOrder(current.leader)
+    e.setPartyOrder(order)
     e.resize(layout.width, layout.height, window.devicePixelRatio || 1)
     let toastTimer = 0
+    const say = (text: string) => {
+      setToast(text)
+      window.clearTimeout(toastTimer)
+      toastTimer = window.setTimeout(() => setToast(null), 2200)
+    }
     const ui: DirectorUi = {
-      say: (text) => {
-        setToast(text)
-        window.clearTimeout(toastTimer)
-        toastTimer = window.setTimeout(() => setToast(null), 2200)
-      },
+      say,
       changed: (next) => { setRun(next); void saveRun(next) },
       fight: (request) => {
-        e.stop()
-        e.setMove(STILL)
-        setStick(null)
         setMenu(null)
-        setFight(request)
+        // The chapter's boss meets the party with its scene first (CM26), then the fight.
+        const story = useGame.getState().save?.story
+        const scene = request.kind === 'boss' && story ? dueScene(CHAPTER, story, { place: FOREST.id, trigger: { kind: 'boss' } }) : null
+        if (!scene) { e.stop(); setFight(request); return }
+        void playScene.current(scene, setFlag).finally(() => { e.stop(); setFight(request) })
       },
       exploring: setExploring,
       cleared: () => setCleared(true),
-      leave: () => void navigate('/'),
+      leave: () => void navigate('/map'),
       floorDone: (stat) => void recordFloor(e, stat),
+      found: (reward) => void changeSave((s) => ({ ...s, gold: s.gold + reward.gold, bag: { ...s.bag, tonic: Math.min(BAG_MAX, s.bag.tonic + reward.tonics) } })),
+      beaten: (kind) => {
+        const story = useGame.getState().save?.story
+        if (kind === 'boss' && story?.chapters[CHAPTER.id] === 'open') setFlag(CHAPTER.bossFlag, true)
+      },
     }
     const recordFloor = async (eng: StageEngine, stat: FloorStat) => {
       const fps = eng.record.stats()
@@ -125,7 +146,7 @@ function Field({ layout }: { layout: StageLayout }) {
     // Batch 1 from master data (Q6): the stand-ins walk until each set arrives.
     let live = true
     BATCH_SETS.sweep(performance.now())
-    void Promise.all(BATCH_1.map((id) => BATCH_SETS.hold(id).catch(() => null))).then((sets) => {
+    void Promise.all(order.map((id) => BATCH_SETS.hold(id).catch(() => null))).then((sets) => {
       if (!live) return
       e.setParty(sets.map((s) => (s ? { set: s.set, pages: s.pages } : null)))
       spriteBytes.current = Object.assign({}, ...sets.map((s) => s?.bytes ?? {}))
@@ -165,55 +186,15 @@ function Field({ layout }: { layout: StageLayout }) {
     return () => window.clearInterval(timer)
   }, [])
 
-  const busy = !!fight || !!menu || cleared
-  const interact = () => { if (!busy) director.current?.interact() }
-  const manual = () => director.current?.setExplore(false)
+  const busy = !!fight || !!menu || cleared || scenes.playing
+  const openMenu = (which: 'pause' | 'party') => { director.current?.setExplore(false); engine.current?.setMove(STILL); setEnding(false); setItem(null); setMenu(which) }
+  const input = useFieldInput({
+    layout, engine, enabled: !busy,
+    onInteract: () => director.current?.interact(),
+    onEscape: () => { if (!fight && !cleared && !scenes.playing) { if (menu) setMenu(null); else openMenu('pause') } },
+    onManual: () => director.current?.setExplore(false),
+  })
 
-  // The keyboard on a desktop (SL17).
-  useEffect(() => {
-    const down = (ev: KeyboardEvent) => {
-      if (fight || cleared) return
-      if (ev.code === 'Escape') { setMenu((m) => (m ? null : 'pause')); return }
-      if (menu) return
-      held.current.add(ev.code)
-      if (DASH_KEYS.includes(ev.code)) engine.current?.setDash(true)
-      if (INTERACT_KEYS.includes(ev.code) && !ev.repeat) director.current?.interact()
-      if (ev.code.startsWith('Arrow') || ev.code === 'Space') ev.preventDefault()
-      const move = keyMove(held.current)
-      if (move !== STILL && (move.x || move.y)) manual()
-      engine.current?.setMove(move)
-    }
-    const up = (ev: KeyboardEvent) => {
-      held.current.delete(ev.code)
-      if (DASH_KEYS.includes(ev.code)) engine.current?.setDash(false)
-      engine.current?.setMove(keyMove(held.current))
-    }
-    window.addEventListener('keydown', down)
-    window.addEventListener('keyup', up)
-    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up) }
-  }, [fight, menu, cleared])
-
-  // The floating stick on the left half (DN26); moving by hand stops Auto-explore.
-  const onDown = (ev: ReactPointerEvent<HTMLDivElement>) => {
-    const p = toStage(layout, ev.clientX, ev.clientY)
-    if (busy || stick || !isStickSide(p.x, layout.width)) return
-    capture(ev.currentTarget, ev.pointerId)
-    manual()
-    setStick({ id: ev.pointerId, origin: p, at: p })
-  }
-  const onMove = (ev: ReactPointerEvent<HTMLDivElement>) => {
-    if (!stick || ev.pointerId !== stick.id) return
-    const at = toStage(layout, ev.clientX, ev.clientY)
-    setStick({ ...stick, at })
-    engine.current?.setMove(stickMove(stick.origin, at))
-  }
-  const onUp = (ev: ReactPointerEvent<HTMLDivElement>) => {
-    if (!stick || ev.pointerId !== stick.id) return
-    setStick(null)
-    engine.current?.setMove(held.current.size ? keyMove(held.current) : STILL)
-  }
-
-  const openMenu = (which: 'pause' | 'party') => { manual(); engine.current?.setMove(STILL); setStick(null); setEnding(false); setMenu(which) }
   const endFight = (result: FightResult) => {
     setFight(null)
     director.current?.fightDone(result)
@@ -223,7 +204,17 @@ function Field({ layout }: { layout: StageLayout }) {
   const leaveRun = (end: boolean) => {
     director.current?.endFloor()
     if (end) void saveRun(null)
-    void navigate('/')
+    void navigate('/map')
+  }
+  const use = (id: ItemId, target?: number) => {
+    const d = director.current
+    if (!d) return
+    const used = applyItem(d.run, d.level, save.bag, id, target)
+    if ('error' in used) { setToast(used.error === 'nothing-to-do' ? 'It would do nothing' : used.error === 'none-left' ? 'None left' : 'Pick an Uma'); return }
+    d.replaceRun(used.run)
+    void changeSave((s) => ({ ...s, bag: used.bag }))
+    setItem(null)
+    setToast(`${ITEMS[id].label} used`)
   }
 
   const inset = layout.insets
@@ -233,17 +224,10 @@ function Field({ layout }: { layout: StageLayout }) {
   return (
     <>
       <canvas ref={canvas} data-testid="stage-canvas" className="absolute inset-0 block size-full" />
-      <div className="absolute inset-0" data-testid="stage-input" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
+      <div className="absolute inset-0" data-testid="stage-input" {...input.handlers} />
+      {input.stickView}
 
-      {stick && (
-        <div aria-hidden className="pointer-events-none absolute">
-          <div className="absolute rounded-full border-2 border-white/40 bg-black/20"
-            style={{ left: stick.origin.x - STICK_RADIUS, top: stick.origin.y - STICK_RADIUS, width: STICK_RADIUS * 2, height: STICK_RADIUS * 2 }} />
-          {(() => { const k = stickKnob(stick.origin, stick.at); return <div className="absolute size-10 rounded-full bg-white/70" style={{ left: k.x - 20, top: k.y - 20 }} /> })()}
-        </div>
-      )}
-
-      {!fight && run && (
+      {!fight && !scenes.playing && run && (
         <>
           <button type="button" aria-label="Pause" onClick={() => openMenu('pause')}
             className="absolute flex size-11 items-center justify-center rounded-full bg-black/40 text-lg font-bold text-white"
@@ -280,14 +264,14 @@ function Field({ layout }: { layout: StageLayout }) {
             </div>
             <div className="mb-10 flex flex-col items-center gap-2">
               {hud.prompt && <span className="rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-white" data-testid="prompt">{hud.prompt}</span>}
-              <button type="button" aria-label="Interact" onClick={interact}
+              <button type="button" aria-label="Interact" onClick={() => { if (!busy) director.current?.interact() }}
                 className={`flex items-center justify-center rounded-full font-bold ${hud.prompt ? 'bg-accent text-accent-ink' : 'bg-black/45 text-white'}`} style={{ width: BUTTON_SIZE, height: BUTTON_SIZE }}>A</button>
             </div>
           </div>
         </>
       )}
 
-      {toast && !fight && (
+      {toast && !fight && !scenes.playing && (
         <div className="pointer-events-none absolute max-w-[60%] rounded-md bg-black/65 px-3 py-2 text-center text-sm text-white" role="status"
           style={{ bottom: inset.bottom + 24, left: '50%', transform: 'translateX(-50%)' }}>{toast}</div>
       )}
@@ -295,7 +279,7 @@ function Field({ layout }: { layout: StageLayout }) {
       {showDebug && run && (
         <pre data-testid="stage-debug" className="pointer-events-none absolute rounded bg-black/60 p-2 text-[11px] leading-tight text-white" style={{ left: inset.left + 64, top: inset.top + 8 }}>
           {[`floor ${run.floor} · waystone ${run.waystone} · fights ${run.fightCount}`, `seen ${run.roomsSeen.length} · chests ${run.chests.join(' ') || '-'}`,
-            `danger ${hud.danger.toFixed(2)} · explore ${exploring ? 'on' : 'off'}`].join('\n')}
+            `danger ${hud.danger.toFixed(2)} · explore ${exploring ? 'on' : 'off'} · gold ${save.gold}`].join('\n')}
         </pre>
       )}
 
@@ -315,20 +299,32 @@ function Field({ layout }: { layout: StageLayout }) {
 
       {menu === 'party' && run && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/50" onPointerDown={(ev) => ev.stopPropagation()}>
-          <div className="flex max-h-[90%] w-96 flex-col gap-2 overflow-y-auto rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Party">
+          <div className="flex max-h-[90%] w-[26rem] flex-col gap-2 overflow-y-auto rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Party">
             <p className="font-display text-lg font-bold">Party · Floor {run.floor}</p>
-            {status.map((u) => (
-              <div key={u.outfitId} className="flex items-center justify-between gap-3 rounded-sm bg-sunken px-3 py-2 text-sm">
-                <span className="font-semibold">{CALLING[u.outfitId]}{u.down && <span className="ml-2 text-xs text-ink-soft">Down</span>}</span>
-                <span className="tabular-nums">HP {u.hp}/{u.maxHp} · MP {u.mp}/{u.maxMp}</span>
-              </div>
-            ))}
+            {status.map((u) => {
+              const pickable = item === 'tonic' ? !u.down && u.hp < u.maxHp : item === 'revive' ? u.down : false
+              return (
+                <button type="button" key={u.outfitId} disabled={!!item && !pickable} onClick={() => { if (item && pickable) use(item, u.outfitId) }}
+                  className={`flex min-h-11 items-center justify-between gap-3 rounded-sm px-3 py-2 text-left text-sm ${pickable ? 'bg-accent-wash ring-2 ring-accent' : 'bg-sunken'} disabled:opacity-50`}>
+                  <span className="font-semibold">{CALLING[u.outfitId]}{u.down && <span className="ml-2 text-xs text-ink-soft">Down</span>}</span>
+                  <span className="tabular-nums">HP {u.hp}/{u.maxHp} · MP {u.mp}/{u.maxMp}</span>
+                </button>
+              )
+            })}
+            {item && <p className="text-sm text-ink-soft">{ITEMS[item].label}: pick an Uma.</p>}
             {runFieldSkills(run, level).map((caster) => caster.skills.map((s) => (
               <MenuButton key={`${caster.outfitId}-${s.ref.id}`} disabled={!s.affordable} onClick={() => director.current?.cast(caster.outfitId, s.ref as RpgNodeRef)}>
                 {`${CALLING[caster.outfitId]}: ${s.label} · ${s.mp} MP`}
               </MenuButton>
             )))}
-            <p className="text-sm text-ink-soft">Fights {run.fightCount} · found {found.gold} gold{found.tonics ? `, ${found.tonics} tonic${found.tonics > 1 ? 's' : ''}` : ''}</p>
+            <div className="flex flex-wrap gap-2">
+              {ITEM_IDS.map((id) => (
+                <MenuButton key={id} disabled={save.bag[id] === 0} onClick={() => (id === 'party-meal' ? use(id) : setItem(item === id ? null : id))}>
+                  {`${ITEMS[id].label} ×${save.bag[id]}`}
+                </MenuButton>
+              ))}
+            </div>
+            <p className="text-sm text-ink-soft">Fights {run.fightCount} · found {found.gold} gold this run · {save.gold} gold</p>
             <MenuButton primary onClick={() => setMenu('pause')}>Back</MenuButton>
           </div>
         </div>
@@ -344,9 +340,11 @@ function Field({ layout }: { layout: StageLayout }) {
         </div>
       )}
 
+      {scenes.layer}
+
       {fight && engine.current && (
         <Suspense fallback={null}>
-          <FightScreen layout={layout} renderer={engine.current.webgl} party={engine.current.partySources()} kind={fight.kind} level={fight.level} seed={fight.seed}
+          <FightScreen layout={layout} renderer={engine.current.webgl} party={engine.current.partySourcesFor(FIGHT_ORDER)} kind={fight.kind} level={fight.level} seed={fight.seed}
             carry={fight.carry} canFlee={fight.kind === 'random'} autoStart={fightAuto.current} onAuto={(on) => { fightAuto.current = on }} onDone={endFight} />
         </Suspense>
       )}

@@ -1,9 +1,11 @@
-// uma-quest's rules: pure, no I/O. Q14 brought save v1, Q11 save v2 (the dungeon run).
+// uma-quest's rules: pure, no I/O. Q14 brought save v1, Q11 save v2 (the dungeon run), Q12 save v3 (the story, gold, items).
 export const GAME = 'uma-quest' as const
 
 export {
-  migrateV1, newSave, parseSave, parseSaveEnvelope, parseSavePut, resolveConflict, SAVE_VERSION, SaveParseError, touched, versionOf,
-  type Account, type Run, type RunUma, type Save, type SaveEnvelope, type SavePut, type SaveV1, type SaveV2,
+  HOME_TOWN, ITEM_IDS, migrateV1, migrateV2, newSave, parseSave, parseSaveEnvelope, parseSavePut, resolveConflict, SAVE_VERSION, SaveParseError,
+  touched, versionOf,
+  type Account, type Bag, type ItemId, type Run, type RunUma, type Save, type SaveEnvelope, type SavePut, type SaveV1, type SaveV2, type SaveV3,
+  type Story,
 } from './save/save'
 
 export { batteryPerTenMinutes, MEASUREMENT_MAX_MS, MeasurementParseError, parseMeasurement, type Measurement } from './measure/measurement'
@@ -25,3 +27,10 @@ export { exploreGoal, pathTo, roomAt, stepsFrom, type ExploreGoal } from './dung
 
 export { actFor, skillChoices, SLICE_LEVELS, SLICE_PARTY, sliceParty } from './slice/party'
 export { FOREST_BODIES, forestFight, forestFoes, type FightKind, type FoeBody } from './slice/foes'
+
+export {
+  BUBBLES, dueScene, EMOTE_BUBBLE, EMOTES, LINE_MAX, parseChapter, SCENE_FACINGS, ScriptParseError, withFlag,
+  type Bubble, type CastMember, type Chapter, type Emote, type Scene, type SceneFacing, type Step, type Trigger,
+} from './story/script'
+export { STAND_IN_CHAPTER } from './story/stand-in'
+export { WARRIOR_TOWN, WARRIOR_TOWNSFOLK } from './town/warrior-town'

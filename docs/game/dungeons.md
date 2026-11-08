@@ -1,7 +1,7 @@
 # Dungeons
 
-> **Status: 2026-11-08, Q10 (D18) and Q11 (D22).** How a dungeon is generated (five floors from a seed and a biome's
-> room designs, every room reachable) and how a run plays: Home → **Enter the forest**. Fights, foes, kits and rewards are
+> **Status: 2026-11-08, Q10 (D18), Q11 (D22) and Q12 (D23).** How a dungeon is generated (five floors from a seed and a
+> biome's room designs, every room reachable) and how a run plays: the world map → **The forest**. Fights, foes, kits and rewards are
 > stand-ins until ChatGPT's Q16 and Q7 and the design spec (Q17). Visual page: [previews/dungeons.html](previews/dungeons.html).
 
 ## The short answer
@@ -15,8 +15,8 @@
 
 ## Playing a run (Q11)
 
-Home → **Enter the forest**, or **Continue the forest · floor n** with a run open. The five walk the generated floor in
-single file (Q6), on the forest's stand-in kit until Q7.
+The world map → **The forest**, or Home's **Continue the forest · floor n** with a run open. The five walk the generated
+floor in single file (Q6), the inn's chosen leader in front (Q12), on the forest's stand-in kit until Q7.
 
 | | |
 |---|---|
@@ -24,16 +24,16 @@ single file (Q6), on the forest's stand-in kit until Q7.
 | **Random fights** (DN7) | The danger meter fills with distance walked: full after **28 tiles** on Normal, 1.5× as fast dashing. Full starts a fight and empties the meter. **The start room is safe.** A fight's foes come from `fightSeed(seed, floor, fightCount)`, so a run meets the same foes however often it's reopened |
 | **Encounters** (DN8) | **Normal** or **Half** (half the fill), in the pause menu, remembered on this phone and never in the save |
 | **Fights** | Q9's fight screen, the party at the HP and MP it carries (DN12) and the foes at **the floor's level: Lv 1 on floor 1 to Lv 5 on floor 5**, the party's stats at the same level (a stand-in for Q17's growth). The fight's own **II** resumes or **Flees** a random fight, keeping the HP the party has then. **Auto** stays on from one fight to the next |
-| **Visible foes** (DN9) | Only the mini-boss (floor 3, before the stairs) and the boss (floor 5) stand on the field, as foe cards (Q16's stand-ins). Walking into one starts its fight; no fleeing it; beaten, it's gone for the run |
+| **Visible foes** (DN9) | Only the mini-boss (floor 3, before the stairs) and the boss (floor 5) stand on the field, as foe cards (Q16's stand-ins). Walking into one starts its fight; no fleeing it; beaten, it's gone for the run. With the chapter open, the boss meets the party with the chapter's scene first, and beating it sets the chapter's boss flag (Q12, [story.md](story.md)) |
 | **Springs** (DN15) | In the start rooms of floors 1 and 3. **A** restores every Uma's HP and MP and revives the fallen, then the Spring recharges for **2 h** (its button shows the wait). A party already well spends nothing |
 | **Waystones** (DN16) | One a floor, by its entrance. Walking up to it (1.6 tiles) touches it, and so does arriving down the stairs beside it: it becomes the run's checkpoint |
 | **A wipe** | A lost fight, or a fight that leaves everyone down: the party returns to its last waystone, restored, keeping chests opened, rooms seen and foes beaten |
-| **Chests** (DN22) | **A** opens one, once a run, showing it open. A stand-in reward (gold, 20–60 × the floor, and now and then a tonic) until Q17's economy; the Party sheet totals them |
-| **The Party sheet** (DN13) | The pause menu's **Party**: each Uma's HP and MP, and the Healer's heals and revives cast outside a fight for their MP, through the engine's own code (`castInField`) |
+| **Chests** (DN22) | **A** opens one, once a run, showing it open. A stand-in reward until Q17's economy: gold (20–60 × the floor), paid into the save at once, and now and then a tonic, into the bag (Q12) |
+| **The Party sheet** (DN13) | The pause menu's **Party**: each Uma's HP and MP; the Healer's heals and revives cast outside a fight for their MP, through the engine's own code (`castInField`); and the bag's items (Q12): a **Tonic** or a **Revive** on the Uma you pick, a **Party meal** on everyone standing ([town.md](town.md)) |
 | **Auto-explore** (DN26) | **Explore** walks to the nearest room not yet seen (its reachable tile nearest its middle), then beside the stairs down. It stops near a visible foe (5 tiles), when anyone is under a quarter of her HP (or down), and with the floor explored; it carries on after each random fight. Moving by hand stops it |
 | **Stairs** | **A** by the stairs down: the next floor's entrance. By the entrance: up to the floor before, beside its stairs down, or out of the forest on floor 1 |
-| **Leaving** | **Leave the forest** (or the entrance on floor 1) goes Home with the run kept; **End the run** (tapped twice) closes it |
-| **Cleared** | The boss beaten: **The forest is cleared**, the run's fights and finds; leaving ends the run |
+| **Leaving** | **Leave the forest** (or the entrance on floor 1) goes to the world map with the run kept; the inn rests an open run's party. **End the run** (tapped twice) closes it |
+| **Cleared** | The boss beaten: **The forest is cleared**, the run's fights and finds; leaving ends the run and goes to the world map |
 
 **Saved as save v2** ([architecture.md](architecture.md#the-save)): the run's seed, floor and waystone, each Uma's HP, MP
 and down, chests opened, rooms seen, foes beaten, fights fought and each Spring's last use, **never the position**

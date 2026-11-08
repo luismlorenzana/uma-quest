@@ -14,3 +14,4 @@ export {
   type ChestReward, type Encounters, type FightOutcome, type SpringError,
 } from './slice/run'
 export type { RpgNodeRef } from './rpg/rules'
+export { BAG_MAX, buyItem, ITEMS, restAtInn, applyItem, type ItemDef, type ItemError } from './slice/items'

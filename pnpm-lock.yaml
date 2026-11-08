@@ -63,6 +63,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@luismlorenzana/uma-art':
+        specifier: 2.22.0
+        version: 2.22.0
       '@luismlorenzana/uma-data':
         specifier: 1.4.0
         version: 1.4.0
@@ -140,8 +143,8 @@ importers:
   packages/domain:
     dependencies:
       '@luismlorenzana/uma-art':
-        specifier: 2.21.0
-        version: 2.21.0
+        specifier: 2.22.0
+        version: 2.22.0
       '@luismlorenzana/uma-data':
         specifier: 1.4.0
         version: 1.4.0
@@ -1312,8 +1315,8 @@ packages:
   '@js-sdsl/ordered-map@4.4.2':
     resolution: {integrity: sha512-iUKgm52T8HOE/makSxjqoWhe95ZJA1/G1sYsGev2JDKUSS14KAgg1LHb+Ba+IPow0xflbnSkOsZcO08C7w1gYw==}
 
-  '@luismlorenzana/uma-art@2.21.0':
-    resolution: {integrity: sha512-Ctg6snOdOasSMvir6bsZQgMzRiHoQkwrSbFphMtzPwux1A3SLMhQBCiMUKa0E2rs99HV/yKrAAmGhgRanWTOMA==, tarball: https://npm.pkg.github.com/download/@luismlorenzana/uma-art/2.21.0/9c372510561e2b3fa7bca888193102f9747e6a89}
+  '@luismlorenzana/uma-art@2.22.0':
+    resolution: {integrity: sha512-bJ6zm7gOGBQcu4aZPoeDfIaltQ3I3Q3ei3W87HBab8b1Wbgsdncuf8lTonKVjD95va44Us6/dJyYVSo8sBT6Dw==, tarball: https://npm.pkg.github.com/download/@luismlorenzana/uma-art/2.22.0/f9506d2e5b96f144e37f9bd8cb6a85a48dff5714}
 
   '@luismlorenzana/uma-data@1.4.0':
     resolution: {integrity: sha512-fK8BkVkFAs+vfFr70mtSmR5jcHvEU9xeViKwGkhmGI/M4IxOn1JMT16nxGtgP+WJBpk514R48Oq4eQPEbzQcLQ==, tarball: https://npm.pkg.github.com/download/@luismlorenzana/uma-data/1.4.0/7e4784f5811b251f68458ec3e6a974e214fef2c9}
@@ -5703,7 +5706,7 @@ snapshots:
   '@js-sdsl/ordered-map@4.4.2':
     optional: true
 
-  '@luismlorenzana/uma-art@2.21.0': {}
+  '@luismlorenzana/uma-art@2.22.0': {}
 
   '@luismlorenzana/uma-data@1.4.0': {}
 

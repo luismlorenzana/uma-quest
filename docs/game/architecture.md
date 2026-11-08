@@ -1,6 +1,6 @@
 # The app as built
 
-> **Status: 2026-11-08, Q14 (D11), save v2 from Q11 (D22).** uma-quest as it runs on https://uma-quest.web.app: the
+> **Status: 2026-11-08, Q14 (D11), save v3 from Q12 (D23).** uma-quest as it runs on https://uma-quest.web.app: the
 > pages, the save and how it syncs, sign-in, updates, deploys and local setup. Visual page:
 > [previews/architecture.html](previews/architecture.html). The game's rules are in the other pages of this manual.
 
@@ -28,22 +28,27 @@ iPhone (Home Screen app)                 Firebase Hosting: uma-quest.web.app
 | (the gates) | uma-kit's boot gates: the splash, then **Sign in with Google** when signed out, then the boot below |
 | `/` | **Home:** the game's name; the account; the save's state (Synced and when, Syncing, Offline, Not synced); its revision; master data's release version; the farm link (Linked, Not answering, or Not set up here); **Sync now** |
 | `/?menu=1` | **The menu** (the account disc, top left): the account, the build id and **Sign out** |
-| `/dungeon` | **The forest** (Q11): a dungeon run, from Home's **Enter the forest** or **Continue the forest · floor n** ([dungeons.md](dungeons.md#playing-a-run-q11)) |
+| `/town` | **The Warrior town** (Q12): Home's **Play** with no run open ([town.md](town.md)) |
+| `/map` | **The world map** (Q12): Home's **World map**, the town's gate, leaving the forest ([story.md](story.md#the-world-map)) |
+| `/dungeon` | **The forest** (Q11): a dungeon run, from the world map or Home's **Continue the forest · floor n** ([dungeons.md](dungeons.md#playing-a-run-q11)) |
 | `/test-room` | **The test room** (Q4–Q10): the test scenes, test fights and the measured play |
 
 Every other path goes to Home. The update prompt sits outside the gates, so a waiting build shows on any screen.
 
 ## The save
 
-**Save v2** (`packages/domain/src/save/save.ts`, Q11): the account and the open dungeon run, or none.
+**Save v3** (`packages/domain/src/save/save.ts`, Q12): the account, the open dungeon run or none, gold, the bag, who leads,
+and the story.
 
 ```json
-{ "version": 2,
+{ "version": 3,
   "account": { "uid": "…", "createdAt": "2026-11-08T17:50:22.332Z", "updatedAt": "2026-11-08T21:40:03.120Z" },
   "run": { "dungeonId": "forest", "seed": 2029071751, "floor": 2, "waystone": 2,
            "party": [{ "outfitId": 106801, "hp": 308, "mp": 11, "down": false }, "… four more"],
            "chests": ["1.0"], "roomsSeen": ["1.0", "1.1", "2.0"], "fightCount": 4, "beaten": [],
-           "springs": { "1": "2026-11-08T21:31:40.004Z" } } }
+           "springs": { "1": "2026-11-08T21:31:40.004Z" } },
+  "gold": 340, "bag": { "tonic": 2, "party-meal": 1, "revive": 0 }, "leader": null,
+  "story": { "flags": ["stand-in.opened"], "chapters": { "stand-in": "open" }, "places": ["warrior-town", "forest"] } }
 ```
 
 | Field | What |
@@ -55,11 +60,15 @@ Every other path goes to Home. The update prompt sits outside the gates, so a wa
 | `chests`, `roomsSeen`, `beaten` | What the run found: chests `<floor>.<n>`, rooms `<floor>.<room>`, foes `<floor>.miniboss` or `5.boss` |
 | `fightCount` | Fights fought: the next fight's seed (DN7) |
 | `springs` | When each floor's Spring was last used, for its 2 h recharge (DN15) |
+| `gold`, `bag` | Gold from chests, spent at the shop; DN14's three items, up to 99 each (Q12; stand-ins until Q17's economy) |
+| `leader` | Who leads on the field (the inn), or `null` for the slice's own order |
+| `story` | Flags set by scenes, each chapter `open` or `done`, and the places reached on the world map ([story.md](story.md)) |
 
 - **Never the position** (DN18): a reopened run starts at its last waystone.
-- **v1 migrates to v2** with `run: null`, keeping `account` as it was (so `updatedAt` never moves); a v1 save never
-  carries a run. A device holding a v1 save reads it as v2; the server's first v2 write copies its v1 document to
-  `saveBackups/{uid}-v1`.
+- **Each older version migrates in turn,** keeping `account` as it was (so `updatedAt` never moves): v1 to v2 with
+  `run: null`; v2 to v3 with no gold or items, the slice's own order, and the story unstarted in the Warrior town. Each
+  older version stays strict (a v1 save never carries a run, a v2 save never gold). The server's first write of a newer
+  version copies the stored document to `saveBackups/{uid}-v{n}`.
 
 - **`account.updatedAt` is the conflict rule's clock.** Only the player's own change moves it (`touched`); parsing,
   syncing and the server never do.

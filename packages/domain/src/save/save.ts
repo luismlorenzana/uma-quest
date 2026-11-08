@@ -5,7 +5,7 @@
 // `account.updatedAt`.
 
 /** The save's version now. */
-export const SAVE_VERSION = 2
+export const SAVE_VERSION = 3
 
 export interface Account {
   /** The Firebase uid the save belongs to. */
@@ -59,8 +59,32 @@ export interface SaveV2 {
   run: Run | null
 }
 
+/** DN14's field items, by id (Q12): counts in the party's bag. */
+export const ITEM_IDS = ['tonic', 'party-meal', 'revive'] as const
+export type ItemId = (typeof ITEM_IDS)[number]
+export type Bag = Record<ItemId, number>
+
+/** The story so far (Q12, R16): flags set by scenes, each chapter's progress, and the places reached on the world map. */
+export interface Story {
+  flags: string[]
+  chapters: Record<string, 'open' | 'done'>
+  places: string[]
+}
+
+export interface SaveV3 {
+  version: 3
+  account: Account
+  run: Run | null
+  /** Gold from chests, spent at the shop: a stand-in until the design spec's economy (Q17). */
+  gold: number
+  bag: Bag
+  /** Who leads the party on the field (the inn's party order); null for the slice's own order. */
+  leader: number | null
+  story: Story
+}
+
 /** The save as the app and the API use it: always the current version. */
-export type Save = SaveV2
+export type Save = SaveV3
 
 /** What the API stores and returns: the save and its revision (0: nothing stored yet). */
 export interface SaveEnvelope {
@@ -86,8 +110,19 @@ export class SaveParseError extends Error {
 }
 
 /** A new account's save. */
+/** The town every account starts in: the Warrior region's inner town (CM23). */
+export const HOME_TOWN = 'warrior-town'
+
+const emptyBag = (): Bag => ({ tonic: 0, 'party-meal': 0, revive: 0 })
+const newStory = (): Story => ({ flags: [], chapters: {}, places: [HOME_TOWN] })
+
 export function newSave(uid: string, now: string): Save {
-  return { version: SAVE_VERSION, account: { uid, createdAt: now, updatedAt: now }, run: null }
+  return { version: SAVE_VERSION, account: { uid, createdAt: now, updatedAt: now }, run: null, gold: 0, bag: emptyBag(), leader: null, story: newStory() }
+}
+
+/** v2 → v3 (Q12): no gold or items yet, the slice's own order, the story unstarted in the home town. */
+export function migrateV2(save: SaveV2): SaveV3 {
+  return { version: 3, account: save.account, run: save.run, gold: 0, bag: emptyBag(), leader: null, story: newStory() }
 }
 
 /** v1 → v2 (Q11): no run open. `account` is carried as it is, so `updatedAt` never moves. */
@@ -161,6 +196,28 @@ function parseAccount(value: unknown, path: string): Account {
   return { uid: id(o.uid, `${path}.uid`), createdAt: timestamp(o.createdAt, `${path}.createdAt`), updatedAt: timestamp(o.updatedAt, `${path}.updatedAt`) }
 }
 
+function parseStory(value: unknown, path: string): Story {
+  const o = object(value, path, ['flags', 'chapters', 'places'])
+  const chapters = o.chapters
+  if (typeof chapters !== 'object' || chapters === null || Array.isArray(chapters)) throw new SaveParseError(`${path}.chapters`, 'expected an object')
+  const entries = Object.entries(chapters)
+  if (entries.length > 64) throw new SaveParseError(`${path}.chapters`, 'expected at most 64')
+  return {
+    flags: ids(o.flags, `${path}.flags`, 512),
+    chapters: Object.fromEntries(entries.map(([k, v]) => {
+      shortId(k, `${path}.chapters key`)
+      if (v !== 'open' && v !== 'done') throw new SaveParseError(`${path}.chapters.${k}`, "expected 'open' or 'done'")
+      return [k, v]
+    })),
+    places: ids(o.places, `${path}.places`, 64),
+  }
+}
+
+function parseBag(value: unknown, path: string): Bag {
+  const o = object(value, path, ITEM_IDS)
+  return Object.fromEntries(ITEM_IDS.map((k) => [k, int(o[k], `${path}.${k}`, 0, 999)])) as Bag
+}
+
 /** Floors a dungeon has (FLOOR_PLAN). */
 const FLOORS = 5
 
@@ -205,11 +262,23 @@ export function parseSave(value: unknown, path = 'save'): Save {
   if (version > SAVE_VERSION) throw new SaveParseError(`${path}.version`, `version ${version} is newer than this app (${SAVE_VERSION})`)
   if (version === 1) {
     const o = object(value, path, ['version', 'account'])
-    return migrateV1({ version: 1, account: parseAccount(o.account, `${path}.account`) })
+    return migrateV2(migrateV1({ version: 1, account: parseAccount(o.account, `${path}.account`) }))
   }
-  if (version !== 2) throw new SaveParseError(`${path}.version`, `expected 1–${SAVE_VERSION}`)
-  const o = object(value, path, ['version', 'account', 'run'])
-  return { version: 2, account: parseAccount(o.account, `${path}.account`), run: parseRun(o.run, `${path}.run`) }
+  if (version === 2) {
+    const o = object(value, path, ['version', 'account', 'run'])
+    return migrateV2({ version: 2, account: parseAccount(o.account, `${path}.account`), run: parseRun(o.run, `${path}.run`) })
+  }
+  if (version !== 3) throw new SaveParseError(`${path}.version`, `expected 1–${SAVE_VERSION}`)
+  const o = object(value, path, ['version', 'account', 'run', 'gold', 'bag', 'leader', 'story'])
+  return {
+    version: 3,
+    account: parseAccount(o.account, `${path}.account`),
+    run: parseRun(o.run, `${path}.run`),
+    gold: int(o.gold, `${path}.gold`, 0, 99_999_999),
+    bag: parseBag(o.bag, `${path}.bag`),
+    leader: o.leader === null ? null : int(o.leader, `${path}.leader`, 1, 99_999_999),
+    story: parseStory(o.story, `${path}.story`),
+  }
 }
 
 /** The body of `PUT /api/save`. */

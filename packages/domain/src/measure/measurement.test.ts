@@ -18,6 +18,12 @@ describe('a measured play (R17)', () => {
     expect(() => parseMeasurement({ ...floor, fights: undefined })).toThrow('measurement.fights')
     expect(() => parseMeasurement({ ...sample(), fights: 2 })).toThrow('measurement.fights')
   })
+  it('takes a town visit with the scenes it played (Q12)', () => {
+    const visit = { ...sample(), kind: 'town', scene: 'warrior-town', battery: null, marks: ['stand-in.opening'] }
+    expect(parseMeasurement(visit)).toEqual(visit)
+    expect(() => parseMeasurement({ ...visit, marks: ['Opening!'] })).toThrow('measurement.marks[0]')
+    expect(() => parseMeasurement({ ...visit, marks: Array.from({ length: 9 }, (_, i) => `m${i}`) })).toThrow('measurement.marks')
+  })
   it('takes a play measured without the battery', () => expect(parseMeasurement({ ...sample(), battery: null }).battery).toBeNull())
   it('refuses unknown keys and bad values, naming the path', () => {
     expect(() => parseMeasurement({ ...sample(), save: {} })).toThrow(/unknown keys save/)

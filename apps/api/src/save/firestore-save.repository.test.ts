@@ -65,12 +65,15 @@ describe('the Firestore save store', () => {
     await expect(new FirestoreSaveRepository('quest').put('u', 2, newSave('u', T1), 0)).rejects.toBeInstanceOf(RevisionConflict)
   })
 
-  it('backs up the stored save when a newer version replaces it (Q11: v1 to v2)', async () => {
-    const v1 = JSON.stringify({ version: 1, account: newSave('u', T0).account })
-    store.set('saves/u', { revision: 2, save: v1 })
+  it.each([
+    ['v1', { version: 1, account: newSave('u', T0).account }],
+    ['v2', { version: 2, account: newSave('u', T0).account, run: null }],
+  ])('backs up a stored %s save when the newest version replaces it', async (name, stored) => {
+    const old = JSON.stringify(stored)
+    store.set('saves/u', { revision: 2, save: old })
     await new FirestoreSaveRepository('quest').put('u', 2, touched(newSave('u', T0), T1), SAVE_VERSION)
-    expect(store.get('saveBackups/u-v1')).toMatchObject({ save: v1 })
-    expect((JSON.parse(store.get('saves/u')!.save as string) as Save).version).toBe(2)
+    expect(store.get(`saveBackups/u-${name}`)).toMatchObject({ save: old })
+    expect((JSON.parse(store.get('saves/u')!.save as string) as Save).version).toBe(SAVE_VERSION)
   })
 
   it('makes no backup while the version stays the same', async () => {

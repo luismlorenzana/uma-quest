@@ -8,12 +8,15 @@ export interface Measurement {
   id: string
   /** The app build that played it. */
   build: string
-  /** `play`: a measured play (Q4). `run`: one floor of a dungeon run, recorded as it's played (Q11), with no prompt. */
-  kind: 'play' | 'run'
+  /** `play`: a measured play (Q4). `run`: one floor of a dungeon run (Q11). `town`: one visit to a town (Q12). Runs and
+   * towns are recorded as they're played, with no prompt. */
+  kind: 'play' | 'run' | 'town'
   /** Where it was played: `test-room` from Q4; a run's floor as `forest-3` (Q11). */
   scene: string
   /** A run's fights on that floor; absent from a measured play. */
   fights?: number
+  /** What happened worth finding later: the chapter's scenes played (`stand-in.opening`), at most eight. */
+  marks?: string[]
   startedAt: string
   endedAt: string
   /** Time played, with the app hidden left out. */
@@ -74,8 +77,9 @@ const DAY = 24 * 3600 * 1000
 export const MEASUREMENT_MAX_MS = 12 * 3600 * 1000
 
 export function parseMeasurement(value: unknown): Measurement {
-  const o = object(value, 'measurement', ['id', 'build', 'kind', 'scene', 'startedAt', 'endedAt', 'durationMs', 'device', 'fps', 'loads', 'chunks', 'battery', 'fights'])
-  if (o.kind !== 'play' && o.kind !== 'run') throw new MeasurementParseError('measurement.kind', "expected 'play' or 'run'")
+  const o = object(value, 'measurement', ['id', 'build', 'kind', 'scene', 'startedAt', 'endedAt', 'durationMs', 'device', 'fps', 'loads', 'chunks', 'battery', 'fights', 'marks'])
+  if (o.kind !== 'play' && o.kind !== 'run' && o.kind !== 'town') throw new MeasurementParseError('measurement.kind', "expected 'play', 'run' or 'town'")
+  if (o.marks !== undefined && (!Array.isArray(o.marks) || o.marks.length > 8)) throw new MeasurementParseError('measurement.marks', 'expected at most 8')
   if ((o.kind === 'run') !== (o.fights !== undefined)) throw new MeasurementParseError('measurement.fights', 'expected exactly on a run')
   const startedAt = time(o.startedAt, 'measurement.startedAt')
   const endedAt = time(o.endedAt, 'measurement.endedAt')
@@ -88,8 +92,9 @@ export function parseMeasurement(value: unknown): Measurement {
   return {
     id: text(o.id, 'measurement.id', ID),
     build: text(o.build, 'measurement.build', /^[A-Za-z0-9._-]{1,64}$/),
-    kind: o.kind,
+    kind: o.kind as Measurement['kind'],
     ...(o.fights !== undefined ? { fights: num(o.fights, 'measurement.fights', 0, 10_000) } : {}),
+    ...(o.marks !== undefined ? { marks: (o.marks as unknown[]).map((m, i) => text(m, `measurement.marks[${i}]`, /^[a-z0-9.-]{1,32}$/)) } : {}),
     scene: text(o.scene, 'measurement.scene', /^[a-z0-9-]{1,32}$/),
     startedAt,
     endedAt,

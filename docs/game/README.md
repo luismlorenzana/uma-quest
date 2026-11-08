@@ -1,15 +1,17 @@
 # The uma-quest manual
 
 What the game **is**, as built and as it runs on https://uma-quest.web.app. Every packet that ships a rule writes or
-updates its page in the same commit. The stage and the test room are in (Q4) and the fight engine's rules (Q8); rooms and towns from kits (Q5); batch 1's travelers walk them (Q6); fights draw (Q9); dungeons are generated (Q10) and played as runs, saved as save v2 (Q11).
+updates its page in the same commit. The stage and the test room are in (Q4) and the fight engine's rules (Q8); rooms and towns from kits (Q5); batch 1's travelers walk them (Q6); fights draw (Q9); dungeons are generated (Q10) and played as runs (Q11); the town, the story and the world map, saved as save v3 (Q12).
 
 | Page | What | Since |
 |---|---|---|
-| [architecture.md](architecture.md) ([page](previews/architecture.html)) | The app as built: pages, the save (v2: the dungeon run) and how it syncs, sign-in, updates, deploys, local setup | Q14, Q11 |
+| [architecture.md](architecture.md) ([page](previews/architecture.html)) | The app as built: pages, the save (v3: the run, gold, the bag, the story) and how it syncs, sign-in, updates, deploys, local setup | Q14, Q11, Q12 |
 | [stage.md](stage.md) ([page](previews/stage.html)) | The 3D stage: the turned stage, the camera and pixels, the controls, battery saver, measured plays, the test room | Q4 |
 | [world.md](world.md) ([page](previews/world.html)) | How rooms and towns are built from designs and kits, the light and effects, walking, the test room and test town | Q5 |
 | [sprites.md](sprites.md) ([page](previews/sprites.html)) | The travelers on the stage: loading batch 1, the atlas player, faces and blinks, facings, single file, tint and shadow | Q6 |
 | [dungeons.md](dungeons.md) ([page](previews/dungeons.html)) | Playing a run (the danger meter, Encounters, visible foes, Springs, waystones and wipes, chests, the Party sheet, Auto-explore, save v2); how the five floors are generated from a seed, what each holds, the forest's designs, front walls | Q10, Q11 |
+| [town.md](town.md) ([page](previews/town.html)) | The Warrior town: the inn (rest, who leads), the shop (DN14's items), the townsfolk, the gate; its design | Q12 |
+| [story.md](story.md) ([page](previews/story.html)) | Chapters as data: the script format, the scene runner, portraits, emotes and bubbles, the stand-in chapter, the world map, save v3's story | Q12 |
 | [fights.md](fights.md) ([page](previews/fights.html)) | The fight engine: a round, carried HP (DN12), healing outside a fight (DN13), every event the screen draws, the screen and its pause, and what was copied from uma-rpg | Q8, Q9 |
 
 Specs and intent live in [docs/design/](../design/). Where they differ from this manual, the manual and the code win.
