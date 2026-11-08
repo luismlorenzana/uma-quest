@@ -2,16 +2,31 @@
 // a stand-in Uma, follows her with the orthographic camera, keeps her on whole device pixels, and paces its frames for
 // battery saver. Q5's builder replaces the room; Q6 brings the real sprites.
 import {
-  BoxGeometry, CanvasTexture, CircleGeometry, Color, DirectionalLight, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial,
-  MeshLambertMaterial, NearestFilter, OrthographicCamera, PlaneGeometry, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
+  CanvasTexture, CircleGeometry, Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, NearestFilter, OrthographicCamera,
+  PlaneGeometry, PointLight, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three'
+import type { KitAtlas } from '@quest/domain'
 import { CAMERA_PITCH, cameraOffset, deviceSize, follow, frustum, snapToGrid, SPRITE_QUAD, spriteStretch, TEXELS_PER_UNIT } from './camera'
 import { FpsRecorder, FramePacer, SAVER_FPS } from './frames'
 import { STILL, type Move } from './input'
-import { autoMove, heightAt, roomCells, START, walk, type Spot } from './room'
 import { standInCanvas } from './standIn'
+import { buildWorld } from './world/build'
+import { TEST_ROOM, TEST_ROOM_LOOP, TEST_TOWN, TEST_TOWN_LOOP } from './world/designs'
+import { Effects } from './world/effects'
+import { roomGeometry, townGeometry, type LightSource } from './world/geometry'
+import { drawStandInKit, standInKitAtlas } from './world/standInKit'
+import { autoMove, heightAt, walk, walkWorld, type Spot, type WalkWorld } from './world/walk'
+
+export type SceneName = 'room' | 'town'
+/** Live lights at once: the four nearest the party (Q5). */
+export const LIVE_LIGHTS = 4
+
+interface World { name: SceneName; group: Group; walk: WalkWorld; lights: LightSource[]; loop: readonly Spot[]; start: Spot }
 
 export interface EngineDebug {
+  scene: SceneName
+  lights: number
+  effects: boolean
   leader: Spot & { y: number }
   drawCalls: number
   triangles: number
@@ -33,8 +48,14 @@ export class StageEngine {
   private readonly pacer: FramePacer
   private recorder = new FpsRecorder()
   private device = { width: 1, height: 1, ratio: 1 }
-  private at: Spot = { ...START }
-  private look = { x: START.x, y: 0, z: START.z }
+  private world!: World
+  private readonly kits = new Map<string, { kit: KitAtlas; page: CanvasTexture }>()
+  private readonly live: PointLight[] = []
+  private effects: Effects | null = null
+  private cssSize = { width: 1, height: 1 }
+  private clock = 0
+  private at: Spot = { x: 0, z: 0 }
+  private look = { x: 0, y: 0, z: 0 }
   private move: Move = STILL
   private dash = false
   private auto = false
@@ -52,8 +73,14 @@ export class StageEngine {
     // No antialiasing: the stage is pixel art at one texel a device pixel, and it's cheaper (DN27).
     this.renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'default' })
     this.renderer.outputColorSpace = SRGBColorSpace
-    this.scene.background = new Color('#141b26')
-    this.buildRoom()
+    // Count a frame's draw calls across every pass (the effects draw several).
+    this.renderer.info.autoReset = false
+    this.scene.add(new HemisphereLight(0xdfe8ff, 0x3a3226, 1.5))
+    // The key light from the top front-left, as the sprites and kits are lit (format.md §10).
+    const sun = new DirectionalLight(0xfff1d6, 1.3)
+    sun.position.set(-4, 8, 6)
+    this.scene.add(sun)
+    for (let i = 0; i < LIVE_LIGHTS; i++) { const l = new PointLight(0xffffff, 0, 6, 2); this.live.push(l); this.scene.add(l) }
     const quad = new PlaneGeometry(SPRITE_QUAD.width, SPRITE_QUAD.height)
     quad.translate(0, SPRITE_QUAD.height / 2 - SPRITE_QUAD.footFromBottom, 0)
     const texture = new CanvasTexture(standInCanvas())
@@ -67,35 +94,47 @@ export class StageEngine {
     this.shadow.rotation.x = -Math.PI / 2
     this.shadow.scale.y = 0.55
     this.scene.add(this.leader, this.shadow)
+    this.load('room')
   }
 
-  /** Stand-in blocks: two floor shades, walls a storey (two tiles) tall, the dais and its steps. One draw call a kind. */
-  private buildRoom(): void {
-    const cells = roomCells()
-    const box = new BoxGeometry(1, 1, 1)
-    const kinds: Record<string, { color: string; list: Matrix4[] }> = {
-      floorA: { color: '#3d5a4a', list: [] }, floorB: { color: '#365142', list: [] }, wall: { color: '#6b6f80', list: [] },
-      dais: { color: '#8a6d4b', list: [] }, steps: { color: '#9a7d5a', list: [] },
-    }
-    const put = (kind: string, x: number, y0: number, y1: number, z: number, depth = 1, zOffset = 0) =>
-      kinds[kind]!.list.push(new Matrix4().makeScale(1, y1 - y0, depth).setPosition(x + 0.5, (y0 + y1) / 2, z + 0.5 + zOffset))
-    for (const { x, z, cell } of cells) {
-      if (cell === 'wall') put('wall', x, -0.2, 2, z)
-      else if (cell === 'dais') put('dais', x, -0.2, 0.5, z)
-      else if (cell === 'steps') { put('steps', x, -0.2, 0.25, z, 0.5, 0.25); put('steps', x, -0.2, 0.5, z, 0.5, -0.25) }
-      else put((x + z) % 2 ? 'floorA' : 'floorB', x, -0.2, 0, z)
-    }
-    for (const { color, list } of Object.values(kinds)) {
-      const mesh = new InstancedMesh(box, new MeshLambertMaterial({ color }), list.length)
-      list.forEach((m, i) => mesh.setMatrixAt(i, m))
-      this.scene.add(mesh)
-    }
-    this.scene.add(new HemisphereLight(0xdfe8ff, 0x3a3226, 1.6))
-    // The key light from the top front-left, as the sprites and kits are lit (format.md §10).
-    const sun = new DirectionalLight(0xfff1d6, 1.4)
-    sun.position.set(-4, 8, 6)
-    this.scene.add(sun)
+  /** The stand-in kit for a kind, drawn once (Q5); ChatGPT's kits replace it (Q7, Q15). */
+  private kitFor(kind: 'biome' | 'town'): { kit: KitAtlas; page: CanvasTexture } {
+    const cached = this.kits.get(kind)
+    if (cached) return cached
+    const kit = standInKitAtlas(kind)
+    const page = new CanvasTexture(drawStandInKit(kit))
+    page.magFilter = NearestFilter
+    page.minFilter = NearestFilter
+    page.generateMipmaps = false
+    page.colorSpace = SRGBColorSpace
+    const made = { kit, page }
+    this.kits.set(kind, made)
+    return made
   }
+
+  /** Builds a scene from its design and kit, and puts the leader at its start. */
+  load(name: SceneName): void {
+    if (this.world) {
+      this.scene.remove(this.world.group)
+      this.world.group.traverse((o) => { const m = o as Mesh; m.geometry?.dispose(); (m.material as MeshBasicMaterial | undefined)?.dispose?.() })
+    }
+    const { kit, page } = this.kitFor(name === 'room' ? 'biome' : 'town')
+    const geo = name === 'room' ? roomGeometry(TEST_ROOM, kit) : townGeometry(TEST_TOWN, kit)
+    const group = buildWorld(geo, kit, [page])
+    this.scene.add(group)
+    const entrance = TEST_ROOM.spots.find((s) => s.kind === 'entrance')!, spawn = TEST_TOWN.markers.find((m) => m.kind === 'spawn')!
+    const start = name === 'room' ? { x: entrance.x + 0.5, z: entrance.z + 0.5 } : { x: spawn.x + 0.5, z: spawn.z + 0.5 }
+    this.world = { name, group, walk: walkWorld(name === 'room' ? TEST_ROOM : TEST_TOWN, geo.blocked), lights: geo.lights,
+      loop: name === 'room' ? TEST_ROOM_LOOP : TEST_TOWN_LOOP, start }
+    const fog = name === 'room' ? '#16241f' : '#232a38'
+    this.scene.background = new Color(fog)
+    this.scene.fog = new Fog(fog, 34, 52)
+    this.at = { ...start }
+    this.look = { x: start.x, y: heightAt(this.world.walk, start.x, start.z), z: start.z }
+    this.autoTarget = 0
+  }
+
+  get sceneName(): SceneName { return this.world.name }
 
   resize(cssWidth: number, cssHeight: number, dpr: number): void {
     this.device = deviceSize(cssWidth, cssHeight, dpr)
@@ -104,12 +143,20 @@ export class StageEngine {
     const f = frustum(this.device.width, this.device.height)
     Object.assign(this.camera, f)
     this.camera.updateProjectionMatrix()
+    this.cssSize = { width: cssWidth, height: cssHeight }
+    this.effects?.setSize(cssWidth, cssHeight, this.device.ratio)
   }
 
   setMove(move: Move): void { this.move = move }
   setDash(dash: boolean): void { this.dash = dash }
   setAuto(auto: boolean): void { this.auto = auto }
+  /** Battery saver (DN27): 30 fps and no tilt-shift or bloom. */
   setSaver(saver: boolean): void { this.saver = saver; this.pacer.setFps(saver ? SAVER_FPS : null) }
+  private effectsOn(): Effects | null {
+    if (this.saver) return null
+    if (!this.effects) { this.effects = new Effects(this.renderer, this.scene, this.camera); this.effects.setSize(this.cssSize.width, this.cssSize.height, this.device.ratio) }
+    return this.effects
+  }
 
   /** Starts a fresh frame record (a measured play) and returns it. */
   beginRecord(): FpsRecorder { this.recorder = new FpsRecorder(); return this.recorder }
@@ -128,6 +175,12 @@ export class StageEngine {
     this.raf = requestAnimationFrame(tick)
   }
 
+  /** Runs one frame by hand, for `?debug` checks where no animation frames run (a hidden preview pane). */
+  step(dt = 1 / 30): void {
+    this.update(dt)
+    this.draw(performance.now())
+  }
+
   /** Stops the loop (the app hidden, or leaving); the frame record skips the gap. */
   stop(): void {
     if (this.raf) cancelAnimationFrame(this.raf)
@@ -137,13 +190,14 @@ export class StageEngine {
 
   private update(dt: number): void {
     let move = this.move
+    this.clock += dt
     if (this.auto && move === STILL) {
-      const step = autoMove(this.at, this.autoTarget)
+      const step = autoMove(this.world.loop, this.at, this.autoTarget)
       this.autoTarget = step.target
       move = step.move
     }
-    this.at = walk(this.at, move, dt, this.dash)
-    const y = heightAt(this.at.x, this.at.z)
+    this.at = walk(this.world.walk, this.at, move, dt, this.dash)
+    const y = heightAt(this.world.walk, this.at.x, this.at.z)
     this.look = { x: follow(this.look.x, this.at.x, dt), y: follow(this.look.y, y, dt), z: follow(this.look.z, this.at.z, dt) }
   }
 
@@ -157,23 +211,42 @@ export class StageEngine {
     this.camera.quaternion.setFromAxisAngle(RIGHT, -CAMERA_PITCH)
     this.camera.updateMatrixWorld()
     // Her foot on a pixel edge: every texel then lands on one device pixel.
-    const foot = new Vector3(this.at.x, heightAt(this.at.x, this.at.z), this.at.z)
+    const foot = new Vector3(this.at.x, heightAt(this.world.walk, this.at.x, this.at.z), this.at.z)
     const rel = foot.clone().sub(snapped)
     const f = frustum(this.device.width, this.device.height)
     const placed = snapped.clone().add(RIGHT.clone().multiplyScalar(snapToGrid(rel.dot(RIGHT), f.left)))
       .add(UP.clone().multiplyScalar(snapToGrid(rel.dot(UP), f.bottom))).add(FORWARD.clone().multiplyScalar(rel.dot(FORWARD)))
     this.leader.position.copy(placed)
     this.shadow.position.set(foot.x, foot.y + 0.01, foot.z)
-    this.renderer.render(this.scene, this.camera)
+    this.placeLights(foot)
+    this.renderer.info.reset()
+    const effects = this.effectsOn()
+    if (effects) effects.render()
+    else this.renderer.render(this.scene, this.camera)
     this.recorder.frame(now)
     this.recent.push(now)
     while (this.recent.length > 0 && now - this.recent[0]! > 1000) this.recent.shift()
     if (this.firstFrame) { this.firstFrame(); this.firstFrame = null }
   }
 
+  /** The four live lights go to the light sources nearest the party; a torch flickers. */
+  private placeLights(foot: Vector3): void {
+    const near = [...this.world.lights].sort((a, b) => Math.hypot(a.at.x - foot.x, a.at.z - foot.z) - Math.hypot(b.at.x - foot.x, b.at.z - foot.z))
+    this.live.forEach((l, i) => {
+      const src = near[i]
+      if (!src) { l.intensity = 0; return }
+      l.position.set(src.at.x, src.at.y, src.at.z)
+      l.color.set(src.color)
+      l.distance = src.radius + 2
+      const flicker = src.flicker ? 0.88 + 0.12 * Math.sin(this.clock * 13 + i * 7) * Math.sin(this.clock * 7.3 + i) : 1
+      l.intensity = 9 * flicker
+    })
+  }
+
   get debug(): EngineDebug {
     const info = this.renderer.info.render
-    return { leader: { ...this.at, y: heightAt(this.at.x, this.at.z) }, drawCalls: info.calls, triangles: info.triangles, saver: this.saver,
+    return { scene: this.world.name, lights: this.live.filter((l) => l.intensity > 0).length, effects: !this.saver,
+      leader: { ...this.at, y: heightAt(this.world.walk, this.at.x, this.at.z) }, drawCalls: info.calls, triangles: info.triangles, saver: this.saver,
       device: { ...this.device }, fps: this.recent.length }
   }
 
@@ -182,6 +255,8 @@ export class StageEngine {
 
   dispose(): void {
     this.stop()
+    this.effects?.dispose()
+    for (const { page } of this.kits.values()) page.dispose()
     this.scene.traverse((o) => {
       const m = o as Mesh
       m.geometry?.dispose()

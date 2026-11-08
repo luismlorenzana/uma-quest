@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uma-quest: the kit spec</title>
+<!-- The kit spec (docs/design/kits.md, Q5, D15) as a desktop page: what ChatGPT draws for a biome or town kit, and how the builder uses it. Schematic figures only: no character art. Self-contained, light and dark. -->
+<style>
+  :root {
+    --page: #edf1f6; --panel: #fff; --raised: #f3f6fa; --sunken: #e4eaf2;
+    --ink: #101a24; --ink-soft: #5a6b84; --ink-faint: #8a98ac;
+    --accent: #d39a2b; --accent-wash: #fbf1dd; --info: #2f6fe0; --info-wash: #e3ecfc; --success: #2f7a4f;
+    --success-wash: #e1f1e7; --danger: #c23b33; --danger-wash: #fbe7e5;
+    --hairline: rgb(16 26 36 / 0.08); --hairline-strong: rgb(16 26 36 / 0.16);
+    --radius: 12px; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+      --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+      --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+      --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2c1513;
+      --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+    --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+    --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+    --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2c1513;
+    --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, 'Inter', sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font: 700 24px/1.2 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; margin: 0 0 6px; }
+  h2 { font: 700 17px/1.25 ui-rounded, system-ui, sans-serif; margin: 0 0 10px; }
+  p, li { color: var(--ink-soft); max-width: 86ch; }
+  a { color: var(--info); }
+  code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--sunken); padding: 1px 5px; border-radius: 5px; color: var(--ink); }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 20px; }
+  nav a { font: 600 12px system-ui; padding: 6px 12px; border-radius: 999px; background: var(--sunken); color: var(--ink-soft); text-decoration: none; }
+  .card { background: var(--panel); border-radius: var(--radius); padding: 16px; box-shadow: 0 1px 0 var(--hairline-strong); margin-bottom: 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .scroll { overflow-x: auto; }
+  svg { display: block; width: 100%; height: auto; min-width: 860px; }
+  svg text { font: 12px system-ui, sans-serif; fill: var(--ink); }
+  svg .soft { fill: var(--ink-soft); font-size: 11px; }
+  svg .title { font: 700 13px system-ui, sans-serif; }
+  .box { fill: var(--raised); stroke: var(--hairline-strong); }
+  .box.phone { fill: var(--accent-wash); stroke: color-mix(in srgb, var(--accent) 50%, transparent); }
+  .box.cloud { fill: var(--info-wash); stroke: color-mix(in srgb, var(--info) 40%, transparent); }
+  .box.data { fill: var(--success-wash); stroke: color-mix(in srgb, var(--success) 40%, transparent); }
+  .wire { stroke: var(--ink-faint); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  th { font: 700 12px system-ui; color: var(--ink-soft); background: var(--raised); }
+  td.step { font-weight: 700; white-space: nowrap; }
+  .tag { display: inline-block; font: 700 11px system-ui; padding: 2px 8px; border-radius: 999px; }
+  .tag.push { background: var(--info-wash); color: var(--info); }
+  .tag.adopt { background: var(--success-wash); color: var(--success); }
+  .tag.none { background: var(--sunken); color: var(--ink-soft); }
+  .tag.new { background: var(--accent-wash); color: var(--accent); }
+  .rule { border-left: 3px solid var(--danger); padding: 6px 12px; background: var(--danger-wash); border-radius: 0 8px 8px 0; margin: 6px 0; color: var(--ink); }
+  .phone-mock { width: 260px; border-radius: 28px; background: var(--sunken); padding: 14px; margin: 0 auto; border: 1px solid var(--hairline-strong); }
+  .phone-mock .bar { display: flex; align-items: center; gap: 8px; padding: 6px; border-bottom: 1px solid var(--hairline); }
+  .phone-mock .disc { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #1b1406; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .phone-mock h3 { text-align: center; font: 700 20px ui-rounded, system-ui; margin: 14px 0 10px; }
+  .phone-mock .rows { background: var(--panel); border-radius: 10px; padding: 2px 10px; }
+  .phone-mock .row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--hairline); font-size: 12px; }
+  .phone-mock .row:last-child { border-bottom: 0; }
+  .phone-mock .row span:first-child { color: var(--ink-soft); }
+  .phone-mock .btn { margin-top: 10px; text-align: center; padding: 9px; border-radius: 10px; background: var(--panel); font-size: 12px; font-weight: 600; border: 1px solid var(--hairline-strong); }
+  .note { font-size: 12px; color: var(--ink-faint); }
+  svg.fit { min-width: 0; }
+  .t-floor { fill: #5b8a4e; } .t-wall { fill: #7b7f8c; } .t-top { fill: #9a9eab; } .t-riser { fill: #7a5a3e; } .t-lip { fill: #6aa05a; } .t-stairs { fill: #a0a2ad; }
+  .t-prop { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 1.5; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips span { font: 600 12px ui-monospace, Menlo, monospace; padding: 4px 8px; border-radius: 6px; background: var(--raised); border: 1px solid var(--hairline-strong); }
+  .chips span.req { background: var(--accent-wash); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+</style>
+
+</head>
+<body>
+<main>
+  <h1>uma-quest: the kit spec</h1>
+  <p>What a kit is drawn to (<a href="../kits.md">kits.md</a>, Q5, D15): the 2D art the world builder turns into 3D towns and dungeons (DN28). ChatGPT draws the forest kit (Q7) and the Warrior region's town kit (Q15) from it. A tile is 128 × 128 texels, the sprites' density.</p>
+  <nav><a href="#see">What the camera sees</a><a href="#roles">Roles and sizes</a><a href="#must">What a kit holds</a><a href="#room">Room designs</a><a href="#deliver">Delivering</a></nav>
+
+  <div class="grid2">
+    <section class="card" id="see">
+      <h2>What the camera sees</h2>
+      <svg class="fit" viewBox="0 0 520 300" role="img" aria-label="A raised floor with a wall behind and stairs: only tops and south faces are drawn">
+        <!-- back wall -->
+        <polygon class="t-top" points="60,60 460,60 440,80 40,80"/>
+        <rect class="t-wall" x="40" y="80" width="400" height="80"/>
+        <text x="190" y="125" fill="#fff" font-size="13">wall · 128 × 256 (two levels)</text>
+        <text x="200" y="74" font-size="11" class="soft">wall-top</text>
+        <!-- raised floor -->
+        <polygon class="t-floor" points="40,160 440,160 420,190 20,190"/>
+        <text x="300" y="181" fill="#fff" font-size="12">floor, level 1</text>
+        <rect class="t-riser" x="20" y="190" width="160" height="40"/><rect class="t-lip" x="20" y="190" width="160" height="6"/>
+        <rect class="t-riser" x="260" y="190" width="160" height="40"/><rect class="t-lip" x="260" y="190" width="160" height="6"/>
+        <text x="40" y="216" fill="#fff" font-size="11">riser (lip on top)</text>
+        <!-- stairs -->
+        <g><rect class="t-stairs" x="180" y="190" width="80" height="10"/><rect class="t-riser" x="180" y="200" width="80" height="5"/>
+        <rect class="t-stairs" x="180" y="205" width="80" height="10"/><rect class="t-riser" x="180" y="215" width="80" height="5"/>
+        <rect class="t-stairs" x="180" y="220" width="80" height="5"/><rect class="t-riser" x="180" y="225" width="80" height="5"/></g>
+        <text x="186" y="246" font-size="11" class="soft">stairs: 4 steps</text>
+        <!-- lower floor -->
+        <polygon class="t-floor" points="20,230 420,230 400,262 0,262" opacity="0.85"/>
+        <text x="300" y="252" fill="#fff" font-size="12">floor, level 0</text>
+        <!-- prop -->
+        <rect class="t-prop" x="380" y="112" width="34" height="62" rx="6"/><text x="372" y="106" font-size="11" class="soft">prop card</text>
+        <text x="10" y="290" font-size="11" class="soft">Only tops and south faces are built: the camera looks down at 35° and never turns.</text>
+      </svg>
+      <div class="stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px">
+        <div style="background:var(--raised);border-radius:10px;padding:8px 10px"><b style="display:block;font:700 18px ui-rounded,system-ui">128 texels</b><span class="note">a tile, a level's height</span></div>
+        <div style="background:var(--raised);border-radius:10px;padding:8px 10px"><b style="display:block;font:700 18px ui-rounded,system-ui">2 levels</b><span class="note">a wall, a storey</span></div>
+        <div style="background:var(--raised);border-radius:10px;padding:8px 10px"><b style="display:block;font:700 18px ui-rounded,system-ui">0–2</b><span class="note">levels a design uses</span></div>
+        <div style="background:var(--raised);border-radius:10px;padding:8px 10px"><b style="display:block;font:700 18px ui-rounded,system-ui">2048 px</b><span class="note">one atlas page</span></div>
+      </div>
+    </section>
+
+    <section class="card" id="roles">
+      <h2>Roles and sizes</h2>
+      <table>
+        <tr><th>Role</th><th>Texels</th><th>Rule</th></tr>
+        <tr><td><code>floor</code></td><td>128 × 128</td><td>Tiles seamlessly with every variant; weighted</td></tr>
+        <tr><td><code>wall-top</code></td><td>128 × 128</td><td>Tiles with itself</td></tr>
+        <tr><td><code>wall</code></td><td>128 × 256</td><td>Tiles left to right; meets floor and top</td></tr>
+        <tr><td><code>riser</code></td><td>128 × 128</td><td>Tiles both ways; top 16 texels are the lip</td></tr>
+        <tr><td><code>stairs</code></td><td>128 × 128</td><td>Four 32-texel bands, the lowest step at the bottom</td></tr>
+        <tr><td><code>void</code></td><td>128 × 128</td><td>Optional: a drop's dark bottom</td></tr>
+        <tr><td><code>prop</code></td><td>≤ 1024</td><td>Upright card; <code>foot</code>, <code>blocks</code>, optional <code>light</code></td></tr>
+        <tr><td><code>battle-ground</code></td><td>1024 × 256</td><td>Fight ground strip, tiles sideways</td></tr>
+        <tr><td><code>battle-back</code></td><td>2048 × 512</td><td>Fight far layer, tiles sideways</td></tr>
+        <tr><td><code>battle-mid</code></td><td>≤ 1024</td><td>Fight mid prop; <code>foot</code></td></tr>
+        <tr><td><code>building-wall</code>, <code>window</code></td><td>128 × 128</td><td>A level of a building's front</td></tr>
+        <tr><td><code>door</code></td><td>128 × 256</td><td>The ground storey's door column</td></tr>
+        <tr><td><code>roof</code></td><td>128 × 128</td><td>Repeats up the slope; top edge toward the ridge</td></tr>
+        <tr><td><code>sign</code></td><td>≤ 1024</td><td>Hung beside the door; <code>foot</code></td></tr>
+      </table>
+    </section>
+  </div>
+
+  <section class="card" id="must">
+    <h2>What a kit holds</h2>
+    <p><b>A biome kit</b> (required in gold):</p>
+    <div class="chips"><span class="req">floor-*</span><span class="req">wall-*</span><span class="req">wall-top</span><span class="req">riser-*</span><span class="req">stairs</span><span>void</span><span class="req">chest-closed</span><span class="req">chest-open</span><span class="req">spring</span><span class="req">waystone</span><span class="req">stairs-down</span><span class="req">stairs-up</span><span class="req">battle-ground</span><span class="req">battle-back</span><span class="req">battle-mid-*</span><span>trees, bushes, rocks, flowers … (decorations)</span></div>
+    <p><b>A town kit:</b></p>
+    <div class="chips"><span class="req">floor-*</span><span class="req">wall-*</span><span class="req">wall-top</span><span class="req">riser-*</span><span class="req">stairs</span><span class="req">building-wall-*</span><span class="req">door</span><span class="req">window-*</span><span class="req">roof-*</span><span class="req">sign-inn</span><span class="req">sign-shop</span><span>well, stalls, barrels, lanterns … (named props)</span></div>
+    <p class="note">Style: full colour, lit from the top front-left, clean antialiased edges, no glow, no painted cast shadows of props; light and occlusion painted in. No text but a sign's word; no Uma art.</p>
+  </section>
+
+  <div class="grid2">
+    <section class="card" id="room">
+      <h2>Room designs (for Q10)</h2>
+      <pre style="font:12px/1.35 ui-monospace,Menlo,monospace;background:var(--sunken);padding:10px;border-radius:8px;overflow:auto">cells             heights
+###..###          00011000
+#......#          01111110
+#..NN..#          00000000
+#__....#          00000000
+###..###          00000000</pre>
+      <p><code>#</code> wall · <code>.</code> floor · <code>_</code> void · <code>N E S W</code> stairs climbing that way. Up to 16 × 16; sockets on walkable edge tiles; spots on reachable floor; every walkable tile reachable from the first socket.</p>
+    </section>
+    <section class="card" id="deliver">
+      <h2>Delivering a kit</h2>
+      <ol>
+        <li>Draw every required frame to its size, in the style.</li>
+        <li>Export with a deterministic script: masters → <code>atlas.png</code> + <code>atlas.json</code>.</li>
+        <li>Review sheets (props and tiles only; real Uma art stays local).</li>
+        <li>A uma-art minor; the owner approves the look; uma-quest pins it and parses it with <code>parseKitAtlas</code>.</li>
+      </ol>
+      <p class="note">Until then, the stand-in kits drawn in code build the test room and the test town.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

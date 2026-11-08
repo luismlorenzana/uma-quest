@@ -6,7 +6,7 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { APP_BUILD_ID } from '../app/build'
 import { flushMeasurements, saveMeasurement } from '../measure/queue'
 import { batteryPercent, buildMeasurement, chunkSizes, clock } from '../measure/recorder'
-import { StageEngine, type EngineDebug } from './engine'
+import { StageEngine, type EngineDebug, type SceneName } from './engine'
 import { BUTTON_SIZE, DASH_KEYS, INTERACT_KEYS, isStickSide, keyMove, STICK_RADIUS, stickKnob, stickMove, STILL } from './input'
 import { stageRequestedAt } from './timing'
 import { TurnedStage } from './TurnedStage'
@@ -50,6 +50,7 @@ function Room({ layout }: { layout: StageLayout }) {
   const wake = useRef<{ release: () => Promise<void> } | null>(null)
   const [saver, setSaver] = useState(initialSaver)
   const [auto, setAuto] = useState(false)
+  const [scene, setScene] = useState<SceneName>('room')
   const [paused, setPaused] = useState(false)
   const [stick, setStick] = useState<{ id: number; origin: Point; at: Point } | null>(null)
   const [measure, setMeasure] = useState<Measure>({ phase: 'idle' })
@@ -85,8 +86,15 @@ function Room({ layout }: { layout: StageLayout }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => engine.current?.resize(layout.width, layout.height, window.devicePixelRatio || 1), [layout])
+  // `?debug`: the engine on the window, so a check can step frames by hand where none run.
+  useEffect(() => {
+    if (!showDebug) return
+    ;(window as { questStage?: StageEngine | null }).questStage = engine.current
+    return () => { (window as { questStage?: StageEngine | null }).questStage = null }
+  }, [showDebug])
   useEffect(() => { engine.current?.setSaver(saver); writePref('saver', saver ? 'on' : 'off') }, [saver])
   useEffect(() => engine.current?.setAuto(auto), [auto])
+  useEffect(() => { if (engine.current && engine.current.sceneName !== scene) engine.current.load(scene) }, [scene])
 
   const say = useCallback((text: string) => {
     setToast(text)
@@ -170,7 +178,7 @@ function Room({ layout }: { layout: StageLayout }) {
     setMeasure({ phase: 'saving' })
     try {
       const m = buildMeasurement({
-        id: crypto.randomUUID(), build: APP_BUILD_ID, scene: 'test-room', startedAt, endedAt: new Date().toISOString(),
+        id: crypto.randomUUID(), build: APP_BUILD_ID, scene: scene === 'room' ? 'test-room' : 'test-town', startedAt, endedAt: new Date().toISOString(),
         durationMs: record.activeMs, fps: record.stats(), loads: loads.current, chunks: await chunkSizes(),
         device: { dpr: window.devicePixelRatio || 1, width: layout.width, height: layout.height, saver, standalone: standalone() },
         battery: batteryStart !== null && end !== null ? { start: batteryStart, end } : null,
@@ -231,7 +239,8 @@ function Room({ layout }: { layout: StageLayout }) {
         <pre data-testid="stage-debug" className="pointer-events-none absolute rounded bg-black/60 p-2 text-[11px] leading-tight text-white"
           style={{ right: inset.right + 8, top: inset.top + 8 }}>
           {[`x ${debug.leader.x.toFixed(2)} z ${debug.leader.z.toFixed(2)} y ${debug.leader.y.toFixed(2)}`,
-            `${debug.fps} fps · ${debug.drawCalls} calls · ${debug.triangles} tris`,
+            `${debug.scene} · ${debug.fps} fps · ${debug.drawCalls} calls · ${debug.triangles} tris`,
+            `lights ${debug.lights} · effects ${debug.effects ? 'on' : 'off'}`,
             `${debug.device.width}×${debug.device.height} @${debug.device.ratio} · saver ${debug.saver ? 'on' : 'off'}`,
             `stage ${layout.width}×${layout.height} ${layout.turned ? 'turned' : 'upright'} · insets ${inset.top} ${inset.right} ${inset.bottom} ${inset.left}`].join('\n')}
         </pre>
@@ -243,6 +252,9 @@ function Room({ layout }: { layout: StageLayout }) {
             <p className="font-display text-lg font-bold">Paused</p>
             <ToggleRow label="Battery saver" on={saver} onChange={setSaver} />
             <ToggleRow label="Auto-walk" on={auto} onChange={setAuto} />
+            <button type="button" onClick={() => setScene(scene === 'room' ? 'town' : 'room')} className="flex min-h-11 items-center justify-between rounded-sm bg-sunken px-3 text-ink">
+              <span>Scene</span><span className="font-semibold text-accent">{scene === 'room' ? 'Room' : 'Town'}</span>
+            </button>
             {measure.phase === 'running'
               ? <MenuButton onClick={() => setMeasure({ ...measure, phase: 'end' })}>Stop and save</MenuButton>
               : <MenuButton onClick={() => setMeasure({ phase: 'start' })}>Measure 10 min</MenuButton>}

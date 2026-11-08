@@ -3,8 +3,9 @@
 **uma-platform `packages/art` · ChatGPT · M · Needs: uma-quest's Q5 (the kit spec, `docs/design/kits.md`) · Unblocks:
 uma-quest's dungeon and fights with real art (Q9, Q11); a code-drawn stand-in kit works until then**
 
-> **Waiting on Q5.** This packet is written ahead (the owner, 2026-11-08). Q5 writes the kit spec and revises the draw
-> list below from it; start when the handoff marks Q7 **Ready**.
+> **Ready (2026-11-08):** Q5's kit spec is in, [kits.md](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/kits.md)
+> ([page](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/previews/kits.html)), and the draw list below is
+> final. uma-quest's stand-in forest kit (`apps/web/src/stage/world/standInKit.ts`) shows every frame's role and size.
 
 ## Why
 
@@ -17,8 +18,9 @@ NA3).
 ## Context (read first)
 
 - **uma-quest's kit spec:** [kits.md](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/kits.md) (Q5):
-  the grid (1 tile = 128 texels, walls two tiles tall), the atlas and its metadata (`role`, `variant`, `foot`, `blocks`,
-  `light`, the autotile masks), the battle set, and the export.
+  the grid (a tile is 128 texels, a level one tile high, walls two levels), what the camera sees (tops and south faces
+  only), the atlas and `atlas.json` (`role`, `weight`, `foot`, `blocks`, `light`), every role's size and tiling rule,
+  what a biome kit must hold (§4), the style (§5) and how to deliver (§8).
 - uma-platform's [format.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/sprites/format.md) §10 (style)
   and §2 (the sprites' density: a kit is drawn at the same texel size, so they sit together).
 - Your [UA8 packet](https://github.com/luismlorenzana/uma-platform/blob/main/docs/handoff/tasks/UA8-held-items-and-bubbles.md)
@@ -36,17 +38,18 @@ NA3).
 - **The style matches the sprites:** full colour, lit from the top front-left with moderate shading, clean antialiased
   edges, no glow, no baked shadows of props on the floor (the game casts them). A temperate, sunlit forest for a Lv 1
   dungeon (CM25): greens and warm browns, readable paths, nothing gloomy.
-- **What to draw** (kits.md is final; Q5 revises this list when it lands):
+- **What to draw** (kits.md §3 and §4; frame names as given):
 
-  | Group | Pieces |
-  |---|---|
-  | Floors | Grass (3–4 variants), dirt path, moss stone, with weights |
-  | Walls | Rock and root wall face (3 variants), wall top, outer and inner corners |
-  | Edges | Grass lip over a drop: 4 sides and 4 corners |
-  | Height | Stone steps up one storey; a grassy ramp |
-  | Props | Trees (3), bushes (2), rocks (3), a stump, flowers and grass tufts, a fallen log, mushrooms, a lantern post (with its `light`) |
-  | Dungeon pieces | A chest (closed, open), a Spring, a waystone, stairs down, stairs up |
-  | Battle set | A ground strip, a back layer of trees, and 2–3 mid props, for the fight backdrop |
+  | Group | Frames | Size (texels) |
+  |---|---|---|
+  | Floors | `floor-1` … `floor-4`: grass and moss, with weights (a calm, mostly-grass mix), all tiling seamlessly together | 128 × 128 |
+  | Walls | `wall-1` … `wall-3`: a rock-and-root face, two levels tall, tiling left to right; `wall-top`: its top | 128 × 256; 128 × 128 |
+  | Risers | `riser-1`, `riser-2`: earth and rock under a raised floor, the top 16 texels a grass lip | 128 × 128 |
+  | Stairs | `stairs`: four stone steps' tops, the lowest at the bottom | 128 × 128 |
+  | Drop | `void`: a dark, misty bottom | 128 × 128 |
+  | Decorations | Trees (3), bushes (2), rocks (3), a stump, flowers, grass tufts, a fallen log, mushrooms, and `lantern` with its `light` (warm, radius 4, flicker) | Free, with `foot` and `blocks` |
+  | Dungeon pieces | `chest-closed`, `chest-open`, `spring` (with a cool `light`), `waystone` (with a soft `light`), `stairs-down`, `stairs-up` | Free, with `foot` |
+  | Fight set | `battle-ground`, `battle-back`, `battle-mid-1` … `battle-mid-3` | 1024 × 256; 2048 × 512; free with `foot` |
 
 - **Review sheets** (props and tiles only, so they can go in git): the kit on dark and light, a sample room assembled
   from it at 1× and 2×, and one with the stand-in sprite for scale. Keep any sheet showing a real Uma local.
@@ -63,7 +66,7 @@ NA3).
 
 ## Done when
 
-- The uma-art release lists `kit-forest/`, published.
+- The uma-art release lists `kit-forest/`, published, and its `atlas.json` passes uma-quest's `parseKitAtlas` (`kind: "biome"`, nothing missing).
 - uma-quest's builder draws a room from it (uma-quest checks this when it pins the release).
 - The owner approved its look.
 - No Uma art is in uma-art.

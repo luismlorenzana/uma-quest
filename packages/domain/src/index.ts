@@ -7,3 +7,13 @@ export {
 } from './save/save'
 
 export { batteryPerTenMinutes, MEASUREMENT_MAX_MS, MeasurementParseError, parseMeasurement, type Measurement } from './measure/measurement'
+
+export {
+  canStep, CELL_CHARS, DesignParseError, gridOf, MAX_LEVEL, parseRoomDesign, parseTownDesign, reachable, ROOM_MAX, ROOM_TAGS, SIDES, socketTile,
+  SPOT_KINDS, TOWN_MAX, townGrid, WALL_LEVELS,
+  type BuildingKind, type CellKind, type Grid, type MarkerKind, type RoomDesign, type RoomTag, type Side, type SpotKind, type Tile, type TownDesign,
+} from './world/design'
+export {
+  KIT_REQUIRED, KIT_ROLES, KIT_SIZES, KIT_TILE, kitMissing, KitParseError, kitVariants, parseKitAtlas, pickVariant,
+  type KitAtlas, type KitFrame, type KitLight, type KitRole,
+} from './world/kit'
