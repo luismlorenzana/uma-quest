@@ -4,6 +4,9 @@
 > Phase 1 is three packets in [the handoff](../handoff/README.md): **Q1**, the workspace, is ready now; **Q2**, the cloud,
 > waits on uma-rpg's hardening (H169) and the owner's go; **Q14**, the hello app, follows Q2 (D3).
 >
+> **2026-11-08 (D8):** Phases 2–4 are now planned task by task in [first-slice.md](first-slice.md): Q3–Q13 as below,
+> plus the art packets Q15 and Q16, and Phase 4's design spec as Q17. Phase 1's Q1 and Q2 are done.
+>
 > The owner split the HD-2D initiative into its own game, **uma-quest**, rather than rebuild uma-rpg. It has:
 > - a new 3D engine;
 > - an authored story campaign with several parties on their own quests instead of gacha and collection;
