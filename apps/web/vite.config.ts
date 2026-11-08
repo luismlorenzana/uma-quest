@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
 import { join, relative, sep } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -30,6 +31,22 @@ function chunkModules(): Plugin {
   }
 }
 
+/** Writes every JS chunk's gzip size to dist/build-sizes.json, by file name, so a measured play records the sizes of the
+ * chunks it loaded (R17, Q4). Served beside the app, not precached. */
+function buildSizes(): Plugin {
+  return {
+    name: 'quest-build-sizes',
+    apply: 'build',
+    writeBundle(options, bundle) {
+      const sizes: Record<string, number> = {}
+      for (const output of Object.values(bundle)) {
+        if (output.type === 'chunk') sizes[output.fileName.split('/').pop()!] = gzipSync(output.code).byteLength
+      }
+      writeFileSync(join(options.dir ?? 'dist', 'build-sizes.json'), `${JSON.stringify(sizes)}\n`)
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
   // A production build without the Firebase web config would run signed out and every API call would get a 401
   // (uma-rpg D42). Fail the build instead: apps/web/.env.production is committed.
@@ -44,6 +61,7 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       chunkModules(),
+      buildSizes(),
       VitePWA({
         // The kit's "Update ready · Restart" prompt instead of a silent reload (watchAppUpdates in main.tsx).
         registerType: 'prompt',

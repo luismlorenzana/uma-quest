@@ -37,6 +37,8 @@ function database(): Promise<Dexie> {
     const { default: DexieDb } = await import('dexie')
     const opened = new DexieDb('uma-quest')
     opened.version(1).stores({ save: 'id', safety: '++id, uid' })
+    // Q4: measured plays waiting to sync (never part of the save).
+    opened.version(2).stores({ save: 'id', safety: '++id, uid', measurements: 'id' })
     return opened
   })().catch((error: unknown) => {
     databasePromise = null
@@ -92,8 +94,37 @@ export async function writeSaveRow(row: SaveRow): Promise<void> {
   }
 }
 
-/** For tests: empties both tables. */
+// --- Measured plays waiting to sync (Q4) ---------------------------------------------------------------------------
+
+const measurementTable = async (): Promise<Table<{ id: string; play: unknown }, string>> => (await database()).table('measurements')
+
+/** Keeps a measured play on this device until it syncs. False when IndexedDB is unavailable. */
+export async function queueMeasurement(id: string, play: unknown): Promise<boolean> {
+  try {
+    await (await measurementTable()).put({ id, play })
+    return true
+  } catch {
+    return false
+  }
+}
+export async function queuedMeasurements(): Promise<{ id: string; play: unknown }[]> {
+  try {
+    return await (await measurementTable()).toArray()
+  } catch {
+    return []
+  }
+}
+export async function dropMeasurement(id: string): Promise<void> {
+  try {
+    await (await measurementTable()).delete(id)
+  } catch {
+    // Nothing to drop.
+  }
+}
+
+/** For tests: empties every table. */
 export async function clearDevice(): Promise<void> {
   await (await saveTable()).clear()
   await (await safetyTable()).clear()
+  await (await measurementTable()).clear()
 }

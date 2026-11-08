@@ -5,3 +5,5 @@ export {
   newSave, parseSave, parseSaveEnvelope, parseSavePut, resolveConflict, SAVE_VERSION, SaveParseError, touched, versionOf,
   type Account, type Save, type SaveEnvelope, type SavePut, type SaveV1,
 } from './save/save'
+
+export { batteryPerTenMinutes, MEASUREMENT_MAX_MS, MeasurementParseError, parseMeasurement, type Measurement } from './measure/measurement'

@@ -73,6 +73,7 @@ export function Home() {
             <Row label="Farm">{FARM_WORDS[farm]}</Row>
           </Panel>
           <Button variant="secondary" disabled={game.sync === 'syncing'} onClick={() => void syncNow()}>Sync now</Button>
+          <Button variant="primary" onClick={() => void navigate('/test-room')}>Test room</Button>
         </div>
       </main>
     </AppFrame>

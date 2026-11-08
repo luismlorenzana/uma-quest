@@ -4,6 +4,7 @@ import { ReleaseProxyModule } from '@luismlorenzana/uma-server/content'
 import { Module } from '@nestjs/common'
 import { ConfigModule, ConfigService } from '@nestjs/config'
 import { HealthController } from './health.controller'
+import { MeasurementsModule } from './measurements/measurements.module'
 import { SaveModule } from './save/save.module'
 import { FarmCheckController, httpPost, metadataToken, POSTER, TOKEN_SOURCE } from './farm-check.controller'
 
@@ -24,6 +25,7 @@ import { FarmCheckController, httpPost, metadataToken, POSTER, TOKEN_SOURCE } fr
       dir: resolve(process.cwd(), process.env.MASTER_DIR ?? '../../../uma-platform/content/release'),
     }),
     SaveModule,
+    MeasurementsModule,
   ],
   controllers: [HealthController, FarmCheckController],
   providers: [{ provide: TOKEN_SOURCE, useValue: metadataToken }, { provide: POSTER, useValue: httpPost }],
