@@ -163,7 +163,7 @@ Everything the slice plays: the fight engine and its 3D screen, the dungeon gene
 
 | Id | Task | Who | Size | Needs | State |
 |---|---|---|---|---|---|
-| [Q8](#q8) | **The fight engine**: uma-rpg's `packages/domain/src/rpg/battle` copied at a recorded commit with its tests, the class and skill-tree rules it needs, then carried HP, downed Umas and out-of-fight heals. | Claude | L | Q1 ✓ | Ready |
+| [Q8](#q8) | **The fight engine**: uma-rpg's `packages/domain/src/rpg/battle` copied at a recorded commit with its tests, the class and skill-tree rules it needs, then carried HP, downed Umas and out-of-fight heals. | Claude | L | Q1 ✓ | Done (D13) |
 | [Q9](#q9) | **The fight screen**: The 3D fight: the biome's battle set, five Umas against the foes, every fight event drawn with the format's actions and timings. | Claude | L | Q6, Q8, Q7, Q16 (stand-in foes until then), UA8 (placeholder props until then) | Waiting |
 | [Q10](#q10) | **The dungeon generator**: One biome's room designs, five floors, reachability checked, the same seed always the same layout. | Claude | M | Q5 (room-design format) | Waiting |
 | [Q11](#q11) | **The dungeon screen**: Walking a generated dungeon: random battles and the danger meter, visible mini-boss and boss, Springs and waystones, chests, Auto-explore, a run saved without its position. | Claude | L | Q9, Q10 | Waiting |
@@ -340,7 +340,9 @@ Done 2026-11-08: [hd2d.md](hd2d.md) and [its page](previews/hd2d.html); uma-rpg'
 
 ### Q8
 
-**The fight engine** · Claude · L · Needs: Q1 ✓ · Ready
+**The fight engine** · Claude · L · Needs: Q1 ✓ · **Done (D13)**
+
+Done 2026-11-08: the manual's [fights.md](../game/fights.md) has the engine as built and the event list for Q9 and Q16.
 
 **Delivers:**
 
