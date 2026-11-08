@@ -1,6 +1,6 @@
 # Handoff: open work
 
-> **Status: 2026-11-07, after D4.** The repo exists with its plans and its private-content guard. There is no code yet.
+> **Status: 2026-11-07, after D5.** The repo exists with its plans and its private-content guard. There is no code yet.
 > **The current phase is Phase 1: the repo, the cloud and the hello app** ([the plan](../design/plan.md#phase-1-the-repo-the-cloud-and-the-hello-app-claude-s--m--m)).
 >
 > - **The manual of the game as built** will be [docs/game/](../game/README.md). It starts with Q14.
@@ -12,7 +12,7 @@
 
 ## Phase 1: the repo, the cloud and the hello app
 
-Packet ids continue from Q15 (Q3–Q13 are the plan's); decision numbers from D5.
+Packet ids continue from Q15 (Q3–Q13 are the plan's); decision numbers from D6.
 
 | Id | What | Who | Size | Needs | State |
 |---|---|---|---|---|---|
@@ -29,7 +29,7 @@ Each phase's packets are written when it starts, from [the plan](../design/plan.
 
 | Id | What | Who | Needs |
 |---|---|---|---|
-| Q3 | The sprite spec, the HD-2D research and H168's sample move here from uma-rpg; DN25's three walking directions; the Summoner in 100703 (CM34) | Claude moves the docs; ChatGPT draws | H168 closed in uma-rpg (D2) |
+| Q3 | The HD-2D research (HD1–HD10) moves here from uma-rpg. The sprite format, the walking directions and every set are uma-platform's pipeline (P91, D5) | Claude | H168 closed in uma-rpg (D2) |
 | Q4–Q6 | Phase 2, the engine: the stage, the world builder and the kit spec, sprites in the engine | Claude | Q14 |
 | Q7 | Art: the first biome kit | ChatGPT | Q5's kit spec |
 | Q8–Q13 | Phase 3, the slice: the fight engine copied, the fight screen, the dungeon generator and screen, a town and the story runner, measured | Claude | Phase 2 |
@@ -42,6 +42,7 @@ Each phase's packets are written when it starts, from [the plan](../design/plan.
   Phase 4's item list (D4, P89).
 - **uma-platform:**
   - P88–P90 are logged;
+  - the sprite pipeline (P91, [UA1–UA10](https://github.com/luismlorenzana/uma-platform/blob/main/docs/handoff/README.md#uma-sprites-the-pipeline-ua)): batch 1 is wave 1, UA7 draws its walking every way, `weary` and emotes, and UA5 publishes it before Q6;
   - the landscape kit layout (NG6) is a request there during Phase 2;
   - `uma-post`, the parcel format, comes with uma-farm's parcels.
 

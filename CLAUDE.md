@@ -5,7 +5,7 @@
 - **Start with [docs/handoff/README.md](docs/handoff/README.md):** the current phase, the packet queue and the owner's
   steps. The plan is [docs/design/plan.md](docs/design/plan.md) and the campaign
   [docs/design/campaign.md](docs/design/campaign.md); their calls keep their ids (NG, DN, CM, and IN for the cloud).
-  New decisions go in `docs/decisions.md` from D5 (fetch `main` first). Packets are Q-numbered from Q15.
+  New decisions go in `docs/decisions.md` from D6 (fetch `main` first). Packets are Q-numbered from Q15.
 - **`docs/game/` is the manual of the game as built.** It starts with Q14. Every rule change keeps it in step.
 - This game stands alone: its own save, rules and economy. It reads master data from uma-platform by stable IDs only,
   and never imports from uma-rpg, uma-racer or uma-farm at runtime.
@@ -19,8 +19,9 @@
   - Uma sprites derive from original art, so they are private too: they live in master data's private release, never
     in uma-art or git.
   - Check `git status` before every commit. `scripts/check-private-content.test.mjs` runs in CI.
-- **The sprite work stays in uma-rpg until H168 closes** (D2): the spec (SA1–SA23), the HD-2D research (HD1–HD10)
-  and H168 itself. Q3 then moves them here.
+- **Sprites are uma-platform's** (P91, D5): the format and the pipeline are its `docs/sprites/`, every set is published in
+  master data's `outfit-sprites` family, and this game loads them by outfit id. Wave 1 is its batch 1. The HD-2D
+  research (HD1–HD10) stays in uma-rpg until H168 closes; Q3 then moves it here.
 - **Claude commits and pushes to `main`** in Conventional Commits style. Delegated agents use a branch and a pull request.
   Claude merges and deploys its own packets unasked; ChatGPT may merge its own. When Claude reviews a ChatGPT pull
   request, it sends back only must-fixes (a broken rule, original-game content, a failing check, a real bug).

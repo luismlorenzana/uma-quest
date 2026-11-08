@@ -65,7 +65,7 @@ This repo's decision log adopts these with their ids (D1). NG1–NG12 were propo
 | NG11 | uma-platform logs two P-decisions at the next free numbers (P86 and P87 went to art releases; see the [cloud plan](https://github.com/luismlorenzana/uma-rpg/blob/main/docs/design/cloud/plan.md), IN24): the fourth game, sharing the `uma-rpg` project, amending P2 and P13; and three.js for uma-quest, amending P14. Also a roadmap row. *Logged as P88 and P90, with P89 for uma-farm, on 2026-11-07* |
 | NG12 | The order: Phase 0, then infrastructure, the engine and the slice; the design spec alongside |
 | NG13 | uma-rpg is **frozen, still live**: production stays up and gets bug fixes only. Its CLAUDE.md, README and handoff queue say so. *From the start of Phase 2 (uma-rpg D308)* |
-| NG14 | uma-quest numbers packets Q1, Q2 … and decisions from D1. uma-rpg's H168 (the sprite sample) moves across as Q3, with the walking directions added and the Summoner in her selected outfit 100703 (CM34). *Q3 starts once H168 closes in uma-rpg (D2); Q14 is the hello app (D3)* |
+| NG14 | uma-quest numbers packets Q1, Q2 … and decisions from D1. uma-rpg's H168 (the sprite sample) moves across as Q3, with the walking directions added and the Summoner in her selected outfit 100703 (CM34). *Q3 starts once H168 closes in uma-rpg (D2); Q14 is the hello app (D3). Revised by D5: the sprite format and every set are uma-platform's pipeline (P91), so Q3 only moves the HD-2D research; the walking directions are uma-platform's UA7, and wave 1 is its batch 1* |
 | NG15 | **Isolation inside the shared project:** quest-api's account can reach only the `quest` database; the deployer only its own service, image repository and runtime account; every Hosting deploy names its site |
 | NG16 | Local ports: quest-api on :8091 and quest-web on :5184, beside uma-rpg's :8081 and :5174, so both can run at once |
 | NG17 | Main JS ≤ 180 KB gzip, the platform's rule. three.js and every scene load on demand |
@@ -110,14 +110,15 @@ Stand-in art throughout: coloured blocks and a stand-in Uma drawn to the sprite 
   edges, stairs) plus flat sprite props (trees, rocks, torches, chests); light painted into the kit, a few live lights
   near you, fog, and optional tilt-shift and bloom. The same builder makes towns from a town kit. The **kit spec**, so
   ChatGPT can draw a biome kit and a town kit as 2D art.
-- **Q6, sprites in the engine:** the spec's atlas loader, the face layer and its blinks, the leader and four followers in
-  single file, scene-light tint and soft shadows. It runs the stand-in, then Q3's real output once you approve it.
+- **Q6, sprites in the engine:** sets loaded from master data's `outfit-sprites` family (uma-platform's UA4 and UA5, D5), the format's atlas, the face layer and its blinks, the leader and four followers in
+  single file, scene-light tint and soft shadows. It runs the stand-in, then batch 1's published sets (D5).
 
 **Exit:** a test room on your iPhone at a steady frame rate, with the battery drain per ten minutes, load time and chunk
 size written down.
 
-**Art beside it (ChatGPT):** Q3, the sprite sample's move and its walking directions, follows H168 in uma-rpg. Q7, the first biome kit, starts once Q5's kit
-spec exists.
+**Art beside it (ChatGPT):** uma-platform's sprite pipeline (P91, D5) draws batch 1's walking, running, `weary` and emotes
+(UA7) and publishes the sets (UA5) before Q6. Q3 moves the HD-2D research once H168 closes. Q7, the first biome kit,
+starts once Q5's kit spec exists.
 
 ## Phase 3: the slice (Claude, L)
 
@@ -165,7 +166,7 @@ Starts beside Phase 2; finished with the slice's numbers. In `docs/design/`, wit
 | A project-wide mistake hits both games | Separate service accounts and databases; scripted, idempotent setup; never delete the `uma-rpg` project, even if uma-rpg is retired |
 | A uma-quest Hosting deploy lands on uma-rpg's site | The deploy names `hosting:uma-quest`, and CI fails if `firebase.json` doesn't name that site |
 | WebGL on the iPhone is too slow or drains the battery | Phase 2 measures it on a test room before any content is made |
-| The art volume (100 travelers at about 110 frames, 70 townsfolk, 16 kits, a bestiary) | Q3 and the slice set a production minimum; travelers drawn in your tier order; bosses share bodies (CM27) |
+| The art volume (100 travelers at 118 frames, 70 townsfolk at 45, 16 kits, a bestiary) | uma-platform's pipeline (P91): batches of five, one a wave, measured on batch 1; travelers drawn in your tier order; bosses share bodies (CM27) |
 | The writing volume (325 chapters, about 650,000 words) | Waves of five, each a full run; one wave's bibles read before its chapters are written (CM18, CM32) |
 | uma-kit has no landscape layout | A kit request to uma-platform during Phase 2; the slice can draw its few menus itself until then |
 

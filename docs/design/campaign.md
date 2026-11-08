@@ -122,9 +122,9 @@ From your roster file (`uma-platform/content/authoring/uma-art-roster.json`, rea
 
 | Id | Call |
 |---|---|
-| CM32 | **Stories ship in waves of five travelers,** one per Way, each a full run of 25 chapters: 20 waves. A wave writes only the characters not yet written. After wave 1 the waves follow your tiers: waves 2–8 are the SS outfits (35 new stories), 9–16 the A1 outfits (17 new), 17–20 the A2 outfits (8 new) |
-| CM33 | **Wave 1, by default:** Warrior 106801 and Summoner 100703, the two Umas Q3 draws, then the first SS of the other three callings in your roster file: Spellblade 113301, Mage 112901 and Healer 111801. Swap any of them by saying so |
-| CM34 | **Q3 draws the Summoner in outfit 100703,** her one selected outfit (A1). H168 named 100701, which you tiered F |
+| CM32 | **Stories ship in waves of five travelers,** one per Way, each a full run of 25 chapters: 20 waves. A wave writes only the characters not yet written. After wave 1 the waves follow your tiers: waves 2–8 are the SS outfits (35 new stories), 9–16 the A1 outfits (17 new), 17–20 the A2 outfits (8 new). *Revised by D5: wave 1 is five SS outfits, so by roster revision 335, waves 1–8 write 40 new stories, 9–16 write 19 and 17–20 write 6* |
+| CM33 | **Wave 1, by default:** Warrior 106801 and Summoner 100703, the two Umas Q3 draws, then the first SS of the other three callings in your roster file: Spellblade 113301, Mage 112901 and Healer 111801. Swap any of them by saying so. *Revised by D5: wave 1 is uma-platform's batch 1, the five drawn: 106801, 106701, 112901, 111501 and 113401* |
+| CM34 | **Q3 draws the Summoner in outfit 100703,** her one selected outfit (A1). H168 named 100701, which you tiered F. *Revised by D5: the Summoner of wave 1 is 111501; 100703 is drawn in her tier order* |
 | CM35 | **The plan changes** ([plan.md](plan.md)): Phase 3 adds a town and the story runner as Q12, and the measured play becomes Q13. Phase 5 becomes band 1 with wave 1's chapter 1s, Phase 6 bands 2–5 with wave 1's chapters 2–5, and a new Phase 7 runs waves 2–20. Q2 adds the stories bucket |
 | CM36 | **Only the structure comes from Octopath:** travelers, chapters, towns and suggested levels. Not its names, stories, map, job list, Path Actions, art or music |
 
@@ -211,8 +211,8 @@ Several travelers can share a tale family. No two use the same tale.
 
 | Art (ChatGPT's) | Count | What it is |
 |---|---|---|
-| Traveler sprites | 100, in your tier order: SS, A1, A2 | The full fight set and walking, about 110 frames each ([animation-spec.md](https://github.com/luismlorenzana/uma-rpg/blob/main/docs/design/sprites/animation-spec.md)) |
-| Townsfolk sprites | 70 Umas, plus about 10 original generic sprites | Idle and walking only, roughly a third of a fighter's frames |
+| Traveler sprites | 100, in your tier order: SS, A1, A2, five a batch | The battle set, walking and running in four facings, `weary` and six emotes: 118 frames each (uma-platform's [format.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/sprites/format.md), D5) |
+| Townsfolk sprites | 70 Umas, plus about 10 original generic sprites | The key, the turnaround, walking in four facings and the emotes: 45 frames each. Generic ones are original, so uma-art |
 | Bestiary | About 30 large boss bodies, plus each biome's common foes | Bosses share bodies; colours and skills make each one its own |
 | Kits | 11 biome kits and 5 town kits, one per region's style | 2D art built into 3D by code (DN28) |
 | Portraits | None new | Master data's existing portraits |
