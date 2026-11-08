@@ -21,7 +21,7 @@ function inQ(x, y) {
   return Math.hypot(x - (ax + t * (bx - ax)), y - (ay + t * (by - ay))) <= stroke / 2
 }
 
-function pixels(size) {
+export function pixels(size) {
   const rows = []
   for (let py = 0; py < size; py++) {
     const row = Buffer.alloc(1 + size * 3) // filter byte 0, then RGB
