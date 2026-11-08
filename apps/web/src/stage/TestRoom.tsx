@@ -246,9 +246,9 @@ function Room({ layout }: { layout: StageLayout }) {
         </div>
       )}
 
-      <button type="button" aria-label="Pause" onClick={() => setPaused(true)}
+      {!fight && <button type="button" aria-label="Pause" onClick={() => setPaused(true)}
         className="absolute flex size-11 items-center justify-center rounded-full bg-black/40 text-lg font-bold text-white"
-        style={{ left: inset.left + 10, top: inset.top + 10 }}>II</button>
+        style={{ left: inset.left + 10, top: inset.top + 10 }}>II</button>}
 
       {measure.phase === 'running' && (
         <div className="absolute rounded-full bg-black/50 px-3 py-1.5 text-sm font-semibold text-white" style={{ top: inset.top + 14, left: '50%', transform: 'translateX(-50%)' }}>

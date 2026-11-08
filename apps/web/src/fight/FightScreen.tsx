@@ -12,14 +12,14 @@ import type { StageLayout } from '../stage/turn'
 import { applyShown, groupCues, shownFrom, type Shown } from './playback'
 import { FightStage } from './stage'
 
-export interface FightResult { outcome: 'victory' | 'loss'; carry: FightCarry[]; rounds: number }
+export interface FightResult { outcome: 'victory' | 'loss' | 'fled'; carry: FightCarry[]; rounds: number }
 
 interface Popup { key: number; id: string; text: string; tone: 'hit' | 'weak' | 'heal' | 'mp' | 'note' }
 
 const CALLING: Record<string, string> = Object.fromEntries(SLICE_PARTY.map((p) => [String(p.outfitId), p.calling.charAt(0).toUpperCase() + p.calling.slice(1)]))
 const SPEEDS = [1, 2, 4] as const
 
-export default function FightScreen({ layout, renderer, party, kind, level, seed, carry, onDone }: {
+export default function FightScreen({ layout, renderer, party, kind, level, seed, carry, canFlee = true, onDone }: {
   layout: StageLayout
   renderer: WebGLRenderer
   /** The five's sets in party order. */
@@ -28,6 +28,8 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
   level: number
   seed: number
   carry?: readonly FightCarry[]
+  /** Whether the party may flee (random fights; never a mini-boss or a boss, D21). */
+  canFlee?: boolean
   onDone: (result: FightResult) => void
 }) {
   const input = useMemo(() => forestFight(kind, level, seed, sliceParty(level, carry ?? [])), [kind, level, seed, carry])
@@ -42,6 +44,7 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
   const [target, setTarget] = useState<string | null>(null)
   const [popups, setPopups] = useState<Popup[]>([])
   const [banner, setBanner] = useState<string | null>(null)
+  const [paused, setPaused] = useState(false)
   const popupKey = useRef(0)
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
@@ -172,6 +175,23 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
       })}
 
       {banner && <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-4 py-1.5 font-display text-base font-bold text-white" style={{ top: inset.top + 12 }}>{banner}</div>}
+
+      {/* The fight's own pause (D21): resume, or flee a random fight with the HP the party has now. */}
+      <button type="button" aria-label="Pause" onClick={() => setPaused(true)}
+        className="absolute flex size-11 items-center justify-center rounded-full bg-black/45 text-lg font-bold text-white"
+        style={{ left: inset.left + 10, top: inset.top + 10 }}>II</button>
+      {paused && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/50">
+          <div className="flex w-64 flex-col gap-2 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Fight paused">
+            <p className="font-display text-lg font-bold">Paused</p>
+            {canFlee && kind === 'random' && (
+              <Cmd onClick={() => { stage.current?.skip(); onDone({ outcome: 'fled', carry: fightCarry(state.current), rounds: state.current.round }) }}>Flee</Cmd>
+            )}
+            {!(canFlee && kind === 'random') && <p className="text-sm text-ink-soft">No fleeing this one.</p>}
+            <button type="button" className="min-h-11 rounded-sm bg-accent font-semibold text-accent-ink" onClick={() => setPaused(false)}>Resume</button>
+          </div>
+        </div>
+      )}
 
       {/* Speed, Auto and Skip. */}
       <div className="absolute flex gap-2" style={{ top: inset.top + 10, right: inset.right + 10 }}>
