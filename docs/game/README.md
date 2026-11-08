@@ -1,8 +1,11 @@
 # The uma-quest manual
 
-What the game **is**, as built and as it runs on https://uma-quest.web.app. **It is empty for now: there are no rules
-yet.** Q14 writes its first page (`architecture.md`: the app, the save, sync, deploy and local setup), and every packet
-that ships a rule writes or updates its page in the same commit.
+What the game **is**, as built and as it runs on https://uma-quest.web.app. Every packet that ships a rule writes or
+updates its page in the same commit. There are no game rules yet: the stage arrives with Q4.
+
+| Page | What | Since |
+|---|---|---|
+| [architecture.md](architecture.md) ([page](previews/architecture.html)) | The app as built: pages, the save and how it syncs, sign-in, updates, deploys, local setup | Q14 |
 
 Specs and intent live in [docs/design/](../design/). Where they differ from this manual, the manual and the code win.
 

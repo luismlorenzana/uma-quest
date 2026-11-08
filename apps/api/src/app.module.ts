@@ -1,12 +1,16 @@
+import { resolve } from 'node:path'
 import { AuthModule, authMode } from '@luismlorenzana/uma-server/auth'
+import { ReleaseProxyModule } from '@luismlorenzana/uma-server/content'
 import { Module } from '@nestjs/common'
 import { ConfigModule, ConfigService } from '@nestjs/config'
 import { HealthController } from './health.controller'
-import { SaveController } from './save.controller'
+import { SaveModule } from './save/save.module'
 import { FarmCheckController, httpPost, metadataToken, POSTER, TOKEN_SOURCE } from './farm-check.controller'
 
 // Every route sits behind the shared owner guard (uma-platform P54): a Firebase ID token for the owner's email, or the
-// fixed local user with AUTH_MODE=disabled. `@Public()` opens a route.
+// fixed local user with AUTH_MODE=disabled. `@Public()` opens a route (only /api/health).
+// Master data is uma-platform's private release, proxied to the signed-in owner at /api/master/… (as uma-rpg does):
+// MASTER_BUCKET in production, uma-platform's local release folder in dev.
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -14,8 +18,14 @@ import { FarmCheckController, httpPost, metadataToken, POSTER, TOKEN_SOURCE } fr
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({ mode: authMode(config.get<string>('AUTH_MODE')), allowedEmail: config.get<string>('ALLOWED_EMAIL') ?? '' }),
     }),
+    ReleaseProxyModule.forRoot({
+      route: 'master',
+      bucket: process.env.MASTER_BUCKET,
+      dir: resolve(process.cwd(), process.env.MASTER_DIR ?? '../../../uma-platform/content/release'),
+    }),
+    SaveModule,
   ],
-  controllers: [HealthController, SaveController, FarmCheckController],
+  controllers: [HealthController, FarmCheckController],
   providers: [{ provide: TOKEN_SOURCE, useValue: metadataToken }, { provide: POSTER, useValue: httpPost }],
 })
 export class AppModule {}

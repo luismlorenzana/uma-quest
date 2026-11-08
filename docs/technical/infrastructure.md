@@ -29,11 +29,11 @@ Never run `gcloud config set …`, and never touch uma-rpg's or uma-farm's piece
 |---|---|
 | Repo | `luismlorenzana/uma-quest`, **private** (the owner, 2026-11-08; D6) |
 | Site | `https://uma-quest.web.app`, Hosting site `uma-quest` (`uma-quest-lm` if taken), 20 versions kept |
-| Firebase web app | Uma Quest web; its public config goes in `apps/web/.env.production` |
+| Firebase web app | Uma Quest web (`1:727687479415:web:42b7ad0b8f62dc11684672`); its public config is in `apps/web/.env.production`, auth domain `uma-quest.web.app` (Q14) |
 | API URL | `https://quest-api-dadzqf3ula-uc.a.run.app` (also the parcel ping's audience on the farm side) |
 | API | Cloud Run `quest-api`, `us-central1`, min 0, max 1, 512 MiB, 1 CPU, public at the edge, owner guard on every route but `/api/health` |
 | Runtime account | `quest-api-runtime`: `datastore.user` only on `projects/uma-rpg/databases/quest`; reader of the master bucket and of `gs://uma-quest-content` |
-| Database | Firestore `quest`, Native, `us-central1`, delete protection and point-in-time recovery on: `saves/{uid}`, `saveRescues/{uid}` |
+| Database | Firestore `quest`, Native, `us-central1`, delete protection and point-in-time recovery on: `saves/{uid}` (`{ revision, save, storedAt }`, the save as JSON text), `saveRescues/{uid}`, `saveBackups/{uid}-v{n}` (Q14) |
 | Images | Artifact Registry `quest`, keeping the last 3 |
 | Deployer | `quest-deploy`: writer on `quest` images, admin of `quest-api`, user of `quest-api-runtime`, Hosting admin (project-wide, so the workflow names its site and CI checks it, IN7) |
 | Deploy sign-in | Provider `uma-quest` in pool `github-actions`, `main` of `luismlorenzana/uma-quest` only |
@@ -73,9 +73,11 @@ uma-quest's share of the cloud plan's bill: the `quest` database and its recover
 Firestore quota covers only `(default)`). The site, `quest-api`, the images and the stories bucket stay inside the free
 tiers they share with uma-rpg and uma-farm.
 
-## Production saves (from Q14)
+## Production saves (live since Q14)
 
-uma-rpg's rules, from its 2026-10-30 incident, where a hand grant wiped unsynced progress:
+Save v1 syncs through `GET`/`PUT /api/save` into `saves/{uid}` ([the manual](../game/architecture.md#the-save)). The
+document's `storedAt` is the server's write time; the save's own `account.updatedAt` is the device's and is never
+touched here. uma-rpg's rules, from its 2026-10-30 incident, where a hand grant wiped unsynced progress:
 - never move `save.account.updatedAt`;
 - no server ever writes into a save;
 - a stale server date means stop and ask the owner.
