@@ -6,8 +6,18 @@ a Home Screen web app, in landscape. It has:
 - 25 towns and 50 dungeons on one world map;
 - one climb from level 1 to 50.
 
-**Status (2026-11-07):** the repo, its plans and its private-content guard exist; there's no code yet. Phase 1 is
-current: Q1, the workspace, is ready.
+**Status (2026-11-08):** the workspace and its checks are in (Q1): a placeholder web page, an API behind the owner
+guard, and the domain package, installing all five platform packages. Next is Q2, the cloud.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `apps/web` | `@quest/web`: Vite, React 19 and uma-kit's theme. A placeholder page until Q14 |
+| `apps/api` | `@quest/api`: NestJS 11 behind uma-server's owner guard: `/api/health`, `/api/save` and `/api/farm-check` |
+| `packages/domain` | `@quest/domain`: the game's rules, pure, no I/O |
+| `scripts/` | The 180 KB size check and the private-content guard, each with tests |
+| `.github/workflows/deploy.yml` | Verify on every push and pull request; the deploy job comes with Q2 |
 
 ## Where things are
 

@@ -1,6 +1,6 @@
 # Handoff: open work
 
-> **Status: 2026-11-07, after D5.** The repo exists with its plans and its private-content guard. There is no code yet.
+> **Status: 2026-11-08, after D6.** The workspace and its checks are in (Q1). Next is Q2, the cloud.
 > **The current phase is Phase 1: the repo, the cloud and the hello app** ([the plan](../design/plan.md#phase-1-the-repo-the-cloud-and-the-hello-app-claude-s--m--m)).
 >
 > - **The manual of the game as built** will be [docs/game/](../game/README.md). It starts with Q14.
@@ -12,11 +12,10 @@
 
 ## Phase 1: the repo, the cloud and the hello app
 
-Packet ids continue from Q15 (Q3–Q13 are the plan's); decision numbers from D6.
+Packet ids continue from Q15 (Q3–Q13 are the plan's); decision numbers from D7.
 
 | Id | What | Who | Size | Needs | State |
 |---|---|---|---|---|---|
-| Q1 | [The workspace and its checks](tasks/Q1-workspace.md): placeholders installing all five platform packages, CI, ports 8091 and 5184 | Claude | S | The owner's five package-access entries, for CI | **Ready** |
 | Q2 | [The cloud, the pipeline and the parcel ping](tasks/Q2-cloud.md): `infra/bootstrap.sh`'s nine pieces in the `uma-rpg` project, the deploy, the site check, the ping to `farm-api`, the isolation rows | Claude | M | Q1; uma-rpg's H169; uma-farm's F2 for the ping; the owner's go | Waiting on H169 |
 | Q14 | [The hello app](tasks/Q14-hello-app.md): uma-rpg's stack, Google sign-in, save v1 synced, the update prompt, the Home Screen | Claude | M | Q2; the owner's two sign-in entries | After Q2 |
 
@@ -50,8 +49,8 @@ Each phase's packets are written when it starts, from [the plan](../design/plan.
 
 | When | What |
 |---|---|
-| Now | One word: make the repo public (NG1, IN14, free Actions minutes) or keep it private |
-| For Q1's CI | On GitHub, for `uma-data`, `uma-kit`, `uma-work`, `uma-server` and `uma-art`: Package settings → **Manage Actions access** → add `uma-quest` with **Read** |
+| ~~Now~~ Done 2026-11-08 | **Kept private** (the owner's word; D-decision below). One word: make the repo public (NG1, IN14, free Actions minutes) or keep it private |
+| ~~For Q1's CI~~ Done 2026-11-08 | On GitHub, for `uma-data`, `uma-kit`, `uma-work`, `uma-server` and `uma-art`: Package settings → **Manage Actions access** → add `uma-quest` with **Read** |
 | Q2 | The go for the cloud; then the two sign-in entries for `uma-quest.web.app` in the Cloud console |
 | Q14 | The phone check: install, sign in, see the save sync |
 
@@ -61,6 +60,7 @@ Packets finished go here, newest first.
 
 | Id | Task | Commit |
 |---|---|---|
+| Q1 | The workspace and its checks (D6): pnpm 10.33.0 and turbo; `@quest/web`, `@quest/api` and `@quest/domain`, installing uma-data 1.4.0, uma-kit 0.17.0, uma-work 0.1.0, uma-server 0.2.0 and uma-art 2.21.0; lint, tests, build, the 180 KB size check (69.4 KB) and the private-content guard; CI's verify job. Locally with the guard on: health 200, save 401, farm-check 401, the page and its proxied health on :5184 | `this commit` |
 
 ## How a packet reads
 

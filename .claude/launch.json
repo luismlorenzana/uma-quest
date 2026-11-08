@@ -1,0 +1,25 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "quest-api",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@quest/api",
+        "dev"
+      ],
+      "port": 8091
+    },
+    {
+      "name": "quest-web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@quest/web",
+        "dev"
+      ],
+      "port": 5184
+    }
+  ]
+}

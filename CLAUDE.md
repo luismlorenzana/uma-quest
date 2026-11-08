@@ -5,7 +5,7 @@
 - **Start with [docs/handoff/README.md](docs/handoff/README.md):** the current phase, the packet queue and the owner's
   steps. The plan is [docs/design/plan.md](docs/design/plan.md) and the campaign
   [docs/design/campaign.md](docs/design/campaign.md); their calls keep their ids (NG, DN, CM, and IN for the cloud).
-  New decisions go in `docs/decisions.md` from D6 (fetch `main` first). Packets are Q-numbered from Q15.
+  New decisions go in `docs/decisions.md` from D7 (fetch `main` first). Packets are Q-numbered from Q15.
 - **`docs/game/` is the manual of the game as built.** It starts with Q14. Every rule change keeps it in step.
 - This game stands alone: its own save, rules and economy. It reads master data from uma-platform by stable IDs only,
   and never imports from uma-rpg, uma-racer or uma-farm at runtime.
