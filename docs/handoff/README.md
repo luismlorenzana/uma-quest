@@ -19,7 +19,7 @@
 Each task becomes a packet in [tasks/](tasks/), written by a uma-quest session from
 [first-slice.md](../design/first-slice.md), which has every task's deliverables and checks. Packet ids continue from Q18
 (Q3–Q17 are the doc's); decision numbers from D10.
-**M1's and M2's packets are written** (Q14, Q3–Q7, D10); M3's are written before M3 starts, M4's before M4.
+**M1's, M2's and M3's packets are written** (D10, D17); M4's (Q13, Q17) are written before M4.
 
 | Milestone | Id | What | Who | Size | Needs | State |
 |---|---|---|---|---|---|---|
@@ -30,12 +30,12 @@ Each task becomes a packet in [tasks/](tasks/), written by a uma-quest session f
 | | Q6 | Sprites in the engine, from master data: [sprites.md](../game/sprites.md) | Claude | M | Q4 ✓, uma-platform UA5 ✓ (release 4757517816a0) | **Done** (D16); the measured plays wait on the owner |
 | | Q7 | [Art: the forest kit](tasks/Q7-forest-kit.md) (ChatGPT, uma-art) | ChatGPT | M | Q5's kit spec ✓ | **Ready** |
 | M3, the slice | Q8 | The fight engine copied, then carried HP and out-of-fight heals: [fights.md](../game/fights.md) | Claude | L | Q1 ✓ | **Done** (D13) |
-| | Q9 | The fight screen | Claude | L | Q6, Q8, Q7 (Q16, UA8) | To write |
-| | Q10 | The dungeon generator | Claude | M | Q5 ✓ (the room-design format) | To write; ready once written |
-| | Q11 | The dungeon screen; save v2 | Claude | L | Q9, Q10 | To write |
-| | Q12 | The town, the story runner, the world map, the stand-in chapter; save v3 | Claude | L | Q5, Q6, Q15, UA10, UA8 | To write |
+| | Q9 | [The fight screen](tasks/Q9-fight-screen.md) | Claude | L | Q6 ✓, Q8 ✓, Q7 (Q16, UA8; stand-ins until then) | Ready (stand-ins) |
+| | Q10 | [The dungeon generator](tasks/Q10-dungeon-generator.md) | Claude | M | Q5 ✓ (the room-design format) | **In progress** |
+| | Q11 | [The dungeon screen](tasks/Q11-dungeon-screen.md); save v2 | Claude | L | Q9, Q10 | Waiting |
+| | Q12 | [The town, the story runner, the world map](tasks/Q12-town-story-map.md), the stand-in chapter; save v3 | Claude | L | Q5 ✓, Q6 ✓, Q15, UA10, UA8 (stand-ins until then) | Waiting (Q11) |
 | | Q15 | [Art: the Warrior region's town kit](tasks/Q15-town-kit.md) (ChatGPT, uma-art) | ChatGPT | M | Q5's kit spec ✓ | **Ready** |
-| | Q16 | Art: the slice's foes and their contract (ChatGPT, uma-art) | ChatGPT | M | Q8, Q5 | To write |
+| | Q16 | [Art: the slice's foes and their contract](tasks/Q16-slice-foes.md) (ChatGPT, uma-art) | ChatGPT | M | Q8 ✓, Q5 ✓ | **Ready** |
 | M4, measured | Q13 | The slice, measured | Claude | S | Q11, Q12 | To write |
 | | Q17 | The design spec (the plan's Phase 4) | Claude | L | Q13 (to finish) | To write |
 
