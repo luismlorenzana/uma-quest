@@ -1,7 +1,7 @@
 # Handoff: open work
 
-> **Status: 2026-11-08, after D11.** M1 is built: the hello app is live at https://uma-quest.web.app (Q14), waiting on
-> the owner's phone check. **Next: Q8 and Q3 beside it, then Q4.** **The current
+> **Status: 2026-11-08, after D12.** **M1 is met:** the hello app is live at https://uma-quest.web.app (Q14) and passed
+> the owner's phone check. Q3 is done. **Next: Q8, then Q4.** **The current
 > initiative is [the first slice](../design/first-slice.md)** (SL1–SL17, [page](../design/previews/first-slice.html)): its
 > requirements and every planned task, from the hello app (Q14) to a slice you play and we measure (Q13).
 >
@@ -22,8 +22,8 @@ Each task becomes a packet in [tasks/](tasks/), written by a uma-quest session f
 
 | Milestone | Id | What | Who | Size | Needs | State |
 |---|---|---|---|---|---|---|
-| M1, stood up | Q14 | The hello app: uma-rpg's stack, Google sign-in, save v1 synced, the update prompt, the Home Screen | Claude | M | Q2 ✓, the sign-in entries ✓ | **Done** (D11); the owner's phone check waits |
-| M2, the engine | Q3 | [The HD-2D research moves here](tasks/Q3-hd2d-research.md) from uma-rpg | Claude | S | H168 ✓ | **Ready** |
+| M1, stood up | Q14 | The hello app: uma-rpg's stack, Google sign-in, save v1 synced, the update prompt, the Home Screen | Claude | M | Q2 ✓, the sign-in entries ✓ | **Done** (D11), phone check passed |
+| M2, the engine | Q3 | The HD-2D research moves here from uma-rpg: [hd2d.md](../design/hd2d.md) | Claude | S | H168 ✓ | **Done** (D12) |
 | | Q4 | [The stage](tasks/Q4-stage.md): three.js, the turned stage, the camera, the stick, battery saver, the measurement recorder | Claude | L | Q14 ✓ | **Ready** |
 | | Q5 | [The world builder and the kit spec](tasks/Q5-world-builder.md) | Claude | L | Q4 | Waiting |
 | | Q6 | [Sprites in the engine](tasks/Q6-sprites.md), from master data | Claude | M | Q4, uma-platform UA5 (stand-in until then) | Waiting |
@@ -61,7 +61,7 @@ order and the critical path are in [the doc](../design/first-slice.md#the-order)
 | ~~Now~~ Done 2026-11-08 | **Kept private** (the owner's word; D-decision below). One word: make the repo public (NG1, IN14, free Actions minutes) or keep it private |
 | ~~For Q1's CI~~ Done 2026-11-08 | On GitHub, for `uma-data`, `uma-kit`, `uma-work`, `uma-server` and `uma-art`: Package settings → **Manage Actions access** → add `uma-quest` with **Read** |
 | ~~Q2~~ Done 2026-11-08 | The go for the cloud, and the two sign-in entries for `uma-quest.web.app` (added by the owner) |
-| **Q14, now** | **The phone check:** open https://uma-quest.web.app in Safari, Share → Add to Home Screen, open it, sign in, and see Home say **Synced** and **Farm: Linked** |
+| ~~Q14~~ Done 2026-11-08 | The phone check: installed, signed in, the save synced (`saves/{uid}` revision 1 at 18:10; the first signed-in `/api/farm-check` answered 200) |
 | Q4, Q6 | Ten minutes in the test room each time; type the battery percentage when the app asks |
 | When asked | The looks of the forest kit (Q7), the town kit (Q15) and the foes (Q16); the three townsfolk's reviews (uma-platform UA10) |
 | Q13, Q17 | Play the slice; read the design spec and wave 1's five story bibles |
@@ -72,7 +72,8 @@ Packets finished go here, newest first.
 
 | Id | Task | Commit |
 |---|---|---|
-| Q14 | The hello app (D11): uma-rpg's stack copied at 30a322a: uma-kit's sign-in gates and **Update ready · Restart**, Home in the kit's frame (account, save state, revision, master data's version, the farm link, Sync now; the build id in the menu), the PWA install with a generated gold-Q icon. **Save v1** local first in Dexie, synced through `GET`/`PUT /api/save` into `saves/{uid}` in `quest`, with uma-rpg's revisions, conflict rule, safety copies, `saveRescues` and `saveBackups`. Initial JS 130.4 KB gzip. Locally the save round-tripped as revision 1 through the dev store. [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42507246899) passed every check (the [first run](https://github.com/luismlorenzana/uma-quest/actions/runs/42507160549) failed the icon check on Linux and was fixed forward). **Waiting on the owner:** sign-in in the installed app, the `saves` doc, and Home's first signed-in `/api/farm-check`. The second-deploy **Update ready** check runs with the next code push (Q8). The manual starts: [architecture.md](../game/architecture.md) | `16a2522`, `c0c10a6` |
+| Q3 | The HD-2D research moved here (D12): [hd2d.md](../design/hd2d.md) and [its page](../design/previews/hd2d.html), every HD call with a "Here" column (HD1, HD2, HD4 and HD9 revised; HD3, HD5, HD6 and HD10 kept; HD7 done; HD8 moot), linked from the plan and the brief. uma-rpg's copy is a pointer (its D312, `35b4477`), on the owner's go | `this commit` |
+| Q14 | The hello app (D11): uma-rpg's stack copied at 30a322a: uma-kit's sign-in gates and **Update ready · Restart**, Home in the kit's frame (account, save state, revision, master data's version, the farm link, Sync now; the build id in the menu), the PWA install with a generated gold-Q icon. **Save v1** local first in Dexie, synced through `GET`/`PUT /api/save` into `saves/{uid}` in `quest`, with uma-rpg's revisions, conflict rule, safety copies, `saveRescues` and `saveBackups`. Initial JS 130.4 KB gzip. Locally the save round-tripped as revision 1 through the dev store. [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42507246899) passed every check (the [first run](https://github.com/luismlorenzana/uma-quest/actions/runs/42507160549) failed the icon check on Linux and was fixed forward). **The owner's phone check passed** (2026-11-08): installed, signed in, `saves/{uid}` at revision 1, and the first signed-in `/api/farm-check` answered 200, the parcel ping's live ok (SL14). The second-deploy **Update ready** check runs with the next code push (Q8). The manual starts: [architecture.md](../game/architecture.md) | `16a2522`, `c0c10a6` |
 | Q2 | The cloud, the pipeline and the ping (D7): `infra/bootstrap.sh` made every piece (database `quest`, `quest-api-runtime`, images `quest`, `quest-api`, `quest-deploy`, provider `uma-quest`, site `uma-quest`, web app, authorized domain, `gs://uma-quest-content`). [The first deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42499042186) passed every check: health 200 with the commit directly and through the site, `/api/save` 401, the shell `no-cache`, uma-rpg still answering. Every isolation cell came back as planned ([infrastructure.md](../technical/infrastructure.md)). `/api/farm-check` signs in to farm-api as `quest-api-runtime`; its four tests pass, and it answers 401 without the owner's token. **The live ok waits on Q14's sign-in:** the first signed-in call is the check. The budget still lists the project | `9d86de5` |
 | Q1 | The workspace and its checks (D6): pnpm 10.33.0 and turbo; `@quest/web`, `@quest/api` and `@quest/domain`, installing uma-data 1.4.0, uma-kit 0.17.0, uma-work 0.1.0, uma-server 0.2.0 and uma-art 2.21.0; lint, tests, build, the 180 KB size check (69.4 KB) and the private-content guard; CI's verify job. Locally with the guard on: health 200, save 401, farm-check 401, the page and its proxied health on :5184 | `this commit` |
 

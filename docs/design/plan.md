@@ -103,6 +103,8 @@ uma-quest's share is the `quest` database and its point-in-time recovery (a few 
 ## Phase 2: the engine (Claude, L)
 
 Stand-in art throughout: coloured blocks and a stand-in Uma drawn to the sprite spec's cell and anchors.
+The research behind the engine, its calls HD1–HD10 and what became of each, is [hd2d.md](hd2d.md) (moved from uma-rpg
+by Q3, D12).
 
 - **Q4, the stage:** three.js (0.187 today, pinned when the packet starts), loaded on demand. The turned stage: the
   scene always draws landscape, and in portrait it turns itself, with touches mapped through the turn and the safe areas

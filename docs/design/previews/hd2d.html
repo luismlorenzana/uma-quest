@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uma-quest: HD-2D</title>
+<!-- The HD-2D research (docs/design/hd2d.md, HD1–HD10), moved from uma-rpg by Q3 (D12). Schematic figures only: no character art. Self-contained, light and dark. -->
+<style>
+  :root {
+    --page: #edf1f6; --panel: #fff; --raised: #f3f6fa; --sunken: #e4eaf2;
+    --ink: #101a24; --ink-soft: #5a6b84; --ink-faint: #8a98ac;
+    --accent: #d39a2b; --accent-wash: #fbf1dd; --info: #2f6fe0; --info-wash: #e3ecfc; --success: #2f7a4f;
+    --success-wash: #e1f1e7; --danger: #c23b33; --danger-wash: #fbe7e5;
+    --hairline: rgb(16 26 36 / 0.08); --hairline-strong: rgb(16 26 36 / 0.16);
+    --radius: 12px; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+      --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+      --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+      --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2c1513;
+      --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+    --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+    --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+    --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2c1513;
+    --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, 'Inter', sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font: 700 24px/1.2 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; margin: 0 0 6px; }
+  h2 { font: 700 17px/1.25 ui-rounded, system-ui, sans-serif; margin: 0 0 10px; }
+  p, li { color: var(--ink-soft); max-width: 86ch; }
+  a { color: var(--info); }
+  code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--sunken); padding: 1px 5px; border-radius: 5px; color: var(--ink); }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 20px; }
+  nav a { font: 600 12px system-ui; padding: 6px 12px; border-radius: 999px; background: var(--sunken); color: var(--ink-soft); text-decoration: none; }
+  .card { background: var(--panel); border-radius: var(--radius); padding: 16px; box-shadow: 0 1px 0 var(--hairline-strong); margin-bottom: 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .scroll { overflow-x: auto; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font: 12px system-ui, sans-serif; fill: var(--ink); }
+  svg .soft { fill: var(--ink-soft); font-size: 11px; }
+  svg .title { font: 700 13px system-ui, sans-serif; }
+  .ground { fill: var(--success-wash); stroke: color-mix(in srgb, var(--success) 45%, transparent); }
+  .wall { fill: var(--raised); stroke: var(--hairline-strong); }
+  .card-sprite { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 1.5; }
+  .light { fill: color-mix(in srgb, var(--accent) 35%, transparent); }
+  .blur { fill: var(--info-wash); opacity: 0.7; }
+  .shadow { fill: rgb(0 0 0 / 0.18); }
+  .phone { fill: var(--sunken); stroke: var(--hairline-strong); stroke-width: 2; }
+  .stage { fill: var(--info-wash); stroke: var(--info); stroke-width: 1.5; }
+  .foe { fill: var(--danger-wash); stroke: var(--danger); }
+  .uma { fill: var(--accent-wash); stroke: var(--accent); }
+  .arrow { stroke: var(--ink-faint); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  th { font: 700 12px system-ui; color: var(--ink-soft); background: var(--raised); }
+  td.id { font: 700 12px ui-monospace, Menlo, monospace; white-space: nowrap; }
+  .tag { display: inline-block; font: 700 11px system-ui; padding: 2px 8px; border-radius: 999px; margin-right: 4px; }
+  .tag.kept { background: var(--success-wash); color: var(--success); }
+  .tag.revised { background: var(--accent-wash); color: var(--accent); }
+  .tag.done { background: var(--info-wash); color: var(--info); }
+  .tag.moot { background: var(--sunken); color: var(--ink-soft); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .stat { background: var(--raised); border-radius: 10px; padding: 10px 12px; }
+  .stat b { display: block; font: 700 20px ui-rounded, system-ui; color: var(--ink); }
+  .stat span { font-size: 12px; color: var(--ink-soft); }
+  .note { font-size: 12px; color: var(--ink-faint); }
+</style>
+</head>
+<body>
+<main>
+  <h1>uma-quest: HD-2D</h1>
+  <p>The research behind the engine (<a href="../hd2d.md">hd2d.md</a>, HD1–HD10), written in uma-rpg on 2026-11-06 for HD-2D fights and moved here by Q3. uma-quest is the full HD-2D game: towns, dungeons and fights in landscape, with 256-texel full-colour sprites and full-colour kits. Every figure is a schematic, not a Uma.</p>
+  <nav><a href="#layers">The layers</a><a href="#pixels">Whole pixels</a><a href="#stage">The turned stage</a><a href="#calls">The calls</a></nav>
+
+  <section class="card" id="layers">
+    <h2>1. The layers of an HD-2D scene</h2>
+    <div class="scroll">
+    <svg viewBox="0 0 1100 320" role="img" aria-label="A tilted ground with walls, three flat sprite cards standing on it with soft shadows, a point light, and blurred bands at the top and bottom">
+      <rect class="blur" x="0" y="0" width="1100" height="46"/>
+      <rect class="blur" x="0" y="274" width="1100" height="46"/>
+      <text class="soft" x="12" y="28">Depth of field: the far band blurs (tilt-shift, off under battery saver)</text>
+      <text class="soft" x="12" y="304">and the near band</text>
+      <polygon class="ground" points="120,250 980,250 880,110 220,110"/>
+      <rect class="wall" x="220" y="60" width="660" height="50"/>
+      <text x="236" y="90">Walls and edges from the kit's tiles (Q5)</text>
+      <text x="360" y="236">The ground: kit floors with painted light, built into 3D by code (DN28)</text>
+      <circle class="light" cx="770" cy="150" r="62"/>
+      <circle cx="770" cy="150" r="7" fill="var(--accent)"/>
+      <text x="800" y="138">A live point light (up to four, Q5)</text>
+      <ellipse class="shadow" cx="420" cy="208" rx="32" ry="8"/>
+      <rect class="card-sprite" x="396" y="128" width="48" height="80" rx="6"/>
+      <ellipse class="shadow" cx="520" cy="198" rx="32" ry="8"/>
+      <rect class="card-sprite" x="496" y="118" width="48" height="80" rx="6"/>
+      <ellipse class="shadow" cx="620" cy="188" rx="32" ry="8"/>
+      <rect class="card-sprite" x="596" y="108" width="48" height="80" rx="6"/>
+      <text x="262" y="140" class="soft">Sprites: flat cards</text>
+      <text x="262" y="156" class="soft">facing the camera,</text>
+      <text x="262" y="172" class="soft">tinted by the light</text>
+      <text x="262" y="188" class="soft">at their feet (HD10)</text>
+      <text x="560" y="222" class="soft">Soft blob shadows (Q6)</text>
+      <text x="40" y="150">Fog</text><text x="40" y="168" class="soft">per biome</text>
+      <text x="1000" y="150">Bloom</text><text x="1000" y="168" class="soft">off in saver</text>
+    </svg>
+    </div>
+    <p class="note">three.js parts: kit-built geometry with nearest filtering, billboard quads with cutout alpha, an orthographic camera tilted 35° down (D10), point lights, fog, tilt-shift and bloom passes. Fights add a parallax battle set (Q9).</p>
+  </section>
+
+  <div class="grid2">
+    <section class="card" id="pixels">
+      <h2>2. Whole pixels (HD4, revised by CR3)</h2>
+      <p>An orthographic camera keeps every sprite at one size; depth of field gives depth. A frame is a 256 × 256 texture (64 logical units), and on the iPhone one texel is one device pixel. Never a fractional scale.</p>
+      <div class="stats">
+        <div class="stat"><b>256 px</b><span>a frame's texture, foot at (128, 240)</span></div>
+        <div class="stat"><b>DPR 3</b><span>one texel = one device pixel</span></div>
+        <div class="stat"><b>85⅓ pt</b><span>a cell on screen</span></div>
+        <div class="stat"><b>≈ 69 pt</b><span>a standing Uma (≈ 208 texels)</span></div>
+        <div class="stat"><b>128 texels</b><span>one tile, one world unit (D10)</span></div>
+        <div class="stat"><b>≈ 1.6 tiles</b><span>a standing Uma's height</span></div>
+      </div>
+      <p class="note">uma-rpg's version had 64 × 64 pixel-art cells at 4 device pixels each; the cell's size on screen is the same 85 pt.</p>
+    </section>
+
+    <section class="card" id="stage">
+      <h2>3. The turned stage (HD3, NG6)</h2>
+      <svg viewBox="0 0 520 300" role="img" aria-label="An upright phone whose landscape stage is drawn turned 90 degrees, and the same phone turned sideways showing it upright with foes left and the party right">
+        <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-faint)"/></marker></defs>
+        <rect class="phone" x="30" y="20" width="130" height="260" rx="20"/>
+        <rect class="stage" x="42" y="34" width="106" height="232" rx="8"/>
+        <text x="95" y="155" transform="rotate(90 95 150)" text-anchor="middle">stage, turned 90°</text>
+        <text x="95" y="296" text-anchor="middle" class="soft">Phone upright, lock on</text>
+        <path class="arrow" d="M175 150 H225"/>
+        <rect class="phone" x="240" y="85" width="260" height="130" rx="20"/>
+        <rect class="stage" x="254" y="97" width="232" height="106" rx="8"/>
+        <rect class="foe" x="270" y="120" width="34" height="34" rx="6"/><rect class="foe" x="312" y="140" width="34" height="34" rx="6"/>
+        <rect class="uma" x="400" y="112" width="22" height="34" rx="5"/><rect class="uma" x="430" y="112" width="22" height="34" rx="5"/><rect class="uma" x="460" y="112" width="22" height="34" rx="5"/>
+        <rect class="uma" x="415" y="152" width="22" height="34" rx="5"/><rect class="uma" x="445" y="152" width="22" height="34" rx="5"/>
+        <text x="370" y="240" text-anchor="middle" class="soft">Turned to the left: notch left, stage upright</text>
+      </svg>
+      <p class="note">iOS can't lock a Home Screen app's orientation, so the stage turns itself; touches and safe areas are mapped through the turn (Q4). When iOS has rotated the page (lock off), the stage simply isn't turned. In a fight, foes take the left ~55 %, the party the right ~45 % in two staggered columns.</p>
+    </section>
+  </div>
+
+  <section class="card" id="calls">
+    <h2>4. The calls, and what became of each</h2>
+    <table>
+      <tr><th>Id</th><th>Call (uma-rpg, 2026-11-06)</th><th>Here</th></tr>
+      <tr><td class="id">HD1</td><td>Fights become HD-2D; the Hub, menus and lists stay as they are</td><td><span class="tag revised">Revised</span>HD-2D throughout: towns, dungeons, fights (NG5); menus are React over the canvas</td></tr>
+      <tr><td class="id">HD2</td><td>three.js draws the fight; Phaser 4 keeps the Hub</td><td><span class="tag revised">Revised</span>three.js draws everything, no Phaser (NG5, P90)</td></tr>
+      <tr><td class="id">HD3</td><td>Landscape through the turned stage</td><td><span class="tag kept">Kept</span>for the whole game (NG6), built in Q4</td></tr>
+      <tr><td class="id">HD4</td><td>Orthographic camera tilted down; whole device pixels (4 on the iPhone); depth of field</td><td><span class="tag revised">Revised</span>CR3: one texel per device pixel on a 256 texture; the tilt is 35° (D10)</td></tr>
+      <tr><td class="id">HD5</td><td>Prototype one biome first; gate on look, fps, battery, effort</td><td><span class="tag kept">Kept</span>M2's test room and Q13's slice (N2)</td></tr>
+      <tr><td class="id">HD6</td><td>No native engine</td><td><span class="tag kept">Kept</span></td></tr>
+      <tr><td class="id">HD7</td><td>A full HD-2D game with exploration waits for a design pass</td><td><span class="tag done">Done</span>uma-quest is that game</td></tr>
+      <tr><td class="id">HD8</td><td>The portrait side-view rebuild (SP2) is dropped</td><td><span class="tag moot">Moot</span>uma-rpg history</td></tr>
+      <tr><td class="id">HD9</td><td>Twelve sets from generator scripts, uma-art packets for ChatGPT</td><td><span class="tag revised">Revised</span>SL7: kits authored in full colour with masters and a deterministic export; code builds the 3D (DN28); the count is Q17's</td></tr>
+      <tr><td class="id">HD10</td><td>Sprites tinted by the scene's light first; normal maps only if needed</td><td><span class="tag kept">Kept</span>with format.md's "no normal maps in v1" (Q6)</td></tr>
+    </table>
+  </section>
+</main>
+</body>
+</html>

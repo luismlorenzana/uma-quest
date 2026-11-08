@@ -142,7 +142,7 @@ A test room drawn by the new engine: the turned stage, the camera, the stick, a 
 
 | Id | Task | Who | Size | Needs | State |
 |---|---|---|---|---|---|
-| [Q3](#q3) | **The HD-2D research moves here**: uma-rpg's hd2d.md (HD1–HD10) and its page move to `docs/design/`, revised for the 256 full-colour sprites; uma-rpg keeps a pointer. | Claude | S | H168 closed ✓ | Ready |
+| [Q3](#q3) | **The HD-2D research moves here**: uma-rpg's hd2d.md (HD1–HD10) and its page move to `docs/design/`, revised for the 256 full-colour sprites; uma-rpg keeps a pointer. | Claude | S | H168 closed ✓ | Done (D12) |
 | [Q4](#q4) | **The stage**: three.js on demand, the turned stage, the camera, the stick and buttons, battery saver, the React overlay, and the measurement recorder. | Claude | L | Q14 | Waiting |
 | [Q5](#q5) | **The world builder and the kit spec**: Code builds the 3D world from a kit's 2D tiles and flat props, with painted light, a few live lights, fog, tilt-shift and bloom; the kit spec for ChatGPT. | Claude | L | Q4 | Waiting |
 | [Q6](#q6) | **Sprites in the engine**: Batch 1's sets from master data's `outfit-sprites`, the atlas played with the face layer and blinks, five in single file, tinted, with soft shadows. | Claude | M | Q4, UA5 (stand-in until then) | Waiting |
@@ -226,7 +226,9 @@ What each task delivers, what it covers, and how we know it's done. The packet a
 
 ### Q3
 
-**The HD-2D research moves here** · Claude · S · Needs: H168 closed ✓ · Ready
+**The HD-2D research moves here** · Claude · S · Needs: H168 closed ✓ · **Done (D12)**
+
+Done 2026-11-08: [hd2d.md](hd2d.md) and [its page](previews/hd2d.html); uma-rpg's copy is a pointer.
 
 **Delivers:**
 
