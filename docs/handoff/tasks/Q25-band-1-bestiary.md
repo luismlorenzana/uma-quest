@@ -3,6 +3,10 @@
 **uma-quest · Claude · M · Phase 5, B2 · Needs: Q24 (band 1's ten dungeons) · Unblocks: Q26 (pay by foe), Q35 (the chapter
 bosses' bodies), Q34's pin (the art drops in by body id)**
 
+> **Waits for its rewrite (2026-11-09, D33).** The foes become NIKKE and Azur Lane characters in three tiers, so this
+> packet's monster bestiary is replaced: the slots, roster picks and a key-pose player instead. See
+> [the enemy art review](../../design/enemy-art-review.md).
+
 ## Why
 
 Every band-1 dungeon fights the forest's beetle, wolf and sprout until this packet. Band 1 needs its five biomes'

@@ -4,6 +4,10 @@
 Unblocks: uma-quest's fights with real foes (Q9, Q11) and the chapter's boss (Q12); code-drawn stand-in foes work until
 then**
 
+> **On hold (2026-11-09, D33): don't start this packet.** The owner's enemies are NIKKE and Azur Lane characters in three
+> tiers (Boss, Key, Regular), not original monsters, so this packet will be rewritten as a private-pipeline packet. See
+> [the enemy art review](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/enemy-art-review.md).
+
 > **Ready (2026-11-08).** This packet holds the foe family's contract (SL8): uma-quest wrote it from its fight engine's
 > events ([fights.md](https://github.com/luismlorenzana/uma-quest/blob/main/docs/game/fights.md)) and the sprite format's
 > conventions. The bestiary's full format is uma-quest's Phase 4.

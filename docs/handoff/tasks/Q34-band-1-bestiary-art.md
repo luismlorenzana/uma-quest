@@ -4,6 +4,10 @@
 approved: the style and the contract this follows) · Unblocks: uma-quest's band-1 fights on real foes (Q25 fields them on
 code stand-ins until then)**
 
+> **On hold (2026-11-09, D33): don't start this packet.** The owner's enemies are NIKKE and Azur Lane characters in three
+> tiers (Boss, Key, Regular), not original monsters, so this packet will be rewritten as a private-pipeline packet. See
+> [the enemy art review](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/enemy-art-review.md).
+
 ## Why
 
 Band 1's ten dungeons fight five biomes' families and ten resident bosses (uma-quest's SP10, SP43). Your Q16 draws the
