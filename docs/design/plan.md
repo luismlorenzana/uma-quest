@@ -144,6 +144,8 @@ starts once Q5's kit spec exists.
 
 ## Phase 4: the design spec (Claude, docs, M)
 
+**Drafted as [spec/](spec/README.md) (Q17, D26):** seven parts, SP1–SP79, finished with Q13's numbers.
+
 Starts beside Phase 2; finished with the slice's numbers. In `docs/design/`, with preview pages at
 [class-progression.md](https://github.com/luismlorenzana/uma-rpg/blob/main/docs/design/tier-rework/class-progression.md)'s standard:
 - the campaign: [campaign.md](campaign.md) settled with the slice's numbers, the world map's 25 zones and their biomes,

@@ -1,10 +1,11 @@
 # Handoff: open work
 
-> **Status: 2026-11-08, after D23.** **M1 is met** (Q14). M2's code is in (Q3–Q6) and waits only on ChatGPT's forest kit
+> **Status: 2026-11-08, after D26.** **M1 is met** (Q14). M2's code is in (Q3–Q6) and waits only on ChatGPT's forest kit
 > (Q7); the owner skips the measured plays, and runs record themselves instead (D21). **M3's code is done** (Q8–Q12): the
 > stand-in chapter plays from town to the forest's boss and back, saved as save v3, on stand-in kits and foes until
-> ChatGPT's Q7, Q15 and Q16. **M4's packets are written** (Q13, Q17) and Q18 is done (UA8's weapons in fights). **Next:
-Q17, the design spec**; Q13 waits on the owner's play, best once ChatGPT's art lands. **The current
+> ChatGPT's Q7, Q15 and Q16. **M4's packets are written** (Q13, Q17) and Q18 is done (UA8's weapons in fights). **Q17's design spec
+> is drafted** ([docs/design/spec/](../design/spec/README.md), SP1–SP79, D26) with wave 1's five private bibles; it waits on
+> the owner's read and on Q13's numbers. Q13 waits on the owner's play, best once ChatGPT's art lands. **The current
 > initiative is [the first slice](../design/first-slice.md)** (SL1–SL17, [page](../design/previews/first-slice.html)): its
 > requirements and every planned task, from the hello app (Q14) to a slice you play and we measure (Q13).
 >
@@ -20,7 +21,9 @@ Q17, the design spec**; Q13 waits on the owner's play, best once ChatGPT's art l
 
 Each task becomes a packet in [tasks/](tasks/), written by a uma-quest session from
 [first-slice.md](../design/first-slice.md), which has every task's deliverables and checks. Packet ids continue from Q19
-(Q3–Q17 are the doc's, Q18 the first after them); decision numbers continue from D24.
+(Q3–Q17 are the doc's, Q18 the first after them); decision numbers continue from D27. **Phase 5's queue takes Q19–Q36**
+([spec part 7](../design/spec/07-phase-5-queue.md), SP75); packets Q13 opens for missed targets take the next free numbers
+after Q36.
 **Every packet of the first slice is written** (D10, D17, D24): M4's Q13 and Q17 too.
 
 | Milestone | Id | What | Who | Size | Needs | State |
@@ -40,7 +43,7 @@ Each task becomes a packet in [tasks/](tasks/), written by a uma-quest session f
 | | Q16 | [Art: the slice's foes and their contract](tasks/Q16-slice-foes.md) (ChatGPT, uma-art) | ChatGPT | M | Q8 ✓, Q5 ✓ | **Ready** |
 | | Q18 | UA8's held weapons in fights: [fights.md](../game/fights.md#the-screen-q9) | Claude | S | Q9 ✓, UA8 ✓ | **Done** (D25) |
 | M4, measured | Q13 | [The slice, measured](tasks/Q13-slice-measured.md) | Claude | S | Q11 ✓, Q12 ✓; best after Q7, Q15, Q16, Q18 | **Ready** (waits on the owner's play) |
-| | Q17 | [The design spec (the plan's Phase 4)](tasks/Q17-design-spec.md) | Claude | L | Q13 (to finish) | **Ready** (start now) |
+| | Q17 | [The design spec (the plan's Phase 4)](tasks/Q17-design-spec.md): [docs/design/spec/](../design/spec/README.md) | Claude | L | Q13 (to finish) | **Drafted** (D26); waits on the owner's read and Q13's numbers |
 
 **Order:** Q14 first; Q3 and Q8 can run beside it. Then Q4 → Q5 → Q6, the art from Q5's spec, and the slice. The full
 order and the critical path are in [the doc](../design/first-slice.md#the-order).
@@ -48,15 +51,16 @@ order and the critical path are in [the doc](../design/first-slice.md#the-order)
 ## Across the repos
 
 - **uma-rpg:** H169 (its project hardened) is done (uma-rpg D311). **Frozen, still live, from 2026-11-08** (NG13, SL13): Q4 wrote it into its CLAUDE.md, README and handoff (its D313, `78235c6`); bug fixes only.
-- **uma-farm:** F2 brings `farm-api`'s ping, with `quest-api-runtime` on its list. Parcels of DN14's consumables follow
-  Phase 4's item list (D4, P89).
+- **uma-farm:** F2 brings `farm-api`'s ping, with `quest-api-runtime` on its list. **uma-quest's accept list is final**
+  (Q17, [spec part 5](../design/spec/05-accept-list.md), D26): tonic 10, party meal 5, revive 3 a day with uma-quest's
+  effects, added to uma-farm's handoff (its `9ea1069`) for its F7. Parcels stay parked (uma-farm D22).
 - **uma-platform:**
   - P88–P90 are logged;
   - the sprite pipeline (P91, [UA1–UA10](https://github.com/luismlorenzana/uma-platform/blob/main/docs/handoff/README.md#uma-sprites-the-pipeline-ua)): batch 1 is wave 1, UA7 draws its walking every way, `weary` and emotes, and UA5 publishes it before Q6;
   - UA5 (batch 1), UA8 (weapons and bubbles, uma-art 2.22.0) and UA10 (three townsfolk) are all delivered: Q12 uses the townsfolk and the bubbles; Q18 swaps in UA8's held weapons;
   - **left field walks** (the owner's feedback, D17): in the format as uma-platform P105; ChatGPT's UA12 drew batch 1's `walk-left` and `run-left`, **published in release `7c34dbe2c8de`** (P108) with UA10's three townsfolk; the game plays both from latest with no pin (D23);
   - KL1, the landscape kit layout: requested by Q4 ([kl1-request.md](../design/kl1-request.md)) and **released as uma-kit 0.18.0** (uma-platform P103): `KitStage` inside the turned stage, sheets from the right edge, AppFrame's rails. Phase 5's first menu packet pins it;
-  - `uma-post` (PO1), the parcel format, is **parked**: the owner moved parcels to later (uma-farm D22). uma-quest's **interim accept list** (D19: tonic 10, party meal 5, revive 3 a day) stays recorded for when they return;
+  - `uma-post` (PO1), the parcel format, is **parked**: the owner moved parcels to later (uma-farm D22). uma-quest's accept list is now **final** (D26, SP57–SP60), unchanged from D19's interim one: it ships as list version 1 when PO1 is built;
   - its side is in its [new-apps doc](https://github.com/luismlorenzana/uma-platform/blob/main/docs/new-apps/README.md).
 
 ## The owner's steps
@@ -69,7 +73,8 @@ order and the critical path are in [the doc](../design/first-slice.md#the-order)
 | ~~Q14~~ Done 2026-11-08 | The phone check: installed, signed in, the save synced (`saves/{uid}` revision 1 at 18:10; the first signed-in `/api/farm-check` answered 200) |
 | ~~Q4 and Q6~~ Skipped 2026-11-08 | ~~Two measured plays~~: the owner won't run them (D21); every floor of a run records its own minutes, fights and fps instead |
 | When asked | The looks of the forest kit (Q7), the town kit (Q15) and the foes (Q16); the three townsfolk's reviews (uma-platform UA10) |
-| Q13, Q17 | Play the slice; read the design spec and wave 1's five story bibles |
+| **Q17, now** | **Read the design spec** ([its index page](../design/spec/previews/index.html), seven parts) **and wave 1's five story bibles** (private, on this Mac: `content/bibles/index.html`) |
+| Q13 | Play the slice |
 
 ## Done
 

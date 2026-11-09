@@ -3,6 +3,10 @@
 **uma-quest · Claude · L · Needs: Q13 (to finish; start now) · Unblocks: Phase 5's queue; uma-farm's parcels (the accept
 list)**
 
+> **Progress, 2026-11-08 (D26):** step 1 is done: all seven parts are drafted in [docs/design/spec/](../../design/spec/README.md)
+> (SP1–SP79), the accept list is final and on uma-farm's handoff (step 4), and wave 1's five bibles are in `content/bibles/`.
+> Left: step 2 (parts 1, 3 and 4's numbers from Q13) and step 3 (the owner's read).
+
 ## Why
 
 The slice proves the engine and the loop on stand-ins. Before band 1 is built (Phase 5), the whole game needs its numbers

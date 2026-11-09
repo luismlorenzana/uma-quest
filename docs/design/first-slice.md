@@ -187,7 +187,7 @@ You play the slice; its numbers settle the design spec (Phase 4), which writes t
 | Id | Task | Who | Size | Needs | State |
 |---|---|---|---|---|---|
 | [Q13](#q13) | **The slice, measured**: You play the slice; the app's recorded numbers are written up and set the design's numbers. | Claude | S | Q11, Q12 | Waiting |
-| [Q17](#q17) | **The design spec (Phase 4)**: Plan Phase 4: the campaign settled, growth, dungeons, economy and crafting, save v1's shape onward, the screens, wave 1's five bibles, and the Phase 5 queue. | Claude | L | Q13 (to finish) | Waiting |
+| [Q17](#q17) | **The design spec (Phase 4)**: Plan Phase 4: the campaign settled, growth, dungeons, economy and crafting, save v1's shape onward, the screens, wave 1's five bibles, and the Phase 5 queue. | Claude | L | Q13 (to finish) | **Drafted** (D26): [spec/](spec/README.md) |
 
 **Exit:**
 
