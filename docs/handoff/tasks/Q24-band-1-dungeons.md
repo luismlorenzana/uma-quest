@@ -69,7 +69,7 @@ it; foes stay the forest's until Q25 gives each dungeon its encounters (D34).
   stand-in chapter in `warrior-1a`.
 - **On the map:** Q22's built list gains the nine.
 - **The balance bar** (Q19's): a party on curve at each dungeon's level wins its random fights at least 80% of 200 and its
-  mini-boss and boss on three seeds, on the forest's bestiary for now (Q25 re-runs it on each biome's).
+  mini-boss and boss on three seeds, on the forest's fights for now (Q25 re-runs it on each dungeon's encounters).
 
 ## Do
 
