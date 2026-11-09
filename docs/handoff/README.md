@@ -1,7 +1,7 @@
 # Handoff: open work
 
 > **Status: 2026-11-08, after D27.** **M1 is met** (Q14). M2's code is in (Q3–Q6); Q7's forest kit is delivered in
-> uma-art **2.23.0** (uma-platform P110), ready for the game's consumer pin. The owner skips the measured plays, and
+> uma-art **2.23.0** (uma-platform P110) and the forest is built from it (Q37, D30). The owner skips the measured plays, and
 > runs record themselves instead (D21). **M3's code is done** (Q8–Q12): the
 > stand-in chapter plays from town to the forest's boss and back, saved as save v3, on stand-in kits and foes until
 > ChatGPT's Q7, Q15 and Q16. **M4's packets are written** (Q13, Q17) and Q18 is done (UA8's weapons in fights). **Q17's design spec
@@ -34,7 +34,7 @@ after Q36.
 | | Q4 | The stage: three.js, the turned stage, the camera, the stick, battery saver, the measurement recorder: [stage.md](../game/stage.md) | Claude | L | Q14 ✓ | **Done** (D14); measured plays skipped, runs record themselves (D21) |
 | | Q5 | The world builder and the kit spec: [world.md](../game/world.md), [kits.md](../design/kits.md) | Claude | L | Q4 ✓ | **Done** (D15) |
 | | Q6 | Sprites in the engine, from master data: [sprites.md](../game/sprites.md) | Claude | M | Q4 ✓, uma-platform UA5 ✓ (release 4757517816a0) | **Done** (D16); measured plays skipped (D21) |
-| | Q7 | Art: the forest kit (ChatGPT, uma-art) | ChatGPT | M | Q5's kit spec ✓ | **Delivered** (uma-art 2.23.0, uma-platform P110); consumer pin next |
+| | Q7 | Art: the forest kit (ChatGPT, uma-art) | ChatGPT | M | Q5's kit spec ✓ | **Done** (uma-art 2.23.0, uma-platform P110); pinned by Q37 (D30) |
 | M3, the slice | Q8 | The fight engine copied, then carried HP and out-of-fight heals: [fights.md](../game/fights.md) | Claude | L | Q1 ✓ | **Done** (D13) |
 | | Q9 | The fight screen: [fights.md](../game/fights.md#the-screen-q9) | Claude | L | Q6 ✓, Q8 ✓, Q7 (Q16, UA8; stand-ins until then) | **Done** (D20) |
 | | Q10 | The dungeon generator: [dungeons.md](../game/dungeons.md) | Claude | M | Q5 ✓ (the room-design format) | **Done** (D18) |
@@ -100,6 +100,7 @@ Packets finished go here, newest first.
 
 | Id | Task | Commit |
 |---|---|---|
+| Q37 | The forest kit in the game (D30, [world.md](../game/world.md)): uma-art 2.23.0 pinned; `stage/world/kits.ts` parses Q7's atlas (`parseKitAtlas`, refused if `kitMissing` finds a gap) and loads its page once; the dungeon and the test room build on the stand-in until it arrives, then rebuild on it (`setKit`); fights draw its battle set. The 5.4 MB page stays out of the install (1.86 MB precache) and is cached on first use (`quest-art`); production serves it immutable for a year. Checked in the preview: a forest floor and a fight's battle set on the kit, 28 draw calls as before. [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42558244039) passed | `1b68479` |
 | Q21 | Menus onto `KitStage` (D29, [stage.md](../game/stage.md)): uma-kit 0.18.0 pinned; `TurnedStage` holds a `KitStage` (landscape, turned 90 upright); the pause menus (town, dungeon, test room), the dungeon's Party sheet and the town's inn and shop are kit `Sheet`s of the kit's buttons, sliding in from the stage's right edge, with the game's own switch and cycle rows. The fight, the text box, the field HUD and the world map's markers stay the game's own. Checked in the preview at 844 × 390 and turned at 390 × 844: every sheet opens, casts and buys work, ✕, scrim and Escape close, a fight still opens with its own pause. Main JS 133.7 KB. [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42556730800) passed | `274f1a9` |
 | Q19 | Growth's rules (D28, [fights.md](../game/fights.md)): a `growth/` module, EXP on uma-rpg's 120 + 16L curve with SP18's fight EXP, Job Points at 1.5× buying Class Rank (20, 30, 40, 50 at Lv 12, 21, 30, 39), each Way's classes, and the traveler's build (uma-rpg's formulas, Extra Stats folded on its opening levels, one armor suit with its preset accessories' worth, weapon might, her class's Limit from Lv 5), which reproduces the old frozen table exactly at Lv 1–10, Class Rank aside. The slice's party stands on curve; foes follow SP32's levels by floor and bosses grow with the party's reach. The balance bar holds at Lv 5, 25 and 45. Checked in the preview: a forest fight won in 3 rounds and the boss in 8. Main JS 132.4 KB. [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42555489171) passed | `7b1cc5a` |
 | Q7 | Original forest kit in **uma-art 2.23.0** ([platform P110](https://github.com/luismlorenzana/uma-platform/pull/82)): 37 full-colour frames on one 2048px atlas, committed masters and deterministic export, native/2× dark/light, room, scale and battle reviews; owner approved. `parseKitAtlas` passes with nothing missing, and this repo’s builder renders the review room. The game’s consumer pin replaces its stand-in forest kit. | uma-platform #82 |
