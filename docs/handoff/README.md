@@ -58,13 +58,13 @@ milestones, written ahead from it before each milestone. B1's three are written 
 |---|---|---|---|---|---|---|
 | B1, growth and the save | Q19 | Growth's rules: EXP, JP, Class Ranks, her Way's classes, the traveler's build, the balance bar; the frozen table retired ([fights.md](../game/fights.md)) | Claude | L | Q17 ✓ (drafted) | **Done** (D28) |
 | | Q20 | [Save v4](tasks/Q20-save-v4.md): travelers on their own outfits, parties, materials, shared dungeons; v3 migrated; fights pay EXP and JP | Claude | M | Q19 ✓ | **Ready** |
-| | Q21 | [Menus onto `KitStage`](tasks/Q21-menus-on-kitstage.md): uma-kit 0.18 pinned, the slice's menus on its landscape layout | Claude | M | uma-kit 0.18 ✓ (P103) | **Ready** |
+| | Q21 | Menus onto `KitStage`: uma-kit 0.18 pinned, the slice's menus as kit sheets ([stage.md](../game/stage.md)) | Claude | M | uma-kit 0.18 ✓ (P103) | **Done** (D29) |
 | B2, band 1's world | Q22–Q26 | The world map's 25 zones; the Hub and four towns; band 1's ten dungeons; its bestiary data; pay, drops, claims and Sweeps | Claude | M–L | B1 | To write before B2 |
 | B3, the party's screens | Q27–Q29 | The party menu; the traveler sheet and classes; the shop and the smith | Claude | M | B1, Q26 | To write before B3 |
 | B4, wave 1's chapter 1s | Q30, Q31, Q35, Q36 | Chapters as private content; the quest log; the five chapter 1s; band 1 measured | Claude | S–L | B2, your read of the bibles, your play | To write before B4 |
 | Art | Q32–Q34 | Four town kits, four biome kits, band 1's bestiary | ChatGPT | L | Q15, Q7, Q16 approved | To write as B1 ends |
 
-**Order:** Q19 and Q21 side by side, then Q20.
+**Order:** Q19 ✓ and Q21 ✓, then Q20.
 
 ## Across the repos
 
@@ -100,6 +100,7 @@ Packets finished go here, newest first.
 
 | Id | Task | Commit |
 |---|---|---|
+| Q21 | Menus onto `KitStage` (D29, [stage.md](../game/stage.md)): uma-kit 0.18.0 pinned; `TurnedStage` holds a `KitStage` (landscape, turned 90 upright); the pause menus (town, dungeon, test room), the dungeon's Party sheet and the town's inn and shop are kit `Sheet`s of the kit's buttons, sliding in from the stage's right edge, with the game's own switch and cycle rows. The fight, the text box, the field HUD and the world map's markers stay the game's own. Checked in the preview at 844 × 390 and turned at 390 × 844: every sheet opens, casts and buys work, ✕, scrim and Escape close, a fight still opens with its own pause. Main JS 133.7 KB. [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42556730800) passed | `274f1a9` |
 | Q19 | Growth's rules (D28, [fights.md](../game/fights.md)): a `growth/` module, EXP on uma-rpg's 120 + 16L curve with SP18's fight EXP, Job Points at 1.5× buying Class Rank (20, 30, 40, 50 at Lv 12, 21, 30, 39), each Way's classes, and the traveler's build (uma-rpg's formulas, Extra Stats folded on its opening levels, one armor suit with its preset accessories' worth, weapon might, her class's Limit from Lv 5), which reproduces the old frozen table exactly at Lv 1–10, Class Rank aside. The slice's party stands on curve; foes follow SP32's levels by floor and bosses grow with the party's reach. The balance bar holds at Lv 5, 25 and 45. Checked in the preview: a forest fight won in 3 rounds and the boss in 8. Main JS 132.4 KB. [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42555489171) passed | `7b1cc5a` |
 | Q7 | Original forest kit in **uma-art 2.23.0** ([platform P110](https://github.com/luismlorenzana/uma-platform/pull/82)): 37 full-colour frames on one 2048px atlas, committed masters and deterministic export, native/2× dark/light, room, scale and battle reviews; owner approved. `parseKitAtlas` passes with nothing missing, and this repo’s builder renders the review room. The game’s consumer pin replaces its stand-in forest kit. | uma-platform #82 |
 | Q18 | UA8's held weapons (D25): fights draw uma-art 2.22.0's `held/` cells at their grips and scales in place of Q9's placeholders; the bow shows drawn while she shoots and a tome open while she casts; a kind the atlas lacks keeps the placeholder. Tests: every weapon the slice carries (Lv 1–10) has a cell with its grip inside it; the swaps; the fallback. Checked in the preview: all five hold their uma-art cells. [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42531187607) | `76b77cc` |
