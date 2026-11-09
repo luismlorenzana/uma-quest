@@ -2,7 +2,7 @@
 // a stand-in Uma, follows her with the orthographic camera, keeps her on whole device pixels, and paces its frames for
 // battery saver. Q5's builder replaces the room; Q6 brings the real sprites.
 import {
-  CanvasTexture, Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, NearestFilter, OrthographicCamera, PointLight, Scene,
+  Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, NearestFilter, OrthographicCamera, PointLight, Scene,
   SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three'
 import { SpriteActor, type ActorSource } from '../sprites/actor'
@@ -18,7 +18,7 @@ import { buildWorld } from './world/build'
 import { TEST_ROOM, TEST_ROOM_LOOP, TEST_TOWN, TEST_TOWN_LOOP } from './world/designs'
 import { Effects } from './world/effects'
 import { roomGeometry, townGeometry, type LightSource } from './world/geometry'
-import { drawStandInKit, standInKitAtlas } from './world/standInKit'
+import { standInKit, type KitKind, type LoadedKit } from './world/kits'
 import { autoMove, DASH_SPEED, heightAt, walk, walkWorld, WALK_SPEED, type Spot, type WalkWorld } from './world/walk'
 
 export type SceneName = 'room' | 'town' | 'dungeon'
@@ -77,7 +77,8 @@ export class StageEngine {
   private world!: World
   private dungeon: Dungeon | null = null
   private floor = 1
-  private readonly kits = new Map<string, { kit: KitAtlas; page: CanvasTexture }>()
+  private readonly kits = new Map<KitKind, LoadedKit>()
+  private openedShown: ReadonlySet<string> = new Set()
   private readonly live: PointLight[] = []
   private effects: Effects | null = null
   private cssSize = { width: 1, height: 1 }
@@ -131,19 +132,21 @@ export class StageEngine {
     this.load('room')
   }
 
-  /** The stand-in kit for a kind, drawn once (Q5); ChatGPT's kits replace it (Q7, Q15). */
-  private kitFor(kind: 'biome' | 'town'): { kit: KitAtlas; page: CanvasTexture } {
+  /** A kind's kit: the one given by `setKit` (Q37: the forest's art), else the stand-in drawn once (Q5). */
+  private kitFor(kind: KitKind): LoadedKit {
     const cached = this.kits.get(kind)
     if (cached) return cached
-    const kit = standInKitAtlas(kind)
-    const page = new CanvasTexture(drawStandInKit(kit))
-    page.magFilter = NearestFilter
-    page.minFilter = NearestFilter
-    page.generateMipmaps = false
-    page.colorSpace = SRGBColorSpace
-    const made = { kit, page }
+    const made = standInKit(kind)
     this.kits.set(kind, made)
     return made
+  }
+
+  /** Builds with a loaded kit from now on (Q37), rebuilding the scene shown if it's of that kind, the party where she stands. */
+  setKit(kind: KitKind, loaded: LoadedKit): void {
+    this.kits.set(kind, loaded)
+    if (!this.world || (kind === 'town') !== (this.world.name === 'town')) return
+    if (this.world.name === 'dungeon' && this.floorShown) { this.dropWorld(); this.buildFloor(this.floorShown, this.openedShown); return }
+    if (this.world.name === 'room' || this.world.name === 'dungeon') this.load(this.world.name)
   }
 
   /** Builds a scene from its design and kit, and puts the leader at its start. */
@@ -198,6 +201,7 @@ export class StageEngine {
     this.clearFolk()
     this.floorShown = floor
     this.floor = floor.floor
+    this.openedShown = opened
     this.buildFloor(floor, opened)
     for (const f of foes) {
       const actor = new SpriteActor(f.source)
@@ -340,6 +344,7 @@ export class StageEngine {
   /** Rebuilds the floor shown with these chests open, the party staying where she stands. */
   openChests(opened: ReadonlySet<string>): void {
     if (!this.floorShown) return
+    this.openedShown = opened
     this.dropWorld()
     this.buildFloor(this.floorShown, opened)
   }

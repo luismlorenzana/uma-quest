@@ -164,8 +164,10 @@ A **town design** (`TownDesign`, parsed by `parseTownDesign`) uses the same grid
 
 ## 9. The stand-in kits
 
-Until Q7 and Q15 land, `apps/web/src/stage/world/standInKit.ts` draws both kits in code to this spec (flat colours and
-simple marks, no art), and the test room and test town are built from them: a forest hall with a raised back, stairs, a
+`apps/web/src/stage/world/standInKit.ts` draws both kits in code to this spec (flat colours and simple marks, no art).
+**The forest's is replaced by Q7's kit** (uma-art 2.23.0, pinned by Q37, D30) and stays only as the fallback while its
+page loads or offline before it was ever fetched; the town's serves until Q15. The test room and test town were built
+from them: a forest hall with a raised back, stairs, a
 drop, pillars and every dungeon piece; and a town corner with an inn, a house, a shop, a square, a well and a terrace.
 
 ## 10. Calls

@@ -87,7 +87,10 @@ export default defineConfig(({ mode }) => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
           // three.js arrives as a lazy chunk in Q4: precache it too, so the game opens offline after install.
-          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+          // Art pages over 3 MB (the forest kit's 5.4 MB atlas, Q37) stay out of the install and are cached on first use
+          // instead (`quest-art` below), so an install stays light; offline before then, the field keeps its stand-in.
+          maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+          manifestTransforms: [async (entries) => ({ manifest: entries.filter((e) => e.size <= 3 * 1024 * 1024), warnings: [] })],
           navigateFallback: '/index.html',
           // /__/ is Firebase Hosting's reserved space (the sign-in handler): never answer it with the app shell.
           navigateFallbackDenylist: [/^\/api\//, /^\/__\//],
@@ -97,6 +100,12 @@ export default defineConfig(({ mode }) => {
               urlPattern: ({ url }) => url.pathname.startsWith('/api/master/files/') || url.pathname.startsWith('/api/master/manifests/'),
               handler: 'CacheFirst',
               options: { cacheName: 'quest-master-files', expiration: { maxEntries: 4000 } },
+            },
+            {
+              // Large art pages left out of the install: hashed and immutable, so cache them for good once fetched.
+              urlPattern: ({ url }) => url.pathname.startsWith('/assets/') && url.pathname.endsWith('.png'),
+              handler: 'CacheFirst',
+              options: { cacheName: 'quest-art', expiration: { maxEntries: 40 } },
             },
             {
               // The channel pointer changes with each release: prefer the network, fall back to the last one offline.

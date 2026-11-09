@@ -9,7 +9,7 @@ import {
 import type { BattleCue, BattleInput } from '@quest/domain/fight'
 import { SpriteActor, type ActorSource } from '../sprites/actor'
 import { CAMERA_PITCH, cameraOffset, deviceSize, frustum, snapToGrid, spriteStretch, TEXELS_PER_UNIT } from '../stage/camera'
-import { drawStandInKit, standInKitAtlas } from '../stage/world/standInKit'
+import { loadedKit, standInKit } from '../stage/world/kits'
 import { standInFoe } from './foeSets'
 import { heldArt } from './held'
 import type { Group } from './playback'
@@ -54,11 +54,8 @@ export class FightStage {
 
   constructor(private readonly options: FightStageOptions) {
     this.renderer = options.renderer
-    const atlas = standInKitAtlas('biome')
-    const page = new CanvasTexture(drawStandInKit(atlas))
-    page.magFilter = page.minFilter = NearestFilter
-    page.generateMipmaps = false
-    page.colorSpace = SRGBColorSpace
+    // The biome kit's battle set: the forest's art once the field has loaded it (Q37), else the stand-in.
+    const { kit: atlas, page } = loadedKit('biome') ?? standInKit('biome')
     this.kit = page
     this.buildSet(atlas.frames, atlas.pages[0]!)
     const { input } = options

@@ -1,8 +1,8 @@
 # Dungeons
 
 > **Status: 2026-11-08, Q10 (D18), Q11 (D22) and Q12 (D23).** How a dungeon is generated (five floors from a seed and a
-> biome's room designs, every room reachable) and how a run plays: the world map → **The forest**. Fights, foes, kits and rewards are
-> stand-ins until ChatGPT's Q16 and Q7 and the design spec (Q17). Visual page: [previews/dungeons.html](previews/dungeons.html).
+> biome's room designs, every room reachable) and how a run plays: the world map → **The forest**, built from ChatGPT's
+> forest kit (Q7, pinned by Q37). Foes are stand-ins until ChatGPT's Q16; rewards follow the design spec (Q17) as its packets land. Visual page: [previews/dungeons.html](previews/dungeons.html).
 
 ## The short answer
 
@@ -16,7 +16,7 @@
 ## Playing a run (Q11)
 
 The world map → **The forest**, or Home's **Continue the forest · floor n** with a run open. The five walk the generated
-floor in single file (Q6), the inn's chosen leader in front (Q12), on the forest's stand-in kit until Q7.
+floor in single file (Q6), the inn's chosen leader in front (Q12), on ChatGPT's forest kit (Q7, uma-art 2.23.0; the stand-in only while its page loads).
 
 | | |
 |---|---|

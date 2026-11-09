@@ -10,6 +10,7 @@ import { flushMeasurements, saveMeasurement } from '../measure/queue'
 import { batteryPercent, buildMeasurement, chunkSizes, clock } from '../measure/recorder'
 import { capture, CycleRow, initialSaver, standalone, ToggleRow } from './controls'
 import { StageEngine, type EngineDebug, type SceneName } from './engine'
+import { loadKit } from './world/kits'
 import { BUTTON_SIZE, DASH_KEYS, INTERACT_KEYS, isStickSide, keyMove, STICK_RADIUS, stickKnob, stickMove, STILL } from './input'
 import { stageRequestedAt } from './timing'
 import { TurnedStage } from './TurnedStage'
@@ -76,6 +77,8 @@ function Room({ layout }: { layout: StageLayout }) {
     engine.current = e
     e.resize(layout.width, layout.height, window.devicePixelRatio || 1)
     e.start()
+    // The forest's art (Q7, Q37): the floor builds on the stand-in until the kit's page loads, then rebuilds on it.
+    void loadKit('biome').then((kit) => { if (kit && engine.current === e) e.setKit('biome', kit) })
     const onVisible = () => (document.visibilityState === 'visible' ? e.start() : e.stop())
     document.addEventListener('visibilitychange', onVisible)
     void flushMeasurements()

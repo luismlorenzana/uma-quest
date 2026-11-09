@@ -20,6 +20,7 @@ import { BATCH_SETS } from '../sprites/batch1'
 import { BATCH_1 } from '../sprites/loader'
 import { capture, initialSaver, standalone, ToggleRow } from '../stage/controls'
 import { StageEngine } from '../stage/engine'
+import { loadKit } from '../stage/world/kits'
 import { BUTTON_SIZE, STILL } from '../stage/input'
 import { fieldOrder } from '../stage/order'
 import { TurnedStage } from '../stage/TurnedStage'
@@ -88,6 +89,8 @@ function Field({ layout }: { layout: StageLayout }) {
     setRun(opened)
     const e = new StageEngine(canvas.current, { saver: initialSaver() })
     engine.current = e
+    // The forest's art (Q7, Q37): the floor builds on the stand-in until the kit's page loads, then rebuilds on it.
+    void loadKit('biome').then((kit) => { if (kit && engine.current === e) e.setKit('biome', kit) })
     const order = fieldOrder(current.leader)
     e.setPartyOrder(order)
     e.resize(layout.width, layout.height, window.devicePixelRatio || 1)

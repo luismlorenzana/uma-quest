@@ -2,7 +2,7 @@
 
 > **Status: 2026-11-08, Q8 (D13), Q9 (D20), the fight's pause (D21), runs (Q11, D22), UA8's weapons (Q18, D25) and growth's build (Q19, D28).** The
 > fight engine (rules, in `@quest/domain/fight`) and the fight screen that plays its events, with uma-art's held weapons,
-> on stand-in foes and battle set until ChatGPT's Q16 and Q7 land. Fights come in a dungeon run ([dungeons.md](dungeons.md#playing-a-run-q11)), or in the
+> on the forest kit's battle set (Q7, pinned by Q37) and stand-in foes until ChatGPT's Q16 lands. Fights come in a dungeon run ([dungeons.md](dungeons.md#playing-a-run-q11)), or in the
 > test room: pause → **Fight** (forest foes, the mini-boss or the boss) → **Start fight**. Visual page:
 > [previews/fights.html](previews/fights.html).
 
