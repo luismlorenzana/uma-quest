@@ -1,11 +1,11 @@
 # Handoff: open work
 
-> **Status: 2026-11-08, after D26.** **M1 is met** (Q14). M2's code is in (Q3–Q6) and waits only on ChatGPT's forest kit
+> **Status: 2026-11-08, after D27.** **M1 is met** (Q14). M2's code is in (Q3–Q6) and waits only on ChatGPT's forest kit
 > (Q7); the owner skips the measured plays, and runs record themselves instead (D21). **M3's code is done** (Q8–Q12): the
 > stand-in chapter plays from town to the forest's boss and back, saved as save v3, on stand-in kits and foes until
 > ChatGPT's Q7, Q15 and Q16. **M4's packets are written** (Q13, Q17) and Q18 is done (UA8's weapons in fights). **Q17's design spec
 > is drafted** ([docs/design/spec/](../design/spec/README.md), SP1–SP79, D26) with wave 1's five private bibles; it waits on
-> the owner's read and on Q13's numbers. Q13 waits on the owner's play, best once ChatGPT's art lands. **The current
+> the owner's read and on Q13's numbers. **Phase 5's B1 packets are written** (Q19, Q20, Q21; D27). Q13 waits on the owner's play, best once ChatGPT's art lands. **The current
 > initiative is [the first slice](../design/first-slice.md)** (SL1–SL17, [page](../design/previews/first-slice.html)): its
 > requirements and every planned task, from the hello app (Q14) to a slice you play and we measure (Q13).
 >
@@ -47,6 +47,23 @@ after Q36.
 
 **Order:** Q14 first; Q3 and Q8 can run beside it. Then Q4 → Q5 → Q6, the art from Q5's spec, and the slice. The full
 order and the critical path are in [the doc](../design/first-slice.md#the-order).
+
+## Phase 5: band 1
+
+The queue is the spec's [part 7](../design/spec/07-phase-5-queue.md) (SP74–SP79): eighteen packets, Q19–Q36, in four
+milestones, written ahead from it before each milestone. B1's three are written (D27).
+
+| Milestone | Id | What | Who | Size | Needs | State |
+|---|---|---|---|---|---|---|
+| B1, growth and the save | Q19 | [Growth's rules](tasks/Q19-growth-rules.md): EXP, JP, Class Ranks, her Way's classes, stats from her outfit, the balance bar; the frozen table retired | Claude | L | Q17 ✓ (drafted) | **Ready** |
+| | Q20 | [Save v4](tasks/Q20-save-v4.md): travelers, parties, materials, shared dungeons; v3 migrated; fights pay EXP and JP | Claude | M | Q19 | **Ready** after Q19 |
+| | Q21 | [Menus onto `KitStage`](tasks/Q21-menus-on-kitstage.md): uma-kit 0.18 pinned, the slice's menus on its landscape layout | Claude | M | uma-kit 0.18 ✓ (P103) | **Ready** |
+| B2, band 1's world | Q22–Q26 | The world map's 25 zones; the Hub and four towns; band 1's ten dungeons; its bestiary data; pay, drops, claims and Sweeps | Claude | M–L | B1 | To write before B2 |
+| B3, the party's screens | Q27–Q29 | The party menu; the traveler sheet and classes; the shop and the smith | Claude | M | B1, Q26 | To write before B3 |
+| B4, wave 1's chapter 1s | Q30, Q31, Q35, Q36 | Chapters as private content; the quest log; the five chapter 1s; band 1 measured | Claude | S–L | B2, your read of the bibles, your play | To write before B4 |
+| Art | Q32–Q34 | Four town kits, four biome kits, band 1's bestiary | ChatGPT | L | Q15, Q7, Q16 approved | To write as B1 ends |
+
+**Order:** Q19 and Q21 side by side, then Q20.
 
 ## Across the repos
 

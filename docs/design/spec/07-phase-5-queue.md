@@ -21,7 +21,7 @@
 
 | Id | Milestone | What | Owner | Size | Needs | Covers |
 |---|---|---|---|---|---|---|
-| Q19 | B1 | **Growth's rules:** EXP, JP, Class Ranks, opening classes, the ladder to depth 2, stats from master data with the folded build, weapon might and armor; the frozen table retired; the balance bar's tests at bands 1, 3 and 5 | Claude | L | Q17 | SP17–SP30 |
+| Q19 | B1 | **Growth's rules:** EXP, JP, Class Ranks, opening classes, the trees' depths by Class Rank, stats from master data with the folded build, weapon might and armor; the frozen table retired; the balance bar's tests at bands 1, 3 and 5 | Claude | L | Q17 | SP17–SP30 |
 | Q20 | B1 | **Save v4:** the shape, strict parsing, the v3 migration, the server's v3 backup, the web's store over parties | Claude | M | Q19 | SP62–SP68 |
 | Q21 | B1 | **Menus onto `KitStage`:** pin uma-kit 0.18; the pause, the Party sheet, the inn and the shop move onto the kit's landscape layout | Claude | M | uma-kit 0.18 (P103) | SP69 |
 | Q22 | B2 | **The world map's 25 zones:** the disc, links and travel, claimed pennants, the party picker | Claude | M | Q20 | SP1–SP3, SP71 |
