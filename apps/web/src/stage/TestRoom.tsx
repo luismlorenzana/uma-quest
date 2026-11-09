@@ -1,6 +1,6 @@
 // The test room (Q4): the stage, the camera, the stick and buttons, battery saver and a measured play, on stand-in blocks
 // and a stand-in Uma. Loaded on demand with three.js (N1). The slice draws its own few menus over the canvas (SL10).
-import { writePref } from '@luismlorenzana/uma-kit/ui'
+import { Button, Sheet, writePref } from '@luismlorenzana/uma-kit/ui'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { APP_BUILD_ID } from '../app/build'
@@ -8,7 +8,7 @@ import { BATCH_SETS as SETS } from '../sprites/batch1'
 import { BATCH_1 } from '../sprites/loader'
 import { flushMeasurements, saveMeasurement } from '../measure/queue'
 import { batteryPercent, buildMeasurement, chunkSizes, clock } from '../measure/recorder'
-import { capture, initialSaver, MenuButton, standalone, ToggleRow } from './controls'
+import { capture, CycleRow, initialSaver, standalone, ToggleRow } from './controls'
 import { StageEngine, type EngineDebug, type SceneName } from './engine'
 import { BUTTON_SIZE, DASH_KEYS, INTERACT_KEYS, isStickSide, keyMove, STICK_RADIUS, stickKnob, stickMove, STILL } from './input'
 import { stageRequestedAt } from './timing'
@@ -261,33 +261,26 @@ function Room({ layout }: { layout: StageLayout }) {
         </pre>
       )}
 
-      {paused && !asking && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/50" onPointerDown={(ev) => ev.stopPropagation()}>
-          <div className="flex w-72 flex-col gap-2 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Paused">
-            <p className="font-display text-lg font-bold">Paused</p>
-            <ToggleRow label="Battery saver" on={saver} onChange={setSaver} />
-            <ToggleRow label="Auto-walk" on={auto} onChange={setAuto} />
-            <button type="button" onClick={() => setScene(scene === 'room' ? 'town' : scene === 'town' ? 'dungeon' : 'room')} className="flex min-h-11 items-center justify-between rounded-sm bg-sunken px-3 text-ink">
-              <span>Scene</span><span className="font-semibold text-accent">{scene === 'room' ? 'Room' : scene === 'town' ? 'Town' : `Dungeon · ${floor}`}</span>
-            </button>
-            {scene === 'dungeon' && <MenuButton onClick={() => { engine.current?.nextFloor(); setFloor(engine.current?.floorNumber ?? 1) }}>Next floor</MenuButton>}
-            {measure.phase === 'running'
-              ? <MenuButton onClick={() => setMeasure({ ...measure, phase: 'end' })}>Stop and save</MenuButton>
-              : <MenuButton onClick={() => setMeasure({ phase: 'start' })}>Measure 10 min</MenuButton>}
-            <button type="button" onClick={() => setFightKind(fightKind === 'random' ? 'miniboss' : fightKind === 'miniboss' ? 'boss' : 'random')}
-              className="flex min-h-11 items-center justify-between rounded-sm bg-sunken px-3 text-ink">
-              <span>Fight</span><span className="font-semibold text-accent">{FIGHT_LABEL[fightKind]}</span>
-            </button>
-            <MenuButton onClick={() => {
-              engine.current?.stop()
-              setPaused(false)
-              setFight({ kind: fightKind, level: scene === 'dungeon' ? floor : 1, seed: 9_001 + fights.current++ })
-            }}>Start fight</MenuButton>
-            <MenuButton onClick={() => void navigate('/')}>Leave</MenuButton>
-            <MenuButton primary onClick={() => setPaused(false)}>Resume</MenuButton>
-          </div>
+      <Sheet open={paused && !asking} onClose={() => setPaused(false)} title="Paused"
+        footer={<Button className="w-full" onClick={() => setPaused(false)}>Resume</Button>}>
+        <div className="flex flex-col gap-2">
+          <ToggleRow label="Battery saver" on={saver} onChange={setSaver} />
+          <ToggleRow label="Auto-walk" on={auto} onChange={setAuto} />
+          <CycleRow label="Scene" value={scene === 'room' ? 'Room' : scene === 'town' ? 'Town' : `Dungeon · ${floor}`}
+            onNext={() => setScene(scene === 'room' ? 'town' : scene === 'town' ? 'dungeon' : 'room')} />
+          {scene === 'dungeon' && <Button variant="secondary" size="sm" onClick={() => { engine.current?.nextFloor(); setFloor(engine.current?.floorNumber ?? 1) }}>Next floor</Button>}
+          {measure.phase === 'running'
+            ? <Button variant="secondary" size="sm" onClick={() => setMeasure({ ...measure, phase: 'end' })}>Stop and save</Button>
+            : <Button variant="secondary" size="sm" onClick={() => setMeasure({ phase: 'start' })}>Measure 10 min</Button>}
+          <CycleRow label="Fight" value={FIGHT_LABEL[fightKind]} onNext={() => setFightKind(fightKind === 'random' ? 'miniboss' : fightKind === 'miniboss' ? 'boss' : 'random')} />
+          <Button variant="secondary" size="sm" onClick={() => {
+            engine.current?.stop()
+            setPaused(false)
+            setFight({ kind: fightKind, level: scene === 'dungeon' ? floor : 1, seed: 9_001 + fights.current++ })
+          }}>Start fight</Button>
+          <Button variant="secondary" size="sm" onClick={() => void navigate('/')}>Leave</Button>
         </div>
-      )}
+      </Sheet>
 
       {asking && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/50" onPointerDown={(ev) => ev.stopPropagation()}>
@@ -298,8 +291,8 @@ function Room({ layout }: { layout: StageLayout }) {
               <input autoFocus inputMode="numeric" value={battery} onChange={(ev) => setBattery(ev.target.value)} placeholder="%" aria-label="Battery percent"
                 className="min-h-12 rounded-sm bg-sunken px-3 text-lg text-ink outline-none ring-accent focus:ring-2" />
             </label>
-            <MenuButton primary disabled={typed === null} type="submit">{measure.phase === 'start' ? 'Start' : 'Save'}</MenuButton>
-            <MenuButton onClick={() => (measure.phase === 'start' ? startPlay(null) : void endPlay(null))}>Without battery</MenuButton>
+            <Button size="sm" disabled={typed === null} type="submit">{measure.phase === 'start' ? 'Start' : 'Save'}</Button>
+            <Button variant="secondary" size="sm" onClick={() => (measure.phase === 'start' ? startPlay(null) : void endPlay(null))}>Without battery</Button>
           </form>
         </div>
       )}
@@ -316,7 +309,7 @@ function Room({ layout }: { layout: StageLayout }) {
           <div className="flex w-72 flex-col gap-3 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Measured play">
             <p className="font-display text-lg font-bold">{measure.phase === 'saving' ? 'Saving' : measure.synced ? 'Saved' : 'Saved on this phone'}</p>
             {measure.phase === 'done' && !measure.synced && <p className="text-sm text-ink-soft">It syncs next time you're online.</p>}
-            {measure.phase === 'done' && <MenuButton primary onClick={() => setMeasure({ phase: 'idle' })}>OK</MenuButton>}
+            {measure.phase === 'done' && <Button size="sm" onClick={() => setMeasure({ phase: 'idle' })}>OK</Button>}
           </div>
         </div>
       )}

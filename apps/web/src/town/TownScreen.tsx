@@ -2,7 +2,7 @@
 // three townsfolk stand or stroll; Interact at the inn (rest, who leads), the shop (DN14's three items), the townsperson at
 // the chapter marker (the chapter's scenes, R16) and the south gate (the world map, CM24). Scenes play on arrival when the
 // chapter calls for one. Loaded on demand with three.js (N1).
-import { readPref, writePref } from '@luismlorenzana/uma-kit/ui'
+import { Button, readPref, Sheet, writePref } from '@luismlorenzana/uma-kit/ui'
 import {
   dueScene, ITEM_IDS, SLICE_PARTY, STAND_IN_CHAPTER, WARRIOR_TOWN, WARRIOR_TOWNSFOLK, withFlag, type ItemId, type MarkerKind, type Scene,
 } from '@quest/domain'
@@ -16,7 +16,7 @@ import { buildMeasurement, chunkSizes } from '../measure/recorder'
 import { changeSave, useGame } from '../save/game'
 import { BATCH_SETS } from '../sprites/batch1'
 import { standInSet } from '../sprites/standInSet'
-import { capture, initialSaver, MenuButton, standalone, ToggleRow } from '../stage/controls'
+import { capture, initialSaver, standalone, ToggleRow } from '../stage/controls'
 import { StageEngine } from '../stage/engine'
 import { BUTTON_SIZE } from '../stage/input'
 import { fieldOrder } from '../stage/order'
@@ -245,48 +245,39 @@ function Town({ layout }: { layout: StageLayout }) {
           style={{ bottom: inset.bottom + 24, left: '50%', transform: 'translateX(-50%)' }}>{toast}</div>
       )}
 
-      {menu === 'pause' && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/50" onPointerDown={(ev) => ev.stopPropagation()}>
-          <div className="flex w-72 flex-col gap-2 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Paused">
-            <p className="font-display text-lg font-bold">Paused</p>
-            <ToggleRow label="Battery saver" on={saver} onChange={setSaver} />
-            <MenuButton onClick={() => void navigate('/map')}>World map</MenuButton>
-            <MenuButton onClick={() => void navigate('/')}>Home</MenuButton>
-            <MenuButton primary onClick={() => setMenu(null)}>Resume</MenuButton>
-          </div>
+      <Sheet open={menu === 'pause'} onClose={() => setMenu(null)} title="Paused"
+        footer={<Button className="w-full" onClick={() => setMenu(null)}>Resume</Button>}>
+        <div className="flex flex-col gap-2">
+          <ToggleRow label="Battery saver" on={saver} onChange={setSaver} />
+          <Button variant="secondary" size="sm" onClick={() => void navigate('/map')}>World map</Button>
+          <Button variant="secondary" size="sm" onClick={() => void navigate('/')}>Home</Button>
         </div>
-      )}
+      </Sheet>
 
-      {menu === 'inn' && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/50" onPointerDown={(ev) => ev.stopPropagation()}>
-          <div className="flex w-80 flex-col gap-2 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Inn">
-            <p className="font-display text-lg font-bold">Inn</p>
-            <MenuButton onClick={rest}>Rest</MenuButton>
-            <p className="text-sm text-ink-soft">Who leads</p>
-            <div className="grid grid-cols-2 gap-2">
-              {fieldOrder(null).map((id) => (
-                <MenuButton key={id} primary={id === leader} aria-pressed={id === leader} onClick={() => lead(id)}>{CALLING[id]}</MenuButton>
-              ))}
-            </div>
-            <MenuButton onClick={() => setMenu(null)}>Leave</MenuButton>
-          </div>
-        </div>
-      )}
-
-      {menu === 'shop' && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/50" onPointerDown={(ev) => ev.stopPropagation()}>
-          <div className="flex w-96 flex-col gap-2 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Shop">
-            <div className="flex items-baseline justify-between"><p className="font-display text-lg font-bold">Shop</p><span className="text-sm font-semibold">{save.gold} gold</span></div>
-            {ITEM_IDS.map((id) => (
-              <div key={id} className="flex items-center justify-between gap-3 rounded-sm bg-sunken px-3 py-2">
-                <div className="flex flex-col"><span className="font-semibold">{ITEMS[id].label} <span className="text-xs text-ink-soft">×{save.bag[id]}</span></span><span className="text-xs text-ink-soft">{ITEMS[id].what}</span></div>
-                <MenuButton disabled={save.gold < ITEMS[id].price} onClick={() => buy(id)}>{`${ITEMS[id].price} gold`}</MenuButton>
-              </div>
+      <Sheet open={menu === 'inn'} onClose={() => setMenu(null)} title="Inn"
+        footer={<Button variant="secondary" className="w-full" onClick={() => setMenu(null)}>Leave</Button>}>
+        <div className="flex flex-col gap-2">
+          <Button variant="secondary" size="sm" onClick={rest}>Rest</Button>
+          <p className="mt-2 text-sm text-ink-soft">Who leads</p>
+          <div className="grid grid-cols-2 gap-2">
+            {fieldOrder(null).map((id) => (
+              <Button key={id} variant={id === leader ? 'primary' : 'secondary'} size="sm" aria-pressed={id === leader} onClick={() => lead(id)}>{CALLING[id]}</Button>
             ))}
-            <MenuButton onClick={() => setMenu(null)}>Leave</MenuButton>
           </div>
         </div>
-      )}
+      </Sheet>
+
+      <Sheet open={menu === 'shop'} onClose={() => setMenu(null)} title={`Shop · ${save.gold} gold`} label="Shop"
+        footer={<Button variant="secondary" className="w-full" onClick={() => setMenu(null)}>Leave</Button>}>
+        <div className="flex flex-col gap-2">
+          {ITEM_IDS.map((id) => (
+            <div key={id} className="flex items-center justify-between gap-3 rounded-sm bg-sunken px-3 py-2">
+              <div className="flex flex-col"><span className="font-semibold">{ITEMS[id].label} <span className="text-xs text-ink-soft">×{save.bag[id]}</span></span><span className="text-xs text-ink-soft">{ITEMS[id].what}</span></div>
+              <Button size="sm" disabled={save.gold < ITEMS[id].price} onClick={() => buy(id)}>{`${ITEMS[id].price} gold`}</Button>
+            </div>
+          ))}
+        </div>
+      </Sheet>
 
       {scenes.layer}
     </>

@@ -1,6 +1,6 @@
 # The stage
 
-> **Status: 2026-11-08, Q4 (D14).** The 3D stage as built: three.js on demand, the turned stage, the camera, the controls,
+> **Status: 2026-11-08, Q4 (D14); menus on uma-kit's `KitStage` (Q21, D29).** The 3D stage as built: three.js on demand, the turned stage, the camera, the controls,
 > battery saver and measured plays, in the **test room** (`/test-room`, the **Test room** button on Home). Stand-in blocks
 > and a stand-in Uma for now: Q5 builds rooms from kits, Q6 brings the real sprites. Visual page:
 > [previews/stage.html](previews/stage.html).
@@ -26,9 +26,12 @@
 | Safe areas | Read from `env(safe-area-inset-*)` and turned with it: upright, the notch's inset is the stage's left and the home bar's its right. Set on the stage as `--inset-top`, `--inset-right`, `--inset-bottom`, `--inset-left` |
 | Overlays | Drawn inside the stage, so they turn with it |
 
-uma-kit's own screens don't work on a turned stage yet (its sheets portal outside it, and its safe areas and heights are
-the viewport's): the request is [kl1-request.md](../design/kl1-request.md), for Phase 5. The slice draws its few menus
-itself (SL10).
+**Menus are uma-kit's sheets on its `KitStage`** (uma-kit 0.18.0, KL1, uma-platform P103; Q21, D29). `TurnedStage` puts a
+`KitStage` inside the stage box (landscape, turned 90 on an upright phone), so the kit's `Sheet`s portal into the stage,
+size by it, slide in from its right edge (the phone's bottom when upright) at `min(26rem, 62cqw)`, read the stage's
+`--inset-*` safe areas and close on a drag through the turn, the ✕, a tap on the scrim or Escape. The pause menu, the
+dungeon's Party sheet and the town's inn and shop are sheets of the kit's buttons, with the game's own switch and cycle
+rows (the kit has none). The fight screen, the scene text box and the field HUD stay the game's own.
 
 ## The camera and pixels
 
@@ -58,9 +61,12 @@ Walking is 3 tiles a second, dashing 5.4. Walls stop her, and the dais's sides a
 |---|---|
 | Battery saver | On or off; remembered on this device (never in the save). On by default on a touch phone |
 | Auto-walk | She walks a loop round the room by herself, for a measured play you don't have to steer |
+| Scene | Room, Town or Dungeon (with its floor) |
+| Next floor | The dungeon scene's next floor |
 | Measure 10 min / Stop and save | Starts a measured play, or ends one early |
+| Fight · Start fight | Forest foes, Mini-boss or Boss, then the fight (Q9) |
 | Leave | Back to Home |
-| Resume | |
+| Resume | The sheet's footer |
 
 ## A measured play
 

@@ -1,6 +1,6 @@
 # The town
 
-> **Status: 2026-11-08, Q12 (D23).** The Warrior region's inner town as it runs: Home → **Play**, or the world map →
+> **Status: 2026-11-08, Q12 (D23); the inn, the shop and the pause menu are uma-kit sheets (Q21, D29).** The Warrior region's inner town as it runs: Home → **Play**, or the world map →
 > **Warrior town**. Built from the stand-in town kit until ChatGPT's Q15; the party and the three townsfolk are master
 > data's sets (UA5, UA10). Visual page: [previews/town.html](previews/town.html).
 

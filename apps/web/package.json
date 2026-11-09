@@ -14,7 +14,7 @@
   "dependencies": {
     "@luismlorenzana/uma-art": "2.22.0",
     "@luismlorenzana/uma-data": "1.4.0",
-    "@luismlorenzana/uma-kit": "0.17.0",
+    "@luismlorenzana/uma-kit": "0.18.0",
     "@quest/domain": "workspace:*",
     "dexie": "^4.4.7",
     "firebase": "^12.19.0",

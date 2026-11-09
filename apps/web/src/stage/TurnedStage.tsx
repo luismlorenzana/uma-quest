@@ -1,6 +1,9 @@
 // The turned stage as a React box (NG6; Q4): a fixed landscape box, turned on an upright phone, with its safe areas as CSS
 // variables (--inset-top, --inset-right, --inset-bottom, --inset-left) on its own edges. Everything inside turns with it,
 // including fixed-position children, since a transformed box contains them. A probe element reads env(safe-area-inset-*).
+// Inside it, uma-kit's `KitStage` (0.18, KL1; Q21): the kit's sheets portal into the stage, size by it, slide in from its
+// right edge and read drags through its turn.
+import { KitStage } from '@luismlorenzana/uma-kit/ui'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { stageLayout, stageTransform, type Insets, type StageLayout } from './turn'
 
@@ -47,7 +50,9 @@ export function TurnedStage({ children }: { children: (layout: StageLayout) => R
     <>
       <div ref={probe} aria-hidden style={{ position: 'fixed', inset: 0, visibility: 'hidden', pointerEvents: 'none',
         padding: 'env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)' }} />
-      <div data-stage data-turned={layout.turned || undefined} className="bg-page text-ink" style={style}>{children(layout)}</div>
+      <div data-stage data-turned={layout.turned || undefined} className="bg-page text-ink" style={style}>
+        <KitStage layout="landscape" turn={layout.turned ? 90 : 0}>{children(layout)}</KitStage>
+      </div>
     </>
   )
 }

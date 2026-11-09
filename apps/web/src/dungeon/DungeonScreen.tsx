@@ -3,7 +3,7 @@
 // menus over the canvas (SL10), opens each fight on Q9's fight screen, saves every change to the run and records each
 // floor as it's played (R17). Q12 adds the chapter's boss scene, chests paying into the save's gold and bag, and items on
 // the Party sheet. Loaded on demand with three.js (N1).
-import { readPref, writePref } from '@luismlorenzana/uma-kit/ui'
+import { Button, readPref, Sheet, writePref } from '@luismlorenzana/uma-kit/ui'
 import { dueScene, FOREST_ROOMS, generateDungeon, ITEM_IDS, STAND_IN_CHAPTER, withFlag, type ItemId, type Run } from '@quest/domain'
 import {
   BAG_MAX, changeFloor, floorLevel, ITEMS, newRun, runFieldSkills, runFound, runStatus, SLICE_PARTY, applyItem, type Encounters, type RpgNodeRef,
@@ -18,7 +18,7 @@ import { buildMeasurement, chunkSizes } from '../measure/recorder'
 import { changeSave, saveRun, useGame } from '../save/game'
 import { BATCH_SETS } from '../sprites/batch1'
 import { BATCH_1 } from '../sprites/loader'
-import { capture, initialSaver, MenuButton, standalone, ToggleRow } from '../stage/controls'
+import { capture, initialSaver, standalone, ToggleRow } from '../stage/controls'
 import { StageEngine } from '../stage/engine'
 import { BUTTON_SIZE, STILL } from '../stage/input'
 import { fieldOrder } from '../stage/order'
@@ -283,24 +283,21 @@ function Field({ layout }: { layout: StageLayout }) {
         </pre>
       )}
 
-      {menu === 'pause' && run && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/50" onPointerDown={(ev) => ev.stopPropagation()}>
-          <div className="flex w-72 flex-col gap-2 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Paused">
-            <p className="font-display text-lg font-bold">Paused</p>
-            <MenuButton onClick={() => setMenu('party')}>Party</MenuButton>
-            <ToggleRow label="Encounters" on={encounters === 'normal'} value={encounters === 'normal' ? 'Normal' : 'Half'} onChange={(on) => setEncounters(on ? 'normal' : 'half')} />
-            <ToggleRow label="Battery saver" on={saver} onChange={setSaver} />
-            <MenuButton onClick={() => leaveRun(false)}>Leave the forest</MenuButton>
-            <MenuButton onClick={() => (ending ? leaveRun(true) : setEnding(true))}>{ending ? 'Tap again to end the run' : 'End the run'}</MenuButton>
-            <MenuButton primary onClick={() => setMenu(null)}>Resume</MenuButton>
-          </div>
+      <Sheet open={menu === 'pause' && !!run} onClose={() => setMenu(null)} title="Paused"
+        footer={<Button className="w-full" onClick={() => setMenu(null)}>Resume</Button>}>
+        <div className="flex flex-col gap-2">
+          <Button variant="secondary" size="sm" onClick={() => setMenu('party')}>Party</Button>
+          <ToggleRow label="Encounters" on={encounters === 'normal'} value={encounters === 'normal' ? 'Normal' : 'Half'} onChange={(on) => setEncounters(on ? 'normal' : 'half')} />
+          <ToggleRow label="Battery saver" on={saver} onChange={setSaver} />
+          <Button variant="secondary" size="sm" onClick={() => leaveRun(false)}>Leave the forest</Button>
+          <Button variant={ending ? 'destructive' : 'secondary'} size="sm" onClick={() => (ending ? leaveRun(true) : setEnding(true))}>{ending ? 'Tap again to end the run' : 'End the run'}</Button>
         </div>
-      )}
+      </Sheet>
 
-      {menu === 'party' && run && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/50" onPointerDown={(ev) => ev.stopPropagation()}>
-          <div className="flex max-h-[90%] w-[26rem] flex-col gap-2 overflow-y-auto rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Party">
-            <p className="font-display text-lg font-bold">Party · Floor {run.floor}</p>
+      <Sheet open={menu === 'party' && !!run} onClose={() => setMenu(null)} title={run ? `Party · Floor ${run.floor}` : 'Party'}
+        footer={<Button variant="secondary" className="w-full" onClick={() => setMenu('pause')}>Back</Button>}>
+        {run && (
+          <div className="flex flex-col gap-2">
             {status.map((u) => {
               const pickable = item === 'tonic' ? !u.down && u.hp < u.maxHp : item === 'revive' ? u.down : false
               return (
@@ -313,29 +310,28 @@ function Field({ layout }: { layout: StageLayout }) {
             })}
             {item && <p className="text-sm text-ink-soft">{ITEMS[item].label}: pick an Uma.</p>}
             {runFieldSkills(run, level).map((caster) => caster.skills.map((s) => (
-              <MenuButton key={`${caster.outfitId}-${s.ref.id}`} disabled={!s.affordable} onClick={() => director.current?.cast(caster.outfitId, s.ref as RpgNodeRef)}>
+              <Button variant="secondary" size="sm" key={`${caster.outfitId}-${s.ref.id}`} disabled={!s.affordable} onClick={() => director.current?.cast(caster.outfitId, s.ref as RpgNodeRef)}>
                 {`${CALLING[caster.outfitId]}: ${s.label} · ${s.mp} MP`}
-              </MenuButton>
+              </Button>
             )))}
             <div className="flex flex-wrap gap-2">
               {ITEM_IDS.map((id) => (
-                <MenuButton key={id} disabled={save.bag[id] === 0} onClick={() => (id === 'party-meal' ? use(id) : setItem(item === id ? null : id))}>
+                <Button variant={item === id ? 'primary' : 'secondary'} size="sm" key={id} disabled={save.bag[id] === 0} onClick={() => (id === 'party-meal' ? use(id) : setItem(item === id ? null : id))}>
                   {`${ITEMS[id].label} ×${save.bag[id]}`}
-                </MenuButton>
+                </Button>
               ))}
             </div>
             <p className="text-sm text-ink-soft">Fights {run.fightCount} · found {found.gold} gold this run · {save.gold} gold</p>
-            <MenuButton primary onClick={() => setMenu('pause')}>Back</MenuButton>
           </div>
-        </div>
-      )}
+        )}
+      </Sheet>
 
       {cleared && run && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/55" onPointerDown={(ev) => ev.stopPropagation()}>
           <div className="flex w-80 flex-col gap-3 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Forest cleared">
             <p className="font-display text-xl font-bold">The forest is cleared</p>
             <p className="text-sm text-ink-soft">{run.fightCount} fights · found {found.gold} gold and {found.tonics} tonic{found.tonics === 1 ? '' : 's'}</p>
-            <MenuButton primary onClick={() => leaveRun(true)}>Leave the forest</MenuButton>
+            <Button onClick={() => leaveRun(true)}>Leave the forest</Button>
           </div>
         </div>
       )}
