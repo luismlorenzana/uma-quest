@@ -1,6 +1,6 @@
-# Q42 — The twenty story outlines
+# Q42 — The other fifteen story outlines
 
-**uma-quest · Claude · M (private content, tool tweaks) · Needs: the owner's read of the prototype in the Story Sandbox
+**uma-quest · Claude · M (private content, tool tweaks) · Needs: the owner's read of the five stories in the Story Sandbox
 (ST1) · Before: the bibles in waves (ST3) · Unblocks: Q40's career numbers, Q35's chapter 1 bosses**
 
 > Written 2026-11-09 (D36) from [the Story Sandbox design](../../design/story-sandbox.md), step ST2.
@@ -10,7 +10,7 @@
 D36 built the sandbox, imported the owner's SS boards as a pack, wrote all twenty bundles as skeletons (every SS boss
 placed once) and one prototype at bible depth. The next layer is the outline: five chapters a story, each with its town,
 boss, career beat and beats. It is the layer where the world gets shared: towns, links and crossings start to repeat
-across stories, so all twenty are outlined together.
+across stories, so the fifteen are outlined together, against the five already written (D37).
 
 ## Context (read first)
 
@@ -23,8 +23,8 @@ across stories, so all twenty are outlined together.
 
 ## Do
 
-1. Apply the owner's notes: to the format and the sandbox (a code change), to the prototype, and to any skeleton named.
-2. For each of the other 19 bundles, write `chapters` 1–5: chapter 1 in her Way's zone-1 town (CM23), chapter N in a
+1. Apply the owner's notes: to the format and the sandbox (a code change), to the five stories at bible depth (D37), and to any skeleton named.
+2. For each of the fifteen skeleton bundles, write `chapters` 1–5: chapter 1 in her Way's zone-1 town (CM23), chapter N in a
    band-N town, chapter 5 at the rim; the career beat from her real record (debut, first crown, rival, setback, legacy;
    CM15), checked against public racing records; three to six beats each; no traveler dies or is maimed (CM13).
 3. Check every `crossings` entry against the race it names and set `checked: true`, or fix it.
@@ -33,7 +33,7 @@ across stories, so all twenty are outlined together.
 
 ## Done when
 
-- The Stories page shows 20 outlines and no checks; every road draws on the World map.
+- The Stories page shows all 20 stories at outline depth or deeper, and no checks; every road draws on the World map.
 - No name or story text in git (`scripts/check-private-content.test.mjs` passes); `pnpm test` passes.
 
 ## Deliver

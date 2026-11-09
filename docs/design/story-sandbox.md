@@ -149,8 +149,9 @@ same-origin policy, writes only to `reviews.json` from the page itself, and imag
 | Step | What | Who | Needs |
 |---|---|---|---|
 | ST0 | The sandbox, the pack, the setting, 20 skeletons and the prototype (this page, D36, Q41) | Claude | — ✓ |
-| ST1 | **Your read of the prototype** in the sandbox: the story, its web, its road and its three scenes; a note in its Review tab, and any skeleton you'd change | The owner | ST0 |
-| ST2 | [Q42](../handoff/tasks/Q42-story-outlines.md): the format adjusted to your notes, then the twenty outlines, checked against the real races | Claude | ST1 |
+| ST0b | Four more stories at bible depth beside the prototype, one of each kind, with scenes (D37, Q43) | Claude | — ✓ |
+| ST1 | **Your read of the five stories** in the sandbox: each story, its web, its road and its scenes; a note in each Review tab, and any skeleton you'd change | The owner | ST0b |
+| ST2 | [Q42](../handoff/tasks/Q42-story-outlines.md): the format adjusted to your notes, then the other fifteen outlines, checked against the real races | Claude | ST1 |
 | ST3 | The bibles in waves of five, wave 1's first; each read before its scenes | Claude, then you | ST2 |
 | ST4 | Scenes chapter by chapter, played in the sandbox, then moved into the game's chapter files, with the game packet for the steps you liked | Claude | ST3 |
 | ST5 | The dual stories, then a party | Claude | ST4's first wave |
