@@ -1,12 +1,12 @@
 # Handoff: open work
 
-> **Status: 2026-11-08, after D27.** **M1 is met** (Q14). M2's code is in (Q3–Q6); Q7's forest kit is delivered in
+> **Status: 2026-11-09, after D31.** **M1 is met** (Q14). M2's code is in (Q3–Q6); Q7's forest kit is delivered in
 > uma-art **2.23.0** (uma-platform P110) and the forest is built from it (Q37, D30). The owner skips the measured plays, and
 > runs record themselves instead (D21). **M3's code is done** (Q8–Q12): the
-> stand-in chapter plays from town to the forest's boss and back, saved as save v3, on stand-in kits and foes until
-> ChatGPT's Q7, Q15 and Q16. **M4's packets are written** (Q13, Q17) and Q18 is done (UA8's weapons in fights). **Q17's design spec
+> stand-in chapter plays from town to the forest's boss and back, saved as save v4 (Q20), the forest on Q7's kit, the town
+> on its stand-in until Q38 pins Q15's kit, foes stand-ins until ChatGPT's Q16. **M4's packets are written** (Q13, Q17) and Q18 is done (UA8's weapons in fights). **Q17's design spec
 > is drafted** ([docs/design/spec/](../design/spec/README.md), SP1–SP79, D26) with wave 1's five private bibles; it waits on
-> the owner's read and on Q13's numbers. **Phase 5's B1 packets are written** (Q19, Q20, Q21; D27). Q13 waits on the owner's play, best once ChatGPT's art lands. **The current
+> the owner's read and on Q13's numbers. **Phase 5's B1 is done** (Q19, Q20, Q21; D28, D31, D29): the travelers grow after every win, saved as save v4. Q13 waits on the owner's play, best once ChatGPT's art lands. **The current
 > initiative is [the first slice](../design/first-slice.md)** (SL1–SL17, [page](../design/previews/first-slice.html)): its
 > requirements and every planned task, from the hello app (Q14) to a slice you play and we measure (Q13).
 >
@@ -40,7 +40,8 @@ after Q36.
 | | Q10 | The dungeon generator: [dungeons.md](../game/dungeons.md) | Claude | M | Q5 ✓ (the room-design format) | **Done** (D18) |
 | | Q11 | The dungeon screen and save v2: [dungeons.md](../game/dungeons.md#playing-a-run-q11) | Claude | L | Q9 ✓, Q10 ✓ | **Done** (D22) |
 | | Q12 | The town, the story runner, the world map, the stand-in chapter; save v3: [town.md](../game/town.md), [story.md](../game/story.md) | Claude | L | Q5 ✓, Q6 ✓, Q11 ✓, UA10 ✓, UA8 ✓ (bubbles), Q15 (the stand-in kit until then) | **Done** (D23) |
-| | Q15 | Art: the Warrior region's town kit (ChatGPT, uma-art) | ChatGPT | M | Q5's kit spec ✓ | **Delivered** (uma-art 2.24.0, uma-platform P111); consumer pin next |
+| | Q15 | Art: the Warrior region's town kit (ChatGPT, uma-art) | ChatGPT | M | Q5's kit spec ✓ | **Delivered** (uma-art 2.24.0, uma-platform P111); pinned by Q38 |
+| | Q38 | [The Warrior town on ChatGPT's town kit](tasks/Q38-town-kit.md): uma-art 2.24.0 pinned, the town built from `kit-town` | Claude | S | Q15 ✓ | **Ready** |
 | | Q16 | [Art: the slice's foes and their contract](tasks/Q16-slice-foes.md) (ChatGPT, uma-art) | ChatGPT | M | Q8 ✓, Q5 ✓ | **Ready** |
 | | Q18 | UA8's held weapons in fights: [fights.md](../game/fights.md#the-screen-q9) | Claude | S | Q9 ✓, UA8 ✓ | **Done** (D25) |
 | M4, measured | Q13 | [The slice, measured](tasks/Q13-slice-measured.md) | Claude | S | Q11 ✓, Q12 ✓; best after Q7, Q15, Q16, Q18 | **Ready** (waits on the owner's play) |
@@ -57,14 +58,14 @@ milestones, written ahead from it before each milestone. B1's three are written 
 | Milestone | Id | What | Who | Size | Needs | State |
 |---|---|---|---|---|---|---|
 | B1, growth and the save | Q19 | Growth's rules: EXP, JP, Class Ranks, her Way's classes, the traveler's build, the balance bar; the frozen table retired ([fights.md](../game/fights.md)) | Claude | L | Q17 ✓ (drafted) | **Done** (D28) |
-| | Q20 | [Save v4](tasks/Q20-save-v4.md): travelers on their own outfits, parties, materials, shared dungeons; v3 migrated; fights pay EXP and JP | Claude | M | Q19 ✓ | **Ready** |
+| | Q20 | Save v4: travelers on their own outfits, parties, materials, shared dungeons; v3 migrated; fights pay EXP and JP ([architecture.md](../game/architecture.md#the-save), [dungeons.md](../game/dungeons.md#playing-a-run-q11)) | Claude | M | Q19 ✓ | **Done** (D31) |
 | | Q21 | Menus onto `KitStage`: uma-kit 0.18 pinned, the slice's menus as kit sheets ([stage.md](../game/stage.md)) | Claude | M | uma-kit 0.18 ✓ (P103) | **Done** (D29) |
 | B2, band 1's world | Q22–Q26 | The world map's 25 zones; the Hub and four towns; band 1's ten dungeons; its bestiary data; pay, drops, claims and Sweeps | Claude | M–L | B1 | To write before B2 |
 | B3, the party's screens | Q27–Q29 | The party menu; the traveler sheet and classes; the shop and the smith | Claude | M | B1, Q26 | To write before B3 |
 | B4, wave 1's chapter 1s | Q30, Q31, Q35, Q36 | Chapters as private content; the quest log; the five chapter 1s; band 1 measured | Claude | S–L | B2, your read of the bibles, your play | To write before B4 |
 | Art | Q32–Q34 | Four town kits, four biome kits, band 1's bestiary | ChatGPT | L | Q15, Q7, Q16 approved | To write as B1 ends |
 
-**Order:** Q19 ✓ and Q21 ✓, then Q20.
+**Order:** B1 is done (Q19, Q20, Q21). B2's packets (Q22–Q26) are written next, before B2 starts.
 
 ## Across the repos
 
@@ -100,6 +101,7 @@ Packets finished go here, newest first.
 
 | Id | Task | Commit |
 |---|---|---|
+| Q20 | Save v4 (D31, [architecture.md](../game/architecture.md#the-save), [dungeons.md](../game/dungeons.md#playing-a-run-q11)): the whole game in one document (travelers stored once touched, up to 20 parties each owning its run, Springs and chests, materials, the dungeons' shared rooms seen); v3 migrates into party `p1` with its open run kept on its own seed, the places renamed `warrior-1` and `warrior-1a`, `updatedAt` never moved, and a phone's migrated save uploads once so the server backs up v3. Every run now walks the forest's one seed; chests are the party's for good (one bit a chest), Springs the party's (dropped once ready). Each Uma fights as her traveler on her own outfit's stats from master data; every win pays EXP and 1.5× JP, a level gained mid-run raises her HP and MP by the gain with a **Level up!** line; the inn rests the active party. Checked in the preview: the local v3 save with an open run came through whole, fights paid 14 EXP and 21 JP each, the Summoner and Spellblade reached Lv 2 mid-run (249 → 265, 250 → 266 HP), all kept after a reload; a new run walked the forest's seed. Domain 561, web 132, API 38 tests; main JS 138.0 KB. [the deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42619735206) passed | `33e47f4` |
 | Q15 | Original Warrior town kit in **uma-art 2.24.0** (uma-platform P111, [platform #83](https://github.com/luismlorenzana/uma-platform/pull/83)): 32 full-colour frames, 33 original masters, deterministic export, native/2× dark/light and actual-builder town reviews with one-/two-storey buildings and scale stand-ins; owner approved. Parser passes with nothing missing; builder draws 450 faces and 15 props. All 26 prior art files are unchanged. The consumer pin maps `stall`/`flowers` to `stall-1`/`flower-box`; both kits are available in 2.24.0. | uma-platform #83 |
 | Q37 | The forest kit in the game (D30, [world.md](../game/world.md)): uma-art 2.23.0 pinned; `stage/world/kits.ts` parses Q7's atlas (`parseKitAtlas`, refused if `kitMissing` finds a gap) and loads its page once; the dungeon and the test room build on the stand-in until it arrives, then rebuild on it (`setKit`); fights draw its battle set. The 5.4 MB page stays out of the install (1.86 MB precache) and is cached on first use (`quest-art`); production serves it immutable for a year. Checked in the preview: a forest floor and a fight's battle set on the kit, 28 draw calls as before. [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42558244039) passed | `1b68479` |
 | Q21 | Menus onto `KitStage` (D29, [stage.md](../game/stage.md)): uma-kit 0.18.0 pinned; `TurnedStage` holds a `KitStage` (landscape, turned 90 upright); the pause menus (town, dungeon, test room), the dungeon's Party sheet and the town's inn and shop are kit `Sheet`s of the kit's buttons, sliding in from the stage's right edge, with the game's own switch and cycle rows. The fight, the text box, the field HUD and the world map's markers stay the game's own. Checked in the preview at 844 × 390 and turned at 390 × 844: every sheet opens, casts and buys work, ✕, scrim and Escape close, a fight still opens with its own pause. Main JS 133.7 KB. [The deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42556730800) passed | `274f1a9` |
