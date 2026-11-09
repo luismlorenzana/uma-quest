@@ -1,6 +1,6 @@
 # Handoff: open work
 
-> **Status: 2026-11-09, after D35.** **M1 is met** (Q14). M2's code is in (Q3–Q6); Q7's forest kit is delivered in
+> **Status: 2026-11-09, after D36.** **The Story Sandbox is built** (D36, Q41): twenty stories drafted as private bundles, one at bible depth; Q42 waits on your read. **M1 is met** (Q14). M2's code is in (Q3–Q6); Q7's forest kit is delivered in
 > uma-art **2.23.0** (uma-platform P110) and the forest is built from it (Q37, D30). The owner skips the measured plays, and
 > runs record themselves instead (D21). **M3's code is done** (Q8–Q12): the
 > stand-in chapter plays from town to the forest's boss and back, saved as save v4 (Q20), the forest on Q7's kit, the town
@@ -83,6 +83,16 @@ batches through it, which [Q25](tasks/Q25-band-1-encounters.md) fields. Stand-in
 B3's packets (Q27–Q29) are written before B3 starts. **[Q40](tasks/Q40-careers.md)** (careers) lands before Q35 writes
 the chapter 1s.
 
+## Story authoring
+
+Stories are drafted in the local [Story Sandbox](../design/story-sandbox.md) ([page](../design/previews/story-sandbox.html), D36),
+in four layers (skeleton, outline, bible, scripted), each read before the next is written. Private content: `content/stories/`.
+
+| Id | What | Who | Size | Needs | State |
+|---|---|---|---|---|---|
+| Q41 | The Story Sandbox (`pnpm stories`), the SS pack, the setting, 20 skeleton bundles with every SS boss placed once, and the prototype (1108) at bible depth with three scenes | Claude | L | The Studio's SS export ✓ | **Done** (D36) |
+| Q42 | [The twenty story outlines](tasks/Q42-story-outlines.md): the owner's notes applied, five chapters a story, crossings checked against the races | Claude | M | The owner's read of the prototype | **Ready** once you've read it |
+
 ## Across the repos
 
 - **uma-rpg:** H169 (its project hardened) is done (uma-rpg D311). **Frozen, still live, from 2026-11-08** (NG13, SL13): Q4 wrote it into its CLAUDE.md, README and handoff (its D313, `78235c6`); bug fixes only.
@@ -121,6 +131,7 @@ the chapter 1s.
 | When asked | The looks of the four town kits (Q32) and the four biome kits (Q33); the enemies' picks, key reviews and set reviews (Q16's baseline cast, then each of Q34's batches). The forest (Q7), Warrior town (Q15) and three townsfolk (UA10) are approved |
 | Now | Hand ChatGPT the kit packets [Q32](tasks/Q32-town-kits.md) and [Q33](tasks/Q33-biome-kits.md), and start a uma-platform session on [Q16](tasks/Q16-baseline-enemies.md)'s part A ("Take Q16, part A") |
 | **Q17, now** | **Read the design spec** ([its index page](../design/spec/previews/index.html), seven parts) **and wave 1's five story bibles** (private, on this Mac: `content/bibles/index.html`) |
+| **Now** | **Read the prototype story in the Story Sandbox** (D36): story 1108, its relationships, its road and its three scenes, with a note in its Review tab; skim the other 19 skeletons. A session starts the sandbox for you (`pnpm stories`, then http://127.0.0.1:4320); what it is: [the page](../design/previews/story-sandbox.html) |
 | Q13 | Play the slice |
 
 ## Done

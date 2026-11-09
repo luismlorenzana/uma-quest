@@ -1,0 +1,483 @@
+// Views for the Story Sandbox. Every name and line comes from the private pack and bundles at run time.
+
+export const D = { data: null }
+const CHAPTER_LEVELS = (n) => `Lv ${n * 10 - 9}–${n * 10}`
+export const BIOMES = {
+  forest: ['#2f5d3a', '#1d3324'], meadow: ['#6f9a4a', '#3c5a2a'], ruins: ['#6d6478', '#3a3442'], marsh: ['#3f6a63', '#1f3833'],
+  coast: ['#3f78a8', '#1e3a57'], cavern: ['#5a4b3f', '#2a221c'], highlands: ['#7a7a4a', '#3f3f24'], snowfield: ['#b9c7d6', '#6c7d90'],
+  desert: ['#c49a5a', '#7a5a2c'], volcano: ['#9a3a2a', '#3a1410'], sky: ['#9cc2e6', '#4c7aa8'], hub: ['#8a7442', '#4a3c20'],
+}
+
+// ── DOM helpers ───────────────────────────────────────────────────────────────
+export function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag)
+  apply(el, attrs)
+  for (const kid of kids.flat(Infinity)) if (kid !== null && kid !== undefined && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)))
+  return el
+}
+export function s(tag, attrs = {}, ...kids) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag)
+  apply(el, attrs)
+  for (const kid of kids.flat(Infinity)) if (kid !== null && kid !== undefined && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)))
+  return el
+}
+function apply(el, attrs) {
+  for (const [k, v] of Object.entries(attrs ?? {})) {
+    if (v === undefined || v === null || v === false) continue
+    if (k === 'class') el.setAttribute('class', v)
+    else if (k === 'text') el.textContent = v
+    else if (k === 'vars') for (const [n, val] of Object.entries(v)) { if (val) el.style.setProperty(n, val) }
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v)
+    else el.setAttribute(k, v === true ? '' : String(v))
+  }
+}
+const paras = (list) => (Array.isArray(list) ? list : list ? [list] : []).map((p) => h('p', { text: p }))
+const bullets = (list) => (list?.length ? h('ul', { class: 'list' }, list.map((x) => h('li', { text: x }))) : null)
+
+// ── Data access ───────────────────────────────────────────────────────────────
+export function index(data) {
+  const byId = new Map(data.pack.characters.map((c) => [c.id, c]))
+  const franchises = new Map(data.pack.franchises.map((f) => [f.id, f]))
+  const bundles = new Map(data.bundles.map((b) => [b.bundle.hero, b]))
+  const bossStory = new Map()
+  for (const b of data.bundles) for (const boss of b.bundle.bosses ?? []) bossStory.set(boss.id, b.bundle.hero)
+  const themes = new Map((data.setting?.themes ?? []).map((t) => [t.id, t]))
+  const cities = new Map((data.setting?.cities ?? []).map((c) => [c.id, c]))
+  const factions = new Map((data.setting?.factions ?? []).map((f) => [f.franchise, f]))
+  const extras = new Map()
+  for (const b of data.bundles) for (const e of b.bundle.extras ?? []) extras.set(e.id, { ...e, images: {}, role: 'extra', franchise: 'extra' })
+  D.data = data
+  Object.assign(D, { byId, franchises, bundles, bossStory, themes, cities, factions, extras })
+}
+export const who = (id) => D.byId.get(id) ?? D.extras.get(id) ?? { id, name: id, images: {}, franchise: '?', role: '?' }
+export const themeOf = (bundle) => D.themes.get(bundle?.theme)
+export const franchiseTitle = (id) => D.franchises.get(id)?.title ?? id
+const bossesInOrder = (bundle) => [...(bundle.bosses ?? [])].sort((a, b) => a.chapter - b.chapter)
+const review = (hero) => D.data.reviews?.items?.[hero]
+
+export function face(c, cls = '') {
+  if (c?.images?.face) return h('img', { class: `face ${cls}`, src: c.images.face, alt: c.name, loading: 'lazy' })
+  const initials = (c?.name ?? '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2)
+  return h('span', { class: `face initials ${cls}`, title: c?.name, text: initials })
+}
+const art = (c) => (c?.images?.art ? h('img', { src: c.images.art, alt: c.name, loading: 'lazy' }) : null)
+const themeChip = (t) => (t ? h('span', { class: 'chip theme', vars: { '--theme': t.color }, text: t.name }) : null)
+
+// ── Stories ───────────────────────────────────────────────────────────────────
+export function storiesView(filters) {
+  const { data } = D
+  const heroes = data.pack.characters.filter((c) => c.role === 'hero')
+  const placed = data.pack.characters.filter((c) => c.role === 'boss').length - data.cross.unassigned.length
+  const words = data.bundles.reduce((n, b) => n + b.words, 0)
+  const themes = data.setting?.themes ?? []
+  const shown = heroes.filter((c) => {
+    const b = D.bundles.get(c.id)?.bundle
+    return (!filters.theme || b?.theme === filters.theme) && (!filters.status || b?.status === filters.status)
+  })
+  const statuses = [...new Set(data.bundles.map((b) => b.bundle.status))]
+  return h('div', {},
+    data.errors.length ? h('div', { class: 'error-box' }, h('b', { text: 'Files that did not load' }), h('ul', { class: 'list' }, data.errors.map((e) => h('li', { text: `${e.file}: ${e.error}` })))) : null,
+    data.cross.issues.length ? h('div', { class: 'error-box' }, h('b', { text: 'Across the stories' }), h('ul', { class: 'list' }, data.cross.issues.map((i) => h('li', { text: i })))) : null,
+    h('div', { class: 'summary' },
+      stat(data.bundles.length, `stories of ${heroes.length} heroes`),
+      stat(placed, `of ${placed + data.cross.unassigned.length} bosses placed`),
+      stat(data.bundles.filter((b) => b.bundle.status !== 'skeleton').length, 'past skeleton'),
+      stat(data.bundles.reduce((n, b) => n + (b.bundle.scenes?.length ?? 0), 0), 'scenes to play'),
+      stat(words.toLocaleString(), 'words written'),
+    ),
+    h('div', { class: 'filters' },
+      h('button', { class: `chip ${filters.theme ? 'off' : ''}`, onclick: () => filters.set({ theme: null }), text: 'All themes' }),
+      themes.map((t) => h('button', { class: `chip theme ${filters.theme && filters.theme !== t.id ? 'off' : ''}`, vars: { '--theme': t.color }, onclick: () => filters.set({ theme: filters.theme === t.id ? null : t.id }), text: `${t.name} · ${data.bundles.filter((b) => b.bundle.theme === t.id).length}` })),
+      h('span', { class: 'muted small', text: ' · ' }),
+      statuses.map((st) => h('button', { class: `chip ${filters.status && filters.status !== st ? 'off' : ''}`, onclick: () => filters.set({ status: filters.status === st ? null : st }), text: st })),
+    ),
+    h('div', { class: 'cards' }, shown.map((c) => storyCard(c))),
+  )
+}
+const stat = (n, label) => h('div', { class: 'stat' }, h('b', { text: n }), h('span', { text: label }))
+
+function storyCard(hero) {
+  const b = D.bundles.get(hero.id)?.bundle
+  const t = themeOf(b), r = review(hero.id)
+  return h('a', { class: 'card', href: `#/s/${hero.id}`, vars: { '--theme': t?.color } },
+    h('div', { class: 'card-art' }, art(hero), h('div', { class: 'card-tags' }, themeChip(t) ?? h('span', { class: 'chip', text: 'No story yet' }), h('span', { class: 'row' }, r?.status ? h('span', { class: `review-dot ${r.status}`, title: `Review: ${r.status}` }) : null, b ? h('span', { class: `badge ${b.status}`, text: b.status }) : null))),
+    h('div', { class: 'card-body' },
+      h('div', { class: 'card-title', text: b?.title ?? hero.name }),
+      h('div', { class: 'card-hero', text: `${hero.name}${hero.outfit?.title ? ` · ${hero.outfit.title}` : ''}` }),
+      b ? h('div', { class: 'card-log', text: b.logline }) : null,
+      b ? h('div', { class: 'card-bosses' }, bossesInOrder(b).map((x) => face(who(x.id), x.chapter === 5 ? 'final' : ''))) : null,
+    ),
+  )
+}
+
+// ── One story ─────────────────────────────────────────────────────────────────
+export function storyView(heroId, tab, onReview) {
+  const entry = D.bundles.get(heroId), hero = who(heroId)
+  if (!entry) return h('div', {}, h('h1', { text: hero.name }), h('p', { class: 'empty', text: 'No bundle for this hero yet.' }))
+  const b = entry.bundle, t = themeOf(b), hb = b.heroBible ?? {}
+  const tabs = [['overview', 'Overview'], ['road', 'The road'], ['web', 'Relationships'], ['scenes', `Scenes · ${b.scenes?.length ?? 0}`], ['review', `Review${entry.issues.length ? ` · ${entry.issues.length} checks` : ''}`]]
+  const way = { front: 'Warrior', pace: 'Spellblade', 'pace-late': 'Mage', late: 'Healer', 'late-end': 'Summoner' }[hero.playstyle]
+  return h('div', { vars: { '--theme': t?.color } },
+    h('div', { class: 'banner' },
+      h('div', { class: 'banner-art' }, art(hero)),
+      h('div', { class: 'banner-text' },
+        h('div', { class: 'row' }, themeChip(t), b.tone ? h('span', { class: 'chip', text: b.tone }) : null, h('span', { class: `badge ${b.status}`, text: b.status }), way ? h('span', { class: 'chip', text: `Way of the ${way}` }) : null),
+        h('h1', { text: b.title }),
+        h('div', { class: 'muted', text: `${hero.name}${hb.epithet ? `, ${hb.epithet}` : ''}${hero.outfit?.title ? ` · outfit “${hero.outfit.title}”` : ''}` }),
+        h('p', { class: 'logline', text: b.logline }),
+        h('div', { class: 'row small muted' }, `${entry.words.toLocaleString()} words`, ' · ', `${b.chapters?.length ?? 0} chapters outlined`, ' · ', h('a', { href: `#/world/${heroId}`, text: 'Show the route on the map' })),
+        b.tale ? h('div', { class: 'small muted', text: `Tale shape: ${b.tale}` }) : null,
+      ),
+    ),
+    h('nav', { class: 'tabs' }, tabs.map(([id, label]) => h('a', { href: `#/s/${heroId}/${id}`, class: tab === id ? 'on' : '', text: label }))),
+    tab === 'road' ? roadTab(b) : tab === 'web' ? webTab(b) : tab === 'scenes' ? scenesTab(b) : tab === 'review' ? reviewTab(heroId, entry, onReview) : overviewTab(b, hero),
+  )
+}
+
+function overviewTab(b, hero) {
+  const hb = b.heroBible
+  const heroSide = hb
+    ? h('div', { class: 'panel prose' },
+        h('h2', { text: `${hero.name}` }),
+        hb.background ? [h('h4', { text: 'Background' }), paras(hb.background)] : null,
+        hb.motivation ? [h('h4', { text: 'What drives her' }), h('p', { text: hb.motivation })] : null,
+        hb.goals?.length ? [h('h4', { text: 'Goals' }), bullets(hb.goals)] : null,
+        hb.objectives?.length ? [h('h4', { text: 'Objectives, chapter by chapter' }), h('ol', { class: 'list' }, hb.objectives.map((o) => h('li', { text: o })))] : null,
+        h('dl', { class: 'kv' },
+          hb.virtue ? [h('dt', { text: 'Virtue' }), h('dd', { text: hb.virtue })] : null,
+          hb.flaw ? [h('dt', { text: 'Flaw' }), h('dd', { text: hb.flaw })] : null,
+          hb.voice ? [h('dt', { text: 'Voice' }), h('dd', { text: hb.voice })] : null,
+          hb.look ? [h('dt', { text: 'Look' }), h('dd', { text: hb.look })] : null,
+        ),
+        hb.careerEchoes?.length ? [h('h4', { text: 'Echoes of her real career' }), bullets(hb.careerEchoes)] : null,
+      )
+    : h('div', { class: 'panel' }, h('h2', { text: hero.name }), h('p', { class: 'muted', text: 'Skeleton: her bible is not written yet. The five bosses and their ties are set; the background, goals and chapters come when this story is picked up.' }), b.premise ? paras(b.premise) : null)
+  return h('div', { class: 'two' },
+    heroSide,
+    h('div', {},
+      h('h3', { text: 'The five she faces' }),
+      h('div', { class: 'bosses' }, bossesInOrder(b).map((x) => bossRow(x))),
+      b.crossings?.length ? [h('h3', { class: 'section-head', text: 'Other heroes in her story' }), h('div', { class: 'bosses' }, b.crossings.map((x) => crossingRow(x)))] : null,
+    ),
+  )
+}
+
+function bossRow(x) {
+  const c = who(x.id)
+  return h('a', { class: `boss ${x.chapter === 5 ? 'final' : ''}`, href: `#/c/${x.id}` },
+    face(c, `lg ${x.chapter === 5 ? 'final' : ''}`),
+    h('div', {},
+      h('div', { class: 'ch-num', text: `Chapter ${x.chapter} · ${franchiseTitle(c.franchise)}${x.chapter === 5 ? ' · final boss' : ''}` }),
+      h('div', { class: 'boss-name', text: c.name }),
+      x.epithet ? h('div', { class: 'boss-epithet', text: x.epithet }) : null,
+      h('div', { class: 'boss-tie' }, h('b', { text: `${x.tie?.kind ?? 'tie'}: ` }), x.tie?.summary ?? ''),
+    ),
+  )
+}
+function crossingRow(x) {
+  const c = who(x.hero), other = D.bundles.get(x.hero)?.bundle
+  return h('a', { class: 'boss', href: `#/s/${x.hero}` },
+    face(c, 'lg'),
+    h('div', {},
+      h('div', { class: 'ch-num', text: `${x.kind}${x.source === 'real' ? ' · from her real career' : ''}${x.checked === false ? ' · to check' : ''}` }),
+      h('div', { class: 'boss-name', text: c.name }),
+      other ? h('div', { class: 'boss-epithet', text: other.title }) : null,
+      h('div', { class: 'boss-tie', text: x.summary }),
+    ),
+  )
+}
+
+function chaptersOf(b) {
+  const list = b.chapters?.length ? b.chapters : bossesInOrder(b).map((x) => ({ n: x.chapter, boss: x.id }))
+  return [...list].sort((a, c) => a.n - c.n)
+}
+function roadTab(b) {
+  const list = chaptersOf(b)
+  return h('div', {},
+    h('div', { class: 'road' }, list.map((ch) => {
+      const boss = ch.boss ? who(ch.boss) : null, city = D.cities.get(ch.city)
+      return h('div', { class: `stop ${ch.n === 5 ? 'final' : ''}` },
+        h('div', { class: 'ch-num', text: `Chapter ${ch.n} · ${CHAPTER_LEVELS(ch.n)}` }),
+        boss ? h('a', { href: `#/c/${boss.id}` }, face(boss, ch.n === 5 ? 'final' : '')) : null,
+        h('div', { class: 'stop-title', text: ch.title ?? (boss ? `vs ${boss.name}` : `Chapter ${ch.n}`) }),
+        h('div', { class: 'stop-place', text: city ? `${city.name} · ${city.biome}` : 'Town not chosen yet' }),
+        ch.careerBeat ? h('div', { class: 'career', text: ch.careerBeat }) : null,
+        ch.summary ? h('p', { class: 'small', text: ch.summary }) : null,
+        ch.beats?.length ? h('ul', {}, ch.beats.map((x) => h('li', { text: x }))) : null,
+      )
+    })),
+    b.chapters?.length ? null : h('p', { class: 'muted', text: 'Not outlined yet: the road shows the boss order only.' }),
+  )
+}
+
+// The relationship web: the hero in the middle, her five bosses round her, their links between, other stories outside.
+function webTab(b) {
+  const W = 1100, H = 920, cx = W / 2, cy = H / 2, R = 285, OUT = 410
+  const order = bossesInOrder(b)
+  const angle = (n) => ((90 + 72 * (n % 5)) * Math.PI) / 180
+  const pos = new Map([[b.hero, { x: cx, y: cy, r: 70 }]])
+  for (const x of order) pos.set(x.id, { x: cx + R * Math.cos(angle(x.chapter)), y: cy + R * Math.sin(angle(x.chapter)), r: x.chapter === 5 ? 58 : 48 })
+  const outside = []
+  for (const l of b.links ?? []) for (const id of [l.from, l.to]) if (!pos.has(id) && !outside.includes(id)) outside.push(id)
+  outside.forEach((id, i) => {
+    const anchor = (b.links ?? []).find((l) => l.from === id || l.to === id), near = pos.get(anchor.from === id ? anchor.to : anchor.from)
+    // Swing toward the horizontal, away from the labels above and below the ring.
+    const a0 = Math.atan2(near.y - cy, near.x - cx), sides = [a0 + 0.5, a0 - 0.5].sort((p, q) => Math.abs(Math.sin(p)) - Math.abs(Math.sin(q)))
+    const a = sides[i % 2 ? 1 : 0]
+    pos.set(id, { x: cx + OUT * Math.cos(a), y: cy + OUT * Math.sin(a) * 0.9, r: 32, outside: true })
+  })
+  const defs = s('defs', {}, [...pos].map(([id, p], i) => s('clipPath', { id: `clip-${i}` }, s('circle', { cx: p.x, cy: p.y, r: p.r }))))
+  const clipOf = new Map([...pos.keys()].map((id, i) => [id, `url(#clip-${i})`]))
+  const pill = (x, y, label) => { const w = Math.max(48, label.length * 6.6 + 18); return s('g', {}, s('rect', { class: 'pill', x: x - w / 2, y: y - 11, width: w, height: 22, rx: 11 }), s('text', { class: 'label', x, y: y + 4, 'text-anchor': 'middle', text: label })) }
+  const marker = (x, y, n) => s('g', {}, s('circle', { class: 'pill', cx: x, cy: y, r: 12 }), s('text', { class: 'label', x, y: y + 4, 'text-anchor': 'middle', text: n }))
+  const edges = [], labels = []
+  for (const x of order) {
+    const a = pos.get(b.hero), c = pos.get(x.id)
+    edges.push(s('line', { class: 'edge tie', x1: a.x, y1: a.y, x2: c.x, y2: c.y }))
+    labels.push(pill(a.x + (c.x - a.x) * 0.5, a.y + (c.y - a.y) * 0.5, x.tie?.kind ?? 'tie'))
+  }
+  ;(b.links ?? []).forEach((l, n) => {
+    const a = pos.get(l.from), c = pos.get(l.to)
+    const mx = (a.x + c.x) / 2, my = (a.y + c.y) / 2, dx = mx - cx, dy = my - cy, len = Math.hypot(dx, dy) || 1
+    // Neighbours bow outward a little; links across the ring bow out far enough to clear the middle.
+    const bend = a.outside || c.outside ? 0 : len < R * 0.6 ? R * 0.95 - len : 60
+    const qx = mx + (dx / len) * bend, qy = my + (dy / len) * bend
+    edges.push(s('path', { class: `edge ${a.outside || c.outside ? 'cross' : ''}`, d: `M${a.x},${a.y} Q${qx},${qy} ${c.x},${c.y}` }))
+    labels.push(marker((a.x + 2 * qx + c.x) / 4, (a.y + 2 * qy + c.y) / 4, n + 1))
+  })
+  const nodes = [...pos].map(([id, p]) => {
+    const c = who(id), isHero = id === b.hero, x = order.find((o) => o.id === id)
+    const sub = x ? `Ch ${x.chapter} · ${franchiseTitle(c.franchise)}` : p.outside ? `from “${D.bundles.get(D.bossStory.get(id))?.bundle.title ?? 'another story'}”` : null
+    const above = !isHero && p.y < cy - 60, y1 = above ? p.y - p.r - 26 : p.y + p.r + 18
+    return s('a', { href: isHero ? `#/s/${id}` : `#/c/${id}` },
+      c.images?.face ? s('image', { href: c.images.face, x: p.x - p.r, y: p.y - p.r, width: p.r * 2, height: p.r * 2, preserveAspectRatio: 'xMidYMin slice', 'clip-path': clipOf.get(id) }) : s('circle', { cx: p.x, cy: p.y, r: p.r, fill: 'var(--panel-2)' }),
+      s('circle', { class: isHero ? 'hero-ring' : `ring ${x?.chapter === 5 ? 'final' : ''}`, cx: p.x, cy: p.y, r: p.r }),
+      s('text', { class: 'name', x: p.x, y: y1, 'text-anchor': 'middle', text: c.name }),
+      sub ? s('text', { class: 'label', x: p.x, y: y1 + 15, 'text-anchor': 'middle', text: sub }) : null,
+    )
+  })
+  return h('div', { class: 'web-wrap' },
+    s('svg', { class: 'web', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Relationship web' }, defs, edges, nodes, labels),
+    h('div', { class: 'legend-list' },
+      h('h3', { text: 'Ties to her' }),
+      order.map((x) => h('div', { class: 'legend-item' }, h('b', { text: `${who(x.id).name} — ${x.tie?.kind}` }), h('div', { text: x.tie?.summary }))),
+      b.links?.length ? h('h3', { class: 'section-head', text: 'Between them' }) : null,
+      (b.links ?? []).map((l, n) => h('div', { class: 'legend-item' }, h('b', { text: `${n + 1}. ${who(l.from).name} ↔ ${who(l.to).name} — ${l.kind}` }), h('div', { text: l.summary }))),
+    ),
+  )
+}
+
+function scenesTab(b) {
+  if (!b.scenes?.length) return h('p', { class: 'empty', text: 'No scenes yet. Scenes come after the bible is read and liked.' })
+  return h('div', { class: 'bosses' }, b.scenes.map((sc) => {
+    const city = D.cities.get(sc.place), kinds = [...new Set(sc.steps.map((x) => x.t))]
+    return h('a', { class: 'boss', href: `#/play/${b.hero}/${sc.id}` },
+      h('span', { class: 'face lg initials', text: '▶' }),
+      h('div', {},
+        h('div', { class: 'ch-num', text: `${sc.chapter ? `Chapter ${sc.chapter} · ` : ''}${city ? city.name : sc.place ?? ''} · ${sc.steps.length} steps` }),
+        h('div', { class: 'boss-name', text: sc.title }),
+        sc.about ? h('div', { class: 'boss-tie', text: sc.about }) : null,
+        h('div', { class: 'row small', vars: {} }, kinds.map((k) => h('span', { class: `badge ${D.data.steps[k]?.game ? 'game' : 'new'}`, text: k }))),
+      ),
+    )
+  }))
+}
+
+function reviewTab(heroId, entry, onReview) {
+  const current = review(heroId) ?? { status: null, note: '' }
+  let status = current.status
+  const note = h('textarea', { rows: 8, class: 'panel', style: null })
+  note.value = current.note ?? ''
+  note.style.width = '100%'; note.style.color = 'inherit'; note.style.font = 'inherit'
+  const buttons = [['liked', 'I like it'], ['rework', 'Rework'], ['question', 'Question'], [null, 'Clear']]
+  const row = h('div', { class: 'row' })
+  const draw = () => { row.replaceChildren(...buttons.map(([id, label]) => h('button', { class: `btn ${status === id && id ? 'on' : ''}`, onclick: () => { status = id; draw() }, text: label }))) }
+  draw()
+  const saved = h('span', { class: 'muted small', text: current.updatedAt ? `Saved ${new Date(current.updatedAt).toLocaleString()}` : '' })
+  return h('div', { class: 'two' },
+    h('div', { class: 'panel' },
+      h('h3', { text: 'Your read' }),
+      h('p', { class: 'muted small', text: 'Saved to content/stories/reviews.json, next to the bundles, so the next session reads your note before it writes.' }),
+      row, h('div', { class: 'section-head' }), note,
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: async () => { saved.textContent = 'Saving…'; try { await onReview({ hero: heroId, status, note: note.value }); saved.textContent = 'Saved' } catch (e) { saved.textContent = `Not saved: ${e.message}` } }, text: 'Save note' }), saved),
+    ),
+    h('div', { class: 'panel' },
+      h('h3', { text: 'Authoring checks' }),
+      entry.issues.length ? h('ul', { class: 'issues' }, entry.issues.map((i) => h('li', { text: i }))) : h('p', { class: 'muted', text: 'No problems: five bosses, one from each franchise, the final one from the finale franchise, every speaker in her scene’s cast.' }),
+      h('p', { class: 'muted small', text: `File: content/stories/${entry.file}` }),
+    ),
+  )
+}
+
+// ── One character ─────────────────────────────────────────────────────────────
+export function characterView(id) {
+  const c = who(id), heroStory = D.bundles.get(id)?.bundle, storyHero = D.bossStory.get(id)
+  const story = storyHero ? D.bundles.get(storyHero)?.bundle : null
+  const role = story?.bosses?.find((x) => x.id === id)
+  const p = c.profile
+  const links = D.data.bundles.flatMap((e) => (e.bundle.links ?? []).filter((l) => l.from === id || l.to === id).map((l) => ({ ...l, story: e.bundle })))
+  const crossings = D.data.bundles.flatMap((e) => (e.bundle.crossings ?? []).filter((x) => x.hero === id).map((x) => ({ ...x, story: e.bundle })))
+  const host = (u) => { try { return new URL(u).host } catch { return '' } }
+  return h('div', { class: 'char' },
+    h('div', { class: 'char-art' }, art(c)),
+    h('div', {},
+      h('div', { class: 'row' }, h('span', { class: 'chip', text: c.role === 'hero' ? 'Hero' : franchiseTitle(c.franchise) }), (c.details ?? []).map((d) => h('span', { class: 'chip', text: d })), role ? h('span', { class: 'chip', text: `Chapter ${role.chapter}${role.chapter === 5 ? ' · final boss' : ''}` }) : null),
+      h('h1', { text: c.name }),
+      role?.epithet ? h('div', { class: 'boss-epithet', text: role.epithet }) : c.outfit?.title ? h('div', { class: 'boss-epithet', text: `Outfit: ${c.outfit.title}` }) : null,
+      heroStory ? h('p', {}, 'Her story: ', h('a', { href: `#/s/${id}`, text: heroStory.title })) : null,
+      story ? h('p', {}, 'In ', h('a', { href: `#/s/${story.hero}` }, `${who(story.hero).name}’s story, “${story.title}”`), role?.role ? ` — ${role.role}` : '') : c.role === 'boss' ? h('p', { class: 'muted', text: 'Not placed in any story yet.' }) : null,
+      role ? h('div', { class: 'panel prose' },
+        h('h4', { text: `Her tie to ${who(story.hero).name}: ${role.tie?.kind}` }), h('p', { text: role.tie?.summary }),
+        role.background ? [h('h4', { text: 'In this world' }), paras(role.background)] : null,
+        role.want ? [h('h4', { text: 'What she wants' }), h('p', { text: role.want })] : null,
+        role.wound ? [h('h4', { text: 'Her wound' }), h('p', { text: role.wound })] : null,
+        role.voice ? [h('h4', { text: 'How she speaks' }), h('p', { text: role.voice })] : null,
+        role.fight ? [h('h4', { text: 'The fight' }), h('p', { text: role.fight })] : null,
+        role.fate ? [h('h4', { text: 'How her chapter ends' }), h('p', { text: role.fate })] : null,
+      ) : null,
+      links.length ? [h('h3', { class: 'section-head', text: 'Her links' }), h('div', { class: 'legend-list' }, links.map((l) => { const other = who(l.from === id ? l.to : l.from); return h('a', { class: 'boss', href: `#/c/${other.id}` }, face(other, 'lg'), h('div', {}, h('div', { class: 'ch-num', text: `${l.kind} · in “${l.story.title}”` }), h('div', { class: 'boss-name', text: other.name }), h('div', { class: 'boss-tie', text: l.summary }))) }))] : null,
+      crossings.length ? [h('h3', { class: 'section-head', text: 'In other heroes’ stories' }), h('div', { class: 'legend-list' }, crossings.map((x) => h('a', { class: 'boss', href: `#/s/${x.story.hero}` }, face(who(x.story.hero), 'lg'), h('div', {}, h('div', { class: 'ch-num', text: `${x.kind} · “${x.story.title}”` }), h('div', { class: 'boss-tie', text: x.summary })))))] : null,
+      p ? h('div', { class: 'section-head' }) : null,
+      p ? h('div', { class: 'public' },
+        h('h4', { text: 'Her public profile (source material, not our story)' }),
+        p.title || p.affiliation ? h('p', {}, h('b', { text: [p.title, p.affiliation, p.extra].filter(Boolean).join(' · ') })) : null,
+        p.summary ? h('p', { text: p.summary }) : null,
+        p.source ? h('p', { class: 'small' }, h('a', { href: p.source, target: '_blank', rel: 'noopener noreferrer', text: `Read more on ${host(p.source)}` })) : null,
+      ) : null,
+      c.sources?.pageUrl && !p?.source ? h('p', { class: 'small' }, h('a', { href: c.sources.pageUrl, target: '_blank', rel: 'noopener noreferrer', text: `Her public page on ${host(c.sources.pageUrl)}` })) : null,
+    ),
+  )
+}
+
+// ── The cast ──────────────────────────────────────────────────────────────────
+export function castView() {
+  return h('div', {},
+    h('h1', { text: 'The cast' }),
+    h('p', { class: 'muted', text: `From the Studio’s ${D.data.pack.tier} export of ${new Date(D.data.pack.exportedAt).toLocaleDateString()}: each hero’s story, and the story each boss is placed in.` }),
+    D.data.pack.franchises.map((f) => h('section', { class: 'franchise' },
+      h('div', { class: 'section-head' }, h('h2', { text: f.title }), h('span', { class: 'muted small', text: `${f.count} ${f.role === 'hero' ? 'heroes' : 'bosses'} · ${D.factions.get(f.id)?.name ?? ''}` })),
+      h('div', { class: 'cast' }, D.data.pack.characters.filter((c) => c.franchise === f.id).map((c) => {
+        const storyHero = c.role === 'hero' ? (D.bundles.has(c.id) ? c.id : null) : D.bossStory.get(c.id)
+        const st = storyHero ? D.bundles.get(storyHero).bundle : null
+        return h('a', { href: c.role === 'hero' ? `#/s/${c.id}` : `#/c/${c.id}` }, face(c), h('b', { text: c.name }),
+          st ? h('span', { class: 'where' }, c.role === 'boss' ? face(who(storyHero), 'sm') : null, c.role === 'boss' ? `Ch ${st.bosses.find((x) => x.id === c.id)?.chapter} · ${who(storyHero).name}` : st.title) : h('span', { class: 'where unplaced', text: 'unplaced' }))
+      })),
+    )),
+  )
+}
+
+// ── Crossings between heroes ──────────────────────────────────────────────────
+export function crossingsView() {
+  const heroes = D.data.pack.characters.filter((c) => c.role === 'hero')
+  const W = 900, cx = W / 2, cy = W / 2, R = 340
+  const pos = new Map(heroes.map((c, i) => { const a = (-90 + (360 / heroes.length) * i) * Math.PI / 180; return [c.id, { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) }] }))
+  const pairs = new Map()
+  for (const e of D.data.bundles) for (const x of e.bundle.crossings ?? []) {
+    const key = [e.bundle.hero, x.hero].sort().join('|')
+    if (!pairs.has(key)) pairs.set(key, { a: e.bundle.hero, b: x.hero, kind: x.kind, summary: x.summary, checked: x.checked })
+  }
+  const kindClass = (kind) => (/mother|daughter|kin|sister|family/.test(kind) ? 'kin' : /rival|struck/.test(kind) ? 'rival' : '')
+  const svgEl = s('svg', { class: 'web', viewBox: `0 0 ${W} ${W}`, role: 'img', 'aria-label': 'Crossings between heroes' },
+    s('defs', {}, heroes.map((c, i) => { const p = pos.get(c.id); return s('clipPath', { id: `hc-${i}` }, s('circle', { cx: p.x, cy: p.y, r: 32 })) })),
+    [...pairs.values()].map((p) => {
+      const a = pos.get(p.a), b = pos.get(p.b), qx = cx + ((a.x + b.x) / 2 - cx) * 0.45, qy = cy + ((a.y + b.y) / 2 - cy) * 0.45
+      return s('path', { class: `edge ${kindClass(p.kind)}`, d: `M${a.x},${a.y} Q${qx},${qy} ${b.x},${b.y}` })
+    }),
+    heroes.map((c, i) => { const p = pos.get(c.id), t = themeOf(D.bundles.get(c.id)?.bundle); return s('a', { href: `#/s/${c.id}` },
+      c.images?.face ? s('image', { href: c.images.face, x: p.x - 32, y: p.y - 32, width: 64, height: 64, 'clip-path': `url(#hc-${i})`, preserveAspectRatio: 'xMidYMin slice' }) : null,
+      s('circle', { class: 'hero-ring', cx: p.x, cy: p.y, r: 32, stroke: t?.color ?? 'var(--gold)' }),
+      s('text', { class: 'name', x: p.x, y: p.y + (p.y > cy ? 50 : -42), 'text-anchor': 'middle', text: c.name })) }),
+  )
+  const duals = D.data.setting?.duals ?? []
+  return h('div', {},
+    h('h1', { text: 'Crossings' }),
+    h('p', { class: 'muted', text: 'Heroes in each other’s stories, from their real careers (the races they met in), and the dual and party stories those ties suggest. Gold is family, red is rivalry.' }),
+    h('div', { class: 'web-wrap' }, svgEl,
+      h('div', { class: 'legend-list' }, [...pairs.values()].map((p) => h('div', { class: 'legend-item' }, h('div', { class: 'row' }, face(who(p.a), 'sm'), face(who(p.b), 'sm'), h('b', { text: `${who(p.a).name} ↔ ${who(p.b).name}` })), h('div', { class: 'small muted', text: `${p.kind}${p.checked === false ? ' · to check against racing records' : ''}` }), h('div', { text: p.summary }))))),
+    duals.length ? [h('h2', { class: 'section-head', text: 'Dual and party stories' }), h('div', { class: 'cards' }, duals.map((d) => h('div', { class: 'panel' },
+      h('div', { class: 'row' }, d.heroes.map((id) => face(who(id), 'lg'))),
+      h('h3', { text: d.title }), h('div', { class: 'small muted', text: `${d.mode} · ${d.heroes.map((id) => who(id).name).join(' + ')}` }), h('p', { text: d.premise }))))] : null,
+  )
+}
+
+// ── The world ─────────────────────────────────────────────────────────────────
+export function worldView(focus) {
+  const setting = D.data.setting
+  if (!setting) return h('p', { class: 'empty', text: 'No setting.json yet.' })
+  const W = 980, c = W / 2, r0 = 70, ring = 64
+  const regions = setting.regions
+  const story = focus ? D.bundles.get(focus)?.bundle : null
+  const onRoute = new Set((story?.chapters ?? []).map((ch) => ch.city))
+  const polar = (rad, deg) => [c + rad * Math.cos(deg * Math.PI / 180), c + rad * Math.sin(deg * Math.PI / 180)]
+  const sector = (r1, r2, a1, a2) => { const [x1, y1] = polar(r1, a1), [x2, y2] = polar(r2, a1), [x3, y3] = polar(r2, a2), [x4, y4] = polar(r1, a2); return `M${x1},${y1} L${x2},${y2} A${r2},${r2} 0 0 1 ${x3},${y3} L${x4},${y4} A${r1},${r1} 0 0 0 ${x1},${y1} Z` }
+  const centre = new Map()
+  const cells = []
+  regions.forEach((reg, i) => {
+    const a1 = -126 + 72 * i, a2 = a1 + 72
+    for (let band = 1; band <= 5; band++) {
+      const city = setting.cities.find((x) => x.region === reg.id && x.band === band)
+      const [fill] = BIOMES[city?.biome] ?? ['#444']
+      const [tx, ty] = polar(r0 + ring * (band - 0.5), (a1 + a2) / 2)
+      if (city) centre.set(city.id, [tx, ty])
+      cells.push(s('a', { href: city ? `#/world/${focus ?? ''}` : '#/world' },
+        s('path', { class: `cell ${city && onRoute.has(city.id) ? 'on' : ''}`, d: sector(r0 + ring * (band - 1), r0 + ring * band, a1, a2), fill }),
+        city ? s('text', { x: tx, y: ty + 4, text: city.name }) : null,
+        city ? s('title', { text: `${city.name} — ${city.biome}, band ${band}: ${city.blurb ?? ''}` }) : null))
+    }
+    const [lx, ly] = polar(r0 + ring * 5 + 22, (a1 + a2) / 2)
+    cells.push(s('text', { class: 'region', x: lx, y: ly, text: reg.name }))
+  })
+  const hub = setting.cities.find((x) => x.region === 'hub')
+  if (hub) centre.set(hub.id, [c, c])
+  const route = story?.chapters?.length ? s('path', { class: 'route', d: 'M' + [...story.chapters].sort((a, b) => a.n - b.n).map((ch) => centre.get(ch.city)).filter(Boolean).map(([x, y]) => `${x},${y}`).join(' L') }) : null
+  const map = s('svg', { class: 'map', viewBox: `0 0 ${W} ${W}`, role: 'img', 'aria-label': 'World map' },
+    s('circle', { cx: c, cy: c, r: r0 + ring * 5 + 8, fill: 'none', stroke: 'var(--line-2)', 'stroke-width': 10 }),
+    cells, s('circle', { cx: c, cy: c, r: r0, fill: BIOMES.hub[0] }), hub ? s('text', { class: 'region', x: c, y: c + 5, text: hub.name }) : null, route)
+  return h('div', {},
+    h('h1', { text: 'The world' }),
+    h('p', { class: 'muted', text: setting.summary ?? '' }),
+    h('div', { class: 'world' },
+      h('div', {}, map, story ? h('p', { class: 'muted' }, 'Showing ', h('a', { href: `#/s/${focus}`, text: story.title }), '’s road. ', h('a', { href: '#/world', text: 'Clear' })) : h('p', { class: 'muted small', text: 'Open a story’s “Show the route on the map” to draw its road.' })),
+      h('div', { class: 'legend-list' },
+        h('h3', { text: 'The five powers' }),
+        setting.factions.map((f) => h('div', { class: 'legend-item' }, h('b', { text: f.name }), h('div', { class: 'small muted', text: franchiseTitle(f.franchise) }), h('div', { text: f.blurb }))),
+      ),
+    ),
+    h('h2', { class: 'section-head', text: 'Themes' }),
+    h('div', { class: 'cards' }, setting.themes.map((t) => h('div', { class: 'panel', vars: { '--theme': t.color } }, themeChip(t), h('p', { class: 'small', text: t.blurb }), h('div', { class: 'row' }, D.data.bundles.filter((b) => b.bundle.theme === t.id).map((b) => h('a', { href: `#/s/${b.bundle.hero}`, title: b.bundle.title }, face(who(b.bundle.hero), 'sm'))))))),
+    h('h2', { class: 'section-head', text: 'Towns' }),
+    h('table', { class: 'table' }, h('tr', {}, ['Town', 'Region', 'Band', 'Biome', 'What it is'].map((x) => h('th', { text: x }))),
+      setting.cities.map((city) => h('tr', {}, h('td', { text: city.name }), h('td', { text: regions.find((r) => r.id === city.region)?.name ?? city.region }), h('td', { text: city.band ?? '—' }), h('td', { text: city.biome }), h('td', { text: city.blurb ?? '' })))),
+  )
+}
+
+// ── The format ────────────────────────────────────────────────────────────────
+export function formatView() {
+  const used = new Map()
+  for (const e of D.data.bundles) for (const sc of e.bundle.scenes ?? []) for (const st of sc.steps) used.set(st.t, (used.get(st.t) ?? 0) + 1)
+  const modes = D.data.setting?.modes ?? []
+  const first = D.data.bundles.find((e) => e.bundle.scenes?.length)
+  return h('div', {},
+    h('h1', { text: 'The format' }),
+    h('p', { class: 'muted', text: 'What a bundle holds, and the steps a scene can use. Green steps play in uma-quest today; amber ones are what the sandbox tries first, so we learn which the game should add.' }),
+    first ? h('p', {}, h('a', { class: 'btn primary', href: `#/play/${first.bundle.hero}/${first.bundle.scenes[0].id}`, text: `Play a scene from “${first.bundle.title}”` })) : null,
+    h('div', { class: 'two' },
+      h('div', { class: 'panel' }, h('h3', { text: 'Scene steps' }),
+        h('table', { class: 'table' }, h('tr', {}, ['Step', 'Plays as', 'In the game', 'Used'].map((x) => h('th', { text: x }))),
+          Object.entries(D.data.steps).map(([k, v]) => h('tr', {}, h('td', {}, h('code', { text: k })), h('td', { text: v.about }), h('td', {}, h('span', { class: `badge ${v.game ? 'game' : 'new'}`, text: v.game ? 'plays today' : 'sandbox first' })), h('td', { text: used.get(k) ?? 0 }))))),
+      h('div', {},
+        h('div', { class: 'panel' }, h('h3', { text: 'A bundle, from skeleton to script' }),
+          h('ol', { class: 'list' },
+            h('li', {}, h('b', { text: 'skeleton' }), ': title, theme, logline; five bosses, one per franchise, the final one from the finale franchise, each with her tie to the hero; links between them; crossings with other heroes.'),
+            h('li', {}, h('b', { text: 'outline' }), ': the five chapters, each with its town, boss, career beat and three to six beats.'),
+            h('li', {}, h('b', { text: 'bible' }), ': her background, goals, objectives, voice; each boss’s background, want, wound, voice and fate. You read it here before scenes are written.'),
+            h('li', {}, h('b', { text: 'scripted' }), ': scenes in the step format, played here, then moved into the game’s chapter files.'),
+          )),
+        h('div', { class: 'section-head' }),
+        h('div', { class: 'panel' }, h('h3', { text: 'Story modes' }), modes.length ? modes.map((m) => h('p', {}, h('b', { text: `${m.name}: ` }), m.about)) : h('p', { class: 'muted', text: 'Not set.' })),
+        h('div', { class: 'section-head' }),
+        h('div', { class: 'panel small' }, h('h3', { text: 'Emotes and bubbles' }), h('p', { text: `Emotes: ${['nod', 'surprise', 'laugh', 'sad', 'angry', 'wave'].join(', ')}. Bubbles: ! ? … ♪ sweat anger heart zzz. A game line is at most ${D.data.lineLimit} characters; longer ones are flagged in the player.` })),
+      ),
+    ),
+  )
+}

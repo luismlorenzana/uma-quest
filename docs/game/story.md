@@ -25,6 +25,8 @@
 | `wait` | ms | A pause |
 | `flag` | flag, set | Sets or clears a story flag in the save, at once |
 
+Stories are drafted and played first in the [Story Sandbox](../design/story-sandbox.md) (D36), which also tries eight steps the runner doesn't play yet (title, narrate, thought, flashback, letter, choice, boss, stage).
+
 **Emotes and bubbles:** `nod`, `surprise` (`!`), `laugh` (`♪`), `sad` (`…`), `angry` (anger), `wave`; a step may name
 any of uma-art's eight bubbles instead or as well (`!`, `?`, `…`, `♪`, sweat, anger, heart, `zzz`). Bubbles are uma-art
 **2.22.0** (UA8), drawn at one texel a device pixel. A stand-in set without the emote shows the bubble and pauses.

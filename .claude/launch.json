@@ -20,6 +20,14 @@
         "dev"
       ],
       "port": 5184
+    },
+    {
+      "name": "story-sandbox",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/story-sandbox/server.mjs"
+      ],
+      "port": 4320
     }
   ]
 }

@@ -1,0 +1,156 @@
+# uma-quest: the Story Sandbox, and how stories are authored
+
+> **Status: 2026-11-09, D36, the owner's direction.** The owner asked for story-mode research in text: a local web app
+> to test storytelling and review story content, grouping each playable Uma with five bosses (one from each boss board,
+> the last from Azur Lane), each hero with her own background, goals and ties to every boss, the bosses tied to each
+> other, Octopath-style themes, menus from a hero to each boss, images, and a plan for a multi-hour story with reused
+> places and people, solo to party. This page records the approach (calls **SB1–SB15**), the sandbox as built, and the
+> steps ahead. No character name or story text is in git: the sandbox shows the private `content/stories/`.
+> Visual page: [previews/story-sandbox.html](previews/story-sandbox.html).
+
+## The short answer
+
+- **The sandbox is a local page in this repo** ([tools/story-sandbox/](../../tools/story-sandbox/README.md)): `pnpm stories`, then
+  http://127.0.0.1:4320. No dependencies, loopback only, and it reloads the files on disk when you come back to the page.
+- **The cast comes from the Studio's tier export,** the source of truth, imported as a private **pack** with each
+  character's face, art and a short public profile.
+- **A story is a bundle:** one hero, five bosses, one from each boss power, the last always from the Admiralties (Azur Lane),
+  and the most personal tie of the five.
+- **All 20 SS bundles exist as skeletons,** with 100 bosses matched exactly once each. **One is a full prototype** (character
+  1108, a revenge story) at bible depth, with three scenes you can play.
+- **Authoring goes in four layers,** each read before the next is written: skeleton, outline, bible, scripted.
+- **The story format gets eight sandbox-first steps** (title cards, narration, thoughts, flashbacks, letters, flavour choices,
+  the boss card, stage directions). The sandbox plays them, so we learn which the game should add.
+
+## How Octopath-style stories are built, and what we take
+
+| Octopath's shape | Ours | Call |
+|---|---|---|
+| Each traveler has her own story in chapters, one per level band | Five chapters a hero, one a band (CM7) | holds |
+| Every story has its own kind: revenge, faith, knowledge, a merchant's adventure… | Thirteen themes, one a story | SB7 |
+| A chapter is a town, a dungeon and that chapter's boss | Unchanged (CM10); the boss comes from a power, not a monster list | SB3 |
+| Bosses are people in the traveler's life, and the last is the closest | The final boss is the most personal tie | SB5 |
+| Crossed paths: travelers appear in each other's stories | Crossings from the real horses' races; dual and party stories | SB8, SB12 |
+| A shared world with recurring places and powers | Five powers working across all 25 towns | SB6 |
+
+Only the structure is Octopath's (CM36). The bosses are characters from the owner's five boss boards, re-cast in a medieval
+world; the heroes' careers give the beats (CM15), and a public-domain tale may give the shape (CM14, now optional).
+
+## The model
+
+```
+pack (the Studio export)          setting (one per world)          bundle (one per hero)
+  heroes  ──────────────────────▶   themes · five powers             hero · theme · logline
+  bosses by franchise               regions · 26 towns               5 bosses (chapter, epithet, tie)
+  faces · art · public profiles     story modes · dual proposals     links · crossings · chapters · scenes
+```
+
+**Relationships come in three kinds** (SB8):
+
+| Kind | Between | Example of its fields | Shown as |
+|---|---|---|---|
+| **Tie** | the hero and each of her five bosses | kind (mentor, rival, breaker, patron…) and a summary | gold spokes on the story's web |
+| **Link** | two bosses, inside one story or across two | kind and a summary | numbered curves; dashed when the other end is in another story |
+| **Crossing** | two heroes | the real race they met in, whether it's been checked | the Crossings ring: gold for family, red for rivalry |
+
+**The finale rule** (SB5): every band-5 town sits on the rim of the world, and beyond the rim is the Endless Sea where the
+Admiralties ride. So every story's chapter 5 meets one of them where the map ends, and she is the hero's mentor, patron,
+guardian, friend, ward or judge, never a stranger.
+
+## The five powers (SB6)
+
+| Board | Power | What it is in this world |
+|---|---|---|
+| Genshin Impact | The Seven Courts | Elemental courts of the inner kingdoms: archons, knights, priestesses, witches, harbingers |
+| Wuthering Waves | The Resonant Marches | Frontier lands haunted by echo-storms; the factions that bind the echoes |
+| Honkai: Star Rail | The Pathbound Orders | Orders sworn to the far star-gods: cloud-ships, a golden city, scholars, seers, wanderers |
+| Honkai Impact 3rd | The Honkai Blight | The calamity that returns each age and crowns a Herrscher, and the Order that hunts it; one woman, many guises |
+| Azur Lane | The Admiralties of the Endless Sea | The sea-crowns beyond the rim; the finale of every story |
+
+## The layers (SB9)
+
+| Layer | What it holds | Who reads it | Words |
+|---|---|---|---|
+| **Skeleton** | Title, theme, tone, logline, premise; the five bosses with chapter, epithet and tie; two or three links; crossings | The owner, all 20 at once | ~250 |
+| **Outline** | Five chapters: town, boss, career beat, summary, three to six beats | The owner, before the bible | ~1,000 |
+| **Bible** | Her background, motivation, goals, objectives, virtue, flaw, voice, career echoes; each boss's background, want, wound, voice, fight and fate | The owner, before scenes (CM18) | ~3,000 |
+| **Scripted** | Scenes in the step format, played in the sandbox, then moved into the game's chapter files | The owner, as a play | ~2,000 a chapter |
+
+All twenty skeletons come first because the boss matching is one puzzle: each SS boss is used once, every power appears in
+every story, and the themes spread. One prototype then goes deep to test the format and measure it. At ~10,000 words
+and five chapters of 20–40 minutes, a solo story runs about three hours; twenty are about sixty.
+
+## The sandbox as built (SB1, SB2, SB13, SB14)
+
+| Page | What it shows |
+|---|---|
+| **Stories** | The 20 bundles as cards (hero art, theme, logline, the five bosses' faces, the final one ringed in gold), filtered by theme and layer; counts of stories, placed bosses, scenes and words |
+| **A story** | Overview (her bible, the five bosses and their ties, other heroes in her story) · The road (five chapters: level band, town and biome, boss, career beat, beats) · Relationships (the web) · Scenes · Review (your status and note, and the authoring checks) |
+| **A character** | Her art, her place in a story with her full bible entry, her links in every story, and her public profile with its source |
+| **Cast** | Every character by board, with the story she's in, or "unplaced" |
+| **Crossings** | The 20 heroes in a ring with their real-race ties, and the dual and party proposals |
+| **World** | The disc map (Concord and five regions of five towns) with a story's road drawn on it, the five powers, the themes, the towns |
+| **Format** | Every step kind, whether the game plays it today, and how often the bundles use it; the layers; the story modes |
+| **Player** | A scene on a stage: portraits, the text box, bubbles, title and boss cards, flashback tint, letters, choices; Back, Next, Auto, Restart and the script beside it, with lines over the game's 160 characters flagged |
+
+**Files** (all private, under the ignored `content/stories/`): `packs/<tier>-<date>/pack.json` and its `images/`,
+`setting.json`, `bundles/<characterId>.json`, `reviews.json`. **Checks** run on every load: five bosses, one from each
+power, the last from the finale power, chapters 1–5 once each, every speaker in her scene's cast, known steps and emotes,
+choices of two to four; across bundles, each boss in one story and every hero with one. **Safety:** loopback only, a strict
+same-origin policy, writes only to `reviews.json` from the page itself, and images served only when the pack lists them.
+
+## The script format (SB11)
+
+| Step | Plays in the game today | In the sandbox |
+|---|---|---|
+| `line`, `emote`, `walk`, `face`, `camera`, `wait`, `flag` | Yes ([story.md](../game/story.md)) | Plays; walk, face, camera and wait show as directions |
+| `title` | No | A chapter card over the stage |
+| `narrate` | No | Narration in the box, centred, no speaker |
+| `thought` | No | An inner line in italics |
+| `flashback` | No | Tints the stage and clears it; a memory has its own cast |
+| `letter` | No | A page read in full |
+| `choice` | No | A flavour choice: each option has its own reply, then the scene goes on as one (CM7: no branches) |
+| `boss` | No | The boss card: her art, name, epithet and power before the fight |
+| `stage` | No | A direction in words |
+
+**Recommendation:** once the owner has played the prototype, a game packet adds `title`, `narrate` and `boss` first
+(cheapest, biggest effect), then `flashback` and `letter`. `choice` waits for a call on whether flavour choices fit.
+
+## Story modes (SB12)
+
+| Mode | Shape | First proposals (private names in the sandbox) |
+|---|---|---|
+| **Solo** | One hero, five chapters, five bosses; about three hours | All 20 bundles |
+| **Dual** | Two heroes whose careers crossed; each keeps her chapters, plus two or three crossing chapters told from both sides, often with a pair of linked bosses | Five: a mother and daughter, the two sides of a struck result, a stolen third crown, a neck apart, a record and its pace |
+| **Party** | Five leads' chapters, travel banter, a party chapter at Concord, and a finale where the five sea-crowns meet at the rim | One trio from a single golden year |
+
+## The calls
+
+| Id | Call |
+|---|---|
+| SB1 | **The Story Sandbox is a local page in uma-quest,** `tools/story-sandbox/`, run with `pnpm stories` at http://127.0.0.1:4320: no dependencies, loopback only, code in git with no names; everything it shows is in the ignored `content/stories/` (CM16) |
+| SB2 | **The cast is a pack made from the Studio's tier export** (zip or folder), the source of truth, with `pnpm stories:import <export>`: the boards as they were, each character's face and art downloaded once and checked, and a short public profile. A new export makes a new pack; the newest is shown |
+| SB3 | **A story is a bundle:** one hero and five bosses, one from each boss board, the last from the finale board (Azur Lane); one file a hero, `content/stories/bundles/<characterId>.json` |
+| SB4 | **While a tier has as many bosses on each board as heroes (SS: 20 each), each boss is in exactly one story;** the sandbox checks it across bundles. When the cast grows past that, the rule is one story a boss per tier, and a boss may come back in another story through a link |
+| SB5 | **The finale is the most personal tie,** and it is at the rim: every band-5 town is on the rim and the Admiralties ride the sea beyond it |
+| SB6 | **The five boards are five powers working across the world** (the Seven Courts, the Resonant Marches, the Pathbound Orders, the Honkai Blight, the Admiralties), so any town can host any power's boss and stories share places and people |
+| SB7 | **Thirteen themes** (revenge, adventure, duty, ambition, legacy, mystery, dream, justice, freedom, fate, devotion, intrigue, redemption), one a story, at most two stories a theme among the 20 |
+| SB8 | **Three kinds of relationship:** ties (hero and boss), links (two bosses, within a story or across two) and crossings (two heroes). Crossings come from the real horses' races and are checked against public racing records before a bible is final (CM15) |
+| SB9 | **Four layers, each read before the next is written:** skeleton, outline, bible, scripted (CM18). Every story's skeleton first, so the boss matching is settled once |
+| SB10 | **The prototype is character 1108's story,** written to the bible with three playable scenes (the opening with a memory, a boss approach, the finale), about 3,800 words |
+| SB11 | **The script format gains eight sandbox-first steps** (title, narrate, thought, flashback, letter, choice, boss, stage) beside the game's seven; the game adopts the ones the owner likes in a later packet, `title`, `narrate` and `boss` first |
+| SB12 | **Three story modes:** solo, dual and party, with six first proposals drawn from real races |
+| SB13 | **The owner's read is saved in the sandbox:** each story's Review tab writes a status (liked, rework, question) and a note to `content/stories/reviews.json`, which the next writing session reads first |
+| SB14 | **Images and profiles are private research copies:** downloaded from the public sources the export names, plus GameTora and the Azur Lane wiki for the two boards that have none, kept in the ignored folder, never in git or uma-art, and never shipped in the game from there |
+| SB15 | **This feeds Q40 (careers):** with the SS boards, a career is exactly five boss-board bosses, one from each board, so Q40 can settle on "five, one a power". CM14's tales become an optional shape (`tale`), and wave 1's private bibles stand until the owner picks between them and the bundle format |
+
+## The steps ahead
+
+| Step | What | Who | Needs |
+|---|---|---|---|
+| ST0 | The sandbox, the pack, the setting, 20 skeletons and the prototype (this page, D36, Q41) | Claude | — ✓ |
+| ST1 | **Your read of the prototype** in the sandbox: the story, its web, its road and its three scenes; a note in its Review tab, and any skeleton you'd change | The owner | ST0 |
+| ST2 | [Q42](../handoff/tasks/Q42-story-outlines.md): the format adjusted to your notes, then the twenty outlines, checked against the real races | Claude | ST1 |
+| ST3 | The bibles in waves of five, wave 1's first; each read before its scenes | Claude, then you | ST2 |
+| ST4 | Scenes chapter by chapter, played in the sandbox, then moved into the game's chapter files, with the game packet for the steps you liked | Claude | ST3 |
+| ST5 | The dual stories, then a party | Claude | ST4's first wave |

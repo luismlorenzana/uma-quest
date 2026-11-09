@@ -1,0 +1,54 @@
+// The Story Sandbox's entry: loads the private state from the local server and routes between views.
+import { castView, characterView, crossingsView, formatView, h, index, storiesView, storyView, worldView, D } from './views.js'
+import { playerView } from './player.js'
+
+const app = document.getElementById('app')
+const filters = { theme: null, status: null, set(change) { Object.assign(filters, change); route() } }
+let loadedAt = 0
+
+async function load() {
+  const response = await fetch('/api/state', { cache: 'no-store' })
+  const data = await response.json()
+  if (!response.ok || !data.pack) throw new Error(data.error ?? `HTTP ${response.status}`)
+  index(data)
+  loadedAt = Date.now()
+  document.getElementById('pack').textContent = `Pack ${data.pack.id} · ${data.pack.characters.length} characters`
+}
+
+async function saveReview(input) {
+  const response = await fetch('/api/reviews', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.error ?? `HTTP ${response.status}`)
+  D.data.reviews = data
+}
+
+function route() {
+  const parts = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent)
+  const [head, a, b] = parts
+  const nav = { '': 'stories', s: 'stories', c: 'cast', cast: 'cast', crossings: 'crossings', world: 'world', format: 'format', play: 'stories' }[head] ?? 'stories'
+  for (const link of document.querySelectorAll('[data-nav]')) link.classList.toggle('on', link.dataset.nav === nav)
+  let view
+  try {
+    if (head === 's' && a) view = storyView(a, b || 'overview', saveReview)
+    else if (head === 'c' && a) view = characterView(a)
+    else if (head === 'cast') view = castView()
+    else if (head === 'crossings') view = crossingsView()
+    else if (head === 'world') view = worldView(a || null)
+    else if (head === 'format') view = formatView()
+    else if (head === 'play' && a && b) view = playerView(a, b)
+    else view = storiesView(filters)
+  } catch (error) {
+    console.error(error)
+    view = h('div', { class: 'error-box', text: `This view failed: ${error.message}` })
+  }
+  app.replaceChildren(view)
+  if (head !== 'play') window.scrollTo({ top: 0 })
+}
+
+window.addEventListener('hashchange', route)
+// Edit a bundle, come back to the page: it reloads what's on disk (unless a scene is playing).
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || Date.now() - loadedAt < 1500 || location.hash.startsWith('#/play/')) return
+  try { await load(); route() } catch { /* keep what we have */ }
+})
+load().then(route).catch((error) => { app.replaceChildren(h('div', { class: 'error-box' }, h('b', { text: 'The sandbox could not load its content. ' }), error.message)) })
