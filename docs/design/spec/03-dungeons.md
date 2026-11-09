@@ -33,7 +33,9 @@
 | 5 | 5 | Entrance, waystone | **Boss** (*L* + 1) | 1 | *L* + 1 |
 
 Levels never go below 1. A random fight is two or three of the biome's regulars; the mini-boss comes with one escort and
-the boss with two, as the slice's boar and guardian do.
+the boss with two, as the slice's boar and guardian do. *Revised by D34:* a random fight is two or three Regulars, one in
+three led by a Key from floor 3; the floor-3 foe is a Key leading two Regulars; the boss is a Boss with two Keys
+([Q16](../../handoff/tasks/Q16-baseline-enemies.md), [Q25](../../handoff/tasks/Q25-band-1-encounters.md)).
 
 | Id | Call |
 |---|---|
@@ -97,6 +99,12 @@ waystone, Spring; end: stairs down and a mini-boss spot; boss: the boss's spot; 
 
 ## 5. The bestiary (SP43–SP44)
 
+> *Revised by D34 (2026-11-09):* the enemies are NIKKE and Azur Lane characters in the owner's three tiers (Boss, Key,
+> Regular), drawn as a few authored poses each, kept private in master data and placed by id
+> ([the enemy art review](../enemy-art-review.md), EN1–EN13). A dungeon's slots, not its characters, set ranks, roles,
+> elements and weaknesses ([Q25](../../handoff/tasks/Q25-band-1-encounters.md)). The monster families, bodies and colour
+> variants below are retired; what survives is weaknesses v2 dealt per dungeon.
+
 Q16 wrote the contract a foe is drawn to (cells, anchors, facing right, the actions idle, attack, cast, hurt and down
 with their events). The bestiary's format adds what the game needs to field them:
 
@@ -117,8 +125,8 @@ six large bodies (the slice's forest family is Q16's).
 
 | Id | Call |
 |---|---|
-| SP43 | **The bestiary's format** (SL8): a biome's family is three regulars and a mini-boss, a zone's residents share a large body; a foe's data names its body, colour variant, role, seeded weaknesses, moves and escorts. Weaknesses follow weaknesses v2 as copied (regulars four kinds, bosses three; shields 2–3, 6 and 8) |
-| SP44 | **Colour variants, not new bodies,** for every reuse: a palette row a band or zone, applied by the builder. That keeps the bestiary near 70 families (campaign.md: about 30 large bodies plus each biome's common foes) |
+| SP43 | **The bestiary's format** (SL8): a biome's family is three regulars and a mini-boss, a zone's residents share a large body; a foe's data names its body, colour variant, role, seeded weaknesses, moves and escorts. Weaknesses follow weaknesses v2 as copied (regulars four kinds, bosses three; shields 2–3, 6 and 8). *Revised by D34:* a dungeon's encounters are slots (Regulars by role, a Key, a Boss) filled from pools of character ids; weaknesses v2 dealt per dungeon by slot |
+| SP44 | **Colour variants, not new bodies,** for every reuse: a palette row a band or zone, applied by the builder. That keeps the bestiary near 70 families (campaign.md: about 30 large bodies plus each biome's common foes). *Revised by D34:* retired; every enemy is a character of her own, and a dungeon reuses characters through its pools |
 
 ## 6. The five hand-made dungeons (SP45)
 

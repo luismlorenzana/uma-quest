@@ -1,11 +1,16 @@
 # Enemy art: a review of the foe packets against the three tiers
 
-> **Status: 2026-11-09, D33.** A review of the foe contract in [Q16](../handoff/tasks/Q16-slice-foes.md) (and its band-1
-> follow-ups [Q25](../handoff/tasks/Q25-band-1-bestiary.md) and [Q34](../handoff/tasks/Q34-band-1-bestiary-art.md))
+> **Status: 2026-11-09, D33.** A review of the foe contract in [Q16](../handoff/tasks/Q16-baseline-enemies.md) (and its band-1
+> follow-ups [Q25](../handoff/tasks/Q25-band-1-encounters.md) and [Q34](../handoff/tasks/Q34-band-1-enemies.md))
 > against the owner's three enemy tiers: **Bosses**, big right-facing images in an Octopath-like HD-2D style; **Key
 > enemies**, right-facing, escorting bosses and leading regular groups; and **Regulars**, drawn from NIKKE and Azur Lane.
 > It recommends a contract per tier (sizes, poses, animation, anchors) and holds Q16 and Q34 until they're rewritten.
 > Calls EN1–EN13. Visual page: [previews/enemy-art-review.html](previews/enemy-art-review.html).
+>
+> **Done by D34 (2026-11-09):** the packets are rewritten end to end. [Q16](../handoff/tasks/Q16-baseline-enemies.md)
+> carries the forest's baseline cast through the format, master data, the art and the game; [Q39](../handoff/tasks/Q39-enemy-pipeline.md)
+> makes it a pipeline; [Q34](../handoff/tasks/Q34-band-1-enemies.md) runs band 1's batches; [Q25](../handoff/tasks/Q25-band-1-encounters.md)
+> fields them. The holds (EN12) are lifted.
 
 ## The short answer
 

@@ -129,10 +129,16 @@ by walking all ten of the band's dungeons, which is what sends it beyond its own
 
 ### 4.4 Resident bosses (SP10)
 
-Every dungeon's boss room holds its **resident boss** on any run where the lead has no chapter there (CM26). A zone's two
-dungeons share one large body, recoloured and given different skills; band 1's forest zone has two (the slice's guardian
-and the boar). That is 26 large bodies for the 50 residents, and the chapter monsters reuse them plus about one more a
-band, near campaign.md's 30.
+Every dungeon's boss room holds its **resident boss** on any run where the lead has no chapter there (CM26).
+
+> *Revised by D34 (2026-11-09):* a resident is a **Boss-tier character** (NIKKE or Azur Lane, the owner's tiers,
+> [the enemy art review](../enemy-art-review.md)), one a dungeon, picked at its batch's review and kept by id in
+> uma-quest's `encounters.ts` ([Q16](../../handoff/tasks/Q16-baseline-enemies.md), [Q34](../../handoff/tasks/Q34-band-1-enemies.md)).
+> The table below, written for monster bodies, survives only for each dungeon's level and kind; its names and bodies are
+> retired.
+
+A zone's two dungeons were to share one large body, recoloured and given different skills; band 1's forest zone has two
+(the slice's guardian and the boar). That was 26 large bodies for the 50 residents.
 
 | Dungeon | Lv | Kind | Resident boss (working name) | Body |
 |---|---|---|---|---|
@@ -192,7 +198,7 @@ band, near campaign.md's 30.
 | SP7 | **Dungeon levels** (settles CM25): band 1 as CM25 gives it, each later band turned one region round, by the rule above. Every level from 1 to 50 is one dungeon's |
 | SP8 | **Weapon kinds by region** (settles DN21): the table in §4.2, the same in every band; the mini-boss drops the band's lower grade of its dungeon's kind and the boss the higher |
 | SP9 | **The five hand-made dungeons** (settles CM29, DN5) are each region's band-5 harder dungeon, Lv 46–50: the last of every region's path. Built by hand in the room format with set pieces, six floors ([part 3](03-dungeons.md)) |
-| SP10 | **Resident bosses** (settles CM26's resident half): the table above, a zone's two on one large body, 26 bodies in all. Names are working names until each band's foes are drawn |
+| SP10 | **Resident bosses** (settles CM26's resident half): the table above, a zone's two on one large body, 26 bodies in all. Names are working names until each band's foes are drawn. *Revised by D34:* each dungeon's resident is a Boss-tier character, one a dungeon, picked per batch; the bodies and names are retired |
 
 ## 5. Chapters in the world (SP11–SP16)
 
@@ -205,7 +211,7 @@ back in town. What the spec adds:
 | SP11 | **A chapter's id is its character and number,** `<characterId>-<n>` (`1068-1`), and its progress is each traveler's own (CM2): an outfit who leads plays her character's chapter on her own state. Flags a chapter sets are kept per lead ([part 6](06-save-and-screens.md)) |
 | SP12 | **Where a chapter goes:** chapter 1 starts in her Way's zone-1 town (CM23) and its dungeon is one of band 1's ten, chosen by the story; chapters 2–5 start in any town of their band. Two of a party's five chapters may share a dungeon; the quest log says where each goes |
 | SP13 | **The boss room swap** (settles CM26): a run whose lead has her chapter open in that dungeon meets her chapter's boss (and its scene) in floor 5's boss room; every other run meets the resident. The drops are the dungeon's either way. The slice does exactly this with the stand-in chapter |
-| SP14 | **Wave 1's chapter 1 bosses are monsters** on band 1's bodies. Rivals may appear in chapter 1's scenes without fighting; the rival beat is chapter 3 (CM15). So Phase 5 needs no rival art (D5's add-on) |
+| SP14 | **Wave 1's chapter 1 bosses are monsters** on band 1's bodies. Rivals may appear in chapter 1's scenes without fighting; the rival beat is chapter 3 (CM15). So Phase 5 needs no rival art (D5's add-on). *Revised by D34:* a chapter 1's boss is a Boss-tier character, by default the resident of her chapter's dungeon; rivals still don't fight before chapter 2 |
 | SP15 | **Rival bosses from chapter 2 on** fight on the rival's own set plus the right-facing add-on uma-platform's pipeline draws when her chapter is written (D5); her escorts are bestiary foes. CM28 holds: while any outfit of the rival travels with the lead, the chapter waits and the quest log names her. Carried to Phase 6 |
 | SP16 | **Pacing** (CM10, CM30): a chapter is 20–40 minutes, its run about two levels for a party at its dungeon's level; a party's five chapter *N*s take it through band *N*. The numbers below are the slice's stand-ins until Q13 |
 

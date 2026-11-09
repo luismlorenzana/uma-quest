@@ -27,7 +27,7 @@
 | Q22 | B2 | **The world map's 25 zones:** the disc, links and travel, claimed pennants, the party picker | Claude | M | Q20 | SP1–SP3, SP71 |
 | Q23 | B2 | **The Hub and band 1's other four towns** as designs, with townsfolk, chapter markers, the lodge and the register board; stand-in kits until Q32 | Claude | M | Q22 | SP5, SP6, SP39 |
 | Q24 | B2 | **Band 1's ten dungeons:** meadow, ruins, marsh and coast room designs (16–18 each), each dungeon's level, seed and kind, foe levels by floor, the forest's fixed seed | Claude | L | Q19, Q20 | SP7, SP8, SP31, SP32, SP38, SP42 |
-| Q25 | B2 | **Band 1's bestiary data:** four biome families and the ten residents, colour variants, weaknesses dealt by seed; stand-in art until Q34 | Claude | M | Q24 | SP10, SP43, SP44 |
+| Q25 | B2 | **Band 1's encounters** (*revised by D34*): every dungeon's slots, weaknesses v2 dealt per dungeon, pools filled by Q34; stand-ins until then | Claude | M | Q24, Q16 | SP10, SP31, SP43 |
 | Q26 | B2 | **Pay, drops, claims and Sweeps:** fight gold, chest finds, first clears, materials, registers, headless Sweeps | Claude | M | Q24, Q25 | SP35, SP39–SP41, SP46–SP48, SP52 |
 | Q27 | B3 | **The party menu** at the inn: up to 20 parties, Way tabs, the one-character and one-healer rules | Claude | M | Q20, Q21 | SP23, SP70 |
 | Q28 | B3 | **The traveler sheet and classes:** JP spending, opening classes, equipped skills, class change at the inn, the level-up toast | Claude | M | Q19, Q21 | SP20–SP24, SP72 |
@@ -36,8 +36,8 @@
 | Q31 | B4 | **The quest log** | Claude | S | Q30 | SP66, SP73 |
 | Q32 | Art | **Four town kits:** the Spellblade, Mage, Summoner and Healer regions' styles, to the kit spec's town format | ChatGPT | L | Q15's look approved | SP5 |
 | Q33 | Art | **Four biome kits:** meadow, ruins, marsh, coast | ChatGPT | L | Q7's look approved | SP4, SP42 |
-| Q34 | Art | **Band 1's bestiary:** four biome families (16 bodies) and five large bodies (great boar, horned stag, stone golem, giant toad, giant crab), to Q16's contract, with palette rows for colour variants | ChatGPT | L | Q16 | SP10, SP43, SP44 |
-| Q35 | B4 | **Wave 1's five chapter 1s:** the private scripts from the bibles, each opening and closing in its inner town, its dungeon, its monster boss and boss scene | Claude | L | Q23, Q24, Q25, Q30, your read of the bibles | SP12–SP14 |
+| Q34 | Art | **Band 1's enemies** (*revised by D34*): 9 Bosses, 18 Keys and 36 Regulars for the other nine dungeons, in eight batches through Q39's pipeline (Q16 casts the forest; Q39 is the pipeline, an id after the queue) | ChatGPT | L | Q39, Q24 | SP10, SP43 |
+| Q35 | B4 | **Wave 1's five chapter 1s:** the private scripts from the bibles, each opening and closing in its inner town, its dungeon, its boss (*D34:* a Boss-tier character) and boss scene | Claude | L | Q23, Q24, Q25, Q30, your read of the bibles | SP12–SP14 |
 | Q36 | B4 | **Band 1 measured:** your play of the chapter 1s, the numbers written up, and band 1's balance set from them | Claude | M | All of the above; your play | SP16, SP30 |
 
 | Id | Call |

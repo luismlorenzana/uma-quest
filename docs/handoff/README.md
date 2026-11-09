@@ -1,13 +1,13 @@
 # Handoff: open work
 
-> **Status: 2026-11-09, after D33.** **M1 is met** (Q14). M2's code is in (Q3–Q6); Q7's forest kit is delivered in
+> **Status: 2026-11-09, after D34.** **M1 is met** (Q14). M2's code is in (Q3–Q6); Q7's forest kit is delivered in
 > uma-art **2.23.0** (uma-platform P110) and the forest is built from it (Q37, D30). The owner skips the measured plays, and
 > runs record themselves instead (D21). **M3's code is done** (Q8–Q12): the
 > stand-in chapter plays from town to the forest's boss and back, saved as save v4 (Q20), the forest on Q7's kit, the town
 > on its stand-in until Q38 pins Q15's kit, foes on stand-ins until the foe packets are rewritten (D33). **M4's packets are written** (Q13, Q17) and Q18 is done (UA8's weapons in fights). **Q17's design spec
 > is drafted** ([docs/design/spec/](../design/spec/README.md), SP1–SP79, D26) with wave 1's five private bibles; it waits on
 > the owner's read and on Q13's numbers. **Phase 5's B1 is done** (Q19, Q20, Q21; D28, D31, D29): the travelers grow after every win, saved as save v4. **B2's
-packets (Q22–Q26) and the art's (Q32–Q34) are written** (D32). Q13 waits on the owner's play, best once ChatGPT's art lands. **The current
+packets (Q22–Q26) and the art's (Q32–Q34) are written** (D32), **the enemies' rewritten end to end** (D33, D34). Q13 waits on the owner's play, best once ChatGPT's art lands. **The current
 > initiative is [the first slice](../design/first-slice.md)** (SL1–SL17, [page](../design/previews/first-slice.html)): its
 > requirements and every planned task, from the hello app (Q14) to a slice you play and we measure (Q13).
 >
@@ -43,7 +43,7 @@ after Q36.
 | | Q12 | The town, the story runner, the world map, the stand-in chapter; save v3: [town.md](../game/town.md), [story.md](../game/story.md) | Claude | L | Q5 ✓, Q6 ✓, Q11 ✓, UA10 ✓, UA8 ✓ (bubbles), Q15 (the stand-in kit until then) | **Done** (D23) |
 | | Q15 | Art: the Warrior region's town kit (ChatGPT, uma-art) | ChatGPT | M | Q5's kit spec ✓ | **Delivered** (uma-art 2.24.0, uma-platform P111); pinned by Q38 |
 | | Q38 | [The Warrior town on ChatGPT's town kit](tasks/Q38-town-kit.md): uma-art 2.24.0 pinned, the town built from `kit-town-warrior` | Claude | S | Q15 ✓ | **Ready** |
-| | Q16 | [Art: the slice's foes and their contract](tasks/Q16-slice-foes.md) (ChatGPT, uma-art) | ChatGPT | M | Q8 ✓, Q5 ✓ | **On hold** (D33): to be rewritten for the three franchise tiers ([review](../design/enemy-art-review.md)) |
+| | Q16 | [The baseline enemies, end to end](tasks/Q16-baseline-enemies.md): the forest's cast (a Boss, two Keys, four Regulars) through the enemy-key format and master data (A), drawn and published (B), fought in the game (C) | A: uma-platform session · B: ChatGPT · C: Claude | L | D33's review ✓ | **Ready** (part A first; rewritten by D34) |
 | | Q18 | UA8's held weapons in fights: [fights.md](../game/fights.md#the-screen-q9) | Claude | S | Q9 ✓, UA8 ✓ | **Done** (D25) |
 | M4, measured | Q13 | [The slice, measured](tasks/Q13-slice-measured.md) | Claude | S | Q11 ✓, Q12 ✓; best after Q7, Q15, Q16, Q18 | **Ready** (waits on the owner's play) |
 | | Q17 | [The design spec (the plan's Phase 4)](tasks/Q17-design-spec.md): [docs/design/spec/](../design/spec/README.md) | Claude | L | Q13 (to finish) | **Drafted** (D26); waits on the owner's read and Q13's numbers |
@@ -65,18 +65,21 @@ art's three are written** (D32).
 | B2, band 1's world | Q22 | [The world map's 25 zones](tasks/Q22-world-map.md): the 76 places as data, the disc, travel to built places, the party picker | Claude | M | Q20 ✓ | **Ready** |
 | | Q24 | [Band 1's ten dungeons](tasks/Q24-band-1-dungeons.md): meadow, ruins, marsh and coast designs, each dungeon's level, kind and seed, stand-in kits | Claude | L | Q19 ✓, Q20 ✓; Q22 beside it | **Ready** |
 | | Q23 | [The Hub and band 1's other four towns](tasks/Q23-hub-and-towns.md): five designs, the lodge, the register board, twenty townsfolk | Claude | M | Q22; Q38 for the Hub's kit | **Ready** |
-| | Q25 | [Band 1's bestiary](tasks/Q25-band-1-bestiary.md): four families, ten residents, weaknesses v2 dealt per dungeon, stand-in bodies | Claude | M | Q24 | **Waits for its rewrite** (D33) |
+| | Q25 | [Band 1's encounters](tasks/Q25-band-1-encounters.md): every dungeon's slots, weaknesses v2 dealt per dungeon, pools filled by Q34, stand-ins meanwhile | Claude | M | Q24, Q16 part C | **Ready** once its needs land (rewritten by D34) |
 | | Q26 | [Pay, drops, claims and Sweeps](tasks/Q26-pay-drops-claims.md): fight gold, materials, chests, first clears, claims and registers, headless Sweeps | Claude | M | Q24, Q25 | **Ready** |
 | B3, the party's screens | Q27–Q29 | The party menu; the traveler sheet and classes; the shop and the smith | Claude | M | B1, Q26 | To write before B3 |
 | B4, wave 1's chapter 1s | Q30, Q31, Q35, Q36 | Chapters as private content; the quest log; the five chapter 1s; band 1 measured | Claude | S–L | B2, your read of the bibles, your play | To write before B4 |
 | Art | Q32 | [Art: four town kits](tasks/Q32-town-kits.md) (ChatGPT, uma-art): Spellblade, Mage, Summoner, Healer, by the Warrior kit's frames | ChatGPT | L | Q15 ✓ | **Ready** |
 | | Q33 | [Art: four biome kits](tasks/Q33-biome-kits.md) (ChatGPT, uma-art): meadow, ruins, marsh, coast | ChatGPT | L | Q7 ✓ | **Ready** |
-| | Q34 | [Art: band 1's bestiary](tasks/Q34-band-1-bestiary-art.md) (ChatGPT, uma-art): sixteen family bodies, five large bodies, their colour variants | ChatGPT | L | Q16's look approved | **On hold** (D33) |
+| | Q34 | [Band 1's enemies, batch by batch](tasks/Q34-band-1-enemies.md): 9 Bosses, 18 Keys and 36 Regulars for the other nine dungeons, in eight batches through Q39 | ChatGPT | L | Q39, Q24 | **Waits on Q39** (rewritten by D34) |
+| | Q39 | [The enemy pipeline](tasks/Q39-enemy-pipeline.md): stages and gates, the batch tools, the enemy-batch and boss-batch templates, placing a batch in `encounters.ts` | ChatGPT (tools: either) | M | Q16 | **Waits on Q16** |
 
 **Order:** B1 is done (Q19, Q20, Q21). **B2:** Q22 and Q24 side by side, then Q23 (after Q38 pins the Warrior kit) and
-Q25, then Q26 (SP74's order). **The art goes to ChatGPT now:** Q32 and Q33 can start at once. **The foe packets Q16 and Q34 are on hold**
-([the enemy art review](../design/enemy-art-review.md), D33): the enemies are NIKKE and Azur Lane characters in three
-tiers, so they're rewritten as private-pipeline packets, and Q25 with them. Stand-ins carry every B2 packet until the art lands. B3's packets (Q27–Q29) are written before B3 starts.
+Q25, then Q26 (SP74's order). **The art goes to ChatGPT now:** Q32 and Q33 can start at once. **The enemies** (D33, D34) go end to end first:
+[Q16](tasks/Q16-baseline-enemies.md)'s part A in a uma-platform session, part B ChatGPT's, part C here; then
+[Q39](tasks/Q39-enemy-pipeline.md) makes the steps a pipeline and [Q34](tasks/Q34-band-1-enemies.md) runs band 1's
+batches through it, which [Q25](tasks/Q25-band-1-encounters.md) fields. Stand-ins carry every fight until a batch lands.
+B3's packets (Q27–Q29) are written before B3 starts.
 
 ## Across the repos
 
@@ -89,6 +92,10 @@ tiers, so they're rewritten as private-pipeline packets, and Q25 with them. Stan
   - the sprite pipeline (P91, [UA1–UA10](https://github.com/luismlorenzana/uma-platform/blob/main/docs/handoff/README.md#uma-sprites-the-pipeline-ua)): batch 1 is wave 1, UA7 draws its walking every way, `weary` and emotes, and UA5 publishes it before Q6;
   - UA5 (batch 1), UA8 (weapons and bubbles, uma-art 2.22.0) and UA10 (three townsfolk) are all delivered: Q12 uses the townsfolk and the bubbles; Q18 swaps in UA8's held weapons;
   - **left field walks** (the owner's feedback, D17): in the format as uma-platform P105; ChatGPT's UA12 drew batch 1's `walk-left` and `run-left`, **published in release `7c34dbe2c8de`** (P108) with UA10's three townsfolk; the game plays both from latest with no pin (D23);
+  - **the enemies** (D33, D34): [Q16](tasks/Q16-baseline-enemies.md)'s part A is a uma-platform session's (the enemy-key
+    format beside format.md, the `enemies` set and the private `enemy-keys` family in master data); [Q39](tasks/Q39-enemy-pipeline.md)
+    builds the batch tools and two templates in its handoff, which [Q34](tasks/Q34-band-1-enemies.md) copies. Its handoff's
+    "next art priority is the foes (Q16)" now means the rewritten Q16;
   - **band 1's townsfolk** (SP76): Q23 asks the uma-platform session for townsfolk batches T2 (its UA11) and T3 now,
     twenty outfits for the Hub and the four region towns; they stand on stand-ins until published;
   - KL1, the landscape kit layout: requested by Q4 ([kl1-request.md](../design/kl1-request.md)) and **released as uma-kit 0.18.0** (uma-platform P103): `KitStage` inside the turned stage, sheets from the right edge, AppFrame's rails. Phase 5's first menu packet pins it;
@@ -104,8 +111,8 @@ tiers, so they're rewritten as private-pipeline packets, and Q25 with them. Stan
 | ~~Q2~~ Done 2026-11-08 | The go for the cloud, and the two sign-in entries for `uma-quest.web.app` (added by the owner) |
 | ~~Q14~~ Done 2026-11-08 | The phone check: installed, signed in, the save synced (`saves/{uid}` revision 1 at 18:10; the first signed-in `/api/farm-check` answered 200) |
 | ~~Q4 and Q6~~ Skipped 2026-11-08 | ~~Two measured plays~~: the owner won't run them (D21); every floor of a run records its own minutes, fights and fps instead |
-| When asked | The looks of the four town kits (Q32) and the four biome kits (Q33); the foes' once their packets are rewritten (D33). The forest (Q7), Warrior town (Q15) and three townsfolk (UA10) are approved |
-| Now | Hand ChatGPT the kit packets [Q32](tasks/Q32-town-kits.md) and [Q33](tasks/Q33-biome-kits.md). The foe packets Q16 and Q34 are on hold ([the enemy art review](../design/enemy-art-review.md), D33) |
+| When asked | The looks of the four town kits (Q32) and the four biome kits (Q33); the enemies' picks, key reviews and set reviews (Q16's baseline cast, then each of Q34's batches). The forest (Q7), Warrior town (Q15) and three townsfolk (UA10) are approved |
+| Now | Hand ChatGPT the kit packets [Q32](tasks/Q32-town-kits.md) and [Q33](tasks/Q33-biome-kits.md), and start a uma-platform session on [Q16](tasks/Q16-baseline-enemies.md)'s part A ("Take Q16, part A") |
 | **Q17, now** | **Read the design spec** ([its index page](../design/spec/previews/index.html), seven parts) **and wave 1's five story bibles** (private, on this Mac: `content/bibles/index.html`) |
 | Q13 | Play the slice |
 

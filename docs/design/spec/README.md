@@ -62,11 +62,11 @@ town, five chapter goals, rival and bosses. Private: `content/bibles/` on this m
 | SP7 | Dungeon levels: CM25's band 1, each later band turned one region round, every level 1–50 one dungeon's |
 | SP8 | Weapon kinds by region, the same every band; mini-boss the lower grade, boss the higher |
 | SP9 | The five hand-made dungeons are each region's last, Lv 46–50 |
-| SP10 | Resident bosses: a zone's two on one large body, 26 bodies, working names |
+| SP10 | Resident bosses: one Boss-tier character a dungeon (revised by D34) |
 | SP11 | A chapter's id is `<characterId>-<n>`; progress and flags are each traveler's own |
 | SP12 | Chapter 1 starts in her Way's inner town and ends in a band-1 dungeon; later chapters anywhere in their band |
 | SP13 | The boss room swap: the lead's open chapter boss replaces the resident; drops are the dungeon's |
-| SP14 | Wave 1's chapter 1 bosses are monsters, so Phase 5 needs no rival art |
+| SP14 | Wave 1's chapter 1 bosses are Boss-tier characters, by default the dungeon's resident; no rival art in Phase 5 (revised by D34) |
 | SP15 | Rival bosses from chapter 2 on, on the rival's set plus D5's add-on; CM28 holds; Phase 6 |
 | SP16 | Pacing: a chapter 20–40 minutes, its run about two levels; numbers from Q13 |
 
@@ -105,8 +105,8 @@ town, five chapter goals, rival and bosses. Private: `content/bibles/` on this m
 | SP40 | Pay by foe level; first clears and chests pay once; later clears the normal drops |
 | SP41 | Sweeps: out-levelled fights in a cleared dungeon run headless on Auto; a losing one opens instead |
 | SP42 | Biomes are 16–18 designs plus a kit; the generator stays the slice's |
-| SP43 | The bestiary's format: three regulars and a mini-boss a biome, a large body a zone; seeded weaknesses |
-| SP44 | Colour variants for every reuse, about 70 foe families in all |
+| SP43 | Encounters as slots filled from pools of character ids; weaknesses v2 per dungeon by slot (revised by D34) |
+| SP44 | Colour variants: retired by D34 |
 | SP45 | The hand-made five: six floors drawn by hand, two mini-bosses, Springs on 1 and 4; Phase 6 |
 
 ### Part 4: economy and crafting

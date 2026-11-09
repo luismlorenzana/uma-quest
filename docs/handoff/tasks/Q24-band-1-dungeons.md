@@ -8,7 +8,7 @@ the `/dungeon/:id` route) · Unblocks: Q25 (each dungeon's foes), Q26 (pay and c
 Band 1 is ten dungeons, Lv 1 to 10, two in each inner zone, on five biomes. The slice built one, the forest. This packet
 writes the four new biomes' room designs, gives the ten dungeons their data (level, weapon kind, biome, one seed for
 good), and makes the dungeon screen play any of them. Each new biome stands on a stand-in kit until ChatGPT's Q33 draws
-it; foes stay the forest's until Q25 brings each biome's family and the residents.
+it; foes stay the forest's until Q25 gives each dungeon its encounters (D34).
 
 ## Context (read first)
 
@@ -61,8 +61,8 @@ it; foes stay the forest's until Q25 brings each biome's family and the resident
   (the stand-in draws them), which are the names Q33 draws: meadow `flowers`, `grass`, `bush-1`, `rock-1`, `fence`;
   ruins `pillar-broken`, `rubble`, `urn`, `bookcase`, `grass`; marsh `reeds`, `stump`, `lily`, `log`, `mushrooms`; coast
   `rock-1`, `rock-2`, `shell`, `driftwood`, `seaweed`.
-- **Foes until Q25:** every dungeon fields the forest's bestiary at its own levels (SP32: *L* − 1, *L*, *L* + 1 by floor),
-  on stand-in bodies; Q25 swaps each biome's family and the residents in.
+- **Foes until Q25:** every dungeon fields the forest's fights at its own levels (SP32: *L* − 1, *L*, *L* + 1 by floor),
+  on stand-in bodies; Q25 gives each dungeon its own encounters, and Q34's batches their faces (D34).
 - **The dungeon screen by id** (`/dungeon/:id`): its biome's designs and kit, its seed, its level, its name in the prompts
   (**Leave the meadow**) and the cleared dialog; measurements' scenes `<id>-<floor>`. A party opens a run in any open
   dungeon (one open run a party, SP36, as Q22's map enforces). The chapter's boss swap (SP13) stays as built for the
