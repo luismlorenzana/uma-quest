@@ -1,6 +1,6 @@
 # The app as built
 
-> **Status: 2026-11-08, Q14 (D11), save v3 from Q12 (D23).** uma-quest as it runs on https://uma-quest.web.app: the
+> **Status: 2026-11-09, Q14 (D11), save v4 from Q20 (D31).** uma-quest as it runs on https://uma-quest.web.app: the
 > pages, the save and how it syncs, sign-in, updates, deploys and local setup. Visual page:
 > [previews/architecture.html](previews/architecture.html). The game's rules are in the other pages of this manual.
 
@@ -37,44 +37,64 @@ Every other path goes to Home. The update prompt sits outside the gates, so a wa
 
 ## The save
 
-**Save v3** (`packages/domain/src/save/save.ts`, Q12): the account, the open dungeon run or none, gold, the bag, who leads,
-and the story.
+**Save v4** (`packages/domain/src/save/save.ts`, Q20, D31; the spec's [part 6](../design/spec/06-save-and-screens.md)
+SP62–SP68): the whole game in one document. Each traveler's growth, up to 20 parties each with its own run, Springs and
+chests, the purse and the bag, the materials, the story, and each dungeon's shared state.
 
 ```json
-{ "version": 3,
-  "account": { "uid": "…", "createdAt": "2026-11-08T17:50:22.332Z", "updatedAt": "2026-11-08T21:40:03.120Z" },
-  "run": { "dungeonId": "forest", "seed": 2029071751, "floor": 2, "waystone": 2,
-           "party": [{ "outfitId": 106801, "hp": 308, "mp": 11, "down": false }, "… four more"],
-           "chests": ["1.0"], "roomsSeen": ["1.0", "1.1", "2.0"], "fightCount": 4, "beaten": [],
-           "springs": { "1": "2026-11-08T21:31:40.004Z" } },
-  "gold": 340, "bag": { "tonic": 2, "party-meal": 1, "revive": 0 }, "leader": null,
-  "story": { "flags": ["stand-in.opened"], "chapters": { "stand-in": "open" }, "places": ["warrior-town", "forest"] } }
+{ "version": 4,
+  "account": { "uid": "…", "createdAt": "2026-11-08T17:50:22.332Z", "updatedAt": "2026-11-09T03:27:09.616Z" },
+  "gold": 340, "bag": { "tonic": 2, "party-meal": 1, "revive": 0 }, "materials": {},
+  "travelers": { "106801": { "level": 2, "exp": 4, "jp": 210, "classId": "brawler", "classes": { "brawler": { "rank": 10, "equipped": [] } },
+                             "weapons": {}, "armor": 0, "story": { "done": 0, "open": false }, "path": [] }, "… four more": {} },
+  "parties": [{ "id": "p1", "members": [106801, 106701, 112901, 111501, 113401], "leader": 106801, "at": "warrior-1a",
+                "run": { "dungeonId": "warrior-1a", "floor": 2, "waystone": 2, "party": [{ "outfitId": 106801, "hp": 291, "mp": 30, "down": false }, "… four more"],
+                         "beaten": [], "fightCount": 4 },
+                "springs": { "warrior-1a.1": 1762659100004 }, "chests": { "warrior-1a": 3 }, "cleared": [] }],
+  "active": "p1",
+  "story": { "flags": ["stand-in.opened"], "places": ["warrior-1", "warrior-1a"] },
+  "dungeons": { "warrior-1a": { "register": [], "roomsSeen": ["1.0", "1.1", "2.0"] } } }
 ```
 
 | Field | What |
 |---|---|
-| `run` | The open run (one a party, DN17), or `null` |
-| `seed` | The dungeon's seed: the same seed makes the same five floors (DN6), so the map is never saved |
-| `floor`, `waystone` | The floor the party was last on, and the floor whose waystone is its checkpoint (DN16) |
-| `party` | Each Uma's HP and MP, and `down` exactly when HP is 0 (DN12) |
-| `chests`, `roomsSeen`, `beaten` | What the run found: chests `<floor>.<n>`, rooms `<floor>.<room>`, foes `<floor>.miniboss` or `5.boss` |
-| `fightCount` | Fights fought: the next fight's seed (DN7) |
-| `springs` | When each floor's Spring was last used, for its 2 h recharge (DN15) |
-| `gold`, `bag` | Gold from chests, spent at the shop; DN14's three items, up to 99 each (Q12; stand-ins until Q17's economy) |
-| `leader` | Who leads on the field (the inn), or `null` for the slice's own order |
-| `story` | Flags set by scenes, each chapter `open` or `done`, and the places reached on the world map ([story.md](story.md)) |
+| `gold`, `bag` | The one purse, and DN14's three items (up to 99 each); stand-in prices until Q26's economy |
+| `materials` | `<kind>.<grade>` → 1–999; empty until Q26 drops them |
+| `travelers` | By outfit id, **only the travelers touched** (SP63): her level (1–50), EXP toward the next, unspent JP, the class she fights as and every class she holds (rank 10–50, branch, equipped), each weapon's grade (absent is G0), her armor's grade, her chapters and her path. One never touched is Lv 1 in her Way's class at Rank 10 with G0 gear (`travelerOf`) |
+| `parties` | Up to 20, `p1`–`p20`: one to five members in field order, never one traveler in two parties, each with a traveler entry; who leads; where it is (a town, or its run's dungeon) |
+| `parties[].run` | Its open run (one a party, SP36), or `null`: floor, waystone, each Uma's HP, MP and down, foes beaten, fights fought. **Never the position** (DN18) |
+| `parties[].springs` | `<dungeon>.<floor>` → the Spring's last use (ms): the 2 h recharge is the party's (SP34); one ready again is dropped from the save |
+| `parties[].chests` | Chests the party opened, for good (SP38): by dungeon, one bit a chest (`chestBit(floor, n)` = 6 × (floor − 1) + n), so a whole game's chests stay a few bytes a dungeon (D31) |
+| `parties[].cleared` | Dungeons the party cleared, for first clears and Sweeps (Q26) |
+| `active` | The party being played |
+| `story` | Flags set by scenes (per lead, `<outfitId>/<flag>`, from Q30) and the places reached ([story.md](story.md)). A chapter's state is read from its flags |
+| `dungeons` | By dungeon: its claim and register (Q26) and **its rooms seen, shared by every party** (SP38) |
 
-- **Never the position** (DN18): a reopened run starts at its last waystone.
+- **A run walks its dungeon's one seed** (SP38): `warrior-1a`'s is in its data, so every run's five floors are the same
+  and the map is never saved. A run migrated from v3 keeps its own `seed`, with the `chests` and `roomsSeen` it found
+  under it, on the run itself until it ends.
+- **The field plays a `PartyRun`:** the party's run joined with its chests, Springs and the dungeon's rooms
+  (`partyRun`); `withPartyRun` splits it back into the save, and `null` ends the run, the party returning to the
+  dungeon's town.
 - **Each older version migrates in turn,** keeping `account` as it was (so `updatedAt` never moves): v1 to v2 with
-  `run: null`; v2 to v3 with no gold or items, the slice's own order, and the story unstarted in the Warrior town. Each
-  older version stays strict (a v1 save never carries a run, a v2 save never gold). The server's first write of a newer
-  version copies the stored document to `saveBackups/{uid}-v{n}`.
+  `run: null`; v2 to v3 with no gold or items, the slice's own order, and the story unstarted; **v3 to v4** (SP67) with
+  the gold and bag kept, batch 1's five made travelers at Lv 1 in their Way's class with G0 gear, one party `p1` of the
+  five in the slice's order led by v3's leader (or the Warrior) at the Warrior town or its run's dungeon, the open run
+  moved to `p1` as it was, each Spring's last use moved to `p1.springs`, the places renamed (`warrior-town` →
+  `warrior-1`, `forest` → `warrior-1a`), the chapter's state kept as its flags, `active` = `p1`. Each older version
+  stays strict (a v1 save never carries a run, a v3 save never travelers).
+- **A save migrated on the phone uploads once, as it is** (D31): the phone marks it unsynced without touching
+  `updatedAt`, so the server's first v4 write copies the stored v3 document to `saveBackups/{uid}-v3`, as it did for v1
+  and v2.
+- **Size** (D31): a new account is about 1.3 KB; band 1 complete (100 travelers at Lv 10, 20 parties, ten dungeons) about
+  105 KB; the whole game maxed (Lv 50, every class, all 50 dungeons) about 255 KB, all far under Firestore's 1 MB
+  document and the API's 1 MB body (`save-size.test.ts`).
 
 - **`account.updatedAt` is the conflict rule's clock.** Only the player's own change moves it (`touched`); parsing,
   syncing and the server never do.
 - **Parsing is strict:** unknown keys and a version newer than the app are refused, so an older app never half-writes a
   newer save. Every change to the shape is a new version with its migration and tests (SL11): v2 holds the dungeon run
-  (Q11), v3 the story flags and the shop (Q12). A run's changes are saved on the phone at once and synced 3 s later, so a
+  (Q11), v3 the story flags and the shop (Q12), v4 the travelers, parties and dungeons (Q20). A run's changes are saved on the phone at once and synced 3 s later, so a
   burst of them shares one upload.
 - **On the phone** (`apps/web/src/save/db.ts`): IndexedDB database `uma-quest`, one row `main` holding the save, the
   account's uid, the server revision it's based on, a dirty flag and when it last synced. Beside it, **safety copies**:

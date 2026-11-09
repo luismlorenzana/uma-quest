@@ -128,18 +128,19 @@
         <tr><td class="step">Random fights (DN7)</td><td>The danger meter fills over 28 tiles walked on Normal, 1.5× as fast dashing; full starts a fight from <code>fightSeed(seed, floor, fights)</code> and empties it. The start room is safe</td></tr>
         <tr><td class="step">Encounters (DN8)</td><td>Normal or Half (half the fill), set in the pause menu, remembered on this phone</td></tr>
         <tr><td class="step">Visible foes (DN9)</td><td>The mini-boss (floor 3) and the boss (floor 5) stand on their spots; walking into one starts its fight; beaten, gone for the run. No fleeing them</td></tr>
-        <tr><td class="step">Fights</td><td>Q9's fight screen; foes a level below the dungeon's on floors 1–2, at it on 3–4, a level above on 5 (SP32), the party on curve at the same level (Q19), at the HP and MP it carries; its own <b>II</b> resumes or <b>Flees</b> a random fight. Auto stays on from fight to fight</td></tr>
-        <tr><td class="step">Springs (DN15)</td><td>Floors 1 and 3: <b>A</b> restores HP and MP and revives, then it recharges for 2 h; a party already well spends nothing</td></tr>
+        <tr><td class="step">Fights</td><td>Q9's fight screen; foes a level below the dungeon's on floors 1–2, at it on 3–4, a level above on 5 (SP32); each Uma as her traveler (Q20: her own outfit, level, class and rank, G0 gear), at the HP and MP she carries; its own <b>II</b> resumes or <b>Flees</b> a random fight. Auto stays on from fight to fight</td></tr>
+        <tr><td class="step">Growth (Q20)</td><td>Each win pays every Uma standing EXP ((120 + 16 × foe level) ÷ 10, ×1.5 mini-boss, ×2.5 boss, × the level gap, ×2 below the party's average) and 1.5× it as JP. A level gained mid-run raises her HP and MP by the gain and shows <b>Level up!</b> on the field. The downed earn nothing; a wipe keeps what was earned</td></tr>
+        <tr><td class="step">Springs (DN15, SP34)</td><td>Floors 1 and 3: <b>A</b> restores HP and MP and revives, then it recharges for 2 h <b>for that party</b>, wherever its runs are; a party already well spends nothing</td></tr>
         <tr><td class="step">Waystones (DN16)</td><td>Walking up to one, or arriving down the stairs beside it, makes it the checkpoint. A wipe returns the party there, restored, keeping chests, rooms and beaten foes</td></tr>
-        <tr><td class="step">Chests (DN22)</td><td><b>A</b> opens one once a run: a stand-in reward of gold and now and then a tonic until Q17's economy</td></tr>
+        <tr><td class="step">Chests (DN22)</td><td><b>A</b> opens one <b>once for the party, for good</b> (SP38): a stand-in reward of gold and now and then a tonic until Q26's economy</td></tr>
         <tr><td class="step">Party sheet (DN13)</td><td>HP and MP of each Uma, and the Healer's heals cast outside a fight for their MP</td></tr>
         <tr><td class="step">Auto-explore (DN26)</td><td><b>Explore</b> walks to the nearest room not yet seen, then beside the stairs down; stops near the mini-boss or boss, when anyone is under a quarter HP, or with the floor explored. It carries on after each fight</td></tr>
         <tr><td class="step">Stairs</td><td><b>A</b> by the stairs down goes to the next floor; by the entrance, up a floor, or out of the forest on floor 1</td></tr>
       </table>
     </section>
     <section class="card" id="save">
-      <h2>What's saved (save v2)</h2>
-      <p>The run's seed, floor and waystone; each Uma's HP, MP and down; chests opened, rooms seen, foes beaten, fights fought and each Spring's last use. <b>Never the position</b> (DN18): a reopened run starts at its last waystone.</p>
+      <h2>What's saved (save v4)</h2>
+      <p>On the active party (Q20): the run's floor and waystone, each Uma's HP, MP and down, foes beaten and fights fought; the party's chests (for good) and Springs (2 h each); the dungeon's rooms seen (shared by every party); each traveler's level, EXP and JP. Every run walks the forest's one seed (<code>warrior-1a</code>, SP38). <b>Never the position</b> (DN18): a reopened run starts at its last waystone.</p>
       <div class="flow"><span>Walk</span><b>→</b><span>meter full</span><b>→</b><span>fight</span><b>→</b><span>victory or flee: HP carried</span></div>
       <div class="flow"><span>loss, or everyone down</span><b>→</b><span>back at the waystone, restored</span></div>
       <div class="flow"><span>boss beaten</span><b>→</b><span>The forest is cleared</span><b>→</b><span>the run ends</span></div>

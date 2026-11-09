@@ -3,7 +3,7 @@
 // engine; this screen only plays its cues and sends the player's acts.
 import {
   actFor, applyBattleAction, autoAction, battleActionsLeft, BATTLE_LIMIT_MAX, createBattle, fightCarry, forestFight, skillChoices, SLICE_PARTY,
-  sliceParty, type BattleAction, type BattleCue, type BattleState, type FightCarry, type FightKind,
+  sliceParty, type BattleAction, type BattleAlly, type BattleCue, type BattleState, type FightCarry, type FightKind,
 } from '@quest/domain/fight'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { WebGLRenderer } from 'three'
@@ -19,15 +19,18 @@ interface Popup { key: number; id: string; text: string; tone: 'hit' | 'weak' | 
 const CALLING: Record<string, string> = Object.fromEntries(SLICE_PARTY.map((p) => [String(p.outfitId), p.calling.charAt(0).toUpperCase() + p.calling.slice(1)]))
 const SPEEDS = [1, 2, 4] as const
 
-export default function FightScreen({ layout, renderer, party, kind, level, seed, carry, canFlee = true, autoStart = false, onAuto, onDone }: {
+export default function FightScreen({ layout, renderer, party, kind, level, seed, allies, canFlee = true, autoStart = false, onAuto, onDone }: {
   layout: StageLayout
   renderer: WebGLRenderer
   /** The five's sets in party order. */
   party: readonly ActorSource[]
   kind: FightKind
+  /** The foes' level. */
   level: number
   seed: number
-  carry?: readonly FightCarry[]
+  /** The party as it enters (Q20: each her own traveler, carrying her HP and MP); the five on curve at the foes' level when
+   * none is given (the test room). */
+  allies?: readonly BattleAlly[]
   /** Whether the party may flee (random fights; never a mini-boss or a boss, D21). */
   canFlee?: boolean
   /** Auto on from the start (a run remembers it between fights, Q11), and told when it changes. */
@@ -35,7 +38,7 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
   onAuto?: (on: boolean) => void
   onDone: (result: FightResult) => void
 }) {
-  const input = useMemo(() => forestFight(kind, level, seed, sliceParty(level, carry ?? [])), [kind, level, seed, carry])
+  const input = useMemo(() => forestFight(kind, level, seed, allies ? [...allies] : sliceParty(level)), [kind, level, seed, allies])
   const stage = useRef<FightStage | null>(null)
   const state = useRef<BattleState>(createBattle(input).state)
   const shown = useRef<Map<string, Shown>>(shownFrom(state.current))

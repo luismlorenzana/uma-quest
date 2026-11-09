@@ -1,7 +1,7 @@
 // The world map (Q12, R15, CM24): a screen, not a walked field. The slice's corner of it: the Warrior region's inner town
-// and its forest. Tap a place you've reached, or one next to a place you've reached, to travel there. The forest shows an
-// open run's floor and the chapter waiting there.
-import { HOME_TOWN, STAND_IN_CHAPTER } from '@quest/domain'
+// and its forest. Tap a place you've reached, or one next to a place you've reached, to travel there. The forest shows the
+// active party's open run and the chapter waiting there.
+import { activeParty, chapterState, FOREST_DUNGEON, HOME_TOWN, STAND_IN_CHAPTER } from '@quest/domain'
 import { useNavigate } from 'react-router'
 import { useGame } from '../save/game'
 import { TurnedStage } from '../stage/TurnedStage'
@@ -10,9 +10,9 @@ import type { StageLayout } from '../stage/turn'
 /** The places of the slice, where they sit on the map (0–1 of its width and height), and the roads between them. */
 export const PLACES = [
   { id: HOME_TOWN, name: 'Warrior town', kind: 'town', x: 0.3, y: 0.58, to: '/town' },
-  { id: 'forest', name: 'The forest · Lv 1', kind: 'dungeon', x: 0.72, y: 0.38, to: '/dungeon' },
+  { id: FOREST_DUNGEON.id, name: `${FOREST_DUNGEON.name} · Lv ${FOREST_DUNGEON.level}`, kind: 'dungeon', x: 0.72, y: 0.38, to: '/dungeon' },
 ] as const
-export const ROADS: readonly [string, string][] = [[HOME_TOWN, 'forest']]
+export const ROADS: readonly [string, string][] = [[HOME_TOWN, FOREST_DUNGEON.id]]
 
 /** Whether a place can be travelled to: reached, or next to a reached place (CM24). */
 export function canTravel(id: string, reached: readonly string[]): boolean {
@@ -30,8 +30,8 @@ function MapView({ layout }: { layout: StageLayout }) {
   const save = useGame((g) => g.save)!
   const inset = layout.insets
   const reached = save.story.places
-  const chapter = save.story.chapters[STAND_IN_CHAPTER.id]
-  const waiting = chapter === 'open' && !save.story.flags.includes(STAND_IN_CHAPTER.bossFlag)
+  const waiting = chapterState(STAND_IN_CHAPTER, save.story) === 'open' && !save.story.flags.includes(STAND_IN_CHAPTER.bossFlag)
+  const run = activeParty(save)?.run ?? null
   const w = layout.width, h = layout.height
   const at = (p: (typeof PLACES)[number]) => ({ x: p.x * w, y: p.y * h })
   return (
@@ -48,7 +48,8 @@ function MapView({ layout }: { layout: StageLayout }) {
         style={{ right: inset.right + 12, top: inset.top + 10 }}>Home</button>
       {PLACES.map((p) => {
         const open = canTravel(p.id, reached)
-        const note = p.id === 'forest' && save.run ? `Run · floor ${save.run.waystone}` : p.id === 'forest' && waiting ? STAND_IN_CHAPTER.title : !reached.includes(p.id) ? 'New' : null
+        const forest = p.id === FOREST_DUNGEON.id
+        const note = forest && run?.dungeonId === p.id ? `Run · floor ${run.waystone}` : forest && waiting ? STAND_IN_CHAPTER.title : !reached.includes(p.id) ? 'New' : null
         const { x, y } = at(p)
         return (
           <button key={p.id} type="button" disabled={!open} onClick={() => void navigate(p.to)} data-testid={`place-${p.id}`}

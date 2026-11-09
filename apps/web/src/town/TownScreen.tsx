@@ -1,25 +1,26 @@
 // The town screen (Q12, R13): the Warrior region's inner town on the turned stage. The party walks in single file; UA10's
 // three townsfolk stand or stroll; Interact at the inn (rest, who leads), the shop (DN14's three items), the townsperson at
 // the chapter marker (the chapter's scenes, R16) and the south gate (the world map, CM24). Scenes play on arrival when the
-// chapter calls for one. Loaded on demand with three.js (N1).
+// chapter calls for one. From Q20 the inn rests the active party's run and Who leads sets its leader. Loaded on demand with
+// three.js (N1).
 import { Button, readPref, Sheet, writePref } from '@luismlorenzana/uma-kit/ui'
 import {
-  dueScene, ITEM_IDS, SLICE_PARTY, STAND_IN_CHAPTER, WARRIOR_TOWN, WARRIOR_TOWNSFOLK, withFlag, type ItemId, type MarkerKind, type Scene,
+  activeParty, chapterState, dueScene, fieldOrderOf, ITEM_IDS, partyRun, SLICE_PARTY, STAND_IN_CHAPTER, WARRIOR_TOWN, WARRIOR_TOWNSFOLK, withFlag,
+  withLeader, type ItemId, type MarkerKind, type Scene,
 } from '@quest/domain'
-import { buyItem, floorLevel, ITEMS, restAtInn } from '@quest/domain/fight'
+import { buyItem, ITEMS, partyBuilder, restAtInn } from '@quest/domain/fight'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { APP_BUILD_ID } from '../app/build'
-import { FOREST } from '../dungeon/director'
 import { flushMeasurements, saveMeasurement } from '../measure/queue'
 import { buildMeasurement, chunkSizes } from '../measure/recorder'
-import { changeSave, useGame } from '../save/game'
+import { loadOutfitStats, outfitStats, useOutfitStats } from '../master/outfits'
+import { changeSave, saveRun, useGame } from '../save/game'
 import { BATCH_SETS } from '../sprites/batch1'
 import { standInSet } from '../sprites/standInSet'
 import { capture, initialSaver, standalone, ToggleRow } from '../stage/controls'
 import { StageEngine } from '../stage/engine'
 import { BUTTON_SIZE } from '../stage/input'
-import { fieldOrder } from '../stage/order'
 import { TurnedStage } from '../stage/TurnedStage'
 import type { StageLayout } from '../stage/turn'
 import { useFieldInput } from '../stage/useFieldInput'
@@ -41,11 +42,19 @@ const talkScene = (outfitId: number, text: string): Scene => ({
   id: 'talk', place: TOWN.id, trigger: { kind: 'talk', marker: 'chapter' }, needs: [], unless: [], cast: [{ outfitId }],
   steps: [{ kind: 'emote', actor: outfitId, emote: 'nod' }, { kind: 'line', speaker: outfitId, text }],
 })
-const setFlag = (flag: string, set: boolean) => void changeSave((s) => { const story = withFlag(s.story, CHAPTER, flag, set); return story === s.story ? s : { ...s, story } })
+const setFlag = (flag: string, set: boolean) => void changeSave((s) => { const story = withFlag(s.story, flag, set); return story === s.story ? s : { ...s, story } })
+/** The active party's field order, leader first. */
+const orderOf = (save: NonNullable<ReturnType<typeof useGame.getState>['save']>): number[] => {
+  const party = activeParty(save)
+  return party ? fieldOrderOf(party) : SLICE_PARTY.map((p) => p.outfitId as number)
+}
 
 export default function TownScreen() {
   const save = useGame((g) => g.save)
-  if (!save) return <div className="fixed inset-0 flex items-center justify-center bg-page text-ink-soft">Loading</div>
+  // The inn rests the party on its outfits' own stats (Q20), so the town waits for them once too.
+  const outfits = useOutfitStats()
+  useEffect(() => { void loadOutfitStats() }, [])
+  if (!save || !outfits) return <div className="fixed inset-0 flex items-center justify-center bg-page text-ink-soft">Loading</div>
   return <TurnedStage>{(layout) => <Town layout={layout} />}</TurnedStage>
 }
 
@@ -72,7 +81,7 @@ function Town({ layout }: { layout: StageLayout }) {
     await playRef.current(scene, setFlag)
     const story = useGame.getState().save?.story
     if (scene.id === 'opening' && story?.flags.includes(CHAPTER.opens)) say('The forest is open on the world map')
-    if (story?.chapters[CHAPTER.id] === 'done' && scene.id === 'closing') say(`${CHAPTER.title}: done`)
+    if (story && chapterState(CHAPTER, story) === 'done' && scene.id === 'closing') say(`${CHAPTER.title}: done`)
   }
 
   useEffect(() => {
@@ -81,7 +90,7 @@ function Town({ layout }: { layout: StageLayout }) {
     const startedAt = new Date().toISOString(), t0 = performance.now()
     const e = new StageEngine(canvas.current, { saver: initialSaver() })
     engine.current = e
-    const order = fieldOrder(current.leader)
+    const order = orderOf(current)
     e.setPartyOrder(order)
     e.resize(layout.width, layout.height, window.devicePixelRatio || 1)
     const spawn = TOWN.markers.find((m) => m.kind === 'spawn')!
@@ -167,7 +176,7 @@ function Town({ layout }: { layout: StageLayout }) {
     const t = target()
     if (!t) { say('Nothing here'); return }
     const story = useGame.getState().save!.story
-    const state = story.chapters[CHAPTER.id] ?? 'none'
+    const state = chapterState(CHAPTER, story)
     if (t.kind === 'folk' || t.marker === 'chapter') {
       const who = t.kind === 'folk' ? t.outfitId : FOLK_IDS[0]!
       const scene = who === FOLK_IDS[0] ? dueScene(CHAPTER, story, { place: TOWN.id, trigger: { kind: 'talk', marker: 'chapter' } }) : null
@@ -181,21 +190,22 @@ function Town({ layout }: { layout: StageLayout }) {
   const busy = !!menu || scenes.playing
   const input = useFieldInput({ layout, engine, enabled: !busy, onInteract: interact, onEscape: () => { if (!scenes.playing) setMenu((m) => (m ? null : 'pause')) } })
 
+  const party = activeParty(save)
   const rest = () => {
-    const run = save.run
-    const rested = run ? restAtInn(run, floorLevel(FOREST.level, run.floor)) : null
+    const run = party ? partyRun(save, party.id) : null
+    const rested = run ? restAtInn(run, partyBuilder(save.travelers, outfitStats)) : null
     if (!rested) { say('Everyone is rested'); return }
-    void changeSave((s) => ({ ...s, run: rested }))
+    void saveRun(rested)
     say('Rested: everyone is well')
   }
   const lead = (outfitId: number) => {
     const e = engine.current
-    if (!e) return
-    const order = fieldOrder(outfitId)
+    if (!e || !party) return
+    const order = fieldOrderOf({ ...party, leader: outfitId })
     const sources = e.partySourcesFor(order)
     e.setPartyOrder(order)
     e.setParty(sources)
-    void changeSave((s) => (s.leader === outfitId ? s : { ...s, leader: outfitId }))
+    void changeSave((s) => withLeader(s, party.id, outfitId))
   }
   const buy = (id: ItemId) => {
     const bought = buyItem(save, id)
@@ -205,9 +215,9 @@ function Town({ layout }: { layout: StageLayout }) {
   }
 
   const inset = layout.insets
-  const chapterState = save.story.chapters[CHAPTER.id]
-  const chapterNote = chapterState === 'done' ? 'done' : save.story.flags.includes(CHAPTER.bossFlag) ? 'back in town' : chapterState === 'open' ? 'to the forest' : 'in the square'
-  const leader = fieldOrder(save.leader)[0]
+  const chapter = chapterState(CHAPTER, save.story)
+  const chapterNote = chapter === 'done' ? 'done' : save.story.flags.includes(CHAPTER.bossFlag) ? 'back in town' : chapter === 'open' ? 'to the forest' : 'in the square'
+  const leader = orderOf(save)[0]
   return (
     <>
       <canvas ref={canvas} data-testid="stage-canvas" className="absolute inset-0 block size-full" />
@@ -260,7 +270,7 @@ function Town({ layout }: { layout: StageLayout }) {
           <Button variant="secondary" size="sm" onClick={rest}>Rest</Button>
           <p className="mt-2 text-sm text-ink-soft">Who leads</p>
           <div className="grid grid-cols-2 gap-2">
-            {fieldOrder(null).map((id) => (
+            {(party?.members ?? []).map((id) => (
               <Button key={id} variant={id === leader ? 'primary' : 'secondary'} size="sm" aria-pressed={id === leader} onClick={() => lead(id)}>{CALLING[id]}</Button>
             ))}
           </div>

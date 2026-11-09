@@ -187,11 +187,14 @@ export function dueScene(chapter: Chapter, story: Pick<Story, 'flags'>, at: { pl
     && s.needs.every(has) && !s.unless.some(has)) ?? null
 }
 
-/** The story with a flag set or cleared; the chapter opens with its opening flag and is done with its ending one. */
-export function withFlag(story: Story, chapter: Pick<Chapter, 'id' | 'opens' | 'ends'>, flag: string, set: boolean): Story {
-  const flags = set ? (story.flags.includes(flag) ? story.flags : [...story.flags, flag]) : story.flags.filter((f) => f !== flag)
-  const state = story.chapters[chapter.id]
-  const chapters = set && flag === chapter.ends ? { ...story.chapters, [chapter.id]: 'done' as const }
-    : set && flag === chapter.opens && state !== 'done' ? { ...story.chapters, [chapter.id]: 'open' as const } : story.chapters
-  return flags === story.flags && chapters === story.chapters ? story : { ...story, flags, chapters }
+/** The story with a flag set or cleared; the same story when nothing changes. */
+export function withFlag(story: Story, flag: string, set: boolean): Story {
+  if (story.flags.includes(flag) === set) return story
+  return { ...story, flags: set ? [...story.flags, flag] : story.flags.filter((f) => f !== flag) }
+}
+
+/** A chapter's state, read from its flags (save v4 keeps no other, SP67): done once its ending flag is set, open once its
+ * opening one is. */
+export function chapterState(chapter: Pick<Chapter, 'opens' | 'ends'>, story: Pick<Story, 'flags'>): 'none' | 'open' | 'done' {
+  return story.flags.includes(chapter.ends) ? 'done' : story.flags.includes(chapter.opens) ? 'open' : 'none'
 }

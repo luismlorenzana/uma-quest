@@ -2,17 +2,23 @@
 // Q10's floors; the rules are the run director's (director.ts) and the domain's; this screen draws the slice's own HUD and
 // menus over the canvas (SL10), opens each fight on Q9's fight screen, saves every change to the run and records each
 // floor as it's played (R17). Q12 adds the chapter's boss scene, chests paying into the save's gold and bag, and items on
-// the Party sheet. Loaded on demand with three.js (N1).
+// the Party sheet. Q20 plays the active party's run, each Uma as her own traveler, and pays EXP and JP after every win.
+// Loaded on demand with three.js (N1).
 import { Button, readPref, Sheet, writePref } from '@luismlorenzana/uma-kit/ui'
-import { dueScene, FOREST_ROOMS, generateDungeon, ITEM_IDS, STAND_IN_CHAPTER, withFlag, type ItemId, type Run } from '@quest/domain'
 import {
-  BAG_MAX, changeFloor, floorLevel, ITEMS, newRun, runFieldSkills, runFound, runStatus, SLICE_PARTY, applyItem, type Encounters, type RpgNodeRef,
+  activeParty, chapterState, dueScene, expToNext, fieldOrderOf, FOREST_ROOMS, generateDungeon, ITEM_IDS, partyRun, STAND_IN_CHAPTER, withFlag, type ItemId,
+  type PartyRun,
+} from '@quest/domain'
+import {
+  BAG_MAX, changeFloor, earnFight, ITEMS, newRun, partyBuilder, runFieldSkills, runFound, runStatus, SLICE_PARTY, applyItem, type Encounters,
+  type RpgNodeRef,
 } from '@quest/domain/fight'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { APP_BUILD_ID } from '../app/build'
 import type { FightResult } from '../fight/FightScreen'
 import { standInFoe } from '../fight/foeSets'
+import { loadOutfitStats, outfitStats, useOutfitStats } from '../master/outfits'
 import { flushMeasurements, saveMeasurement } from '../measure/queue'
 import { buildMeasurement, chunkSizes } from '../measure/recorder'
 import { changeSave, saveRun, useGame } from '../save/game'
@@ -22,7 +28,6 @@ import { capture, initialSaver, standalone, ToggleRow } from '../stage/controls'
 import { StageEngine } from '../stage/engine'
 import { loadKit } from '../stage/world/kits'
 import { BUTTON_SIZE, STILL } from '../stage/input'
-import { fieldOrder } from '../stage/order'
 import { TurnedStage } from '../stage/TurnedStage'
 import type { StageLayout } from '../stage/turn'
 import { useFieldInput } from '../stage/useFieldInput'
@@ -30,22 +35,28 @@ import { useScenes } from '../story/useScenes'
 import { FOREST, RunDirector, type DirectorUi, type FightRequest, type FloorStat } from './director'
 
 const FightScreen = lazy(() => import('../fight/FightScreen'))
+/** "EXP 40 / 152 · JP 90": toward her next level, and her unspent Job Points. */
+const expWords = (t: { level: number; exp: number; jp: number }): string =>
+  `${t.level >= 50 ? 'EXP max' : `EXP ${t.exp} / ${expToNext(t.level)}`} · JP ${t.jp.toLocaleString('en-US')}`
 /** The visible foes' bodies (Q16's stand-ins until its art lands). */
 const FOE_BODY = { miniboss: ['forest-boar', 'sub-boss'], boss: ['forest-guardian', 'boss'] } as const
 const CALLING: Record<number, string> = Object.fromEntries(SLICE_PARTY.map((p) => [p.outfitId, p.calling.charAt(0).toUpperCase() + p.calling.slice(1)]))
-const FIGHT_ORDER = SLICE_PARTY.map((p) => p.outfitId as number)
 const CHAPTER = STAND_IN_CHAPTER
+/** Each Uma as her traveler is now, on her outfit's stats (the average outfit until master data's arrive). */
+const currentBuild = () => partyBuilder(useGame.getState().save!.travelers, outfitStats)
 
 /** Encounters (DN8): Normal or Half, remembered on this device, never in the save. */
 function initialEncounters(): Encounters {
   return readPref('encounters') === 'half' ? 'half' : 'normal'
 }
-const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0]!
-const setFlag = (flag: string, set: boolean) => void changeSave((s) => { const story = withFlag(s.story, CHAPTER, flag, set); return story === s.story ? s : { ...s, story } })
+const setFlag = (flag: string, set: boolean) => void changeSave((s) => { const story = withFlag(s.story, flag, set); return story === s.story ? s : { ...s, story } })
 
 export default function DungeonScreen() {
   const save = useGame((g) => g.save)
-  if (!save) return <div className="fixed inset-0 flex items-center justify-center bg-page text-ink-soft">Loading</div>
+  // The party stands on its outfits' own stats (Q20): the field waits for them, once, so a run never changes them midway.
+  const outfits = useOutfitStats()
+  useEffect(() => { void loadOutfitStats() }, [])
+  if (!save || !outfits) return <div className="fixed inset-0 flex items-center justify-center bg-page text-ink-soft">Loading</div>
   return <TurnedStage>{(layout) => <Field layout={layout} />}</TurnedStage>
 }
 
@@ -59,7 +70,7 @@ function Field({ layout }: { layout: StageLayout }) {
   const layoutRef = useRef(layout)
   const spriteBytes = useRef<Record<string, number>>({})
   const fightAuto = useRef(false)
-  const [run, setRun] = useState<Run | null>(null)
+  const [run, setRun] = useState<PartyRun | null>(null)
   const [fight, setFight] = useState<FightRequest | null>(null)
   const [exploring, setExploring] = useState(false)
   const [menu, setMenu] = useState<null | 'pause' | 'party'>(null)
@@ -79,11 +90,13 @@ function Field({ layout }: { layout: StageLayout }) {
   // The run, the engine and the director live as long as the screen.
   useEffect(() => {
     const current = useGame.getState().save
-    if (!canvas.current || !current) return
-    // A reopened run starts at its last waystone (DN18); none open starts a new one.
-    let opened = current.run ?? newRun({ dungeonId: FOREST.id, seed: randomSeed(), level: FOREST.level })
-    if (opened.floor !== opened.waystone) opened = changeFloor(opened, opened.waystone, FOREST.level)
-    if (opened !== current.run) void saveRun(opened)
+    const party = current && activeParty(current)
+    if (!canvas.current || !current || !party) return
+    // A reopened run starts at its last waystone (DN18); none open starts a new one on the forest's own seed (SP38).
+    const stored = partyRun(current, party.id)
+    let opened = stored ?? newRun(current, party.id, FOREST.id, currentBuild())
+    if (opened.floor !== opened.waystone) opened = changeFloor(opened, opened.waystone)
+    if (!stored || opened.floor !== stored.floor) void saveRun(opened)
     // The forest is a reached place on the world map (CM24).
     void changeSave((s) => (s.story.places.includes(FOREST.id) ? s : { ...s, story: { ...s.story, places: [...s.story.places, FOREST.id] } }))
     setRun(opened)
@@ -91,14 +104,14 @@ function Field({ layout }: { layout: StageLayout }) {
     engine.current = e
     // The forest's art (Q7, Q37): the floor builds on the stand-in until the kit's page loads, then rebuilds on it.
     void loadKit('biome').then((kit) => { if (kit && engine.current === e) e.setKit('biome', kit) })
-    const order = fieldOrder(current.leader)
+    const order = fieldOrderOf(party)
     e.setPartyOrder(order)
     e.resize(layout.width, layout.height, window.devicePixelRatio || 1)
     let toastTimer = 0
-    const say = (text: string) => {
+    const say = (text: string, ms = 2200) => {
       setToast(text)
       window.clearTimeout(toastTimer)
-      toastTimer = window.setTimeout(() => setToast(null), 2200)
+      toastTimer = window.setTimeout(() => setToast(null), ms)
     }
     const ui: DirectorUi = {
       say,
@@ -118,7 +131,18 @@ function Field({ layout }: { layout: StageLayout }) {
       found: (reward) => void changeSave((s) => ({ ...s, gold: s.gold + reward.gold, bag: { ...s.bag, tonic: Math.min(BAG_MAX, s.bag.tonic + reward.tonics) } })),
       beaten: (kind) => {
         const story = useGame.getState().save?.story
-        if (kind === 'boss' && story?.chapters[CHAPTER.id] === 'open') setFlag(CHAPTER.bossFlag, true)
+        if (kind === 'boss' && story && chapterState(CHAPTER, story) === 'open') setFlag(CHAPTER.bossFlag, true)
+      },
+      // Growth (SP18–SP20): EXP and JP into each standing Uma's traveler the moment the fight ends; a level gained raises
+      // what she carries out by its gain, and says so.
+      won: (request, next) => {
+        const s = useGame.getState().save
+        if (!s) return next
+        const earned = earnFight({ travelers: s.travelers, run: next, foeLevel: request.level, kind: request.kind, outfits: outfitStats })
+        if (earned.gains.length) void changeSave((x) => ({ ...x, travelers: { ...x.travelers, ...earned.travelers } }))
+        const ups = earned.gains.filter((g) => g.levels > 0)
+        if (ups.length) say(`Level up! ${ups.map((g) => `${CALLING[g.outfitId] ?? 'An Uma'} Lv ${g.level}`).join(' · ')}`, 3500)
+        return earned.run
       },
     }
     const recordFloor = async (eng: StageEngine, stat: FloorStat) => {
@@ -127,7 +151,7 @@ function Field({ layout }: { layout: StageLayout }) {
       const l = layoutRef.current
       try {
         await saveMeasurement(buildMeasurement({
-          id: crypto.randomUUID(), build: APP_BUILD_ID, kind: 'run', fights: stat.fights, scene: `${FOREST.id}-${stat.floor}`,
+          id: crypto.randomUUID(), build: APP_BUILD_ID, kind: 'run', fights: stat.fights, scene: `${opened.dungeonId}-${stat.floor}`,
           startedAt: stat.startedAt, endedAt: new Date().toISOString(), durationMs: stat.ms, fps, loads: {},
           chunks: { ...(await chunkSizes()), ...spriteBytes.current },
           device: { dpr: window.devicePixelRatio || 1, width: l.width, height: l.height, saver: readPref('saver') === 'on', standalone: standalone() },
@@ -137,7 +161,7 @@ function Field({ layout }: { layout: StageLayout }) {
     }
     const dungeon = generateDungeon({ id: opened.dungeonId, biome: FOREST.biome, level: FOREST.level, seed: opened.seed, designs: FOREST_ROOMS })
     const d = new RunDirector(e, dungeon, opened, ui, (kind) => standInFoe(FOE_BODY[kind][0], FOE_BODY[kind][1]),
-      { encounters: initialEncounters(), clock: () => Date.now(), iso: () => new Date().toISOString() })
+      { encounters: initialEncounters(), clock: () => Date.now(), iso: () => new Date().toISOString(), build: currentBuild })
     director.current = d
     d.show(opened.floor, 'waystone')
     e.beginRecord()
@@ -212,7 +236,7 @@ function Field({ layout }: { layout: StageLayout }) {
   const use = (id: ItemId, target?: number) => {
     const d = director.current
     if (!d) return
-    const used = applyItem(d.run, d.level, save.bag, id, target)
+    const used = applyItem(d.run, d.build, save.bag, id, target)
     if ('error' in used) { setToast(used.error === 'nothing-to-do' ? 'It would do nothing' : used.error === 'none-left' ? 'None left' : 'Pick an Uma'); return }
     d.replaceRun(used.run)
     void changeSave((s) => ({ ...s, bag: used.bag }))
@@ -221,9 +245,12 @@ function Field({ layout }: { layout: StageLayout }) {
   }
 
   const inset = layout.insets
-  const level = run ? floorLevel(FOREST.level, run.floor) : 1
-  const status = run ? runStatus(run, level) : []
+  const build = partyBuilder(save.travelers, outfitStats)
+  const level = director.current?.level ?? 1
+  const status = run ? runStatus(run, build) : []
+  const traveler = (outfitId: number) => save.travelers[String(outfitId)]
   const found = run ? runFound(run) : { gold: 0, tonics: 0 }
+  const fightOrder = run ? run.party.map((u) => u.outfitId) : []
   return (
     <>
       <canvas ref={canvas} data-testid="stage-canvas" className="absolute inset-0 block size-full" />
@@ -249,7 +276,7 @@ function Field({ layout }: { layout: StageLayout }) {
           <div className="pointer-events-none absolute flex gap-1.5" style={{ top: inset.top + 10, right: inset.right + 10 }} data-testid="party-strip">
             {status.map((u) => (
               <div key={u.outfitId} className={`flex w-12 flex-col gap-0.5 rounded bg-black/45 px-1 py-1 text-[10px] font-semibold text-white ${u.down ? 'opacity-50' : ''}`}>
-                <span className="truncate">{CALLING[u.outfitId]}</span>
+                <span className="truncate">{CALLING[u.outfitId]} <span className="font-normal opacity-80">{traveler(u.outfitId)?.level ?? 1}</span></span>
                 <div className="h-1 rounded-full bg-white/25"><div className="h-full rounded-full" style={{ width: `${(u.hp / u.maxHp) * 100}%`, background: u.hp < u.maxHp / 4 ? '#e5484d' : '#46a758' }} /></div>
                 <div className="h-1 rounded-full bg-white/25"><div className="h-full rounded-full bg-sky-400" style={{ width: `${u.maxMp ? (u.mp / u.maxMp) * 100 : 0}%` }} /></div>
               </div>
@@ -306,13 +333,16 @@ function Field({ layout }: { layout: StageLayout }) {
               return (
                 <button type="button" key={u.outfitId} disabled={!!item && !pickable} onClick={() => { if (item && pickable) use(item, u.outfitId) }}
                   className={`flex min-h-11 items-center justify-between gap-3 rounded-sm px-3 py-2 text-left text-sm ${pickable ? 'bg-accent-wash ring-2 ring-accent' : 'bg-sunken'} disabled:opacity-50`}>
-                  <span className="font-semibold">{CALLING[u.outfitId]}{u.down && <span className="ml-2 text-xs text-ink-soft">Down</span>}</span>
+                  <span className="flex flex-col">
+                    <span className="font-semibold">{CALLING[u.outfitId]} · Lv {traveler(u.outfitId)?.level ?? 1}{u.down && <span className="ml-2 text-xs text-ink-soft">Down</span>}</span>
+                    {traveler(u.outfitId) && <span className="text-xs text-ink-soft tabular-nums">{expWords(traveler(u.outfitId)!)}</span>}
+                  </span>
                   <span className="tabular-nums">HP {u.hp}/{u.maxHp} · MP {u.mp}/{u.maxMp}</span>
                 </button>
               )
             })}
             {item && <p className="text-sm text-ink-soft">{ITEMS[item].label}: pick an Uma.</p>}
-            {runFieldSkills(run, level).map((caster) => caster.skills.map((s) => (
+            {runFieldSkills(run, build).map((caster) => caster.skills.map((s) => (
               <Button variant="secondary" size="sm" key={`${caster.outfitId}-${s.ref.id}`} disabled={!s.affordable} onClick={() => director.current?.cast(caster.outfitId, s.ref as RpgNodeRef)}>
                 {`${CALLING[caster.outfitId]}: ${s.label} · ${s.mp} MP`}
               </Button>
@@ -324,7 +354,7 @@ function Field({ layout }: { layout: StageLayout }) {
                 </Button>
               ))}
             </div>
-            <p className="text-sm text-ink-soft">Fights {run.fightCount} · found {found.gold} gold this run · {save.gold} gold</p>
+            <p className="text-sm text-ink-soft">Fights {run.fightCount} · chests here gave {found.gold} gold · {save.gold} gold</p>
           </div>
         )}
       </Sheet>
@@ -333,7 +363,7 @@ function Field({ layout }: { layout: StageLayout }) {
         <div className="absolute inset-0 flex items-center justify-center bg-black/55" onPointerDown={(ev) => ev.stopPropagation()}>
           <div className="flex w-80 flex-col gap-3 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Forest cleared">
             <p className="font-display text-xl font-bold">The forest is cleared</p>
-            <p className="text-sm text-ink-soft">{run.fightCount} fights · found {found.gold} gold and {found.tonics} tonic{found.tonics === 1 ? '' : 's'}</p>
+            <p className="text-sm text-ink-soft">{run.fightCount} fights · its chests gave {found.gold} gold and {found.tonics} tonic{found.tonics === 1 ? '' : 's'}</p>
             <Button onClick={() => leaveRun(true)}>Leave the forest</Button>
           </div>
         </div>
@@ -343,8 +373,8 @@ function Field({ layout }: { layout: StageLayout }) {
 
       {fight && engine.current && (
         <Suspense fallback={null}>
-          <FightScreen layout={layout} renderer={engine.current.webgl} party={engine.current.partySourcesFor(FIGHT_ORDER)} kind={fight.kind} level={fight.level} seed={fight.seed}
-            carry={fight.carry} canFlee={fight.kind === 'random'} autoStart={fightAuto.current} onAuto={(on) => { fightAuto.current = on }} onDone={endFight} />
+          <FightScreen layout={layout} renderer={engine.current.webgl} party={engine.current.partySourcesFor(fightOrder)} kind={fight.kind} level={fight.level} seed={fight.seed}
+            allies={fight.allies} canFlee={fight.kind === 'random'} autoStart={fightAuto.current} onAuto={(on) => { fightAuto.current = on }} onDone={endFight} />
         </Suspense>
       )}
     </>

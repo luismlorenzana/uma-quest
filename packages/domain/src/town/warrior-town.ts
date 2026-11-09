@@ -5,7 +5,7 @@
 import type { TownDesign } from '../world/design'
 
 export const WARRIOR_TOWN: TownDesign = {
-  id: 'warrior-town', region: 'warrior',
+  id: 'warrior-1', region: 'warrior',
   cells: [
     '##############################',
     '#............................#',

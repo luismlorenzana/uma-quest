@@ -68,12 +68,15 @@ describe('the Firestore save store', () => {
   it.each([
     ['v1', { version: 1, account: newSave('u', T0).account }],
     ['v2', { version: 2, account: newSave('u', T0).account, run: null }],
+    ['v3', { version: 3, account: newSave('u', T0).account, run: null, gold: 340, bag: { tonic: 2, 'party-meal': 0, revive: 0 }, leader: 112901,
+      story: { flags: ['stand-in.opened'], chapters: { 'stand-in': 'open' }, places: ['warrior-town', 'forest'] } }],
   ])('backs up a stored %s save when the newest version replaces it', async (name, stored) => {
     const old = JSON.stringify(stored)
     store.set('saves/u', { revision: 2, save: old })
     await new FirestoreSaveRepository('quest').put('u', 2, touched(newSave('u', T0), T1), SAVE_VERSION)
-    expect(store.get(`saveBackups/u-${name}`)).toMatchObject({ save: old })
+    expect(store.get(`saveBackups/u-${name}`)).toMatchObject({ save: old, revision: 2 })
     expect((JSON.parse(store.get('saves/u')!.save as string) as Save).version).toBe(SAVE_VERSION)
+    expect(SAVE_VERSION).toBe(4)
   })
 
   it('makes no backup while the version stays the same', async () => {

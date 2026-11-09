@@ -1,7 +1,7 @@
 // The sync engine against a fake server: a fresh account reaches the server, a device save boots without waiting, a
 // conflict reconciles, and an account started offline never replaces the server's. Invented data only.
 import 'fake-indexeddb/auto'
-import { newSave, touched, type Save, type SaveEnvelope } from '@quest/domain'
+import { newSave, parseSave, touched, type Save, type SaveEnvelope } from '@quest/domain'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearDevice, readSaveRow, safetyCopies, writeSaveRow } from './db'
 
@@ -71,6 +71,25 @@ describe('boot and sync', () => {
     expect(useGame.getState().save?.account.updatedAt).toBe(T1)
     await settle()
     expect(server.envelope).toEqual({ revision: 3, save: touched(newSave('u', T0), T1) })
+  })
+
+  it('uploads a save migrated on this device once, as it is: the server keeps the older version, updatedAt never moves (Q20)', async () => {
+    const v3 = { version: 3, account: { uid: 'u', createdAt: T0, updatedAt: T1 }, gold: 340, bag: { tonic: 2, 'party-meal': 0, revive: 0 }, leader: 112901,
+      story: { flags: ['stand-in.opened'], chapters: { 'stand-in': 'open' }, places: ['warrior-town', 'forest'] },
+      run: { dungeonId: 'forest', seed: 77, floor: 2, waystone: 2, party: [{ outfitId: 106801, hp: 50, mp: 3, down: false }], chests: ['1.0'], roomsSeen: ['1.0'],
+        fightCount: 4, beaten: [], springs: {} } }
+    server.envelope = { revision: 7, save: parseSave(v3) }
+    await writeSaveRow({ id: 'main', uid: 'u', revision: 7, save: v3 as never, dirty: false, lastSyncedAt: T1 })
+    await boot('u')
+    const booted = useGame.getState().save!
+    expect(booted).toMatchObject({ version: 4, gold: 340, account: { updatedAt: T1 } })
+    expect(booted.parties[0]!.run).toMatchObject({ dungeonId: 'warrior-1a', seed: 77, floor: 2, chests: ['1.0'] })
+    await settle()
+    expect(server.puts).toBe(1)
+    expect(server.envelope).toEqual({ revision: 8, save: booted })
+    expect(server.envelope.save!.account.updatedAt).toBe(T1)
+    expect(useGame.getState()).toMatchObject({ revision: 8, dirty: false })
+    expect((await readSaveRow('u'))?.migrated).toBe(false)
   })
 
   it('reconciles a conflict: another device wrote first, this one changed last, so it pushes over', async () => {

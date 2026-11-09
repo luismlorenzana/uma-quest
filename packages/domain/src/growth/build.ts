@@ -21,7 +21,8 @@ import {
   projectRpgStats, RPG_CLASS_ARMOR, rpgActiveSlots, rpgHand, rpgLearnedSkills, rpgPresetWeapons, type RpgNodeRef, type RpgProfile,
 } from '../rpg/rules'
 import { LEVEL_MAX } from './exp'
-import { onCurveRank } from './jp'
+import { onCurveRank, RANK_OPEN } from './jp'
+import type { Traveler } from '../save/save'
 
 /** An outfit's base stats at her starting stars and her growth rates (0.1 = +10%), from master data's `outfits` set. */
 export interface OutfitStats { baseStats: Stats; growthRates: Stats }
@@ -150,4 +151,24 @@ export function onCurveAlly(classId: RpgTier1Class, level: number, id: string, c
   const weapons = rpgPresetWeapons(classId)
   return travelerAlly(AVERAGE_OUTFIT, { id, level, classId, classRank: onCurveRank(level), weapons,
     grades: Object.fromEntries(weapons.map((w) => [w, grade])), armor: grade, ...(carry ?? {}) })
+}
+
+/** Her build from her save entry (Q20): her level, class and rank, her weapons' grades and her armor; her class's preset
+ * weapons until Q28's loadouts. */
+export function travelerBuild(outfitId: number, t: Traveler, carry?: { hp: number; mp: number }): TravelerBuild {
+  return { id: String(outfitId), level: t.level, classId: t.classId, classRank: t.classes[t.classId]?.rank ?? RANK_OPEN, grades: t.weapons, armor: t.armor,
+    ...(carry ?? {}) }
+}
+
+/** Builds a party member for a fight or the field: her traveler on her own outfit, carrying HP and MP when given. */
+export type PartyBuilder = (outfitId: number, carry?: { hp: number; mp: number }) => BattleAlly
+
+/** The party's builder from the save's travelers and each outfit's stats from master data (SP26); an outfit whose stats
+ * haven't loaded stands on the average outfit. A member without an entry is a bug: save v4 refuses one. */
+export function partyBuilder(travelers: Readonly<Record<string, Traveler>>, outfits: (outfitId: number) => OutfitStats | undefined): PartyBuilder {
+  return (outfitId, carry) => {
+    const t = travelers[String(outfitId)]
+    if (!t) throw new RangeError(`no traveler ${outfitId}`)
+    return travelerAlly(outfits(outfitId) ?? AVERAGE_OUTFIT, travelerBuild(outfitId, t, carry))
+  }
 }

@@ -1,6 +1,6 @@
 # The town
 
-> **Status: 2026-11-08, Q12 (D23); the inn, the shop and the pause menu are uma-kit sheets (Q21, D29).** The Warrior region's inner town as it runs: Home → **Play**, or the world map →
+> **Status: 2026-11-09, Q12 (D23); the inn, the shop and the pause menu are uma-kit sheets (Q21, D29); the inn on the active party (Q20, D31).** The Warrior region's inner town as it runs: Home → **Play**, or the world map →
 > **Warrior town**. Built from the stand-in town kit until ChatGPT's Q15; the party and the three townsfolk are master
 > data's sets (UA5, UA10). Visual page: [previews/town.html](previews/town.html).
 
@@ -16,7 +16,7 @@
 
 | Where | A does | What |
 |---|---|---|
-| **The inn** (its door, on the terrace) | **Inn** | **Rest:** an open run's party back to full HP and MP, the fallen revived, at its floor's level, for free; with no run open, everyone is already rested. **Who leads:** the Uma at the front of the line on the field; the others follow in the slice's order. Fights keep their own order, since each Uma's place there is her class's |
+| **The inn** (its door, on the terrace) | **Inn** | **Rest** (Q20): the active party's open run back to full HP and MP, the fallen revived, each Uma at her own maximum, for free; with no run open, everyone is already rested. **Who leads:** the party's leader (`p1.leader` in save v4), at the front of the line on the field; the others follow in the party's order. Fights keep their own order, since each Uma's place there is her class's. The party menu (Parties, Classes) arrives with Q27 and Q28 |
 | **The shop** (its door, in the square) | **Shop** | DN14's three field items for gold: **Tonic** 30 (one Uma +50% HP), **Party meal** 80 (everyone standing +30% HP), **Revive** 120 (one fallen Uma up at 50% HP). Up to 99 of each. Prices and strengths are stand-ins until the design spec's economy (Q17) |
 | **The chapter's townsperson** (by the well) | **Talk** | The chapter's scenes when one is due ([story.md](story.md)); a short line otherwise |
 | **The other townsfolk** | **Talk** | A short line each; one strolls round the square, one along the terrace |

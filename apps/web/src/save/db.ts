@@ -2,7 +2,7 @@
 // synced revision and a dirty flag. Safety copies sit beside it: a save kept on this device before anything replaced it,
 // the newest five for each account.
 import type { Dexie, Table } from 'dexie'
-import { parseSave, type Save } from '@quest/domain'
+import { parseSave, SAVE_VERSION, versionOf, type Save } from '@quest/domain'
 
 export interface SaveRow {
   id: 'main'
@@ -72,14 +72,15 @@ export async function addSafetyCopy(copy: Omit<SafetyCopy, 'id'>): Promise<boole
   }
 }
 
-export async function readSaveRow(uid: string): Promise<SaveRow | null> {
+/** The device's save, migrated to the current version as it's read; `migrated` when it was stored at an older one. */
+export async function readSaveRow(uid: string): Promise<(SaveRow & { migrated: boolean }) | null> {
   let row: SaveRow | undefined
   try {
     row = await (await saveTable()).get('main')
     if (!row || row.uid !== uid) return null
     // Older app versions stored older save versions: parse migrates them. An unreadable row is kept as a safety copy,
     // since boot then falls back to the server's save and writes over it.
-    return { ...row, lastSyncedAt: row.lastSyncedAt ?? null, save: parseSave(row.save) }
+    return { ...row, lastSyncedAt: row.lastSyncedAt ?? null, save: parseSave(row.save), migrated: versionOf(row.save) < SAVE_VERSION }
   } catch {
     if (row?.uid === uid) await addSafetyCopy({ uid, reason: 'unreadable', at: new Date().toISOString(), revision: row.revision, save: row.save })
     return null

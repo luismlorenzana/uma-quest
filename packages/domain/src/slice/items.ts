@@ -1,6 +1,8 @@
 // DN14's field items (Q12): a tonic, a party meal and a revive, bought at the shop with gold and used from the Party sheet
 // between fights (no MP item, DN14). Their prices and strengths are stand-ins until the design spec's economy (Q17, D23).
-import type { Bag, ItemId, Run } from '../save/save'
+import type { Bag, ItemId } from '../save/save'
+import type { PartyRun } from '../save/party'
+import type { PartyBuilder } from '../growth/build'
 import { runStatus } from './run'
 
 export interface ItemDef { id: ItemId; label: string; price: number; what: string }
@@ -23,13 +25,13 @@ export function buyItem(wallet: { gold: number; bag: Bag }, item: ItemId): { gol
 export type ItemError = 'none-left' | 'no-target' | 'nothing-to-do'
 
 /**
- * Uses one on the run's party at a level: the run after it and who it helped, or why not (spending nothing). A tonic
+ * Uses one on the run's party: the run after it and who it helped, or why not (spending nothing). A tonic
  * needs a standing Uma who's hurt, a revive a fallen one; a party meal helps everyone standing who's hurt.
  */
-export function applyItem(run: Run, level: number, bag: Bag, item: ItemId, target?: number):
-  { run: Run; bag: Bag; helped: number[] } | { error: ItemError } {
+export function applyItem(run: PartyRun, build: PartyBuilder, bag: Bag, item: ItemId, target?: number):
+  { run: PartyRun; bag: Bag; helped: number[] } | { error: ItemError } {
   if (bag[item] <= 0) return { error: 'none-left' }
-  const status = runStatus(run, level)
+  const status = runStatus(run, build)
   const heal = (pick: (u: (typeof status)[number]) => boolean, share: number, revive: boolean) => {
     const helped: number[] = []
     const party = status.map((u) => {
@@ -40,7 +42,7 @@ export function applyItem(run: Run, level: number, bag: Bag, item: ItemId, targe
     })
     return { party, helped }
   }
-  let out: { party: Run['party']; helped: number[] }
+  let out: { party: PartyRun['party']; helped: number[] }
   if (item === 'party-meal') {
     out = heal((u) => !u.down && u.hp < u.maxHp, 0.3, false)
   } else {
@@ -54,9 +56,9 @@ export function applyItem(run: Run, level: number, bag: Bag, item: ItemId, targe
   return { run: { ...run, party: out.party }, bag: { ...bag, [item]: bag[item] - 1 }, helped: out.helped }
 }
 
-/** The inn's rest (R13): the run's party full and revived at a level. A party already full spends nothing. */
-export function restAtInn(run: Run, level: number): Run | null {
-  const status = runStatus(run, level)
+/** The inn's rest (R13): the run's party full and revived. A party already full spends nothing. */
+export function restAtInn(run: PartyRun, build: PartyBuilder): PartyRun | null {
+  const status = runStatus(run, build)
   if (status.every((u) => u.hp >= u.maxHp && u.mp >= u.maxMp)) return null
   return { ...run, party: status.map((u) => ({ outfitId: u.outfitId, hp: u.maxHp, mp: u.maxMp, down: false })) }
 }

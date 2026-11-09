@@ -1,7 +1,7 @@
 # The story
 
-> **Status: 2026-11-08, Q12 (D23).** How chapters are written and played, and the world map: the script format, the
-> scene runner, the stand-in chapter, and save v3's story. Written stories are private content (CM16); git holds only the
+> **Status: 2026-11-09, Q12 (D23); the story in save v4 (Q20, D31).** How chapters are written and played, and the world
+> map: the script format, the scene runner, the stand-in chapter, and the story in the save. Written stories are private content (CM16); git holds only the
 > format and a stand-in chapter with no story in it. Visual page: [previews/story.html](previews/story.html).
 
 ## The short answer
@@ -60,8 +60,10 @@ falling in behind. **Skip** plays the rest at once (walks land, beats cut, lines
 or one next to a place you've reached, to travel there. The forest shows an open run's floor, or the chapter waiting
 there. **Leave the forest** comes here, and so does the town's south gate.
 
-## In the save (save v3)
+## In the save (save v4)
 
-`story: { flags, chapters, places }`: every flag set, each chapter `open` or `done`, and the places reached (the Warrior
-town from the start; the forest once visited). Beside it, `gold`, the `bag` and the `leader`
+`story: { flags, places }` (Q20): every flag set and the places reached (the Warrior town, `warrior-1`, from the start;
+the forest, `warrior-1a`, once visited). **A chapter's state is read from its flags** (`chapterState`): done once its
+ending flag is set, open once its opening one is; v3's `chapters` became exactly that. From Q30 a character chapter's
+flags are kept per lead, `<outfitId>/<flag>` (SP65). Beside it, `gold`, the `bag` and each party's leader
 ([architecture.md](architecture.md#the-save)).

@@ -4,7 +4,7 @@
 import type { Chapter } from './script'
 
 const LEAD = 106801, HEALER = 106701, MAGE = 112901, GIVER = 101401
-const TOWN = 'warrior-town', FOREST = 'forest'
+const TOWN = 'warrior-1', FOREST = 'warrior-1a'
 
 export const STAND_IN_CHAPTER: Chapter = {
   id: 'stand-in', title: 'Chapter 1 (stand-in)', lead: LEAD, town: TOWN, dungeon: FOREST, boss: 'forest-guardian',

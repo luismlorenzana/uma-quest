@@ -1,19 +1,20 @@
 // A run's director (Q11, R12): the rules between the field and the screen. Every frame it hears where the leader walked
 // and marks rooms seen, touches waystones, fills the danger meter and meets the visible foes; it answers Interact (stairs,
 // the Spring, chests, waystones), runs Auto-explore and takes each fight's result. The run changes only through the
-// domain's rules, and the screen saves each change. No three.js and no React: tested with a stand-in field.
-import { exploreGoal, roomAt, type Dungeon, type Floor, type Grid, type Run, type Tile } from '@quest/domain'
+// domain's rules, and the screen saves each change. From Q20 it plays the active party's run, each Uma as her own traveler
+// (the screen's builder), and a win pays growth through the screen. No three.js and no React: tested with a stand-in field.
+import { exploreGoal, FOREST_DUNGEON, roomAt, type Dungeon, type Floor, type Grid, type PartyRun, type Tile } from '@quest/domain'
 import {
-  afterFight, beatFoe, castOnRun, changeFloor, drinkSpring, fillDanger, floorLevel, isBeaten, nextFightSeed, openChest, partyLow, roomId, runCarry,
-  runCleared, seeRoom, springLeftMs, touchWaystone, type ChestReward, type Encounters, type FightCarry, type FightKind, type FightOutcome,
-  type RpgNodeRef,
+  afterFight, beatFoe, castOnRun, changeFloor, drinkSpring, fillDanger, floorLevel, isBeaten, nextFightSeed, openChest, partyLow, roomId, runAllies,
+  runCarry, runCleared, seeRoom, springLeftMs, touchWaystone, type BattleAlly, type ChestReward, type Encounters, type FightCarry, type FightKind,
+  type FightOutcome, type PartyBuilder, type RpgNodeRef,
 } from '@quest/domain/fight'
 import type { ActorSource } from '../sprites/actor'
 import type { FieldFoe, StepInfo } from '../stage/engine'
 import { besideTile, floorPieces, pieceNear, reachOf, type Piece } from './pieces'
 
-/** The forest dungeon of the slice: the Warrior zone's easier one, Lv 1 (SL4, CM25). */
-export const FOREST = { id: 'forest', biome: 'forest', level: 1 } as const
+/** The forest dungeon of the slice: the Warrior zone's easier one, Lv 1, on its one seed (SL4, CM25, SP38). */
+export const FOREST = FOREST_DUNGEON
 /** How near a piece the leader must stand for Interact, in tiles. */
 export const REACH = 1.5
 /** Walking this near a waystone touches it (DN16). */
@@ -33,14 +34,16 @@ export interface FieldEngine {
   readonly walkGrid: Grid
 }
 
-export interface FightRequest { kind: FightKind; level: number; seed: number; carry: FightCarry[] }
+/** A fight to open: its kind, its foes' level and seed, and the party as it enters (each her own traveler, carrying her HP
+ * and MP). */
+export interface FightRequest { kind: FightKind; level: number; seed: number; carry: FightCarry[]; allies: BattleAlly[] }
 /** One floor of the run as it was played, for the measurements (R17). */
 export interface FloorStat { floor: number; startedAt: string; ms: number; fights: number }
 
 /** What the director tells the screen. */
 export interface DirectorUi {
   say(text: string): void
-  changed(run: Run): void
+  changed(run: PartyRun): void
   fight(request: FightRequest): void
   exploring(on: boolean): void
   cleared(): void
@@ -50,6 +53,9 @@ export interface DirectorUi {
   found?(reward: ChestReward): void
   /** A visible foe beaten: the chapter's boss sets its flag (Q12, CM26). */
   beaten?(kind: 'miniboss' | 'boss'): void
+  /** A won fight's growth (Q20): the screen pays EXP and JP into the travelers and returns the run with any level-up's HP
+   * and MP raised (SP19). */
+  won?(fight: FightRequest, run: PartyRun): PartyRun
 }
 
 const visible = (p: Piece): p is Piece & { kind: 'miniboss' | 'boss' } => p.kind === 'miniboss' || p.kind === 'boss'
@@ -63,7 +69,7 @@ export function waitWords(ms: number): string {
 }
 
 export class RunDirector {
-  run: Run
+  run: PartyRun
   floor!: Floor
   pieces: Piece[] = []
   danger = 0
@@ -76,23 +82,28 @@ export class RunDirector {
   constructor(
     private readonly engine: FieldEngine,
     private readonly dungeon: Dungeon,
-    run: Run,
+    run: PartyRun,
     private readonly ui: DirectorUi,
     private readonly foeSource: (kind: 'miniboss' | 'boss') => ActorSource,
-    options: { encounters: Encounters; clock: () => number; iso: () => string },
+    options: { encounters: Encounters; clock: () => number; iso: () => string; build: () => PartyBuilder },
   ) {
     this.run = run
     this.encounters = options.encounters
     this.clock = options.clock
     this.iso = options.iso
+    this.builder = options.build
   }
   private readonly clock: () => number
   private readonly iso: () => string
+  private readonly builder: () => PartyBuilder
 
-  /** The level of the floor the party is on (D22). */
-  get level(): number { return floorLevel(FOREST.level, this.run.floor) }
+  /** The party's builder now: each Uma as her traveler is, levels included. */
+  get build(): PartyBuilder { return this.builder() }
 
-  private commit(next: Run): void {
+  /** The level of the floor's foes (SP32). */
+  get level(): number { return floorLevel(this.dungeon.level, this.run.floor) }
+
+  private commit(next: PartyRun): void {
     if (next === this.run) return
     this.run = next
     this.ui.changed(next)
@@ -153,7 +164,7 @@ export class RunDirector {
   }
 
   private startFight(kind: FightKind): void {
-    this.fighting = { kind, level: this.level, seed: nextFightSeed(this.run), carry: runCarry(this.run) }
+    this.fighting = { kind, level: this.level, seed: nextFightSeed(this.run), carry: runCarry(this.run), allies: runAllies(this.run, this.build) }
     this.fightAt = this.clock()
     this.engine.setPath(null)
     this.ui.fight(this.fighting)
@@ -166,11 +177,15 @@ export class RunDirector {
     this.fighting = null
     if (this.stat) { this.stat.ms += this.clock() - this.fightAt; this.stat.fights += 1 }
     const wipe = result.outcome === 'loss' || (result.carry.length > 0 && result.carry.every((c) => c.hp <= 0))
-    let next = afterFight(this.run, result.carry, result.outcome, FOREST.level)
-    if (!wipe && result.outcome === 'victory' && fight.kind !== 'random') {
-      next = beatFoe(next, this.floor.floor, fight.kind)
-      this.engine.removeFoe(fight.kind)
-      this.ui.beaten?.(fight.kind)
+    let next = afterFight(this.run, result.carry, result.outcome, this.build)
+    if (!wipe && result.outcome === 'victory') {
+      // Growth first, so a level gained mid-run raises what she carries out (SP19).
+      next = this.ui.won?.(fight, next) ?? next
+      if (fight.kind !== 'random') {
+        next = beatFoe(next, this.floor.floor, fight.kind)
+        this.engine.removeFoe(fight.kind)
+        this.ui.beaten?.(fight.kind)
+      }
     }
     this.danger = 0
     this.commit(next)
@@ -219,7 +234,7 @@ export class RunDirector {
       this.ui.say(`Found ${opened.reward.gold} gold${opened.reward.tonics ? ' and a tonic' : ''}`)
       return
     }
-    const drunk = drinkSpring(this.run, n, new Date(this.clock()).toISOString(), this.level)
+    const drunk = drinkSpring(this.run, n, this.clock(), this.build)
     if ('error' in drunk) {
       this.ui.say(drunk.error === 'full' ? 'Everyone is already well' : `The Spring recharges in ${waitWords(springLeftMs(this.run, n, this.clock()))}`)
       return
@@ -233,17 +248,17 @@ export class RunDirector {
   goFloor(n: number, arrive: 'entrance' | 'exit'): void {
     this.stopExplore(null)
     this.endFloor()
-    this.commit(changeFloor(this.run, n, FOREST.level))
+    this.commit(changeFloor(this.run, n))
     this.show(n, arrive)
     if (arrive === 'entrance') this.touchWaystone(false)
   }
 
   /** The run changed outside the field (an item used from the Party sheet, Q12). */
-  replaceRun(run: Run): void { this.commit(run) }
+  replaceRun(run: PartyRun): void { this.commit(run) }
 
   /** A heal or revive cast from the Party sheet (DN13). */
   cast(outfitId: number, ref: RpgNodeRef): void {
-    const done = castOnRun(this.run, this.level, outfitId, ref)
+    const done = castOnRun(this.run, this.build, outfitId, ref)
     if ('error' in done) {
       this.ui.say(done.error === 'insufficient-mp' ? 'Not enough MP' : done.error === 'nothing-to-heal' ? 'Nobody needs it' : 'She can’t cast that now')
       return
@@ -274,7 +289,7 @@ export class RunDirector {
 
   /** Why Auto-explore can't go on: someone hurt, or a visible foe ahead. */
   private exploreStop(): string | null {
-    if (partyLow(this.run, this.level)) return 'Someone is hurt: Auto-explore stopped'
+    if (partyLow(this.run, this.build)) return 'Someone is hurt: Auto-explore stopped'
     const foe = this.foesStanding().find((p) => reachOf(p, this.engine.leader) <= FOE_SEEN)
     if (foe) return foe.kind === 'boss' ? 'The boss is ahead' : 'The mini-boss is ahead'
     return null

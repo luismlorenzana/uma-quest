@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import type { Bag, Run } from '../save/save'
+import { FOREST_DUNGEON } from '../dungeon/dungeons'
+import type { PartyRun } from '../save/party'
+import type { Bag } from '../save/save'
 import { buyItem, ITEMS, restAtInn, applyItem } from './items'
+import { partyAt } from './party.fixture'
 import { fullParty, newRun, runStatus } from './run'
 
-const L = 1
+const { save: SAVE, build: L } = partyAt(1)
 const bag = (b: Partial<Bag> = {}): Bag => ({ tonic: 0, 'party-meal': 0, revive: 0, ...b })
-const run0 = (): Run => newRun({ dungeonId: 'forest', seed: 5, level: L })
-const hurt = (run: Run, share: number, downIndex = -1): Run => ({
+const run0 = (): PartyRun => newRun(SAVE, 'p1', FOREST_DUNGEON.id, L)
+const IDS = run0().party.map((u) => u.outfitId)
+const hurt = (run: PartyRun, share: number, downIndex = -1): PartyRun => ({
   ...run, party: run.party.map((u, i) => { const hp = i === downIndex ? 0 : Math.floor(u.hp * share); return { ...u, hp, down: hp === 0 } }),
 })
 const W = run0().party[0]!.outfitId, H = run0().party[1]!.outfitId
@@ -41,7 +45,7 @@ describe('items between fights', () => {
     const run = hurt(run0(), 1, 1)
     const used = applyItem(run, L, bag({ revive: 1 }), 'revive', H)
     if ('error' in used) throw new Error(used.error)
-    expect(used.run.party[1]).toMatchObject({ down: false, hp: Math.floor(fullParty(L)[1]!.hp * 0.5) })
+    expect(used.run.party[1]).toMatchObject({ down: false, hp: Math.floor(fullParty(L, IDS)[1]!.hp * 0.5) })
   })
   it('spends nothing when it would do nothing, or when none are left', () => {
     expect(applyItem(run0(), L, bag({ tonic: 1 }), 'tonic', W)).toEqual({ error: 'nothing-to-do' })
@@ -55,7 +59,7 @@ describe('items between fights', () => {
 describe('the inn (R13)', () => {
   it("rests the run's party full and revived, spending nothing when it's already well", () => {
     const rested = restAtInn(hurt(run0(), 0.3, 4), L)!
-    expect(rested.party).toEqual(fullParty(L))
+    expect(rested.party).toEqual(fullParty(L, IDS))
     expect(restAtInn(run0(), L)).toBeNull()
   })
 })

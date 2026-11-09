@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { HOME_TOWN, newSave } from '../save/save'
 import { parseTownDesign } from '../world/design'
 import { WARRIOR_TOWN, WARRIOR_TOWNSFOLK } from '../town/warrior-town'
-import { dueScene, EMOTE_BUBBLE, parseChapter, ScriptParseError, withFlag, type Chapter } from './script'
+import { chapterState, dueScene, EMOTE_BUBBLE, parseChapter, ScriptParseError, withFlag, type Chapter } from './script'
 import { STAND_IN_CHAPTER } from './stand-in'
 
 const story = () => newSave('u', '2026-11-08T12:00:00.000Z').story
@@ -46,29 +46,31 @@ describe('playing the stand-in chapter (R16)', () => {
   it('opens at the chapter marker in town, and only there', () => {
     expect(town(story())?.id).toBe('opening')
     expect(town(story(), 'inn')).toBeNull()
-    expect(dueScene(STAND_IN_CHAPTER, story(), { place: 'forest', trigger: { kind: 'boss' } })).toBeNull()
+    expect(dueScene(STAND_IN_CHAPTER, story(), { place: 'warrior-1a', trigger: { kind: 'boss' } })).toBeNull()
   })
   it('walks the chapter: opened, the guardian met, beaten, closed, done', () => {
     let s = story()
-    s = withFlag(s, STAND_IN_CHAPTER, 'stand-in.opened', true)
-    expect(s.chapters).toEqual({ 'stand-in': 'open' })
+    expect(chapterState(STAND_IN_CHAPTER, s)).toBe('none')
+    s = withFlag(s, 'stand-in.opened', true)
+    expect(chapterState(STAND_IN_CHAPTER, s)).toBe('open')
     expect(town(s)).toBeNull()
-    expect(dueScene(STAND_IN_CHAPTER, s, { place: 'forest', trigger: { kind: 'boss' } })?.id).toBe('guardian')
-    s = withFlag(s, STAND_IN_CHAPTER, 'stand-in.boss-met', true)
-    expect(dueScene(STAND_IN_CHAPTER, s, { place: 'forest', trigger: { kind: 'boss' } })).toBeNull()
+    expect(dueScene(STAND_IN_CHAPTER, s, { place: 'warrior-1a', trigger: { kind: 'boss' } })?.id).toBe('guardian')
+    s = withFlag(s, 'stand-in.boss-met', true)
+    expect(dueScene(STAND_IN_CHAPTER, s, { place: 'warrior-1a', trigger: { kind: 'boss' } })).toBeNull()
     expect(dueScene(STAND_IN_CHAPTER, s, { place: HOME_TOWN, trigger: { kind: 'arrive' } })).toBeNull()
-    s = withFlag(s, STAND_IN_CHAPTER, STAND_IN_CHAPTER.bossFlag, true)
+    s = withFlag(s, STAND_IN_CHAPTER.bossFlag, true)
     expect(dueScene(STAND_IN_CHAPTER, s, { place: HOME_TOWN, trigger: { kind: 'arrive' } })?.id).toBe('closing')
-    s = withFlag(s, STAND_IN_CHAPTER, 'stand-in.done', true)
-    expect(s.chapters).toEqual({ 'stand-in': 'done' })
+    s = withFlag(s, 'stand-in.done', true)
+    expect(chapterState(STAND_IN_CHAPTER, s)).toBe('done')
     expect(dueScene(STAND_IN_CHAPTER, s, { place: HOME_TOWN, trigger: { kind: 'arrive' } })).toBeNull()
   })
-  it('keeps a flag set once, clears one, and never reopens a done chapter', () => {
-    const s = withFlag(story(), STAND_IN_CHAPTER, 'x', true)
-    expect(withFlag(s, STAND_IN_CHAPTER, 'x', true)).toBe(s)
-    expect(withFlag(s, STAND_IN_CHAPTER, 'x', false).flags).toEqual([])
-    const done = { ...s, chapters: { 'stand-in': 'done' as const } }
-    expect(withFlag(done, STAND_IN_CHAPTER, 'stand-in.opened', true).chapters).toEqual({ 'stand-in': 'done' })
+  it('keeps a flag set once, clears one, and reads a done chapter as done whatever else is set', () => {
+    const s = withFlag(story(), 'x', true)
+    expect(withFlag(s, 'x', true)).toBe(s)
+    expect(withFlag(s, 'x', false).flags).toEqual([])
+    expect(withFlag(s, 'y', false)).toBe(s)
+    const done = withFlag(withFlag(s, 'stand-in.done', true), 'stand-in.opened', true)
+    expect(chapterState(STAND_IN_CHAPTER, done)).toBe('done')
   })
   it('stages its town scenes on walkable tiles of the Warrior town', () => {
     const town = parseTownDesign(WARRIOR_TOWN)

@@ -148,13 +148,13 @@
 
     <section class="card" id="save">
       <h2>The save</h2>
-      <p><b>Save v3</b> (Q12): <code>{ version: 3, account, run, gold, bag, leader, story }</code>. <code>run</code> is the open dungeon run or <code>null</code> (its seed, floor, waystone, each Uma's HP, MP and down, chests, rooms seen, fights, foes beaten, Springs), <b>never the position</b>; <code>gold</code> and <code>bag</code> (DN14's three items) are stand-ins until Q17's economy; <code>leader</code> is who leads on the field; <code>story</code> holds the flags, each chapter's progress and the places reached. Older versions migrate in turn (v1 → v2 → v3), never moving <code>updatedAt</code>; the server backs up the stored document on the first write of a newer version. Parsing is strict: unknown keys and newer versions are refused.</p>
+      <p><b>Save v4</b> (Q20, D31; the spec's SP62–SP68): <code>{ version: 4, account, gold, bag, materials, travelers, parties, active, story, dungeons }</code>, the whole game in one document. <code>travelers</code> holds only the travelers touched: level, EXP, JP, her class and the classes she holds, weapon grades, armor, story and path; one never touched is Lv 1 in her Way's class with G0 gear. Each of up to 20 <code>parties</code> owns its <b>run</b> (floor, waystone, each Uma's HP, MP and down, foes beaten, fights; <b>never the position</b>), its <b>Springs</b> (2 h each, dropped once ready) and its <b>chests</b> (one bit a chest, opened for good). <code>dungeons</code> hold each dungeon's <b>rooms seen</b>, shared by every party, and its claim and register (Q26). A run walks its dungeon's one seed; a run migrated from v3 keeps its own seed, chests and rooms until it ends. Older versions migrate in turn (v1 → v2 → v3 → v4), never moving <code>updatedAt</code>: v3's gold, bag, run, leader, flags and places go into party <code>p1</code> of batch 1's five at Lv 1. A save migrated on the phone uploads once as it is, so the server backs up the stored document on the first write of the newer version. Parsing is strict: unknown keys and newer versions are refused. A new account is about 1.3 KB, band 1 complete about 105 KB, the whole game maxed about 255 KB, all far under Firestore's 1 MB.</p>
       <table>
         <tr><th>Where</th><th>What</th></tr>
         <tr><td>Phone · IndexedDB <code>uma-quest</code></td><td>Row <code>main</code>: the save, its uid, the revision it's based on, dirty, last synced. Up to five safety copies an account.</td></tr>
         <tr><td><code>saves/{uid}</code></td><td><code>{ revision, save, storedAt }</code>, the save as JSON text</td></tr>
         <tr><td><code>saveRescues/{uid}</code></td><td>The newest upload the server refused, as sent</td></tr>
-        <tr><td><code>saveBackups/{uid}-v{n}</code></td><td>The stored document before the first write of a newer version</td></tr>
+        <tr><td><code>saveBackups/{uid}-v{n}</code></td><td>The stored document before the first write of a newer version (v1, v2, and v3 from Q20)</td></tr>
       </table>
     </section>
   </div>

@@ -1,13 +1,16 @@
 # Dungeons
 
-> **Status: 2026-11-08, Q10 (D18), Q11 (D22) and Q12 (D23).** How a dungeon is generated (five floors from a seed and a
-> biome's room designs, every room reachable) and how a run plays: the world map → **The forest**, built from ChatGPT's
-> forest kit (Q7, pinned by Q37). Foes are stand-ins until ChatGPT's Q16; rewards follow the design spec (Q17) as its packets land. Visual page: [previews/dungeons.html](previews/dungeons.html).
+> **Status: 2026-11-09, Q10 (D18), Q11 (D22), Q12 (D23) and save v4's runs and growth (Q20, D31).** How a dungeon is
+> generated (five floors from a seed and a biome's room designs, every room reachable) and how a run plays: the world map →
+> **The forest** (`warrior-1a`), built from ChatGPT's forest kit (Q7, pinned by Q37). Foes are stand-ins until ChatGPT's Q16; rewards follow the design spec (Q17) as its packets land. Visual page: [previews/dungeons.html](previews/dungeons.html).
 
 ## The short answer
 
 - **The same seed always makes the same five floors** (DN6), on every device, so a run saves its state without its map
-  (DN18).
+  (DN18). **Each dungeon has one seed for good** (SP38, Q20): every party and every run walks the forest's same five
+  floors, and the rooms seen are the dungeon's, shared.
+- **Runs belong to parties** (SP36): the active party's run, its Springs and its chests are its own; the travelers grow
+  after every won fight, and a level gained mid-run raises what she carries.
 - **A floor** is 5–8 rooms from the forest's 18 designs, placed in slots on a 4 × 4 grid and joined by one-tile corridors,
   as a random tree with now and then one loop.
 - **Every walkable tile and every piece is reachable** from the floor's entrance: checked on every floor, and tested over
@@ -15,31 +18,36 @@
 
 ## Playing a run (Q11)
 
-The world map → **The forest**, or Home's **Continue the forest · floor n** with a run open. The five walk the generated
-floor in single file (Q6), the inn's chosen leader in front (Q12), on ChatGPT's forest kit (Q7, uma-art 2.23.0; the stand-in only while its page loads).
+The world map → **The forest**, or Home's **Continue the forest · floor n** with the active party's run open. A new run
+walks the forest's one seed (`warrior-1a`, seed 20,261,108). The five walk the floor in single file (Q6), the party's
+leader in front (the inn, Q12), on ChatGPT's forest kit (Q7, uma-art 2.23.0; the stand-in only while its page loads).
 
 | | |
 |---|---|
-| **The screen** | The floating stick on the left half; **Dash**; **A** (Interact), with what it would do over it ("Go down", "Spring", "Open"…); **Explore**; **II** for the pause menu. Top: the floor and its level, the danger meter; the party strip (each Uma's HP and MP) |
+| **The screen** | The floating stick on the left half; **Dash**; **A** (Interact), with what it would do over it ("Go down", "Spring", "Open"…); **Explore**; **II** for the pause menu. Top: the floor and its foes' level, the danger meter; the party strip (each Uma's level, HP and MP) |
 | **Random fights** (DN7) | The danger meter fills with distance walked: full after **28 tiles** on Normal, 1.5× as fast dashing. Full starts a fight and empties the meter. **The start room is safe.** A fight's foes come from `fightSeed(seed, floor, fightCount)`, so a run meets the same foes however often it's reopened |
 | **Encounters** (DN8) | **Normal** or **Half** (half the fill), in the pause menu, remembered on this phone and never in the save |
-| **Fights** | Q9's fight screen, the party at the HP and MP it carries (DN12) and the foes at **the spec's levels by floor** (SP32): a level below the dungeon's on floors 1–2, at it on 3–4 and a level above on 5, never under 1, so the forest (Lv 1) stands at Lv 1, 1, 1, 1 and 2; the mini-boss at the dungeon's level and the boss a level above, their HP growing with the party's skill reach (uma-rpg's D282). The party stands on curve at the same level (Q19) until save v4 gives each traveler her own. The fight's own **II** resumes or **Flees** a random fight, keeping the HP the party has then. **Auto** stays on from one fight to the next |
+| **Fights** | Q9's fight screen, the party at the HP and MP it carries (DN12) and the foes at **the spec's levels by floor** (SP32): a level below the dungeon's on floors 1–2, at it on 3–4 and a level above on 5, never under 1, so the forest (Lv 1) stands at Lv 1, 1, 1, 1 and 2; the mini-boss at the dungeon's level and the boss a level above, their HP growing with the party's skill reach (uma-rpg's D282). **The party stands as its travelers** (Q20): each Uma at her own level, class and Class Rank, on her own outfit's stats from master data (her base stats at her starting stars and her growth rates; the average outfit only until they load), her gear at G0 until Q29's smith. The fight's own **II** resumes or **Flees** a random fight, keeping the HP the party has then. **Auto** stays on from one fight to the next |
 | **Visible foes** (DN9) | Only the mini-boss (floor 3, before the stairs) and the boss (floor 5) stand on the field, as foe cards (Q16's stand-ins). Walking into one starts its fight; no fleeing it; beaten, it's gone for the run. With the chapter open, the boss meets the party with the chapter's scene first, and beating it sets the chapter's boss flag (Q12, [story.md](story.md)) |
-| **Springs** (DN15) | In the start rooms of floors 1 and 3. **A** restores every Uma's HP and MP and revives the fallen, then the Spring recharges for **2 h** (its button shows the wait). A party already well spends nothing |
+| **Growth** (SP18–SP20, Q20) | After every won fight, each Uma standing earns its EXP: (120 + 16 × foe level) ÷ 10, ×1.5 for the mini-boss and ×2.5 for the boss, × the level gap (0.2–1.5), ×2 while she is below her party's average level; and **1.5× it as Job Points**. The downed earn nothing; a lost or fled fight pays nothing; a wipe keeps what was earned. **A level gained mid-run** raises her current HP and MP by the gain in their maximums (no free heal) and shows **Level up! Summoner Lv 2** on the field. A forest fight at Lv 1 pays 14 EXP and 21 JP; Lv 2 takes 136 EXP |
+| **Springs** (DN15, SP34) | In the start rooms of floors 1 and 3. **A** restores every Uma's HP and MP and revives the fallen, then the Spring recharges for **2 h for that party**, wherever its runs are, so ending a run never refills it (its button shows the wait). A party already well spends nothing |
 | **Waystones** (DN16) | One a floor, by its entrance. Walking up to it (1.6 tiles) touches it, and so does arriving down the stairs beside it: it becomes the run's checkpoint |
-| **A wipe** | A lost fight, or a fight that leaves everyone down: the party returns to its last waystone, restored, keeping chests opened, rooms seen and foes beaten |
-| **Chests** (DN22) | **A** opens one, once a run, showing it open. A stand-in reward until Q17's economy: gold (20–60 × the floor), paid into the save at once, and now and then a tonic, into the bag (Q12) |
-| **The Party sheet** (DN13) | The pause menu's **Party** (both uma-kit sheets from the stage's right edge, Q21): each Uma's HP and MP; the Healer's heals and revives cast outside a fight for their MP, through the engine's own code (`castInField`); and the bag's items (Q12): a **Tonic** or a **Revive** on the Uma you pick, a **Party meal** on everyone standing ([town.md](town.md)) |
+| **A wipe** | A lost fight, or a fight that leaves everyone down: the party returns to its last waystone, restored, keeping chests opened, rooms seen, foes beaten, and the EXP and JP its travelers earned |
+| **Chests** (DN22, SP38) | **A** opens one **once for the party, for good**, showing it open: a later run of the same party finds it open. Another party finds its own. A stand-in reward until Q17's economy: gold (20–60 × the floor), paid into the save at once, and now and then a tonic, into the bag (Q12) |
+| **The Party sheet** (DN13) | The pause menu's **Party** (both uma-kit sheets from the stage's right edge, Q21): each Uma's level, EXP toward the next and unspent JP (Q20), HP and MP; the Healer's heals and revives cast outside a fight for their MP, through the engine's own code (`castInField`); and the bag's items (Q12): a **Tonic** or a **Revive** on the Uma you pick, a **Party meal** on everyone standing ([town.md](town.md)) |
 | **Auto-explore** (DN26) | **Explore** walks to the nearest room not yet seen (its reachable tile nearest its middle), then beside the stairs down. It stops near a visible foe (5 tiles), when anyone is under a quarter of her HP (or down), and with the floor explored; it carries on after each random fight. Moving by hand stops it |
 | **Stairs** | **A** by the stairs down: the next floor's entrance. By the entrance: up to the floor before, beside its stairs down, or out of the forest on floor 1 |
 | **Leaving** | **Leave the forest** (or the entrance on floor 1) goes to the world map with the run kept; the inn rests an open run's party. **End the run** (tapped twice) closes it |
-| **Cleared** | The boss beaten: **The forest is cleared**, the run's fights and finds; leaving ends the run and goes to the world map |
+| **Cleared** | The boss beaten: **The forest is cleared**, the run's fights and what the forest's chests gave; leaving ends the run and goes to the world map |
 
-**Saved as save v2** ([architecture.md](architecture.md#the-save)): the run's seed, floor and waystone, each Uma's HP, MP
-and down, chests opened, rooms seen, foes beaten, fights fought and each Spring's last use, **never the position**
-(DN18). A reopened run starts beside its last waystone. Each change is kept on the phone at once and synced 3 s later.
+**Saved in save v4** ([architecture.md](architecture.md#the-save), Q20): on the active party, the run's floor and
+waystone, each Uma's HP, MP and down, foes beaten and fights fought; the party's chests (for good) and Springs (2 h each);
+the dungeon's rooms seen (shared); each traveler's level, EXP and JP. **Never the position** (DN18): a reopened run starts
+beside its last waystone. Each change is kept on the phone at once and synced 3 s later. A run open when save v4 arrived
+keeps its own seed, chests and rooms until it ends; the next run walks the forest's seed.
 
-**Measured as it plays** (R17): each floor played is a measurement of kind `run` (scene `forest-<floor>`), with its
+**Measured as it plays** (R17): each floor played is a measurement of kind `run` (scene `<dungeon>-<floor>`, `warrior-1a-3`
+from Q20), with its
 minutes (fights included, the app hidden left out), its fights and the field's fps, synced with no prompt, for Q13.
 
 **For development:** `/dungeon?debug` shows the run's state and puts the engine and the director on `window.questStage`

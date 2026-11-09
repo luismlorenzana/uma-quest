@@ -7,6 +7,7 @@ import { useEffect, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { APP_BUILD_ID } from '../app/build'
 import { loadMaster, useMaster } from '../master/master'
+import { activeParty } from '@quest/domain'
 import { syncNow, useGame, type SyncStatus } from '../save/game'
 import { useFarmLink, type FarmLink } from './farm'
 
@@ -35,6 +36,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 export function Home() {
   const auth = useAuth()
   const game = useGame()
+  const run = (game.save && activeParty(game.save)?.run) ?? null
   const master = useMaster()
   const farm = useFarmLink()
   const [params] = useSearchParams()
@@ -73,8 +75,8 @@ export function Home() {
             <Row label="Farm">{FARM_WORDS[farm]}</Row>
           </Panel>
           <Button variant="secondary" disabled={game.sync === 'syncing'} onClick={() => void syncNow()}>Sync now</Button>
-          <Button variant="primary" onClick={() => void navigate(game.save?.run ? '/dungeon' : '/town')}>
-            {game.save?.run ? `Continue the forest · floor ${game.save.run.waystone}` : 'Play'}
+          <Button variant="primary" onClick={() => void navigate(run ? '/dungeon' : '/town')}>
+            {run ? `Continue the forest · floor ${run.waystone}` : 'Play'}
           </Button>
           <Button variant="secondary" onClick={() => void navigate('/map')}>World map</Button>
           <Button variant="secondary" onClick={() => void navigate('/test-room')}>Test room</Button>

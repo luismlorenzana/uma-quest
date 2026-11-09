@@ -1,7 +1,7 @@
 // The game store and its sync engine (copied from uma-rpg at 30a322a, its D32 and D260, cut to save v1): the save lives
 // on the device (Dexie) and in a Zustand store; every change writes both and schedules a background sync. Play never
-// waits on the network.
-import { newSave, touched, type Run, type Save } from '@quest/domain'
+// waits on the network. From save v4 (Q20) a run belongs to the active party.
+import { activeParty, newSave, touched, withPartyRun, type PartyRun, type Save } from '@quest/domain'
 import { create } from 'zustand'
 import { conflictEnvelope, saveApi } from '../api/client'
 import { addSafetyCopy, readSaveRow, writeSaveRow } from './db'
@@ -45,7 +45,10 @@ export async function boot(uid: string): Promise<void> {
   useGame.setState({ ...INITIAL, uid, status: 'booting' })
   const row = await readSaveRow(uid)
   if (row) {
-    useGame.setState({ status: 'ready', save: row.save, revision: row.revision, dirty: row.dirty, lastSyncedAt: row.lastSyncedAt })
+    // A save an older app stored here was migrated as it was read (Q20: v3 → v4). It uploads once as it is, so the server
+    // keeps its own backup of the older version; `updatedAt` stays where the player last left it.
+    useGame.setState({ status: 'ready', save: row.save, revision: row.revision, dirty: row.dirty || row.migrated, lastSyncedAt: row.lastSyncedAt })
+    if (row.migrated) await persist()
     void syncNow()
     return
   }
@@ -75,10 +78,13 @@ async function commit(save: Save, syncDelayMs = 0): Promise<void> {
   scheduleSync(syncDelayMs)
 }
 
-/** The player's run changed (Q11): the save holds it at once on the device, and syncs a few seconds later. Moves
- * `account.updatedAt`, as the player's own change. */
-export async function saveRun(run: Run | null): Promise<void> {
-  await changeSave((save) => ({ ...save, run }))
+/** The active party's run changed (Q11, Q20): the save holds it at once on the device, and syncs a few seconds later.
+ * Moves `account.updatedAt`, as the player's own change. `null` ends the run. */
+export async function saveRun(run: PartyRun | null): Promise<void> {
+  await changeSave((save) => {
+    const party = activeParty(save)
+    return party ? withPartyRun(save, party.id, run, Date.now()) : save
+  })
 }
 
 /** Any other change the player makes (Q12: gold, the bag, the leader, the story): the same as a run's. A change that

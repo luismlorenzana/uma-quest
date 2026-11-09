@@ -1,5 +1,5 @@
-import { FOREST_ROOMS, generateDungeon, type Floor, type Run, type Tile } from '@quest/domain'
-import { fullParty, newRun, nextFightSeed, runCarry, runStatus } from '@quest/domain/fight'
+import { FOREST_ROOMS, generateDungeon, newSave, type Floor, type PartyRun, type Tile } from '@quest/domain'
+import { AVERAGE_OUTFIT, fullParty, newRun, nextFightSeed, partyBuilder, runAllies, runCarry, runStatus } from '@quest/domain/fight'
 import { describe, expect, it } from 'vitest'
 import type { ActorSource } from '../sprites/actor'
 import type { FieldFoe } from '../stage/engine'
@@ -7,6 +7,9 @@ import { walkWorld } from '../stage/world/walk'
 import { FOREST, RunDirector, waitWords, type DirectorUi, type FieldEngine, type FightRequest, type FloorStat } from './director'
 
 const T0 = Date.parse('2026-11-08T12:00:00.000Z')
+const SAVE = newSave('u', '2026-11-08T12:00:00.000Z')
+const BUILD = partyBuilder(SAVE.travelers, () => AVERAGE_OUTFIT)
+const IDS = SAVE.parties[0]!.members
 
 /** A stand-in field: the leader stands on tile middles and walks a path tile by tile when told. */
 class FakeField implements FieldEngine {
@@ -31,7 +34,7 @@ class FakeField implements FieldEngine {
   setPath(path: readonly Tile[] | null, onEnd: (() => void) | null = null): void { this.path = path ? [...path] : null; this.onEnd = onEnd }
 }
 
-function setup(run: Run, encounters: 'normal' | 'half' = 'normal') {
+function setup(run: PartyRun, encounters: 'normal' | 'half' = 'normal', won?: DirectorUi['won']) {
   const field = new FakeField()
   const said: string[] = []
   const fights: FightRequest[] = []
@@ -40,10 +43,10 @@ function setup(run: Run, encounters: 'normal' | 'half' = 'normal') {
   const flags = { cleared: false, left: false, exploring: false }
   const ui: DirectorUi = {
     say: (t) => said.push(t), changed: () => undefined, fight: (f) => fights.push(f), exploring: (on) => { flags.exploring = on },
-    cleared: () => { flags.cleared = true }, leave: () => { flags.left = true }, floorDone: (s) => stats.push(s),
+    cleared: () => { flags.cleared = true }, leave: () => { flags.left = true }, floorDone: (s) => stats.push(s), ...(won ? { won } : {}),
   }
   const dungeon = generateDungeon({ id: FOREST.id, biome: FOREST.biome, level: FOREST.level, seed: run.seed, designs: FOREST_ROOMS })
-  const d = new RunDirector(field, dungeon, run, ui, () => ({}) as ActorSource, { encounters, clock: () => now, iso: () => new Date(now).toISOString() })
+  const d = new RunDirector(field, dungeon, run, ui, () => ({}) as ActorSource, { encounters, clock: () => now, iso: () => new Date(now).toISOString(), build: () => BUILD })
   /** Walks the field's path one tile a step; a fight met on the way is won with everyone as they were. */
   const walk = (limit = 10_000) => {
     for (let i = 0; i < limit && field.path; i++) {
@@ -64,7 +67,8 @@ function setup(run: Run, encounters: 'normal' | 'half' = 'normal') {
   return { d, field, said, fights, stats, flags, walk, standBy, tick: (ms: number) => { now += ms } }
 }
 
-const run0 = () => newRun({ dungeonId: FOREST.id, seed: 2026, level: FOREST.level })
+const run0 = () => newRun(SAVE, 'p1', FOREST.id, BUILD)
+const fight = (kind: FightRequest['kind'], run: PartyRun): FightRequest => ({ kind, level: 2, seed: 1, carry: runCarry(run), allies: runAllies(run, BUILD) })
 
 describe('a run on the field', () => {
   it('opens beside the waystone with the start room seen and the meter empty', () => {
@@ -112,10 +116,10 @@ describe('a run on the field', () => {
   it('wipes back to the waystone, restored, keeping what it found (DN16)', () => {
     const t = setup({ ...run0(), floor: 2, waystone: 1, chests: ['1.0'], roomsSeen: ['1.0', '2.0'] })
     t.d.show(2, 'entrance')
-    t.d.fighting = { kind: 'random', level: 2, seed: 1, carry: runCarry(t.d.run) }
+    t.d.fighting = fight('random', t.d.run)
     t.d.fightDone({ outcome: 'loss', carry: [] })
     expect(t.d.run).toMatchObject({ floor: 1, waystone: 1, chests: ['1.0'], roomsSeen: ['1.0', '2.0'], fightCount: 1 })
-    expect(t.d.run.party).toEqual(fullParty(1))
+    expect(t.d.run.party).toEqual(fullParty(BUILD, IDS))
     expect(t.d.floor.floor).toBe(1)
     expect(t.said.at(-1)).toMatch(/fell/)
   })
@@ -128,7 +132,7 @@ describe('a run on the field', () => {
     expect(t.d.prompt(T0)).toBe('Spring')
     t.d.interact()
     expect(t.said.at(-1)).toBe('The Spring restores everyone')
-    expect(runStatus(t.d.run, 1).every((u) => u.hp === u.maxHp)).toBe(true)
+    expect(runStatus(t.d.run, BUILD).every((u) => u.hp === u.maxHp)).toBe(true)
     t.d.interact()
     expect(t.said.at(-1)).toBe('The Spring recharges in 2 h')
     t.d.run = { ...t.d.run, party: t.d.run.party.map((u) => ({ ...u, hp: 1 })) }
@@ -159,7 +163,7 @@ describe('a run on the field', () => {
   })
 
   it('stops Auto-explore before the mini-boss, fights it on contact, and it stays beaten (DN9)', () => {
-    const t = setup({ ...run0(), floor: 3, waystone: 3, party: fullParty(3) })
+    const t = setup({ ...run0(), floor: 3, waystone: 3 })
     t.d.show(3, 'waystone')
     expect(t.field.foes.map((f) => f.kind)).toEqual(['miniboss'])
     t.d.setExplore(true)
@@ -177,12 +181,28 @@ describe('a run on the field', () => {
   })
 
   it('clears the forest when the boss falls', () => {
-    const t = setup({ ...run0(), floor: 5, waystone: 5, party: fullParty(5) })
+    const t = setup({ ...run0(), floor: 5, waystone: 5 })
     t.d.show(5, 'waystone')
-    t.d.fighting = { kind: 'boss', level: 5, seed: 1, carry: runCarry(t.d.run) }
+    t.d.fighting = fight('boss', t.d.run)
     t.d.fightDone({ outcome: 'victory', carry: runCarry(t.d.run) })
     expect(t.flags.cleared).toBe(true)
     expect(t.d.run.beaten).toEqual(['5.boss'])
+  })
+
+  it('pays a win’s growth through the screen, keeping the run it returns, and pays nothing for a flight or a loss (Q20)', () => {
+    const paid: FightRequest['kind'][] = []
+    const t = setup(run0(), 'normal', (f, run) => { paid.push(f.kind); return { ...run, party: run.party.map((u) => ({ ...u, mp: u.mp + 1 })) } })
+    t.d.show(1, 'waystone')
+    const mp = t.d.run.party[0]!.mp
+    t.d.fighting = fight('random', t.d.run)
+    t.d.fightDone({ outcome: 'victory', carry: runCarry(t.d.run) })
+    expect(paid).toEqual(['random'])
+    expect(t.d.run.party[0]!.mp).toBe(mp + 1)
+    t.d.fighting = fight('random', t.d.run)
+    t.d.fightDone({ outcome: 'fled', carry: runCarry(t.d.run) })
+    t.d.fighting = fight('random', t.d.run)
+    t.d.fightDone({ outcome: 'loss', carry: [] })
+    expect(paid).toEqual(['random'])
   })
 
   it('leaves the forest by floor 1’s entrance', () => {

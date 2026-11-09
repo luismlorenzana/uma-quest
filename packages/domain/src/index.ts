@@ -1,12 +1,18 @@
-// uma-quest's rules: pure, no I/O. Q14 brought save v1, Q11 save v2 (the dungeon run), Q12 save v3 (the story, gold, items).
+// uma-quest's rules: pure, no I/O. Q14 brought save v1, Q11 save v2 (the dungeon run), Q12 save v3 (the story, gold, items),
+// Q20 save v4 (travelers, parties, the dungeons' shared state).
 export const GAME = 'uma-quest' as const
 
 export {
-  HOME_TOWN, ITEM_IDS, migrateV1, migrateV2, newSave, parseSave, parseSaveEnvelope, parseSavePut, resolveConflict, SAVE_VERSION, SaveParseError,
-  touched, versionOf,
-  type Account, type Bag, type ItemId, type Run, type RunUma, type Save, type SaveEnvelope, type SavePut, type SaveV1, type SaveV2, type SaveV3,
-  type Story,
+  chestBit, CHESTS_PER_FLOOR, CLASS_IDS, HOME_TOWN, ITEM_IDS, migrateV1, migrateV2, migrateV3, newSave, newTraveler, parseSave, parseSaveEnvelope, parseSavePut, PARTIES_MAX,
+  PARTY_SIZE, RENAMED_PLACES, resolveConflict, SAVE_VERSION, SaveParseError, touched, travelerOf, versionOf,
+  type Account, type Bag, type ClassId, type DungeonState, type HeldClass, type ItemId, type Party, type Run, type RunUma, type RunV3, type Save,
+  type SaveEnvelope, type SavePut, type SaveV1, type SaveV2, type SaveV3, type SaveV4, type Story, type StoryV3, type Traveler,
 } from './save/save'
+export {
+  activeParty, fieldOrderOf, freshRun, joinRun, partyOf, partyRun, SPRING_RECHARGE_MS, withLeader, withPartyRun, type PartyRun,
+} from './save/party'
+export { dungeonInfo, DUNGEONS, FOREST_DUNGEON, type DungeonInfo } from './dungeon/dungeons'
+export { BATCH_1 } from './roster/batch1'
 
 export { batteryPerTenMinutes, MEASUREMENT_MAX_MS, MeasurementParseError, parseMeasurement, type Measurement } from './measure/measurement'
 
@@ -34,7 +40,7 @@ export { actFor, skillChoices, SLICE_PARTY, sliceParty } from './slice/party'
 export { FOREST_BODIES, forestFight, forestFoes, type FightKind, type FoeBody } from './slice/foes'
 
 export {
-  BUBBLES, dueScene, EMOTE_BUBBLE, EMOTES, LINE_MAX, parseChapter, SCENE_FACINGS, ScriptParseError, withFlag,
+  BUBBLES, chapterState, dueScene, EMOTE_BUBBLE, EMOTES, LINE_MAX, parseChapter, SCENE_FACINGS, ScriptParseError, withFlag,
   type Bubble, type CastMember, type Chapter, type Emote, type Scene, type SceneFacing, type Step, type Trigger,
 } from './story/script'
 export { STAND_IN_CHAPTER } from './story/stand-in'

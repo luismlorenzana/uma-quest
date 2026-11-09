@@ -140,7 +140,7 @@ town, five chapter goals, rival and bosses. Private: `content/bibles/` on this m
 | Id | Call |
 |---|---|
 | SP62 | Save v4's shape, strict like v1–v3 |
-| SP63 | Travelers stored once touched; a full game about 25 KB |
+| SP63 | Travelers stored once touched; a whole game maxed about 255 KB, far under 1 MB (measured, D31) |
 | SP64 | Parties own runs, Springs and chests; dungeons own claims, registers and rooms seen |
 | SP65 | Story flags kept per lead; places one list |
 | SP66 | The quest log worked out, never stored |

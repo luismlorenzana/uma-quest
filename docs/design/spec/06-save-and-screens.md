@@ -52,14 +52,15 @@ interface Party {
   leader: OutfitId                       // one of the members; leads the field and the chapter
   at: PlaceId                            // the town it's in, or its run's dungeon
   run: Run | null                        // DN17: one open run a party
-  springs: Record<string, number>        // `<dungeon>.<floor>` → last use (ms); SP34
-  chests: string[]                       // `<dungeon>/<floor>.<n>`, opened for good; SP38
+  springs: Record<string, number>        // `<dungeon>.<floor>` → last use (ms), dropped once ready; SP34
+  chests: Record<DungeonId, number>      // opened for good, one bit a chest: 6 × (floor − 1) + n; SP38 (D31)
   cleared: DungeonId[]                   // for first clears (SP40) and Sweeps (SP41)
 }
 
 interface Run {                          // v3's run, less what moved to the party and the dungeon
   dungeonId: DungeonId
   seed?: number                          // only on a run migrated from v3; new runs use the dungeon's seed
+  chests?: string[]; roomsSeen?: string[] // with seed only: what the migrated run found under its own seed (D31)
   floor: number; waystone: number
   party: { outfitId: OutfitId; hp: number; mp: number; down: boolean }[]
   beaten: string[]; fightCount: number
@@ -69,7 +70,7 @@ interface Run {                          // v3's run, less what moved to the par
 | Id | Call |
 |---|---|
 | SP62 | **Save v4's shape** is the block above: the whole game in one document, every key and bound strict as v1–v3 are (unknown keys refused, ids short strings, numbers whole and bounded) |
-| SP63 | **Travelers are stored once touched:** joining a party, earning EXP or anything else that changes her makes her entry; an absent traveler is Lv 1 in her Way's class at Rank 10 with G0 gear. A full game of 100 is about 25 KB, far under Firestore's 1 MB |
+| SP63 | **Travelers are stored once touched:** joining a party, earning EXP or anything else that changes her makes her entry; an absent traveler is Lv 1 in her Way's class at Rank 10 with G0 gear. *Revised by D31 (Q20), measured:* a new account is about 1.3 KB, band 1 complete (100 travelers at Lv 10, 20 parties) about 105 KB, the whole game maxed (Lv 50, every class, all 50 dungeons) about 255 KB, far under Firestore's 1 MB; each party's chests are one number a dungeon, and a Spring ready again is dropped |
 | SP64 | **Parties own runs, Springs and chests** (SP34, SP36, SP38); **dungeons own claims, registers and rooms seen** (SP38, SP39). A traveler's growth, story progress and path are hers, whatever party she's in |
 | SP65 | **Story flags are kept per lead:** a chapter's flags are stored as `<outfitId>/<flag>`, so two outfits of one character play the same chapter on their own progress (CM2, SP11); `places` stays one list for the whole save (CM24) |
 | SP66 | **The quest log is worked out, never stored:** from each member's `story`, the chapter list (private content), her character's other outfits in the party (CM28) and her level |
