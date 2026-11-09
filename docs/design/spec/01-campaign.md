@@ -131,7 +131,8 @@ by walking all ten of the band's dungeons, which is what sends it beyond its own
 
 Every dungeon's boss room holds its **resident boss** on any run where the lead has no chapter there (CM26).
 
-> *Revised by D34 (2026-11-09):* a resident is a **Boss-tier character** (NIKKE or Azur Lane, the owner's tiers,
+> *Revised by D34 (2026-11-09), and by D35 for the owner's three boss boards (Azur Lane, Genshin Impact, Wuthering
+> Waves):* a resident is a **Boss-tier character** (NIKKE or Azur Lane, the owner's tiers,
 > [the enemy art review](../enemy-art-review.md)), one a dungeon, picked at its batch's review and kept by id in
 > uma-quest's `encounters.ts` ([Q16](../../handoff/tasks/Q16-baseline-enemies.md), [Q34](../../handoff/tasks/Q34-band-1-enemies.md)).
 > The table below, written for monster bodies, survives only for each dungeon's level and kind; its names and bodies are

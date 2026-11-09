@@ -23,9 +23,9 @@ Q39's pipeline in eight batches, so they can land a few at a time while B2 and B
 ## Decisions made
 
 - **Requirements covered:** EN1 for band 1; SP10 and SP14 as D34 revised them.
-- **Each dungeon's cast, as the forest's:** 1 Boss from Azur Lane, 2 Keys (one from each franchise), 4 Regulars (two
-  from each). The owner may change a slot's franchise at its picks; pools may share a Regular or a Key between dungeons,
-  which leaves later batches smaller.
+- **Each dungeon's cast, as the forest's:** 1 Boss from the three boss boards, 2 Keys from Key enemies and 4 Regulars
+  from Regular enemies, each offered in its board's order (D35, uma-platform's TA4), whatever her franchise. Pools may
+  share a Regular or a Key between dungeons, which leaves later batches smaller.
 - **The batches:**
 
   | Batch | Template | Dungeons (Lv) | Characters |
@@ -43,7 +43,8 @@ Q39's pipeline in eight batches, so they can land a few at a time while B2 and B
   `encounters.ts` (Q39), and the game fields it on its next deploy.
 - **The chapter 1 bosses** (SP13, SP14 revised): a chapter's boss is by default the resident Boss of her chapter's
   dungeon, so wave 1's five need no extra art. If Q35's scripts call for a different Boss, a boss batch adds her and Q35
-  places her as the chapter's boss.
+  places her as the chapter's boss. [Q40](Q40-careers.md) (TA3's careers) may change how careers draw their bosses from
+  the boss boards; this default holds for wave 1 until it does.
 - **The owner's steps** are each batch's picks, key review and set review (and a boss batch's layer review), when ChatGPT
   asks.
 - **Not in this packet:** bands 2–5 (Phase 6 copies Q39's templates the same way); splash cut-ins.

@@ -3,6 +3,8 @@
 **uma-platform's private authoring and tools · ChatGPT (tools: either) · M · Needs: Q16 (the baseline proves every step
 once) · Unblocks: Q34 (band 1's enemies, batch by batch), every later band's enemies (Phase 6)**
 
+> **Revised by D35 (2026-11-09):** candidates come from the owner's tier boards (uma-platform's TA4), in four franchises.
+
 ## Why
 
 Q16 carries seven characters from the roster to the forest by hand, once. Band 1 needs about sixty more, and the whole
@@ -20,6 +22,8 @@ townsfolk batches copy UA11. Adding enemies then needs no new code in uma-quest,
   [UA11](https://github.com/luismlorenzana/uma-platform/blob/main/docs/handoff/tasks/UA11-townsfolk-batch.md).
 - [The enemy art review](../../design/enemy-art-review.md) (EN1–EN13), and the private enemy study's job runner and
   receipts in uma-platform's ignored `content/authoring/`.
+- The owner's tier boards: uma-platform's [tiers.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/authoring/tiers.md)
+  (TS1–TS14, TA4) and the private `content/authoring/tiers/plan.json`, the one file the tools read.
 
 ## Decisions made
 
@@ -32,24 +36,26 @@ townsfolk batches copy UA11. Adding enemies then needs no new code in uma-quest,
 
   | Template | Holds | Poses each | Reviews |
   |---|---|---|---|
-  | **Enemy batch** (regulars and keys) | Up to 12 characters (two dungeons' Keys and Regulars), any mix, either franchise | Regular `battle`; Key `battle`, `action`; `break` when the batch says | Picks, key review, set review |
+  | **Enemy batch** (regulars and keys) | Up to 12 characters (two dungeons' Keys and Regulars), any mix, any franchise | Regular `battle`; Key `battle`, `action`; `break` when the batch says | Picks, key review, set review |
   | **Boss batch** | 1–3 Bosses | `battle` (in 3–5 layers), `attack`, `skill`, `break`; `phase` when the batch says | Picks, key review, layer review, set review |
 
-- **A batch manifest** (`batch.json`, private): its kind, the slots it fills (tier, franchise, and the dungeons it's for),
+- **A batch manifest** (`batch.json`, private): its kind, the slots it fills (tier, board, and the dungeons it's for),
   the candidates offered, the owner's picks (by enemy id), and each character's status through the gates.
 - **The stages and gates**, the same for every batch, each recorded in the manifest with the files' hashes:
 
   | Stage | Gate | Who |
   |---|---|---|
-  | **Picked** | The owner chooses from the candidate board (three a slot), or says "you pick" | The owner |
+  | **Picked** | The owner chooses from the candidate board (three a slot, from the tier boards), or says "you pick" | The owner |
   | **Keyed** | The battle pose passes the checks and the owner's key review | ChatGPT, then the owner |
   | **Set** | Every pose (and a boss's layers) passes the checks and the owner's set review on the stage mock | ChatGPT, then the owner |
   | **Published** | In master data's `latest` after candidate, `release:check` and promotion | ChatGPT |
   | **Placed** | The ids added to uma-quest's `encounters.ts` pools | ChatGPT, a one-line uma-quest pull request |
 
 - **The tools,** generalised from the baseline's scripts:
-  - `pnpm enemies:candidates <batch>` builds the candidate board from the roster by the batch's slots, skipping anyone
-    already published or in another open batch;
+  - `pnpm enemies:candidates <batch>` builds the candidate board from `plan.json` by the batch's slots (D35, TA4): a Boss
+    slot offers the top unplaced Boss of each of the three boss boards, highest rank first; a Key or Regular slot the next
+    three on Key enemies or Regular enemies, in authoring order; casts only (SS, S, A), skipping anyone already published
+    or in another open batch. It reads the boards and never ranks: they're the owner's (TS14);
   - `pnpm enemies:run <batch>` runs the authoring jobs, resumable, one receipt a job (its prompt, settings, seed, inputs,
     output hash, time), never overwriting an output;
   - `pnpm enemies:check <batch>` runs Q16's checks (canvases, borders, display targets, anchors, layers re-compositing

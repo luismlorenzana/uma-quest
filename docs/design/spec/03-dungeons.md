@@ -99,7 +99,8 @@ waystone, Spring; end: stairs down and a mini-boss spot; boss: the boss's spot; 
 
 ## 5. The bestiary (SP43–SP44)
 
-> *Revised by D34 (2026-11-09):* the enemies are NIKKE and Azur Lane characters in the owner's three tiers (Boss, Key,
+> *Revised by D34 (2026-11-09), and by D35 for four franchises (Azur Lane, NIKKE, Genshin Impact, Wuthering Waves) picked
+> from the owner's tier boards:* the enemies are NIKKE and Azur Lane characters in the owner's three tiers (Boss, Key,
 > Regular), drawn as a few authored poses each, kept private in master data and placed by id
 > ([the enemy art review](../enemy-art-review.md), EN1–EN13). A dungeon's slots, not its characters, set ranks, roles,
 > elements and weaknesses ([Q25](../../handoff/tasks/Q25-band-1-encounters.md)). The monster families, bodies and colour
