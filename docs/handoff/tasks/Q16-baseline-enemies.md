@@ -15,9 +15,10 @@ real foes**
 > | C | The baseline cast in the game: the key-pose player, the forest's slots | uma-quest, Claude | Waits on A (B for real art; stand-ins until then) |
 >
 > **Revised by D35 (2026-11-09):** the picks come from the owner's tier boards (uma-platform's TA4, P113–P116), read from
-> the private `content/authoring/tiers/plan.json`: Bosses from the three boss boards, Keys from Key enemies, Regulars
-> from Regular enemies. The franchises are four (Azur Lane, NIKKE, Genshin Impact, Wuthering Waves), with no franchise
-> quota a slot. The `enemies` set is generated from those boards.
+> the private `content/authoring/tiers/plan.json`: Bosses from the boss boards, Keys from Key enemies, Regulars
+> from Regular enemies. The franchises are the boards' (Azur Lane, NIKKE, Genshin Impact, Wuthering Waves, and since
+> then Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd and Punishing: Gray Raven: seven boss boards, D38), with no
+> franchise quota a slot. The `enemies` set is generated from those boards.
 
 ## Why
 
@@ -36,8 +37,8 @@ through every step once, so the pipeline that adds the rest (Q39) is built on so
   (image generation for the composition, a local edit model for corrections), its display targets, its costume rules,
   its review boards. Its 30 drafted characters may be picked, but nothing here requires them.
 - The owner's tier boards: uma-platform's [tiers.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/authoring/tiers.md)
-  (TS1–TS14; TA4 is this packet's) and the private `content/authoring/tiers/plan.json` it writes: five enemy boards
-  (Azur Lane, Genshin Impact and Wuthering Waves bosses; Key enemies; Regular enemies), each in authoring order, ranked
+  (TS1–TS14; TA4 is this packet's) and the private `content/authoring/tiers/plan.json` it writes: the enemy boards
+  (seven boss boards; Key enemies; Regular enemies), each in authoring order, ranked
   SS, S, A as its cast. The units' faces, figures and splashes are in `content/authoring/enemies/assets/`; uma-rpg's
   private `enemies.json` holds the Azur Lane and NIKKE units' source data.
 - uma-platform's Uma sprite pipeline: [pipeline.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/sprites/pipeline.md)
@@ -55,15 +56,15 @@ through every step once, so the pipeline that adds the rest (Q39) is built on so
 
   | Slot | How many | Tier and franchise | Drawn poses |
   |---|---|---|---|
-  | The boss (the forest's resident, and the stand-in chapter's boss) | 1 | Boss, from the three boss boards | battle, attack, skill, break; the battle pose in 3–5 layers |
+  | The boss (the forest's resident, and the stand-in chapter's boss) | 1 | Boss, from the boss boards | battle, attack, skill, break; the battle pose in 3–5 layers |
   | Her escorts; the floor-3 group's leader; Key-led random fights | 2 | Key, from Key enemies | battle, action |
   | Random fights | 4 | Regular, from Regular enemies | battle |
 
   Seven characters, 13 poses. A regular's or a Key's break pose and a boss's phase-two pose stay optional in the
   format; the baseline doesn't draw them.
 - **The picks are the owner's, from the tier boards (D35).** Part B prepares a private candidate board from `plan.json`'s
-  casts (SS, S, A): a Boss slot offers the top unplaced Boss of each boss board, highest rank first, so each franchise
-  shows; a Key or Regular slot offers the next three on its board, in authoring order. Whatever the franchise, no quota.
+  casts (SS, S, A): a Boss slot offers the three highest-ranked unplaced Bosses across the boss boards, no two from one
+  board; a Key or Regular slot offers the next three on its board, in authoring order. Whatever the franchise, no quota.
   The study's drafted characters may be picked but aren't required. The owner picks at that first review, or says "you
   pick", which takes the highest-ranked (ChatGPT's recommendation breaks a tie). Picks are recorded privately, by id. A
   board's ranks never ship (TS14).
@@ -83,9 +84,10 @@ through every step once, so the pipeline that adds the rest (Q39) is built on so
     attacks from; a `pivot` per layer;
   - **facing:** right, drawn that way, never mirrored;
   - masters as PNG, the release as lossless WebP.
-- **The `enemies` set in master data:** each unit's id, franchise (`azurlane`, `nikke`, `genshin`, `wuwa`), tier
+- **The `enemies` set in master data:** each unit's id, franchise (one code a franchise on the boards: `azurlane`,
+  `nikke`, `genshin`, `wuwa` and the four boards added since), tier
   (`regular`, `key`, `boss`: the board group she's on when the set is generated) and name, generated from `plan.json`'s
-  five enemy boards (D35). Every unit on them is in the set, whatever her rank, so an id never depends on a ranking.
+  enemy boards (D35). Every unit on them is in the set, whatever her rank, so an id never depends on a ranking.
   uma-rpg (frozen) keeps its own roster, so its PriConne units stay out. **Ids are numeric, opaque and stable** (from
   700001 up, never reused, clear of outfit ids), kept in a private id ledger beside the boards so a unit keeps her id when
   she moves boards. A game can then keep ids in git while every name stays in master data's private release. A published

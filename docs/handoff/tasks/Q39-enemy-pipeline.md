@@ -53,7 +53,7 @@ townsfolk batches copy UA11. Adding enemies then needs no new code in uma-quest,
 
 - **The tools,** generalised from the baseline's scripts:
   - `pnpm enemies:candidates <batch>` builds the candidate board from `plan.json` by the batch's slots (D35, TA4): a Boss
-    slot offers the top unplaced Boss of each of the three boss boards, highest rank first; a Key or Regular slot the next
+    slot offers the three highest-ranked unplaced Bosses across the boss boards (seven by D38), no two from one board; a Key or Regular slot the next
     three on Key enemies or Regular enemies, in authoring order; casts only (SS, S, A), skipping anyone already published
     or in another open batch. It reads the boards and never ranks: they're the owner's (TS14);
   - `pnpm enemies:run <batch>` runs the authoring jobs, resumable, one receipt a job (its prompt, settings, seed, inputs,

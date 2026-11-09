@@ -23,7 +23,7 @@ Q39's pipeline in eight batches, so they can land a few at a time while B2 and B
 ## Decisions made
 
 - **Requirements covered:** EN1 for band 1; SP10 and SP14 as D34 revised them.
-- **Each dungeon's cast, as the forest's:** 1 Boss from the three boss boards, 2 Keys from Key enemies and 4 Regulars
+- **Each dungeon's cast, as the forest's:** 1 Boss from the boss boards, 2 Keys from Key enemies and 4 Regulars
   from Regular enemies, each offered in its board's order (D35, uma-platform's TA4), whatever her franchise. Pools may
   share a Regular or a Key between dungeons, which leaves later batches smaller.
 - **The batches:**

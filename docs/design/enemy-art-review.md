@@ -15,6 +15,11 @@
 > **Revised by D35 (2026-11-09):** the owner's tier boards (uma-platform P113–P116, its TA4) now say who is a Boss, a Key
 > or a Regular, in four franchises: Azur Lane, NIKKE, Genshin Impact and Wuthering Waves. EN1 carries the change; Q16,
 > Q39 and Q34 read the boards.
+>
+> **Revised by D38 (2026-11-09):** fights draw the travelers as adults at a Key's size, facing left, and keep the chibi
+> sprites for the field. EN3 and EN4 carry the change, and [Q44](../handoff/tasks/Q44-adult-traveler-pilot.md) draws one
+> Uma for the owner's review. The boss boards are seven now (uma-platform added Honkai: Star Rail, Zenless Zone Zero,
+> Honkai Impact 3rd and Punishing: Gray Raven); the enemy packets read whatever boards `plan.json` holds.
 
 ## The short answer
 
@@ -116,8 +121,8 @@ is re-run on these slots when Q25 is rewritten.
 |---|---|
 | EN1 | *Revised by D35 (uma-platform's TA4): **four franchises** (Azur Lane, NIKKE, Genshin Impact, Wuthering Waves; female characters to start), each tier drawn from the owner's tier boards (Bosses from the three boss boards, Keys from Key enemies, Regulars from Regular enemies), not by a franchise split.* **Enemies are NIKKE and Azur Lane characters in three tiers** (Boss, Key, Regular), replacing the original-monster bestiary (SP10, SP14, SP43 and SP44 are revised by the rewrite). Recommended split, as the study's encounters: Bosses from Azur Lane (their rigging gives the monumental silhouette); Keys from both (NIKKE's former bosses among them, as round 4 tried); Regulars from both, mixed in each encounter |
 | EN2 | **Private, like the Uma sprites:** enemy keys derive from franchise art, so they live in master data's private release (a new family, `enemy-keys`), never in uma-art or git. uma-quest loads them by enemy id, and names come from master data at run time. The enemy roster (id, franchise, tier) becomes master data, published by uma-platform |
-| EN3 | **Display sizes** at 844 × 390, the study's: Regular figure 112 px, Key about 140, Boss figure about 180 with rigging up to 300 in a 360 px frame; the party stays 69 |
-| EN4 | **Textures at the study's authored size,** drawn with linear filtering and mipmaps at those display sizes: Regular 512 × 768, Key 640 × 768, Boss 768 × 768 (up to 1024 × 1024). HD4's one texel a device pixel stays the rule for travelers and kits; enemies are authored HD keys, shown as the owner judged them |
+| EN3 | *Revised by D38 for travelers: in fights each Uma is an adult key set at a Key's size (figure about 140), facing left, drawn with linear filtering like the enemies; the chibi sprites stay outside fights ([Q44](../handoff/tasks/Q44-adult-traveler-pilot.md) pilots it).* **Display sizes** at 844 × 390, the study's: Regular figure 112 px, Key about 140, Boss figure about 180 with rigging up to 300 in a 360 px frame; the party stays 69 |
+| EN4 | *Revised by D38 for travelers: in fights each Uma is an adult key set at a Key's size (figure about 140), facing left, drawn with linear filtering like the enemies; the chibi sprites stay outside fights ([Q44](../handoff/tasks/Q44-adult-traveler-pilot.md) pilots it).* **Textures at the study's authored size,** drawn with linear filtering and mipmaps at those display sizes: Regular 512 × 768, Key 640 × 768, Boss 768 × 768 (up to 1024 × 1024). HD4's one texel a device pixel stays the rule for travelers and kits; enemies are authored HD keys, shown as the owner judged them |
 | EN5 | **Regulars: one battle key** (+ the damaged key for Break), animated by code |
 | EN6 | **Keys: two keys,** battle and action (+ damaged), animated by code. The slot gives the variation, not new art |
 | EN7 | **Bosses: four keys** (battle, attack, skill, break; a fifth for phase two), the battle key split into 3–5 layers for rigid layer motion; effects separate |
