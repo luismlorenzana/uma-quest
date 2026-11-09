@@ -84,9 +84,9 @@ town, five chapter goals, rival and bosses. Private: `content/bibles/` on this m
 | SP24 | A class's ladder: depths every ten ranks, the branch at 20 with skills at 20, 30 and 40, capstone and mastery at 50 |
 | SP25 | Branches, skills, capstones and masteries are written in Phase 6; Phase 5 needs depths 1 and 2 only |
 | SP26 | Stats from her outfit's own base and growth (master data), her class's leans and her build, replacing the frozen table |
-| SP27 | Extra Stats and the signature accessory fold into level growth |
+| SP27 | Extra Stats fold into level growth on uma-rpg's opening levels; her class's Limit Break from Lv 5 |
 | SP28 | Weapons: ten kinds at G0, grades serve every class, uma-rpg's Tier 1 might, one line a kind |
-| SP29 | Armor: one suit, G0–G10, bought at shops |
+| SP29 | Armor: one suit, G0–G10, worth uma-rpg's armor and preset accessories, bought at shops |
 | SP30 | The balance bar: on-curve party wins 80% on Auto and beats both bosses at bands 1, 3 and 5; the build moves, never the foe builder |
 
 ### Part 3: dungeons

@@ -19,8 +19,8 @@
 - **A class's ladder:** its trees deepen every ten ranks; at Rank 20 she picks its branch, with a skill at 20, 30 and 40;
   at Rank 50 its capstone and mastery.
 - **Stats come from her own outfit:** uma-rpg's formula on her base stats and growth rates from master data, her class's
-  leans, her weapons and her armor. Uma-rpg's Extra Stats and signature accessory fold into level growth, so there's
-  nothing extra to manage.
+  leans, her weapons and her armor. uma-rpg's Extra Stats fold into level growth and its accessories into the armor suit,
+  so there's nothing extra to manage.
 
 <!-- figure: exp-curve -->
 
@@ -141,19 +141,20 @@ Skill Ranks rise by themselves every two Class Ranks (×0.95 → ×1.05), as in 
 
 | Source | What it adds | uma-rpg's version |
 |---|---|---|
-| **Level growth** (folded) | Extra Stats' Tier 1 totals at Lv 50, reached evenly from Lv 1 (the bonus at Lv *L* is the total × (*L* − 1) ÷ 49), and +0.2 ATK and M.ATK a level | The Planet and its moons, bought with jewels; the signature accessory |
+| **Level growth** (folded) | Extra Stats' Tier 1 nodes, each opening at the level uma-rpg's jewel did (the Planet's at Lv 1, 11, 21, 31, 41; each moon's at Lv 6, 16, 26, 36, 46), to the same totals at Lv 50; and her class's own Limit Break from Lv 5, its Bond growing with her level | The Planet and its moons, bought with jewels; a Limit Break inherited from a Hero |
 | **Weapons** | Might by grade on each slotted kind (G1 1 … G10 68) | The same (Tier 1's row) |
-| **Armor** | One suit, G0–G10: per grade +15 HP, +4 DEF, +4 M.DEF, +3 MP, +1.2% evasion | Five slots |
+| **Armor** | One suit, G0–G10: per grade +15 HP, +4 DEF, +4 M.DEF, +3 MP, +1.2% evasion; 5 × ⌈grade ÷ 2⌉ + 2 × grade offense to her class's channel, and 2 × grade flat offense on her lead kind | Five slots and three preset accessories (two stat ones and an Orb) |
 
-Templates and accessories aren't in uma-quest: what makes each traveler herself is her outfit's base and growth, her Way
-and her story.
+Templates, accessories and Heroes aren't in uma-quest: what makes each traveler herself is her outfit's base and growth,
+her Way and her story. At Lv 1–10 this build is exactly uma-rpg's balance member, the slice's frozen table, Class Rank aside
+(Q19 tests it).
 
 | Id | Call |
 |---|---|
 | SP26 | **Stats replace the slice's frozen table** (D20): uma-rpg's formulas at tier 1 on her outfit's own base stats and growth rates from master data, her class's leans, and the build above |
-| SP27 | **Extra Stats and the signature accessory fold into level growth:** the same totals at Lv 50, reached evenly, with no jewels, map or slots. That keeps her on the curve the foes were built for, with nothing to manage |
+| SP27 | **Extra Stats fold into level growth** on uma-rpg's own opening levels, to the same totals, with no jewels, map or slots; her class's Limit Break is hers from Lv 5. That keeps her exactly on the curve the foes were built for, with nothing to manage (revised by D28 from "reached evenly" and "the signature accessory", which the balance member never wore) |
 | SP28 | **Weapons:** all ten kinds hers from Lv 1 at G0; a kind's grade serves every class that slots it; might by grade as uma-rpg's Tier 1; one straight line a kind (weak ×1.3), without uma-rpg's Tier 2 and 3 weapon branches; raised at the smith with dungeon materials ([part 4](04-economy.md)) |
-| SP29 | **Armor:** one suit a traveler, G0–G10, at uma-rpg's armor rate a grade, bought at shops ([part 4](04-economy.md)) |
+| SP29 | **Armor:** one suit a traveler, G0–G10, a grade worth uma-rpg's five armor pieces and its preset's three accessories at that grade, bought at shops ([part 4](04-economy.md)) |
 
 ## 5. The yardstick (SP30)
 

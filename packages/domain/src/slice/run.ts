@@ -7,7 +7,8 @@ import { castInField, fieldSkills, type FieldCastError, type FieldSkill, type Fi
 import type { BattleAlly } from '../rpg/battle/types'
 import type { RpgNodeRef } from '../rpg/rules'
 import { fightSeed, mix, rng } from '../dungeon/rng'
-import { SLICE_LEVELS, sliceParty } from './party'
+import { sliceParty } from './party'
+import { LEVEL_MAX } from '../growth/exp'
 
 /** A dungeon's floors. */
 export const RUN_FLOORS = 5
@@ -23,10 +24,12 @@ export const LOW_HP = 0.25
 export type Encounters = 'normal' | 'half'
 export type FightOutcome = 'victory' | 'loss' | 'fled'
 
-/** The level a floor's fights stand at, the party's and the foes' alike: the dungeon's on floor 1, one more each floor
- * down (D22), a stand-in until the design spec's growth (Q17). */
+/** The level a floor's foes stand at in a dungeon at `dungeonLevel` (the spec's SP32): a level below on floors 1–2, at it
+ * on 3–4, a level above on floor 5, never under 1; so the mini-boss (floor 3) is at the dungeon's level and the boss
+ * (floor 5) a level above. The slice's party stands at the same level until save v4 (Q20) gives each traveler her own. */
 export function floorLevel(dungeonLevel: number, floor: number): number {
-  return Math.min(SLICE_LEVELS.max, Math.max(SLICE_LEVELS.min, dungeonLevel + floor - 1))
+  const offset = floor <= 2 ? -1 : floor <= 4 ? 0 : 1
+  return Math.min(LEVEL_MAX + 1, Math.max(1, dungeonLevel + offset))
 }
 
 const umaOf = (a: BattleAlly): RunUma => {

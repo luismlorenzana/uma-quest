@@ -49,6 +49,9 @@ anything, and turns on growth: fights now pay EXP and JP to the travelers, and l
   for good, and its rooms seen go to the dungeon, shared (SP38).
 - **The forest's fixed seed:** `warrior-1a` gets one seed in its data, so every new run walks the same five floors; Q24
   adds the other nine dungeons' seeds.
+- **Each traveler on her own outfit** (moved here from Q19, D28): the party in fights is built by Q19's `travelerAlly` from
+  her outfit's base stats at her starting stars (`stats.star<rarity>`) and growth rates (`growthRatePercents` ÷ 100) in
+  master data's `outfits` set, which the web already reads; the run's functions take the travelers instead of a level.
 - **Growth goes live:** after every won fight, each standing Uma earns `fightExp` and `fightJp` (Q19) into her traveler
   entry; a level gained raises her current HP and MP by the gain (SP19); a wipe keeps what was earned (SP35). The party
   in fights now stands at **each traveler's own level** with her own class and rank, her gear at G0 until Q29's smith.

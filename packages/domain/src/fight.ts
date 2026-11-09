@@ -5,7 +5,11 @@ export * from './rpg/battle'
 export * from './rpg/battle/field'
 export { BATTLE_ENGINE_VERSION } from './rpg/battle/caps'
 export { rpgFoe, RPG_FOE_ROLES, type RpgFoeRole } from './rpg/campaign/enemies'
-export { actFor, skillChoices, SLICE_LEVELS, SLICE_PARTY, sliceParty } from './slice/party'
+export { actFor, skillChoices, SLICE_PARTY, sliceParty } from './slice/party'
+export {
+  armorPoints, AVERAGE_OUTFIT, foldedPoints, GRADE_MAX, leadKind, MIGHT_BY_GRADE, onCurveAlly, onCurveGrade, PROWESS_SPLIT, travelerAlly,
+  type OutfitStats, type TravelerBuild,
+} from './growth/build'
 export { FOREST_BODIES, forestFight, forestFoes, type FightKind, type FoeBody } from './slice/foes'
 export {
   afterFight, beatFoe, castOnRun, changeFloor, chestId, chestReward, DANGER_TILES, DASH_DANGER, fillDanger, floorLevel, foeId, fullParty, isBeaten,

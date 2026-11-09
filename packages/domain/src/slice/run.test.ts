@@ -37,8 +37,9 @@ describe('a new run', () => {
     const save = { ...newSave('u', T0), run: run0() }
     expect(parseSave(JSON.parse(JSON.stringify(save)))).toEqual(save)
   })
-  it('stands a level deeper each floor (D22)', () => {
-    expect([1, 2, 3, 4, 5].map((f) => floorLevel(LEVEL, f))).toEqual([1, 2, 3, 4, 5])
+  it("stands its foes a level below the dungeon's on floors 1–2, at it on 3–4 and a level above on 5, never under 1 (SP32)", () => {
+    expect([1, 2, 3, 4, 5].map((f) => floorLevel(LEVEL, f))).toEqual([1, 1, 1, 1, 2])
+    expect([1, 2, 3, 4, 5].map((f) => floorLevel(25, f))).toEqual([24, 24, 25, 25, 26])
   })
 })
 

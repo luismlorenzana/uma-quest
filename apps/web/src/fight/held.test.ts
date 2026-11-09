@@ -1,9 +1,9 @@
-import { SLICE_LEVELS, sliceParty } from '@quest/domain/fight'
+import { sliceParty } from '@quest/domain/fight'
 import { describe, expect, it } from 'vitest'
 import { heldFrames } from './held'
 
 /** Every weapon the slice's five carry at any level. */
-const weapons = [...new Set(Array.from({ length: SLICE_LEVELS.max }, (_, i) => sliceParty(i + 1)).flat().flatMap((a) => a.weapons))]
+const weapons = [...new Set([1, 10, 20, 30, 40, 50].map((lv) => sliceParty(lv)).flat().flatMap((a) => a.weapons))]
 
 describe("UA8's held items (Q18)", () => {
   it('has a frame with a grip inside its cell for every weapon the slice carries', () => {

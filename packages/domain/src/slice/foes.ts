@@ -6,6 +6,9 @@ import type { RpgElement } from '../rpg/kinds'
 import type { BattleEnemy, BattleInput, EnemyRank } from '../rpg/battle/types'
 import { BATTLE_ENGINE_VERSION } from '../rpg/battle/caps'
 import { rng } from '../dungeon/rng'
+import { RPG_SKILL_POWER } from '../rpg/node-identity'
+import { onCurveRank } from '../growth/jp'
+import { depthsOpen } from '../growth/ways'
 
 export interface FoeBody { castId: string; rank: EnemyRank; role: RpgFoeRole; element: RpgElement; weaknesses: BattleEnemy['weaknesses'] }
 
@@ -19,10 +22,18 @@ export const FOREST_BODIES: Readonly<Record<string, FoeBody>> = {
 }
 const REGULARS = ['forest-beetle', 'forest-wolf', 'forest-sprout'] as const
 
+/** The skill power an on-curve party reaches at a level, against the depth 2 every traveler starts with (uma-rpg's D282, as
+ * its `rpgChapterReach` from its Tier 0's depth 1; on uma-quest's Class Rank curve, Q19): a mini-boss's and a boss's HP grow
+ * with it, since that is where the party's MP goes. 1 in band 1, so the slice's bosses stay as D22 measured them. */
+export const foeReach = (level: number): number =>
+  RPG_SKILL_POWER[depthsOpen(onCurveRank(Math.min(50, Math.max(1, level)))) - 1]! / RPG_SKILL_POWER[1]!
+
 function foe(body: FoeBody, id: string, level: number, version: number): BattleEnemy {
   const shields = rpgFoeShields(version)
   const shield = body.rank === 'boss' ? shields.boss : body.rank === 'sub-boss' ? shields.subBoss : 3
-  return rpgFoe({ id, castId: body.castId, element: body.element, role: body.role, rank: body.rank, level, shield, weaknesses: body.weaknesses }, version)
+  const reach = body.rank === 'regular' ? undefined : foeReach(level)
+  return rpgFoe({ id, castId: body.castId, element: body.element, role: body.role, rank: body.rank, level, shield, weaknesses: body.weaknesses,
+    ...(reach ? { reach } : {}) }, version)
 }
 
 export type FightKind = 'random' | 'miniboss' | 'boss'

@@ -17,8 +17,8 @@ function auto(input: BattleInput): BattleState {
 }
 
 describe("the slice's party (Q9)", () => {
-  it('fights at every level from 1 to 10, named by outfit id, the Warrior first', () => {
-    for (let lv = 1; lv <= 10; lv++) {
+  it('fights at every level of the climb, named by outfit id, the Warrior first', () => {
+    for (const lv of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 40, 50]) {
       const party = sliceParty(lv)
       expect(party.map((a) => a.id)).toEqual(SLICE_PARTY.map((p) => String(p.outfitId)))
       expect(party.map((a) => a.classId)).toEqual(['brawler', 'cleric', 'mage', 'summoner', 'spellblade'])

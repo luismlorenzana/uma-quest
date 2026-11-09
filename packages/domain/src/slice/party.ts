@@ -1,6 +1,8 @@
-// The slice's party in a fight (Q9, D19): batch 1's five (SL3) as the Tier 1 classes of their callings, at a level's stats
-// from a frozen table, carrying HP and MP from the run (DN12). And the acts a player picks, made valid for the engine,
-// pairs included (a Spell Blade's and a Summoner's act is one weapon half and one tome half).
+// The slice's party in a fight (Q9, D20; Q19): batch 1's five (SL3) as the Tier 1 classes of their callings, on curve at a
+// level (growth's build, the spec's SP30: the average outfit, all JP into her class, weapons and armor at the band's
+// grades), carrying HP and MP from the run (DN12). Save v4 (Q20) puts each traveler on her own outfit, level and class.
+// And the acts a player picks, made valid for the engine, pairs included (a Spell Blade's and a Summoner's act is one
+// weapon half and one tome half).
 import { rpgHand } from '../rpg/rules'
 import { isRpgTome } from '../rpg/kinds'
 import type { RpgNodeRef, RpgWeapon } from '../rpg/rules'
@@ -8,7 +10,8 @@ import type { BattleAction, BattleAlly, BattleHalf } from '../rpg/battle/types'
 import { battleSkillFor } from '../rpg/battle/skills'
 import { BATTLE_ENGINE_VERSION } from '../rpg/battle/caps'
 import { rpgNode } from '../rpg/catalog'
-import { SLICE_PARTY_TABLE } from './party-table'
+import { LEVEL_MAX } from '../growth/exp'
+import { onCurveAlly } from '../growth/build'
 
 /** Batch 1 in party order (SL3), the Warrior leading at the front. */
 export const SLICE_PARTY = [
@@ -18,18 +21,14 @@ export const SLICE_PARTY = [
   { outfitId: 111501, calling: 'summoner', classId: 'summoner' },
   { outfitId: 113401, calling: 'spellblade', classId: 'spellblade' },
 ] as const
-export const SLICE_LEVELS = { min: 1, max: 10 } as const
 
-/** The five at a level (1–10), each named by her outfit id; `carry` gives each her run's HP and MP (DN12). */
+/** The five on curve at a level (1–50), each named by her outfit id; `carry` gives each her run's HP and MP (DN12). */
 export function sliceParty(level: number, carry: readonly { id: string; hp: number; mp: number }[] = []): BattleAlly[] {
-  const lv = Math.min(SLICE_LEVELS.max, Math.max(SLICE_LEVELS.min, Math.round(level)))
-  return SLICE_PARTY_TABLE[String(lv)]!.map((ally, i) => {
-    const id = String(SLICE_PARTY[i]!.outfitId)
+  const lv = Math.min(LEVEL_MAX, Math.max(1, Math.round(level)))
+  return SLICE_PARTY.map((m) => {
+    const id = String(m.outfitId)
     const c = carry.find((x) => x.id === id)
-    const base: BattleAlly = { ...(JSON.parse(JSON.stringify(ally)) as BattleAlly), id }
-    if (!c) return base
-    const hp = Math.min(Math.max(0, Math.round(c.hp)), base.stats.hp), mp = Math.min(Math.max(0, Math.round(c.mp)), base.stats.mp)
-    return hp >= base.stats.hp ? { ...base, mp } : { ...base, hp, mp }
+    return onCurveAlly(m.classId, lv, id, c ? { hp: c.hp, mp: c.mp } : undefined)
   })
 }
 

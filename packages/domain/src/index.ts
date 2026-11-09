@@ -25,7 +25,12 @@ export { FLOOR_PLAN, floorProblems, generateDungeon, generateFloor, MAX_ATTEMPTS
 export { fightSeed, mix, rng, type Rng } from './dungeon/rng'
 export { exploreGoal, pathTo, roomAt, stepsFrom, type ExploreGoal } from './dungeon/explore'
 
-export { actFor, skillChoices, SLICE_LEVELS, SLICE_PARTY, sliceParty } from './slice/party'
+export {
+  expFromOne, expToNext, EXP_DIVISOR, FIGHT_EXP, fightExp, GAP_MAX, GAP_MIN, gainExp, LEVEL_MAX, levelGap, partyAverage, type GrowthFight,
+} from './growth/exp'
+export { fightJp, JP_PER_EXP, jpToRank, onCurveRank, OPEN_CLASS_JP, RANK_MAX, RANK_OPEN, raiseRank, rankCost, type RankError } from './growth/jp'
+export { depthsOpen, isWay, openClass, WAY_START, WAY_TIER0, wayClasses, WAYS, type OpenError, type Way } from './growth/ways'
+export { actFor, skillChoices, SLICE_PARTY, sliceParty } from './slice/party'
 export { FOREST_BODIES, forestFight, forestFoes, type FightKind, type FoeBody } from './slice/foes'
 
 export {
