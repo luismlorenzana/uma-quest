@@ -19,16 +19,18 @@ packet pins the town kit and builds the town from it, so Q13's play shows both r
 
 ## Decisions made
 
-- **The pin:** uma-art 2.24.0 in the web and the domain (both kits are in it, so the forest is unchanged).
-- **`kit-town` parsed and checked** like the forest's (`parseKitAtlas`, refused if `kitMissing` finds a gap), loaded once,
+- **The pin:** uma-art 2.24.0 in the web and the domain (both kits are in it, so the forest is unchanged). Q23's Hub
+  uses the same kit (SP5).
+- **`kit-town-warrior` parsed and checked** like the forest's (`parseKitAtlas`, refused if `kitMissing` finds a gap), loaded once,
   nearest filtering; the town builds on the stand-in until its page arrives, then rebuilds on it (`setKit('town', …)`).
-- **Prop names:** the town design keeps its names; the builder's lookup maps `stall` → `stall-1` and `flowers` →
-  `flower-box`, tested so a missing frame fails loudly.
+- **Prop names:** the Warrior town's two props that differ are renamed to the kit's names (`stall` → `stall-1`,
+  `flowers` → `flower-box`), and the stand-in draws the new names, so no lookup table sits between a design and its kit
+  (Q23's towns name only the kit's props too). A test fails loudly on any prop a design names that the kit lacks.
 - **Size:** a page over 3 MB stays out of the install like the forest's and is cached on first use.
 
 ## Do
 
-1. Pin 2.24.0; add the town kit to `kits.ts`; the prop-name map; tests (parses, nothing missing, every prop the town names
+1. Pin 2.24.0; add the town kit to `kits.ts`; rename the two props; tests (parses, nothing missing, every prop the town names
    has a frame).
 2. The town screen and the test room's test town load it; the engine rebuilds on it.
 3. Check in the preview: the town drawn from the kit (on a canvas fallback, as the preview can't screenshot WebGL), the
@@ -38,7 +40,7 @@ packet pins the town kit and builds the town from it, so Q13's play shows both r
 ## Done when
 
 - `pnpm lint`, `pnpm test` and `pnpm build` pass; main JS under 180 KB; the install stays small.
-- In the preview the town builds from `kit-town` with no errors.
+- In the preview the town builds from `kit-town-warrior` with no errors.
 
 ## Deliver
 
