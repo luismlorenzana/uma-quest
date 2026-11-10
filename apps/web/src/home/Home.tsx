@@ -79,6 +79,7 @@ export function Home() {
             {run ? `Continue the forest · floor ${run.waystone}` : 'Play'}
           </Button>
           <Button variant="secondary" onClick={() => void navigate('/map')}>World map</Button>
+          <Button variant="secondary" onClick={() => void navigate('/album')}>Album</Button>
           <Button variant="secondary" onClick={() => void navigate('/test-room')}>Test room</Button>
         </div>
       </main>

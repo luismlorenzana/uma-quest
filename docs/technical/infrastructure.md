@@ -52,7 +52,8 @@ There is no single bucket of art. Each kind lives where its rules put it; all bu
 | What | Where | Open it |
 |---|---|---|
 | **Original art and master data** (portraits, busts, chibi sprite sets, game data) | uma-platform's private release, `gs://uma-platform-master-data/` (`files/`, `manifests/`, `channels/`); uma-quest reads it through `/api/master/…` | [Cloud console: uma-platform-master-data](https://console.cloud.google.com/storage/browser/uma-platform-master-data) |
-| **Adult battle source art** (the approved sets as ChatGPT published them, wave 2) | `gs://uma-platform-master-data/source-art/adult-travelers/batch-2/` (Q46); wave 1's (Q44, Q46 batch 1) stays in uma-platform's private authoring folder on the Mac | same bucket, `source-art/` |
+| **Adult battle source art** (the owner-approved sets) | `gs://uma-platform-master-data/source-art/adult-travelers/batch-1/` (wave 1: Q44's pilot, Q46's batch 1 and the owner's reference renders; Q52) and `…/batch-2/` (wave 2, ChatGPT's Q46); each an archive with its inventory, manifest and `latest` channel | same bucket, `source-art/` |
+| **See it all** | The game's **Album** (Home → Album, `/album`, Q52): the adult travelers' keys and faces, every Uma's master data art | [the Album](https://uma-quest.web.app/album) |
 | **The adult key pack the game plays** | `gs://uma-quest-content/traveler-keys/` (`index.json`, `sets/`, `pages/`), built from the approved sets (Q45) | [Cloud console: uma-quest-content](https://console.cloud.google.com/storage/browser/uma-quest-content) |
 | **Original kits** (forest, Warrior town, held weapons; uma-art) | Bundled in the site from the `@luismlorenzana/uma-art` package, uma-platform's GitHub release | the site's `/assets/` |
 | **uma-rpg's private content** | `gs://uma-rpg-content` (not uma-quest's; never touched here) | — |
@@ -89,6 +90,7 @@ tiers they share with uma-rpg and uma-farm.
 |---|---|---|---|
 | The key pack in `gs://uma-quest-content` (no new resource) | 6.6 MB stored | 5 GB-months of Standard storage in `us-central1` | $0 |
 | Reading it: quest-api downloads each file once a device, then the phone keeps it | ~3 MB a party, once | 5,000 Class A and 50,000 Class B operations a month; egress to Cloud Run in-region free | $0 |
+| Wave 1's source art in `gs://uma-platform-master-data` (Q52, D46; no new resource) | 0.85 GB, once | 5 GB-months across the account's `us-central1` buckets (all three about 1.8 GB with it) | $0 |
 
 ## Production saves (live since Q14)
 

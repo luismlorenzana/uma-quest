@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Album and art</title>
+<!-- The manual's Album page (docs/game/album.md, Q52, D46) as a desktop page. Schematic figures only: no character art or names. Self-contained, light and dark. -->
+<style>
+  :root {
+    --page: #edf1f6; --panel: #fff; --raised: #f3f6fa; --sunken: #e4eaf2;
+    --ink: #101a24; --ink-soft: #5a6b84; --ink-faint: #8a98ac;
+    --accent: #d39a2b; --accent-wash: #fbf1dd; --info: #2f6fe0; --info-wash: #e3ecfc; --success: #2f7a4f;
+    --success-wash: #e1f1e7; --danger: #c23b33; --danger-wash: #fbe7e5;
+    --hairline: rgb(16 26 36 / 0.08); --hairline-strong: rgb(16 26 36 / 0.16);
+    --radius: 12px; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+      --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+      --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+      --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2c1513;
+      --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+    --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+    --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+    --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2c1513;
+    --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, 'Inter', sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font: 700 24px/1.2 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; margin: 0 0 6px; }
+  h2 { font: 700 17px/1.25 ui-rounded, system-ui, sans-serif; margin: 0 0 10px; }
+  p, li { color: var(--ink-soft); max-width: 86ch; }
+  a { color: var(--info); }
+  code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--sunken); padding: 1px 5px; border-radius: 5px; color: var(--ink); }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 20px; }
+  nav a { font: 600 12px system-ui; padding: 6px 12px; border-radius: 999px; background: var(--sunken); color: var(--ink-soft); text-decoration: none; }
+  .card { background: var(--panel); border-radius: var(--radius); padding: 16px; box-shadow: 0 1px 0 var(--hairline-strong); margin-bottom: 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .scroll { overflow-x: auto; }
+  svg { display: block; width: 100%; height: auto; min-width: 860px; }
+  svg text { font: 12px system-ui, sans-serif; fill: var(--ink); }
+  svg .soft { fill: var(--ink-soft); font-size: 11px; }
+  svg .title { font: 700 13px system-ui, sans-serif; }
+  .box { fill: var(--raised); stroke: var(--hairline-strong); }
+  .box.phone { fill: var(--accent-wash); stroke: color-mix(in srgb, var(--accent) 50%, transparent); }
+  .box.cloud { fill: var(--info-wash); stroke: color-mix(in srgb, var(--info) 40%, transparent); }
+  .box.data { fill: var(--success-wash); stroke: color-mix(in srgb, var(--success) 40%, transparent); }
+  .wire { stroke: var(--ink-faint); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  th { font: 700 12px system-ui; color: var(--ink-soft); background: var(--raised); }
+  td.step { font-weight: 700; white-space: nowrap; }
+  .tag { display: inline-block; font: 700 11px system-ui; padding: 2px 8px; border-radius: 999px; }
+  .tag.push { background: var(--info-wash); color: var(--info); }
+  .tag.adopt { background: var(--success-wash); color: var(--success); }
+  .tag.none { background: var(--sunken); color: var(--ink-soft); }
+  .tag.new { background: var(--accent-wash); color: var(--accent); }
+  .rule { border-left: 3px solid var(--danger); padding: 6px 12px; background: var(--danger-wash); border-radius: 0 8px 8px 0; margin: 6px 0; color: var(--ink); }
+  .phone-mock { width: 260px; border-radius: 28px; background: var(--sunken); padding: 14px; margin: 0 auto; border: 1px solid var(--hairline-strong); }
+  .phone-mock .bar { display: flex; align-items: center; gap: 8px; padding: 6px; border-bottom: 1px solid var(--hairline); }
+  .phone-mock .disc { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #1b1406; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .phone-mock h3 { text-align: center; font: 700 20px ui-rounded, system-ui; margin: 14px 0 10px; }
+  .phone-mock .rows { background: var(--panel); border-radius: 10px; padding: 2px 10px; }
+  .phone-mock .row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--hairline); font-size: 12px; }
+  .phone-mock .row:last-child { border-bottom: 0; }
+  .phone-mock .row span:first-child { color: var(--ink-soft); }
+  .phone-mock .btn { margin-top: 10px; text-align: center; padding: 9px; border-radius: 10px; background: var(--panel); font-size: 12px; font-weight: 600; border: 1px solid var(--hairline-strong); }
+  .note { font-size: 12px; color: var(--ink-faint); }
+  svg.fit { min-width: 0; }
+  .uma { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 1.5; }
+  .trail { stroke: var(--info); stroke-width: 2; fill: none; stroke-dasharray: 6 5; }
+  .cell { fill: none; stroke: var(--hairline-strong); stroke-dasharray: 4 3; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The Album and where the art lives</h1>
+  <p>Q52 · D46 · 2026-11-10. Home → <b>Album</b> (<code>/album</code>), behind the owner's sign-in. Manual: <a href="../album.md">album.md</a>; the fight's use of the adult keys: <a href="fights.html">fights</a>.</p>
+  <nav><a href="#album">The Album</a><a href="#page">A traveler's page</a><a href="#where">Where the art lives</a><a href="#safe">What's safe off this Mac</a></nav>
+
+  <section class="card" id="album">
+    <h2>The Album</h2>
+    <div class="grid2">
+      <svg class="fit" viewBox="0 0 300 420" role="img" aria-label="The Album on a phone: two tabs, Adult travelers and Every Uma, over a grid of tiles">
+        <rect x="10" y="10" width="280" height="400" rx="26" class="box"/>
+        <rect x="26" y="30" width="54" height="22" rx="8" class="box"/><text x="36" y="45" class="soft">Home</text><text x="92" y="46" class="title">Album</text>
+        <rect x="26" y="62" width="120" height="24" rx="12" class="box phone"/><text x="34" y="78" class="soft">Adult travelers · 10</text>
+        <rect x="152" y="62" width="110" height="24" rx="12" class="box"/><text x="162" y="78" class="soft">Every Uma · 272</text>
+        <g>
+          <rect x="26" y="100" width="118" height="140" rx="10" class="box"/><rect x="156" y="100" width="118" height="140" rx="10" class="box"/>
+          <rect x="26" y="250" width="118" height="140" rx="10" class="box"/><rect x="156" y="250" width="118" height="140" rx="10" class="box"/>
+          <ellipse cx="85" cy="150" rx="18" ry="34" class="uma"/><ellipse cx="215" cy="150" rx="18" ry="34" class="uma"/>
+          <ellipse cx="85" cy="300" rx="18" ry="34" class="uma"/><ellipse cx="215" cy="300" rx="18" ry="34" class="uma"/>
+          <text x="52" y="210" class="soft">ready key</text><text x="182" y="210" class="soft">ready key</text>
+          <text x="40" y="228" class="soft">name · outfit title</text><text x="170" y="228" class="soft">name · outfit title</text>
+        </g>
+      </svg>
+      <table>
+        <tr><th>Tab</th><th>What it shows</th></tr>
+        <tr><td><b>Adult travelers</b></td><td>Every traveler with an owner-approved adult battle set (ten: wave 1's five, wave 2's five SS leads), each in her <code>ready</code> key with her weapon</td></tr>
+        <tr><td><b>Every Uma</b></td><td>Every outfit in master data with a portrait (272) as her face crop, the adult ones badged <span class="tag new">Adult</span>, with a search by name, outfit title or id</td></tr>
+        <tr><td>Loading</td><td>Names, titles and art from master data and the key pack at run time, never from git; pictures load as they scroll in, each hash-checked and kept on the device</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="page">
+    <h2>A traveler's page</h2>
+    <p>Tap any tile; the link is <code>/album?o=&lt;outfitId&gt;</code>.</p>
+    <table>
+      <tr><th>Section</th><th>What</th></tr>
+      <tr><td><b>Battle keys</b> <span class="tag new">adult</span></td><td>All twelve keys, put together exactly as the fight draws them (weapon behind or before her at the grip, fingers over the handle, dropped when down), with her set's revision and personality: <code>ready</code> · <code>weary</code> · <code>windup</code> · <code>strike</code> · <code>follow</code> · <code>cast-charge</code> · <code>cast-release</code> · <code>guard</code> · <code>limit</code> · <code>hurt</code> · <code>down</code> · <code>victory</code></td></tr>
+      <tr><td><b>Faces</b> <span class="tag new">adult</span></td><td>The ten standard expressions on her <code>ready</code> key, cropped to her face: <code>default</code> · <code>blink-half</code> · <code>blink-closed</code> · <code>focus</code> · <code>shout</code> · <code>hurt</code> · <code>weary</code> · <code>smile</code> · <code>surprise</code> · <code>worried</code></td></tr>
+      <tr><td><b>Master data</b></td><td>Portrait 512 · bust 256 · face 192 · glass window 512 · chibis A and B · her character's face and four dresses (gym, summer, winter, casual), each with its size</td></tr>
+    </table>
+  </section>
+
+  <section class="card" id="where">
+    <h2>Where the art lives: the global art pack</h2>
+    <p>No new store: <b>uma-platform's master data release is the global Uma art pack</b>, private, versioned and shared by every game, and the adult art sits beside it.</p>
+    <div class="scroll">
+    <svg viewBox="0 0 880 250" role="img" aria-label="Where the art lives: master data and the adult source art in uma-platform's private bucket, the key pack in uma-quest's, both read by quest-api for the Album and fights">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink-faint)"/></marker></defs>
+      <rect x="10" y="20" width="330" height="210" rx="12" class="box data"/>
+      <text x="24" y="44" class="title">gs://uma-platform-master-data (private)</text>
+      <text x="24" y="70">files/ · manifests/ · channels/</text><text x="24" y="88" class="soft">master data: 272 outfits' portraits, busts, faces,</text><text x="24" y="104" class="soft">glass, chibis; 135 characters' faces, 540 dresses; sprites</text>
+      <text x="24" y="134">source-art/adult-travelers/batch-1/</text><text x="24" y="152" class="soft">wave 1: Q44's pilot, Q46's batch 1, the owner's references (Q52)</text>
+      <text x="24" y="182">source-art/adult-travelers/batch-2/</text><text x="24" y="200" class="soft">wave 2: Q46's batch 2 (ChatGPT)</text>
+      <rect x="400" y="20" width="200" height="90" rx="12" class="box cloud"/>
+      <text x="414" y="44" class="title">gs://uma-quest-content</text><text x="414" y="66">traveler-keys/</text><text x="414" y="84" class="soft">the pack fights play (Q45)</text>
+      <rect x="400" y="140" width="200" height="90" rx="12" class="box cloud"/>
+      <text x="414" y="164" class="title">quest-api</text><text x="414" y="186" class="soft">/api/master/… · /api/content/…</text><text x="414" y="204" class="soft">owner guard, hash-checked</text>
+      <rect x="660" y="80" width="200" height="90" rx="12" class="box phone"/>
+      <text x="674" y="104" class="title">The phone</text><text x="674" y="126">Album · fights</text><text x="674" y="144" class="soft">files kept on the device</text>
+      <path class="wire" d="M340 90 C 370 90, 370 185, 398 185"/>
+      <path class="wire" d="M340 165 C 370 165, 370 70, 398 70"/>
+      <path class="wire" d="M500 110 L 500 138"/>
+      <path class="wire" d="M600 185 C 630 185, 630 125, 658 125"/>
+      <text x="345" y="128" class="soft">builds</text>
+    </svg>
+    </div>
+  </section>
+
+  <section class="card" id="safe">
+    <h2>What's safe off this Mac</h2>
+    <table>
+      <tr><th>What</th><th>Where (all private)</th><th>Safe off this Mac</th></tr>
+      <tr><td>Master data's art (portraits, busts, faces, glass, chibis, dresses, sprite sets)</td><td><code>gs://uma-platform-master-data/</code></td><td><span class="tag adopt">Yes</span></td></tr>
+      <tr><td>Wave 1's adult sets and the owner's reference renders</td><td><code>…/source-art/adult-travelers/batch-1/</code></td><td><span class="tag adopt">Yes, since 2026-11-10</span></td></tr>
+      <tr><td>Wave 2's adult sets</td><td><code>…/source-art/adult-travelers/batch-2/</code></td><td><span class="tag adopt">Yes</span></td></tr>
+      <tr><td>The key pack the game plays</td><td><code>gs://uma-quest-content/traveler-keys/</code></td><td><span class="tag adopt">Yes</span></td></tr>
+      <tr><td>ChatGPT's authoring history (prompts, receipts, QA scratch)</td><td>uma-platform's ignored <code>content/authoring/</code></td><td><span class="tag none">No, by choice</span></td></tr>
+      <tr><td>The owner's own studio images</td><td>The owner's character-art studio (its rules keep Claude out)</td><td><span class="tag none">The owner's call</span></td></tr>
+    </table>
+    <p class="note">Each source-art release: one archive of the approved sets, an inventory of every member's SHA-256, a manifest and a <code>latest</code> channel (<code>uma-adult-traveler-source-art-release/1</code>, ChatGPT's format). <code>tools/traveler-keys/archive.py</code> refuses an unapproved set, never overwrites a release and reads every member back after upload.</p>
+  </section>
+</main>
+</body>
+</html>
