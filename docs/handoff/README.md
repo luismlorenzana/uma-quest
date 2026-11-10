@@ -1,6 +1,6 @@
 # Handoff: open work
 
-> **Status: 2026-11-09, after D39.** **The Story Sandbox is built** (D36, Q41), **five stories are at bible depth** (D37, Q43) and **the other fifteen are outlined,** four stories to a town (D39, Q42); Q47, the next six bibles, waits on your read of the outlines. **M1 is met** (Q14). M2's code is in (Q3–Q6); Q7's forest kit is delivered in
+> **Status: 2026-11-09, after D40.** **The Story Sandbox is built** (D36, Q41), **all twenty stories are outlined,** four stories to a town (D39, Q42), and **eleven are at bible depth**, wave 1 complete and wave 2 written (D37, D40, Q43, Q47); Q48 writes wave 3's bibles. **M1 is met** (Q14). M2's code is in (Q3–Q6); Q7's forest kit is delivered in
 > uma-art **2.23.0** (uma-platform P110) and the forest is built from it (Q37, D30). The owner skips the measured plays, and
 > runs record themselves instead (D21). **M3's code is done** (Q8–Q12): the
 > stand-in chapter plays from town to the forest's boss and back, saved as save v4 (Q20), the forest on Q7's kit, the town
@@ -95,7 +95,8 @@ in four layers (skeleton, outline, bible, scripted), each read before the next i
 | Q41 | The Story Sandbox (`pnpm stories`), the SS pack, the setting, 20 skeleton bundles with every SS boss placed once, and the prototype (1108) at bible depth with three scenes | Claude | L | The Studio's SS export ✓ | **Done** (D36) |
 | Q43 | Five stories at bible depth with playable scenes, one of each kind: 1068 (duty), 1129 (ambition), 1108 (revenge), 1115 (freedom), 1067 (legacy); two crossings played from both sides | Claude | L | Q41 ✓ | **Done** (D37) |
 | Q42 | The other fifteen story outlines: five chapters a story with career beats checked against public records, every crossing checked, four stories to a town, and the sandbox's outline checks (SB16) | Claude | M | The owner's read of the five ✓ | **Done** (D39) |
-| Q47 | [Bibles: wave 1's last and wave 2](tasks/Q47-bibles-wave-2.md): 1134, then 1118, 1114, 1133, 1081 and 1116 at bible depth, read before their scenes | Claude | L | Your read of the outlines | **Ready** once you've read them |
+| Q47 | Bibles: wave 1's last (1134) and wave 2 (1118, 1114, 1133, 1081, 1116), each with a public-domain tale | Claude | L | The owner's read of the outlines ✓ | **Done** (D40) |
+| Q48 | [Bibles: wave 3](tasks/Q48-bibles-wave-3.md): 1141, 1106, 1137, 1086 and 1117 at bible depth | Claude | L | — (your notes on the eleven, if any, first) | **Ready** |
 
 ## Across the repos
 
@@ -136,7 +137,7 @@ in four layers (skeleton, outline, bible, scripted), each read before the next i
 | When asked | The looks of the four town kits (Q32) and the four biome kits (Q33); the enemies' picks, key reviews and set reviews (Q16's baseline cast, then each of Q34's batches). The forest (Q7), Warrior town (Q15) and three townsfolk (UA10) are approved |
 | Now | Hand ChatGPT the kit packets [Q32](tasks/Q32-town-kits.md) and [Q33](tasks/Q33-biome-kits.md), and start a uma-platform session on [Q16](tasks/Q16-baseline-enemies.md)'s part A ("Take Q16, part A") |
 | **Q17, now** | **Read the design spec** ([its index page](../design/spec/previews/index.html), seven parts) **and wave 1's five story bibles** (private, on this Mac: `content/bibles/index.html`) |
-| **Now** | **Read the twenty outlines in the Story Sandbox** (D39): each story's road tab (five chapters, their towns, career beats and beats), its relationships, and the World page's town table; a note in any Review tab you want changed. Then [Q47](tasks/Q47-bibles-wave-2.md) writes the next six bibles. A session starts the sandbox for you (`pnpm stories`, then http://127.0.0.1:4320); what it is: [the page](../design/previews/story-sandbox.html) |
+| When you like | **Read the eleven bibles in the Story Sandbox** (D37, D40): each story's Overview (who she is, what she wants, her voice) and each boss's page (want, wound, fight, fate); a note in any Review tab you want changed. Their scenes (ST4) wait on this read; [Q48](tasks/Q48-bibles-wave-3.md)'s bibles don't. A session starts the sandbox for you (`pnpm stories`, then http://127.0.0.1:4320); what it is: [the page](../design/previews/story-sandbox.html) |
 | Q13 | Play the slice |
 
 ## Done
@@ -145,6 +146,7 @@ Packets finished go here, newest first.
 
 | Id | Task | Commit |
 |---|---|---|
+| Q47 | Six bibles (D40): private, in `content/stories/bundles/`: 1134 (closing wave 1) and wave 2's 1118, 1114, 1133, 1081 and 1116, each hero's background, goals, objectives, voice and career echoes, each boss's background, want, wound, voice, fight and fate, a named extra and a public-domain tale; about 8,500 words. In git: the outlined story's overview message. Q48 written ahead | (this commit) |
 | Q42 | The other fifteen story outlines (D39): private, 75 chapters in `content/stories/bundles/`, each with its town, boss, a career beat checked against public records and five or six beats; every crossing checked; each of the 25 regional towns hosts four stories. In git: the sandbox's outline and town checks (SB16), the Stories page's town count and the World page's town table, with tests. Q47 written ahead | `46ab14c` ([CI and deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42734434036)) |
 | Q43 | Five stories at bible depth, one of each kind (D37): private bibles, boss entries, outlines and three or four playable scenes each in `content/stories/bundles/`; two crossings played from both sides | `6768ae1` (docs only, so no CI run) |
 | Q41 | The Story Sandbox (D36, [story-sandbox.md](../design/story-sandbox.md)): `tools/story-sandbox/` with `pnpm stories` (loopback page: stories, a story's road, relationship web, scenes and review, characters, cast, crossings, world map, format, scene player) and `pnpm stories:import` (the Studio export as a private pack with faces, art and public profiles); the bundle model and its checks, tested on invented records. Private, in `content/stories/`: the SS pack (120), the setting, 20 skeleton bundles with all 100 SS bosses placed once, and the 1108 prototype at bible depth with three scenes. Q42 written ahead | `d93be7d` ([CI and deploy](https://github.com/luismlorenzana/uma-quest/actions/runs/42706374103)) |

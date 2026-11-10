@@ -1,6 +1,6 @@
 # uma-quest: the Story Sandbox, and how stories are authored
 
-> **Status: 2026-11-09, D36, the owner's direction; D37 and D39 since (twenty stories at outline or deeper).** The owner asked for story-mode research in text: a local web app
+> **Status: 2026-11-09, D36, the owner's direction; D37, D39 and D40 since (eleven stories at bible depth, nine at outline).** The owner asked for story-mode research in text: a local web app
 > to test storytelling and review story content, grouping each playable Uma with five bosses (one from each boss board,
 > the last from Azur Lane), each hero with her own background, goals and ties to every boss, the bosses tied to each
 > other, Octopath-style themes, menus from a hero to each boss, images, and a plan for a multi-hour story with reused
@@ -153,7 +153,7 @@ same-origin policy, writes only to `reviews.json` from the page itself, and imag
 | ST0b | Four more stories at bible depth beside the prototype, one of each kind, with scenes (D37, Q43) | Claude | — ✓ |
 | ST1 | Your read of the five stories in the sandbox ("these baselines are looking fine") | The owner | — ✓ |
 | ST2 | The other fifteen outlines, checked against the real races, four stories to a town, and the outline checks (D39, Q42) | Claude | — ✓ |
-| ST2b | **Your read of the outlines:** each story's road, its relationships, and the World page's towns; a note in any Review tab you want changed | The owner | ST2 |
-| ST3 | [Q47](../handoff/tasks/Q47-bibles-wave-2.md): the bibles in waves of five, each read before its scenes: wave 1's last (1134), then wave 2's five | Claude, then you | ST2b |
+| ST2b | Your read of the outlines ("everything looks fine, continue") | The owner | — ✓ |
+| ST3 | The bibles in waves of five, each read before its scenes: wave 1's last (1134) and wave 2's five (D40, Q47) ✓; wave 3's five next, [Q48](../handoff/tasks/Q48-bibles-wave-3.md); then the last four | Claude, then you | — |
 | ST4 | Scenes chapter by chapter, played in the sandbox, then moved into the game's chapter files, with the game packet for the steps you liked | Claude | ST3 |
 | ST5 | The dual stories, then a party | Claude | ST4's first wave |

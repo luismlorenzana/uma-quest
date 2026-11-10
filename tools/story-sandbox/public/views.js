@@ -152,7 +152,9 @@ function overviewTab(b, hero) {
         ),
         hb.careerEchoes?.length ? [h('h4', { text: 'Echoes of her real career' }), bullets(hb.careerEchoes)] : null,
       )
-    : h('div', { class: 'panel' }, h('h2', { text: hero.name }), h('p', { class: 'muted', text: 'Skeleton: her bible is not written yet. The five bosses and their ties are set; the background, goals and chapters come when this story is picked up.' }), b.premise ? paras(b.premise) : null)
+    : h('div', { class: 'panel' }, h('h2', { text: hero.name }), h('p', { class: 'muted', text: b.chapters?.length
+      ? 'Outline: her bible is not written yet. Her five chapters are on The road; her background, goals and voice, and each boss’s, come with the bible.'
+      : 'Skeleton: her bible is not written yet. The five bosses and their ties are set; the background, goals and chapters come when this story is picked up.' }), b.premise ? paras(b.premise) : null)
   return h('div', { class: 'two' },
     heroSide,
     h('div', {},
