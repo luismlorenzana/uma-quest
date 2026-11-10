@@ -1,6 +1,6 @@
 # uma-quest: the Story Sandbox, and how stories are authored
 
-> **Status: 2026-11-09, D36, the owner's direction; D37, D39, D40, D42 and D43 since (all twenty stories at bible depth).** The owner asked for story-mode research in text: a local web app
+> **Status: 2026-11-09, D36, the owner's direction; D37, D39, D40 and D42–D44 since (all twenty stories at bible depth; wave 1's chapter 1s playable).** The owner asked for story-mode research in text: a local web app
 > to test storytelling and review story content, grouping each playable Uma with five bosses (one from each boss board,
 > the last from Azur Lane), each hero with her own background, goals and ties to every boss, the bosses tied to each
 > other, Octopath-style themes, menus from a hero to each boss, images, and a plan for a multi-hour story with reused
@@ -155,5 +155,5 @@ same-origin policy, writes only to `reviews.json` from the page itself, and imag
 | ST2 | The other fifteen outlines, checked against the real races, four stories to a town, and the outline checks (D39, Q42) | Claude | — ✓ |
 | ST2b | Your read of the outlines ("everything looks fine, continue") | The owner | — ✓ |
 | ST3 | The bibles in waves, each read before its scenes: wave 1's last (1134) and wave 2 (D40, Q47), wave 3 (D42, Q48), the last four (D43, Q49): all twenty | Claude | — ✓ |
-| ST4 | Scenes chapter by chapter, played in the sandbox, then moved into the game's chapter files, with the game packet for the steps you liked. First: [Q50](../handoff/tasks/Q50-scenes-wave-1-chapter-1.md), wave 1's chapter 1s in full | Claude | Your read of wave 1's five bibles, or your go |
+| ST4 | Scenes chapter by chapter, played in the sandbox, then moved into the game's chapter files, with the game packet for the steps you liked. Wave 1's chapter 1s ✓ (D44, Q50: 21 scenes); their chapter 2s next, [Q51](../handoff/tasks/Q51-scenes-wave-1-chapter-2.md); the game packet after your play | Claude | Your play of the chapter 1s, or your go |
 | ST5 | The dual stories, then a party | Claude | ST4's first wave |
