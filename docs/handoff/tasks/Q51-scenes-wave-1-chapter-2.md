@@ -9,8 +9,8 @@ Unblocks: band 2's story**
 ## Why
 
 Wave 1's chapter 1s are written in full and played (D44, Q50). Chapter 2 is the next band the game builds (CM35: bands
-2–5 with wave 1's chapters 2–5). Wave 1 is **1068, 1067, 1129, 1115 and 1134**; their chapter 2s are at Lanternwood,
-Deepforge, Gullhaven, Mistmoor and Deepforge (D39). D37 wrote one chapter 2 scene for 1067 (`c2-witch`) and one for
+2–5 with wave 1's chapters 2–5). Wave 1 is **1068, 1067, 1129, 1115 and 1134**; their chapter 2s are in the towns `mage-2`,
+`warrior-2`, `spellblade-2`, `healer-2` and `warrior-2` (D39). D37 wrote one chapter 2 scene for 1067 (`c2-witch`) and one for
 1129 (`c2-speech`); the other three have none. 1067's and 1134's chapter 2s share a town but not a race.
 
 ## Context (read first)
