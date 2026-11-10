@@ -8,17 +8,26 @@ import {
 } from 'three'
 import type { BattleCue, BattleInput } from '@quest/domain/fight'
 import { SpriteActor, type ActorSource } from '../sprites/actor'
+import { keyWeaponKind } from '../sprites/keys'
 import { CAMERA_PITCH, cameraOffset, deviceSize, frustum, snapToGrid, spriteStretch, TEXELS_PER_UNIT } from '../stage/camera'
 import { loadedKit, standInKit } from '../stage/world/kits'
 import { standInFoe } from './foeSets'
 import { heldArt } from './held'
+import { KeyActor, type KeySource } from './keyActor'
 import type { Group } from './playback'
+
+/** A unit on the stage: a sprite (the foes, and a traveler whose keys haven't arrived) or an adult traveler's keys (Q45). */
+type FightActor = SpriteActor | KeyActor
 
 /** Where the five stand: the front pair (the Warrior and the Spell Blade) and the back three (hd2d.md §3.2). */
 const ALLY_SLOTS: readonly [number, number][] = [[3.6, -0.6], [6.0, -1.5], [6.4, 0], [6.0, 1.5], [3.8, 0.9]]
 /** Where foes stand, a big one first in the middle of their side. */
 const FOE_SLOTS: readonly [number, number][] = [[-4.2, -0.8], [-4.4, 0.9], [-6.6, -1.6], [-6.8, 0.2], [-6.6, 1.8], [-8.8, -0.8], [-8.8, 1.0], [-10.2, 0]]
 const BIG_SLOT: [number, number] = [-6.0, -0.2]
+/** Where adult travelers stand (Q45, D42): the same order and sides at a Key's size, the front pair and the back three
+ * each on a diagonal one body apart, so every figure reads (Q44's layout findings, D41), heads clear of the speed buttons
+ * and feet clear of the command strip on the 844 × 390 stage. */
+const ADULT_SLOTS: readonly [number, number][] = [[2.2, 0.0], [4.6, -0.6], [5.8, 1.0], [7.0, 2.6], [3.4, 2.4]]
 
 /** How long a cue shown on its own holds the screen at 1×, in ms. */
 export const CUE_MS: Partial<Record<BattleCue['kind'], number>> = {
@@ -33,13 +42,15 @@ export interface FightStageOptions {
   input: BattleInput
   /** Each ally's sprite set, by her id; a missing one draws as a stand-in. */
   party: ReadonlyMap<string, ActorSource>
+  /** Each ally's adult keys, by her id (Q45): she fights in them when present, else in her sprite set. */
+  keys?: ReadonlyMap<string, KeySource>
   reducedMotion: boolean
 }
 
 export class FightStage {
   private readonly scene = new Scene()
   private readonly camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
-  private readonly actors = new Map<string, SpriteActor>()
+  private readonly actors = new Map<string, FightActor>()
   private readonly spots = new Map<string, Vector3>()
   private readonly renderer: WebGLRenderer
   private device = { width: 1, height: 1, ratio: 1 }
@@ -59,12 +70,21 @@ export class FightStage {
     this.kit = page
     this.buildSet(atlas.frames, atlas.pages[0]!)
     const { input } = options
+    const adults = input.allies.some((a) => options.keys?.has(a.id))
     input.allies.forEach((a, i) => {
-      const source = options.party.get(a.id)
-      const actor = new SpriteActor(source ?? standInFoe('forest-sprout', 'regular'))
+      const keys = options.keys?.get(a.id)
+      let actor: FightActor
+      if (keys) {
+        const k = new KeyActor(keys, options.reducedMotion)
+        k.setWeapon(keyWeaponKind(a.weapons[0]))
+        actor = k
+      } else {
+        const sprite = new SpriteActor(options.party.get(a.id) ?? standInFoe('forest-sprout', 'regular'))
+        sprite.setHeld(heldArt(a.weapons[0] ?? ''))
+        actor = sprite
+      }
       actor.setManual(true, 'left')
-      actor.setHeld(heldArt(a.weapons[0] ?? ''))
-      this.add(a.id, actor, ALLY_SLOTS[i] ?? [6, 0])
+      this.add(a.id, actor, (adults ? ADULT_SLOTS : ALLY_SLOTS)[i] ?? [6, 0])
       if (a.hp === 0) actor.act('down', {}, null)
     })
     const waves = [input.enemies, ...(input.waves ?? [])]
@@ -80,7 +100,7 @@ export class FightStage {
     }
   }
 
-  private add(id: string, actor: SpriteActor, [x, z]: readonly [number, number]): void {
+  private add(id: string, actor: FightActor, [x, z]: readonly [number, number]): void {
     this.actors.set(id, actor)
     this.spots.set(id, new Vector3(x, 0, z))
     this.scene.add(actor.group, actor.shadowMesh)
@@ -186,7 +206,8 @@ export class FightStage {
   project(id: string): { x: number; y: number } | null {
     const p = this.spots.get(id)
     if (!p) return null
-    const v = new Vector3(p.x, p.y + 2.1, p.z).project(this.camera)
+    const a = this.actors.get(id)
+    const v = new Vector3(p.x, p.y + (a instanceof KeyActor ? a.top + 0.1 : 2.1), p.z).project(this.camera)
     return { x: ((v.x + 1) / 2) * this.css.width, y: ((1 - v.y) / 2) * this.css.height }
   }
 
@@ -263,6 +284,7 @@ export class FightStage {
       }
       // An opening cue (a move named, a Limit Break) shows as she starts.
       if (queue[0] && (queue[0].kind === 'move' || queue[0].kind === 'limit')) { const c = queue.shift()!; onCue(c); this.react(c) }
+      if (actor instanceof KeyActor) actor.setApproach(...this.approach(g, actor))
       const playable = actor?.hasAction(g.action) && g.land !== null && !this.skipping
       if (!playable || !actor) {
         if (actor && g.action === 'guard') actor.act('guard')
@@ -285,6 +307,16 @@ export class FightStage {
       if (actor.playing.action !== 'down') this.rest(g.actor)
       await this.wait(160)
     }
+  }
+
+  /** A melee act's lunge (Q45, D41): to just short of her target by her weapon's reach, part of the way across in depth,
+   * and back; a spell, a heal or a guard stays home. */
+  private approach(g: Extract<Group, { kind: 'act' }>, actor: KeyActor): [number, number] {
+    if (!['swing', 'thrust', 'shoot'].includes(g.action) || g.side !== 'ally') return [0, 0]
+    const hit = g.cues.find((c) => c.kind === 'hit' && 'targetId' in c)
+    const from = this.spots.get(g.actor), to = hit && 'targetId' in hit ? this.spots.get(hit.targetId) : undefined
+    if (!from || !to || to.x > from.x) return [0, 0]
+    return [Math.min(0, to.x + actor.reach * 0.8 + 0.3 - from.x), (to.z - from.z) * 0.6]
   }
 
   dispose(): void {

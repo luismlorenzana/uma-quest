@@ -8,18 +8,49 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { WebGLRenderer } from 'three'
 import type { ActorSource } from '../sprites/actor'
+import { KEY_SETS } from '../sprites/keySets'
 import type { StageLayout } from '../stage/turn'
+import type { KeySource } from './keyActor'
 import { applyShown, groupCues, shownFrom, type Shown } from './playback'
 import { FightStage } from './stage'
+import { WAVE_2 } from './waves'
 
 export interface FightResult { outcome: 'victory' | 'loss' | 'fled'; carry: FightCarry[]; rounds: number }
 
 interface Popup { key: number; id: string; text: string; tone: 'hit' | 'weak' | 'heal' | 'mp' | 'note' }
 
-const CALLING: Record<string, string> = Object.fromEntries(SLICE_PARTY.map((p) => [String(p.outfitId), p.calling.charAt(0).toUpperCase() + p.calling.slice(1)]))
-const SPEEDS = [1, 2, 4] as const
+const CALLING: Record<string, string> = Object.fromEntries([
+  ...SLICE_PARTY.map((p) => [String(p.outfitId), p.calling] as const),
+  ...Object.entries(WAVE_2).map(([calling, id]) => [String(id), calling] as const),
+].map(([id, calling]) => [id, calling.charAt(0).toUpperCase() + calling.slice(1)]))
 
-export default function FightScreen({ layout, renderer, party, kind, level, seed, allies, canFlee = true, autoStart = false, onAuto, onDone }: {
+/** Wave 2 on curve at a level (Q45's review): the slice's five classes, each Way's wave 2 lead in her place. */
+function waveTwoParty(level: number): BattleAlly[] {
+  return sliceParty(level).map((a, i) => ({ ...a, id: String(WAVE_2[SLICE_PARTY[i]!.calling]) }))
+}
+const SPEEDS = [1, 2, 4] as const
+/** How long a fight waits for the adult keys before it starts on the sprites instead. */
+const KEYS_WAIT_MS = 8000
+
+/** The party's adult keys (Q45): null while they load, then whichever arrived (none when the pack can't be reached). */
+function usePartyKeys(ids: readonly string[]): ReadonlyMap<string, KeySource> | null {
+  const [keys, setKeys] = useState<ReadonlyMap<string, KeySource> | null>(null)
+  const key = ids.join(',')
+  useEffect(() => {
+    const outfits = key.split(',').map(Number).filter((n) => Number.isFinite(n) && n > 0)
+    let settled = false
+    const done = (map: ReadonlyMap<string, KeySource>) => { if (!settled) { settled = true; setKeys(map) } }
+    const timer = window.setTimeout(() => done(new Map()), KEYS_WAIT_MS)
+    void Promise.all(outfits.map((id) => KEY_SETS.hold(id).catch(() => null))).then((sets) => {
+      window.clearTimeout(timer)
+      done(new Map(sets.flatMap((s, i) => (s ? [[String(outfits[i]), s as KeySource] as const] : []))))
+    })
+    return () => { settled = true; window.clearTimeout(timer); for (const id of outfits) KEY_SETS.release(id, performance.now()) }
+  }, [key])
+  return keys
+}
+
+export default function FightScreen({ layout, renderer, party, kind, level, seed, allies, wave = 1, canFlee = true, autoStart = false, onAuto, onDone }: {
   layout: StageLayout
   renderer: WebGLRenderer
   /** The five's sets in party order. */
@@ -31,6 +62,8 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
   /** The party as it enters (Q20: each her own traveler, carrying her HP and MP); the five on curve at the foes' level when
    * none is given (the test room). */
   allies?: readonly BattleAlly[]
+  /** The test room's adult review (Q45): wave 2's leads instead of the slice's five, when no party is given. */
+  wave?: 1 | 2
   /** Whether the party may flee (random fights; never a mini-boss or a boss, D21). */
   canFlee?: boolean
   /** Auto on from the start (a run remembers it between fights, Q11), and told when it changes. */
@@ -38,7 +71,7 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
   onAuto?: (on: boolean) => void
   onDone: (result: FightResult) => void
 }) {
-  const input = useMemo(() => forestFight(kind, level, seed, allies ? [...allies] : sliceParty(level)), [kind, level, seed, allies])
+  const input = useMemo(() => forestFight(kind, level, seed, allies ? [...allies] : wave === 2 ? waveTwoParty(level) : sliceParty(level)), [kind, level, seed, allies, wave])
   const stage = useRef<FightStage | null>(null)
   const state = useRef<BattleState>(createBattle(input).state)
   const shown = useRef<Map<string, Shown>>(shownFrom(state.current))
@@ -53,11 +86,13 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
   const [paused, setPaused] = useState(false)
   const popupKey = useRef(0)
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const keys = usePartyKeys(useMemo(() => input.allies.map((a) => a.id), [input]))
 
-  // The stage borrows the field's renderer for the fight.
+  // The stage borrows the field's renderer for the fight, once the adult keys have arrived (or haven't, in time).
   useEffect(() => {
+    if (!keys) return
     const sources = new Map(input.allies.map((a, i) => [a.id, party[i]!] as const))
-    const s = new FightStage({ renderer, input, party: sources, reducedMotion: reduced })
+    const s = new FightStage({ renderer, input, party: sources, keys, reducedMotion: reduced })
     stage.current = s
     s.resize(layout.width, layout.height, window.devicePixelRatio || 1)
     s.start()
@@ -67,9 +102,9 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
     shown.current = shownFrom(first.state)
     void s.play(groupCues(first.cues, input), () => undefined).then(() => setPhase('choose'))
     return () => { s.dispose(); stage.current = null }
-    // One stage for the fight's life.
+    // One stage for the fight's life, made once the keys are settled.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [keys])
   useEffect(() => stage.current?.resize(layout.width, layout.height, window.devicePixelRatio || 1), [layout])
   useEffect(() => stage.current?.setSpeed(speed), [speed])
 
@@ -212,7 +247,7 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
           const s = shown.current.get(a.id)!
           const u = state.current.units.find((x) => x.id === a.id)
           return (
-            <div key={a.id} className={`w-[84px] rounded-md p-1.5 text-[11px] text-white ${actor?.id === a.id && phase === 'choose' ? 'bg-accent/50' : 'bg-black/50'} ${s.down ? 'opacity-50' : ''}`}>
+            <div key={a.id} className={`w-[76px] rounded-md p-1.5 text-[11px] text-white ${actor?.id === a.id && phase === 'choose' ? 'bg-accent/50' : 'bg-black/50'} ${s.down ? 'opacity-50' : ''}`}>
               <div className="font-semibold">{CALLING[a.id]}</div>
               <div className="mt-0.5 h-1.5 rounded bg-black/50"><div className="h-full rounded bg-success" style={{ width: `${(s.hp / s.maxHp) * 100}%` }} /></div>
               <div className="mt-0.5 flex justify-between"><span>{s.hp}</span><span className="text-info">{s.mp} MP</span></div>
@@ -222,19 +257,12 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
         })}
       </div>
 
-      {/* The commands, for the Uma whose turn it is. */}
+      {/* The commands for the Uma whose turn it is (Q45, D42): one short strip along the bottom, so the party's feet show;
+          her skills open above it. */}
       {phase === 'choose' && !auto && ally && (
-        <div className="absolute flex w-56 flex-col gap-1.5 rounded-lg bg-panel/95 p-2 shadow-2" style={{ right: inset.right + 10, bottom: inset.bottom + 10 }}>
-          <div className="flex justify-between text-sm font-semibold"><span>{CALLING[ally.id]}</span><span className="text-info">{shown.current.get(ally.id)?.mp} MP</span></div>
-          {menu === 'main' ? (
-            <div className="grid grid-cols-2 gap-1.5">
-              <Cmd onClick={() => void send(actFor(ally, aim, {}))}>Attack</Cmd>
-              <Cmd onClick={() => setMenu('skills')}>Skill</Cmd>
-              <Cmd disabled={!hurtFriend} onClick={() => hurtFriend && void send({ kind: 'guard', actorId: ally.id, targetId: hurtFriend.id })}>Guard</Cmd>
-              <Cmd disabled={!limitAct} onClick={() => limitAct && void send(limitAct)}>Limit</Cmd>
-            </div>
-          ) : (
-            <div className="flex max-h-44 flex-col gap-1 overflow-y-auto">
+        <div className="absolute flex flex-col items-end gap-1.5" style={{ right: inset.right + 10, bottom: inset.bottom + 10 }}>
+          {menu === 'skills' && (
+            <div className="flex max-h-44 w-56 flex-col gap-1 overflow-y-auto rounded-lg bg-panel/95 p-2 shadow-2" role="menu" aria-label="Skills">
               {skillChoices(ally).map((sk) => (
                 <Cmd key={sk.ref.id} disabled={(shown.current.get(ally.id)?.mp ?? 0) < sk.mp} onClick={() => void send(actFor(ally, aim, { skill: sk.ref }))}>
                   <span className="flex w-full justify-between"><span className="truncate">{sk.label}</span><span className="text-info">{sk.mp}</span></span>
@@ -243,8 +271,17 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
               <Cmd onClick={() => setMenu('main')}>Back</Cmd>
             </div>
           )}
+          <div className="flex items-center gap-1.5 rounded-lg bg-panel/95 p-1.5 shadow-2" data-testid="commands">
+            <div className="w-14 px-0.5 text-[11px] font-semibold leading-tight"><div className="truncate">{CALLING[ally.id]}</div><div className="text-info">{shown.current.get(ally.id)?.mp} MP</div></div>
+            <Cmd onClick={() => void send(actFor(ally, aim, {}))}>Attack</Cmd>
+            <Cmd onClick={() => setMenu(menu === 'skills' ? 'main' : 'skills')}>Skill</Cmd>
+            <Cmd disabled={!hurtFriend} onClick={() => hurtFriend && void send({ kind: 'guard', actorId: ally.id, targetId: hurtFriend.id })}>Guard</Cmd>
+            <Cmd disabled={!limitAct} onClick={() => limitAct && void send(limitAct)}>Limit</Cmd>
+          </div>
         </div>
       )}
+
+      {!keys && <div className="pointer-events-none absolute inset-0 flex items-center justify-center"><span className="rounded-full bg-black/55 px-4 py-1.5 text-sm font-semibold text-white">Getting ready…</span></div>}
 
       {phase === 'over' && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/40">
@@ -261,5 +298,5 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
 }
 
 function Cmd({ children, disabled, onClick }: { children: React.ReactNode; disabled?: boolean; onClick: () => void }) {
-  return <button type="button" disabled={disabled} onClick={onClick} className="min-h-11 rounded-sm bg-sunken px-2 text-sm font-semibold text-ink disabled:opacity-40">{children}</button>
+  return <button type="button" disabled={disabled} onClick={onClick} className="min-h-11 min-w-14 rounded-sm bg-sunken px-2 text-sm font-semibold text-ink disabled:opacity-40">{children}</button>
 }

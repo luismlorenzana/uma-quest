@@ -165,21 +165,38 @@
   </section>
 
   <section class="card" id="screen">
-    <h2>The screen (Q9)</h2>
-    <svg class="fit" viewBox="0 0 852 393" style="min-width:0" role="img" aria-label="The landscape fight: foes on the left facing right, the five on the right in two staggered columns facing left, the party strip bottom left, commands bottom right">
+    <h2>The screen (Q9, Q45)</h2>
+    <svg class="fit" viewBox="0 0 852 393" style="min-width:0" role="img" aria-label="The landscape fight with adult travelers: foes on the left facing right, the five adults on the right on two staggered diagonals facing left, the party strip bottom left, the short command strip bottom right">
       <rect x="0" y="0" width="852" height="393" fill="var(--sunken)" rx="18"/>
       <rect x="0" y="210" width="852" height="183" fill="var(--success-wash)" opacity="0.7"/>
-      <g fill="var(--danger-wash)" stroke="var(--danger)"><rect x="120" y="160" width="56" height="56" rx="10"/><rect x="200" y="190" width="56" height="56" rx="10"/><rect x="90" y="215" width="56" height="56" rx="10"/></g>
-      <g fill="var(--accent-wash)" stroke="var(--accent)"><rect x="560" y="170" width="34" height="56" rx="7"/><rect x="560" y="236" width="34" height="56" rx="7"/><rect x="660" y="150" width="34" height="56" rx="7"/><rect x="680" y="205" width="34" height="56" rx="7"/><rect x="660" y="260" width="34" height="56" rx="7"/></g>
-      <g font-size="11" fill="var(--ink)"><text x="100" y="150">◆◆◆ Strike the front → Warrior</text><text x="560" y="140">front pair · back three</text></g>
+      <g fill="var(--danger-wash)" stroke="var(--danger)"><rect x="200" y="150" width="46" height="46" rx="9"/><rect x="190" y="200" width="46" height="46" rx="9"/><rect x="110" y="170" width="46" height="46" rx="9"/></g>
+      <g fill="var(--accent-wash)" stroke="var(--accent)"><rect x="482" y="78" width="54" height="140" rx="9"/><rect x="533" y="137" width="54" height="140" rx="9"/><rect x="585" y="64" width="54" height="140" rx="9"/><rect x="636" y="103" width="54" height="140" rx="9"/><rect x="687" y="142" width="54" height="140" rx="9"/></g>
+      <g font-size="11" fill="var(--ink)"><text x="100" y="140">◆◆◆ Strike the front → Warrior</text><text x="486" y="72">front pair</text><text x="600" y="56">back three</text></g>
+      <g font-size="10" class="soft"><text x="486" y="232">Warrior</text><text x="537" y="292">Spell Blade</text><text x="590" y="218">Healer</text><text x="642" y="257">Mage</text><text x="690" y="296">Summoner</text></g>
+      <path d="M470 150 L262 175" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#lunge)"/>
+      <defs><marker id="lunge" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--accent)"/></marker></defs>
+      <text x="300" y="150" font-size="10" class="soft">a melee lunge, by her weapon's reach</text>
       <g fill="var(--panel)" stroke="var(--hairline-strong)"><rect x="18" y="320" width="76" height="56" rx="8"/><rect x="100" y="320" width="76" height="56" rx="8"/><rect x="182" y="320" width="76" height="56" rx="8"/><rect x="264" y="320" width="76" height="56" rx="8"/><rect x="346" y="320" width="76" height="56" rx="8"/></g>
       <text x="22" y="312" font-size="11" class="soft">party strip: HP, MP, Limit</text>
-      <rect x="636" y="290" width="200" height="88" rx="10" fill="var(--panel)" stroke="var(--hairline-strong)"/>
-      <g font-size="12" fill="var(--ink)"><text x="650" y="315">Attack</text><text x="740" y="315">Skill</text><text x="650" y="352">Guard</text><text x="740" y="352">Limit</text></g>
+      <rect x="510" y="318" width="326" height="60" rx="10" fill="var(--panel)" stroke="var(--hairline-strong)"/>
+      <g font-size="12" fill="var(--ink)"><text x="520" y="345">Warrior</text><text x="520" y="361" class="soft">46 MP</text><text x="592" y="352">Attack</text><text x="655" y="352">Skill</text><text x="710" y="352">Guard</text><text x="772" y="352">Limit</text></g>
       <g font-size="11" fill="var(--ink)"><text x="700" y="30">1×  Auto  Skip</text></g>
       <g font-size="11" fill="var(--ink)"><circle cx="28" cy="26" r="14" fill="var(--sunken)" stroke="var(--hairline-strong)"/><text x="22" y="30">II</text><text x="48" y="30" class="soft">Resume · Flee (random fights only)</text></g>
     </svg>
-    <p class="note"><b>II</b> pauses the fight (D21): Resume, or Flee a random fight with the HP the party has then. In a dungeon run, Auto stays on from one fight to the next, and a defeat returns the party to its last waystone (Q11).</p>
+    <p class="note">The commands are one short strip at the bottom right (Q45): her Way and MP, Attack, Skill (opening above it), Guard, Limit, so the party's feet show. <b>II</b> pauses the fight (D21): Resume, or Flee a random fight with the HP the party has then. In a dungeon run, Auto stays on from one fight to the next, and a defeat returns the party to its last waystone (Q11).</p>
+    <table>
+      <tr><th>Adult traveler (Q45, D45)</th><th>On her approved keys</th></tr>
+      <tr><td>Size</td><td>A Key enemy's: about 140 CSS px on the 844 × 390 stage, one texel a device pixel, linear filtering</td></tr>
+      <tr><td>Swing</td><td>windup 180 → <b>strike 90 (the hit)</b> → follow 160 → ready 270 ms, with a lunge to just short of her target by her weapon's reach and back</td></tr>
+      <tr><td>Cast</td><td>cast-charge 300 → <b>cast-release 220 (the hit)</b> → ready 200 ms, a small step in; she stays at range</td></tr>
+      <tr><td>Limit</td><td>windup 160 → <b>limit 430</b> → follow 180 → ready 300 ms, a step forward and back</td></tr>
+      <tr><td>Guard · hurt · down · victory</td><td>guard held · hurt 240 with a recoil · ready → hurt → down, held (a revive backwards) · ready → victory, held</td></tr>
+      <tr><td>Rest · weary</td><td>ready with a breath (2.4 s) · seated weary with a slower one (3.6 s), under a quarter of her HP</td></tr>
+      <tr><td>Face</td><td>On a locked head: <code>focus</code> winding up and charging (<code>shout</code> if fiery or proud), <code>weary</code> seated, <code>smile</code> at victory; blinks on her default face at her personality's rate. Ears baked per pose</td></tr>
+      <tr><td>Weapon</td><td>The pack's review greatsword, katana or tome by her weapon's kind, at each key's grip, behind or before her, her fingers over the handle; dropped beside her when down. A lance or a bow none until Q46</td></tr>
+      <tr><td>Where from</td><td>uma-quest's private key pack (owner-approved sets only), <code>/api/content/traveler-keys/…</code>, each file hash-checked; her sprite set if the keys don't arrive in 8 s</td></tr>
+      <tr><td>Review</td><td>The test room's <b>Party: Wave 1 / Wave 2</b></td></tr>
+    </table>
     <table>
       <tr><th>Cue</th><th>Played as</th></tr>
       <tr><td>An Uma's hit</td><td>Her weapon action (swing, thrust, shoot, cast) to its impact or release; extra hits repeat; the target's <code>hurt</code></td></tr>

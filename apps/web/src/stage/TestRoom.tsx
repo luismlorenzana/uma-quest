@@ -5,6 +5,8 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerE
 import { useNavigate, useSearchParams } from 'react-router'
 import { APP_BUILD_ID } from '../app/build'
 import { BATCH_SETS as SETS } from '../sprites/batch1'
+import { KEY_SETS } from '../sprites/keySets'
+import { WAVE_2 } from '../fight/waves'
 import { BATCH_1 } from '../sprites/loader'
 import { flushMeasurements, saveMeasurement } from '../measure/queue'
 import { batteryPercent, buildMeasurement, chunkSizes, clock } from '../measure/recorder'
@@ -52,7 +54,9 @@ function Room({ layout }: { layout: StageLayout }) {
   const [scene, setScene] = useState<SceneName>('room')
   const [floor, setFloor] = useState(1)
   const [fightKind, setFightKind] = useState<FightKind>('random')
-  const [fight, setFight] = useState<{ kind: FightKind; level: number; seed: number } | null>(null)
+  const [fight, setFight] = useState<{ kind: FightKind; level: number; seed: number; wave: 1 | 2 } | null>(null)
+  /** Which adult travelers fight (Q45): wave 1, the slice's party, or wave 2's leads for review. */
+  const [wave, setWave] = useState<1 | 2>(1)
   const fights = useRef(0)
   const [paused, setPaused] = useState(false)
   const [stick, setStick] = useState<{ id: number; origin: Point; at: Point } | null>(null)
@@ -86,6 +90,8 @@ function Room({ layout }: { layout: StageLayout }) {
     let live = true
     const t0 = performance.now()
     SETS.sweep(performance.now())
+    // The adult keys too (Q45), so the first fight starts at once.
+    for (const id of BATCH_1) void KEY_SETS.hold(id).catch(() => null)
     void Promise.all(BATCH_1.map((id) => SETS.hold(id).catch(() => null))).then((sets) => {
       if (!live) return
       e.setParty(sets.map((l) => (l ? { set: l.set, pages: l.pages } : null)))
@@ -94,7 +100,7 @@ function Room({ layout }: { layout: StageLayout }) {
     })
     return () => {
       live = false
-      for (const id of BATCH_1) SETS.release(id, performance.now())
+      for (const id of BATCH_1) { SETS.release(id, performance.now()); KEY_SETS.release(id, performance.now()) }
       document.removeEventListener('visibilitychange', onVisible)
       e.dispose()
       engine.current = null
@@ -276,10 +282,12 @@ function Room({ layout }: { layout: StageLayout }) {
             ? <Button variant="secondary" size="sm" onClick={() => setMeasure({ ...measure, phase: 'end' })}>Stop and save</Button>
             : <Button variant="secondary" size="sm" onClick={() => setMeasure({ phase: 'start' })}>Measure 10 min</Button>}
           <CycleRow label="Fight" value={FIGHT_LABEL[fightKind]} onNext={() => setFightKind(fightKind === 'random' ? 'miniboss' : fightKind === 'miniboss' ? 'boss' : 'random')} />
+          <CycleRow label="Party" value={wave === 1 ? 'Wave 1' : 'Wave 2'} onNext={() => setWave(wave === 1 ? 2 : 1)} />
           <Button variant="secondary" size="sm" onClick={() => {
             engine.current?.stop()
             setPaused(false)
-            setFight({ kind: fightKind, level: scene === 'dungeon' ? floor : 1, seed: 9_001 + fights.current++ })
+            if (wave === 2) for (const id of Object.values(WAVE_2)) void KEY_SETS.hold(id).then(() => KEY_SETS.release(id, performance.now()), () => null)
+            setFight({ kind: fightKind, level: scene === 'dungeon' ? floor : 1, seed: 9_001 + fights.current++, wave })
           }}>Start fight</Button>
           <Button variant="secondary" size="sm" onClick={() => void navigate('/')}>Leave</Button>
         </div>
@@ -303,6 +311,7 @@ function Room({ layout }: { layout: StageLayout }) {
       {fight && engine.current && (
         <Suspense fallback={null}>
           <FightScreen layout={layout} renderer={engine.current.webgl} party={engine.current.partySources()} kind={fight.kind} level={fight.level} seed={fight.seed}
+            wave={fight.wave}
             onDone={() => { setFight(null); engine.current?.resize(layout.width, layout.height, window.devicePixelRatio || 1); engine.current?.start() }} />
         </Suspense>
       )}

@@ -77,6 +77,12 @@ export class AtlasPlayer {
 
   get frame(): SpriteFrame | null { return this.action?.frames[this.index] ?? null }
 
+  /** How far into the current frame (0–1); 0 on a still or a held frame. */
+  get progress(): number {
+    const ms = this.frame?.ms
+    return ms && Number.isFinite(ms) && !this.holding && !this.ended ? Math.min(1, this.elapsed / ms) : this.ended ? 1 : 0
+  }
+
   /** Advances by `ms` of real time; returns the events it passed, in order. */
   tick(ms: number): SpriteEvent[] {
     this.events = []

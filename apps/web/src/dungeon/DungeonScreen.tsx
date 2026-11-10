@@ -23,6 +23,7 @@ import { flushMeasurements, saveMeasurement } from '../measure/queue'
 import { buildMeasurement, chunkSizes } from '../measure/recorder'
 import { changeSave, saveRun, useGame } from '../save/game'
 import { BATCH_SETS } from '../sprites/batch1'
+import { KEY_SETS } from '../sprites/keySets'
 import { BATCH_1 } from '../sprites/loader'
 import { capture, initialSaver, standalone, ToggleRow } from '../stage/controls'
 import { StageEngine } from '../stage/engine'
@@ -173,6 +174,9 @@ function Field({ layout }: { layout: StageLayout }) {
     // Batch 1 from master data (Q6): the stand-ins walk until each set arrives.
     let live = true
     BATCH_SETS.sweep(performance.now())
+    KEY_SETS.sweep(performance.now())
+    // The adult keys for her fights (Q45), so the first fight starts at once.
+    for (const id of BATCH_1) void KEY_SETS.hold(id).catch(() => null)
     void Promise.all(order.map((id) => BATCH_SETS.hold(id).catch(() => null))).then((sets) => {
       if (!live) return
       e.setParty(sets.map((s) => (s ? { set: s.set, pages: s.pages } : null)))
@@ -182,7 +186,7 @@ function Field({ layout }: { layout: StageLayout }) {
       live = false
       window.clearTimeout(toastTimer)
       d.endFloor()
-      for (const id of BATCH_1) BATCH_SETS.release(id, performance.now())
+      for (const id of BATCH_1) { BATCH_SETS.release(id, performance.now()); KEY_SETS.release(id, performance.now()) }
       document.removeEventListener('visibilitychange', onVisible)
       e.dispose()
       engine.current = null

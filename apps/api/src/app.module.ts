@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 import { AuthModule, authMode } from '@luismlorenzana/uma-server/auth'
-import { ReleaseProxyModule } from '@luismlorenzana/uma-server/content'
+import { PrivatePackModule, ReleaseProxyModule } from '@luismlorenzana/uma-server/content'
 import { Module } from '@nestjs/common'
 import { ConfigModule, ConfigService } from '@nestjs/config'
 import { HealthController } from './health.controller'
@@ -12,6 +12,10 @@ import { FarmCheckController, httpPost, metadataToken, POSTER, TOKEN_SOURCE } fr
 // fixed local user with AUTH_MODE=disabled. `@Public()` opens a route (only /api/health).
 // Master data is uma-platform's private release, proxied to the signed-in owner at /api/master/… (as uma-rpg does):
 // MASTER_BUCKET in production, uma-platform's local release folder in dev.
+// The game's own private pack (Q45, D42), the adult travelers' keys, at /api/content/…: CONTENT_BUCKET in production, the
+// ignored `content/` folder in dev; only the index and hash-named sets and pages are served.
+export const PACK_ALLOW = ['traveler-keys/index.json', /traveler-keys\/(sets|pages)\/[a-z0-9-]+\.[a-f0-9]{16}\.(json|webp)/]
+
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -23,6 +27,12 @@ import { FarmCheckController, httpPost, metadataToken, POSTER, TOKEN_SOURCE } fr
       route: 'master',
       bucket: process.env.MASTER_BUCKET,
       dir: resolve(process.cwd(), process.env.MASTER_DIR ?? '../../../uma-platform/content/release'),
+    }),
+    PrivatePackModule.forRoot({
+      route: 'content',
+      bucket: process.env.CONTENT_BUCKET,
+      dir: resolve(process.cwd(), process.env.CONTENT_DIR ?? '../../content'),
+      allow: PACK_ALLOW,
     }),
     SaveModule,
     MeasurementsModule,
