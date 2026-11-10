@@ -15,7 +15,7 @@ const env = { ...process.env, CLOUDSDK_ACTIVE_CONFIG_NAME: 'default', CLOUDSDK_C
 const gcloud = (...args) => execFileSync('gcloud', ['storage', ...args], { env, stdio: ['ignore', 'pipe', 'inherit'] }).toString()
 
 const index = await readFile(join(PACK, 'index.json'), 'utf8')
-for (const dir of ['sets', 'pages']) gcloud('cp', '--no-clobber', '--recursive', join(PACK, dir), `gs://${BUCKET}/traveler-keys/`)
+for (const dir of ['sets', 'pages', 'stills']) gcloud('cp', '--no-clobber', '--recursive', join(PACK, dir), `gs://${BUCKET}/traveler-keys/`)
 gcloud('cp', '--cache-control=private, no-cache', join(PACK, 'index.json'), `gs://${BUCKET}/traveler-keys/index.json`)
 const back = gcloud('cat', `gs://${BUCKET}/traveler-keys/index.json`)
 if (back.trim() !== index.trim()) throw new Error('The index read back differs from the one built')

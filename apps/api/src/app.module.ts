@@ -14,7 +14,7 @@ import { FarmCheckController, httpPost, metadataToken, POSTER, TOKEN_SOURCE } fr
 // MASTER_BUCKET in production, uma-platform's local release folder in dev.
 // The game's own private pack (Q45, D42), the adult travelers' keys, at /api/content/…: CONTENT_BUCKET in production, the
 // ignored `content/` folder in dev; only the index and hash-named sets and pages are served.
-export const PACK_ALLOW = ['traveler-keys/index.json', /traveler-keys\/(sets|pages)\/[a-z0-9-]+\.[a-f0-9]{16}\.(json|webp)/]
+export const PACK_ALLOW = ['traveler-keys/index.json', /traveler-keys\/(sets|pages|stills)\/[a-z0-9-]+\.[a-f0-9]{16}\.(json|webp)/]
 
 @Module({
   imports: [

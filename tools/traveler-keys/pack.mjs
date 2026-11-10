@@ -89,6 +89,41 @@ async function writeJson(path, value) {
   return { path: named, bytes: bytes.byteLength, sha256: digest }
 }
 
+/** A still written as its own hash-named WebP: `traveler-keys/stills/<outfit>-<kind>.<hash16>.webp`. */
+async function writeStill(outfit, kind, pipeline) {
+  const bytes = await pipeline.webp({ quality: 92, alphaQuality: 100, effort: 6, smartSubsample: true }).toBuffer()
+  const meta = await sharp(bytes).metadata()
+  const digest = sha(bytes)
+  const path = `traveler-keys/stills/${outfit}-${kind}.${hash16(digest)}.webp`
+  await writeFile(join(OUT, '..', path), bytes)
+  return { path, width: meta.width, height: meta.height, bytes: bytes.byteLength, sha256: digest }
+}
+
+/**
+ * Her baseline stills for menus and other places outside fights (Q53, D47), from her approved ready key exactly as the
+ * owner approved it (no weapon, her default face and ears): `stand`, her whole figure 1024 px tall on a clear border;
+ * `head`, a 384 px square bust from the top of her ears to below her chin; `face`, a 192 px square face, as master
+ * data's `outfit-faces`.
+ */
+async function buildStills(outfit, manifest) {
+  const plan = posePlan(manifest, 'ready')
+  const path = locate(outfit, plan.file)
+  const { data, info } = await sharp(path).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  const a = alphaBounds(data, info.width, info.height, 2)
+  const face = manifest.poses.ready.anchors.face
+  const margin = 16
+  const box = grow(a, margin, info.width, info.height)
+  const stand = await writeStill(outfit, 'stand', sharp(path).extract({ left: box.x, top: box.y, width: box.w, height: box.h }).resize({ height: 1024, kernel: 'lanczos3' }))
+  const k = 1024 / box.h
+  // The bust: from the top of her ears to 200 master texels below her face's centre, square about her face.
+  const top = Math.max(0, a.y - 8), side = Math.round(face.y + 200 - top)
+  const left = Math.max(0, Math.min(info.width - side, Math.round(face.x - side / 2)))
+  const head = await writeStill(outfit, 'head', sharp(path).extract({ left, top, width: side, height: Math.min(side, info.height - top) }).resize(384, 384, { kernel: 'lanczos3', fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }))
+  const fs = 240, fl = Math.max(0, Math.round(face.x - fs / 2)), ft = Math.max(0, Math.round(face.y - fs * 0.55))
+  const faceStill = await writeStill(outfit, 'face', sharp(path).extract({ left: fl, top: ft, width: fs, height: fs }).resize(192, 192, { kernel: 'lanczos3' }))
+  return { stand: { ...stand, foot: { x: +((plan.foot.x - box.x) * k).toFixed(1), y: +((plan.foot.y - box.y) * k).toFixed(1) } }, head, face: faceStill }
+}
+
 /** One set: its poses, patches and finger layers as cells, then its pages and JSON. */
 async function buildSet({ outfit, manifest, dir }) {
   const archetype = manifest.personality?.proposed ?? 'cheery'
@@ -144,7 +179,7 @@ async function buildSet({ outfit, manifest, dir }) {
   }
   const set = {
     schema: 1, outfitId: outfit, revision: manifest.revision, archetype, weapon: kind, texelScale: S,
-    figure: Math.round(1289 * S), pages, poses,
+    figure: Math.round(1289 * S), pages, poses, stills: await buildStills(outfit, manifest),
   }
   return { set, file: await writeJson(`traveler-keys/sets/${outfit}.{hash}.json`, set) }
 }
@@ -180,12 +215,13 @@ if (sets.length === 0) throw new Error(`No approved sets in ${ROOT}`)
 await rm(OUT, { recursive: true, force: true })
 await mkdir(join(OUT, 'sets'), { recursive: true })
 await mkdir(join(OUT, 'pages'), { recursive: true })
+await mkdir(join(OUT, 'stills'), { recursive: true })
 const index = { schema: 1, builtAt: new Date().toISOString(), sets: {}, weapons: null }
 let total = 0
 for (const s of sets) {
   const { set, file } = await buildSet(s)
   index.sets[s.outfit] = file
-  const bytes = set.pages.reduce((n, p) => n + p.bytes, 0)
+  const bytes = set.pages.reduce((n, p) => n + p.bytes, 0) + Object.values(set.stills).reduce((n, p) => n + p.bytes, 0)
   total += bytes + file.bytes
   console.log(`${s.outfit} ${set.revision} ${set.archetype} ${set.weapon}: ${set.pages.length} page(s), ${(bytes / 1024).toFixed(0)} KB`)
 }

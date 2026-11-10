@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { CONTENT } from '../content/client'
 import { KEY_SETS } from '../sprites/keySets'
-import { KEY_POSES, type LoadedKeys } from '../sprites/keys'
+import { KEY_POSES, type KeyPage, type LoadedKeys } from '../sprites/keys'
 import { loadAlbum, picturesOf, tileOf, type AlbumData, type AlbumEntry } from './data'
 import { drawKeyFace, drawKeyPose } from './keyCanvas'
 
@@ -34,6 +34,24 @@ function ArtImg({ path, alt, className, box }: { path: string; alt: string; clas
     return () => { live = false; release() }
   }, [path])
   return <div ref={ref} className={box}>{src && <img src={src} alt={alt} className={className} />}</div>
+}
+
+const stillUrls = new Map<string, Promise<string>>()
+/** A baseline still from the key pack (Q53), hash-checked, as an object URL kept for the session. */
+function stillUrl(still: KeyPage): Promise<string> {
+  let url = stillUrls.get(still.path)
+  if (!url) {
+    url = CONTENT.pack(still.path, still).then((b) => URL.createObjectURL(new Blob([b as BlobPart], { type: 'image/webp' })))
+    url.catch(() => stillUrls.delete(still.path))
+    stillUrls.set(still.path, url)
+  }
+  return url
+}
+
+function StillImg({ still, alt, className }: { still: KeyPage; alt: string; className?: string }) {
+  const [src, setSrc] = useState<string | null>(null)
+  useEffect(() => { let live = true; stillUrl(still).then((u) => { if (live) setSrc(u) }, () => undefined); return () => { live = false } }, [still])
+  return src ? <img src={src} alt={alt} className={className} /> : <div className={className} />
 }
 
 /** A traveler's adult keys while she's on screen. */
@@ -64,7 +82,10 @@ function AdultTile({ entry, onOpen }: { entry: AlbumEntry; onOpen: () => void })
   const keys = useKeys(entry.outfitId)
   return (
     <button type="button" onClick={onOpen} className="flex flex-col items-center gap-1 rounded-lg bg-panel p-2 text-center shadow-1">
-      <div className="flex h-44 items-end justify-center">{keys ? <PoseCanvas keys={keys} pose="ready" className="max-h-44 w-auto" /> : <span className="text-sm text-ink-soft">Loading</span>}</div>
+      <div className="flex h-44 items-end justify-center">
+        {keys?.set.stills ? <StillImg still={keys.set.stills.stand} alt={entry.name} className="max-h-44 w-auto" />
+          : keys ? <PoseCanvas keys={keys} pose="ready" className="max-h-44 w-auto" /> : <span className="text-sm text-ink-soft">Loading</span>}
+      </div>
       <span className="text-sm font-semibold leading-tight">{entry.name}</span>
       <span className="text-[11px] leading-tight text-ink-soft">{entry.title}</span>
     </button>
@@ -96,10 +117,28 @@ function Detail({ entry, data, onClose }: { entry: AlbumEntry; data: AlbumData; 
       <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-4">
         {entry.adult && (
           <section className="flex flex-col gap-3">
-            <h3 className="font-display text-base font-bold">Battle keys{keys ? ` · ${keys.set.revision} · ${keys.set.archetype}` : ''}</h3>
+            {keys && <p className="text-xs text-ink-soft">Adult set {keys.set.revision} · {keys.set.archetype} · {keys.set.weapon}</p>}
             {!keys && <p className="text-sm text-ink-soft">Loading her keys</p>}
+            {keys?.set.stills && (
+              <>
+                <h3 className="font-display text-base font-bold">Baseline</h3>
+                <p className="-mt-2 text-xs text-ink-soft">Her approved ready key as you approved it: no weapon, her default face and ears. For menus and other places outside fights.</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {([['stand', 'Standing'], ['head', 'Head'], ['face', 'Face']] as const).map(([k, label]) => {
+                    const st = keys.set.stills![k]
+                    return (
+                      <figure key={k} className="flex flex-col items-center justify-end gap-1 rounded-lg bg-panel p-2">
+                        <StillImg still={st} alt={`${entry.name}: ${label}`} className={k === 'stand' ? 'max-h-72 w-auto' : 'w-full max-w-40'} />
+                        <figcaption className="text-xs font-semibold">{label} <span className="font-normal text-ink-soft">{st.width}×{st.height}</span></figcaption>
+                      </figure>
+                    )
+                  })}
+                </div>
+              </>
+            )}
             {keys && (
               <>
+                <h3 className="font-display text-base font-bold">Battle keys</h3>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {KEY_POSES.map((p) => (
                     <figure key={p} className="flex flex-col items-center gap-1 rounded-lg bg-panel p-2">

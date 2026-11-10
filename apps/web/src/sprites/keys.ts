@@ -25,6 +25,17 @@ export interface KeyPose {
 
 export interface KeyPage { path: string; width: number; height: number; bytes: number; sha256: string }
 
+/** Her baseline stills for menus and other places outside fights (Q53, D47): her approved ready key as the owner approved
+ * it, no weapon, her default face and ears; each its own hash-named WebP. */
+export interface KeyStills {
+  /** Her whole figure, 1024 px tall; `foot` in its pixels. */
+  stand: KeyPage & { foot: KeyPoint }
+  /** A 384 px square bust, ears to below her chin. */
+  head: KeyPage
+  /** A 192 px square face, as master data's `outfit-faces`. */
+  face: KeyPage
+}
+
 export interface KeySet {
   schema: 1
   outfitId: number
@@ -39,6 +50,8 @@ export interface KeySet {
   figure: number
   pages: KeyPage[]
   poses: Record<string, KeyPose>
+  /** Absent in packs built before Q53. */
+  stills?: KeyStills
 }
 
 export interface KeyWeapons { schema: 1; pages: KeyPage[]; weapons: Record<string, { cell: KeyRect; grip: KeyPoint }> }
