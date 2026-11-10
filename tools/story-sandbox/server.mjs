@@ -6,7 +6,7 @@ import { createServer } from 'node:http'
 import { readdir, readFile, realpath, rename, writeFile } from 'node:fs/promises'
 import { dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { crossCheck, parseBundle, parsePack, parseSetting, STEPS, wordCount, GAME_LINE_LIMIT } from './lib/model.mjs'
+import { crossCheck, parseBundle, parsePack, parseSetting, STEPS, wordCount, GAME_LINE_LIMIT, TOWN_LIMIT } from './lib/model.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const content = resolve(process.env.UMA_QUEST_CONTENT ?? resolve(here, '../../content'))
@@ -55,8 +55,8 @@ async function state() {
   const characters = pack.characters.map((c) => ({ ...c, images: Object.fromEntries(Object.entries(c.images).map(([k, p]) => [k, `/img/${pack.id}/${p.slice(7)}`])) }))
   return {
     pack: { ...pack, characters }, packs: all, setting, bundles, errors, reviews,
-    cross: crossCheck(pack, bundles.map((b) => b.bundle)),
-    steps: STEPS, lineLimit: GAME_LINE_LIMIT,
+    cross: crossCheck(pack, bundles.map((b) => b.bundle), setting),
+    steps: STEPS, lineLimit: GAME_LINE_LIMIT, townLimit: TOWN_LIMIT,
   }
 }
 

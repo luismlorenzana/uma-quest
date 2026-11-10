@@ -82,6 +82,7 @@ export function storiesView(filters) {
       stat(data.bundles.length, `stories of ${heroes.length} heroes`),
       stat(placed, `of ${placed + data.cross.unassigned.length} bosses placed`),
       stat(data.bundles.filter((b) => b.bundle.status !== 'skeleton').length, 'past skeleton'),
+      stat(Object.keys(data.cross.towns ?? {}).length, `of ${(data.setting?.cities ?? []).filter((c) => c.band != null).length} towns on a road`),
       stat(data.bundles.reduce((n, b) => n + (b.bundle.scenes?.length ?? 0), 0), 'scenes to play'),
       stat(words.toLocaleString(), 'words written'),
     ),
@@ -422,7 +423,7 @@ export function worldView(focus) {
       cells.push(s('a', { href: city ? `#/world/${focus ?? ''}` : '#/world' },
         s('path', { class: `cell ${city && onRoute.has(city.id) ? 'on' : ''}`, d: sector(r0 + ring * (band - 1), r0 + ring * band, a1, a2), fill }),
         city ? s('text', { x: tx, y: ty + 4, text: city.name }) : null,
-        city ? s('title', { text: `${city.name} — ${city.biome}, band ${band}: ${city.blurb ?? ''}` }) : null))
+        city ? s('title', { text: `${city.name} — ${city.biome}, band ${band}: ${city.blurb ?? ''} (${(D.data.cross.towns?.[city.id] ?? []).length} stories)` }) : null))
     }
     const [lx, ly] = polar(r0 + ring * 5 + 22, (a1 + a2) / 2)
     cells.push(s('text', { class: 'region', x: lx, y: ly, text: reg.name }))
@@ -446,8 +447,10 @@ export function worldView(focus) {
     h('h2', { class: 'section-head', text: 'Themes' }),
     h('div', { class: 'cards' }, setting.themes.map((t) => h('div', { class: 'panel', vars: { '--theme': t.color } }, themeChip(t), h('p', { class: 'small', text: t.blurb }), h('div', { class: 'row' }, D.data.bundles.filter((b) => b.bundle.theme === t.id).map((b) => h('a', { href: `#/s/${b.bundle.hero}`, title: b.bundle.title }, face(who(b.bundle.hero), 'sm'))))))),
     h('h2', { class: 'section-head', text: 'Towns' }),
-    h('table', { class: 'table' }, h('tr', {}, ['Town', 'Region', 'Band', 'Biome', 'What it is'].map((x) => h('th', { text: x }))),
-      setting.cities.map((city) => h('tr', {}, h('td', { text: city.name }), h('td', { text: regions.find((r) => r.id === city.region)?.name ?? city.region }), h('td', { text: city.band ?? '—' }), h('td', { text: city.biome }), h('td', { text: city.blurb ?? '' })))),
+    h('p', { class: 'muted small', text: `A town hosts at most ${D.data.townLimit} stories’ chapters, and every town hosts at least one.` }),
+    h('table', { class: 'table' }, h('tr', {}, ['Town', 'Region', 'Band', 'Biome', 'What it is', 'Stories here'].map((x) => h('th', { text: x }))),
+      setting.cities.map((city) => h('tr', {}, h('td', { text: city.name }), h('td', { text: regions.find((r) => r.id === city.region)?.name ?? city.region }), h('td', { text: city.band ?? '—' }), h('td', { text: city.biome }), h('td', { text: city.blurb ?? '' }),
+        h('td', {}, h('div', { class: 'row' }, (D.data.cross.towns?.[city.id] ?? []).map((hero) => h('a', { href: `#/world/${hero}`, title: D.bundles.get(hero)?.bundle.title ?? hero }, face(who(hero), 'sm')))))))),
   )
 }
 
@@ -469,7 +472,7 @@ export function formatView() {
         h('div', { class: 'panel' }, h('h3', { text: 'A bundle, from skeleton to script' }),
           h('ol', { class: 'list' },
             h('li', {}, h('b', { text: 'skeleton' }), ': title, theme, logline; five bosses, one per franchise, the final one from the finale franchise, each with her tie to the hero; links between them; crossings with other heroes.'),
-            h('li', {}, h('b', { text: 'outline' }), ': the five chapters, each with its town, boss, career beat and three to six beats.'),
+            h('li', {}, h('b', { text: 'outline' }), `: the five chapters, each with its town (chapter N in a band-N town, chapter 1 in her Way’s first town), the boss placed in it, a career beat from her real record and three to six beats; every crossing checked against its race. No town hosts more than ${D.data.townLimit} stories.`),
             h('li', {}, h('b', { text: 'bible' }), ': her background, goals, objectives, voice; each boss’s background, want, wound, voice and fate. You read it here before scenes are written.'),
             h('li', {}, h('b', { text: 'scripted' }), ': scenes in the step format, played here, then moved into the game’s chapter files.'),
           )),

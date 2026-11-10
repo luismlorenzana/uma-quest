@@ -1,10 +1,10 @@
 # uma-quest: the Story Sandbox, and how stories are authored
 
-> **Status: 2026-11-09, D36, the owner's direction.** The owner asked for story-mode research in text: a local web app
+> **Status: 2026-11-09, D36, the owner's direction; D37 and D39 since (twenty stories at outline or deeper).** The owner asked for story-mode research in text: a local web app
 > to test storytelling and review story content, grouping each playable Uma with five bosses (one from each boss board,
 > the last from Azur Lane), each hero with her own background, goals and ties to every boss, the bosses tied to each
 > other, Octopath-style themes, menus from a hero to each boss, images, and a plan for a multi-hour story with reused
-> places and people, solo to party. This page records the approach (calls **SB1–SB15**), the sandbox as built, and the
+> places and people, solo to party. This page records the approach (calls **SB1–SB16**), the sandbox as built, and the
 > steps ahead. No character name or story text is in git: the sandbox shows the private `content/stories/`.
 > Visual page: [previews/story-sandbox.html](previews/story-sandbox.html).
 
@@ -143,6 +143,7 @@ same-origin policy, writes only to `reviews.json` from the page itself, and imag
 | SB13 | **The owner's read is saved in the sandbox:** each story's Review tab writes a status (liked, rework, question) and a note to `content/stories/reviews.json`, which the next writing session reads first |
 | SB14 | **Images and profiles are private research copies:** downloaded from the public sources the export names, plus GameTora and the Azur Lane wiki for the two boards that have none, kept in the ignored folder, never in git or uma-art, and never shipped in the game from there |
 | SB15 | **This feeds Q40 (careers):** with the SS boards, a career is exactly five boss-board bosses, one from each board, so Q40 can settle on "five, one a power". CM14's tales become an optional shape (`tale`), and wave 1's private bibles stand until the owner picks between them and the bundle format |
+| SB16 | **The outline layer is checked, and the stories share the world evenly** (D39): at outline and up, chapter N is in a band-N town, chapter 1 in her Way's first town (CM23), each chapter has the boss placed in it, a career beat from her real record and three to six beats, and every crossing is checked against its race. Across the stories, no town hosts more than four stories' chapters (`TOWN_LIMIT`), and once every road is drawn, every regional town hosts at least one: with twenty stories, exactly four a town. A race two heroes really shared is run in one town in both stories |
 
 ## The steps ahead
 
@@ -150,8 +151,9 @@ same-origin policy, writes only to `reviews.json` from the page itself, and imag
 |---|---|---|---|
 | ST0 | The sandbox, the pack, the setting, 20 skeletons and the prototype (this page, D36, Q41) | Claude | — ✓ |
 | ST0b | Four more stories at bible depth beside the prototype, one of each kind, with scenes (D37, Q43) | Claude | — ✓ |
-| ST1 | **Your read of the five stories** in the sandbox: each story, its web, its road and its scenes; a note in each Review tab, and any skeleton you'd change | The owner | ST0b |
-| ST2 | [Q42](../handoff/tasks/Q42-story-outlines.md): the format adjusted to your notes, then the other fifteen outlines, checked against the real races | Claude | ST1 |
-| ST3 | The bibles in waves of five, wave 1's first; each read before its scenes | Claude, then you | ST2 |
+| ST1 | Your read of the five stories in the sandbox ("these baselines are looking fine") | The owner | — ✓ |
+| ST2 | The other fifteen outlines, checked against the real races, four stories to a town, and the outline checks (D39, Q42) | Claude | — ✓ |
+| ST2b | **Your read of the outlines:** each story's road, its relationships, and the World page's towns; a note in any Review tab you want changed | The owner | ST2 |
+| ST3 | [Q47](../handoff/tasks/Q47-bibles-wave-2.md): the bibles in waves of five, each read before its scenes: wave 1's last (1134), then wave 2's five | Claude, then you | ST2b |
 | ST4 | Scenes chapter by chapter, played in the sandbox, then moved into the game's chapter files, with the game packet for the steps you liked | Claude | ST3 |
 | ST5 | The dual stories, then a party | Claude | ST4's first wave |

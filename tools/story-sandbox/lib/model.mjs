@@ -29,6 +29,10 @@ export const BUBBLES = ['!', '?', '…', '♪', 'sweat', 'anger', 'heart', 'zzz'
 export const GAME_LINE_LIMIT = 160
 export const STATUSES = ['skeleton', 'outline', 'bible', 'scripted']
 export const CHAPTERS = 5
+/** The Way each playstyle walks (uma-quest's five Ways, by region id): her chapter 1 is in her Way's first town (CM23). */
+export const WAYS = { front: 'warrior', pace: 'spellblade', 'pace-late': 'mage', late: 'healer', 'late-end': 'summoner' }
+/** No town hosts more than this many stories' chapters, so the stories spread over the whole world (SB16). */
+export const TOWN_LIMIT = 4
 
 /** Builds the private pack from the Studio's SS export: its manifest and its board files. */
 export function buildPack(manifest, boards, { importedAt, source }) {
@@ -150,6 +154,7 @@ export function parseBundle(value, { pack, setting }) {
     if (ch.city && setting && !cities.has(ch.city)) issues.push(`chapter ${ch.n}: city ${ch.city} is not in the setting`)
     if (ch.boss && !cast.has(ch.boss)) issues.push(`chapter ${ch.n}: boss ${ch.boss} is not in the bundle`)
   }
+  if (STATUSES.indexOf(value.status) >= STATUSES.indexOf('outline')) issues.push(...outlineProblems(value, { hero, setting }))
   const sceneIds = new Set()
   for (const s of value.scenes ?? []) {
     if (!object(s) || !ID.test(s.id ?? '') || !Array.isArray(s.steps)) { issues.push('a scene is malformed'); continue }
@@ -162,18 +167,52 @@ export function parseBundle(value, { pack, setting }) {
   return { bundle: value, issues }
 }
 
-/** Checks across every bundle: each boss in at most one story, every hero with one, nobody left out. */
-export function crossCheck(pack, bundles) {
-  const issues = [], bossUse = new Map(), heroUse = new Map()
+/** The outline layer (status outline and up): five chapters, each in a town of its band, chapter 1 in her Way's
+ *  first town, each with the boss placed in it, a career beat and three to six beats; every crossing checked. */
+function outlineProblems(value, { hero, setting }) {
+  const out = []
+  const chapters = Array.isArray(value.chapters) ? value.chapters : []
+  const towns = new Map((setting?.cities ?? []).map((c) => [c.id, c]))
+  for (let n = 1; n <= CHAPTERS; n++) {
+    const found = chapters.filter((ch) => object(ch) && ch.n === n)
+    if (found.length !== 1) { out.push(found.length ? `chapter ${n} appears ${found.length} times` : `chapter ${n} is missing`); continue }
+    const ch = found[0]
+    if (!text(ch.title, 120)) out.push(`chapter ${n} needs a title`)
+    if (!text(ch.summary, 1200)) out.push(`chapter ${n} needs a summary`)
+    if (!text(ch.careerBeat, 400)) out.push(`chapter ${n} needs its career beat`)
+    if (!Array.isArray(ch.beats) || ch.beats.length < 3 || ch.beats.length > 6 || !ch.beats.every((b) => text(b, 600))) out.push(`chapter ${n} needs three to six beats`)
+    const boss = value.bosses.find((b) => object(b) && b.chapter === n)
+    if (boss && ch.boss !== boss.id) out.push(`chapter ${n}'s boss should be ${boss.id}, the boss placed in it`)
+    if (!setting) continue
+    if (!ch.city) { out.push(`chapter ${n} needs a town`); continue }
+    const town = towns.get(ch.city)
+    if (!town) continue // already named above
+    if (town.band !== n) out.push(`chapter ${n} is in ${town.name}, a ${town.band ? `band-${town.band}` : 'hub'} town; it should be in band ${n}`)
+    const way = WAYS[hero?.playstyle]
+    if (n === 1 && way && town.region !== way) out.push(`chapter 1 should be in her Way's first town (the ${way} region, for a ${hero.playstyle} hero)`)
+  }
+  for (const x of value.crossings ?? []) if (object(x) && x.checked !== true) out.push(`the crossing with ${x.hero} is not checked against its race yet`)
+  return out
+}
+
+/** Checks across every bundle: each boss in at most one story, every hero with one, nobody left out, and the towns
+ *  spread: none hosts more than TOWN_LIMIT stories' chapters, and once every story has its road, every town hosts one. */
+export function crossCheck(pack, bundles, setting = null) {
+  const issues = [], bossUse = new Map(), heroUse = new Map(), townUse = new Map()
   for (const b of bundles) {
     heroUse.set(b.hero, [...(heroUse.get(b.hero) ?? []), b.hero])
     for (const boss of b.bosses ?? []) bossUse.set(boss.id, [...(bossUse.get(boss.id) ?? []), b.hero])
+    for (const ch of b.chapters ?? []) if (object(ch) && ch.city) townUse.set(ch.city, new Set([...(townUse.get(ch.city) ?? []), b.hero]))
   }
   for (const [boss, heroes] of bossUse) if (heroes.length > 1) issues.push(`boss ${boss} is in ${heroes.length} stories (${heroes.join(', ')})`)
   for (const [hero, list] of heroUse) if (list.length > 1) issues.push(`hero ${hero} has ${list.length} bundles`)
+  const townName = new Map((setting?.cities ?? []).map((c) => [c.id, c.name]))
+  for (const [town, heroes] of townUse) if (heroes.size > TOWN_LIMIT) issues.push(`${townName.get(town) ?? town} hosts ${heroes.size} stories' chapters (${[...heroes].join(', ')}); at most ${TOWN_LIMIT}`)
+  const quiet = (setting?.cities ?? []).filter((c) => c.band != null && !townUse.has(c.id)).map((c) => c.id)
+  if (quiet.length && bundles.length && bundles.every((b) => b.chapters?.length)) issues.push(`no story visits ${quiet.map((t) => townName.get(t) ?? t).join(', ')}`)
   const unassigned = pack.characters.filter((c) => c.role === 'boss' && !bossUse.has(c.id)).map((c) => c.id)
   const unwritten = pack.characters.filter((c) => c.role === 'hero' && !heroUse.has(c.id)).map((c) => c.id)
-  return { issues, unassigned, unwritten }
+  return { issues, unassigned, unwritten, towns: Object.fromEntries([...townUse].map(([t, heroes]) => [t, [...heroes]])), quiet }
 }
 
 /** Words in a bundle's prose, for the volume table. */

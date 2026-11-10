@@ -61,6 +61,43 @@ test('scenes are checked: speakers in the cast, known steps, choices of two to f
   assert.match(issues.join('\n'), /2–4 options/)
 })
 
+// A small world: two regions of two bands each, plus the hub.
+const world = parseSetting({ schemaVersion: 1, kind: 'story-setting', finale: 'sea', themes: [{ id: 'revenge', name: 'Revenge' }], factions: [], regions: [{ id: 'warrior' }, { id: 'mage' }],
+  cities: [{ id: 'hub', name: 'Hub', band: null }, ...['warrior', 'mage'].flatMap((r) => [1, 2, 3, 4, 5].map((band) => ({ id: `${r}-${band}`, name: `${r} ${band}`, region: r, band })))] })
+const road = (n, region = 'warrior', change = {}) => Array.from({ length: 5 }, (_, i) => ({ n: i + 1, title: 'A chapter', city: `${i === 0 ? region : 'mage'}-${i + 1}`, boss: `${['court', 'march', 'path', 'blight', 'sea'][i]}-${n}`,
+  careerBeat: 'A beat from her record.', summary: 'What happens.', beats: ['One.', 'Two.', 'Three.'], ...(change[i + 1] ?? {}) }))
+
+test('an outline is checked: towns by band, chapter 1 in her Way, the chapter’s boss, three to six beats, checked crossings', () => {
+  const { manifest, boards } = exportOf()
+  const pack = buildPack(manifest, boards, { importedAt: 'now', source: 'x' })
+  pack.characters.find((c) => c.id === 'umas-1').playstyle = 'front'
+  const good = bundleFor('umas-1', 1, { status: 'outline', chapters: road(1), crossings: [{ hero: 'umas-2', kind: 'rival', checked: true, summary: 'A race.' }] })
+  assert.deepEqual(parseBundle(good, { pack, setting: world }).issues, [])
+  const bad = bundleFor('umas-1', 1, { status: 'outline', chapters: road(1, 'mage', { 2: { city: 'mage-3' }, 3: { boss: 'path-2' }, 4: { beats: ['Only one.'] } }).filter((ch) => ch.n !== 5),
+    crossings: [{ hero: 'umas-2', kind: 'rival', summary: 'A race.' }] })
+  const issues = parseBundle(bad, { pack, setting: world }).issues.join('\n')
+  assert.match(issues, /chapter 1 should be in her Way's first town \(the warrior region/)
+  assert.match(issues, /chapter 2 is in mage 3, a band-3 town; it should be in band 2/)
+  assert.match(issues, /chapter 3's boss should be path-1/)
+  assert.match(issues, /chapter 4 needs three to six beats/)
+  assert.match(issues, /chapter 5 is missing/)
+  assert.match(issues, /crossing with umas-2 is not checked/)
+  assert.deepEqual(parseBundle({ ...bad, status: 'skeleton' }, { pack, setting: world }).issues.filter((i) => /chapter \d (is|should|needs)|crossing/.test(i)), [], 'a skeleton is not held to the outline')
+})
+
+test('across bundles: the towns spread, at most four stories in one, and every town visited once the roads are done', () => {
+  const { manifest, boards } = exportOf(6)
+  const pack = buildPack(manifest, boards, { importedAt: 'now', source: 'x' })
+  const five = [1, 2, 3, 4, 5].map((n) => ({ ...bundleFor(`umas-${n}`, n), chapters: road(n) }))
+  const crowded = crossCheck(pack, five, world)
+  assert.ok(crowded.issues.some((i) => /mage 2 hosts 5 stories' chapters .*; at most 4/.test(i)))
+  assert.ok(crowded.issues.some((i) => /no story visits warrior 2, warrior 3/.test(i)), 'every road is drawn, so the quiet towns are named')
+  assert.deepEqual(crowded.towns['warrior-1'], ['umas-1', 'umas-2', 'umas-3', 'umas-4', 'umas-5'])
+  const unfinished = crossCheck(pack, [...five.slice(0, 4), bundleFor('umas-5', 5)], world)
+  assert.equal(unfinished.issues.filter((i) => /hosts|no story visits/.test(i)).length, 0, 'four is fine, and quiet towns wait until every road is drawn')
+  assert.ok(unfinished.quiet.includes('warrior-2'))
+})
+
 test('across bundles: a boss in two stories, and the ones left out', () => {
   const { manifest, boards } = exportOf()
   const pack = buildPack(manifest, boards, { importedAt: 'now', source: 'x' })
