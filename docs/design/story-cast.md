@@ -28,8 +28,8 @@
 
 The Uma Ranker (uma-platform, RK1) ranks Playable Umas per outfit on ten tiers of ten, T1 to T10, each tier one art
 batch. On 2026-11-11 (board revision 337) the ten tiers hold **100 outfits**. Five characters had two of them (ids
-1004, 1018, 1031, 1078 and 1093); on the owner's call each second outfit became a sister (uma-platform P138, profiles
-revision 5; the owner's locked default outfits stay the main Uma's), so the 100 outfits are **100 Umas**: 76 characters
+1004, 1018, 1031, 1078 and 1093); on the owner's call each one's alternate outfit became a sister and her base outfit stays
+the real Uma (uma-platform P138, P139, profiles revision 6), so the 100 outfits are **100 Umas**: 76 characters
 and 24 sisters (the Ranker's sisters, keyed `s<outfitId>`, with profiles of their own). All twenty written stories'
 heroes are among them, with the same ids.
 
