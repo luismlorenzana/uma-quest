@@ -1,7 +1,11 @@
 # Q39 — The enemy pipeline: adding Regulars, Keys and Bosses
 
-**uma-platform's private authoring and tools · ChatGPT (tools: either) · M · Needs: Q16 (the baseline proves every step
-once) · Unblocks: Q34 (band 1's enemies, batch by batch), every later band's enemies (Phase 6)**
+**uma-platform's private authoring and tools · Claude (a uma-platform session; D49, uma-platform P126) · M · Needs: Q16
+(the baseline proves every step once) · Unblocks: Q34 (band 1's enemies, batch by batch), every later band's enemies
+(Phase 6)**
+
+> **Claude's from 2026-11-11 (D49):** the owner moved ChatGPT onto character art, and this packet is tools, docs and
+> templates. ChatGPT still draws every batch it runs (Q16's part B, Q34).
 
 > **Revised by D35 (2026-11-09):** candidates come from the owner's tier boards (uma-platform's TA4), in four franchises.
 

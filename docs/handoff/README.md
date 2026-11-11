@@ -69,19 +69,20 @@ art's three are written** (D32).
 | | Q26 | [Pay, drops, claims and Sweeps](tasks/Q26-pay-drops-claims.md): fight gold, materials, chests, first clears, claims and registers, headless Sweeps | Claude | M | Q24, Q25 | **Ready** |
 | B3, the party's screens | Q27–Q29 | The party menu; the traveler sheet and classes; the shop and the smith | Claude | M | B1, Q26 | To write before B3 |
 | B4, wave 1's chapter 1s | Q30, Q31, Q35, Q36 | Chapters as private content; the quest log; the five chapter 1s; band 1 measured | Claude | S–L | B2, your read of the bibles, your play | To write before B4 |
-| Art | Q32 | [Art: four town kits](tasks/Q32-town-kits.md) (ChatGPT, uma-art): Spellblade, Mage, Summoner, Healer, by the Warrior kit's frames | ChatGPT | L | Q15 ✓ | **Ready** |
-| | Q33 | [Art: four biome kits](tasks/Q33-biome-kits.md) (ChatGPT, uma-art): meadow, ruins, marsh, coast | ChatGPT | L | Q7 ✓ | **Ready** |
+| Art | Q32 | [Art: four town kits](tasks/Q32-town-kits.md) (ChatGPT, uma-art): Spellblade, Mage, Summoner, Healer, by the Warrior kit's frames | ChatGPT | L | Q15 ✓ | **Ready, after ChatGPT's character work** (D49) |
+| | Q33 | [Art: four biome kits](tasks/Q33-biome-kits.md) (ChatGPT, uma-art): meadow, ruins, marsh, coast | ChatGPT | L | Q7 ✓ | **Ready, after ChatGPT's character work** (D49) |
 | | Q34 | [Band 1's enemies, batch by batch](tasks/Q34-band-1-enemies.md): 9 Bosses, 18 Keys and 36 Regulars for the other nine dungeons, in eight batches through Q39 | ChatGPT | L | Q39, Q24 | **Waits on Q39** (rewritten by D34) |
 | | Q44 | Art: one adult traveler for fights, the pilot; twelve poses, ten faces, four ear states, the animatic and layout findings, with the seated `weary` revision | ChatGPT | M | The owner's key and set reviews ✓ | **Done** (D41); private, nothing published |
 | | Q45 | Adult travelers in fights: the private key pack, the player, faces, weapons, lunges, slots and the command strip | Claude | M | Q44 ✓, Q46's sets ✓ | **Done** (D45) |
 | | Q46 | Every traveler's adult keys in batches: **batches 1 and 2 done** (wave 1's four, wave 2's five SS leads; approved, D45); left: adult weapons for every kind, the thrust and shot families, the next batches by the Playable Umas board | ChatGPT | L | Q45 ✓ | **To write** when ChatGPT's art restarts (it stopped at the owner's word after batch 2) |
-| | Q39 | [The enemy pipeline](tasks/Q39-enemy-pipeline.md): stages and gates, the batch tools (candidates from the tier boards, D35), the enemy-batch and boss-batch templates, placing a batch in `encounters.ts` | ChatGPT (tools: either) | M | Q16 | **Waits on Q16** |
+| | Q39 | [The enemy pipeline](tasks/Q39-enemy-pipeline.md): stages and gates, the batch tools (candidates from the tier boards, D35), the enemy-batch and boss-batch templates, placing a batch in `encounters.ts` | Claude (a uma-platform session, D49) | M | Q16 | **Waits on Q16** |
 | Before B4 | Q40 | [Careers](tasks/Q40-careers.md): the campaign (CM1–CM36) revised for the owner's tier boards, a career a character fighting at least three boss-board bosses (uma-platform's TA3) | Claude | M | The boards as they stand; best after you rank the two new boss boards | **Ready** (D35) |
 
 **Order:** B1 is done (Q19, Q20, Q21). **B2:** Q22 and Q24 side by side, then Q23 (after Q38 pins the Warrior kit) and
-Q25, then Q26 (SP74's order). **The art goes to ChatGPT now:** Q32 and Q33 can start at once. **The enemies** (D33, D34) go end to end first:
+Q25, then Q26 (SP74's order). **ChatGPT draws characters first** (D49, uma-platform P126): Q16's part B, Q34's batches and
+Q46; the kits Q32 and Q33 follow its character work, and Q23 and Q24 build on stand-ins until they land. **The enemies** (D33, D34) go end to end first:
 [Q16](tasks/Q16-baseline-enemies.md)'s part A in a uma-platform session, part B ChatGPT's, part C here; then
-[Q39](tasks/Q39-enemy-pipeline.md) makes the steps a pipeline and [Q34](tasks/Q34-band-1-enemies.md) runs band 1's
+[Q39](tasks/Q39-enemy-pipeline.md) (Claude's tools, D49) makes the steps a pipeline and [Q34](tasks/Q34-band-1-enemies.md) runs band 1's
 batches through it, which [Q25](tasks/Q25-band-1-encounters.md) fields. Stand-ins carry every fight until a batch lands.
 B3's packets (Q27–Q29) are written before B3 starts. **[Q40](tasks/Q40-careers.md)** (careers) lands before Q35 writes
 the chapter 1s.
@@ -144,7 +145,7 @@ in four layers (skeleton, outline, bible, scripted), each read before the next i
 | **Now** | **Review the adult travelers in a fight** (Q45): [the test room](https://uma-quest.web.app/test-room) → **II** → **Party: Wave 1** or **Wave 2** → **Start fight**. Attack, Skill, Guard and Limit each play a different set of keys; Auto plays a whole fight |
 | When you like | Rank the new boss boards (Genshin Impact, Wuthering Waves, Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd, Punishing: Gray Raven) in uma-platform's Studio: Q16's boss candidates and [Q40](tasks/Q40-careers.md)'s career numbers read them |
 | When asked | The looks of the four town kits (Q32) and the four biome kits (Q33); the enemies' picks, key reviews and set reviews (Q16's baseline cast, then each of Q34's batches). The forest (Q7), Warrior town (Q15) and three townsfolk (UA10) are approved |
-| Now | Hand ChatGPT the kit packets [Q32](tasks/Q32-town-kits.md) and [Q33](tasks/Q33-biome-kits.md), and start a uma-platform session on [Q16](tasks/Q16-baseline-enemies.md)'s part A ("Take Q16, part A") |
+| Now | Start a uma-platform session on [Q16](tasks/Q16-baseline-enemies.md)'s part A ("Take Q16, part A"); then ChatGPT draws its part B. The kit packets [Q32](tasks/Q32-town-kits.md) and [Q33](tasks/Q33-biome-kits.md) go to ChatGPT after its character work (D49) |
 | **Q17, now** | **Read the design spec** ([its index page](../design/spec/previews/index.html), seven parts) **and wave 1's five story bibles** (private, on this Mac: `content/bibles/index.html`) |
 | **Now** | **Read the World page and 1068's new road in the Story Sandbox** (D48): the world's rules, the circuit (48 tourneys under their real names), the towns with their two dungeons each, history and customs; then 1068's road tab, the first story on the tournament shape. A note in 1068's Review tab, and a yes or changes on the names for the game ([Q55](tasks/Q55-world-pack-into-the-game.md)). Or just say go: [Q54](tasks/Q54-wave-1-tournament-shape.md) rewrites wave 1's other four next. A session starts the sandbox for you (`pnpm stories`, then http://127.0.0.1:4320); what it is: [the page](../design/previews/story-sandbox.html) |
 | Q13 | Play the slice |
