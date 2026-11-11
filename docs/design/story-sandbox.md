@@ -215,7 +215,8 @@ the prototype, is 1068's.
 | ST4 | Wave 1's chapter 1 scenes on the racing shape (D44, Q50: 21 scenes); archived by D48, with their chapter 2s (Q51) dropped | Claude | — ✓ |
 | ST6 | The tournament shape: the world pack v1 (48 tourneys, 26 towns, 50 dungeons) and the 1068 prototype rewritten on it (D48) | Claude | — ✓ |
 | ST6b | **Your read of the World page and 1068's new road** (and the pack's names, for the game) | The owner | ST6 |
-| ST7 | [Q54](../handoff/tasks/Q54-wave-1-tournament-shape.md): wave 1's other four rewritten on the tournament shape, and the band-2 spread planned | Claude | ST6b, or your go |
+| ST6c | **The story cast** ([story-cast.md](story-cast.md), D50): the Ranker's top 100 (95 Umas) in the sandbox with placeholders, three tag sets, eras, circles and relationships, the counts: [Q57](../handoff/tasks/Q57-story-cast-top-100.md)–[Q60](../handoff/tasks/Q60-cast-counts.md) | Claude, then you | Your go |
+| ST7 | [Q54](../handoff/tasks/Q54-wave-1-tournament-shape.md): wave 1's other four rewritten on the tournament shape, and the band-2 spread planned | Claude | ST6c (a story's home comes from her class tag) |
 | ST8 | The other fifteen rewritten on the tournament shape, by wave | Claude | ST7 |
 | ST9 | Scenes on the new shape, chapter by chapter, wave 1 first; then into the game's chapter files with the steps you liked (D44's recommendation: title, narrate, boss, thought) | Claude | ST7 |
 | ST10 | [Q55](../handoff/tasks/Q55-world-pack-into-the-game.md): the world pack into the game: town and dungeon names and descriptions, the tourneys on the notice boards | Claude | Your approval of the names |

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story Cast</title>
+<!-- uma-quest's story cast (docs/design/story-cast.md): the Uma Ranker's top 100 wired into the Story Sandbox, three tag
+     sets with their mappings to the game, eras and circles for relationships, the counts, and the four packets. Self-contained,
+     uma-kit's tokens, light and dark. No character art, no names, no tag assignments and no story text. -->
+<style>
+  :root {
+    --page: #edf1f6; --panel: #ffffff; --raised: #f3f6fa; --sunken: #e4eaf2;
+    --ink: #101a24; --ink-soft: #5a6b84; --ink-faint: #8a98ac;
+    --accent: #d39a2b; --accent-wash: #fbf1dd; --info: #2f6fe0; --info-wash: #e3ecfc; --success: #2f7a4f;
+    --success-wash: #e1f1e7; --danger: #c23b33; --danger-wash: #fbe5e3;
+    --hairline: rgb(16 26 36 / 0.08); --hairline-strong: rgb(16 26 36 / 0.16);
+    --p1: #4f86c6; --p2: #3fa58f; --p3: #8e6bd0; --p4: #c25a7a; --p5: #d39a2b;
+    --radius: 12px; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+      --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+      --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+      --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2e1614;
+      --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+    --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+    --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+    --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2e1614;
+    --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, 'Inter', sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font: 700 24px/1.2 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; margin: 0 0 6px; }
+  h2 { font: 700 17px/1.25 ui-rounded, system-ui, sans-serif; margin: 0 0 8px; }
+  h3 { font: 700 13px system-ui; margin: 0 0 6px; color: var(--ink); }
+  p, li { color: var(--ink-soft); max-width: 82ch; }
+  a { color: var(--info); }
+  code { font: 12px ui-monospace, Menlo, monospace; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 20px; }
+  nav a { font: 600 12px system-ui; padding: 6px 12px; border-radius: 999px; background: var(--sunken); color: var(--ink-soft); text-decoration: none; }
+  .card { background: var(--panel); border-radius: var(--radius); padding: 16px; box-shadow: 0 1px 0 var(--hairline-strong); margin-bottom: 16px; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: system-ui, sans-serif; fill: var(--ink); }
+  .scroll { overflow-x: auto; }
+  .note { font-size: 12px; color: var(--ink-faint); }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--hairline); text-align: left; vertical-align: top; }
+  th { color: var(--ink-soft); font-weight: 600; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 4px 0 16px; }
+  .tile { background: var(--panel); border-radius: 10px; padding: 12px; box-shadow: 0 1px 0 var(--hairline-strong); }
+  .tile b { display: block; font: 700 24px/1.1 ui-rounded, system-ui; color: var(--ink); }
+  .tile span { font-size: 12px; color: var(--ink-soft); }
+  .two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(240px, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  .facts { display: grid; gap: 8px; }
+  .fact { background: var(--raised); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--ink-soft); }
+  .fact b { color: var(--ink); }
+  .fact i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+  .flow { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 10px; min-width: 760px; }
+  .flow > div { position: relative; background: var(--raised); border-radius: 10px; padding: 12px; font-size: 12px; color: var(--ink-soft); }
+  .flow > div b { display: block; font: 700 14px system-ui; color: var(--ink); margin-bottom: 4px; }
+  .flow > div small { display: block; margin-top: 8px; color: var(--ink-faint); }
+  .flow > div:not(:last-child)::after { content: '→'; position: absolute; right: -9px; top: 12px; color: var(--ink-faint); font-weight: 700; }
+  .flow .now { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); background: var(--accent-wash); }
+  .kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 760px) { .kinds { grid-template-columns: 1fr; } }
+  .kinds > div { background: var(--raised); border-radius: 10px; padding: 12px; font-size: 13px; color: var(--ink-soft); }
+  .kinds b { display: block; color: var(--ink); font-size: 14px; margin-bottom: 4px; }
+  .chip { display: inline-block; font: 700 10px system-ui; padding: 2px 8px; border-radius: 999px; }
+  .chip.game { background: var(--success-wash); color: var(--success); }
+  .chip.new { background: var(--accent-wash); color: var(--accent); }
+  .pages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 860px) { .pages { grid-template-columns: 1fr 1fr; } }
+  .page { background: var(--raised); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--ink-soft); }
+  .page b { display: block; color: var(--ink); font-size: 13px; margin-bottom: 2px; }
+  .calls { columns: 2 420px; column-gap: 20px; }
+  .call { break-inside: avoid; display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 8px; font-size: 12px; color: var(--ink-soft); padding: 4px 0; }
+  .call b { font: 700 11px ui-monospace, Menlo, monospace; color: var(--ink); }
+  .steps { display: grid; grid-template-columns: repeat(6, minmax(140px, 1fr)); gap: 8px; min-width: 900px; }
+  .step { background: var(--raised); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--ink-soft); }
+  .step b { display: block; font: 700 11px ui-monospace, Menlo, monospace; color: var(--ink-faint); }
+  .step strong { display: block; color: var(--ink); font-size: 13px; margin: 2px 0 4px; }
+  .step.done { background: var(--success-wash); }
+  .step.you { box-shadow: inset 0 0 0 2px var(--info); }
+  .ways { display: grid; grid-template-columns: repeat(5, minmax(170px, 1fr)); gap: 10px; min-width: 900px; }
+  .way { background: var(--raised); border-radius: 10px; padding: 12px; font-size: 12px; color: var(--ink-soft); border-top: 4px solid var(--c); }
+  .way h3 { font-size: 14px; margin-bottom: 2px; }
+  .way .sub { color: var(--ink-faint); margin-bottom: 8px; }
+  .way ul { margin: 0; padding-left: 16px; }
+  .way li { margin: 2px 0; }
+  .way li i { color: var(--ink-faint); font-style: normal; }
+  .faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 860px) { .faces { grid-template-columns: 1fr 1fr; } }
+  .face { background: var(--raised); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--ink-soft); }
+  .face b { display: block; color: var(--ink); font-size: 13px; margin-bottom: 4px; }
+  .cand { color: var(--accent); font-weight: 700; }
+  .eras { display: grid; grid-template-columns: repeat(8, minmax(110px, 1fr)); gap: 6px; min-width: 900px; }
+  .era { background: var(--raised); border-radius: 10px; padding: 10px; font-size: 12px; color: var(--ink-soft); }
+  .era b { display: block; font: 700 11px ui-monospace, Menlo, monospace; color: var(--ink-faint); }
+  .era strong { display: block; color: var(--ink); font-size: 13px; margin: 2px 0; }
+  .themes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .themes span { background: var(--sunken); border-radius: 999px; padding: 4px 10px; font-size: 12px; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<main>
+  <h1>uma-quest: the story cast</h1>
+  <p>The Uma Ranker’s top 100 wired into the Story Sandbox, every Uma tagged with a story class, a personality and a story
+    type from her real career, the cast grouped by era and circle with its relationships, and everything counted before
+    anything is balanced. The doc with every call is <a href="../story-cast.md">story-cast.md</a>; it builds on the
+    <a href="story-sandbox.html">Story Sandbox</a>. Names, tag assignments and story text are private and live only in the sandbox.</p>
+  <nav>
+    <a href="#cast">The cast</a>
+    <a href="#classes">Story classes</a>
+    <a href="#personalities">Personalities</a>
+    <a href="#types">Story types</a>
+    <a href="#eras">Eras and circles</a>
+    <a href="#counts">Counts</a>
+    <a href="#waits">What waits</a>
+    <a href="#calls">Every call</a>
+    <a href="#steps">The steps</a>
+  </nav>
+
+  <div class="tiles">
+    <div class="tile"><b>100</b><span>outfits in the Ranker’s ten tiers, ten a tier</span></div>
+    <div class="tile"><b>95</b><span>Umas, so stories: 76 characters and 19 sisters</span></div>
+    <div class="tile"><b>20</b><span>stories already written, kept as they are</span></div>
+    <div class="tile"><b>75</b><span>new placeholders, every section to write</span></div>
+    <div class="tile"><b>40 · 43 · 13</b><span>story classes, personalities, story types</span></div>
+    <div class="tile"><b>8</b><span>eras by classic year, circles inside each</span></div>
+  </div>
+
+  <section class="card" id="cast">
+    <h2>The cast: 100 outfits, 95 Umas</h2>
+    <div class="two">
+      <div>
+        <p>The Ranker ranks Playable Umas per outfit, ten tiers of ten, each tier one art batch. Five Umas have two outfits in the
+          ten tiers, so the 100 outfits are 95 Umas, and the stories are per Uma: a two-outfit Uma’s story lists both outfits,
+          and her tier is her best one’s.</p>
+        <p>The sandbox pulls the live Ranker read-only and builds a new private pack from it: every cast outfit’s face and art,
+          the sisters’ profiles, the Ranker’s board revision. The 100 bosses carry over until the boss approach is decided.</p>
+      </div>
+      <div class="facts">
+        <div class="fact"><b>Placeholder</b>, a new first layer below skeleton: every section present and marked to write; no boss checks.</div>
+        <div class="fact"><b>Batches are the tiers.</b> The Stories page groups the 95 by batch, T1 to T10.</div>
+        <div class="fact"><b>Nothing is deleted.</b> The twenty written stories are picked up when their batch comes.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="classes">
+    <h2>Story classes: forty, each mapped to the game</h2>
+    <p>The flavour class says who she is in the story; the mapping says what she would play as: a Way (her home region), its
+      starting class, and a Tier 2 branch where one fits. Her Way comes from her class, no longer from her running style.</p>
+    <div class="scroll"><div class="ways">
+      <div class="way" style="--c: var(--p4)"><h3>Warrior</h3><div class="sub">the soldier’s road · Brawler · Berserker, Warlord</div><ul><li>Warrior <i>· either</i></li><li>Berserker <i>· Berserker</i></li><li>Gladiator <i>· Berserker</i></li><li>Warlord <i>· Warlord</i></li><li>Ranger <i>· Warlord</i></li><li>Archer <i>· Warlord</i></li><li>Hunter <i>· Warlord</i></li></ul></div>
+      <div class="way" style="--c: var(--p1)"><h3>Spellblade</h3><div class="sub">the knight’s road · Arms Spellblade · Rune Knight, Blademaster; Tome Spellblade</div><ul><li>Knight <i>· Rune Knight</i></li><li>Lancer <i>· Rune Knight</i></li><li>Valkyrie <i>· Rune Knight</i></li><li>Duelist <i>· Blademaster</i></li><li>Samurai <i>· Blademaster</i></li><li>Swashbuckler <i>· Blademaster</i></li><li>Assassin <i>· Blademaster</i></li><li>Ninja <i>· Blademaster</i></li><li>Thief <i>· Blademaster</i></li><li>Spellsword <i>· Tome Spellblade</i></li></ul></div>
+      <div class="way" style="--c: var(--p3)"><h3>Mage</h3><div class="sub">the scholar’s road · Sorcerer · Sage, Sorcerer</div><ul><li>Mage <i>· Sage</i></li><li>Sage <i>· Sage</i></li><li>Artificer <i>· Sage</i></li><li>Alchemist <i>· Sage</i></li><li>Astrologer <i>· Sage</i></li><li>Witch <i>· Sorcerer</i></li><li>Sorceress <i>· Sorcerer</i></li></ul></div>
+      <div class="way" style="--c: var(--p2)"><h3>Summoner</h3><div class="sub">the beasts’ wilds · Tome Summoner, Arms Summoner · Warlock, Conjurer</div><ul><li>Summoner <i>· Conjurer</i></li><li>Conjurer <i>· Conjurer</i></li><li>Beastmaster <i>· Arms Summoner</i></li><li>Druid <i>· Conjurer</i></li><li>Warlock <i>· Warlock</i></li><li>Shaman <i>· Warlock</i></li></ul></div>
+      <div class="way" style="--c: var(--p5)"><h3>Healer</h3><div class="sub">the pilgrim’s road · Cleric · Bishop, Oracle; Paladin · Guardian, Templar</div><ul><li>Cleric <i>· Bishop</i></li><li>Priestess <i>· Bishop</i></li><li>Bard <i>· Bishop</i></li><li>Idol <i>· Bishop</i></li><li>Oracle <i>· Oracle</i></li><li>Dancer <i>· Oracle</i></li><li>Paladin <i>· Guardian</i></li><li>Guardian <i>· Guardian</i></li><li>Monk <i>· Guardian</i></li><li>Templar <i>· Templar</i></li></ul></div>
+    </div></div>
+    <p class="note">Seven Warrior, ten Spellblade, seven Mage, six Summoner, ten Healer. The counts per Way come from the Umas, not from this list.</p>
+  </section>
+
+  <section class="card" id="personalities">
+    <h2>Personalities: forty-three, each mapped to a face</h2>
+    <p>Each personality maps to one of the game’s eight face types (D38), so the stories and the battle faces agree.
+      <span class="cand">*</span> marks a candidate for a face set of its own, if several Umas carry it.</p>
+    <div class="faces">
+      <div class="face"><b>Cheery</b>cheery, energetic, bubbly, friendly, sunny</div>
+      <div class="face"><b>Timid</b>timid, shy, anxious, <span class="cand">lonely*</span></div>
+      <div class="face"><b>Serious</b>serious, earnest, stoic, disciplined, bookish, quiet, <span class="cand">mysterious*</span></div>
+      <div class="face"><b>Proud</b>proud, haughty, elegant, regal, cool, theatrical</div>
+      <div class="face"><b>Laid-back</b>laid-back, dreamy, airheaded, sleepy, carefree</div>
+      <div class="face"><b>Fiery</b>fiery, competitive, hot-blooded, rebellious, wild, stubborn</div>
+      <div class="face"><b>Gentle</b>gentle, kind, motherly, caring, graceful</div>
+      <div class="face"><b>Mischievous</b>mischievous, playful, sly, <span class="cand">eccentric*</span>, prankster</div>
+    </div>
+  </section>
+
+  <section class="card" id="types">
+    <h2>Story types: the thirteen themes</h2>
+    <div class="themes"><span>revenge</span><span>adventure</span><span>duty</span><span>ambition</span><span>legacy</span><span>mystery</span><span>dream</span><span>justice</span><span>freedom</span><span>fate</span><span>devotion</span><span>intrigue</span><span>redemption</span></div>
+    <p class="note">A new type only if a career clearly needs it, flagged in the counts. One tag per set for every Uma, each with a one-line reason from her real career.</p>
+  </section>
+
+  <section class="card" id="eras">
+    <h2>Eras, then circles</h2>
+    <div class="scroll"><div class="eras">
+      <div class="era"><b>E1</b><strong>to 1990</strong>The old guard</div>
+      <div class="era"><b>E2</b><strong>1991–1994</strong>The early nineties</div>
+      <div class="era"><b>E3</b><strong>1995–1999</strong>The late nineties</div>
+      <div class="era"><b>E4</b><strong>2000–2004</strong>The early two-thousands</div>
+      <div class="era"><b>E5</b><strong>2005–2008</strong>The late two-thousands</div>
+      <div class="era"><b>E6</b><strong>2009–2013</strong>The golden years</div>
+      <div class="era"><b>E7</b><strong>2014–2017</strong>The late tens</div>
+      <div class="era"><b>E8</b><strong>2018 on</strong>The new generation</div>
+    </div></div>
+    <div class="kinds" style="margin-top: 12px">
+      <div><b>Circles</b>Inside an era, three to eight Umas: a house, a crop (a classic year’s rivals), a stable, a field (dirt, sprint, mile, stayers), or an Uma and her sisters.</div>
+      <div><b>Relationships</b>Two cast Umas, a kind (rival, friend, family, stablemate, mentor, admirer, shared race), one line, a weight, and a real or story source. Inside circles first, then family and famous rivalries across; 250–300 in all.</div>
+      <div><b>Loose on purpose</b>Where an era or circle is too thin or too full, borderline Umas move to fill it, each move logged. The 25 crossings already written move into the same file.</div>
+    </div>
+  </section>
+
+  <section class="card" id="counts">
+    <h2>Counts</h2>
+    <div class="pages">
+      <div class="page"><b>Tags</b>Umas per class, per Way, per personality and face, per story type.</div>
+      <div class="page"><b>Eras and circles</b>Umas per era and per circle; holes and crowds.</div>
+      <div class="page"><b>Relationships</b>Every Uma ranked by her ties, major and minor; the least connected flagged.</div>
+      <div class="page"><b>New faces</b>Personalities no face carries, with how many Umas carry them.</div>
+    </div>
+    <p class="note">Balancing waits for your read: new relationships, moves between circles, retags. No quotas before.</p>
+  </section>
+
+  <section class="card" id="waits">
+    <h2>What waits</h2>
+    <div class="kinds">
+      <div><b>Bosses</b>Discussion only: three unique bosses a story with shared fill-in bosses between, such as a small chapter 1 pool many Umas fight. Placeholders say “to be decided”.</div>
+      <div><b>The game</b>The game’s Ways still come from running styles; adopting the class tags there is a later game packet.</div>
+      <div><b>Backups</b>After each packet the story content is copied to the existing private authoring bucket: no new resource, under a cent a month.</div>
+    </div>
+  </section>
+
+  <section class="card" id="calls">
+    <h2>Every call</h2>
+    <div class="calls">
+      <div class="call"><b>SC1</b><span>The story is per Uma, not per outfit: 95 stories; a two-outfit Uma lists both outfits; her tier is her best outfit’s.</span></div>
+      <div class="call"><b>SC2</b><span>The cast comes from the live Ranker by a read-only pull: a new private pack with every cast outfit’s face and art and the sisters’ profiles; the 100 bosses carry over.</span></div>
+      <div class="call"><b>SC3</b><span>Placeholders, a new first layer: every section present and marked to write; the boss checks don’t apply.</span></div>
+      <div class="call"><b>SC4</b><span>Batches are the tiers: the Stories page groups the 95 by batch, with filters for batch, tag and circle.</span></div>
+      <div class="call"><b>SC5</b><span>One tag per set for every Uma, from her real career and character, with a one-line reason; sisters from their profile. No quotas.</span></div>
+      <div class="call"><b>SC6</b><span>The story class is flavour, and every one maps to a Way, its starting class and a Tier 2 branch: all forty kept.</span></div>
+      <div class="call"><b>SC7</b><span>Her Way comes from her class, not her running style; chapter 1 starts in that Way’s band-1 town.</span></div>
+      <div class="call"><b>SC8</b><span>Every personality maps to one of the eight face types; meaningful ones no face carries are candidates for new face sets.</span></div>
+      <div class="call"><b>SC9</b><span>Story types are the 13 themes; a new one only if a career needs it.</span></div>
+      <div class="call"><b>SC10</b><span>Tags live in one private file, checked and shown on cards, overviews and a Tags page.</span></div>
+      <div class="call"><b>SC11</b><span>Eight eras by classic year; a sister takes her sibling’s era.</span></div>
+      <div class="call"><b>SC12</b><span>Circles inside an era, three to eight Umas: a house, a crop, a stable, a field, or sisters.</span></div>
+      <div class="call"><b>SC13</b><span>Loose on purpose: Umas move to fill holes, each move logged.</span></div>
+      <div class="call"><b>SC14</b><span>A relationship: two cast Umas, a kind, one line, a weight, and a real (checked) or story source.</span></div>
+      <div class="call"><b>SC15</b><span>Inside the circle first, then family and famous rivalries across; 250–300 in all; the written crossings move in.</span></div>
+      <div class="call"><b>SC16</b><span>Relationships live in one private file, shown on a Relationships page and checked.</span></div>
+      <div class="call"><b>SC17</b><span>A Counts page: every tag, Way, face, era and circle counted; every Uma ranked by relationships.</span></div>
+      <div class="call"><b>SC18</b><span>Balancing waits for your read of the counts.</span></div>
+      <div class="call"><b>SC19</b><span>Nothing is deleted; every story is rewritten on the tournament shape when its batch comes.</span></div>
+      <div class="call"><b>SC20</b><span>Bosses wait (discussion only): three unique bosses a story and shared fill-in bosses.</span></div>
+      <div class="call"><b>SC21</b><span>The game waits: adopting the class tags there is a later game packet.</span></div>
+      <div class="call"><b>SC22</b><span>Backups after each packet to the existing private authoring bucket; under a cent a month.</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="steps">
+    <h2>The steps</h2>
+    <div class="scroll"><div class="steps">
+      <div class="step you"><b>SC-A · Q57</b><strong>The cast</strong>The Ranker pull, the new pack, 75 placeholders, the batch view.</div>
+      <div class="step"><b>SC-B · Q58</b><strong>Three tag sets</strong>The vocabularies with their mappings, 95 Umas tagged with reasons, the Tags page.</div>
+      <div class="step"><b>SC-C · Q59</b><strong>Eras and relationships</strong>Eras, circles, relationships, the Relationships page.</div>
+      <div class="step"><b>SC-D · Q60</b><strong>Counts</strong>The Counts page, then your read and the balancing.</div>
+      <div class="step"><b>Then · Q54</b><strong>Wave 1 rewritten</strong>On the tournament shape, homes from the class tags.</div>
+      <div class="step"><b>Then · Q55</b><strong>Into the game</strong>The world pack’s names, once approved.</div>
+    </div></div>
+    <p class="note">Q57 starts on your go. Q54 and Q55 follow Q60, because a story’s home region now comes from her class tag.</p>
+  </section>
+</main>
+</body>
+</html>
