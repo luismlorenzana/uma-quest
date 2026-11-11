@@ -235,6 +235,27 @@
     </div>
   </section>
 
+  <section class="card" id="tourney">
+    <h2>The tournament shape and the world pack (D48)</h2>
+    <p>No horse racing and no horses: the Umas are the knights, and every real race is a tournament under its real name. Every great tournament is a <b>pass of arms</b>, the fifteenth-century <i>pas d'armes</i>: a holder holds a passage for the tourney's days, comers fight through her retinue, and whoever beats her at its end takes the crown. In the game the passage is a dungeon and the holder its boss.</p>
+    <div class="kinds">
+      <div><b>Chapter 1 · band 1</b>The junior circuit: her debut and a first trial or junior crown in her Way's first town, training fights through its dungeons, the holder as boss 1. Inserts: her background, the rim boss, her objective.</div>
+      <div><b>Chapter 2 · band 2</b>Her career's climax as a great tourney in the city that holds it: a big dungeon, a holder or rival as boss 2, the rest of her career as tourney cards.</div>
+      <div><b>Chapters 3–5 · bands 3–5</b>New stories out in the world, through her theme, ending at the rim.</div>
+    </div>
+    <table>
+      <tr><th>Real course</th><th>Town</th><th>Its tourneys</th></tr>
+      <tr><td>Tokyo</td><td><code>summoner-2</code></td><td>Tokyo Yushun (the Derby), Yushun Himba (the Oaks), Japan Cup, Tenno Sho (Autumn), the miles, February Stakes</td></tr>
+      <tr><td>Nakayama</td><td><code>warrior-2</code></td><td>Satsuki Sho, Arima Kinen, Sprinters Stakes, Nakayama Kinen</td></tr>
+      <tr><td>Kyoto</td><td><code>mage-2</code></td><td>Kikuka Sho, Tenno Sho (Spring), Shuka Sho, Queen Elizabeth II Cup, Mile Championship, Kyoto Daishoten</td></tr>
+      <tr><td>Hanshin</td><td><code>spellblade-2</code></td><td>Oka Sho, Takarazuka Kinen, Osaka Hai, Hanshin Daishoten</td></tr>
+      <tr><td>Chukyo and the dirt</td><td><code>healer-2</code></td><td>Takamatsunomiya Kinen, Champions Cup, the dirt crowns</td></tr>
+      <tr><td>Junior crowns, trials</td><td>The band-1 towns</td><td>Hopeful Stakes, Asahi Hai Futurity, Hanshin Juvenile Fillies, eleven trials</td></tr>
+      <tr><td>Abroad</td><td>From the rim ports</td><td>The Arc and Prix Foy, the Dubai crowns, Hong Kong Cup, Breeders' Cup Classic, American Oaks</td></tr>
+    </table>
+    <p class="note">The world pack (private, on the World page): the world's rules, the regions, a gazetteer of the 26 towns with names for all 50 dungeons, the 48-tourney circuit, the formats, customs and history. Top-down, then zoomed in where the stories go; one card per town, one row per tourney, each something the game can use. It feeds the game once you approve the names. The first story on the new shape is 1068's; the racing drafts are archived, not deleted.</p>
+  </section>
+
   <section class="card" id="sandbox">
     <h2>The sandbox</h2>
     <p><code>pnpm stories:import &lt;the Studio's export&gt;</code> once, then <code>pnpm stories</code> and open http://127.0.0.1:4320. Local only, no dependencies; it reloads the private files when you come back to the page.</p>
@@ -269,6 +290,14 @@
       <div class="call"><b>SB14</b><span>Images and profiles are private research copies from public sources: never in git or uma-art, never shipped from there.</span></div>
       <div class="call"><b>SB15</b><span>This feeds Q40 (careers): with the SS boards, a career is five boss-board bosses, one a power. Tales become an optional shape; wave 1's bibles stand until the owner picks.</span></div>
       <div class="call"><b>SB16</b><span>The outline layer is checked: chapter N in a band-N town, chapter 1 in her Way's first town, each chapter's boss the one placed in it, a career beat, three to six beats, every crossing checked. No town hosts more than four stories, and every town hosts one: with twenty stories, exactly four a town. A race two heroes shared is run in one town in both stories.</span></div>
+      <div class="call"><b>SB17</b><span>No horse racing and no horses: the Umas are the knights; every real race is a tournament under its real name, the G1s above all.</span></div>
+      <div class="call"><b>SB18</b><span>Every great tournament is a pass of arms: a holder holds a passage (a dungeon), comers fight through, whoever beats her takes the crown.</span></div>
+      <div class="call"><b>SB19</b><span>The circuit follows the real courses: band 2's five towns are the great tourney cities, band 1's the junior crowns and trials, the crowns abroad sail from the rim.</span></div>
+      <div class="call"><b>SB20</b><span>The tournament shape: chapter 1 the junior circuit, chapter 2 the career's climax, chapters 3–5 new stories; chapters 1–2 list their tourneys, checked by the sandbox.</span></div>
+      <div class="call"><b>SB21</b><span>The five bosses stay; their roles and ties may be recast, as a tourney's holder in chapters 1–2.</span></div>
+      <div class="call"><b>SB22</b><span>The world pack: rules, regions, 26 towns with 50 named dungeons, 48 tourneys, formats, customs, history; shown on the World page and checked.</span></div>
+      <div class="call"><b>SB23</b><span>The world pack feeds the game once approved: names and descriptions into the game's data, ids unchanged.</span></div>
+      <div class="call"><b>SB24</b><span>The racing drafts are archived, not deleted; each story is rewritten on the new shape, wave 1 first, scenes after its outline is read.</span></div>
     </div>
   </section>
 
@@ -281,7 +310,12 @@
       <div class="step done"><b>ST2 · done</b><strong>Twenty outlines</strong>The other fifteen outlined, checked against the races, four stories to a town (D39, Q42).</div>
       <div class="step done"><b>ST2b · done</b><strong>You read the outlines</strong>“Everything looks fine, continue.”</div>
       <div class="step done"><b>ST3 · done</b><strong>Bibles in waves</strong>All twenty written (D37, D40, D42, D43). Each read before its scenes.</div>
-      <div class="step"><b>ST4 · Q50 ✓, Q51</b><strong>Scenes</strong>Wave 1's chapter 1s written and played (D44, 21 scenes); their chapter 2s next. Then into the game with the steps you liked.</div>
+      <div class="step done"><b>ST4 · archived</b><strong>Racing-shape scenes</strong>Wave 1's chapter 1s (D44, 21 scenes), archived by D48.</div>
+      <div class="step done"><b>ST6 · done</b><strong>The tournament shape</strong>The world pack v1 and the 1068 prototype on the new shape (D48).</div>
+      <div class="step you"><b>ST6b · you</b><strong>Read the World page</strong>The circuit, the towns, 1068's new road, and the names for the game.</div>
+      <div class="step"><b>ST7 · Q54</b><strong>Wave 1 rewritten</strong>The other four of wave 1 on the tournament shape.</div>
+      <div class="step"><b>ST8–ST9</b><strong>The rest, then scenes</strong>The other fifteen by wave; scenes on the new shape, wave 1 first.</div>
+      <div class="step"><b>ST10 · Q55</b><strong>Into the game</strong>Town and dungeon names into the game's data, once approved.</div>
       <div class="step"><b>ST5</b><strong>Duals, then a party</strong>The crossing chapters, then a party finale.</div>
     </div></div>
   </section>

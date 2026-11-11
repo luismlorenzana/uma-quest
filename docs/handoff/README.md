@@ -1,6 +1,6 @@
 # Handoff: open work
 
-> **Status: 2026-11-10, after D47.** **The Story Sandbox is built** (D36, Q41), **all twenty stories are outlined,** four stories to a town (D39, Q42), and **all twenty are at bible depth** (D37, D40, D42, D43; Q43, Q47–Q49), and **wave 1's chapter 1s are playable** (D44, Q50: 21 scenes); Q51 writes their chapter 2s. **M1 is met** (Q14). M2's code is in (Q3–Q6); Q7's forest kit is delivered in
+> **Status: 2026-11-10, after D48.** **The Story Sandbox is built** (D36, Q41), **all twenty stories are outlined,** four stories to a town (D39, Q42), and **all twenty are at bible depth** (D37, D40, D42, D43; Q43, Q47–Q49); **D48 moves every story to the tournament shape** (no racing: every real race is a tourney under its real name, a pass of arms through a dungeon) **and adds the world pack**, with 1068 rewritten first; Q54 rewrites the rest of wave 1. **M1 is met** (Q14). M2's code is in (Q3–Q6); Q7's forest kit is delivered in
 > uma-art **2.23.0** (uma-platform P110) and the forest is built from it (Q37, D30). The owner skips the measured plays, and
 > runs record themselves instead (D21). **M3's code is done** (Q8–Q12): the
 > stand-in chapter plays from town to the forest's boss and back, saved as save v4 (Q20), the forest on Q7's kit, the town
@@ -100,7 +100,10 @@ in four layers (skeleton, outline, bible, scripted), each read before the next i
 | Q48 | Bibles: wave 3 (1117, 1141, 1137, 1106, 1086), each with a public-domain tale | Claude | L | — | **Done** (D42) |
 | Q49 | Bibles: the last four (1144, 1090, 1149, 1076); every story at bible depth | Claude | M | — | **Done** (D43) |
 | Q50 | Scenes: wave 1's chapter 1s (1068, 1067, 1129, 1115, 1134) in full, 21 playable scenes | Claude | L | The owner's go ✓ | **Done** (D44) |
-| Q51 | [Scenes: wave 1's chapter 2s](tasks/Q51-scenes-wave-1-chapter-2.md): the same five, chapter 2 in full | Claude | L | Your play of the chapter 1s, or your go | **Ready** on your play or go |
+| Q51 | Scenes: wave 1's chapter 2s on the racing shape | Claude | L | — | **Dropped** (D48: the stories move to the tournament shape) |
+| — | The tournament shape and the world pack (D48): the world pack v1 (48 tourneys under their real names, 26 towns, 50 named dungeons, customs, history) on the World page, the sandbox's checks for it, and the 1068 prototype rewritten on the new shape; the racing drafts archived | Claude | L | The owner's direction ✓ | **Done** (D48) |
+| Q54 | [Wave 1 on the tournament shape](tasks/Q54-wave-1-tournament-shape.md): 1067, 1129, 1115 and 1134 rewritten as 1068 was, the band-2 spread planned | Claude | L | Your read of the World page and 1068's road, or your go | **Ready** on your read or go |
+| Q55 | [The world pack into the game](tasks/Q55-world-pack-into-the-game.md): town and dungeon names and descriptions into the game's data, the tourneys on the notice boards | Claude | M | Your approval of the names | **Waiting** on your approval |
 
 ## Across the repos
 
@@ -143,7 +146,7 @@ in four layers (skeleton, outline, bible, scripted), each read before the next i
 | When asked | The looks of the four town kits (Q32) and the four biome kits (Q33); the enemies' picks, key reviews and set reviews (Q16's baseline cast, then each of Q34's batches). The forest (Q7), Warrior town (Q15) and three townsfolk (UA10) are approved |
 | Now | Hand ChatGPT the kit packets [Q32](tasks/Q32-town-kits.md) and [Q33](tasks/Q33-biome-kits.md), and start a uma-platform session on [Q16](tasks/Q16-baseline-enemies.md)'s part A ("Take Q16, part A") |
 | **Q17, now** | **Read the design spec** ([its index page](../design/spec/previews/index.html), seven parts) **and wave 1's five story bibles** (private, on this Mac: `content/bibles/index.html`) |
-| **Now** | **Play wave 1's chapter 1s in the Story Sandbox** (D44): each story's Scenes tab, from its first chapter 1 scene (1068, 1067, 1129, 1115, 1134; four or five scenes each, a few minutes apiece). A note in any Review tab, and which script steps you'd like in the game (D44 recommends title, narrate, boss and thought first). Or just say go: [Q51](tasks/Q51-scenes-wave-1-chapter-2.md) writes their chapter 2s next. A session starts the sandbox for you (`pnpm stories`, then http://127.0.0.1:4320); what it is: [the page](../design/previews/story-sandbox.html) |
+| **Now** | **Read the World page and 1068's new road in the Story Sandbox** (D48): the world's rules, the circuit (48 tourneys under their real names), the towns with their two dungeons each, history and customs; then 1068's road tab, the first story on the tournament shape. A note in 1068's Review tab, and a yes or changes on the names for the game ([Q55](tasks/Q55-world-pack-into-the-game.md)). Or just say go: [Q54](tasks/Q54-wave-1-tournament-shape.md) rewrites wave 1's other four next. A session starts the sandbox for you (`pnpm stories`, then http://127.0.0.1:4320); what it is: [the page](../design/previews/story-sandbox.html) |
 | Q13 | Play the slice |
 
 ## Done

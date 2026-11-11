@@ -6,7 +6,7 @@ import { createServer } from 'node:http'
 import { readdir, readFile, realpath, rename, writeFile } from 'node:fs/promises'
 import { dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { crossCheck, parseBundle, parsePack, parseSetting, STEPS, wordCount, GAME_LINE_LIMIT, TOWN_LIMIT } from './lib/model.mjs'
+import { crossCheck, parseBundle, parsePack, parseSetting, parseWorld, STEPS, wordCount, GAME_LINE_LIMIT, TOWN_LIMIT } from './lib/model.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const content = resolve(process.env.UMA_QUEST_CONTENT ?? resolve(here, '../../content'))
@@ -43,18 +43,20 @@ async function state() {
   const errors = []
   let setting = null
   try { setting = parseSetting(await readJson(join(stories, 'setting.json'))) } catch (e) { errors.push({ file: 'setting.json', error: e.code === 'ENOENT' ? 'missing' : e.message }) }
+  let world = null, worldIssues = []
+  try { ({ world, issues: worldIssues } = parseWorld(await readJson(join(stories, 'world.json')), setting)) } catch (e) { if (e.code !== 'ENOENT') errors.push({ file: 'world.json', error: e.message }) }
   const bundles = []
   const folder = join(stories, 'bundles')
   for (const name of (await readdir(folder).catch(() => [])).filter((n) => n.endsWith('.json')).sort()) {
     try {
-      const { bundle, issues } = parseBundle(await readJson(join(folder, name)), { pack, setting })
+      const { bundle, issues } = parseBundle(await readJson(join(folder, name)), { pack, setting, world })
       bundles.push({ file: `bundles/${name}`, bundle, issues, words: wordCount(bundle) })
     } catch (e) { errors.push({ file: `bundles/${name}`, error: e.message }) }
   }
   const reviews = await maybeJson(join(stories, 'reviews.json'), { schemaVersion: 1, items: {} })
   const characters = pack.characters.map((c) => ({ ...c, images: Object.fromEntries(Object.entries(c.images).map(([k, p]) => [k, `/img/${pack.id}/${p.slice(7)}`])) }))
   return {
-    pack: { ...pack, characters }, packs: all, setting, bundles, errors, reviews,
+    pack: { ...pack, characters }, packs: all, setting, world, worldIssues, bundles, errors, reviews,
     cross: crossCheck(pack, bundles.map((b) => b.bundle), setting),
     steps: STEPS, lineLimit: GAME_LINE_LIMIT, townLimit: TOWN_LIMIT,
   }

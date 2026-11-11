@@ -82,6 +82,7 @@ export function storiesView(filters) {
       stat(data.bundles.length, `stories of ${heroes.length} heroes`),
       stat(placed, `of ${placed + data.cross.unassigned.length} bosses placed`),
       stat(data.bundles.filter((b) => b.bundle.status !== 'skeleton').length, 'past skeleton'),
+      stat(data.cross.shaped ?? 0, 'on the tournament shape'),
       stat(Object.keys(data.cross.towns ?? {}).length, `of ${(data.setting?.cities ?? []).filter((c) => c.band != null).length} towns on a road`),
       stat(data.bundles.reduce((n, b) => n + (b.bundle.scenes?.length ?? 0), 0), 'scenes to play'),
       stat(words.toLocaleString(), 'words written'),
@@ -101,7 +102,7 @@ function storyCard(hero) {
   const b = D.bundles.get(hero.id)?.bundle
   const t = themeOf(b), r = review(hero.id)
   return h('a', { class: 'card', href: `#/s/${hero.id}`, vars: { '--theme': t?.color } },
-    h('div', { class: 'card-art' }, art(hero), h('div', { class: 'card-tags' }, themeChip(t) ?? h('span', { class: 'chip', text: 'No story yet' }), h('span', { class: 'row' }, r?.status ? h('span', { class: `review-dot ${r.status}`, title: `Review: ${r.status}` }) : null, b ? h('span', { class: `badge ${b.status}`, text: b.status }) : null))),
+    h('div', { class: 'card-art' }, art(hero), h('div', { class: 'card-tags' }, themeChip(t) ?? h('span', { class: 'chip', text: 'No story yet' }), h('span', { class: 'row' }, r?.status ? h('span', { class: `review-dot ${r.status}`, title: `Review: ${r.status}` }) : null, b ? h('span', { class: `badge ${b.status}`, text: b.status }) : null, b && b.shape !== 'tourney' ? h('span', { class: 'badge', title: 'Written on the racing shape (D36–D44); to be rewritten on the tournament shape (D45)', text: 'racing draft' }) : null))),
     h('div', { class: 'card-body' },
       h('div', { class: 'card-title', text: b?.title ?? hero.name }),
       h('div', { class: 'card-hero', text: `${hero.name}${hero.outfit?.title ? ` · ${hero.outfit.title}` : ''}` }),
@@ -190,6 +191,13 @@ function crossingRow(x) {
   )
 }
 
+const tourneyOf = (id) => D.data.world?.circuit?.find((e) => e.id === id)
+const hostName = (e) => (e.host === 'beyond' ? `beyond the rim, from ${D.cities.get(e.port)?.name ?? e.port}` : D.cities.get(e.host)?.name ?? e.host)
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+function tourneyChip(id) {
+  const e = tourneyOf(id)
+  return h('a', { class: 'chip', href: `#/world`, title: e ? `${e.grade} · ${MONTHS[e.month - 1]} · ${hostName(e)}` : 'Not in the circuit', text: e ? `${e.name} · ${e.grade}` : id })
+}
 function chaptersOf(b) {
   const list = b.chapters?.length ? b.chapters : bossesInOrder(b).map((x) => ({ n: x.chapter, boss: x.id }))
   return [...list].sort((a, c) => a.n - c.n)
@@ -205,6 +213,7 @@ function roadTab(b) {
         h('div', { class: 'stop-title', text: ch.title ?? (boss ? `vs ${boss.name}` : `Chapter ${ch.n}`) }),
         h('div', { class: 'stop-place', text: city ? `${city.name} · ${city.biome}` : 'Town not chosen yet' }),
         ch.careerBeat ? h('div', { class: 'career', text: ch.careerBeat }) : null,
+        ch.tourneys?.length ? h('div', { class: 'row' }, ch.tourneys.map((id) => tourneyChip(id))) : null,
         ch.summary ? h('p', { class: 'small', text: ch.summary }) : null,
         ch.beats?.length ? h('ul', {}, ch.beats.map((x) => h('li', { text: x }))) : null,
       )
@@ -436,10 +445,15 @@ export function worldView(focus) {
   const map = s('svg', { class: 'map', viewBox: `0 0 ${W} ${W}`, role: 'img', 'aria-label': 'World map' },
     s('circle', { cx: c, cy: c, r: r0 + ring * 5 + 8, fill: 'none', stroke: 'var(--line-2)', 'stroke-width': 10 }),
     cells, s('circle', { cx: c, cy: c, r: r0, fill: BIOMES.hub[0] }), hub ? s('text', { class: 'region', x: c, y: c + 5, text: hub.name }) : null, route)
+  const world = D.data.world
+  const storiesIn = (ids) => h('div', { class: 'row' }, ids.map((hero) => h('a', { href: `#/s/${hero}/road`, title: D.bundles.get(hero)?.bundle.title ?? hero }, face(who(hero), 'sm'))))
   return h('div', {},
     h('h1', { text: 'The world' }),
-    h('p', { class: 'muted', text: setting.summary ?? '' }),
-    h('div', { class: 'world' },
+    h('p', { class: 'muted', text: world?.summary ?? setting.summary ?? '' }),
+    world ? h('p', { class: 'row small' }, ['map', 'circuit', 'towns', 'history', 'customs'].map((a) => h('a', { class: 'chip', href: `#/world`, onclick: (ev) => { ev.preventDefault(); document.getElementById(`w-${a}`)?.scrollIntoView({ behavior: 'smooth' }) }, text: { map: 'The map', circuit: 'The circuit', towns: 'The towns', history: 'History', customs: 'Customs' }[a] }))) : null,
+    D.data.worldIssues?.length ? h('div', { class: 'error-box' }, h('b', { text: 'The world pack' }), h('ul', { class: 'list' }, D.data.worldIssues.map((i) => h('li', { text: i })))) : null,
+    world?.principles?.length ? h('div', { class: 'panel' }, h('h3', { text: 'The world’s rules' }), bullets(world.principles)) : null,
+    h('div', { class: 'world', id: 'w-map' },
       h('div', {}, map, story ? h('p', { class: 'muted' }, 'Showing ', h('a', { href: `#/s/${focus}`, text: story.title }), '’s road. ', h('a', { href: '#/world', text: 'Clear' })) : h('p', { class: 'muted small', text: 'Open a story’s “Show the route on the map” to draw its road.' })),
       h('div', { class: 'legend-list' },
         h('h3', { text: 'The five powers' }),
@@ -448,11 +462,70 @@ export function worldView(focus) {
     ),
     h('h2', { class: 'section-head', text: 'Themes' }),
     h('div', { class: 'cards' }, setting.themes.map((t) => h('div', { class: 'panel', vars: { '--theme': t.color } }, themeChip(t), h('p', { class: 'small', text: t.blurb }), h('div', { class: 'row' }, D.data.bundles.filter((b) => b.bundle.theme === t.id).map((b) => h('a', { href: `#/s/${b.bundle.hero}`, title: b.bundle.title }, face(who(b.bundle.hero), 'sm'))))))),
-    h('h2', { class: 'section-head', text: 'Towns' }),
-    h('p', { class: 'muted small', text: `A town hosts at most ${D.data.townLimit} stories’ chapters, and every town hosts at least one.` }),
-    h('table', { class: 'table' }, h('tr', {}, ['Town', 'Region', 'Band', 'Biome', 'What it is', 'Stories here'].map((x) => h('th', { text: x }))),
+    world ? circuitSection(world, storiesIn) : null,
+    h('h2', { class: 'section-head', id: 'w-towns', text: 'Towns' }),
+    h('p', { class: 'muted small', text: `A town hosts at most ${D.data.townLimit} stories’ chapters, and every town hosts at least one.${world ? ' Each town has two dungeons: the easier (a) and the harder (b).' : ''}` }),
+    world ? townsSection(world, regions, storiesIn) : h('table', { class: 'table' }, h('tr', {}, ['Town', 'Region', 'Band', 'Biome', 'What it is', 'Stories here'].map((x) => h('th', { text: x }))),
       setting.cities.map((city) => h('tr', {}, h('td', { text: city.name }), h('td', { text: regions.find((r) => r.id === city.region)?.name ?? city.region }), h('td', { text: city.band ?? '—' }), h('td', { text: city.biome }), h('td', { text: city.blurb ?? '' }),
-        h('td', {}, h('div', { class: 'row' }, (D.data.cross.towns?.[city.id] ?? []).map((hero) => h('a', { href: `#/world/${hero}`, title: D.bundles.get(hero)?.bundle.title ?? hero }, face(who(hero), 'sm')))))))),
+        h('td', {}, storiesIn(D.data.cross.towns?.[city.id] ?? []))))),
+    world?.history?.length ? h('div', { id: 'w-history' }, h('h2', { class: 'section-head', text: 'History' }),
+      h('table', { class: 'table' }, world.history.map((x) => h('tr', {}, h('td', {}, h('b', { text: x.era })), h('td', { class: 'small muted', text: x.when ?? '' }), h('td', { text: x.text }))))) : null,
+    world?.customs?.length ? h('div', { id: 'w-customs' }, h('h2', { class: 'section-head', text: 'Customs' }),
+      h('div', { class: 'cards' }, world.customs.map((x) => h('div', { class: 'panel' }, h('h3', { text: x.name }), paras(x.text))))) : null,
+  )
+}
+
+// The tourney circuit, by month: each event's grade, host, format, who may enter, and the stories built on it.
+function circuitSection(world, storiesIn) {
+  const formats = new Map(world.formats.map((f) => [f.id, f]))
+  const used = D.data.cross.tourneys ?? {}
+  const rows = [...world.circuit].sort((a, b) => a.month - b.month || String(a.grade).localeCompare(String(b.grade)))
+  return h('div', { id: 'w-circuit' },
+    h('h2', { class: 'section-head', text: `The circuit · ${world.circuit.length} tourneys` }),
+    world.circuitIntro ? h('p', { class: 'muted', text: world.circuitIntro }) : null,
+    h('div', { class: 'cards' }, world.formats.map((f) => h('div', { class: 'panel small' }, h('b', { text: f.name }), h('div', { text: f.about })))),
+    h('table', { class: 'table' }, h('tr', {}, ['Month', 'Tourney', 'Held at', 'Format', 'Who may enter', 'What it is', 'From the real race', 'Stories'].map((x) => h('th', { text: x }))),
+      rows.map((e) => h('tr', {},
+        h('td', { text: MONTHS[e.month - 1] }),
+        h('td', {}, h('b', { text: e.name }), h('div', { class: 'small muted', text: e.grade })),
+        h('td', { text: hostName(e) }),
+        h('td', { text: formats.get(e.format)?.name ?? e.format }),
+        h('td', { class: 'small', text: e.entry ?? '' }),
+        h('td', { class: 'small', text: e.blurb }),
+        h('td', { class: 'small muted', text: e.real ?? '' }),
+        h('td', {}, storiesIn(used[e.id] ?? [])),
+      ))),
+  )
+}
+
+// The gazetteer: every town by region, with its look, people, landmarks, two dungeons, tourneys and stories.
+function townsSection(world, regions, storiesIn) {
+  const entries = new Map(world.towns.map((t) => [t.id, t]))
+  const hosted = (id) => world.circuit.filter((e) => e.host === id || e.port === id)
+  const card = (city) => {
+    const t = entries.get(city.id) ?? {}
+    return h('div', { class: 'panel' },
+      h('h3', { text: city.name }),
+      h('div', { class: 'small muted', text: `${t.epithet ?? ''}${city.band ? ` · band ${city.band} · ${city.biome}` : ''}` }),
+      t.look ? h('p', { text: t.look }) : null,
+      t.people ? h('p', { class: 'small', text: t.people }) : null,
+      t.landmarks?.length ? h('div', { class: 'small' }, h('b', { text: 'Landmarks: ' }), t.landmarks.join(' · ')) : null,
+      t.dungeons ? h('ul', { class: 'list small' }, ['a', 'b'].map((d) => t.dungeons[d] ? h('li', {}, h('b', { text: `${t.dungeons[d].name} (${city.id}${d}): ` }), t.dungeons[d].blurb) : null)) : null,
+      hosted(city.id).length ? h('div', { class: 'row' }, hosted(city.id).map((e) => tourneyChip(e.id))) : null,
+      t.hooks?.length ? h('div', { class: 'small muted' }, h('b', { text: 'Rumours: ' }), t.hooks.join(' · ')) : null,
+      storiesIn(D.data.cross.towns?.[city.id] ?? []),
+    )
+  }
+  const hub = D.data.setting.cities.find((c) => c.region === 'hub')
+  return h('div', {},
+    hub ? h('div', { class: 'cards' }, card(hub)) : null,
+    regions.map((reg) => {
+      const lore = world.regions?.find((r) => r.id === reg.id)
+      return h('div', {},
+        h('h3', { class: 'section-head', text: `${reg.name} · the Way of the ${reg.way}` }),
+        lore?.about ? h('p', { class: 'muted', text: lore.about }) : null,
+        h('div', { class: 'cards' }, D.data.setting.cities.filter((c) => c.region === reg.id).sort((a, b) => a.band - b.band).map(card)))
+    }),
   )
 }
 
@@ -474,7 +547,7 @@ export function formatView() {
         h('div', { class: 'panel' }, h('h3', { text: 'A bundle, from skeleton to script' }),
           h('ol', { class: 'list' },
             h('li', {}, h('b', { text: 'skeleton' }), ': title, theme, logline; five bosses, one per franchise, the final one from the finale franchise, each with her tie to the hero; links between them; crossings with other heroes.'),
-            h('li', {}, h('b', { text: 'outline' }), `: the five chapters, each with its town (chapter N in a band-N town, chapter 1 in her Way’s first town), the boss placed in it, a career beat from her real record and three to six beats; every crossing checked against its race. No town hosts more than ${D.data.townLimit} stories.`),
+            h('li', {}, h('b', { text: 'outline' }), `: the five chapters, each with its town (chapter N in a band-N town, chapter 1 in her Way’s first town), the boss placed in it and three to six beats; every crossing checked against its race. No town hosts more than ${D.data.townLimit} stories. On the tournament shape, chapter 1 is the junior circuit (its tourneys held in band 1) and chapter 2 her career’s climax (tourneys in bands 1–2 or beyond the rim), each with a career beat from her real record; chapters 3–5 are new stories.`),
             h('li', {}, h('b', { text: 'bible' }), ': her background, goals, objectives, voice; each boss’s background, want, wound, voice and fate. You read it here before scenes are written.'),
             h('li', {}, h('b', { text: 'scripted' }), ': scenes in the step format, played here, then moved into the game’s chapter files.'),
           )),

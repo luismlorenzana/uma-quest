@@ -1,10 +1,11 @@
 # uma-quest: the Story Sandbox, and how stories are authored
 
-> **Status: 2026-11-09, D36, the owner's direction; D37, D39, D40 and D42–D44 since (all twenty stories at bible depth; wave 1's chapter 1s playable).** The owner asked for story-mode research in text: a local web app
+> **Status: 2026-11-10, D36, the owner's direction; D37, D39, D40, D42–D44 and D48 since. D48 moves every story to
+> the tournament shape and adds the world pack: see [the tournament shape and the world pack](#the-tournament-shape-and-the-world-pack-d48).** The owner asked for story-mode research in text: a local web app
 > to test storytelling and review story content, grouping each playable Uma with five bosses (one from each boss board,
 > the last from Azur Lane), each hero with her own background, goals and ties to every boss, the bosses tied to each
 > other, Octopath-style themes, menus from a hero to each boss, images, and a plan for a multi-hour story with reused
-> places and people, solo to party. This page records the approach (calls **SB1–SB16**), the sandbox as built, and the
+> places and people, solo to party. This page records the approach (calls **SB1–SB24**), the sandbox as built, and the
 > steps ahead. No character name or story text is in git: the sandbox shows the private `content/stories/`.
 > Visual page: [previews/story-sandbox.html](previews/story-sandbox.html).
 
@@ -124,6 +125,54 @@ same-origin policy, writes only to `reviews.json` from the page itself, and imag
 | **Dual** | Two heroes whose careers crossed; each keeps her chapters, plus two or three crossing chapters told from both sides, often with a pair of linked bosses | Five: a mother and daughter, the two sides of a struck result, a stolen third crown, a neck apart, a record and its pace |
 | **Party** | Five leads' chapters, travel banter, a party chapter at Concord, and a finale where the five sea-crowns meet at the rim | One trio from a single golden year |
 
+## The tournament shape and the world pack (D48)
+
+> **The owner, 2026-11-10:** the real races give relationships and details, but the world is medieval and has no horse
+> racing: 1068 and 1067 should meet in a knights' tournament, not a race. Keep the real races' names, the G1s
+> above all. Chapter 1: tournaments in the towns that hold them, fights in between to train, bosses as the climax, a
+> tournament won by beating its boss. Chapter 2: the climax of her real career as a tournament, a big dungeon and the
+> second boss. Small inserts of her overarching plot in chapters 1–2 (her background, the rim boss, her objective).
+> Chapters 3–5: new stories out in the world, through her theme. And a world-building pack in the sandbox, to feed the
+> game: town names, destinations. Full rewrites are fine: this is what the sandbox is for.
+
+**How the world-building is approached.** The usual advice for game and tabletop settings is consistent: frame the
+whole world lightly from the top, then zoom in and write in depth only where the stories go; know more than the stories
+show (the iceberg); and keep the bible usable, since a forty-page gazetteer nobody reads is the classic failure. So the
+world pack has one card per town and one row per tourney, every entry something the game can use (a town's look, its
+two dungeons' names, the tourneys it holds), and the towns the stories visit get the detail first.
+
+**A tournament is a pass of arms.** The real form is the fifteenth-century *pas d'armes*: defenders (*tenans*) held a
+well-travelled passage, such as a bridge or a gate, and every challenger (*venans*) had to fight through them (the best
+known is Suero de Quiñones at the Órbigo bridge, 1434). Here, a tourney's holder holds a passage, which is a dungeon,
+for the tourney's days; comers fight through her retinue; whoever beats her at the passage's end takes the crown. In
+the game the passage is the chapter's dungeon run and the holder is the boss in floor 5's boss room (SP13). Speed stays
+as the way Umas fight: the old running styles are fighting styles, and the Ways grew from them.
+
+**The circuit follows the real calendar and the real courses.** The five band-2 towns are the great tourney cities, one
+for each great racecourse; the band-1 towns hold the junior crowns and the trials; the crowns abroad are sailed to from
+the rim's ports. 48 tourneys in all, each under its real name, with its month, host, format and who may enter:
+
+| Real course | Town | Its tourneys (real names) |
+|---|---|---|
+| Tokyo | `summoner-2` | Tokyo Yushun (the Derby), Yushun Himba (the Oaks), Japan Cup, Tenno Sho (Autumn), Yasuda Kinen, Victoria Mile, NHK Mile Cup, February Stakes |
+| Nakayama | `warrior-2` | Satsuki Sho, Arima Kinen, Sprinters Stakes, Nakayama Kinen |
+| Kyoto | `mage-2` | Kikuka Sho, Tenno Sho (Spring), Shuka Sho, Queen Elizabeth II Cup, Mile Championship, Kyoto Daishoten |
+| Hanshin | `spellblade-2` | Oka Sho, Takarazuka Kinen, Osaka Hai, Hanshin Daishoten |
+| Chukyo and the dirt | `healer-2` | Takamatsunomiya Kinen, Champions Cup, JBC Sprint, Kashiwa Kinen, Mile Championship Nambu Hai |
+| The junior crowns and trials | The five band-1 towns | Hopeful Stakes, Asahi Hai Futurity Stakes, Hanshin Juvenile Fillies; Spring Stakes, St Lite Kinen, Yayoi Sho, Queen Cup, Tulip Sho, Kisaragi Sho, Aoba Sho, Kobe Shimbun Hai, Flora Stakes, Sweetpea Stakes, Rose Stakes |
+| Abroad | Sailed to from the band-5 ports | Prix de l'Arc de Triomphe and Prix Foy, Dubai World Cup and Dubai Sheema Classic, Hong Kong Cup, Breeders' Cup Classic, American Oaks |
+
+**The story shape:**
+
+| Chapter | Band | What it is |
+|---|---|---|
+| 1 | 1 | **The junior circuit:** her debut and a first trial or junior crown, held in her Way's zone-1 town; training fights through the town's dungeons; the passage's holder as boss 1. Inserts: her background, a first sign of the rim boss, her objective |
+| 2 | 2 | **Her career's climax as a great tourney** in the band-2 city that holds it, a big dungeon, a holder or rival as boss 2; the rest of her real career as tourney cards. The inserts carry her overarching plot on |
+| 3–5 | 3–5 | **New stories** out in the world, through her theme; no tourneys needed; the rim boss at the end of chapter 5 |
+
+Her real career lives in chapters 1–2's career beats and her bible's career echoes. The first story on the new shape,
+the prototype, is 1068's.
+
 ## The calls
 
 | Id | Call |
@@ -144,6 +193,14 @@ same-origin policy, writes only to `reviews.json` from the page itself, and imag
 | SB14 | **Images and profiles are private research copies:** downloaded from the public sources the export names, plus GameTora and the Azur Lane wiki for the two boards that have none, kept in the ignored folder, never in git or uma-art, and never shipped in the game from there |
 | SB15 | **This feeds Q40 (careers):** with the SS boards, a career is exactly five boss-board bosses, one from each board, so Q40 can settle on "five, one a power". CM14's tales become an optional shape (`tale`), and wave 1's private bibles stand until the owner picks between them and the bundle format |
 | SB16 | **The outline layer is checked, and the stories share the world evenly** (D39): at outline and up, chapter N is in a band-N town, chapter 1 in her Way's first town (CM23), each chapter has the boss placed in it, a career beat from her real record and three to six beats, and every crossing is checked against its race. Across the stories, no town hosts more than four stories' chapters (`TOWN_LIMIT`), and once every road is drawn, every regional town hosts at least one: with twenty stories, exactly four a town. A race two heroes really shared is run in one town in both stories |
+| SB17 | **The world has no horse racing, and no horses** (D48): the Umas are the knights. Every race of the real careers is a tournament under its real name, the G1s above all; in the world they are old-tongue names nobody translates |
+| SB18 | **Every great tournament is a pass of arms:** a holder holds a passage for the tourney's days, comers fight through her retinue, and whoever beats her at its end takes the crown. In the game the passage is a dungeon and the holder its boss (SP13); a tourney's patron chooses its holder, so any power's champion can hold one |
+| SB19 | **The circuit follows the real courses:** the five band-2 towns are the five great tourney cities (Tokyo, Nakayama, Kyoto, Hanshin, Chukyo and the dirt); the band-1 towns hold the junior crowns and the trials; the crowns abroad sail from the rim ports. Races two heroes shared now meet in one town because the circuit puts the tourney there |
+| SB20 | **The tournament shape** (the owner's): chapter 1 the junior circuit (tourneys held in band 1), chapter 2 the career's climax (tourneys in bands 1–2 or abroad), chapters 3–5 new stories. A bundle's `shape` is `tourney`, chapters 1–2 list their `tourneys` by circuit id with a career beat each, and the sandbox checks all of it; chapters 3–5 need no career beat. Inserts in chapters 1–2 carry her background, her objective and the rim boss |
+| SB21 | **The bosses stay** (five, one from each board, Azur Lane last, SB3–SB5); their roles and ties may be recast for the new shape, as a tourney's holder for chapters 1–2 |
+| SB22 | **The world pack** (`content/stories/world.json`, private): the world's rules, the regions, a gazetteer of the 26 towns with their two dungeons each (names for all 50 of SP2's dungeons), the circuit, the formats, customs and history. The World page shows it; the sandbox checks it (`parseWorld`): every town with an entry and two named dungeons, every tourney at a real place in a known format |
+| SB23 | **The world pack feeds the game** once the owner approves it: town and dungeon names and descriptions go into the game's data with their ids unchanged (SP2), and the tourneys into the towns' notice boards. Until then the names stay private, and the docs name towns by id |
+| SB24 | **The racing drafts are archived, not deleted** (`content/stories/archive/2026-11-10-racing/`), and each story is rewritten on the tournament shape, wave 1 first, scenes after its new outline is read. While both shapes exist, each is spread over the towns on its own (SB16) |
 
 ## The steps ahead
 
@@ -155,5 +212,11 @@ same-origin policy, writes only to `reviews.json` from the page itself, and imag
 | ST2 | The other fifteen outlines, checked against the real races, four stories to a town, and the outline checks (D39, Q42) | Claude | — ✓ |
 | ST2b | Your read of the outlines ("everything looks fine, continue") | The owner | — ✓ |
 | ST3 | The bibles in waves, each read before its scenes: wave 1's last (1134) and wave 2 (D40, Q47), wave 3 (D42, Q48), the last four (D43, Q49): all twenty | Claude | — ✓ |
-| ST4 | Scenes chapter by chapter, played in the sandbox, then moved into the game's chapter files, with the game packet for the steps you liked. Wave 1's chapter 1s ✓ (D44, Q50: 21 scenes); their chapter 2s next, [Q51](../handoff/tasks/Q51-scenes-wave-1-chapter-2.md); the game packet after your play | Claude | Your play of the chapter 1s, or your go |
-| ST5 | The dual stories, then a party | Claude | ST4's first wave |
+| ST4 | Wave 1's chapter 1 scenes on the racing shape (D44, Q50: 21 scenes); archived by D48, with their chapter 2s (Q51) dropped | Claude | — ✓ |
+| ST6 | The tournament shape: the world pack v1 (48 tourneys, 26 towns, 50 dungeons) and the 1068 prototype rewritten on it (D48) | Claude | — ✓ |
+| ST6b | **Your read of the World page and 1068's new road** (and the pack's names, for the game) | The owner | ST6 |
+| ST7 | [Q54](../handoff/tasks/Q54-wave-1-tournament-shape.md): wave 1's other four rewritten on the tournament shape, and the band-2 spread planned | Claude | ST6b, or your go |
+| ST8 | The other fifteen rewritten on the tournament shape, by wave | Claude | ST7 |
+| ST9 | Scenes on the new shape, chapter by chapter, wave 1 first; then into the game's chapter files with the steps you liked (D44's recommendation: title, narrate, boss, thought) | Claude | ST7 |
+| ST10 | [Q55](../handoff/tasks/Q55-world-pack-into-the-game.md): the world pack into the game: town and dungeon names and descriptions, the tourneys on the notice boards | Claude | Your approval of the names |
+| ST5 | The dual stories, then a party | Claude | ST9's first wave |

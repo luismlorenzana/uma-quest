@@ -33,6 +33,12 @@ export const CHAPTERS = 5
 export const WAYS = { front: 'warrior', pace: 'spellblade', 'pace-late': 'mage', late: 'healer', 'late-end': 'summoner' }
 /** No town hosts more than this many stories' chapters, so the stories spread over the whole world (SB16). */
 export const TOWN_LIMIT = 4
+/** A story's shape (SB20): `racing` is the D36–D44 drafts, whose chapters follow the real careers race by race;
+ *  `tourney` is the shape since D45: chapter 1 the junior circuit, chapter 2 the career's climax as a great
+ *  tourney, chapters 3–5 new stories. A bundle without a shape is a racing draft. */
+export const SHAPES = ['racing', 'tourney']
+/** Where a tourney is held: a town of the setting, or beyond the rim, sailing from a band-5 port. */
+export const BEYOND = 'beyond'
 
 /** Builds the private pack from the Studio's SS export: its manifest and its board files. */
 export function buildPack(manifest, boards, { importedAt, source }) {
@@ -93,6 +99,39 @@ export function parseSetting(value) {
   return value
 }
 
+/** Reads the world pack (SB22): the gazetteer of the setting's towns with their two dungeons, the tourney circuit,
+ *  the formats, history and customs. Throws on a malformed file; returns { world, issues } for authoring checks. */
+export function parseWorld(value, setting) {
+  if (!object(value) || value.schemaVersion !== 1 || value.kind !== 'story-world') throw new Error('Not a world pack (schemaVersion 1, kind story-world).')
+  for (const key of ['towns', 'circuit', 'formats']) if (!Array.isArray(value[key])) throw new Error(`The world pack is missing ${key}.`)
+  const issues = []
+  const cities = new Map((setting?.cities ?? []).map((c) => [c.id, c]))
+  const seen = new Set()
+  for (const t of value.towns) {
+    if (!object(t) || !ID.test(t.id ?? '')) { issues.push('a town entry is malformed'); continue }
+    if (seen.has(t.id)) issues.push(`town ${t.id} has two entries`)
+    seen.add(t.id)
+    const city = cities.get(t.id)
+    if (setting && !city) { issues.push(`town ${t.id} is not in the setting`); continue }
+    if (!text(t.epithet, 120) || !text(t.look, 1200)) issues.push(`town ${t.id} needs an epithet and a look`)
+    if (city?.band != null) for (const d of ['a', 'b']) if (!object(t.dungeons?.[d]) || !text(t.dungeons[d].name, 80) || !text(t.dungeons[d].blurb, 600)) issues.push(`town ${t.id} needs its dungeon ${t.id}${d}, named and described`)
+  }
+  for (const c of cities.values()) if (!seen.has(c.id)) issues.push(`town ${c.id} has no gazetteer entry`)
+  const formats = new Set(value.formats.filter((f) => object(f) && ID.test(f.id ?? '')).map((f) => f.id))
+  const ids = new Set()
+  for (const e of value.circuit) {
+    if (!object(e) || !ID.test(e.id ?? '') || !text(e.name, 120)) { issues.push('a circuit entry is malformed'); continue }
+    if (ids.has(e.id)) issues.push(`tourney ${e.id} appears twice`)
+    ids.add(e.id)
+    if (!Number.isInteger(e.month) || e.month < 1 || e.month > 12) issues.push(`tourney ${e.id} needs a month 1–12`)
+    if (!formats.has(e.format)) issues.push(`tourney ${e.id}: format ${e.format} is not in the world's formats`)
+    if (e.host === BEYOND) { if (setting && cities.get(e.port)?.band !== 5) issues.push(`tourney ${e.id} is beyond the rim, so it sails from a band-5 port`) }
+    else if (setting && !cities.has(e.host)) issues.push(`tourney ${e.id}: host ${e.host} is not a town`)
+    if (!text(e.blurb, 800)) issues.push(`tourney ${e.id} needs a blurb`)
+  }
+  return { world: value, issues }
+}
+
 function stepProblems(step, where, cast) {
   const out = []
   if (!object(step) || !STEPS[step.t]) return [`${where}: unknown step ${object(step) ? step.t : step}`]
@@ -114,7 +153,7 @@ function stepProblems(step, where, cast) {
 }
 
 /** Reads one bundle. Throws on a malformed file; returns { bundle, issues } where issues are authoring checks. */
-export function parseBundle(value, { pack, setting }) {
+export function parseBundle(value, { pack, setting, world = null }) {
   if (!object(value) || value.schemaVersion !== 1 || value.kind !== 'story-bundle') throw new Error('Not a story bundle (schemaVersion 1, kind story-bundle).')
   if (!text(value.hero, 100) || !text(value.title, 120) || !text(value.logline, 600)) throw new Error('A bundle needs hero, title and logline.')
   if (!Array.isArray(value.bosses)) throw new Error('A bundle needs its bosses.')
@@ -123,6 +162,7 @@ export function parseBundle(value, { pack, setting }) {
   const hero = byId.get(value.hero)
   if (!hero || hero.role !== 'hero') issues.push(`hero ${value.hero} is not a hero in the pack`)
   if (!STATUSES.includes(value.status)) issues.push(`status should be one of ${STATUSES.join(', ')}`)
+  if (value.shape !== undefined && !SHAPES.includes(value.shape)) issues.push(`shape should be one of ${SHAPES.join(', ')}`)
   if (setting && !setting.themes.some((t) => t.id === value.theme)) issues.push(`theme ${value.theme} is not in the setting`)
   const bossFranchises = pack.franchises.filter((f) => f.role === 'boss').map((f) => f.id)
   const used = new Map()
@@ -153,8 +193,10 @@ export function parseBundle(value, { pack, setting }) {
   for (const ch of value.chapters ?? []) {
     if (ch.city && setting && !cities.has(ch.city)) issues.push(`chapter ${ch.n}: city ${ch.city} is not in the setting`)
     if (ch.boss && !cast.has(ch.boss)) issues.push(`chapter ${ch.n}: boss ${ch.boss} is not in the bundle`)
+    const circuit = new Map((world?.circuit ?? []).map((e) => [e.id, e]))
+    for (const id of Array.isArray(ch.tourneys) ? ch.tourneys : []) if (world && !circuit.has(id)) issues.push(`chapter ${ch.n}: tourney ${id} is not in the world's circuit`)
   }
-  if (STATUSES.indexOf(value.status) >= STATUSES.indexOf('outline')) issues.push(...outlineProblems(value, { hero, setting }))
+  if (STATUSES.indexOf(value.status) >= STATUSES.indexOf('outline')) issues.push(...outlineProblems(value, { hero, setting, world }))
   const sceneIds = new Set()
   for (const s of value.scenes ?? []) {
     if (!object(s) || !ID.test(s.id ?? '') || !Array.isArray(s.steps)) { issues.push('a scene is malformed'); continue }
@@ -169,17 +211,31 @@ export function parseBundle(value, { pack, setting }) {
 
 /** The outline layer (status outline and up): five chapters, each in a town of its band, chapter 1 in her Way's
  *  first town, each with the boss placed in it, a career beat and three to six beats; every crossing checked. */
-function outlineProblems(value, { hero, setting }) {
+function outlineProblems(value, { hero, setting, world }) {
   const out = []
   const chapters = Array.isArray(value.chapters) ? value.chapters : []
   const towns = new Map((setting?.cities ?? []).map((c) => [c.id, c]))
+  const tourney = value.shape === 'tourney'
+  const circuit = new Map((world?.circuit ?? []).map((e) => [e.id, e]))
   for (let n = 1; n <= CHAPTERS; n++) {
     const found = chapters.filter((ch) => object(ch) && ch.n === n)
     if (found.length !== 1) { out.push(found.length ? `chapter ${n} appears ${found.length} times` : `chapter ${n} is missing`); continue }
     const ch = found[0]
     if (!text(ch.title, 120)) out.push(`chapter ${n} needs a title`)
     if (!text(ch.summary, 1200)) out.push(`chapter ${n} needs a summary`)
-    if (!text(ch.careerBeat, 400)) out.push(`chapter ${n} needs its career beat`)
+    // On the tournament shape the career lives in chapters 1 and 2 (SB20); chapters 3–5 are new stories.
+    if ((!tourney || n <= 2) && !text(ch.careerBeat, 400)) out.push(`chapter ${n} needs its career beat`)
+    if (tourney && n <= 2) {
+      const list = Array.isArray(ch.tourneys) ? ch.tourneys : []
+      if (!list.length) out.push(`chapter ${n} needs its tourneys: the circuit's events it is built on`)
+      for (const id of list) {
+        const e = circuit.get(id)
+        if (!e) continue
+        const band = e.host === BEYOND ? 5 : towns.get(e.host)?.band
+        if (n === 1 && band !== 1) out.push(`chapter 1's tourney ${id} is held in band ${band ?? '?'}; chapter 1 is the junior circuit, in band 1`)
+        if (n === 2 && e.host !== BEYOND && !(band <= 2)) out.push(`chapter 2's tourney ${id} is held in band ${band ?? '?'}; chapter 2's are in bands 1–2 or beyond the rim`)
+      }
+    }
     if (!Array.isArray(ch.beats) || ch.beats.length < 3 || ch.beats.length > 6 || !ch.beats.every((b) => text(b, 600))) out.push(`chapter ${n} needs three to six beats`)
     const boss = value.bosses.find((b) => object(b) && b.chapter === n)
     if (boss && ch.boss !== boss.id) out.push(`chapter ${n}'s boss should be ${boss.id}, the boss placed in it`)
@@ -198,21 +254,35 @@ function outlineProblems(value, { hero, setting }) {
 /** Checks across every bundle: each boss in at most one story, every hero with one, nobody left out, and the towns
  *  spread: none hosts more than TOWN_LIMIT stories' chapters, and once every story has its road, every town hosts one. */
 export function crossCheck(pack, bundles, setting = null) {
-  const issues = [], bossUse = new Map(), heroUse = new Map(), townUse = new Map()
+  const issues = [], bossUse = new Map(), heroUse = new Map(), townUse = new Map(), tourneyUse = new Map()
   for (const b of bundles) {
     heroUse.set(b.hero, [...(heroUse.get(b.hero) ?? []), b.hero])
     for (const boss of b.bosses ?? []) bossUse.set(boss.id, [...(bossUse.get(boss.id) ?? []), b.hero])
     for (const ch of b.chapters ?? []) if (object(ch) && ch.city) townUse.set(ch.city, new Set([...(townUse.get(ch.city) ?? []), b.hero]))
+    for (const ch of b.chapters ?? []) for (const id of object(ch) && Array.isArray(ch.tourneys) ? ch.tourneys : []) tourneyUse.set(id, new Set([...(tourneyUse.get(id) ?? []), b.hero]))
   }
   for (const [boss, heroes] of bossUse) if (heroes.length > 1) issues.push(`boss ${boss} is in ${heroes.length} stories (${heroes.join(', ')})`)
   for (const [hero, list] of heroUse) if (list.length > 1) issues.push(`hero ${hero} has ${list.length} bundles`)
+  // The spread is planned per shape (SB16, SB24): while the racing drafts are rewritten on the tournament shape, each
+  // shape's stories are spread on their own. Quiet towns count once every hero has a story of that shape with a road.
   const townName = new Map((setting?.cities ?? []).map((c) => [c.id, c.name]))
-  for (const [town, heroes] of townUse) if (heroes.size > TOWN_LIMIT) issues.push(`${townName.get(town) ?? town} hosts ${heroes.size} stories' chapters (${[...heroes].join(', ')}); at most ${TOWN_LIMIT}`)
+  const heroes = pack.characters.filter((c) => c.role === 'hero').map((c) => c.id)
+  for (const shape of SHAPES) {
+    const group = bundles.filter((b) => (b.shape ?? 'racing') === shape)
+    if (!group.length) continue
+    const use = new Map()
+    for (const b of group) for (const ch of b.chapters ?? []) if (object(ch) && ch.city) use.set(ch.city, new Set([...(use.get(ch.city) ?? []), b.hero]))
+    const label = shape === 'racing' ? '' : ` on the ${shape} shape`
+    for (const [town, who] of use) if (who.size > TOWN_LIMIT) issues.push(`${townName.get(town) ?? town} hosts ${who.size} stories' chapters${label} (${[...who].join(', ')}); at most ${TOWN_LIMIT}`)
+    const complete = heroes.every((h) => group.some((b) => b.hero === h)) && group.every((b) => b.chapters?.length)
+    const quietHere = (setting?.cities ?? []).filter((c) => c.band != null && !use.has(c.id)).map((c) => townName.get(c.id) ?? c.id)
+    if (complete && quietHere.length) issues.push(`no story${label} visits ${quietHere.join(', ')}`)
+  }
   const quiet = (setting?.cities ?? []).filter((c) => c.band != null && !townUse.has(c.id)).map((c) => c.id)
-  if (quiet.length && bundles.length && bundles.every((b) => b.chapters?.length)) issues.push(`no story visits ${quiet.map((t) => townName.get(t) ?? t).join(', ')}`)
   const unassigned = pack.characters.filter((c) => c.role === 'boss' && !bossUse.has(c.id)).map((c) => c.id)
   const unwritten = pack.characters.filter((c) => c.role === 'hero' && !heroUse.has(c.id)).map((c) => c.id)
-  return { issues, unassigned, unwritten, towns: Object.fromEntries([...townUse].map(([t, heroes]) => [t, [...heroes]])), quiet }
+  return { issues, unassigned, unwritten, towns: Object.fromEntries([...townUse].map(([t, heroes]) => [t, [...heroes]])), quiet,
+    tourneys: Object.fromEntries([...tourneyUse].map(([t, heroes]) => [t, [...heroes]])), shaped: bundles.filter((b) => b.shape === 'tourney').length }
 }
 
 /** Words in a bundle's prose, for the volume table. */

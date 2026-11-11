@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { deflateRawSync } from 'node:zlib'
-import { buildPack, crossCheck, parseBundle, parseSetting, wordCount } from './model.mjs'
+import { buildPack, crossCheck, parseBundle, parseSetting, parseWorld, wordCount } from './model.mjs'
 import { readZip } from './zip.mjs'
 
 const board = (id, franchise, n) => ({
@@ -96,6 +96,59 @@ test('across bundles: the towns spread, at most four stories in one, and every t
   const unfinished = crossCheck(pack, [...five.slice(0, 4), bundleFor('umas-5', 5)], world)
   assert.equal(unfinished.issues.filter((i) => /hosts|no story visits/.test(i)).length, 0, 'four is fine, and quiet towns wait until every road is drawn')
   assert.ok(unfinished.quiet.includes('warrior-2'))
+})
+
+const worldPack = (change = {}) => ({
+  schemaVersion: 1, kind: 'story-world',
+  formats: [{ id: 'pas', name: 'Pass of arms', about: 'Holders hold a passage.' }],
+  towns: world.cities.map((c) => ({ id: c.id, epithet: 'A town', look: 'What it looks like.', ...(c.band ? { dungeons: { a: { name: 'Easy', blurb: 'Easier.' }, b: { name: 'Hard', blurb: 'Harder.' } } } : {}) })),
+  circuit: [
+    { id: 'junior-cup', name: 'Junior Cup', grade: 'G1', month: 12, host: 'warrior-1', format: 'pas', blurb: 'For the young.' },
+    { id: 'great-cup', name: 'Great Cup', grade: 'G1', month: 11, host: 'mage-2', format: 'pas', blurb: 'The big one.' },
+    { id: 'far-cup', name: 'Far Cup', grade: 'G1', month: 10, host: 'beyond', port: 'mage-5', format: 'pas', blurb: 'Over the sea.' },
+    { id: 'late-cup', name: 'Late Cup', grade: 'G1', month: 6, host: 'mage-3', format: 'pas', blurb: 'Too far out.' },
+  ],
+  ...change,
+})
+
+test('the world pack: every town in the gazetteer with two dungeons, every tourney at a real place in a known format', () => {
+  assert.deepEqual(parseWorld(worldPack(), world).issues, [])
+  const broken = worldPack()
+  broken.towns = broken.towns.filter((t) => t.id !== 'mage-4')
+  delete broken.towns.find((t) => t.id === 'warrior-2').dungeons.b
+  broken.circuit.push({ id: 'lost-cup', name: 'Lost Cup', grade: 'G2', month: 13, host: 'nowhere-1', format: 'joust', blurb: 'x' }, { id: 'sea-cup', name: 'Sea Cup', grade: 'G1', month: 3, host: 'beyond', port: 'warrior-2', format: 'pas', blurb: 'x' })
+  const issues = parseWorld(broken, world).issues.join('\n')
+  assert.match(issues, /town mage-4 has no gazetteer entry/)
+  assert.match(issues, /town warrior-2 needs its dungeon warrior-2b/)
+  assert.match(issues, /tourney lost-cup needs a month/)
+  assert.match(issues, /format joust is not in the world's formats/)
+  assert.match(issues, /host nowhere-1 is not a town/)
+  assert.match(issues, /sea-cup is beyond the rim, so it sails from a band-5 port/)
+  assert.throws(() => parseWorld({ kind: 'story-world', schemaVersion: 1 }, world), /missing towns/)
+})
+
+test('the tournament shape: chapters 1–2 are built on tourneys of their bands, and chapters 3–5 need no career beat', () => {
+  const { manifest, boards } = exportOf()
+  const pack = buildPack(manifest, boards, { importedAt: 'now', source: 'x' })
+  pack.characters.find((c) => c.id === 'umas-1').playstyle = 'front'
+  const { world: pack2 } = parseWorld(worldPack(), world)
+  const shaped = (change) => bundleFor('umas-1', 1, { status: 'outline', shape: 'tourney', chapters: road(1, 'warrior', change) })
+  const good = shaped({ 1: { tourneys: ['junior-cup'] }, 2: { tourneys: ['great-cup', 'far-cup'] }, 3: { careerBeat: undefined }, 4: { careerBeat: undefined }, 5: { careerBeat: undefined } })
+  assert.deepEqual(parseBundle(good, { pack, setting: world, world: pack2 }).issues, [])
+  const bad = shaped({ 1: { tourneys: ['great-cup'] }, 2: { tourneys: ['late-cup', 'no-such-cup'] } })
+  const issues = parseBundle(bad, { pack, setting: world, world: pack2 }).issues.join('\n')
+  assert.match(issues, /chapter 1's tourney great-cup is held in band 2/)
+  assert.match(issues, /chapter 2's tourney late-cup is held in band 3/)
+  assert.match(issues, /tourney no-such-cup is not in the world's circuit/)
+  const bare = shaped({ 1: { careerBeat: undefined } })
+  assert.match(parseBundle(bare, { pack, setting: world, world: pack2 }).issues.join('\n'), /chapter 1 needs its career beat[\s\S]*chapter 1 needs its tourneys/)
+  const racing = bundleFor('umas-1', 1, { status: 'outline', chapters: road(1) })
+  assert.deepEqual(parseBundle(racing, { pack, setting: world, world: pack2 }).issues, [], 'a racing draft is held to the old outline only')
+  const across = crossCheck(pack, [good, bundleFor('umas-2', 2)], world)
+  assert.deepEqual(across.tourneys['great-cup'], ['umas-1'])
+  assert.equal(across.shaped, 1)
+  const fourOld = [2, 3, 4, 5].map((n) => ({ ...bundleFor(`umas-${n}`, n), chapters: road(n) }))
+  assert.equal(crossCheck(pack, [...fourOld, good], world).issues.filter((i) => /hosts/.test(i)).length, 0, 'each shape is spread on its own')
 })
 
 test('across bundles: a boss in two stories, and the ones left out', () => {
