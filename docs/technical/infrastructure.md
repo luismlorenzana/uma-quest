@@ -37,7 +37,7 @@ Never run `gcloud config set …`, and never touch uma-rpg's or uma-farm's piece
 | Images | Artifact Registry `quest`, keeping the last 3 |
 | Deployer | `quest-deploy`: writer on `quest` images, admin of `quest-api`, user of `quest-api-runtime`, Hosting admin (project-wide, so the workflow names its site and CI checks it, IN7) |
 | Deploy sign-in | Provider `uma-quest` in pool `github-actions`, `main` of `luismlorenzana/uma-quest` only |
-| Private content | `gs://uma-quest-content`, `us-central1`, uniform access, public access prevented (enforced), versioned: the adult travelers' key pack under `traveler-keys/` (Q45, D45; 6.6 MB at its first publish), served to the owner at `/api/content/traveler-keys/…`; the stories when they ship |
+| Private content | `gs://uma-quest-content`, `us-central1`, uniform access, public access prevented (enforced), versioned: the adult travelers' key pack under `traveler-keys/` (Q45, D45; 6.6 MB at its first publish), served to the owner at `/api/content/traveler-keys/…`; the stories when they ship. uma-platform's `platform-api-runtime` reads `traveler-keys/` only, under an IAM condition, for its Character Art (uma-platform AP11, P127) |
 | Parcels | Receiver: `FARM_API_URL`; `quest-api-runtime` is on `farm-api`'s `POST_CALLERS` (IN18) |
 | Label | `app=quest` |
 | Local | API on 8091, web on 5184 (uma-rpg uses 8081 and 5174, uma-farm 8101 and 5194) |
