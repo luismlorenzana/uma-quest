@@ -108,6 +108,7 @@ in four layers (skeleton, outline, bible, scripted), each read before the next i
 
 ## Across the repos
 
+- **uma-platform: the Album moved to the Uma Platform app** (its CA1, P135): [Q56](tasks/Q56-album-moves-to-the-platform.md) makes `/album` a link to https://uma-platform.web.app/art, laid out by the owner's ranking, and drops this game's Album screen; the key pack stays. **Ready.**
 - **uma-rpg:** H169 (its project hardened) is done (uma-rpg D311). **Frozen, still live, from 2026-11-08** (NG13, SL13): Q4 wrote it into its CLAUDE.md, README and handoff (its D313, `78235c6`); bug fixes only.
 - **uma-farm:** F2 brings `farm-api`'s ping, with `quest-api-runtime` on its list. **uma-quest's accept list is final**
   (Q17, [spec part 5](../design/spec/05-accept-list.md), D26): tonic 10, party meal 5, revive 3 a day with uma-quest's
@@ -141,7 +142,7 @@ in four layers (skeleton, outline, bible, scripted), each read before the next i
 | ~~Q14~~ Done 2026-11-08 | The phone check: installed, signed in, the save synced (`saves/{uid}` revision 1 at 18:10; the first signed-in `/api/farm-check` answered 200) |
 | ~~Q4 and Q6~~ Skipped 2026-11-08 | ~~Two measured plays~~: the owner won't run them (D21); every floor of a run records its own minutes, fights and fps instead |
 | ~~Q44~~ Done 2026-11-09 | The ready key and revised full pilot are approved, including the seated `weary` pose. Claude writes Q45 and Q46 from the findings below (D41) |
-| **Now** | **Open the Album** (Q52): [uma-quest.web.app/album](https://uma-quest.web.app/album) (Home → Album). Adult travelers: tap one for her twelve keys and ten faces; Every Uma: all 272 outfits' master data pictures, searchable |
+| **Now** | **Open Character Art** (moved from the Album, uma-platform's CA1): [uma-platform.web.app/art](https://uma-platform.web.app/art), in your ranking's order; Q56 makes this game's Album a link to it |
 | **Now** | **Review the adult travelers in a fight** (Q45): [the test room](https://uma-quest.web.app/test-room) → **II** → **Party: Wave 1** or **Wave 2** → **Start fight**. Attack, Skill, Guard and Limit each play a different set of keys; Auto plays a whole fight |
 | When you like | Rank the new boss boards (Genshin Impact, Wuthering Waves, Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd, Punishing: Gray Raven) in uma-platform's Studio: Q16's boss candidates and [Q40](tasks/Q40-careers.md)'s career numbers read them |
 | When asked | The looks of the four town kits (Q32) and the four biome kits (Q33); the enemies' picks, key reviews and set reviews (Q16's baseline cast, then each of Q34's batches). The forest (Q7), Warrior town (Q15) and three townsfolk (UA10) are approved |
