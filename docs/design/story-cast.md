@@ -11,9 +11,9 @@
 
 ## The short answer
 
-- **The cast is the Ranker's ten tiers: 100 outfits, which are 95 Umas.** Five Umas have two outfits in the cast, so
-  there are 95 stories, one per Uma: 76 characters and 19 sisters. Twenty already have a written story; the other
-  75 start as full placeholders. Nothing is deleted.
+- **The cast is the Ranker's ten tiers: 100 Umas, one outfit each.** 76 characters and 24 sisters, so 100 stories, one
+  per Uma (D51: the five characters that had two outfits in the tiers now have a sister each). Twenty already have a
+  written story; the other 80 start as full placeholders. Nothing is deleted.
 - **Three tags for every Uma, chosen from her real career and her known character:** a **story class** (40 flavour
   classes, each mapped to one of the game's five Ways, its starting class and a Tier 2 branch), a **personality** (43,
   each mapped to one of the game's eight face types, D38), and a **story type** (the 13 themes). Her Way comes from
@@ -24,27 +24,28 @@
 - **Then the counts:** classes, Ways, personalities, faces, story types, eras, circles, and every Uma ranked by her
   number of relationships. Balancing happens after you read them, not before.
 
-## 1. The cast: 100 outfits, 95 Umas (SC1–SC4)
+## 1. The cast: 100 Umas, one outfit each (SC1–SC4)
 
 The Uma Ranker (uma-platform, RK1) ranks Playable Umas per outfit on ten tiers of ten, T1 to T10, each tier one art
-batch. On 2026-11-11 (board revision 337) the ten tiers hold **100 outfits**. Five Umas have two of them (ids 1004,
-1018, 1031, 1078 and 1093), so the 100 outfits are **95 Umas**: 76 characters and 19 sisters (the Ranker's sisters,
-keyed `s<outfitId>`, with profiles of their own). All twenty written stories' heroes are among them, with the same
-ids.
+batch. On 2026-11-11 (board revision 337) the ten tiers hold **100 outfits**. Five characters had two of them (ids
+1004, 1018, 1031, 1078 and 1093); on the owner's call each second outfit became a sister (uma-platform P138, profiles
+revision 5; the owner's locked default outfits stay the main Uma's), so the 100 outfits are **100 Umas**: 76 characters
+and 24 sisters (the Ranker's sisters, keyed `s<outfitId>`, with profiles of their own). All twenty written stories'
+heroes are among them, with the same ids.
 
 | What | Count |
 |---|---|
 | Outfits in the ten tiers | 100 (10 a tier) |
-| Umas, so stories | 95: 76 characters + 19 sisters |
+| Umas, so stories | 100: 76 characters + 24 sisters |
 | Stories already written | 20 (19 racing drafts, 1 on the tournament shape) |
-| New placeholders | 75 |
+| New placeholders | 80 |
 
 | Id | Call |
 |---|---|
-| SC1 | **The story is per Uma, not per outfit:** 95 stories. A two-outfit Uma's story lists both outfits; her tier and batch are her best outfit's |
+| SC1 | **The story is per Uma, not per outfit:** 100 stories, each Uma with one outfit in the ten tiers; her tier and batch are that outfit's. Her outfits outside the tiers are listed on her card |
 | SC2 | **The cast comes from the live Ranker:** a read-only pull of its plan and profiles (`gs://uma-platform-content/ranker/`, scoped to `CLOUDSDK_ACTIVE_CONFIG_NAME=default` and the `uma-rpg` project, as `pnpm ranker:pull` does) builds a new private pack `ranker-<date>` with every cast outfit's face and art (from GameTora, as the SS import does) and the sisters' profiles, and records the Ranker's board revision. The 100 bosses of the `ss-2026-11-09` pack carry over until the boss approach is decided. A new Ranker pass is a new pull |
-| SC3 | **Placeholders, a new first layer** below skeleton: every section of a bundle is present and marked to write (logline, bible, five chapters on the tournament shape, bosses "to be decided"), so the sandbox renders all 95 in full. The boss checks (SB3–SB5) don't apply to a placeholder |
-| SC4 | **Batches are the tiers.** The Stories page groups the 95 by batch, T1 to T10, with filters for batch, tag and circle. The twenty written stories are kept as they are and picked up when their batch comes |
+| SC3 | **Placeholders, a new first layer** below skeleton: every section of a bundle is present and marked to write (logline, bible, five chapters on the tournament shape, bosses "to be decided"), so the sandbox renders all 100 in full. The boss checks (SB3–SB5) don't apply to a placeholder |
+| SC4 | **Batches are the tiers.** The Stories page groups the 100 by batch, T1 to T10, with filters for batch, tag and circle. The twenty written stories are kept as they are and picked up when their batch comes |
 
 ## 2. Three tag sets (SC5–SC10)
 
@@ -141,8 +142,8 @@ intrigue, redemption. The twenty written stories keep theirs.
 
 | Step | Packet | What | Who | Needs |
 |---|---|---|---|---|
-| SC-A | [Q57](../handoff/tasks/Q57-story-cast-top-100.md) | The cast: the Ranker pull, the `ranker-<date>` pack, 75 placeholders, the batch view, the placeholder layer and its checks (SC1–SC4) | Claude | Your go |
-| SC-B | [Q58](../handoff/tasks/Q58-story-tags.md) | The three tag sets: the vocabularies with their mappings, 95 Umas tagged with reasons, the Ways from the classes, the Tags page (SC5–SC10) | Claude | SC-A |
+| SC-A | [Q57](../handoff/tasks/Q57-story-cast-top-100.md) | The cast: the Ranker pull, the `ranker-<date>` pack, 80 placeholders, the batch view, the placeholder layer and its checks (SC1–SC4) | Claude | Your go |
+| SC-B | [Q58](../handoff/tasks/Q58-story-tags.md) | The three tag sets: the vocabularies with their mappings, 100 Umas tagged with reasons, the Ways from the classes, the Tags page (SC5–SC10) | Claude | SC-A |
 | SC-C | [Q59](../handoff/tasks/Q59-eras-circles-relationships.md) | Eras, circles and relationships, the Relationships page (SC11–SC16) | Claude | SC-A |
 | SC-D | [Q60](../handoff/tasks/Q60-cast-counts.md) | The Counts page, then your read (SC17–SC18) | Claude, then you | SC-B, SC-C |
 

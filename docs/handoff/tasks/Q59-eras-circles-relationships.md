@@ -7,14 +7,14 @@ counts, the dual and party stories**
 
 ## Why
 
-The owner wants the whole set of relationships among the 95 Umas authored, kept manageable by clustering: by era first,
+The owner wants the whole set of relationships among the 100 Umas authored, kept manageable by clustering: by era first,
 then by circle inside the era, loosely, moving Umas to fill holes. Then the Umas are ranked by their number of
 relationships, to decide whether to balance.
 
 ## Context (read first)
 
 - [story-cast.md](../../design/story-cast.md) §3: the eight eras, the circle kinds, a relationship's fields.
-- The Q57 pack (the 95 Umas, the sisters with their siblings); the 25 crossings in the written bundles; the Ranker's
+- The Q57 pack (the 100 Umas, the sisters with their siblings); the 25 crossings in the written bundles; the Ranker's
   NPC board, for real ties that run through a non-cast Uma.
 
 ## Do

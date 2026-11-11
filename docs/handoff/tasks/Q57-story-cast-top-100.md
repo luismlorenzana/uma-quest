@@ -9,7 +9,7 @@ Unblocks: every Uma visible in the sandbox; the tags and relationships work**
 
 The owner's direction: wire every one of the Uma Ranker's top 100 into the Story Sandbox, with full placeholders for
 everything not yet written, so no story is deleted and the written ones are picked up when their batch comes. The
-Ranker's ten tiers hold 100 outfits, which are 95 Umas (76 characters, 19 sisters); twenty already have a story.
+Ranker's ten tiers hold 100 outfits, which are 100 Umas (76 characters, 24 sisters; D51); twenty already have a story.
 
 ## Context (read first)
 
@@ -23,12 +23,12 @@ Ranker's ten tiers hold 100 outfits, which are 95 Umas (76 characters, 19 sister
 ## Do
 
 1. **Pull** the Ranker's plan and profiles read-only into a working folder; record the board revision.
-2. **A new pack** `ranker-<date>`: the 100 cast outfits grouped into 95 Umas (id, name, sister and her profile, tier,
+2. **A new pack** `ranker-<date>`: the 100 cast outfits as 100 Umas (id, name, sister and her profile, tier,
    batch, outfits with titles), each outfit's face and art downloaded and checked as the SS import does; the 100 bosses
    of `ss-2026-11-09` copied in unchanged. The sandbox shows the newest pack; the old one stays on disk.
 3. **The placeholder layer** in the model: a new first status, below skeleton; a placeholder bundle needs only its
    hero and its sections present; the boss checks (SB3–SB5) and the outline checks skip it; tests on invented records.
-4. **75 placeholder bundles** for the Umas without a story: every section present and marked to write (logline,
+4. **80 placeholder bundles** for the Umas without a story: every section present and marked to write (logline,
    bible, five chapters on the tournament shape, bosses "to be decided"). The twenty written bundles are untouched.
 5. **The Stories page by batch** (T1 to T10), each card with its tier; filters for batch and status; counts in the
    header. Played through in the browser with no errors.
@@ -36,7 +36,7 @@ Ranker's ten tiers hold 100 outfits, which are 95 Umas (76 characters, 19 sister
 
 ## Done when
 
-- The sandbox shows 95 stories in ten batches, the twenty written ones unchanged, with no checks.
+- The sandbox shows 100 stories in ten batches, the twenty written ones unchanged, with no checks.
 - No name or story text in git (`scripts/check-private-content.test.mjs` passes); `pnpm test` passes.
 
 ## Deliver

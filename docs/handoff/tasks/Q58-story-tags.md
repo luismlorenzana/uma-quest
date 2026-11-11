@@ -19,7 +19,7 @@ and the battle faces later.
 - The spec's §3 classes ([02-growth.md](../../design/spec/02-growth.md), SP21–SP25) and uma-rpg's
   [class-progression.md](https://github.com/luismlorenzana/uma-rpg/blob/main/docs/design/tier-rework/class-progression.md)
   §7.2 (the Tier 2 branches); D38's eight face types.
-- The Q57 pack: the 95 Umas, the sisters' profiles. The twenty written bibles (their voices and careers).
+- The Q57 pack: the 100 Umas, the sisters' profiles. The twenty written bibles (their voices and careers).
 
 ## Do
 
@@ -37,7 +37,7 @@ and the battle faces later.
 
 ## Done when
 
-- All 95 Umas have three tags with reasons, and the sandbox shows no checks.
+- All 100 Umas have three tags with reasons, and the sandbox shows no checks.
 - No name or tag assignment in git; `pnpm test` passes.
 
 ## Deliver
