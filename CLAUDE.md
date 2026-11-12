@@ -24,8 +24,8 @@
 - **Sprites are uma-platform's** (P91, D5): the format and the pipeline are its `docs/sprites/`, every set is published in
   master data's `outfit-sprites` family, and this game loads them by outfit id. Wave 1 is its batch 1. H168 closed
   (uma-rpg D310), so Q3 moves the HD-2D research (HD1–HD10) here.
-- **The HD-2D stage is uma-platform's** (P142, D53, D54): the engine, world builder, sprite player and the kit and design
-  formats are `@luismlorenzana/uma-stage`, pinned exact (0.2.1). This repo keeps its content: the test room's screen, batch 1,
+- **The HD-2D stage is uma-platform's** (P142, D53, D54, D57): the engine, world builder, sprite player and the kit and design
+  formats are `@luismlorenzana/uma-stage`, pinned exact (0.3.0). This repo keeps its content: the test room's screen, batch 1,
   adult keys, the dungeon generator and rooms, which kits it loads, and the measurement recorder and queue. A change to
   the stage is a "Both apps" request to uma-platform, never a fork.
 - **Claude commits and pushes to `main`** in Conventional Commits style. Delegated agents use a branch and a pull request.
