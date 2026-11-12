@@ -3,8 +3,7 @@
 // (uma-art, one texel a device pixel), and Skip. A tap anywhere moves the line on; Space or Enter too.
 import type { Bubble, Scene } from '@quest/domain'
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import type { StageEngine } from '../stage/engine'
-import type { StageLayout } from '../stage/turn'
+import { type StageEngine, type StageLayout } from '@luismlorenzana/uma-stage'
 import { BUBBLE_ATLAS, bubbleFrame } from './bubbles'
 import { castInfo, type CastInfo } from './cast'
 import { playScene, type SceneUi } from './runner'

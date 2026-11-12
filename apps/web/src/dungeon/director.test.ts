@@ -1,9 +1,7 @@
 import { FOREST_ROOMS, generateDungeon, newSave, type Floor, type PartyRun, type Tile } from '@quest/domain'
 import { AVERAGE_OUTFIT, fullParty, newRun, nextFightSeed, partyBuilder, runAllies, runCarry, runStatus } from '@quest/domain/fight'
 import { describe, expect, it } from 'vitest'
-import type { ActorSource } from '../sprites/actor'
-import type { FieldFoe } from '../stage/engine'
-import { walkWorld } from '../stage/world/walk'
+import { type ActorSource, type FieldFoe, walkWorld } from '@luismlorenzana/uma-stage'
 import { FOREST, RunDirector, waitWords, type DirectorUi, type FieldEngine, type FightRequest, type FloorStat } from './director'
 
 const T0 = Date.parse('2026-11-08T12:00:00.000Z')

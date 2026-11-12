@@ -7,8 +7,8 @@
 >
 > It rests on uma-platform's [format.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/sprites/format.md)
 > (the sprites' cell and style), [hd2d.md](hd2d.md) (HD4, HD9 as revised) and SL7 (authored in full colour, NA4).
-> The code is the final word: `@quest/domain`'s `world/kit.ts` and `world/design.ts`, and the builder in
-> `apps/web/src/stage/world/`.
+> The code is the final word: uma-platform's `@luismlorenzana/uma-stage` (its `formats`, re-exported by `@quest/domain`'s
+> `world/kit.ts` and `world/design.ts`, and its world builder; uma-platform P142, D53).
 
 ## The short answer
 

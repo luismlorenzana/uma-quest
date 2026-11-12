@@ -7,9 +7,8 @@ import {
   Vector3, WebGLRenderer, type Texture,
 } from 'three'
 import type { BattleCue, BattleInput } from '@quest/domain/fight'
-import { SpriteActor, type ActorSource } from '../sprites/actor'
+import { SpriteActor, type ActorSource, CAMERA_PITCH, cameraOffset, deviceSize, frustum, snapToGrid, spriteStretch, TEXELS_PER_UNIT } from '@luismlorenzana/uma-stage'
 import { keyWeaponKind } from '../sprites/keys'
-import { CAMERA_PITCH, cameraOffset, deviceSize, frustum, snapToGrid, spriteStretch, TEXELS_PER_UNIT } from '../stage/camera'
 import { loadedKit, standInKit } from '../stage/world/kits'
 import { standInFoe } from './foeSets'
 import { heldArt } from './held'

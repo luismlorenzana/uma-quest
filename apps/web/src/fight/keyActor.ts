@@ -6,10 +6,7 @@ import {
   BufferGeometry, CircleGeometry, Float32BufferAttribute, Group, LinearFilter, Mesh, MeshBasicMaterial, SRGBColorSpace, Texture,
 } from 'three'
 import type { SpriteSet } from '@luismlorenzana/uma-data'
-import { spriteStretch, TEXELS_PER_UNIT } from '../stage/camera'
-import { Blinker } from '../sprites/blink'
-import type { Facing } from '../sprites/facing'
-import { AtlasPlayer, type PlayOptions, type SpriteEvent } from '../sprites/player'
+import { spriteStretch, TEXELS_PER_UNIT, Blinker, type Facing, AtlasPlayer, type PlayOptions, type SpriteEvent } from '@luismlorenzana/uma-stage'
 import type { KeyPoint, KeyPose, KeyRect, KeySet, KeyWeapons, LoadedKeys } from '../sprites/keys'
 import { blinkRate, keyExpression, KEY_ACTIONS, playerActions, sampleMotion } from './keyMotion'
 

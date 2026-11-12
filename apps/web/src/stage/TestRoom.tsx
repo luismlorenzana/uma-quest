@@ -3,23 +3,20 @@
 import { Button, Sheet, writePref } from '@luismlorenzana/uma-kit/ui'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
+import { FOREST_ROOMS, generateDungeon } from '@quest/domain'
 import { APP_BUILD_ID } from '../app/build'
-import { BATCH_SETS as SETS } from '../sprites/batch1'
+import { BATCH_1, BATCH_SETS as SETS } from '../sprites/batch1'
 import { KEY_SETS } from '../sprites/keySets'
 import { WAVE_2 } from '../fight/waves'
-import { BATCH_1 } from '../sprites/loader'
 import { flushMeasurements, saveMeasurement } from '../measure/queue'
 import { batteryPercent, buildMeasurement, chunkSizes, clock } from '../measure/recorder'
-import { capture, CycleRow, initialSaver, standalone, ToggleRow } from './controls'
-import { StageEngine, type EngineDebug, type SceneName } from './engine'
+import { capture, CycleRow, initialSaver, standalone, ToggleRow, StageEngine, type EngineDebug, type SceneName, BUTTON_SIZE, DASH_KEYS, INTERACT_KEYS, isStickSide, keyMove, STICK_RADIUS, stickKnob, stickMove, STILL, stageRequestedAt, TurnedStage, toStage, type Point, type StageLayout } from '@luismlorenzana/uma-stage'
 import { loadKit } from './world/kits'
-import { BUTTON_SIZE, DASH_KEYS, INTERACT_KEYS, isStickSide, keyMove, STICK_RADIUS, stickKnob, stickMove, STILL } from './input'
-import { stageRequestedAt } from './timing'
-import { TurnedStage } from './TurnedStage'
-import { toStage, type Point, type StageLayout } from './turn'
 
 const MODULE_LOADED_AT = performance.now()
 /** The fight screen (Q9), loaded the first time a fight starts. */
+/** The test dungeon's seed (Q10): a fixed forest dungeon to walk before Q11. */
+const TEST_DUNGEON_SEED = 2026
 const FightScreen = lazy(() => import('../fight/FightScreen'))
 type FightKind = 'random' | 'miniboss' | 'boss'
 const FIGHT_LABEL: Record<FightKind, string> = { random: 'Forest foes', miniboss: 'Mini-boss', boss: 'Boss' }
@@ -76,6 +73,7 @@ function Room({ layout }: { layout: StageLayout }) {
     if (requested !== null) loads.current.stage = MODULE_LOADED_AT - requested
     const e = new StageEngine(canvas.current, {
       saver: initialSaver(),
+      testDungeon: () => generateDungeon({ id: 'test-forest', biome: 'forest', level: 1, seed: TEST_DUNGEON_SEED, designs: FOREST_ROOMS }),
       onFirstFrame: () => { if (requested !== null) loads.current['first-frame'] = performance.now() - requested },
     })
     engine.current = e

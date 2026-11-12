@@ -9,8 +9,7 @@ import {
   runCarry, runCleared, seeRoom, springLeftMs, touchWaystone, type BattleAlly, type ChestReward, type Encounters, type FightCarry, type FightKind,
   type FightOutcome, type PartyBuilder, type RpgNodeRef,
 } from '@quest/domain/fight'
-import type { ActorSource } from '../sprites/actor'
-import type { FieldFoe, StepInfo } from '../stage/engine'
+import { type ActorSource, type FieldFoe, type StepInfo } from '@luismlorenzana/uma-stage'
 import { besideTile, floorPieces, pieceNear, reachOf, type Piece } from './pieces'
 
 /** The forest dungeon of the slice: the Warrior zone's easier one, Lv 1, on its one seed (SL4, CM25, SP38). */

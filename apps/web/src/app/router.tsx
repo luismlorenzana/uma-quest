@@ -3,7 +3,7 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { Home } from '../home/Home'
-import { markStageRequested } from '../stage/timing'
+import { markStageRequested } from '@luismlorenzana/uma-stage'
 import { Root } from './Root'
 
 const TestRoom = lazy(() => {

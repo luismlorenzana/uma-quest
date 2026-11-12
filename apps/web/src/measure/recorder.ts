@@ -1,7 +1,7 @@
 // Assembles a measured play (R17, SL12; Q4) from the stage's frame record, its load times, the chunks this page loaded and
 // the battery percentages the owner typed. The pure parts are tested; the browser reads are thin.
 import { parseMeasurement, type Measurement } from '@quest/domain'
-import type { FpsStats } from '../stage/frames'
+import type { FpsStats } from '@luismlorenzana/uma-stage'
 
 export interface PlayInput {
   id: string

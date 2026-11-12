@@ -4,7 +4,7 @@
 import { CanvasTexture, NearestFilter, SRGBColorSpace, TextureLoader, type Texture } from 'three'
 import atlasUrl from '@luismlorenzana/uma-art/held/atlas.png?url'
 import atlas from '@luismlorenzana/uma-art/held/atlas.json'
-import type { HeldArt, HeldFrame } from '../sprites/actor'
+import type { HeldArt, HeldFrame } from '@luismlorenzana/uma-stage'
 
 const KINDS = ['greatsword', 'axe', 'katana', 'lance', 'bow', 'tome-fire', 'tome-ice', 'tome-lightning', 'tome-light', 'tome-dark'] as const
 const TOME: Record<string, string> = { 'tome-fire': '#d9573b', 'tome-ice': '#5aa9e6', 'tome-lightning': '#e8c43a', 'tome-light': '#f2e6b0', 'tome-dark': '#6b4fa8' }

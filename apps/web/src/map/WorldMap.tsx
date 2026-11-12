@@ -4,8 +4,7 @@
 import { activeParty, chapterState, FOREST_DUNGEON, HOME_TOWN, STAND_IN_CHAPTER } from '@quest/domain'
 import { useNavigate } from 'react-router'
 import { useGame } from '../save/game'
-import { TurnedStage } from '../stage/TurnedStage'
-import type { StageLayout } from '../stage/turn'
+import { TurnedStage, type StageLayout } from '@luismlorenzana/uma-stage'
 
 /** The places of the slice, where they sit on the map (0–1 of its width and height), and the roads between them. */
 export const PLACES = [

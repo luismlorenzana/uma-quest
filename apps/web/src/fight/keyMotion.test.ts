@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AtlasPlayer } from '../sprites/player'
+import { AtlasPlayer } from '@luismlorenzana/uma-stage'
 import type { SpriteSet } from '@luismlorenzana/uma-data'
 import { actionMs, blinkRate, keyExpression, KEY_ACTIONS, playerActions, sampleMotion } from './keyMotion'
 
