@@ -116,7 +116,10 @@ in four layers (skeleton, outline, bible, scripted), each read before the next i
   with a book for this game and one for uma-farm on one shared cast. Q57–Q60 are amended: their private content
   stays here, the personalities, eras, circles and real relationships are written once in its Cast book (its US2),
   and the sandbox's new pages are built there (its US1 and US3). The sandbox works until its Quest book is live.
-  Building there waits for the owner's go.
+  **Its US1 is live** (its P149) at https://uma-platform.web.app/story: the 43 drafts of `content/stories/` are there in
+  a plain reader, with the owner's verdict on each. From uma-platform, `pnpm story:push quest` sends the drafts that
+  changed (text only; nothing is deleted there, so it's also the backup of the text) and `pnpm story:pull quest` brings
+  the verdicts to `content/stories/reviews.json`. US3, the Quest book's own pages, waits for the owner's check of US1.
 - **uma-platform: the Album moved to the Uma Platform app** (its CA1, P135): Q56 made Home's button and `/album` open https://uma-platform.web.app/art and dropped this game's Album screen; the key pack and its stills stay (D55). **Done.**
 - **uma-rpg:** H169 (its project hardened) is done (uma-rpg D311). **Frozen, still live, from 2026-11-08** (NG13, SL13): Q4 wrote it into its CLAUDE.md, README and handoff (its D313, `78235c6`); bug fixes only.
 - **uma-farm:** F2 brings `farm-api`'s ping, with `quest-api-runtime` on its list. **uma-quest's accept list is final**
