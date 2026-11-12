@@ -5,15 +5,9 @@ Unblocks: every Uma visible in the sandbox; the tags and relationships work**
 
 > Written 2026-11-11 (D50) from [story-cast.md](../../design/story-cast.md), step SC-A, calls SC1–SC4.
 >
-> **Amended 2026-11-12 (D52, uma-platform P141, [Uma Story](https://github.com/luismlorenzana/uma-platform/blob/main/docs/platform-app/story.md)):** the sandbox's pages move to
-> uma-platform.
-> - **Stays here:** step 1 (the pull), step 3 (the placeholder layer in the model's checks), step 4 (the 80
->   placeholder bundles) and step 6 (the backup).
-> - **Dropped:** step 2's downloads. No new pack: Uma Story shows the cast from the Ranker with pictures from master
->   data (its AP63, AP64). Keep a small private `cast.json` instead: the 100 Umas' ids, tiers and batches at the
->   pulled revision, for the checks. The `ss-2026-11-09` pack stays for the bosses.
-> - **Moves to uma-platform:** step 5, the Stories page by batch (its US1 and US3). Until its Quest book is live, the
->   sandbox shows the 100 as it can, ungrouped; don't build the batch view here.
+> **Amended 2026-11-12 (D58, which withdraws D52's note): local first.** The owner authors and reviews stories in this
+> sandbox, so this packet stands as written: the new pack with its pictures, the placeholders, and the Stories page by
+> batch, all built here. uma-platform's Uma Story site is parked (its P150).
 
 ## Why
 

@@ -8,11 +8,11 @@
 > and its four packets, Q57–Q60. No character name, tag assignment or story text is in git: they live in the private
 > `content/stories/`. Visual page: [previews/story-cast.html](previews/story-cast.html).
 >
-> **Amended 2026-11-12 (D52):** uma-platform plans **Uma Story** ([story.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/platform-app/story.md), its P141): one app
-> with a book for each game on one shared cast. What's true of an Uma in any world (her personality, SC8; her era
-> and circle and the real relationships, SC11–SC16) is written once in its Cast book and read here; this game keeps
-> its class and story type tags and its story relationships. The sandbox's new pages (SC4's batch view, SC10's Tags
-> page, SC16's Relationships page, SC17's Counts) are built there, not here. Each packet's note says what stays.
+> **Amended 2026-11-12 (D58, replacing D52's note): local first.** The owner authors and reviews in this sandbox, so
+> SC1–SC22 stand as written and every page is built here. uma-platform's Uma Story site is parked after its first
+> piece ([story.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/platform-app/story.md), its P150). What the two games share stays as local files: the cast list is the
+> Ranker's plan, and uma-farm's story session reads the personalities (`tags.json`) and the real relationships
+> (`relationships.json`, each with an `id`) from this folder in place.
 > Builds on [story-sandbox.md](story-sandbox.md) (SB1–SB24) and the world pack (D48).
 
 ## The short answer

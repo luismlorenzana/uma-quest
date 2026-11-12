@@ -5,12 +5,8 @@ Unblocks: the owner's read and the balancing pass**
 
 > Written 2026-11-11 (D50) from [story-cast.md](../../design/story-cast.md), step SC-D, calls SC17–SC18.
 >
-> **Amended 2026-11-12 (D52, uma-platform P141, [Uma Story](https://github.com/luismlorenzana/uma-platform/blob/main/docs/platform-app/story.md)):** the Counts page is Uma Story's.
-> - **Here:** `pnpm story:check`, the checks of `lib/model.mjs` run from the command line, writing the private
->   `content/stories/checks.json` in uma-platform's report shape (its story.md, "The check report") with this game's counts: Umas
->   per class, Way and story type. Step 2's private summary stays.
-> - **In uma-platform:** the cast's counts (personality, face, era, circle, relationships an Uma; US2) and the page
->   that shows this game's (US3).
+> **Amended 2026-11-12 (D58, which withdraws D52's note): local first.** This packet stands as written: the Counts
+> page is built in this sandbox. No report file is needed for uma-platform.
 
 ## Why
 
