@@ -36,7 +36,7 @@
   "dependencies": {
     "@luismlorenzana/uma-art": "2.23.0",
     "@luismlorenzana/uma-data": "1.4.0",
-    "@luismlorenzana/uma-stage": "0.1.0",
+    "@luismlorenzana/uma-stage": "0.2.1",
     "@luismlorenzana/uma-work": "0.1.0"
   },
   "devDependencies": {
