@@ -7,6 +7,12 @@
 > and count everything before deciding what to balance. Bosses wait. This page records the plan (calls **SC1–SC22**)
 > and its four packets, Q57–Q60. No character name, tag assignment or story text is in git: they live in the private
 > `content/stories/`. Visual page: [previews/story-cast.html](previews/story-cast.html).
+>
+> **Amended 2026-11-12 (D52):** uma-platform plans **Uma Story** ([story.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/platform-app/story.md), its P141): one app
+> with a book for each game on one shared cast. What's true of an Uma in any world (her personality, SC8; her era
+> and circle and the real relationships, SC11–SC16) is written once in its Cast book and read here; this game keeps
+> its class and story type tags and its story relationships. The sandbox's new pages (SC4's batch view, SC10's Tags
+> page, SC16's Relationships page, SC17's Counts) are built there, not here. Each packet's note says what stays.
 > Builds on [story-sandbox.md](story-sandbox.md) (SB1–SB24) and the world pack (D48).
 
 ## The short answer

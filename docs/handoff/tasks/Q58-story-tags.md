@@ -4,6 +4,15 @@
 class tags, the counts**
 
 > Written 2026-11-11 (D50) from [story-cast.md](../../design/story-cast.md), step SC-B, calls SC5–SC10.
+>
+> **Amended 2026-11-12 (D52, uma-platform P141, [Uma Story](https://github.com/luismlorenzana/uma-platform/blob/main/docs/platform-app/story.md)):** the personalities are shared with
+> uma-farm, so they move to uma-platform's Cast book.
+> - **Stays here:** the story class (with its Way, starting class and branch) and the story type for all 100, in
+>   `tags.json`; the model's checks; step 4, the world pack's "How Umas fight".
+> - **Moves to uma-platform's US2:** the 43 personalities, their faces, and each Uma's personality with its reason
+>   (SC8, step 5's face-set candidates). Read them from the Cast book for a story's voice.
+> - **Moves to uma-platform's US3:** step 3's Tags page and the tags on cards.
+> - The class and the story type still need only Q57.
 
 ## Why
 

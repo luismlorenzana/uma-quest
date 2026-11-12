@@ -4,6 +4,17 @@
 counts, the dual and party stories**
 
 > Written 2026-11-11 (D50) from [story-cast.md](../../design/story-cast.md), step SC-C, calls SC11–SC16.
+>
+> **Amended 2026-11-12 (D52, uma-platform P141, [Uma Story](https://github.com/luismlorenzana/uma-platform/blob/main/docs/platform-app/story.md)):** the real relationships are shared
+> with uma-farm, whose 31 ties come from the same careers, so they're written once in uma-platform's Cast book.
+> - **Moves to uma-platform's US2:** steps 1 and 2 (eras and circles) and the **real** relationships of step 3, each
+>   with its fact checked. The 25 written crossings are its input.
+> - **Stays here, after US2:** this game's **story** relationships, and how each real one is told in this world. A
+>   relationship or crossing that retells a real one carries `from`, the Cast book's relationship id; an invented one
+>   says `source: story`. The model checks every `from` resolves.
+> - **Moves to uma-platform:** step 4's Relationships page (the Cast book's, US2) and a story's Relationships tab
+>   (US3).
+> - **Needs:** Q57 and uma-platform's US2.
 
 ## Why
 

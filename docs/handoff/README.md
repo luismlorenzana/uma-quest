@@ -104,14 +104,19 @@ in four layers (skeleton, outline, bible, scripted), each read before the next i
 | Q51 | Scenes: wave 1's chapter 2s on the racing shape | Claude | L | — | **Dropped** (D48: the stories move to the tournament shape) |
 | — | The tournament shape and the world pack (D48): the world pack v1 (48 tourneys under their real names, 26 towns, 50 named dungeons, customs, history) on the World page, the sandbox's checks for it, and the 1068 prototype rewritten on the new shape; the racing drafts archived | Claude | L | The owner's direction ✓ | **Done** (D48) |
 | Q57 | [The story cast: the Ranker's top 100](tasks/Q57-story-cast-top-100.md) ([story-cast.md](../design/story-cast.md), [page](../design/previews/story-cast.html)): 100 Umas (76 characters, 24 sisters; D51) in the sandbox; 80 placeholders beside the 20 written stories; the stories by batch | Claude | L | Your go | **Ready** on your go |
-| Q58 | [Three tag sets](tasks/Q58-story-tags.md): a story class (40, each mapped to a Way, a starting class and a branch), a personality (43, each mapped to a face type) and a story type for all 100, from their real careers | Claude | L | Q57 | **Next** |
-| Q59 | [Eras, circles and relationships](tasks/Q59-eras-circles-relationships.md): eight eras, circles inside them, some 250–300 relationships | Claude | L | Q57 | **Next** |
+| Q58 | [Three tag sets](tasks/Q58-story-tags.md): a story class (40, each mapped to a Way, a starting class and a branch), a personality (43, each mapped to a face type) and a story type for all 100, from their real careers | Claude | L | Q57 | **Next**; amended (D52): the personalities move to uma-platform's US2 |
+| Q59 | [Eras, circles and relationships](tasks/Q59-eras-circles-relationships.md): eight eras, circles inside them, some 250–300 relationships | Claude | L | Q57, uma-platform's US2 | **Next**; amended (D52): the real ones are written in uma-platform's Cast book, and this game's point at them |
 | Q60 | [The counts](tasks/Q60-cast-counts.md): every tag, Way, face, era and circle counted; every Uma ranked by relationships; then your read | Claude, then you | M | Q58, Q59 | **Next** |
 | Q54 | [Wave 1 on the tournament shape](tasks/Q54-wave-1-tournament-shape.md): 1067, 1129, 1115 and 1134 rewritten as 1068 was, the band-2 spread planned | Claude | L | Q60 (a story's home now comes from her class tag) | **After Q60** |
 | Q55 | [The world pack into the game](tasks/Q55-world-pack-into-the-game.md): town and dungeon names and descriptions into the game's data, the tourneys on the notice boards | Claude | M | Your approval of the names | **Waiting** on your approval |
 
 ## Across the repos
 
+- **uma-platform: Uma Story** ([story.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/platform-app/story.md), its P141, D52): one Story App planned on the Uma Platform app,
+  with a book for this game and one for uma-farm on one shared cast. Q57–Q60 are amended: their private content
+  stays here, the personalities, eras, circles and real relationships are written once in its Cast book (its US2),
+  and the sandbox's new pages are built there (its US1 and US3). The sandbox works until its Quest book is live.
+  Building there waits for the owner's go.
 - **uma-platform: the Album moved to the Uma Platform app** (its CA1, P135): [Q56](tasks/Q56-album-moves-to-the-platform.md) makes `/album` a link to https://uma-platform.web.app/art, laid out by the owner's ranking, and drops this game's Album screen; the key pack stays. **Ready.**
 - **uma-rpg:** H169 (its project hardened) is done (uma-rpg D311). **Frozen, still live, from 2026-11-08** (NG13, SL13): Q4 wrote it into its CLAUDE.md, README and handoff (its D313, `78235c6`); bug fixes only.
 - **uma-farm:** F2 brings `farm-api`'s ping, with `quest-api-runtime` on its list. **uma-quest's accept list is final**
