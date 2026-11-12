@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Album and art</title>
+<title>Album moved</title>
 <!-- The manual's Album page (docs/game/album.md, Q52, D46) as a desktop page. Schematic figures only: no character art or names. Self-contained, light and dark. -->
 <style>
   :root {
@@ -80,86 +80,30 @@
 </head>
 <body>
 <main>
-  <h1>The Album and where the art lives</h1>
-  <p>Q52 · D46 · 2026-11-10. Home → <b>Album</b> (<code>/album</code>), behind the owner's sign-in. Manual: <a href="../album.md">album.md</a>; the fight's use of the adult keys: <a href="fights.html">fights</a>.</p>
-  <nav><a href="#album">The Album</a><a href="#page">A traveler's page</a><a href="#where">Where the art lives</a><a href="#safe">What's safe off this Mac</a></nav>
+  <h1>The Album moved to Character Art</h1>
+  <p>Q56 · D55 · 2026-11-12. The Album (Q52, Q53) is now <b>Character Art</b> in the Uma Platform app, <a href="https://uma-platform.web.app/art">uma-platform.web.app/art</a>, laid out by the owner's ranking. Manual: <a href="../album.md">album.md</a>.</p>
 
-  <section class="card" id="album">
-    <h2>The Album</h2>
-    <div class="grid2">
-      <svg class="fit" viewBox="0 0 300 420" role="img" aria-label="The Album on a phone: two tabs, Adult travelers and Every Uma, over a grid of tiles">
-        <rect x="10" y="10" width="280" height="400" rx="26" class="box"/>
-        <rect x="26" y="30" width="54" height="22" rx="8" class="box"/><text x="36" y="45" class="soft">Home</text><text x="92" y="46" class="title">Album</text>
-        <rect x="26" y="62" width="120" height="24" rx="12" class="box phone"/><text x="34" y="78" class="soft">Adult travelers · 10</text>
-        <rect x="152" y="62" width="110" height="24" rx="12" class="box"/><text x="162" y="78" class="soft">Every Uma · 272</text>
-        <g>
-          <rect x="26" y="100" width="118" height="140" rx="10" class="box"/><rect x="156" y="100" width="118" height="140" rx="10" class="box"/>
-          <rect x="26" y="250" width="118" height="140" rx="10" class="box"/><rect x="156" y="250" width="118" height="140" rx="10" class="box"/>
-          <ellipse cx="85" cy="150" rx="18" ry="34" class="uma"/><ellipse cx="215" cy="150" rx="18" ry="34" class="uma"/>
-          <ellipse cx="85" cy="300" rx="18" ry="34" class="uma"/><ellipse cx="215" cy="300" rx="18" ry="34" class="uma"/>
-          <text x="52" y="210" class="soft">standing</text><text x="182" y="210" class="soft">standing</text>
-          <text x="40" y="228" class="soft">name · outfit title</text><text x="170" y="228" class="soft">name · outfit title</text>
-        </g>
-      </svg>
-      <table>
-        <tr><th>Tab</th><th>What it shows</th></tr>
-        <tr><td><b>Adult travelers</b></td><td>Every traveler with an owner-approved adult battle set (ten: wave 1's five, wave 2's five SS leads), each as her plain standing baseline (Q53)</td></tr>
-        <tr><td><b>Every Uma</b></td><td>Every outfit in master data with a portrait (272) as her face crop, the adult ones badged <span class="tag new">Adult</span>, with a search by name, outfit title or id</td></tr>
-        <tr><td>Loading</td><td>Names, titles and art from master data and the key pack at run time, never from git; pictures load as they scroll in, each hash-checked and kept on the device</td></tr>
-      </table>
-    </div>
-  </section>
-
-  <section class="card" id="page">
-    <h2>A traveler's page</h2>
-    <p>Tap any tile; the link is <code>/album?o=&lt;outfitId&gt;</code>.</p>
-    <table>
-      <tr><th>Section</th><th>What</th></tr>
-      <tr><td><b>Baseline</b> <span class="tag new">adult</span> <span class="tag push">Q53</span></td><td>Her approved ready key as the owner approved it, no weapon, default face and ears, as three stills for menus: <b>Standing</b> (whole figure, 1024 px tall) · <b>Head</b> (384 px square, ears to below the chin) · <b>Face</b> (192 px square, as master data's faces)</td></tr>
-      <tr><td><b>Battle keys</b> <span class="tag new">adult</span></td><td>All twelve keys, put together exactly as the fight draws them (weapon behind or before her at the grip, fingers over the handle, dropped when down), with her set's revision and personality: <code>ready</code> · <code>weary</code> · <code>windup</code> · <code>strike</code> · <code>follow</code> · <code>cast-charge</code> · <code>cast-release</code> · <code>guard</code> · <code>limit</code> · <code>hurt</code> · <code>down</code> · <code>victory</code></td></tr>
-      <tr><td><b>Faces</b> <span class="tag new">adult</span></td><td>The ten standard expressions on her <code>ready</code> key, cropped to her face: <code>default</code> · <code>blink-half</code> · <code>blink-closed</code> · <code>focus</code> · <code>shout</code> · <code>hurt</code> · <code>weary</code> · <code>smile</code> · <code>surprise</code> · <code>worried</code></td></tr>
-      <tr><td><b>Master data</b></td><td>Portrait 512 · bust 256 · face 192 · glass window 512 · chibis A and B · her character's face and four dresses (gym, summer, winter, casual), each with its size</td></tr>
-    </table>
-  </section>
-
-  <section class="card" id="where">
-    <h2>Where the art lives: the global art pack</h2>
-    <p>No new store: <b>uma-platform's master data release is the global Uma art pack</b>, private, versioned and shared by every game, and the adult art sits beside it.</p>
+  <section class="card">
+    <h2>In the game</h2>
     <div class="scroll">
-    <svg viewBox="0 0 880 250" role="img" aria-label="Where the art lives: master data and the adult source art in uma-platform's private bucket, the key pack in uma-quest's, both read by quest-api for the Album and fights">
+    <svg viewBox="0 0 880 170" role="img" aria-label="Home's Character Art button and the /album route both open the platform's Character Art">
       <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink-faint)"/></marker></defs>
-      <rect x="10" y="20" width="330" height="210" rx="12" class="box data"/>
-      <text x="24" y="44" class="title">gs://uma-platform-master-data (private)</text>
-      <text x="24" y="70">files/ · manifests/ · channels/</text><text x="24" y="88" class="soft">master data: 272 outfits' portraits, busts, faces,</text><text x="24" y="104" class="soft">glass, chibis; 135 characters' faces, 540 dresses; sprites</text>
-      <text x="24" y="134">source-art/adult-travelers/batch-1/</text><text x="24" y="152" class="soft">wave 1: Q44's pilot, Q46's batch 1, the owner's references (Q52)</text>
-      <text x="24" y="182">source-art/adult-travelers/batch-2/</text><text x="24" y="200" class="soft">wave 2: Q46's batch 2 (ChatGPT)</text>
-      <rect x="400" y="20" width="200" height="90" rx="12" class="box cloud"/>
-      <text x="414" y="44" class="title">gs://uma-quest-content</text><text x="414" y="66">traveler-keys/</text><text x="414" y="84" class="soft">the pack fights play (Q45)</text>
-      <rect x="400" y="140" width="200" height="90" rx="12" class="box cloud"/>
-      <text x="414" y="164" class="title">quest-api</text><text x="414" y="186" class="soft">/api/master/… · /api/content/…</text><text x="414" y="204" class="soft">owner guard, hash-checked</text>
-      <rect x="660" y="80" width="200" height="90" rx="12" class="box phone"/>
-      <text x="674" y="104" class="title">The phone</text><text x="674" y="126">Album · fights</text><text x="674" y="144" class="soft">files kept on the device</text>
-      <path class="wire" d="M340 90 C 370 90, 370 185, 398 185"/>
-      <path class="wire" d="M340 165 C 370 165, 370 70, 398 70"/>
-      <path class="wire" d="M500 110 L 500 138"/>
-      <path class="wire" d="M600 185 C 630 185, 630 125, 658 125"/>
-      <text x="345" y="128" class="soft">builds</text>
+      <rect x="10" y="20" width="230" height="56" rx="12" class="box phone"/><text x="24" y="44" class="title">Home → Character Art</text><text x="24" y="64" class="soft">the button</text>
+      <rect x="10" y="96" width="230" height="56" rx="12" class="box phone"/><text x="24" y="120" class="title">/album, /album?o=106801</text><text x="24" y="140" class="soft">old links and bookmarks</text>
+      <rect x="560" y="50" width="300" height="70" rx="12" class="box cloud"/><text x="574" y="76" class="title">uma-platform.web.app/art</text><text x="574" y="98" class="soft">Character Art, same sign-in; ?o= opens an outfit</text>
+      <path class="wire" d="M240 48 C 400 48, 400 80, 558 80"/><path class="wire" d="M240 124 C 400 124, 400 92, 558 92"/>
     </svg>
     </div>
   </section>
 
-  <section class="card" id="safe">
-    <h2>What's safe off this Mac</h2>
+  <section class="card">
+    <h2>What stays here</h2>
     <table>
-      <tr><th>What</th><th>Where (all private)</th><th>Safe off this Mac</th></tr>
-      <tr><td>Master data's art (portraits, busts, faces, glass, chibis, dresses, sprite sets)</td><td><code>gs://uma-platform-master-data/</code></td><td><span class="tag adopt">Yes</span></td></tr>
-      <tr><td>Wave 1's adult sets and the owner's reference renders</td><td><code>…/source-art/adult-travelers/batch-1/</code></td><td><span class="tag adopt">Yes, since 2026-11-10</span></td></tr>
-      <tr><td>Wave 2's adult sets</td><td><code>…/source-art/adult-travelers/batch-2/</code></td><td><span class="tag adopt">Yes</span></td></tr>
-      <tr><td>The key pack the game plays</td><td><code>gs://uma-quest-content/traveler-keys/</code></td><td><span class="tag adopt">Yes</span></td></tr>
-      <tr><td>ChatGPT's authoring history (prompts, receipts, QA scratch)</td><td>uma-platform's ignored <code>content/authoring/</code></td><td><span class="tag none">No, by choice</span></td></tr>
-      <tr><td>The owner's own studio images</td><td>The owner's character-art studio (its rules keep Claude out)</td><td><span class="tag none">The owner's call</span></td></tr>
+      <tr><th>What</th><th>Where</th><th>Why</th></tr>
+      <tr><td><b>The adult key pack</b></td><td><code>gs://uma-quest-content/traveler-keys/</code> (<code>tools/traveler-keys/pack.mjs</code>, <code>publish.mjs</code>)</td><td>The fights play it (Q45); Character Art reads it, read only</td></tr>
+      <tr><td><b>The baseline stills</b></td><td><code>traveler-keys/stills/</code> (Q53)</td><td>For this game's menus; Character Art shows them too</td></tr>
+      <tr><td><b>The source-art archives</b></td><td><code>gs://uma-platform-master-data/source-art/adult-travelers/</code></td><td>The pack is rebuilt from them (D46)</td></tr>
     </table>
-    <p class="note">Each source-art release: one archive of the approved sets, an inventory of every member's SHA-256, a manifest and a <code>latest</code> channel (<code>uma-adult-traveler-source-art-release/1</code>, ChatGPT's format). <code>tools/traveler-keys/archive.py</code> refuses an unapproved set, never overwrites a release and reads every member back after upload.</p>
   </section>
 </main>
 </body>

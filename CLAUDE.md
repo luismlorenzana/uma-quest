@@ -31,11 +31,11 @@
 - **Claude commits and pushes to `main`** in Conventional Commits style. Delegated agents use a branch and a pull request.
   Claude merges and deploys its own packets unasked; ChatGPT may merge its own. When Claude reviews a ChatGPT pull
   request, it sends back only must-fixes (a broken rule, original-game content, a failing check, a real bug).
-- **Art is split by kind (uma-platform P126, D49; the owner, 2026-11-11):** **ChatGPT draws character art end to end**
-  (Uma sprites and adult keys, enemies, cast portraits), then the painted full-colour art that needs image generation
-  (the town and biome kits, Q32 and Q33, after its character work), and publishes those releases. **Claude draws the
-  code-drawn pixel art** (uma-platform's `scripts/pixel-art`) **and builds the art tools** (pipelines, exporters,
-  checks, templates, such as Q39), and versions and publishes those uma-art releases in a uma-platform session. A packet
+- **Art is split by kind (uma-platform P126, D49; the owner, 2026-11-11 and 2026-11-12, D56):** **ChatGPT draws only
+  character art,** end to end (Uma sprites and adult keys, enemies, cast portraits), and publishes those releases; it
+  does no other art. **Claude draws the code-drawn pixel art** (uma-platform's `scripts/pixel-art`), now including the
+  town and biome kits (Q32, Q33), **and builds the art tools** (pipelines, exporters, checks, templates, such as Q39),
+  and versions and publishes those uma-art releases in a uma-platform session. A packet
   with both splits into parts, one per worker. The uma-quest packet that first uses the art pins it. If a ChatGPT code
   packet blocks a release, Claude takes it.
 

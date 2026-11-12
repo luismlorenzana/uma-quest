@@ -13,7 +13,7 @@ updates its page in the same commit. The stage and the test room are in (Q4) and
 | [town.md](town.md) ([page](previews/town.html)) | The Warrior town: the inn (rest, who leads), the shop (DN14's items), the townsfolk, the gate; its design | Q12 |
 | [story.md](story.md) ([page](previews/story.html)) | Chapters as data: the script format, the scene runner, portraits, emotes and bubbles, the stand-in chapter, the world map, the story in save v4 | Q12, Q20 |
 | [fights.md](fights.md) ([page](previews/fights.html)) | The fight engine: a round, carried HP (DN12), healing outside a fight (DN13), every event the screen draws, the screen and its pause, the adult travelers and their key pack, and what was copied from uma-rpg | Q8, Q9, Q45 |
-| [album.md](album.md) ([page](previews/album.html)) | The Album: every character's pictures (the adult travelers' keys and faces, every Uma's master data art), and where all the art lives in the cloud | Q52 |
+| [album.md](album.md) ([page](previews/album.html)) | The Album moved to the Uma Platform app's Character Art; what stays here (the key pack, its stills, the source-art archives) | Q52, Q56 |
 
 Specs and intent live in [docs/design/](../design/). Where they differ from this manual, the manual and the code win.
 

@@ -1,8 +1,22 @@
 # Q32 — Art (uma-art): four town kits
 
-**uma-platform `packages/art` · ChatGPT · L · Phase 5, art beside B2 · Needs: Q15 ✓ (the Warrior town kit, approved; its
+**uma-platform `scripts/pixel-art` and `packages/art` · a uma-platform Claude session (code-drawn pixel art, D56) · L · Phase 5, art beside B2 · Needs: Q15 ✓ (the Warrior town kit, approved; its
 frame list is the contract) · Unblocks: uma-quest's four region towns on real art (Q23 builds them on stand-ins until
 then)**
+
+
+> **Revised by D56 (2026-11-12): Claude draws these kits in code, in a uma-platform session.** The owner: ChatGPT does
+> no art work any more beyond characters. uma-platform's P126 kept the kits with ChatGPT as painted, image-generated art;
+> the remaining path is uma-platform's code-drawn pixel art (`scripts/pixel-art`), which Claude already draws and
+> publishes as uma-art minors. So:
+> - **The contract doesn't change:** every frame name, size and rule below, `parseKitAtlas` passing with nothing missing,
+>   the review sheets, the owner's look approval.
+> - **The look:** full colour in the travelers' light (kits.md §5), matched as closely as code allows to Q15's approved
+>   painted kit beside it (its palette, light direction, outline weight and scale), read off Q15's exported frames.
+> - **One kit first:** draw the Spellblade kit alone, ask the owner to approve its look, then the other three. If code-drawn
+>   kits can't sit beside Q15's painted one, say so at that review with a side-by-side sheet, and the owner decides
+>   (redraw Q15's in code too, or keep them apart).
+> - **The session amends P126 (4)** in uma-platform's decisions and handoff (the kits move from ChatGPT to Claude).
 
 ## Why
 
@@ -47,7 +61,8 @@ drawn to the same names drops in with no design changes.
 - **Review sheets** (tiles and props only, so they can go in git), for each kit: the kit on dark and light, a sample
   building of one and two storeys with its door and sign, and the stand-in sprite for scale. Sheets with Uma art stay
   local.
-- **Release:** one uma-art minor per kit as each is approved, or one for all four, published by you. The uma-quest packet
+- **Release:** one uma-art minor per kit as each is approved, or one for all four, versioned and published by the
+  uma-platform session (P126 (2)). The uma-quest packet
   that first draws them pins it (Q23, or a pin packet after it).
 - **The owner approves each look** when you ask, with its review sheets.
 
@@ -66,6 +81,6 @@ drawn to the same names drops in with no design changes.
 
 ## Deliver
 
-A pull request in uma-platform, merged and published by you (`feat(art): …`); a P-decision there (fetch `main` first). In
-uma-quest: delete this packet and add a Done row in [the handoff](../README.md) with the release, as a one-line pull
-request you merge yourself.
+Commits to uma-platform's `main` by its Claude session (`feat(art): …`), each kit's uma-art minor published there, with
+a P-decision (fetch `main` first) that also amends P126 (4). In uma-quest (that session, or the next uma-quest session):
+delete this packet, add a Done row in [the handoff](../README.md) with the release, and log the D-decision.

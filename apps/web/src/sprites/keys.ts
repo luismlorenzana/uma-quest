@@ -122,10 +122,5 @@ export async function loadKeySet<Img>(files: KeyFiles, outfitId: number, decode:
   return { set, pages, weapons }
 }
 
-/** The outfits the pack has keys for (the Album's adult travelers, Q52). */
-export async function keyOutfitIds(files: KeyFiles): Promise<number[]> {
-  return Object.keys((await keyIndex(files)).sets).map(Number).sort((a, b) => a - b)
-}
-
 /** Test seam: forget the session's index and weapons. */
 export function resetKeyCache(): void { indexPromise = null; weaponsPromise = null }
