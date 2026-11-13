@@ -14,6 +14,14 @@ import marshAtlas from '@luismlorenzana/uma-art/kit-marsh/atlas.json'
 import marshUrl from '@luismlorenzana/uma-art/kit-marsh/atlas.png?url'
 import coastAtlas from '@luismlorenzana/uma-art/kit-coast/atlas.json'
 import coastUrl from '@luismlorenzana/uma-art/kit-coast/atlas.png?url'
+import spellbladeTownAtlas from '@luismlorenzana/uma-art/kit-town-spellblade/atlas.json'
+import spellbladeTownUrl from '@luismlorenzana/uma-art/kit-town-spellblade/atlas.png?url'
+import mageTownAtlas from '@luismlorenzana/uma-art/kit-town-mage/atlas.json'
+import mageTownUrl from '@luismlorenzana/uma-art/kit-town-mage/atlas.png?url'
+import summonerTownAtlas from '@luismlorenzana/uma-art/kit-town-summoner/atlas.json'
+import summonerTownUrl from '@luismlorenzana/uma-art/kit-town-summoner/atlas.png?url'
+import healerTownAtlas from '@luismlorenzana/uma-art/kit-town-healer/atlas.json'
+import healerTownUrl from '@luismlorenzana/uma-art/kit-town-healer/atlas.png?url'
 import type { DungeonBiome } from '@quest/domain'
 import { checkedKit, loadKitPage, parseKitAtlas, type KitAtlas, type KitKind, type LoadedKit } from '@luismlorenzana/uma-stage'
 
@@ -37,6 +45,21 @@ export const BIOME_KITS: Readonly<Record<DungeonBiome, { kit: KitAtlas; url: str
 export function loadBiomeKit(biome: DungeonBiome): Promise<LoadedKit | null> {
   const b = BIOME_KITS[biome]
   return loadKitPage('biome', b.kit, b.url)
+}
+
+/** Each region's town kit (Q15's Warrior kit, painted; Q32's four, drawn in code; Q23): the Hub uses the Warrior's (SP5). */
+export const TOWN_KITS: Readonly<Record<'warrior' | 'spellblade' | 'mage' | 'summoner' | 'healer', { kit: KitAtlas; url: string }>> = {
+  warrior: { kit: WARRIOR_TOWN_KIT, url: warriorTownUrl },
+  spellblade: { kit: checkedKit(parseKitAtlas(spellbladeTownAtlas), 'kit-town-spellblade'), url: spellbladeTownUrl },
+  mage: { kit: checkedKit(parseKitAtlas(mageTownAtlas), 'kit-town-mage'), url: mageTownUrl },
+  summoner: { kit: checkedKit(parseKitAtlas(summonerTownAtlas), 'kit-town-summoner'), url: summonerTownUrl },
+  healer: { kit: checkedKit(parseKitAtlas(healerTownAtlas), 'kit-town-healer'), url: healerTownUrl },
+}
+
+/** A town's region kit within `ms`, or null: the town waits this long, then builds once (on the stand-in if it's late). */
+export function townKitWithin(region: keyof typeof TOWN_KITS, ms: number): Promise<LoadedKit | null> {
+  const t = TOWN_KITS[region]
+  return Promise.race([loadKitPage('town', t.kit, t.url).catch(() => null), new Promise<null>((done) => setTimeout(() => done(null), ms))])
 }
 
 /** A kind's kit, loaded once; a page that fails to load leaves the stand-in in place. */

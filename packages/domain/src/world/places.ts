@@ -116,9 +116,9 @@ export function isTravellable(id: string, reached: readonly string[]): boolean {
 }
 
 /** The places the game has built so far: a town with its design, a dungeon with its designs and data. Q24 built band 1's
- * ten dungeons; Q23 adds the Hub and the four region towns. */
+ * ten dungeons and Q23 the Hub and the four region towns: all of band 1. */
 export const BUILT_PLACES: ReadonlySet<string> = new Set([
-  'warrior-1',
+  'hub', 'warrior-1', 'spellblade-1', 'mage-1', 'summoner-1', 'healer-1',
   'warrior-1a', 'spellblade-1a', 'mage-1a', 'summoner-1a', 'healer-1a', 'warrior-1b', 'spellblade-1b', 'mage-1b', 'summoner-1b', 'healer-1b',
 ])
 

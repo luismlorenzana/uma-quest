@@ -16,9 +16,9 @@
   **Continue it**. **‹ Zone** and **Zone ›** step through the region's rings. The Hub has its own sheet.
 - **Travel (SP3):** a place is one tap away when it's reached, or linked to a reached place; **the Hub counts as reached in
   every save**. Links: the Hub to the five zone-1 towns, a town to its two dungeons, a town to the next town out.
-- **Built places only:** a place opens once the game has built it. Today that's the Warrior town (`warrior-1`) and the
-  forest (`warrior-1a`); every other place is on the map, dimmed, with **Not open yet**. Q23 adds the Hub and the four
-  region towns, Q24 band 1's other nine dungeons.
+- **Built places only:** a place opens once the game has built it. **All of band 1 is built** (Q23, Q24): the Hub, the five
+  zone-1 towns and their ten dungeons; bands 2–5 are on the map, dimmed, with **Not open yet**. A zone-1 town is one tap
+  from the Hub, and its dungeons one tap from it once reached.
 - **The party picker (SP71):** top right, each party and where it stands (a town, or floor *n* of its run). Tapping one
   makes it the active party and opens its screen. Only the active party travels.
 

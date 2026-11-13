@@ -50,3 +50,4 @@ export {
 } from './story/script'
 export { STAND_IN_CHAPTER } from './story/stand-in'
 export { WARRIOR_TOWN, WARRIOR_TOWNSFOLK } from './town/warrior-town'
+export { HEALER_TOWN, HUB, MAGE_TOWN, SPELLBLADE_TOWN, SUMMONER_TOWN, TOWNS, type TownEntry, type TownExtra, type TownFolk } from './town/towns'

@@ -1,12 +1,12 @@
-// The town screen (Q12, R13): the Warrior region's inner town on the turned stage. The party walks in single file; UA10's
+// The town screen (Q12, R13; any built town by id since Q23: the Hub and the five zone-1 towns, each on its region's kit). The party walks in single file; UA10's
 // three townsfolk stand or stroll; Interact at the inn (rest, who leads), the shop (DN14's three items), the townsperson at
 // the chapter marker (the chapter's scenes, R16) and the south gate (the world map, CM24). Scenes play on arrival when the
 // chapter calls for one. From Q20 the inn rests the active party's run and Who leads sets its leader. Loaded on demand with
 // three.js (N1).
 import { Button, readPref, Sheet, writePref } from '@luismlorenzana/uma-kit/ui'
 import {
-  activeParty, chapterState, dueScene, fieldOrderOf, ITEM_IDS, partyRun, SLICE_PARTY, STAND_IN_CHAPTER, WARRIOR_TOWN, WARRIOR_TOWNSFOLK, withFlag,
-  withLeader, type ItemId, type MarkerKind, type Scene,
+  activeParty, BAND_1_DUNGEONS, chapterState, dueScene, fieldOrderOf, HOME_TOWN, ITEM_IDS, partyRun, placeName, SLICE_PARTY, STAND_IN_CHAPTER, TOWNS,
+  withFlag, withLeader, withPartyAt, type ItemId, type MarkerKind, type Scene, type TownEntry,
 } from '@quest/domain'
 import { buyItem, ITEMS, partyBuilder, restAtInn } from '@quest/domain/fight'
 import { useEffect, useRef, useState } from 'react'
@@ -17,26 +17,42 @@ import { buildMeasurement, chunkSizes } from '../measure/recorder'
 import { loadOutfitStats, outfitStats, useOutfitStats } from '../master/outfits'
 import { changeSave, saveRun, useGame } from '../save/game'
 import { BATCH_SETS } from '../sprites/batch1'
-import { kitWithin } from '../stage/world/kits'
+import { townKitWithin } from '../stage/world/kits'
+import { castInfo } from '../story/cast'
 import { standInSet, capture, initialSaver, standalone, ToggleRow, StageEngine, BUTTON_SIZE, TurnedStage, type StageLayout, useFieldInput } from '@luismlorenzana/uma-stage'
 import { useScenes } from '../story/useScenes'
 
-const TOWN = WARRIOR_TOWN
 const CHAPTER = STAND_IN_CHAPTER
 const CALLING: Record<number, string> = Object.fromEntries(SLICE_PARTY.map((p) => [p.outfitId, p.calling.charAt(0).toUpperCase() + p.calling.slice(1)]))
-const FOLK_IDS = WARRIOR_TOWNSFOLK.map((f) => f.outfitId as number)
 /** How near a marker or a townsperson the leader must stand for Interact. */
 const REACH = 1.6
-const MARKER_LABEL: Partial<Record<MarkerKind, string>> = { inn: 'Inn', shop: 'Shop', chapter: 'Talk', 'world-map': 'World map' }
-/** What each townsperson says when no scene is due: generic, short (N11). */
-function folkLine(outfitId: number, chapter: 'none' | 'open' | 'done'): string {
-  if (outfitId === CHAPTER.scenes[0]!.cast[1]!.outfitId) return chapter === 'done' ? 'The town is quiet again, thanks to you.' : 'The forest is past the south gate.'
-  return outfitId === FOLK_IDS[1] ? 'Lovely day for a walk around the square.' : 'You can see the whole square from up here.'
+type AnyMarker = MarkerKind | 'lodge' | 'register'
+const MARKER_LABEL: Partial<Record<AnyMarker, string>> = { inn: 'Inn', shop: 'Shop', chapter: 'Talk', 'world-map': 'World map', lodge: 'Lodge', register: 'Register board' }
+/** What a townsperson says when no scene is due: generic, short (N11). The home town's chapter townsperson speaks to the
+ * stand-in chapter; everyone else says her town's line. */
+function folkLine(entry: TownEntry, outfitId: number, chapter: 'none' | 'open' | 'done'): string {
+  const i = entry.folk.findIndex((f) => f.outfitId === outfitId)
+  if (entry.design.id === HOME_TOWN && outfitId === CHAPTER.scenes[0]!.cast[1]!.outfitId) return chapter === 'done' ? 'The town is quiet again, thanks to you.' : entry.lines[0]!
+  return entry.lines[Math.max(0, i)] ?? entry.lines[0]!
 }
-const talkScene = (outfitId: number, text: string): Scene => ({
-  id: 'talk', place: TOWN.id, trigger: { kind: 'talk', marker: 'chapter' }, needs: [], unless: [], cast: [{ outfitId }],
+const talkScene = (place: string, outfitId: number, text: string): Scene => ({
+  id: 'talk', place, trigger: { kind: 'talk', marker: 'chapter' }, needs: [], unless: [], cast: [{ outfitId }],
   steps: [{ kind: 'emote', actor: outfitId, emote: 'nod' }, { kind: 'line', speaker: outfitId, text }],
 })
+/** Names from master data for the lodge and the register board (as the text box reads them). */
+function useNames(ids: readonly number[]): Record<number, string> {
+  const [names, setNames] = useState<Record<number, string>>({})
+  const key = ids.join(',')
+  useEffect(() => {
+    let live = true
+    void Promise.all(ids.map(async (id) => [id, (await castInfo(id)).name] as const)).then((pairs) => {
+      if (live) setNames(Object.fromEntries(pairs.filter(([, n]) => n).map(([id, n]) => [id, n!])))
+    })
+    return () => { live = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  return names
+}
 const setFlag = (flag: string, set: boolean) => void changeSave((s) => { const story = withFlag(s.story, flag, set); return story === s.story ? s : { ...s, story } })
 /** The active party's field order, leader first. */
 const orderOf = (save: NonNullable<ReturnType<typeof useGame.getState>['save']>): number[] => {
@@ -50,22 +66,26 @@ export default function TownScreen() {
   // The inn rests the party on its outfits' own stats (Q20), so the town waits for them once too.
   const outfits = useOutfitStats()
   useEffect(() => { void loadOutfitStats() }, [])
-  // Only built towns have a screen (Q22); any other id goes to the map.
-  if (id !== TOWN.id) return <Navigate to="/map" replace />
+  // Only built towns have a screen (Q22, Q23); any other id goes to the map.
+  const entry = id ? TOWNS[id] : undefined
+  if (!entry) return <Navigate to="/map" replace />
   if (!save || !outfits) return <div className="fixed inset-0 flex items-center justify-center bg-page text-ink-soft">Loading</div>
-  return <TurnedStage>{(layout) => <Town layout={layout} />}</TurnedStage>
+  return <TurnedStage>{(layout) => <Town key={entry.design.id} layout={layout} entry={entry} />}</TurnedStage>
 }
 
-type Target = { kind: 'marker'; marker: MarkerKind } | { kind: 'folk'; outfitId: number }
+type Target = { kind: 'marker'; marker: AnyMarker } | { kind: 'folk'; outfitId: number }
 
-function Town({ layout }: { layout: StageLayout }) {
+function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
+  const TOWN = entry.design
+  const home = TOWN.id === HOME_TOWN
+  const FOLK_IDS = entry.folk.map((f) => f.outfitId)
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const save = useGame((g) => g.save)!
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<StageEngine | null>(null)
   const marks = useRef<string[]>([])
-  const [menu, setMenu] = useState<null | 'pause' | 'inn' | 'shop'>(null)
+  const [menu, setMenu] = useState<null | 'pause' | 'inn' | 'shop' | 'lodge' | 'register'>(null)
   const [prompt, setPrompt] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [saver, setSaver] = useState(initialSaver)
@@ -92,13 +112,16 @@ function Town({ layout }: { layout: StageLayout }) {
     e.setPartyOrder(order)
     e.resize(layout.width, layout.height, window.devicePixelRatio || 1)
     const spawn = TOWN.markers.find((m) => m.kind === 'spawn')!
-    const build = () => e.loadTown(TOWN, spawn, WARRIOR_TOWNSFOLK.map((f, i) => ({
+    // Arriving stands the party here (Q22's withPartyAt), unless it's out on a run (SP36).
+    const here = activeParty(current)
+    if (here && !here.run && here.at !== TOWN.id) void changeSave((s) => withPartyAt(s, here.id, TOWN.id))
+    const build = () => e.loadTown(TOWN, spawn, entry.folk.map((f, i) => ({
       outfitId: f.outfitId, source: standInSet(i + 2),
       ...('stand' in f ? { stand: f.stand } : { route: TOWN.paths.find((p) => p.id === f.path)!.points }),
     })))
-    // The Warrior town kit (Q38): the town builds once, on the kit if its page arrives within 2.5 s (it's in the install,
-    // so it usually does), else on the stand-in. The engine keeps the kit for the next build.
-    void kitWithin('town', 2500).then((kit) => {
+    // Its region's town kit (Q38, Q23): the town builds once, on the kit if its page arrives within 2.5 s (it's in the
+    // install, so it usually does), else on the stand-in.
+    void townKitWithin(entry.kit, 2500).then((kit) => {
       if (engine.current !== e) return
       if (kit) e.setKit('town', kit)
       build()
@@ -159,8 +182,8 @@ function Town({ layout }: { layout: StageLayout }) {
     const at = e.leader
     const folk = e.folkNear(REACH)
     if (folk !== null) return { kind: 'folk', outfitId: folk }
-    let best: { marker: MarkerKind; d: number } | null = null
-    for (const m of TOWN.markers) {
+    let best: { marker: AnyMarker; d: number } | null = null
+    for (const m of [...TOWN.markers, ...entry.extras] as { kind: AnyMarker; x: number; z: number }[]) {
       if (!MARKER_LABEL[m.kind]) continue
       const d = Math.hypot(m.x + 0.5 - at.x, m.z + 0.5 - at.z)
       if (d <= REACH && (!best || d < best.d)) best = { marker: m.kind, d }
@@ -184,12 +207,12 @@ function Town({ layout }: { layout: StageLayout }) {
     const state = chapterState(CHAPTER, story)
     if (t.kind === 'folk' || t.marker === 'chapter') {
       const who = t.kind === 'folk' ? t.outfitId : FOLK_IDS[0]!
-      const scene = who === FOLK_IDS[0] ? dueScene(CHAPTER, story, { place: TOWN.id, trigger: { kind: 'talk', marker: 'chapter' } }) : null
-      void play(scene ?? talkScene(who, folkLine(who, state)))
+      const scene = home && who === FOLK_IDS[0] ? dueScene(CHAPTER, story, { place: TOWN.id, trigger: { kind: 'talk', marker: 'chapter' } }) : null
+      void play(scene ?? talkScene(TOWN.id, who, folkLine(entry, who, state)))
       return
     }
     if (t.marker === 'world-map') { void navigate('/map'); return }
-    setMenu(t.marker === 'inn' ? 'inn' : 'shop')
+    setMenu(t.marker === 'inn' ? 'inn' : t.marker === 'shop' ? 'shop' : t.marker === 'lodge' ? 'lodge' : 'register')
   }
 
   const busy = !!menu || scenes.playing
@@ -223,6 +246,11 @@ function Town({ layout }: { layout: StageLayout }) {
   const chapter = chapterState(CHAPTER, save.story)
   const chapterNote = chapter === 'done' ? 'done' : save.story.flags.includes(CHAPTER.bossFlag) ? 'back in town' : chapter === 'open' ? 'to the forest' : 'in the square'
   const leader = orderOf(save)[0]
+  // The lodge (SP6): travelers touched and in no party. The register board (SP39): each claimed dungeon's party and Umas.
+  const inParty = new Set(save.parties.flatMap((p) => p.members))
+  const resting = Object.keys(save.travelers).map(Number).filter((id) => !inParty.has(id))
+  const named = [...resting, ...Object.values(save.dungeons).flatMap((d) => d.register ?? [])]
+  const names = useNames(named)
   return (
     <>
       <canvas ref={canvas} data-testid="stage-canvas" className="absolute inset-0 block size-full" />
@@ -236,7 +264,7 @@ function Town({ layout }: { layout: StageLayout }) {
             style={{ left: inset.left + 10, top: inset.top + 10 }}>II</button>
           <div className="pointer-events-none absolute rounded-md bg-black/45 px-3 py-1.5 text-center text-xs font-semibold text-white"
             style={{ top: inset.top + 10, left: '50%', transform: 'translateX(-50%)' }} data-testid="chapter">
-            {CHAPTER.title} · {chapterNote}
+            {home ? `${CHAPTER.title} · ${chapterNote}` : placeName(TOWN.id)}
           </div>
           <div className="pointer-events-none absolute rounded-md bg-black/45 px-3 py-1.5 text-xs font-semibold text-white" style={{ top: inset.top + 10, right: inset.right + 10 }} data-testid="gold">
             {save.gold} gold
@@ -291,6 +319,41 @@ function Town({ layout }: { layout: StageLayout }) {
               <Button size="sm" disabled={save.gold < ITEMS[id].price} onClick={() => buy(id)}>{`${ITEMS[id].price} gold`}</Button>
             </div>
           ))}
+        </div>
+      </Sheet>
+
+      <Sheet open={menu === 'lodge'} onClose={() => setMenu(null)} title="The lodge" label="Lodge"
+        footer={<Button variant="secondary" className="w-full" onClick={() => setMenu(null)}>Leave</Button>}>
+        <div className="flex flex-col gap-2">
+          {resting.length === 0
+            ? <p className="text-sm text-ink-soft">Every traveler is out with a party.</p>
+            : resting.map((id) => {
+              const t = save.travelers[String(id)]!
+              return (
+                <div key={id} className="flex items-center justify-between gap-3 rounded-sm bg-sunken px-3 py-2">
+                  <span className="font-semibold">{names[id] ?? CALLING[id] ?? `Traveler ${id}`}</span>
+                  <span className="text-xs text-ink-soft">Lv {t.level} · {t.classId}</span>
+                </div>
+              )
+            })}
+          <p className="text-xs text-ink-soft">Travelers in no party rest here (SP6); the party menu moves them in and out.</p>
+        </div>
+      </Sheet>
+
+      <Sheet open={menu === 'register'} onClose={() => setMenu(null)} title="The register board" label="Register board"
+        footer={<Button variant="secondary" className="w-full" onClick={() => setMenu(null)}>Leave</Button>}>
+        <div className="flex flex-col gap-2">
+          {BAND_1_DUNGEONS.map((d) => {
+            const entryOf = save.dungeons[d.id]
+            return (
+              <div key={d.id} className="flex items-center justify-between gap-3 rounded-sm bg-sunken px-3 py-2">
+                <span className="font-semibold">{d.name} <span className="text-xs font-normal text-ink-soft">Lv {d.level}</span></span>
+                <span className="text-right text-xs text-ink-soft">{entryOf?.claimedBy
+                  ? `${entryOf.claimedBy} · ${(entryOf.register ?? []).map((u) => names[u] ?? CALLING[u] ?? u).join(', ')}`
+                  : 'Unclaimed'}</span>
+              </div>
+            )
+          })}
         </div>
       </Sheet>
 

@@ -49,11 +49,13 @@ describe("the world's places (Q22, SP1–SP8)", () => {
     expect(isTravellable('warrior-3', ['warrior-1'])).toBe(false)
   })
 
-  it('opens only built places: a new save reaches the forest, not the meadow', () => {
+  it('opens built places one tap away: a new save reaches the forest and the zone-1 towns, not the meadow yet', () => {
     const save = newSave('u', '2026-11-12T00:00:00.000Z')
     expect(save.story.places).toEqual(['warrior-1'])
     expect(canTravelTo('warrior-1a', save.story.places)).toBe(true)
-    expect(canTravelTo('spellblade-1', save.story.places)).toBe(false)
+    expect(canTravelTo('spellblade-1', save.story.places)).toBe(true)
+    expect(canTravelTo('spellblade-1a', save.story.places)).toBe(false)
+    expect(canTravelTo('warrior-2', save.story.places)).toBe(false)
     expect([...BUILT_PLACES].every((id) => placeById(id))).toBe(true)
   })
 
