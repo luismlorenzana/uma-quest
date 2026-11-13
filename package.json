@@ -16,7 +16,9 @@
     "web": "pnpm --filter @quest/web dev",
     "api": "pnpm --filter @quest/api dev",
     "stories": "node tools/story-sandbox/server.mjs",
-    "stories:import": "node tools/story-sandbox/import-pack.mjs"
+    "stories:import": "node tools/story-sandbox/import-pack.mjs",
+    "stories:import-ranker": "node tools/story-sandbox/import-ranker.mjs",
+    "stories:placeholders": "node tools/story-sandbox/placeholders.mjs"
   },
   "devDependencies": {
     "sharp": "0.34.5",

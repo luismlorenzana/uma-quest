@@ -27,8 +27,16 @@ export const STEPS = {
 export const EMOTES = ['nod', 'surprise', 'laugh', 'sad', 'angry', 'wave']
 export const BUBBLES = ['!', '?', '…', '♪', 'sweat', 'anger', 'heart', 'zzz']
 export const GAME_LINE_LIMIT = 160
-export const STATUSES = ['skeleton', 'outline', 'bible', 'scripted']
+/** A story's layers, first to last. `placeholder` (SC3) holds every section, empty and marked to write, so the sandbox
+ *  shows every Uma of the cast before her story is picked up. */
+export const STATUSES = ['placeholder', 'skeleton', 'outline', 'bible', 'scripted']
 export const CHAPTERS = 5
+/** The sections every bundle carries; a placeholder has each one present and empty. */
+export const SECTIONS = ['title', 'theme', 'tone', 'tale', 'logline', 'premise', 'heroBible', 'bosses', 'links', 'crossings', 'extras', 'chapters', 'scenes']
+export const HERO_BIBLE = ['epithet', 'look', 'background', 'motivation', 'goals', 'objectives', 'virtue', 'flaw', 'voice', 'careerEchoes']
+const LISTS = new Set(['goals', 'objectives', 'careerEchoes'])
+/** The Ranker's batches: tiers T1–T10, one art batch each (uma-platform AP25). */
+export const BATCH_TIERS = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10']
 /** The Way each playstyle walks (uma-quest's five Ways, by region id): her chapter 1 is in her Way's first town (CM23). */
 export const WAYS = { front: 'warrior', pace: 'spellblade', 'pace-late': 'mage', late: 'healer', 'late-end': 'summoner' }
 /** No town hosts more than this many stories' chapters, so the stories spread over the whole world (SB16). */
@@ -75,6 +83,87 @@ export function buildPack(manifest, boards, { importedAt, source }) {
   }
   if (!franchises.some((f) => f.role === 'hero')) throw new Error('The export has no hero board (umas).')
   return { schemaVersion: 1, kind: 'story-pack', id, tier, exportedAt, importedAt, source, franchises, characters }
+}
+
+const bare = (title) => String(title ?? '').replace(/^\[(.*)\]$/, '$1')
+const shown = (names) => names?.global ?? names?.en ?? names?.ja ?? ''
+
+/**
+ * The Uma Ranker's cast as a story pack (SC1, SC2): every Uma in the ten tiers, a character or a sister, with the one
+ * outfit she has there, her tier, batch and place, her other outfits, and a sister's relation, age and profile. The
+ * bosses (and their boards) come unchanged from an earlier pack until the boss approach is decided (SC20). Names and
+ * outfit titles are the Ranker's (Global text first). Images are the importer's: this only builds the records.
+ */
+export function buildRankerPack({ plan, profiles, outfits, characters, bosses, importedAt }) {
+  if (!object(plan) || plan.kind !== 'tier-plan' || plan.schemaVersion !== 2 || !Array.isArray(plan.identities) || !Array.isArray(plan.boards)) throw new Error('Not a Ranker plan (kind tier-plan, schemaVersion 2).')
+  if (!object(profiles) || profiles.kind !== 'uma-profiles' || !Array.isArray(profiles.sisters)) throw new Error('Not the Ranker profiles (kind uma-profiles).')
+  const board = plan.boards.find((b) => b.id === 'umas')
+  if (!board || !Array.isArray(board.order)) throw new Error('The plan has no Playable Umas board.')
+  const tiers = new Set(BATCH_TIERS)
+  const placed = new Map(board.order.map((e) => [Number(e.outfitId), e]))
+  const outfitById = new Map(outfits.map((o) => [o.id, o]))
+  const charById = new Map(characters.map((c) => [c.id, c]))
+  const sisters = new Map(profiles.sisters.map((s) => [s.outfitId, s]))
+  const titleOf = (id) => placed.get(id)?.title ?? bare(shown(outfitById.get(id)?.title))
+  const heroes = []
+  for (const i of plan.identities) {
+    const cast = (i.outfits ?? []).filter((o) => tiers.has(o.tier))
+    if (!cast.length || i.notUsed) continue
+    if (cast.length > 1) throw new Error(`Uma ${i.id} has ${cast.length} outfits in the tiers; the story is per Uma, one outfit each (SC1).`)
+    const outfitId = cast[0].outfitId, entry = placed.get(outfitId)
+    if (!entry) throw new Error(`Outfit ${outfitId} is not on the Playable Umas board.`)
+    const sister = i.sister ? sisters.get(outfitId) : null
+    if (i.sister && !sister) throw new Error(`Sister ${i.id} has no profile.`)
+    const character = charById.get(i.characterId)
+    heroes.push({
+      id: String(i.id), franchise: 'umas', role: 'hero', rank: entry.order, name: i.name,
+      ...(!sister && character?.name?.ja ? { nameJa: character.name.ja } : {}),
+      details: [], playstyle: entry.playstyle, characterId: i.characterId,
+      outfit: { id: outfitId, title: titleOf(outfitId) },
+      tier: cast[0].tier, batch: i.batch, place: entry.order,
+      sister: sister ? { relation: sister.relation, age: sister.age, profile: sister.profile, of: String(i.characterId), ofName: shown(character?.name) } : null,
+      outfits: (i.outfits ?? []).map((o) => ({ id: o.outfitId, title: titleOf(o.outfitId), tier: o.tier ?? null })),
+      sources: { publicUrl: '', pageUrl: `https://gametora.com/umamusume/characters/${i.characterId}`, imageUrls: { face: '', art: '' } },
+      images: {}, profile: null,
+    })
+  }
+  heroes.sort((a, b) => a.place - b.place)
+  const date = String(plan.generatedAt ?? '').slice(0, 10) || 'undated'
+  const bossBoards = (bosses?.franchises ?? []).filter((f) => f.role === 'boss')
+  return {
+    schemaVersion: 1, kind: 'story-pack', id: `ranker-${date}`, tier: 'T1–T10', exportedAt: String(plan.generatedAt ?? ''), importedAt, source: 'uma-ranker',
+    ranker: { boardRevision: board.revision, boardUpdatedAt: board.updatedAt ?? null, profilesRevision: plan.profilesRevision, release: plan.release, planGeneratedAt: plan.generatedAt, bossesFrom: bosses?.id ?? null },
+    batches: BATCH_TIERS.map((tier, n) => ({ batch: n + 1, tier, heroes: heroes.filter((h) => h.batch === n + 1).map((h) => h.id) })),
+    franchises: [{ id: 'umas', board: 'umas', title: 'Umamusume: Pretty Derby', boardTitle: board.title ?? 'Playable Umas', role: 'hero', count: heroes.length }, ...bossBoards],
+    characters: [...heroes, ...(bosses?.characters ?? []).filter((c) => c.role === 'boss')],
+  }
+}
+
+/** A placeholder bundle (SC3): every section present and empty, five chapters on the tournament shape, the bosses to be
+ *  decided (SC20). The page marks each empty section "to write". */
+export function placeholderBundle(heroId) {
+  return {
+    schemaVersion: 1, kind: 'story-bundle', hero: heroId, status: 'placeholder', shape: 'tourney',
+    title: null, theme: null, tone: null, tale: null, logline: null, premise: null,
+    heroBible: Object.fromEntries(HERO_BIBLE.map((k) => [k, LISTS.has(k) ? [] : null])),
+    bosses: [], links: [], crossings: [], extras: [],
+    chapters: Array.from({ length: CHAPTERS }, (_, i) => ({ n: i + 1, title: null, city: null, boss: null, careerBeat: null, tourneys: [], summary: null, beats: [] })),
+    scenes: [],
+  }
+}
+
+/** What a bundle still needs written, section by section, for the page's "to write" marks. */
+export function toWrite(b) {
+  const empty = (v) => v === null || v === undefined || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length)
+  const out = []
+  for (const k of ['title', 'logline', 'theme']) if (empty(b?.[k])) out.push(k)
+  const bible = HERO_BIBLE.filter((k) => empty(b?.heroBible?.[k]))
+  if (bible.length === HERO_BIBLE.length) out.push('bible')
+  else if (bible.length) out.push(...bible.map((k) => `bible: ${k}`))
+  const open = (b?.chapters ?? []).filter((ch) => empty(ch?.title) || empty(ch?.summary)).length + Math.max(0, CHAPTERS - (b?.chapters?.length ?? 0))
+  if (open) out.push(`${open} chapter${open === 1 ? '' : 's'}`)
+  if (empty(b?.bosses)) out.push('bosses (to be decided)')
+  return out
 }
 
 export function parsePack(value) {
@@ -155,7 +244,10 @@ function stepProblems(step, where, cast) {
 /** Reads one bundle. Throws on a malformed file; returns { bundle, issues } where issues are authoring checks. */
 export function parseBundle(value, { pack, setting, world = null }) {
   if (!object(value) || value.schemaVersion !== 1 || value.kind !== 'story-bundle') throw new Error('Not a story bundle (schemaVersion 1, kind story-bundle).')
-  if (!text(value.hero, 100) || !text(value.title, 120) || !text(value.logline, 600)) throw new Error('A bundle needs hero, title and logline.')
+  const placeholder = value.status === 'placeholder'
+  if (!text(value.hero, 100)) throw new Error('A bundle needs its hero.')
+  // A placeholder (SC3) needs only its hero and its sections present; the boss and theme checks (SB3–SB5) skip it.
+  if (!placeholder && (!text(value.title, 120) || !text(value.logline, 600))) throw new Error('A bundle needs hero, title and logline.')
   if (!Array.isArray(value.bosses)) throw new Error('A bundle needs its bosses.')
   const issues = []
   const byId = new Map(pack.characters.map((c) => [c.id, c]))
@@ -163,6 +255,14 @@ export function parseBundle(value, { pack, setting, world = null }) {
   if (!hero || hero.role !== 'hero') issues.push(`hero ${value.hero} is not a hero in the pack`)
   if (!STATUSES.includes(value.status)) issues.push(`status should be one of ${STATUSES.join(', ')}`)
   if (value.shape !== undefined && !SHAPES.includes(value.shape)) issues.push(`shape should be one of ${SHAPES.join(', ')}`)
+  if (placeholder) {
+    for (const k of SECTIONS) if (!(k in value)) issues.push(`the placeholder is missing its ${k}`)
+    for (const k of HERO_BIBLE) if (!object(value.heroBible) || !(k in value.heroBible)) issues.push(`the placeholder's bible is missing its ${k}`)
+    const ns = (Array.isArray(value.chapters) ? value.chapters : []).map((ch) => ch?.n).join(',')
+    if (ns !== '1,2,3,4,5') issues.push('the placeholder needs its five chapters, 1 to 5')
+    if (value.title !== null && value.title !== undefined && !text(value.title, 120)) issues.push('the title is too long')
+    return { bundle: value, issues }
+  }
   if (setting && !setting.themes.some((t) => t.id === value.theme)) issues.push(`theme ${value.theme} is not in the setting`)
   const bossFranchises = pack.franchises.filter((f) => f.role === 'boss').map((f) => f.id)
   const used = new Map()
@@ -274,7 +374,7 @@ export function crossCheck(pack, bundles, setting = null) {
     for (const b of group) for (const ch of b.chapters ?? []) if (object(ch) && ch.city) use.set(ch.city, new Set([...(use.get(ch.city) ?? []), b.hero]))
     const label = shape === 'racing' ? '' : ` on the ${shape} shape`
     for (const [town, who] of use) if (who.size > TOWN_LIMIT) issues.push(`${townName.get(town) ?? town} hosts ${who.size} stories' chapters${label} (${[...who].join(', ')}); at most ${TOWN_LIMIT}`)
-    const complete = heroes.every((h) => group.some((b) => b.hero === h)) && group.every((b) => b.chapters?.length)
+    const complete = heroes.every((h) => group.some((b) => b.hero === h)) && group.every((b) => b.status !== 'placeholder' && b.chapters?.length)
     const quietHere = (setting?.cities ?? []).filter((c) => c.band != null && !use.has(c.id)).map((c) => townName.get(c.id) ?? c.id)
     if (complete && quietHere.length) issues.push(`no story${label} visits ${quietHere.join(', ')}`)
   }
@@ -282,13 +382,15 @@ export function crossCheck(pack, bundles, setting = null) {
   const unassigned = pack.characters.filter((c) => c.role === 'boss' && !bossUse.has(c.id)).map((c) => c.id)
   const unwritten = pack.characters.filter((c) => c.role === 'hero' && !heroUse.has(c.id)).map((c) => c.id)
   return { issues, unassigned, unwritten, towns: Object.fromEntries([...townUse].map(([t, heroes]) => [t, [...heroes]])), quiet,
-    tourneys: Object.fromEntries([...tourneyUse].map(([t, heroes]) => [t, [...heroes]])), shaped: bundles.filter((b) => b.shape === 'tourney').length }
+    tourneys: Object.fromEntries([...tourneyUse].map(([t, heroes]) => [t, [...heroes]])),
+    shaped: bundles.filter((b) => b.shape === 'tourney' && b.status !== 'placeholder').length,
+    placeholders: bundles.filter((b) => b.status === 'placeholder').length, written: bundles.filter((b) => b.status !== 'placeholder').length }
 }
 
 /** Words in a bundle's prose, for the volume table. */
 export function wordCount(value) {
   if (typeof value === 'string') return value.trim() ? value.trim().split(/\s+/).length : 0
   if (Array.isArray(value)) return value.reduce((n, v) => n + wordCount(v), 0)
-  if (object(value)) return Object.entries(value).reduce((n, [k, v]) => (['id', 'hero', 'speaker', 'actor', 'kind', 't', 'city', 'boss', 'from', 'to', 'theme', 'status', 'schemaVersion', 'cast', 'emote', 'bubble', 'place'].includes(k) ? n : n + wordCount(v)), 0)
+  if (object(value)) return Object.entries(value).reduce((n, [k, v]) => (['id', 'hero', 'speaker', 'actor', 'kind', 't', 'city', 'boss', 'from', 'to', 'theme', 'status', 'schemaVersion', 'cast', 'emote', 'bubble', 'place', 'shape'].includes(k) ? n : n + wordCount(v)), 0)
   return 0
 }

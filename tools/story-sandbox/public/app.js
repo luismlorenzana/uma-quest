@@ -3,7 +3,7 @@ import { castView, characterView, crossingsView, formatView, h, index, storiesVi
 import { playerView } from './player.js'
 
 const app = document.getElementById('app')
-const filters = { theme: null, status: null, set(change) { Object.assign(filters, change); route() } }
+const filters = { theme: null, status: null, batch: null, set(change) { Object.assign(filters, change); route() } }
 let loadedAt = 0
 
 async function load() {
@@ -12,7 +12,10 @@ async function load() {
   if (!response.ok || !data.pack) throw new Error(data.error ?? `HTTP ${response.status}`)
   index(data)
   loadedAt = Date.now()
-  document.getElementById('pack').textContent = `Pack ${data.pack.id} · ${data.pack.characters.length} characters`
+  const heroes = data.pack.characters.filter((c) => c.role === 'hero').length
+  document.getElementById('pack').textContent = data.pack.ranker
+    ? `Ranker r${data.pack.ranker.boardRevision} · ${heroes} Umas · ${data.pack.characters.length - heroes} bosses`
+    : `Pack ${data.pack.id} · ${data.pack.characters.length} characters`
 }
 
 async function saveReview(input) {

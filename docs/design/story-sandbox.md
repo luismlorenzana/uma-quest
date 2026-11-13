@@ -5,7 +5,7 @@
 > to test storytelling and review story content, grouping each playable Uma with five bosses (one from each boss board,
 > the last from Azur Lane), each hero with her own background, goals and ties to every boss, the bosses tied to each
 > other, Octopath-style themes, menus from a hero to each boss, images, and a plan for a multi-hour story with reused
-> places and people, solo to party. This page records the approach (calls **SB1–SB24**), the sandbox as built, and the
+> places and people, solo to party. This page records the approach (calls **SB1–SB27**), the sandbox as built, and the
 > steps ahead. No character name or story text is in git: the sandbox shows the private `content/stories/`.
 > Visual page: [previews/story-sandbox.html](previews/story-sandbox.html).
 
@@ -201,6 +201,9 @@ the prototype, is 1068's.
 | SB22 | **The world pack** (`content/stories/world.json`, private): the world's rules, the regions, a gazetteer of the 26 towns with their two dungeons each (names for all 50 of SP2's dungeons), the circuit, the formats, customs and history. The World page shows it; the sandbox checks it (`parseWorld`): every town with an entry and two named dungeons, every tourney at a real place in a known format |
 | SB23 | **The world pack feeds the game** once the owner approves it: town and dungeon names and descriptions go into the game's data with their ids unchanged (SP2), and the tourneys into the towns' notice boards. Until then the names stay private, and the docs name towns by id |
 | SB24 | **The racing drafts are archived, not deleted** (`content/stories/archive/2026-11-10-racing/`), and each story is rewritten on the tournament shape, wave 1 first, scenes after its new outline is read. While both shapes exist, each is spread over the towns on its own (SB16) |
+| SB25 | **The placeholder layer** (Q57, D71; story-cast SC3): `placeholder` is the first status, below skeleton. Every section is present and empty (title, theme, tone, tale, logline, premise, the ten bible fields, five chapters on the tournament shape, links, crossings, extras, scenes), the bosses to be decided; it needs only its hero and its sections, and the boss, theme and outline checks start when it becomes a skeleton. `pnpm stories:placeholders` writes one for every Uma without a bundle and never replaces one |
+| SB26 | **The cast comes from the Uma Ranker** (Q57, D71; SC1, SC2): `pnpm stories:import-ranker` reads uma-platform's local mirror of the Ranker and builds `packs/ranker-<date>/`: the Umas of the ten tiers, sisters as themselves (`s<outfitId>`), each with her tier, batch, place, other outfits and a sister's profile; faces from master data's per-outfit faces, art from GameTora; the bosses carried over unchanged until the boss approach is decided. A new Ranker pass is a new pull and a new import |
+| SB27 | **The Stories page is by batch** (Q57, D71; SC4): T1 to T10 in the Ranker's order, each card with its tier and place; filters for batch, status and story type (tag and circle with Q58 and Q59); written stories and placeholders counted apart |
 
 ## The steps ahead
 
@@ -215,7 +218,7 @@ the prototype, is 1068's.
 | ST4 | Wave 1's chapter 1 scenes on the racing shape (D44, Q50: 21 scenes); archived by D48, with their chapter 2s (Q51) dropped | Claude | — ✓ |
 | ST6 | The tournament shape: the world pack v1 (48 tourneys, 26 towns, 50 dungeons) and the 1068 prototype rewritten on it (D48) | Claude | — ✓ |
 | ST6b | **Your read of the World page and 1068's new road** (and the pack's names, for the game) | The owner | ST6 |
-| ST6c | **The story cast** ([story-cast.md](story-cast.md), D50): the Ranker's top 100 (95 Umas) in the sandbox with placeholders, three tag sets, eras, circles and relationships, the counts: [Q57](../handoff/tasks/Q57-story-cast-top-100.md)–[Q60](../handoff/tasks/Q60-cast-counts.md) | Claude, then you | Your go |
+| ST6c | **The story cast** ([story-cast.md](story-cast.md), D50): the Ranker's top 100 (100 Umas) in the sandbox with placeholders (Q57 ✓, D71), three tag sets, eras, circles and relationships, the counts: Q57 ✓–[Q60](../handoff/tasks/Q60-cast-counts.md) | Claude, then you | Your go |
 | ST7 | [Q54](../handoff/tasks/Q54-wave-1-tournament-shape.md): wave 1's other four rewritten on the tournament shape, and the band-2 spread planned | Claude | ST6c (a story's home comes from her class tag) |
 | ST8 | The other fifteen rewritten on the tournament shape, by wave | Claude | ST7 |
 | ST9 | Scenes on the new shape, chapter by chapter, wave 1 first; then into the game's chapter files with the steps you liked (D44's recommendation: title, narrate, boss, thought) | Claude | ST7 |

@@ -239,3 +239,13 @@ button.chip.off { opacity: 0.45; }
   main { padding: 16px; } .top { padding: 10px 16px; flex-wrap: wrap; gap: 8px; }
   .road { grid-template-columns: 1fr; }
 }
+
+/* Q57: the cast by batch, and placeholders (SC3, SC4) */
+.chip.tier { border-color: var(--gold); color: var(--gold-2); background: color-mix(in srgb, var(--gold) 14%, var(--panel)); }
+.badge.placeholder { border-style: dashed; color: var(--muted); background: transparent; }
+.card.placeholder { border-style: dashed; }
+.card.placeholder .card-art img { opacity: 0.82; }
+.card-sister { color: var(--gold-2); margin-top: 2px; }
+.todo { color: var(--muted); font-style: italic; }
+.checklist li.todo b { color: var(--ink-2); font-style: normal; }
+.batch-head h2 { margin: 0; }

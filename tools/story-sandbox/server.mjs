@@ -6,7 +6,7 @@ import { createServer } from 'node:http'
 import { readdir, readFile, realpath, rename, writeFile } from 'node:fs/promises'
 import { dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { crossCheck, parseBundle, parsePack, parseSetting, parseWorld, STEPS, wordCount, GAME_LINE_LIMIT, TOWN_LIMIT } from './lib/model.mjs'
+import { crossCheck, parseBundle, parsePack, parseSetting, parseWorld, STEPS, toWrite, wordCount, GAME_LINE_LIMIT, TOWN_LIMIT } from './lib/model.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const content = resolve(process.env.UMA_QUEST_CONTENT ?? resolve(here, '../../content'))
@@ -39,7 +39,7 @@ async function currentPack() {
 
 async function state() {
   const { pack, all } = await currentPack()
-  if (!pack) return { pack: null, packs: all, error: 'No pack yet: import the Studio export with `node tools/story-sandbox/import-pack.mjs <zip>`.' }
+  if (!pack) return { pack: null, packs: all, error: 'No pack yet: build it from the Uma Ranker with `pnpm stories:import-ranker`.' }
   const errors = []
   let setting = null
   try { setting = parseSetting(await readJson(join(stories, 'setting.json'))) } catch (e) { errors.push({ file: 'setting.json', error: e.code === 'ENOENT' ? 'missing' : e.message }) }
@@ -50,7 +50,7 @@ async function state() {
   for (const name of (await readdir(folder).catch(() => [])).filter((n) => n.endsWith('.json')).sort()) {
     try {
       const { bundle, issues } = parseBundle(await readJson(join(folder, name)), { pack, setting, world })
-      bundles.push({ file: `bundles/${name}`, bundle, issues, words: wordCount(bundle) })
+      bundles.push({ file: `bundles/${name}`, bundle, issues, words: wordCount(bundle), toWrite: toWrite(bundle) })
     } catch (e) { errors.push({ file: `bundles/${name}`, error: e.message }) }
   }
   const reviews = await maybeJson(join(stories, 'reviews.json'), { schemaVersion: 1, items: {} })
