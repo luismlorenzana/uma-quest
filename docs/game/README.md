@@ -14,6 +14,7 @@ updates its page in the same commit. The stage and the test room are in (Q4) and
 | [story.md](story.md) ([page](previews/story.html)) | Chapters as data: the script format, the scene runner, portraits, emotes and bubbles, the stand-in chapter, the world map, the story in save v4 | Q12, Q20 |
 | [fights.md](fights.md) ([page](previews/fights.html)) | The fight engine: a round, carried HP (DN12), healing outside a fight (DN13), every event the screen draws, the screen and its pause, the adult travelers and their key pack, and what was copied from uma-rpg | Q8, Q9, Q45 |
 | [economy.md](economy.md) ([page](previews/economy.html)) | What a run pays: gold by foe level, materials, first clears, claims and registers, Sweeps | Q26 |
+| [parties.md](parties.md) ([page](previews/parties.html)) | The roster (who travels, her Way and character) and the party menu at every inn: up to 20 parties, the one-character and one-healer rules, the lodge, disbanding | Q27 |
 | [map.md](map.md) ([page](previews/map.html)) | The world map: the 76 places (levels, biomes, weapon kinds), the disc, zone sheets, travel, the party picker, routes by place id | Q22 |
 | [album.md](album.md) ([page](previews/album.html)) | The Album moved to the Uma Platform app's Character Art; what stays here (the key pack, its stills, the source-art archives) | Q52, Q56 |
 

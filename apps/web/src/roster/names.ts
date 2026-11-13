@@ -1,0 +1,41 @@
+// Travelers' names and busts from master data at run time (never from git), for the menus: the party menu, the traveler
+// sheet, the inn, the lodge and the register board. A missing name falls back to her Way, then her id.
+import { WAY_NAME, type Roster } from '@quest/domain'
+import { useEffect, useState } from 'react'
+import { castName, castPortrait } from '../story/cast'
+
+/** Names by outfit id, filled in as master data answers. */
+export function useNames(ids: readonly number[]): Record<number, string> {
+  const [names, setNames] = useState<Record<number, string>>({})
+  const key = [...new Set(ids)].sort().join(',')
+  useEffect(() => {
+    let live = true
+    void Promise.all([...new Set(ids)].map(async (id) => [id, await castName(id)] as const)).then((pairs) => {
+      if (live) setNames(Object.fromEntries(pairs.filter(([, n]) => n).map(([id, n]) => [id, n!])))
+    })
+    return () => { live = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  return names
+}
+
+/** Busts by outfit id (object URLs), filled in as master data answers. */
+export function usePortraits(ids: readonly number[]): Record<number, string> {
+  const [pics, setPics] = useState<Record<number, string>>({})
+  const key = [...new Set(ids)].sort().join(',')
+  useEffect(() => {
+    let live = true
+    void Promise.all([...new Set(ids)].map(async (id) => [id, await castPortrait(id)] as const)).then((pairs) => {
+      if (live) setPics(Object.fromEntries(pairs.filter(([, p]) => p).map(([id, p]) => [id, p!])))
+    })
+    return () => { live = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  return pics
+}
+
+/** Her name, else her Way's ("Warrior"), else "Traveler 106801". */
+export function nameOr(names: Readonly<Record<number, string>>, roster: Roster, outfitId: number): string {
+  const way = roster.find((e) => e.outfitId === outfitId)?.way
+  return names[outfitId] ?? (way ? WAY_NAME[way] : `Traveler ${outfitId}`)
+}

@@ -19,6 +19,14 @@ export const WAY_TIER0: Readonly<Record<Way, RpgTier0Class>> = {
 export const WAY_START: Readonly<Record<Way, RpgTier1Class>> = {
   warrior: 'brawler', spellblade: 'spellblade', mage: 'mage', summoner: 'summoner', healer: 'cleric',
 }
+/** Each class's name as players see it (Classes v3's, `rpgClassName` from v19), small enough for the main entry. */
+export const CLASS_NAME: Readonly<Record<RpgTier1Class, string>> = {
+  brawler: 'Brawler', spellblade: 'Arms Spellblade', mage: 'Sorcerer', summoner: 'Tome Summoner', cleric: 'Cleric', paladin: 'Paladin',
+  armsummoner: 'Arms Summoner', tomeblade: 'Tome Spellblade',
+}
+/** Each Way's name. */
+export const WAY_NAME: Readonly<Record<Way, string>> = { warrior: 'Warrior', spellblade: 'Spellblade', mage: 'Mage', summoner: 'Summoner', healer: 'Healer' }
+
 /** Every class her Way can hold, her starting class first (SP22). */
 export const wayClasses = (way: Way): readonly RpgTier1Class[] => {
   const start = WAY_START[way]

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parties and roster</title>
+<!-- The manual's parties page (docs/game/parties.md, Q27, D68) as a desktop page. Self-contained, light and dark. -->
+<style>
+  :root {
+    --page: #edf1f6; --panel: #fff; --raised: #f3f6fa; --sunken: #e4eaf2;
+    --ink: #101a24; --ink-soft: #5a6b84; --ink-faint: #8a98ac;
+    --accent: #d39a2b; --accent-wash: #fbf1dd; --info: #2f6fe0; --info-wash: #e3ecfc; --success: #2f7a4f;
+    --success-wash: #e1f1e7; --danger: #c23b33; --danger-wash: #fbe7e5;
+    --hairline: rgb(16 26 36 / 0.08); --hairline-strong: rgb(16 26 36 / 0.16);
+    --radius: 12px; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+      --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+      --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+      --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2c1513;
+      --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+    --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+    --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+    --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2c1513;
+    --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, 'Inter', sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font: 700 24px/1.2 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; margin: 0 0 6px; }
+  h2 { font: 700 17px/1.25 ui-rounded, system-ui, sans-serif; margin: 0 0 10px; }
+  p, li { color: var(--ink-soft); max-width: 86ch; }
+  a { color: var(--info); }
+  code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--sunken); padding: 1px 5px; border-radius: 5px; color: var(--ink); }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 20px; }
+  nav a { font: 600 12px system-ui; padding: 6px 12px; border-radius: 999px; background: var(--sunken); color: var(--ink-soft); text-decoration: none; }
+  .card { background: var(--panel); border-radius: var(--radius); padding: 16px; box-shadow: 0 1px 0 var(--hairline-strong); margin-bottom: 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .scroll { overflow-x: auto; }
+  svg { display: block; width: 100%; height: auto; min-width: 860px; }
+  svg text { font: 12px system-ui, sans-serif; fill: var(--ink); }
+  svg .soft { fill: var(--ink-soft); font-size: 11px; }
+  svg .title { font: 700 13px system-ui, sans-serif; }
+  .box { fill: var(--raised); stroke: var(--hairline-strong); }
+  .box.phone { fill: var(--accent-wash); stroke: color-mix(in srgb, var(--accent) 50%, transparent); }
+  .box.cloud { fill: var(--info-wash); stroke: color-mix(in srgb, var(--info) 40%, transparent); }
+  .box.data { fill: var(--success-wash); stroke: color-mix(in srgb, var(--success) 40%, transparent); }
+  .wire { stroke: var(--ink-faint); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  th { font: 700 12px system-ui; color: var(--ink-soft); background: var(--raised); }
+  td.step { font-weight: 700; white-space: nowrap; }
+  .tag { display: inline-block; font: 700 11px system-ui; padding: 2px 8px; border-radius: 999px; }
+  .tag.push { background: var(--info-wash); color: var(--info); }
+  .tag.adopt { background: var(--success-wash); color: var(--success); }
+  .tag.none { background: var(--sunken); color: var(--ink-soft); }
+  .tag.new { background: var(--accent-wash); color: var(--accent); }
+  .rule { border-left: 3px solid var(--danger); padding: 6px 12px; background: var(--danger-wash); border-radius: 0 8px 8px 0; margin: 6px 0; color: var(--ink); }
+  .phone-mock { width: 260px; border-radius: 28px; background: var(--sunken); padding: 14px; margin: 0 auto; border: 1px solid var(--hairline-strong); }
+  .phone-mock .bar { display: flex; align-items: center; gap: 8px; padding: 6px; border-bottom: 1px solid var(--hairline); }
+  .phone-mock .disc { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #1b1406; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .phone-mock h3 { text-align: center; font: 700 20px ui-rounded, system-ui; margin: 14px 0 10px; }
+  .phone-mock .rows { background: var(--panel); border-radius: 10px; padding: 2px 10px; }
+  .phone-mock .row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--hairline); font-size: 12px; }
+  .phone-mock .row:last-child { border-bottom: 0; }
+  .phone-mock .row span:first-child { color: var(--ink-soft); }
+  .phone-mock .btn { margin-top: 10px; text-align: center; padding: 9px; border-radius: 10px; background: var(--panel); font-size: 12px; font-weight: 600; border: 1px solid var(--hairline-strong); }
+  .note { font-size: 12px; color: var(--ink-faint); }
+  svg.fit { min-width: 0; }
+  .uma { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 1.5; }
+  .trail { stroke: var(--info); stroke-width: 2; fill: none; stroke-dasharray: 6 5; }
+  .cell { fill: none; stroke: var(--hairline-strong); stroke-dasharray: 4 3; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Parties and the roster</h1>
+  <p>Q27 · D68 · 2026-11-12. Who travels, and the party menu at every inn (<a href="../parties.md">parties.md</a>; the spec's <a href="../../design/spec/06-save-and-screens.md">part 6</a>, SP70, and <a href="../../design/spec/02-growth.md">part 2</a>, SP23).</p>
+  <nav><a href="#roster">The roster</a><a href="#way">Her Way</a><a href="#rules">The rules</a><a href="#screen">The screen</a></nav>
+  <section class="card" id="roster">
+    <h2>The roster: she joins once her art is done (DN1)</h2>
+    <div class="scroll"><svg viewBox="0 0 860 170" role="img" aria-label="Three sources feed the roster: the board's ids, the key pack's index and the save's travelers; master data adds each one's Way and character">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color: var(--ink-faint)"/></marker></defs>
+      <rect x="10" y="10" width="230" height="40" rx="8" class="box data"/><text x="22" y="28" class="title">Batch 1 and wave 2</text><text x="22" y="43" class="soft">the owner's board, ids in git</text>
+      <rect x="10" y="64" width="230" height="40" rx="8" class="box cloud"/><text x="22" y="82" class="title">The key pack's index</text><text x="22" y="97" class="soft">every approved adult key set</text>
+      <rect x="10" y="118" width="230" height="40" rx="8" class="box phone"/><text x="22" y="136" class="title">The save's travelers</text><text x="22" y="151" class="soft">anyone already touched</text>
+      <path d="M240 30 C300 30 300 84 360 84" class="wire"/><path d="M240 84 L360 84" class="wire"/><path d="M240 138 C300 138 300 84 360 84" class="wire"/>
+      <rect x="360" y="58" width="190" height="52" rx="8" class="box"/><text x="374" y="80" class="title">buildRoster</text><text x="374" y="97" class="soft">batch 1 first, then by id</text>
+      <rect x="610" y="10" width="240" height="40" rx="8" class="box cloud"/><text x="622" y="28" class="title">Master data's outfits</text><text x="622" y="43" class="soft">running styles, characterId</text>
+      <path d="M730 50 C730 70 600 84 552 84" class="wire"/>
+      <rect x="610" y="100" width="240" height="58" rx="8" class="box data"/><text x="622" y="120" class="title">The roster: 10 today</text><text x="622" y="136" class="soft">two a Way; each with her Way</text><text x="622" y="150" class="soft">and her character</text>
+      <path d="M550 96 C590 110 590 128 608 128" class="wire"/>
+    </svg></div>
+    <p class="note">Field sprites alone don't make a traveler: townsfolk have them too. Wave 2 walks as stand-ins until UA9 publishes her sprites; her fights use her adult keys.</p>
+  </section>
+  <section class="card" id="way">
+    <h2>Her Way: the board's, else her calling by running style</h2>
+    <table><tr><th>Her best running styles</th><th>Calling row (CV19)</th><th>Way</th><th>Starts as</th></tr>
+      <tr><td>Front among them</td><td>1 · recruit</td><td>Warrior</td><td>Brawler</td></tr>
+      <tr><td>Pace alone</td><td>2 · duelist</td><td>Spellblade</td><td>Arms Spellblade</td></tr>
+      <tr><td>Pace with Late or End</td><td>3 · apprentice</td><td>Mage</td><td>Sorcerer</td></tr>
+      <tr><td>End among them</td><td>4 · caller</td><td>Summoner</td><td>Tome Summoner</td></tr>
+      <tr><td>Late alone</td><td>5 · acolyte</td><td>Healer</td><td>Cleric</td></tr></table>
+    <p class="note">Copied from uma-rpg at c91d000 (<code>umaCallingRowV3</code>) with its tests. A better grade wins: Late S over Front A is a Healer.</p>
+  </section>
+  <section class="card" id="rules">
+    <h2>The rules</h2>
+    <table><tr><th>Action</th><th>Does</th><th>Refused when</th></tr>
+      <tr><td class="step">+ New</td><td>Lowest free id p1–p20 at this town; one of each Way in the slice's order; the first filled leads</td><td>20 parties; nobody free</td></tr>
+      <tr><td class="step">Add · Move</td><td>Joins the chosen party (moving her from her own); makes her save entry</td><td>Party on a run · five already · <b>another outfit of her character</b> · <b>a second healer class</b> · her party on a run · she's its last</td></tr>
+      <tr><td class="step">×</td><td>To the Hub's lodge; the lead passes on</td><td>On a run · her party's last</td></tr>
+      <tr><td class="step">Lead</td><td>She leads the field and the chapter</td><td>On a run</td></tr>
+      <tr><td class="step">Disband</td><td>Travelers to the lodge; chests, Springs, clears go; claims stay on the board</td><td>On a run · the last party</td></tr>
+      <tr><td class="step">Play this party</td><td>Active; opens its town or its run (SP71)</td><td>—</td></tr></table>
+    <div class="rule">One healer class a party (the Paladin or the Cleric): refused at once, as the engine would.</div>
+    <div class="rule" style="border-color: var(--accent); background: var(--accent-wash)">No healer class: a warning that stays while it holds, never a refusal (CM4).</div>
+  </section>
+  <section class="card" id="screen">
+    <h2>The screen: a full panel from the inn's Parties</h2>
+    <div class="scroll"><svg viewBox="0 0 860 300" role="img" aria-label="The party menu: parties on the left, the chosen party's five in the middle, the roster in Way tabs on the right">
+      <rect x="0" y="0" width="860" height="300" rx="14" class="box"/>
+      <text x="16" y="26" class="title">Parties</text><text x="80" y="26" class="soft">p2 made at The Hub: 5 filled</text><rect x="780" y="10" width="66" height="24" rx="8" class="box"/><text x="796" y="27">Done</text>
+      <rect x="14" y="44" width="80" height="40" rx="6" class="box"/><text x="22" y="60" class="title">p1</text><text x="22" y="76" class="soft">5 · on a run</text>
+      <rect x="14" y="90" width="80" height="40" rx="6" class="box phone"/><text x="22" y="106" class="title">p2 ★</text><text x="22" y="122" class="soft">5 · The Hub</text>
+      <rect x="14" y="136" width="80" height="28" rx="6" class="box"/><text x="30" y="155">+ New</text>
+      <text x="110" y="58" class="title">p2 · at The Hub</text>
+      <g><rect x="108" y="66" width="280" height="34" rx="6" class="box data"/><circle cx="126" cy="83" r="11" class="uma"/><text x="144" y="80">Warrior (name)</text><text x="144" y="94" class="soft">Lv 1 · Brawler</text><rect x="300" y="72" width="44" height="22" rx="6" class="box phone"/><text x="306" y="87" class="soft">Leads</text><text x="360" y="87">×</text></g>
+      <g><rect x="108" y="104" width="280" height="34" rx="6" class="box data"/><circle cx="126" cy="121" r="11" class="uma"/><text x="144" y="118">Healer (name)</text><text x="144" y="132" class="soft">Lv 1 · Cleric</text><text x="310" y="125" class="soft">Lead</text><text x="360" y="125">×</text></g>
+      <g><rect x="108" y="142" width="280" height="34" rx="6" class="box data"/><circle cx="126" cy="159" r="11" class="uma"/><text x="144" y="156">Mage (name)</text><text x="144" y="170" class="soft">Lv 1 · Sorcerer</text><text x="310" y="163" class="soft">Lead</text><text x="360" y="163">×</text></g>
+      <g><rect x="108" y="180" width="280" height="34" rx="6" class="box data"/><circle cx="126" cy="197" r="11" class="uma"/><text x="144" y="194">Summoner (name)</text><text x="144" y="208" class="soft">Lv 1 · Tome Summoner</text><text x="310" y="201" class="soft">Lead</text><text x="360" y="201">×</text></g>
+      <rect x="108" y="218" width="280" height="30" rx="6" class="cell"/><text x="124" y="237" class="soft">Empty: add from the roster</text>
+      <rect x="108" y="256" width="180" height="30" rx="8" class="box phone"/><text x="148" y="275">Play this party</text><rect x="296" y="256" width="92" height="30" rx="8" class="box"/><text x="316" y="275">Disband</text>
+      <g><rect x="406" y="44" width="440" height="30" rx="8" class="box"/><text x="420" y="64" class="title">Warrior 2</text><text x="504" y="64" class="soft">Spellblade 2</text><text x="602" y="64" class="soft">Mage 2</text><text x="670" y="64" class="soft">Summoner 2</text><text x="766" y="64" class="soft">Healer 2</text></g>
+      <g><rect x="406" y="82" width="440" height="34" rx="6" class="box data"/><circle cx="424" cy="99" r="11" class="uma"/><text x="442" y="96">Warrior (name)</text><text x="442" y="110" class="soft">Lv 1 · Brawler · p1</text><rect x="780" y="88" width="54" height="22" rx="6" class="box phone"/><text x="790" y="103">Move</text></g>
+      <g><rect x="406" y="120" width="440" height="34" rx="6" class="box data"/><circle cx="424" cy="137" r="11" class="uma"/><text x="442" y="134">Warrior (name)</text><text x="442" y="148" class="soft">Lv 1 · Brawler · p2</text><text x="798" y="141" class="soft">In</text></g>
+    </svg></div>
+    <p class="note">Names and busts come from master data at run time (shown here as their Ways). A party under five still walks five on the field, the empty places as stand-ins, until uma-stage takes a party size.</p>
+  </section>
+</main>
+</body>
+</html>

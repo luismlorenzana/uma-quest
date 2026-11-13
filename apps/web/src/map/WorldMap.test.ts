@@ -19,9 +19,10 @@ describe('where a party is (Q22, SP71)', () => {
     expect(routeOf(inRun, 'p1')).toBe('/dungeon/warrior-1a')
   })
 
-  it('falls back to the home town for a place not built yet', () => {
+  it('opens the Hub for a party standing there (Q23 built it), and the home town for a place not built yet', () => {
     const save = withPartyAt(newSave('u', now), 'p1', 'hub')
     expect(standsAt(save, 'p1')).toBe('The Hub')
-    expect(routeOf(save, 'p1')).toBe('/town/warrior-1')
+    expect(routeOf(save, 'p1')).toBe('/town/hub')
+    expect(routeOf(withPartyAt(newSave('u', now), 'p1', 'mage-2'), 'p1')).toBe('/town/warrior-1')
   })
 })

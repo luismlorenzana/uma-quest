@@ -5,8 +5,8 @@
 // three.js (N1).
 import { Button, readPref, Sheet, writePref } from '@luismlorenzana/uma-kit/ui'
 import {
-  activeParty, BAND_1_DUNGEONS, chapterState, dueScene, fieldOrderOf, HOME_TOWN, ITEM_IDS, partyRun, placeName, SLICE_PARTY, STAND_IN_CHAPTER, TOWNS,
-  withFlag, withLeader, withPartyAt, type ItemId, type MarkerKind, type Scene, type TownEntry,
+  activeParty, BAND_1_DUNGEONS, chapterState, CLASS_NAME, classOf, dueScene, fieldOrderOf, HOME_TOWN, ITEM_IDS, lodgeOf, partyRun, placeName, SLICE_PARTY,
+  STAND_IN_CHAPTER, TOWNS, withFlag, withLeader, withPartyAt, type ItemId, type MarkerKind, type Scene, type TownEntry,
 } from '@quest/domain'
 import { buyItem, ITEMS, partyBuilder, restAtInn } from '@quest/domain/fight'
 import { useEffect, useRef, useState } from 'react'
@@ -18,7 +18,10 @@ import { loadOutfitStats, outfitStats, useOutfitStats } from '../master/outfits'
 import { changeSave, saveRun, useGame } from '../save/game'
 import { BATCH_SETS } from '../sprites/batch1'
 import { townKitWithin } from '../stage/world/kits'
-import { castInfo } from '../story/cast'
+import { routeOf } from '../map/where'
+import { PartyMenu } from '../party/PartyMenu'
+import { nameOr, useNames } from '../roster/names'
+import { loadRoster, useRoster } from '../roster/roster'
 import { standInSet, capture, initialSaver, standalone, ToggleRow, StageEngine, BUTTON_SIZE, TurnedStage, type StageLayout, useFieldInput } from '@luismlorenzana/uma-stage'
 import { useScenes } from '../story/useScenes'
 
@@ -39,20 +42,6 @@ const talkScene = (place: string, outfitId: number, text: string): Scene => ({
   id: 'talk', place, trigger: { kind: 'talk', marker: 'chapter' }, needs: [], unless: [], cast: [{ outfitId }],
   steps: [{ kind: 'emote', actor: outfitId, emote: 'nod' }, { kind: 'line', speaker: outfitId, text }],
 })
-/** Names from master data for the lodge and the register board (as the text box reads them). */
-function useNames(ids: readonly number[]): Record<number, string> {
-  const [names, setNames] = useState<Record<number, string>>({})
-  const key = ids.join(',')
-  useEffect(() => {
-    let live = true
-    void Promise.all(ids.map(async (id) => [id, (await castInfo(id)).name] as const)).then((pairs) => {
-      if (live) setNames(Object.fromEntries(pairs.filter(([, n]) => n).map(([id, n]) => [id, n!])))
-    })
-    return () => { live = false }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
-  return names
-}
 const setFlag = (flag: string, set: boolean) => void changeSave((s) => { const story = withFlag(s.story, flag, set); return story === s.story ? s : { ...s, story } })
 /** The active party's field order, leader first. */
 const orderOf = (save: NonNullable<ReturnType<typeof useGame.getState>['save']>): number[] => {
@@ -65,7 +54,7 @@ export default function TownScreen() {
   const { id } = useParams()
   // The inn rests the party on its outfits' own stats (Q20), so the town waits for them once too.
   const outfits = useOutfitStats()
-  useEffect(() => { void loadOutfitStats() }, [])
+  useEffect(() => { void loadOutfitStats(); void loadRoster() }, [])
   // Only built towns have a screen (Q22, Q23); any other id goes to the map.
   const entry = id ? TOWNS[id] : undefined
   if (!entry) return <Navigate to="/map" replace />
@@ -85,7 +74,10 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<StageEngine | null>(null)
   const marks = useRef<string[]>([])
-  const [menu, setMenu] = useState<null | 'pause' | 'inn' | 'shop' | 'lodge' | 'register'>(null)
+  const [menu, setMenu] = useState<null | 'pause' | 'inn' | 'shop' | 'lodge' | 'register' | 'parties'>(null)
+  const roster = useRoster(save.travelers)
+  /** The sets this screen holds, released when it closes. */
+  const held = useRef<Set<number>>(new Set())
   const [prompt, setPrompt] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [saver, setSaver] = useState(initialSaver)
@@ -109,6 +101,7 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
     const e = new StageEngine(canvas.current, { saver: initialSaver() })
     engine.current = e
     const order = orderOf(current)
+    for (const id of order) held.current.add(id)
     e.setPartyOrder(order)
     e.resize(layout.width, layout.height, window.devicePixelRatio || 1)
     const spawn = TOWN.markers.find((m) => m.kind === 'spawn')!
@@ -158,7 +151,7 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
           device: { dpr: window.devicePixelRatio || 1, width: l.width, height: l.height, saver: readPref('saver') === 'on', standalone: standalone() },
         }))).catch(() => undefined)
       }
-      for (const id of [...order, ...FOLK_IDS]) BATCH_SETS.release(id, performance.now())
+      for (const id of [...held.current, ...FOLK_IDS]) BATCH_SETS.release(id, performance.now())
       document.removeEventListener('visibilitychange', onVisible)
       e.dispose()
       engine.current = null
@@ -167,6 +160,24 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => engine.current?.resize(layout.width, layout.height, window.devicePixelRatio || 1), [layout])
+  // The party menu changed the active party (Q27): the field walks the new order, stand-ins in places nobody fills.
+  const partyKey = (() => { const p = activeParty(save); return p ? `${p.id}:${fieldOrderOf(p).join(',')}` : '' })()
+  const shownKey = useRef(partyKey)
+  useEffect(() => {
+    if (partyKey === shownKey.current) return
+    shownKey.current = partyKey
+    const e = engine.current, now = useGame.getState().save
+    if (!e || !now) return
+    const order = orderOf(now)
+    e.setPartyOrder(order)
+    for (const id of order) held.current.add(id)
+    let live = true
+    void Promise.all(order.map((id) => BATCH_SETS.hold(id).catch(() => null))).then((sets) => {
+      if (!live || engine.current !== e) return
+      e.setParty(Array.from({ length: 5 }, (_, i) => { const s = sets[i]; return s ? { set: s.set, pages: s.pages } : standInSet(i) }))
+    })
+    return () => { live = false }
+  }, [partyKey])
   useEffect(() => { engine.current?.setSaver(saver); writePref('saver', saver ? 'on' : 'off') }, [saver])
   useEffect(() => {
     if (!params.has('debug')) return
@@ -247,10 +258,13 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
   const chapterNote = chapter === 'done' ? 'done' : save.story.flags.includes(CHAPTER.bossFlag) ? 'back in town' : chapter === 'open' ? 'to the forest' : 'in the square'
   const leader = orderOf(save)[0]
   // The lodge (SP6): travelers touched and in no party. The register board (SP39): each claimed dungeon's party and Umas.
-  const inParty = new Set(save.parties.flatMap((p) => p.members))
-  const resting = Object.keys(save.travelers).map(Number).filter((id) => !inParty.has(id))
-  const named = [...resting, ...Object.values(save.dungeons).flatMap((d) => d.register ?? [])]
-  const names = useNames(named)
+  const resting = lodgeOf(save, roster).map((e) => e.outfitId)
+  const names = useNames([...roster.map((e) => e.outfitId), ...Object.values(save.dungeons).flatMap((d) => d.register ?? [])])
+  const playParty = (partyId: string) => void (async () => {
+    if (useGame.getState().save?.active !== partyId) await changeSave((s) => ({ ...s, active: partyId }))
+    setMenu(null)
+    void navigate(routeOf(useGame.getState().save ?? save, partyId))
+  })()
   return (
     <>
       <canvas ref={canvas} data-testid="stage-canvas" className="absolute inset-0 block size-full" />
@@ -301,10 +315,11 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
         footer={<Button variant="secondary" className="w-full" onClick={() => setMenu(null)}>Leave</Button>}>
         <div className="flex flex-col gap-2">
           <Button variant="secondary" size="sm" onClick={rest}>Rest</Button>
+          <Button variant="secondary" size="sm" onClick={() => setMenu('parties')}>Parties</Button>
           <p className="mt-2 text-sm text-ink-soft">Who leads</p>
           <div className="grid grid-cols-2 gap-2">
             {(party?.members ?? []).map((id) => (
-              <Button key={id} variant={id === leader ? 'primary' : 'secondary'} size="sm" aria-pressed={id === leader} onClick={() => lead(id)}>{CALLING[id]}</Button>
+              <Button key={id} variant={id === leader ? 'primary' : 'secondary'} size="sm" aria-pressed={id === leader} onClick={() => lead(id)}>{nameOr(names, roster, id)}</Button>
             ))}
           </div>
         </div>
@@ -328,15 +343,15 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
           {resting.length === 0
             ? <p className="text-sm text-ink-soft">Every traveler is out with a party.</p>
             : resting.map((id) => {
-              const t = save.travelers[String(id)]!
+              const c = classOf(save, roster, id)
               return (
                 <div key={id} className="flex items-center justify-between gap-3 rounded-sm bg-sunken px-3 py-2">
-                  <span className="font-semibold">{names[id] ?? CALLING[id] ?? `Traveler ${id}`}</span>
-                  <span className="text-xs text-ink-soft">Lv {t.level} · {t.classId}</span>
+                  <span className="font-semibold">{nameOr(names, roster, id)}</span>
+                  <span className="text-xs text-ink-soft">Lv {save.travelers[String(id)]?.level ?? 1}{c ? ` · ${CLASS_NAME[c]}` : ''}</span>
                 </div>
               )
             })}
-          <p className="text-xs text-ink-soft">Travelers in no party rest here (SP6); the party menu moves them in and out.</p>
+          <p className="text-xs text-ink-soft">Travelers in no party rest here (SP6); any inn's Parties moves them in and out.</p>
         </div>
       </Sheet>
 
@@ -349,13 +364,17 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
               <div key={d.id} className="flex items-center justify-between gap-3 rounded-sm bg-sunken px-3 py-2">
                 <span className="font-semibold">{d.name} <span className="text-xs font-normal text-ink-soft">Lv {d.level}</span></span>
                 <span className="text-right text-xs text-ink-soft">{entryOf?.claimedBy
-                  ? `${entryOf.claimedBy} · ${(entryOf.register ?? []).map((u) => names[u] ?? CALLING[u] ?? u).join(', ')}`
+                  ? `${entryOf.claimedBy} · ${(entryOf.register ?? []).map((u) => nameOr(names, roster, u)).join(', ')}`
                   : 'Unclaimed'}</span>
               </div>
             )
           })}
         </div>
       </Sheet>
+
+      {menu === 'parties' && (
+        <PartyMenu save={save} roster={roster} at={TOWN.id} insets={inset} onClose={() => setMenu('inn')} onPlay={playParty} />
+      )}
 
       {scenes.layer}
     </>

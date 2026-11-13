@@ -14,5 +14,6 @@ export function routeOf(save: Save, partyId: string): string {
   const p = save.parties.find((x) => x.id === partyId)
   if (!p) return '/map'
   if (p.run) return `/dungeon/${p.run.dungeonId}`
-  return isBuilt(p.at) && placeById(p.at)?.kind === 'town' ? `/town/${p.at}` : '/town/warrior-1'
+  const kind = placeById(p.at)?.kind
+  return isBuilt(p.at) && (kind === 'town' || kind === 'hub') ? `/town/${p.at}` : '/town/warrior-1'
 }

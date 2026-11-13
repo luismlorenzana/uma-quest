@@ -37,6 +37,14 @@ function portrait(outfitId: number): Promise<string | null> {
   return p
 }
 
+/** An outfit's character's name, as far as master data has it. */
+export async function castName(outfitId: number): Promise<string | null> {
+  return (await allNames()).get(outfitId) ?? null
+}
+
+/** An outfit's bust as an object URL, as far as master data has it. */
+export const castPortrait = (outfitId: number): Promise<string | null> => portrait(outfitId)
+
 /** A speaker's name and portrait, as far as master data has them. */
 export async function castInfo(outfitId: number): Promise<CastInfo> {
   const [n, pic] = await Promise.all([allNames(), portrait(outfitId)])
