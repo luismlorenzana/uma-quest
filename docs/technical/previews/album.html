@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character Art</title>
+<!-- Character Art (docs/technical/album.md) as a desktop page. Schematic figures only: no character art or names. Self-contained, light and dark. -->
+<style>
+  :root {
+    --page: #edf1f6; --panel: #fff; --raised: #f3f6fa; --sunken: #e4eaf2;
+    --ink: #101a24; --ink-soft: #5a6b84; --ink-faint: #8a98ac;
+    --accent: #d39a2b; --accent-wash: #fbf1dd; --info: #2f6fe0; --info-wash: #e3ecfc; --success: #2f7a4f;
+    --success-wash: #e1f1e7; --danger: #c23b33; --danger-wash: #fbe7e5;
+    --hairline: rgb(16 26 36 / 0.08); --hairline-strong: rgb(16 26 36 / 0.16);
+    --radius: 12px; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+      --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+      --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+      --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2c1513;
+      --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+    --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+    --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+    --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2c1513;
+    --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, 'Inter', sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font: 700 24px/1.2 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; margin: 0 0 6px; }
+  h2 { font: 700 17px/1.25 ui-rounded, system-ui, sans-serif; margin: 0 0 10px; }
+  p, li { color: var(--ink-soft); max-width: 86ch; }
+  a { color: var(--info); }
+  code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--sunken); padding: 1px 5px; border-radius: 5px; color: var(--ink); }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 20px; }
+  nav a { font: 600 12px system-ui; padding: 6px 12px; border-radius: 999px; background: var(--sunken); color: var(--ink-soft); text-decoration: none; }
+  .card { background: var(--panel); border-radius: var(--radius); padding: 16px; box-shadow: 0 1px 0 var(--hairline-strong); margin-bottom: 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .scroll { overflow-x: auto; }
+  svg { display: block; width: 100%; height: auto; min-width: 860px; }
+  svg text { font: 12px system-ui, sans-serif; fill: var(--ink); }
+  svg .soft { fill: var(--ink-soft); font-size: 11px; }
+  svg .title { font: 700 13px system-ui, sans-serif; }
+  .box { fill: var(--raised); stroke: var(--hairline-strong); }
+  .box.phone { fill: var(--accent-wash); stroke: color-mix(in srgb, var(--accent) 50%, transparent); }
+  .box.cloud { fill: var(--info-wash); stroke: color-mix(in srgb, var(--info) 40%, transparent); }
+  .box.data { fill: var(--success-wash); stroke: color-mix(in srgb, var(--success) 40%, transparent); }
+  .wire { stroke: var(--ink-faint); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  th { font: 700 12px system-ui; color: var(--ink-soft); background: var(--raised); }
+  td.step { font-weight: 700; white-space: nowrap; }
+  .tag { display: inline-block; font: 700 11px system-ui; padding: 2px 8px; border-radius: 999px; }
+  .tag.push { background: var(--info-wash); color: var(--info); }
+  .tag.adopt { background: var(--success-wash); color: var(--success); }
+  .tag.none { background: var(--sunken); color: var(--ink-soft); }
+  .tag.new { background: var(--accent-wash); color: var(--accent); }
+  .rule { border-left: 3px solid var(--danger); padding: 6px 12px; background: var(--danger-wash); border-radius: 0 8px 8px 0; margin: 6px 0; color: var(--ink); }
+  .phone-mock { width: 260px; border-radius: 28px; background: var(--sunken); padding: 14px; margin: 0 auto; border: 1px solid var(--hairline-strong); }
+  .phone-mock .bar { display: flex; align-items: center; gap: 8px; padding: 6px; border-bottom: 1px solid var(--hairline); }
+  .phone-mock .disc { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #1b1406; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .phone-mock h3 { text-align: center; font: 700 20px ui-rounded, system-ui; margin: 14px 0 10px; }
+  .phone-mock .rows { background: var(--panel); border-radius: 10px; padding: 2px 10px; }
+  .phone-mock .row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--hairline); font-size: 12px; }
+  .phone-mock .row:last-child { border-bottom: 0; }
+  .phone-mock .row span:first-child { color: var(--ink-soft); }
+  .phone-mock .btn { margin-top: 10px; text-align: center; padding: 9px; border-radius: 10px; background: var(--panel); font-size: 12px; font-weight: 600; border: 1px solid var(--hairline-strong); }
+  .note { font-size: 12px; color: var(--ink-faint); }
+  svg.fit { min-width: 0; }
+  .uma { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 1.5; }
+  .trail { stroke: var(--info); stroke-width: 2; fill: none; stroke-dasharray: 6 5; }
+  .cell { fill: none; stroke: var(--hairline-strong); stroke-dasharray: 4 3; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Character Art</h1>
+  <p>As built · 2026-11-13. The game's album is <b>Character Art</b> in the Uma Platform app, <a href="https://uma-platform.web.app/art">uma-platform.web.app/art</a>, laid out by the owner's ranking. The page: <a href="../album.md">album.md</a>.</p>
+
+  <section class="card">
+    <h2>In the game</h2>
+    <div class="scroll">
+    <svg viewBox="0 0 880 170" role="img" aria-label="Home's Character Art button and the /album route both open the platform's Character Art">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink-faint)"/></marker></defs>
+      <rect x="10" y="20" width="230" height="56" rx="12" class="box phone"/><text x="24" y="44" class="title">Home → Character Art</text><text x="24" y="64" class="soft">the button</text>
+      <rect x="10" y="96" width="230" height="56" rx="12" class="box phone"/><text x="24" y="120" class="title">/album, /album?o=106801</text><text x="24" y="140" class="soft">old links and bookmarks</text>
+      <rect x="560" y="50" width="300" height="70" rx="12" class="box cloud"/><text x="574" y="76" class="title">uma-platform.web.app/art</text><text x="574" y="98" class="soft">Character Art, same sign-in; ?o= opens an outfit</text>
+      <path class="wire" d="M240 48 C 400 48, 400 80, 558 80"/><path class="wire" d="M240 124 C 400 124, 400 92, 558 92"/>
+    </svg>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>What stays here</h2>
+    <table>
+      <tr><th>What</th><th>Where</th><th>Why</th></tr>
+      <tr><td><b>The adult key pack</b></td><td><code>gs://uma-quest-content/traveler-keys/</code> (<code>tools/traveler-keys/pack.mjs</code>, <code>publish.mjs</code>)</td><td>The fights play it; Character Art reads it, read only</td></tr>
+      <tr><td><b>The baseline stills</b></td><td><code>traveler-keys/stills/</code></td><td>For this game's menus; Character Art shows them too</td></tr>
+      <tr><td><b>The source-art archives</b></td><td><code>gs://uma-platform-master-data/source-art/adult-travelers/</code></td><td>The pack is rebuilt from them</td></tr>
+    </table>
+  </section>
+</main>
+</body>
+</html>

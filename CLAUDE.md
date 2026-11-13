@@ -2,17 +2,21 @@
 
 - Before working here, read the cross-game plan in the sibling repo: `../uma-platform/docs/architecture.md`,
   `roadmap.md` and `decisions.md` (also on GitHub at `luismlorenzana/uma-platform`).
-- **The current initiative is [the first slice](docs/design/first-slice.md):** its requirements and every planned task.
-  Packets are written from it, one per task, keeping its ids.
-- **Start with [docs/handoff/README.md](docs/handoff/README.md):** the current phase, the packet queue and the owner's
-  steps. The plan is [docs/design/plan.md](docs/design/plan.md) and the campaign
-  [docs/design/campaign.md](docs/design/campaign.md); their calls keep their ids (NG, DN, CM, and IN for the cloud).
-  New decisions go in `docs/decisions.md` from D10 (fetch `main` first). Packets are Q-numbered from Q18 (Q3–Q17 are the first slice's).
-- **`docs/game/` is the manual of the game as built.** It starts with Q14. Every rule change keeps it in step.
+- **Three docs say what this game is and where it's going:**
+  - [docs/game.md](docs/game.md): every rule the game plays by today, written from the code. A rule change updates it in
+    the same commit.
+  - [docs/roadmap.md](docs/roadmap.md): from sandbox to a full game, milestones M1–M5 and their work. Start here.
+  - [docs/technical/](docs/technical/): how it's built (architecture, stage, world, sprites, fights, dungeons, story,
+    album, infrastructure).
+- **Packets** live in [docs/tasks/](docs/tasks/README.md), one per roadmap item, written ahead of the milestone. Ids continue
+  the roadmap's (it reserves Q62–Q84); the next new id is Q85.
+- **There is no decision log.** A rule lives in game.md, a plan call in the roadmap, a packet's choices in its packet and
+  its commit message. Old ids in code comments (D, SP, CM, DN, NG, SL, R and finished Q ids) point at retired docs in git
+  history: drop them when you touch that code.
 - This game stands alone: its own save, rules and economy. It reads master data from uma-platform by stable IDs only,
   and never imports from uma-rpg, uma-racer or uma-farm at runtime.
-  - Code taken from uma-rpg (the fight engine, Q8) is copied at a recorded commit with its tests.
-  - Its consumables arrive from uma-farm as one-way parcels through its API (P89, D4).
+  - Code taken from uma-rpg (the fight engine) is copied at a recorded commit with its tests.
+  - Its consumables will arrive from uma-farm as one-way parcels through its API (the roadmap's accept list).
 - Shared changes (master data schema, shared packages, uma-kit's frame and a landscape layout, original art) happen in a
   uma-platform session as a request ([change protocol](https://github.com/luismlorenzana/uma-platform/blob/main/docs/change-protocol.md)),
   never a fork here.
@@ -21,21 +25,19 @@
   - Uma sprites derive from original art, so they are private too: they live in master data's private release, never
     in uma-art or git.
   - Check `git status` before every commit. `scripts/check-private-content.test.mjs` runs in CI.
-- **Sprites are uma-platform's** (P91, D5): the format and the pipeline are its `docs/sprites/`, every set is published in
-  master data's `outfit-sprites` family, and this game loads them by outfit id. Wave 1 is its batch 1. H168 closed
-  (uma-rpg D310), so Q3 moves the HD-2D research (HD1–HD10) here.
-- **The HD-2D stage is uma-platform's** (P142, D53, D54, D57): the engine, world builder, sprite player and the kit and design
-  formats are `@luismlorenzana/uma-stage`, pinned exact (0.3.0). This repo keeps its content: the test room's screen, batch 1,
-  adult keys, the dungeon generator and rooms, which kits it loads, and the measurement recorder and queue. A change to
-  the stage is a "Both apps" request to uma-platform, never a fork.
+- **Sprites are uma-platform's:** the format and the pipeline are its `docs/sprites/`, every set is published in master
+  data's `outfit-sprites` family, and this game loads them by outfit id.
+- **The HD-2D stage is uma-platform's:** the engine, world builder, sprite player and the kit and design formats are
+  `@luismlorenzana/uma-stage`, pinned exact (0.3.0). This repo keeps its content: the test room's screen, batch 1, adult
+  keys, the dungeon generator and rooms, which kits it loads, and the measurement recorder and queue. A change to the
+  stage is a "Both apps" request to uma-platform, never a fork.
 - **Claude commits and pushes to `main`** in Conventional Commits style. Delegated agents use a branch and a pull request.
   Claude merges and deploys its own packets unasked; ChatGPT may merge its own. When Claude reviews a ChatGPT pull
   request, it sends back only must-fixes (a broken rule, original-game content, a failing check, a real bug).
-- **Art is split by kind (uma-platform P126, D49; the owner, 2026-11-11 and 2026-11-12, D56):** **ChatGPT draws only
-  character art,** end to end (Uma sprites and adult keys, enemies, cast portraits), and publishes those releases; it
-  does no other art. **Claude draws the code-drawn pixel art** (uma-platform's `scripts/pixel-art`), now including the
-  town and biome kits (Q32, Q33), **and builds the art tools** (pipelines, exporters, checks, templates, such as Q39),
-  and versions and publishes those uma-art releases in a uma-platform session. A packet
+- **Art is split by kind (uma-platform P126):** **ChatGPT draws only character art,** end to end (Uma sprites and adult
+  keys, enemies, cast portraits), and publishes those releases; it does no other art. **Claude draws the code-drawn pixel
+  art** (uma-platform's `scripts/pixel-art`), including town and biome kits, **and builds the art tools** (pipelines,
+  exporters, checks, templates), and versions and publishes those uma-art releases in a uma-platform session. A packet
   with both splits into parts, one per worker. The uma-quest packet that first uses the art pins it. If a ChatGPT code
   packet blocks a release, Claude takes it.
 
@@ -45,38 +47,40 @@ The owner gave every session full autonomy to commit, publish and deploy (2026-1
 - **Commit and push to `main`** (Conventional Commits; `git status` first). Every push to `main` checks and deploys
   production at https://uma-quest.web.app. Watch the run with `gh run watch <id> -R luismlorenzana/uma-quest --exit-status`,
   and fix forward if it fails.
-- **Write packets ahead:** a milestone's packets before it starts, from the current initiative's brief. Then work them in
-  order, flag each done (delete it, add a Done row) and log its D-decision.
+- **Write packets ahead:** a milestone's packets before it starts, from the roadmap. Then work them in order. When one is
+  done: delete its packet, remove its row from the roadmap, and update game.md (and its page) in the same commit.
 - **Merge your own pull requests,** and review ChatGPT's with must-fixes only. Take a ChatGPT code packet that blocks you.
 - **Read the cloud freely** with the scoped gcloud (logs, describes, the troubleshooter), and re-run `infra/bootstrap.sh`,
   which changes nothing once in place.
 - **Sibling repos** sit beside this one in `~/workspace/` (uma-platform, uma-rpg, uma-farm). Read them freely. Change one
-  only for a step a packet names (for example uma-rpg's freeze notes, or a "Both apps" request to uma-platform),
-  following that repo's CLAUDE.md. If this session can't reach it, say in one line which session should take it.
+  only for a step a packet names (for example a "Both apps" request to uma-platform), following that repo's CLAUDE.md.
+  If this session can't reach it, say in one line which session should take it.
 
 **Ask in one line, then do it yourself:**
 - creating or deleting cloud resources, or changing IAM, beyond what a packet already lists, with a free-tier cost
   table;
 - making anything public: a repo, a bucket, a URL to private data;
 - editing production data by hand, saves above all (see the production-save rules below);
-- any change to uma-rpg beyond its freeze notes or a packet the owner approved, since it's frozen from uma-quest's Q4.
+- any change to uma-rpg, which is frozen.
 
 **Never:** change the active gcloud account, type credentials into a sign-in page, or commit original-game content.
 
 ## How the owner works
 
-- **No open questions:** decide with a recommendation when a sensible default exists, and log it.
+- **No open questions:** decide with a recommendation when a sensible default exists, and write the call where it belongs
+  (game.md, the roadmap or the packet).
 - **Plain answers:** answer the literal question first. Prefer the smallest fix over a redesign, and use a task table
   when work spreads.
 - **Scope:** build the owner's spec literally, with no inherited filters. Deferred topics are discussion only.
 - **The owner runs nothing:** never hand them a command. Their steps are only what needs their hands: a phone check, a
   review, a play, or a console entry with no API. Ask for one in one line, with the link.
-- **Packets ahead:** keep the queue written ahead of the work, so a session can always pick up the next one.
+- **Packets ahead:** keep the roadmap's next milestone written as packets, so a session can always pick up the next one.
 - **Reviews and status messages:**
   - list every HTML page and doc as a clickable link;
   - present every call (its id and one line), not highlights.
 - **Docs:** clear, visual, full depth, each with a desktop HTML page. uma-rpg's
-  `docs/design/tier-rework/class-progression.md` is the bar.
+  `docs/design/tier-rework/class-progression.md` is the bar. game.md and the roadmap have `docs/game.html` and
+  `docs/roadmap.html`; each technical page has one in `docs/technical/previews/`.
 - **Lean assets:** features first, and the cheapest art that looks fine; no heavy pipelines.
 - **Cloud cost up front:** a free-tier cost table whenever a cloud resource is added.
 - **Production saves:**
@@ -91,7 +95,8 @@ The owner gave every session full autonomy to commit, publish and deploy (2026-1
 `AGENTS.md` has the commands (`NODE_AUTH_TOKEN=$(gh auth token) pnpm install`, then `pnpm lint`, `pnpm test`,
 `pnpm build`). `.claude/launch.json` starts `quest-api` (:8091, auth off) and `quest-web` (:5184, `/api` proxied). To try
 the owner guard locally, run the built API with `ALLOWED_EMAIL` set and no `AUTH_MODE`. The preview pane can't screenshot
-WebGL: once three.js arrives (Q4), check scenes on a canvas fallback, and leave the real look to the owner's phone check.
+WebGL: check scenes through the `?debug` hooks (`window.questStage`, `window.questRun`, stepping frames by hand in a
+hidden pane), and leave the real look to the owner's phone check.
 
 ## Production (live since 2026-11-08)
 

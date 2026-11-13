@@ -5,12 +5,10 @@ owner's iPhone as a Home Screen web app, in landscape. Read this before changing
 
 ## Read first
 
-1. `docs/handoff/README.md`: the current phase and its queue. Your task is a packet in `docs/handoff/tasks/`.
-   The current initiative's brief is `docs/design/first-slice.md`: every planned task, its requirements and its checks.
-2. `docs/game/`: the manual of the game as built. It is empty until Q14; after that, look up any rule or screen there first.
-3. `docs/design/`: the plan and the campaign, their specs and intent. When a design changes a rule, update the manual in the
-   same change.
-4. `docs/decisions.md` (append-only, from D1), and the cross-game plan in uma-platform `docs/architecture.md`.
+1. `docs/roadmap.md`: where the game stands, the milestones and their work. Your task is a packet in `docs/tasks/`.
+2. `docs/game.md`: every rule the game plays by today. Look a rule up there first; a rule change updates it in the same
+   change.
+3. `docs/technical/`: how it's built. The cross-game plan is uma-platform's `docs/architecture.md`.
 
 ## Hard rules
 
@@ -28,8 +26,8 @@ owner's iPhone as a Home Screen web app, in landscape. Read this before changing
   pieces.
 - **Never import from uma-rpg, uma-racer or uma-farm.** Code taken from uma-rpg is copied at a recorded commit, with its
   tests.
-- **Logs:** append decision rows and never edit old ones. A finished packet is deleted in the commit that finishes it,
-  with a Done row in the handoff README.
+- **No logs to append:** there is no decision log. A finished packet is deleted in the commit that finishes it, its row
+  removed from the roadmap, and docs/game.md updated for any rule it changed.
 
 ## Commands
 
@@ -40,7 +38,7 @@ Node 22+ and pnpm 10. The `@luismlorenzana/*` packages come from GitHub Packages
 |---|---|
 | `pnpm install` | Install the workspace |
 | `pnpm lint` | Type-check every package |
-| `pnpm test` | The script checks (size, private content), then every package's Vitest |
+| `pnpm test` | The script checks (size, private content, hosting site, icons) and the tools' tests, then every package's Vitest |
 | `pnpm build` | Build everything; the web build ends with the 180 KB size check |
 | `pnpm api` | The API on :8091, auth off (`AUTH_MODE=disabled`) |
 | `pnpm web` | The web app on :5184, `/api` proxied to :8091 |
@@ -51,8 +49,8 @@ built API with `ALLOWED_EMAIL` set and no `AUTH_MODE`.
 ## Conventions
 
 - TypeScript strict with `noUncheckedIndexedAccess`; Vitest next to the code; no network in tests.
-- **Landscape throughout, on the turned stage (NG6):** the scene draws in landscape and turns itself when the phone is in
+- **Landscape throughout, on the turned stage:** the scene draws in landscape and turns itself when the phone is in
   portrait. Targets are 44 pt, with safe areas and `h-dvh`.
-- **Main JS ≤ 180 KB gzip.** three.js and every scene load on demand (NG17).
+- **Main JS ≤ 180 KB gzip.** three.js and every scene load on demand.
 - **Player-facing text is short:** labels, counts, buttons and plain empty states. Explanations go behind a help button.
 - Conventional Commits; the body explains why.

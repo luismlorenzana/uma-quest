@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Story Sandbox</title>
 <!-- uma-quest's Story Sandbox (docs/design/story-sandbox.md): how stories are authored, the bundle of one hero and five
-     bosses, the five powers, the layers, the script format and the steps ahead. Self-contained, uma-kit's tokens, light
+     bosses, the five powers, the layers, the script format and the open work. Self-contained, uma-kit's tokens, light
      and dark. No character art, no names and no story text: those live in the private content/stories/. -->
 <style>
   :root {
@@ -95,7 +95,7 @@
   <h1>uma-quest: the Story Sandbox</h1>
   <p>How the stories are authored: one hero against five bosses, one from each of the owner's boss boards, the last at the
     rim of the world; written in layers and read in a local sandbox before a line reaches the game. The doc with every call
-    is <a href="../story-sandbox.md">story-sandbox.md</a>; the campaign it builds on is <a href="campaign.html">campaign.html</a>.
+    is <a href="../story-sandbox.md">story-sandbox.md</a>; the cast is <a href="story-cast.html">the story cast</a>, and the format as the game plays it is <a href="../../technical/story.md">story.md</a>.
     Names, art and story text are private and live only in the sandbox.</p>
   <nav>
     <a href="#bundle">One story</a>
@@ -106,15 +106,15 @@
     <a href="#modes">Story modes</a>
     <a href="#sandbox">The sandbox</a>
     <a href="#calls">Every call</a>
-    <a href="#steps">The steps ahead</a>
+    <a href="#steps">Open work</a>
   </nav>
 
   <div class="tiles">
-    <div class="tile"><b>20</b><span>stories, one per SS hero, all at skeleton or deeper</span></div>
+    <div class="tile"><b>100</b><span>Umas in the cast, by batch, T1 to T10</span></div>
     <div class="tile"><b>100</b><span>bosses placed, each in exactly one story</span></div>
     <div class="tile"><b>5</b><span>powers, one per boss board; the Admiralties last</span></div>
     <div class="tile"><b>13</b><span>themes, revenge to adventure</span></div>
-    <div class="tile"><b>1</b><span>prototype at bible depth, 3 playable scenes</span></div>
+    <div class="tile"><b>20 · 80</b><span>stories written to bible depth · placeholders</span></div>
     <div class="tile"><b>~3 h</b><span>a solo story: five chapters of 20–40 minutes</span></div>
   </div>
 
@@ -181,8 +181,8 @@
         <text x="138" y="350" font-size="10.5" fill="var(--danger)">Ch 1</text><text x="404" y="112" font-size="10.5" fill="var(--accent)">Ch 5</text>
       </svg>
       <div class="facts">
-        <div class="fact"><b>Concord and five regions,</b> one per Way, each five towns running outward: bands 1 to 5, as the spec's SP1–SP4 lay them out. The sandbox names all 26 towns privately.</div>
-        <div class="fact"><b>Chapter 1</b> starts in her Way's inner town (CM23); <b>chapter N</b> is in a band-N town; <b>chapter 5</b> is on the rim.</div>
+        <div class="fact"><b>Concord and five regions,</b> one per Way, each five towns running outward: bands 1 to 5. The sandbox names all 26 towns privately.</div>
+        <div class="fact"><b>Chapter 1</b> starts in her Way's inner town; <b>chapter N</b> is in a band-N town; <b>chapter 5</b> is on the rim.</div>
         <div class="fact"><b>Beyond the rim is the Endless Sea,</b> where the Admiralties ride. Every band-5 town is on the rim, so every story's last chapter meets them where the map ends.</div>
         <div class="fact"><i style="background:var(--p1)"></i><b>The Seven Courts</b> (Genshin Impact) · <i style="background:var(--p2)"></i><b>The Resonant Marches</b> (Wuthering Waves) · <i style="background:var(--p3)"></i><b>The Pathbound Orders</b> (Honkai: Star Rail) · <i style="background:var(--p4)"></i><b>The Honkai Blight</b> (Honkai Impact 3rd) · <i style="background:var(--p5)"></i><b>The Admiralties</b> (Azur Lane). The four inland powers work across all 25 towns, so places and people are shared between stories.</div>
       </div>
@@ -194,19 +194,20 @@
     <div class="kinds">
       <div><b>Tie</b>The hero and each of her five bosses: a kind (mentor, rival, breaker, patron, judge…) and a summary. Gold spokes on the story's web.</div>
       <div><b>Link</b>Two bosses, inside one story or across two: who taught, hired, hunts or protects whom. Numbered curves on the web, dashed when the other end is in another story.</div>
-      <div><b>Crossing</b>Two heroes, from the real horses' races: family and rivalry. Checked against public racing records before a bible is final (CM15). The Crossings ring, and the dual and party stories.</div>
+      <div><b>Crossing</b>Two heroes, from the real horses' races: family and rivalry. Checked against public racing records before a bible is final. The Crossings ring, and the dual and party stories.</div>
     </div>
   </section>
 
   <section class="card" id="layers">
     <h2>Four layers, each read before the next is written</h2>
     <div class="scroll"><div class="flow">
-      <div class="now"><b>Skeleton</b>Title, theme, tone, logline, premise; five bosses with chapter, epithet and tie; links; crossings.<small>~250 words · all 20 written</small></div>
-      <div class="now"><b>Outline</b>Five chapters: town, boss, career beat, summary, three to six beats.<small>~750 words · all 20 (D39)</small></div>
-      <div class="now"><b>Bible</b>Her background, motivation, goals, objectives, virtue, flaw, voice and career echoes; each boss's background, want, wound, voice, fight and fate.<small>~1,500–3,000 words · all twenty (D37, D40, D42, D43)</small></div>
+      <div class="now"><b>Placeholder</b>Every section present and empty; the bosses to be decided.<small>the other 80 Umas</small></div>
+      <div class="now"><b>Skeleton</b>Title, theme, tone, logline, premise; five bosses with chapter, epithet and tie; links; crossings.<small>~250 words</small></div>
+      <div class="now"><b>Outline</b>Five chapters: town, boss, career beat, summary, three to six beats.<small>~1,000 words</small></div>
+      <div class="now"><b>Bible</b>Her background, motivation, goals, objectives, virtue, flaw, voice and career echoes; each boss's background, want, wound, voice, fight and fate.<small>~1,500–3,000 words · the twenty written stories</small></div>
       <div><b>Scripted</b>Scenes in the step format, played in the sandbox, then moved into the game's chapter files.<small>~2,000 words a chapter</small></div>
     </div></div>
-    <p class="note">All twenty skeletons come first because the boss matching is one puzzle; one prototype then goes deep to test the format and measure it.</p>
+    <p class="note">A batch's skeletons come first because the boss matching is one puzzle.</p>
   </section>
 
   <section class="card" id="format">
@@ -221,7 +222,7 @@
       <tr><td><code>flashback</code></td><td>Tints and clears the stage: a memory has its own cast</td><td><span class="chip new">sandbox first</span></td></tr>
       <tr><td><code>letter</code></td><td>A page read in full</td><td><span class="chip new">sandbox first</span></td></tr>
       <tr><td><code>thought</code></td><td>An inner line in italics</td><td><span class="chip new">sandbox first</span></td></tr>
-      <tr><td><code>choice</code></td><td>A flavour choice: each option has its own reply, then the scene goes on as one (no branches, CM7)</td><td><span class="chip new">sandbox first</span> waits for a call</td></tr>
+      <tr><td><code>choice</code></td><td>A flavour choice: each option has its own reply, then the scene goes on as one (no branches)</td><td><span class="chip new">sandbox first</span> waits for a call</td></tr>
       <tr><td><code>stage</code></td><td>A stage direction in words</td><td><span class="chip new">sandbox first</span></td></tr>
     </table>
   </section>
@@ -236,7 +237,7 @@
   </section>
 
   <section class="card" id="tourney">
-    <h2>The tournament shape and the world pack (D48)</h2>
+    <h2>The tournament shape and the world pack</h2>
     <p>No horse racing and no horses: the Umas are the knights, and every real race is a tournament under its real name. Every great tournament is a <b>pass of arms</b>, the fifteenth-century <i>pas d'armes</i>: a holder holds a passage for the tourney's days, comers fight through her retinue, and whoever beats her at its end takes the crown. In the game the passage is a dungeon and the holder its boss.</p>
     <div class="kinds">
       <div><b>Chapter 1 · band 1</b>The junior circuit: her debut and a first trial or junior crown in her Way's first town, training fights through its dungeons, the holder as boss 1. Inserts: her background, the rim boss, her objective.</div>
@@ -253,19 +254,20 @@
       <tr><td>Junior crowns, trials</td><td>The band-1 towns</td><td>Hopeful Stakes, Asahi Hai Futurity, Hanshin Juvenile Fillies, eleven trials</td></tr>
       <tr><td>Abroad</td><td>From the rim ports</td><td>The Arc and Prix Foy, the Dubai crowns, Hong Kong Cup, Breeders' Cup Classic, American Oaks</td></tr>
     </table>
-    <p class="note">The world pack (private, on the World page): the world's rules, the regions, a gazetteer of the 26 towns with names for all 50 dungeons, the 48-tourney circuit, the formats, customs and history. Top-down, then zoomed in where the stories go; one card per town, one row per tourney, each something the game can use. It feeds the game once you approve the names. The first story on the new shape is 1068's; the racing drafts are archived, not deleted.</p>
+    <p class="note">The world pack (private, on the World page): the world's rules, the regions, a gazetteer of the 26 towns with names for all 50 dungeons, the 48-tourney circuit, the formats, customs and history. Top-down, then zoomed in where the stories go; one card per town, one row per tourney, each something the game can use. It feeds the game once you approve the names. 1068's story is the first on this shape; the racing drafts are archived, not deleted.</p>
   </section>
 
   <section class="card" id="sandbox">
     <h2>The sandbox</h2>
-    <p><code>pnpm stories:import &lt;the Studio's export&gt;</code> once, then <code>pnpm stories</code> and open http://127.0.0.1:4320. Local only, no dependencies; it reloads the private files when you come back to the page.</p>
+    <p><code>pnpm stories:import-ranker</code> builds the cast from the Uma Ranker and <code>pnpm stories:placeholders</code> fills in the rest; then <code>pnpm stories</code> and open http://127.0.0.1:4320. Local only, no dependencies; it reloads the private files when you come back to the page.</p>
     <div class="pages">
-      <div class="page"><b>Stories</b>Twenty cards: hero art, theme, logline and the five bosses' faces; filters by theme and layer.</div>
+      <div class="page"><b>Stories</b>The 100 Umas by batch, T1 to T10: hero art, her three tags, theme, logline and the five bosses' faces; filters by batch, status, theme, Way and tag.</div>
       <div class="page"><b>A story</b>Overview, the road (five chapters on a line), the relationship web, scenes, and your review.</div>
       <div class="page"><b>A character</b>Her art, her bible entry in her story, her links everywhere, her public profile and source.</div>
-      <div class="page"><b>Cast</b>Every character by board, with the story she's in, or "unplaced".</div>
-      <div class="page"><b>Crossings</b>The twenty heroes in a ring with their real-race ties; the dual and party proposals.</div>
-      <div class="page"><b>World</b>The disc map with a story's road drawn on it; the five powers, the themes, and the towns with the stories that pass through each.</div>
+      <div class="page"><b>Tags</b>The three vocabularies with their mappings, and the Umas under each tag.</div>
+        <div class="page"><b>Cast</b>Every character by board, with the story she's in, or "unplaced".</div>
+      <div class="page"><b>Crossings</b>The heroes in a ring with their real-race ties; the dual and party proposals.</div>
+      <div class="page"><b>World</b>The disc map with a story's road drawn on it; the world pack; the five powers, the themes, and the towns with the stories that pass through each.</div>
       <div class="page"><b>Format</b>Every step, whether the game plays it, and how often the stories use it.</div>
       <div class="page"><b>Player</b>A scene on a stage: portraits, text box, bubbles, title and boss cards, flashback, letters, choices; the script beside it.</div>
     </div>
@@ -275,20 +277,20 @@
     <h2>Every call</h2>
     <div class="calls">
       <div class="call"><b>SB1</b><span>The sandbox is a local page in uma-quest, <code>tools/story-sandbox/</code>, at http://127.0.0.1:4320: no dependencies, loopback only, code in git with no names; everything it shows is in the ignored <code>content/stories/</code>.</span></div>
-      <div class="call"><b>SB2</b><span>The cast is a pack made from the Studio's tier export, the source of truth: the boards as they were, each character's face and art downloaded once and checked, and a short public profile.</span></div>
+      <div class="call"><b>SB2</b><span>The cast is a private pack: each character's face and art downloaded once and checked, and a short public profile; built from the Uma Ranker (SB26), or from a Studio tier export.</span></div>
       <div class="call"><b>SB3</b><span>A story is a bundle: one hero and five bosses, one from each boss board, the last from Azur Lane; one file a hero.</span></div>
       <div class="call"><b>SB4</b><span>While a tier has as many bosses on each board as heroes, each boss is in exactly one story, checked across bundles; past that, one story a boss per tier, with cameos through links.</span></div>
       <div class="call"><b>SB5</b><span>The finale is the most personal tie, and it is at the rim, where the Admiralties ride the sea.</span></div>
       <div class="call"><b>SB6</b><span>The five boards are five powers working across the world, so towns and people are shared between stories.</span></div>
       <div class="call"><b>SB7</b><span>Thirteen themes, one a story, at most two stories a theme among the twenty.</span></div>
-      <div class="call"><b>SB8</b><span>Three kinds of relationship: ties, links and crossings; crossings come from real races and are checked (CM15).</span></div>
-      <div class="call"><b>SB9</b><span>Four layers, each read before the next is written (CM18); every skeleton first.</span></div>
-      <div class="call"><b>SB10</b><span>The prototype is character 1108's story, at bible depth with three playable scenes, about 3,800 words.</span></div>
+      <div class="call"><b>SB8</b><span>Three kinds of relationship: ties, links and crossings; crossings come from real races and are checked.</span></div>
+      <div class="call"><b>SB9</b><span>Layers, each read before the next is written, with the placeholder below them; a batch's skeletons first.</span></div>
+      <div class="call"><b>SB10</b><span>Two prototypes: character 1108's story, the first at bible depth with three playable scenes (about 3,800 words), and 1068's, the first on the tournament shape.</span></div>
       <div class="call"><b>SB11</b><span>Eight sandbox-first steps beside the game's seven; the game adopts the ones the owner likes, <code>title</code>, <code>narrate</code> and <code>boss</code> first.</span></div>
       <div class="call"><b>SB12</b><span>Solo, dual and party stories, with six first proposals from real races.</span></div>
       <div class="call"><b>SB13</b><span>The owner's read is saved in the sandbox's Review tab to <code>content/stories/reviews.json</code>, read first by the next session.</span></div>
       <div class="call"><b>SB14</b><span>Images and profiles are private research copies from public sources: never in git or uma-art, never shipped from there.</span></div>
-      <div class="call"><b>SB15</b><span>This feeds Q40 (careers): with the SS boards, a career is five boss-board bosses, one a power. Tales become an optional shape; wave 1's bibles stand until the owner picks.</span></div>
+      <div class="call"><b>SB15</b><span>This feeds <a href="../../tasks/Q40-careers.md">Q40</a> (careers): with the SS boards, a career is five boss-board bosses, one a power. Tales are an optional shape; wave 1's bibles stand until the owner picks.</span></div>
       <div class="call"><b>SB16</b><span>The outline layer is checked: chapter N in a band-N town, chapter 1 in her Way's first town, each chapter's boss the one placed in it, a career beat, three to six beats, every crossing checked. No town hosts more than four stories, and every town hosts one: with twenty stories, exactly four a town. A race two heroes shared is run in one town in both stories.</span></div>
       <div class="call"><b>SB17</b><span>No horse racing and no horses: the Umas are the knights; every real race is a tournament under its real name, the G1s above all.</span></div>
       <div class="call"><b>SB18</b><span>Every great tournament is a pass of arms: a holder holds a passage (a dungeon), comers fight through, whoever beats her takes the crown.</span></div>
@@ -298,29 +300,22 @@
       <div class="call"><b>SB22</b><span>The world pack: rules, regions, 26 towns with 50 named dungeons, 48 tourneys, formats, customs, history; shown on the World page and checked.</span></div>
       <div class="call"><b>SB23</b><span>The world pack feeds the game once approved: names and descriptions into the game's data, ids unchanged.</span></div>
       <div class="call"><b>SB24</b><span>The racing drafts are archived, not deleted; each story is rewritten on the new shape, wave 1 first, scenes after its outline is read.</span></div>
-      <div class="call"><b>SB25</b><span>The placeholder layer (Q57, D71): every section present and empty, five chapters on the tournament shape, bosses to be decided; no boss or outline checks until it is a skeleton.</span></div>
+      <div class="call"><b>SB25</b><span>The placeholder layer: every section present and empty, five chapters on the tournament shape, bosses to be decided; no boss or outline checks until it is a skeleton.</span></div>
       <div class="call"><b>SB26</b><span>The cast comes from the Uma Ranker: 100 Umas with tier, batch and place, sisters as themselves, faces from master data per outfit, art from GameTora, the bosses carried over.</span></div>
-      <div class="call"><b>SB27</b><span>The Stories page is by batch, T1 to T10 in the Ranker's order, with batch, status and story-type filters; written and placeholders counted apart.</span></div>
-      <div class="call"><b>SB28</b><span>The three tag sets (Q58, D72): class, personality and story type for every Uma, with reasons, on the cards, the stories and a Tags page.</span></div>
+      <div class="call"><b>SB27</b><span>The Stories page is by batch, T1 to T10 in the Ranker's order, with batch, status, story-type, Way and tag filters; written and placeholders counted apart.</span></div>
+      <div class="call"><b>SB28</b><span>The three tag sets: class, personality and story type for every Uma, with reasons, on the cards, the stories and a Tags page.</span></div>
       <div class="call"><b>SB29</b><span>Her Way comes from her class: on the tournament shape, chapter 1 is in her class's Way; the running-style rule is retired.</span></div>
     </div>
   </section>
 
   <section class="card" id="steps">
-    <h2>The steps ahead</h2>
+    <h2>Open work</h2>
     <div class="scroll"><div class="steps">
-      <div class="step done"><b>ST0 · done</b><strong>The sandbox</strong>The pack, the setting, 20 skeletons, the prototype (D36, Q41).</div>
-      <div class="step done"><b>ST0b · done</b><strong>Five bibles</strong>Five stories of five kinds at bible depth, with scenes (D37, Q43).</div>
-      <div class="step done"><b>ST1 · done</b><strong>You read the five</strong>“These baselines are looking fine.”</div>
-      <div class="step done"><b>ST2 · done</b><strong>Twenty outlines</strong>The other fifteen outlined, checked against the races, four stories to a town (D39, Q42).</div>
-      <div class="step done"><b>ST2b · done</b><strong>You read the outlines</strong>“Everything looks fine, continue.”</div>
-      <div class="step done"><b>ST3 · done</b><strong>Bibles in waves</strong>All twenty written (D37, D40, D42, D43). Each read before its scenes.</div>
-      <div class="step done"><b>ST4 · archived</b><strong>Racing-shape scenes</strong>Wave 1's chapter 1s (D44, 21 scenes), archived by D48.</div>
-      <div class="step done"><b>ST6 · done</b><strong>The tournament shape</strong>The world pack v1 and the 1068 prototype on the new shape (D48).</div>
       <div class="step you"><b>ST6b · you</b><strong>Read the World page</strong>The circuit, the towns, 1068's new road, and the names for the game.</div>
-      <div class="step"><b>ST7 · Q54</b><strong>Wave 1 rewritten</strong>The other four of wave 1 on the tournament shape.</div>
+      <div class="step"><b>ST6c · <a href="../../tasks/Q59-eras-circles-relationships.md">Q59</a>–<a href="../../tasks/Q60-cast-counts.md">Q60</a></b><strong>The story cast</strong>Eras, circles and relationships, then the counts. The tag sets are in.</div>
+      <div class="step"><b>ST7 · <a href="../../tasks/Q54-wave-1-tournament-shape.md">Q54</a></b><strong>Wave 1 rewritten</strong>The other four of wave 1 on the tournament shape.</div>
       <div class="step"><b>ST8–ST9</b><strong>The rest, then scenes</strong>The other fifteen by wave; scenes on the new shape, wave 1 first.</div>
-      <div class="step"><b>ST10 · Q55</b><strong>Into the game</strong>Town and dungeon names into the game's data, once approved.</div>
+      <div class="step"><b>ST10 · <a href="../../tasks/Q55-world-pack-into-the-game.md">Q55</a></b><strong>Into the game</strong>Town and dungeon names into the game's data, once approved.</div>
       <div class="step"><b>ST5</b><strong>Duals, then a party</strong>The crossing chapters, then a party finale.</div>
     </div></div>
   </section>

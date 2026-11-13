@@ -1,18 +1,18 @@
 # Story Sandbox
 
 A local page for reading and testing uma-quest's stories: each hero with her five bosses, their relationships, the road
-through the world, and scenes played on a stage. The design and its calls (SB1–SB15) are in
+through the world, and scenes played on a stage. The design and its calls (SB1–SB27) are in
 [docs/design/story-sandbox.md](../../docs/design/story-sandbox.md).
 
 ```bash
-pnpm stories:import-ranker   # the cast from the Uma Ranker (after `pnpm ranker:pull` in uma-platform), Q57
+pnpm stories:import-ranker   # the cast from the Uma Ranker (after `pnpm ranker:pull` in uma-platform)
 pnpm stories:placeholders    # a placeholder bundle for every Uma without a story; never replaces one
 pnpm stories                 # http://127.0.0.1:4320
 ```
 
-The cast is the Uma Ranker's ten tiers (story-cast.md, SC1–SC4): `import-ranker.mjs` reads uma-platform's local mirror
-of the Ranker (`content/authoring/ranker/plan.json` and `profiles.json`, refreshed by `pnpm ranker:pull` there;
-`UMA_PLATFORM` points elsewhere) and its master data release, and writes `packs/ranker-<date>/`: the 100 Umas (sisters
+The cast is the Uma Ranker's ten tiers ([story-cast.md](../../docs/design/story-cast.md), SC1–SC4): `import-ranker.mjs`
+reads uma-platform's local mirror of the Ranker (`content/authoring/ranker/plan.json` and `profiles.json`, refreshed by
+`pnpm ranker:pull` there; `UMA_PLATFORM` points elsewhere) and its master data release, and writes `packs/ranker-<date>/`: the 100 Umas (sisters
 included, each with her tier, batch, place, other outfits and a sister's profile), each Uma's face from master data's
 per-outfit faces (the private master bucket, gcloud scoped to `uma-platform-lm`) and her art from GameTora, the plan and
 profiles it was built from (`ranker/`), and the bosses carried over unchanged from the newest other pack. `--offline`
@@ -26,11 +26,13 @@ skips the downloads, `--refresh` downloads again, `--bosses <pack>` names the bo
     profile. Re-importing keeps downloaded images; `--offline` skips the network, `--refresh` downloads again,
     `--no-profiles` skips profiles.
   - `setting.json`: themes, the five powers, regions and towns, story modes, dual proposals.
+  - `world.json`: the world pack (the world's rules, the regions, the 26 towns with their dungeons, the tourney circuit,
+    customs and history), shown on the World page and checked on every load.
   - `bundles/<heroId>.json`: one story a hero (`schemaVersion` 1, `kind` `story-bundle`); a sister's id is `s<outfitId>`.
     Its status is `placeholder` (every section present and empty, SC3), `skeleton`, `outline`, `bible` or `scripted`.
-  - `tags.json`: the three tag sets (Q58): the vocabularies with their mappings (a story class to a Way, its starting
-    class and a branch; a personality to a face type; the story types) and each Uma's three tags with a reason. Her Way
-    comes from her class. The Tags page shows them.
+  - `tags.json`: the three tag sets: the vocabularies with their mappings (a story class to a Way, its starting class
+    and a branch; a personality to a face type; the story types) and each Uma's three tags with a reason. Her Way comes
+    from her class. The Tags page shows them.
   - `reviews.json`: the owner's status and note per story, written by the page's Review tab.
 - **Edit and come back:** the server reads the files on every request, and the page reloads them when it regains focus.
 - **Checks** on every load (`lib/model.mjs`): a placeholder needs only its hero and its sections; the rest need five bosses, one from each boss board, the last from the setting's finale

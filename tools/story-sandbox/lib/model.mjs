@@ -6,7 +6,7 @@ const text = (v, max = 4000) => typeof v === 'string' && v.trim().length > 0 && 
 const optText = (v, max = 4000) => v === undefined || v === null || text(v, max)
 const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/
 
-/** Step kinds a scene may use. `game` marks the ones uma-quest's runner plays today (docs/game/story.md). */
+/** Step kinds a scene may use. `game` marks the ones uma-quest's runner plays today (docs/technical/story.md). */
 export const STEPS = {
   title: { game: false, about: 'A chapter or act title card' },
   narrate: { game: false, about: 'Narration in the text box, with no speaker' },

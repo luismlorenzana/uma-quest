@@ -1,0 +1,307 @@
+# The game
+
+> **As built, 2026-11-13.** Every rule the game plays by today, written from the code. When a rule changes, this page
+> changes in the same commit. How it's built is in [technical/](technical/); what comes next is the
+> [roadmap](roadmap.md). Visual page: [game.html](game.html).
+
+## At a glance
+
+uma-quest is a single-player HD-2D travelers RPG for the iPhone's Home Screen. Travelers walk a 3D world drawn in pixel art,
+form parties, clear five-floor dungeons in turn-based fights, grow, and spend what they earn in towns.
+
+| | Today |
+|---|---|
+| **World** | A disc of 76 places: the Hub, 25 towns and 50 dungeons (Lv 1–50). **Band 1 is open:** the Hub, five towns and ten dungeons, Lv 1–10 |
+| **Travelers** | 10 on the roster, two of each Way; up to 100 as their art lands |
+| **Parties** | Up to 20, one to five travelers each; one is played at a time |
+| **Fights** | Turn-based, five Umas against up to eight foes and two waves; shields, breaks, charged moves, Limit Breaks, Auto |
+| **Growth** | Each traveler levels to 50 on her own; Job Points buy Class Ranks (10–50) and the other classes of her Way |
+| **Economy** | Gold and weapon materials from fights and chests; items, armor and weapon raises in town |
+| **Story** | One stand-in chapter in the Warrior town; real chapters are private content still to come |
+| **Save** | One document on the phone first, synced to the cloud; nothing is lost offline |
+
+## The world
+
+**The disc.** The Hub in the middle, five regions as wedges clockwise from the top (Warrior, Spellblade, Mage, Summoner,
+Healer), each with five zones as rings going out, zone *b* for band *b*. A zone is a town and two dungeons.
+
+| Places | Id | Count | Each has |
+|---|---|---|---|
+| The Hub | `hub` | 1 | An inn, a shop, the lodge, the register board |
+| Towns | `<region>-<band>` | 25 | Its region's kit, an inn, a shop, a chapter marker, townsfolk, a gate |
+| Dungeons | `<town>a` (easier), `<town>b` (harder) | 50 | A level, a biome, a weapon kind, one seed for good |
+
+- **Levels:** region *r* (Warrior 0 … Healer 4) in band *b* stands at place (*r* − *b* + 1) mod 5; its easier dungeon is
+  Lv 10(*b* − 1) + place + 1, its harder one five more. Every level 1–50 is exactly one dungeon's.
+- **Weapon kinds** (what a dungeon's bosses drop), the same in every band: Warrior greatsword and axe, Spellblade katana
+  and lightning tome, Mage fire and ice tome, Summoner bow and dark tome, Healer lance and light tome.
+- **Biomes by zone** (band 1 to 5): Warrior forest, cavern, highlands, desert, volcano; Spellblade meadow, coast, ruins,
+  snowfield, sky; Mage ruins, forest, snowfield, cavern, ruins; Summoner marsh, meadow, cavern, highlands, desert;
+  Healer coast, marsh, forest, meadow, snowfield.
+- **Band 1's names:** the Warrior, Spellblade, Mage, Summoner and Healer towns; the forest (Lv 1), the meadow (2), the old
+  school (3), the bog (4), the tide shore (5), the thicket (6), the storm fields (7), the cold cloister (8), the gloom fen
+  (9), the pearl strand (10). Bands 2–5 read "Mage 3, Lv 21" and are closed.
+
+**Travel.** A place is one tap away when the save has reached it or it's linked to a reached place; the Hub is reached in
+every save. Links: the Hub to the five zone-1 towns, a town to its two dungeons, a town to the next town out. Only built
+places open; the rest show **Not open yet**.
+
+- **A zone's sheet** lists its town and dungeons with level, biome and kind, what waits there (a run and its floor, the
+  chapter, who claimed it) and **Travel**, **Enter**, **Continue** or **Continue it**.
+- **Travelling to a town** stands the active party there and reaches it. A party with a run open stays in its run: the
+  town is only reached.
+- **The party picker** (top right of the map) lists every party and where it stands; a tap makes it active and opens
+  its screen. Only the active party moves or fights.
+- A claimed dungeon flies a pennant on the map.
+
+## Towns
+
+Every town has the same services; each region's town is built on its own kit, and the Hub on the Warrior kit.
+
+| Where | Interact (A) | What |
+|---|---|---|
+| **The inn** | **Inn** | **Rest:** the active party's open run back to full HP and MP, the fallen revived, free. **Parties:** the party menu. **Classes:** each member's traveler sheet, where her class changes. **Who leads:** the party's leader, at the front on the field |
+| **The shop** | **Shop** | **Buy** (items, armor), **Smith** (weapon raises), **Exchange** (materials) ([the economy](#the-economy)) |
+| **The chapter's townsperson** | **Talk** | The chapter's scene when one is due, a short line otherwise |
+| **Townsfolk** | **Talk** | Four a town (three in the Warrior town), standing or strolling, each with a short line |
+| **The gate** | **World map** | The disc |
+| **The lodge** (the Hub) | **Lodge** | Every roster traveler in no party, with level and class; tap one for her sheet |
+| **The register board** (the Hub) | **Register board** | Band 1's ten dungeons: who claimed each and every Uma who cleared it |
+
+| Town | Size | What it looks like |
+|---|---|---|
+| **The Hub** | 36 × 26 | A fountain square under a terrace: inn, shop, two houses, the lodge and the register board; no chapter marker |
+| **Warrior town** | 30 × 22 | The inn and three houses on a terrace above a square with the shop, the well and a market stall. Every account starts here |
+| **Spellblade town** | 30 × 24 | An open green below a low terrace, a hedge row across the middle |
+| **Mage town** | 30 × 24 | An old school's courtyard, the school on a dais up stairs, broken colonnades |
+| **Summoner town** | 30 × 24 | Stilted houses on a raised boardwalk, the inn and shop on the low street |
+| **Healer town** | 30 × 24 | A beach street, a terrace above it and a shrine square two flights up |
+
+The town's pause menu: **Bag** (items and materials), Battery saver, World map, Home.
+
+## Travelers and the roster
+
+A traveler is one outfit: her own level, class, gear, Way and story progress, whatever party she's in.
+
+- **The roster** is every traveler whose art is approved: batch 1 and wave 2, and anyone with an approved adult key set
+  in the private art pack, plus anyone the save already holds. **Today ten, two a Way.** Wave 2 walks the field as a
+  stand-in figure until her field sprites are drawn; she fights in her adult art.
+- **Her Way** is one of five: Warrior, Spellblade, Mage, Summoner, Healer. Known travelers take it from the owner's board;
+  any other outfit by her best running style in master data:
+
+  | Best running styles | Way |
+  |---|---|
+  | Front among them | Warrior |
+  | Pace alone | Spellblade |
+  | Pace with Late or End | Mage |
+  | End among them | Summoner |
+  | Late alone | Healer |
+
+- **Her character** comes from master data. Two outfits of one character are one Uma to the story, so they never share a
+  party.
+- **Names, busts and stats** come from master data at run time, never from the repo. Her six fight numbers grow from her
+  outfit's base stats and growth rates.
+- **An untouched traveler** is Lv 1 in her Way's first class at Rank 10 with G0 gear, and gets her save entry the first
+  time she joins a party or spends.
+
+## Parties
+
+The inn's **Parties** opens the party menu: the parties on the left (★ the active one), the chosen party's five in the
+middle, the roster on the right in five Way tabs.
+
+| Action | What it does | Refused when |
+|---|---|---|
+| **+ New** | The lowest free id `p1`…`p20` at this town; fills one of each Way in the order Warrior, Healer, Mage, Summoner, Spellblade, each the first free traveler of that Way the party can take; the first filled leads | 20 parties stand; nobody is free |
+| **Add** / **Move** | She joins the chosen party, moving from her own | The party is on a run; it has five; another outfit of her character is in it; her class heals and it already has a healer class; her own party is on a run; she's its last member |
+| **×** | She goes to the lodge; the lead passes to the next in line | Her party is on a run; she's its last member |
+| **Lead** | She leads the field and the chapter | Her party is on a run |
+| **Disband** | Its travelers go to the lodge with all their growth; its chests, Springs and clears go with it; its claims stay on the register board | It's on a run; it's the last party |
+| **Play this party** | It becomes active and its screen opens: its town, or its run | — |
+
+- **Healer classes** are the Paladin and the Cleric: one a party. A party with none shows **No healer class**, a warning
+  only.
+- **Any inn changes any party not on a run.** A run is a party in a dungeon, so it stays as it is until the run ends.
+- The field always shows five walkers; a party under five fills the empty places with stand-in figures. Fights take only
+  the members.
+
+## Growth
+
+**EXP.** After every won fight each standing Uma earns (120 + 16 × foe level) ÷ 10, × 1.5 for a mini-boss and × 2.5 for a
+boss, × the level gap (1 + 0.1 × (foe level − her level), held between 0.2 and 1.5), × 2 while she is below her party's
+average level. A Lv 1 forest fight pays 14 EXP; Lv 1 → 2 takes 136. The downed earn nothing; a lost or fled fight pays
+nothing; a wipe keeps what was earned. The level cap is 50. **A level gained mid-run** raises her current HP and MP by
+the gain in their maximums, and the field toasts **Level up! (name) Lv 2**, adding **a new skill slot** at Lv 10, 20, 30
+and 40.
+
+**Job Points.** Each win pays her 1.5× her EXP as JP, into her own pool, spent anywhere outside a fight:
+
+| Buy | Cost |
+|---|---|
+| One Class Rank in a class she holds | 120 + 16 × rank (280 at Rank 10, 904 at Rank 49; 23,680 from 10 to 50) |
+| Another class of her Way, opened at Rank 10 | 3,600 |
+
+| Way | Starts as | Can open |
+|---|---|---|
+| Warrior | Brawler | Arms Spellblade, Arms Summoner |
+| Spellblade | Arms Spellblade | Tome Spellblade, Arms Summoner, Paladin |
+| Mage | Sorcerer | Tome Spellblade, Tome Summoner |
+| Summoner | Tome Summoner | Arms Summoner, Tome Spellblade, Cleric |
+| Healer | Cleric | Paladin, Arms Spellblade, Tome Summoner |
+
+**A class's ladder.** Each class fights with three preset weapons, one skill tree each. Rank 10 opens depths 1 and 2 (six
+skills), Rank 20 depth 3, 30 depth 4, 40 depth 5 (fifteen skills). The branch at Rank 20 and the capstone and mastery at
+50 are not built yet.
+
+**Skills.** She carries 3 skill slots, one more at Lv 10, 20, 30 and 40 (seven at most). **Auto** (nothing equipped, where
+every traveler starts) takes each weapon's deepest skill in turn. Once you equip one, her loadout is exactly your pick, up
+to her slots, each skill once; **Auto** goes back. Each class keeps its own pick; a skill she no longer holds is dropped.
+
+**Changing class** happens only at an inn, to a class she holds, never while her party is on a run, and never into a
+second healer class in her party. Each class keeps its own rank and skills.
+
+**Built into her fight numbers:** her outfit's stats at her level and class; extra stats that open at Lv 1, 6, 11, 16 … 46;
+her class's Limit Break from Lv 5; her weapons' might and her armor (below).
+
+**The traveler sheet** opens from the party menu, the inn's Classes, the lodge and the dungeon's Party sheet (**Sheet**):
+
+| Tab | Holds |
+|---|---|
+| **Status** | Level, EXP to next, JP, class and rank, HP, MP, ATK, M.ATK, DEF, M.DEF, Speed, skill slots |
+| **Classes** | Her Way's classes: **Raise** (the next rank's cost), **Open** (3,600), **Fight as this** at an inn |
+| **Skills** | Each held class's skills by weapon and depth with MP; tap to equip or drop; **Auto** |
+| **Gear** | Her armor's grade and the ten weapon kinds' grades and might, her class's three highlighted |
+| **Path** | Her chapters done and the dungeons she has cleared, in order |
+
+## Gear
+
+- **Weapon grades** are hers by kind, G0–G10, and serve every class she fights as. A grade adds might to hits of its
+  kind: 0, 1, 4, 8, 12, 19, 26, 35, 45, 57, 68 for G0–G10.
+- **Armor** is one suit, G0–G10. Each grade adds 15 HP, 3 MP, 4 DEF, 4 M.DEF, 1.2% evasion, offense to her class's
+  channel (5 × ⌈g ÷ 2⌉ + 2 × g) and 2 × g flat damage on her lead weapon kind.
+- A band's play is built for grades 2*b* − 1 and 2*b* (band 1: G1–G2).
+
+## Dungeon runs
+
+**A dungeon** is five floors made from its one seed and its biome's room designs, the same for every party and every run.
+Rooms seen are the dungeon's, shared by every party.
+
+| Floor | Rooms | Start room | End room | Chests | Foes' level |
+|---|---|---|---|---|---|
+| 1 | 6 | Entrance, waystone, **Spring** | Stairs down | 2 | Dungeon − 1 |
+| 2 | 7 | Entrance, waystone | Stairs down | 2 | Dungeon − 1 |
+| 3 | 8 | Entrance, waystone, **Spring** | Stairs down behind **the mini-boss** | 3 | Dungeon |
+| 4 | 8 | Entrance, waystone | Stairs down | 3 | Dungeon |
+| 5 | 5 | Entrance, waystone | **The boss** | 1 | Dungeon + 1 |
+
+(Never under Lv 1. The mini-boss stands at the dungeon's level, the boss a level above.)
+
+| | How it plays |
+|---|---|
+| **Runs** | One open run a party. The run keeps its floor, its waystone, each Uma's HP, MP and down, foes beaten and fights fought; never the position, so a reopened run starts at its waystone |
+| **Random fights** | The danger meter fills with distance: full after 28 tiles, 1.5× as fast dashing, half as fast on **Encounters: Half**. Full starts a fight. The start room is safe. A fight's foes come from the seed, floor and fight count, so a reopened run meets the same ones |
+| **Visible foes** | The mini-boss and the boss stand on the field. Walking into one starts its fight; no fleeing; beaten, it's gone for the run |
+| **Springs** | **A** restores everyone's HP and MP and revives the fallen; then that Spring recharges for 2 h for that party |
+| **Waystones** | One a floor by the entrance; touching it (or arriving down the stairs) makes it the checkpoint |
+| **A wipe** | Everyone down: back to the last waystone, restored, keeping chests, rooms seen, foes beaten, EXP, JP and gold |
+| **Chests** | Open once a party, for good: 2.5*g* gold at the floor's foe level, and in half of them (always the same ones) one material |
+| **The Party sheet** | Each Uma's level, EXP, HP, MP and **Sheet**; the Healer's heals and revives cast for MP; items from the bag; the materials |
+| **Auto-explore** | **Explore** walks to the nearest unseen room, then to the stairs. It stops near a visible foe, when anyone is under a quarter of her HP, or with the floor explored |
+| **Sweeps** | In a dungeon the party has cleared, a random fight five or more levels under the party's average plays itself on Auto and pays as usual; one it wouldn't win opens normally. A pause-menu setting, on by default |
+| **Clearing** | Beating the boss clears the dungeon for the party (the first time +10*g*), claims it if nobody has, and puts every member on its register and the dungeon on her path |
+| **Leaving** | **Leave** keeps the run open; **End the run** (tapped twice) closes it; the party returns to the dungeon's town |
+
+The dungeon's pause menu: Party, Encounters (Normal or Half), Sweeps, Battery saver, Leave, End the run.
+
+## Fights
+
+| Part | How it works |
+|---|---|
+| **The party** | Up to five, each with her class, three weapons, level, stats, skill loadout, Class Rank and Limit Break |
+| **The foes** | One to eight, and up to two more waves that enter when the one before falls; each with a rank, a shield, weaknesses and moves |
+| **A round** | Every foe shows its intent. Each standing Uma acts once: **Attack** with a weapon, **Guard** another Uma, a **Skill** (MP), or a **Limit Break** at full charge. Then the foes move |
+| **Shields and Breaks** | A hit of a kind the foe is weak to takes a shield point; at zero she's **Broken** and loses this round's and the next round's move |
+| **Charged moves** | A foe announces a big move a round ahead with locks drawn from her weaknesses; matching hits break locks and weaken it; breaking all, or Breaking her, cancels it |
+| **Pairs** | The Spellblades and Summoners act in pairs: one weapon half and one tome half |
+| **The end** | **Victory** when the last wave falls; **loss** when every Uma is down. **Flee** from a random fight's pause, keeping the HP the party has |
+| **Auto** | Picks a sensible act for each Uma, the same for the same state; it stays on from one fight to the next |
+| **Carried HP** | HP and MP carry from fight to fight in a run; a downed Uma stays down until revived |
+| **Field heals** | The Cleric's and Paladin's heals and revives cast outside a fight for the same amount and MP, never on a full party |
+
+**Victory pays** gold and any drops on the screen. The engine is uma-rpg's (v21), so a fight is a frozen input plus its
+actions and always replays the same.
+
+## The economy
+
+***g* = 8 + 2 × the foes' level** (10 at Lv 1, 28 at Lv 10). One purse for the whole save.
+
+| Gold in | Pays |
+|---|---|
+| A random fight won or swept | *g* |
+| The mini-boss / the boss | 5*g* / 10*g* |
+| A chest | 2.5*g* at its floor's foe level |
+| A party's first clear of a dungeon | +10*g* at the boss's level |
+
+| Materials | Drop |
+|---|---|
+| The mini-boss | 3 of the dungeon's kind at grade 2*b* − 1 (band 1: G1); 6 before the party's first clear |
+| The boss | 3 at grade 2*b* (band 1: G2); 6 before the party's first clear |
+| Half the chests | One of a band kind, the lower grade on floors 1–3 and the higher on 4–5 |
+
+A material is `<kind>.<grade>`, up to 999 of each.
+
+| Gold out | Price | Where |
+|---|---|---|
+| Tonic (one Uma +50% HP), Party meal (everyone standing +30% HP), Revive (a fallen Uma up at 50% HP) | 30, 80, 120 | Any shop; 99 each in the bag |
+| Armor, one grade up to *g* | 150 × *g* | A band-*b* town sells to G2*b*; the Hub to G2 |
+| A weapon kind, one grade up to *g* | 100 × *g* and one material of that kind at grade *g* | The smith, any shop |
+| The exchange | Free: 3 of one kind for 1 of another kind, same grade | The smith, any shop |
+| Resting | Free | Any inn |
+
+A band's first run at its middle level pays about 68.5*g*; gear for five Umas over a band (three weapons and a suit by its
+two grades) costs 6,750 in band 1 and 42,750 in band 5, about 90% of seven first runs. These prices are stand-ins until
+real play is measured.
+
+## The story
+
+- **A chapter** is scenes in its town, one dungeon with its boss, and scenes back in town. A scene is steps: a line, an
+  emote and its bubble, a walk, a facing, a camera beat, a wait, a flag. It triggers by talking at the chapter marker,
+  arriving in a place, or meeting the dungeon's boss, when its flags allow.
+- **Speakers** are outfit ids; their names and busts come from master data beside the text box.
+- **Today one stand-in chapter** plays end to end: opening scenes in the Warrior town, the forest and its boss, closing
+  scenes back in town. Real chapters are private content, drafted in the Story Sandbox and not yet in the game.
+
+## The save and the app
+
+- **One save** for the whole game: gold, the bag, materials, every touched traveler, up to 20 parties with their runs,
+  Springs, chests and clears, the story's flags and places, and each dungeon's claim, register and rooms seen.
+- **On the phone first,** synced to the cloud a few seconds after each change, on returning to the app, when the network
+  comes back and on **Sync now**. When two copies differ, the one changed last wins whole; a phone's unsynced save is
+  always kept as a safety copy before anything replaces it.
+- **Sign-in** is Google, and only the owner's account is let in.
+- **The install** is Safari → Add to Home Screen. A new build waits behind **Update ready · Restart**.
+
+| Control | Phone | Desktop |
+|---|---|---|
+| Walk | A floating stick on the left half | WASD or arrows |
+| Dash | Hold **Dash** | Shift |
+| Interact | **A** (it names what it will do) | Space or Enter |
+| Pause | **II** | Escape |
+
+Walking is 3 tiles a second, dashing 5.4. **Battery saver** caps the frame rate at 30 and is on by default on a touch phone;
+Encounters, Sweeps and Battery saver are kept on the phone, never in the save.
+
+## Stand-ins
+
+What still stands in for the real thing, and what the [roadmap](roadmap.md) replaces:
+
+| Stand-in | Today | The real thing |
+|---|---|---|
+| **Foes** | Uma-rpg's tuned foe builder on generic cards, the forest's fights in every dungeon | Each dungeon's own cast, drawn, with dealt weaknesses ([Q16](tasks/Q16-baseline-enemies.md), [Q25](tasks/Q25-band-1-encounters.md), [Q34](tasks/Q34-band-1-enemies.md)) |
+| **Story** | One stand-in chapter | Five chapters a character, written privately |
+| **Roster** | Ten travelers; wave 2 as stand-in figures on the field | Up to 100 as art lands |
+| **World** | Band 1 open, bands 2–5 closed; band 1's working names | Five bands, named |
+| **Numbers** | Prices and rewards from the design, unmeasured | Tuned from real play |
+| **Field party** | Always five walkers | The party's own size |
+| **Sound** | None | Music and effects |
+| **Access** | The owner's Google account only | As the roadmap decides |
+| **Dev surfaces** | The test room, `?debug` hooks, the measured play | Kept out of the player's way |

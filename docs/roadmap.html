@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The roadmap</title>
+<!-- docs/roadmap.md as a desktop page. Self-contained, light and dark. -->
+<style>
+  :root {
+    --page: #edf1f6; --panel: #fff; --raised: #f3f6fa; --sunken: #e4eaf2;
+    --ink: #101a24; --ink-soft: #5a6b84; --ink-faint: #8a98ac;
+    --accent: #d39a2b; --accent-wash: #fbf1dd; --info: #2f6fe0; --info-wash: #e3ecfc; --success: #2f7a4f;
+    --success-wash: #e1f1e7; --danger: #c23b33; --danger-wash: #fbe7e5;
+    --hairline: rgb(16 26 36 / 0.08); --hairline-strong: rgb(16 26 36 / 0.16);
+    --radius: 12px; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+      --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+      --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+      --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2c1513;
+      --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+    --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+    --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+    --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2c1513;
+    --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, 'Inter', sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font: 700 24px/1.2 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; margin: 0 0 6px; }
+  h2 { font: 700 17px/1.25 ui-rounded, system-ui, sans-serif; margin: 0 0 10px; }
+  p, li { color: var(--ink-soft); max-width: 86ch; }
+  a { color: var(--info); }
+  code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--sunken); padding: 1px 5px; border-radius: 5px; color: var(--ink); }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 20px; }
+  nav a { font: 600 12px system-ui; padding: 6px 12px; border-radius: 999px; background: var(--sunken); color: var(--ink-soft); text-decoration: none; }
+  .card { background: var(--panel); border-radius: var(--radius); padding: 16px; box-shadow: 0 1px 0 var(--hairline-strong); margin-bottom: 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .scroll { overflow-x: auto; }
+  svg { display: block; width: 100%; height: auto; min-width: 860px; }
+  svg text { font: 12px system-ui, sans-serif; fill: var(--ink); }
+  svg .soft { fill: var(--ink-soft); font-size: 11px; }
+  svg .title { font: 700 13px system-ui, sans-serif; }
+  .box { fill: var(--raised); stroke: var(--hairline-strong); }
+  .box.phone { fill: var(--accent-wash); stroke: color-mix(in srgb, var(--accent) 50%, transparent); }
+  .box.cloud { fill: var(--info-wash); stroke: color-mix(in srgb, var(--info) 40%, transparent); }
+  .box.data { fill: var(--success-wash); stroke: color-mix(in srgb, var(--success) 40%, transparent); }
+  .wire { stroke: var(--ink-faint); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  th { font: 700 12px system-ui; color: var(--ink-soft); background: var(--raised); }
+  td.step { font-weight: 700; white-space: nowrap; }
+  .tag { display: inline-block; font: 700 11px system-ui; padding: 2px 8px; border-radius: 999px; }
+  .tag.push { background: var(--info-wash); color: var(--info); }
+  .tag.adopt { background: var(--success-wash); color: var(--success); }
+  .tag.none { background: var(--sunken); color: var(--ink-soft); }
+  .tag.new { background: var(--accent-wash); color: var(--accent); }
+  .rule { border-left: 3px solid var(--danger); padding: 6px 12px; background: var(--danger-wash); border-radius: 0 8px 8px 0; margin: 6px 0; color: var(--ink); }
+  .phone-mock { width: 260px; border-radius: 28px; background: var(--sunken); padding: 14px; margin: 0 auto; border: 1px solid var(--hairline-strong); }
+  .phone-mock .bar { display: flex; align-items: center; gap: 8px; padding: 6px; border-bottom: 1px solid var(--hairline); }
+  .phone-mock .disc { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #1b1406; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .phone-mock h3 { text-align: center; font: 700 20px ui-rounded, system-ui; margin: 14px 0 10px; }
+  .phone-mock .rows { background: var(--panel); border-radius: 10px; padding: 2px 10px; }
+  .phone-mock .row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--hairline); font-size: 12px; }
+  .phone-mock .row:last-child { border-bottom: 0; }
+  .phone-mock .row span:first-child { color: var(--ink-soft); }
+  .phone-mock .btn { margin-top: 10px; text-align: center; padding: 9px; border-radius: 10px; background: var(--panel); font-size: 12px; font-weight: 600; border: 1px solid var(--hairline-strong); }
+  .note { font-size: 12px; color: var(--ink-faint); }
+  svg.fit { min-width: 0; }
+  .uma { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 1.5; }
+  .trail { stroke: var(--info); stroke-width: 2; fill: none; stroke-dasharray: 6 5; }
+  .cell { fill: none; stroke: var(--hairline-strong); stroke-dasharray: 4 3; }
+</style>
+<style> h3 { font: 700 15px/1.3 ui-rounded, system-ui, sans-serif; margin: 16px 0 8px; } .lede { color: var(--ink); } pre { font: 12px/1.5 ui-monospace, Menlo, monospace; background: var(--sunken); padding: 12px; border-radius: 8px; overflow-x: auto; } ul, ol { padding-left: 20px; } td:first-child { font-weight: 600; } </style>
+</head>
+<body>
+<main>
+<h1>The roadmap: from sandbox to a full game</h1>
+<p class="lede"><b>2026-11-13.</b> Where uma-quest stands, what "a full game" means for it, and the work in order. The game as it plays today is <a href="game.html">game.md</a>; each piece of work becomes a packet in <a href="tasks/">tasks/</a> before it starts. Visual page: <a href="roadmap.html">roadmap.html</a>.</p>
+<nav><a href="#where-it-stands">Where it stands</a><a href="#what-a-full-game-means-here">What &quot;a full game&quot; means here</a><a href="#the-milestones">The milestones</a><a href="#the-design-still-to-build">The design still to build</a><a href="#what-the-owner-does">What the owner does</a><a href="#an-option-not-planned-a-public-release">An option, not planned: a public release</a></nav>
+<section class="card" id="where-it-stands"><h2>Where it stands</h2>
+<p>uma-quest is past the engine and the slice. <b>Band 1's world is built and every system a player touches works</b>: travel, towns, ten dungeons, fights, growth, parties, classes, skills, the shop and the smith, the save and its sync. What makes it a sandbox is what still stands in for content and polish:</p>
+<div class="scroll"><table><tr><th>Sandbox today</th><th>Why it's a sandbox</th></tr><tr><td>Stand-in foes in every dungeon</td><td>No dungeon has its own cast, art or weaknesses yet</td></tr><tr><td>One stand-in chapter</td><td>The story, the game's reason to travel, isn't in the game</td></tr><tr><td>No title, no first-run, no sound</td><td>It opens on Home with sync details; nothing teaches it; it's silent</td></tr><tr><td>The test room, <code>?debug</code>, the measured play</td><td>Development tools sit beside the game</td></tr><tr><td>Unmeasured numbers</td><td>Prices, pay and EXP come from the design and have never been tuned on real play</td></tr><tr><td>Band 1 only</td><td>Bands 2–5 (Lv 11–50) are on the map, closed</td></tr><tr><td>Ten travelers</td><td>The roster is two a Way of the hundred planned</td></tr></table></div>
+</section>
+<section class="card" id="what-a-full-game-means-here"><h2>What "a full game" means here</h2>
+<p><b>The call: a complete, polished private game, not a public release.</b> The cast, names and art derive from the original game's master data, which stays private (the repo, the content bucket and the owner-only sign-in exist for that). A public release would need an original cast, original art and names, and a legal read, which is a different project; it's listed as an option at the end, not planned.</p>
+<p>So "full" means:</p>
+<ol><li><b>Complete:</b> five bands to Lv 50, all 25 towns and 50 dungeons with their own foes, the story's chapters, the roster filling to 100 as art lands.</li><li><b>A game, not a tool:</b> a title, a first run that teaches by playing, sound, settings, and no developer surfaces in the player's way.</li><li><b>Tuned:</b> numbers set from measured play, a balance bar held by tests at every band.</li><li><b>Dependable:</b> saves that never lose progress, error reports, alerts, backups, a release process with notes.</li><li><b>Playable by invited players</b> (an allowlist beside the owner) if the owner wants, each with their own save, still private.</li></ol>
+</section>
+<section class="card" id="the-milestones"><h2>The milestones</h2>
+<div class="scroll"><svg viewBox="0 0 860 120" role="img" aria-label="Five milestones in order: M1 out of the sandbox, M2 band 1 complete, M3 bands 2 to 5, M4 release quality, M5 the cast"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color: var(--ink-faint)"/></marker></defs><rect x="10" y="20" width="150" height="76" rx="10" class="box phone"/><text x="22" y="44" class="title">M1 · Out of the sandbox</text><text x="22" y="64" class="soft">real foes</text><text x="22" y="78" class="soft">chapters</text><text x="22" y="92" class="soft">title</text><path d="M160 58 L178 58" class="wire"/><rect x="180" y="20" width="150" height="76" rx="10" class="box data"/><text x="192" y="44" class="title">M2 · Band 1 complete</text><text x="192" y="64" class="soft">wave 1's chapter 1s</text><text x="192" y="78" class="soft">tuned</text><path d="M330 58 L348 58" class="wire"/><rect x="350" y="20" width="150" height="76" rx="10" class="box data"/><text x="362" y="44" class="title">M3 · Bands 2–5</text><text x="362" y="64" class="soft">to Lv 50</text><text x="362" y="78" class="soft">branches</text><text x="362" y="92" class="soft">chapters 2–5</text><path d="M500 58 L518 58" class="wire"/><rect x="520" y="20" width="150" height="76" rx="10" class="box data"/><text x="532" y="44" class="title">M4 · Release quality</text><text x="532" y="64" class="soft">budgets</text><text x="532" y="78" class="soft">ops</text><text x="532" y="92" class="soft">invited players</text><path d="M670 58 L688 58" class="wire"/><rect x="690" y="20" width="150" height="76" rx="10" class="box cloud"/><text x="702" y="44" class="title">M5 · The cast</text><text x="702" y="64" class="soft">waves 2–20</text><text x="702" y="78" class="soft">roster to 100</text></svg></div>
+<pre>M1 Out of the sandbox ──► M2 Band 1, complete and tuned ──► M3 Bands 2–5, to Lv 50 ──► M4 Release quality ──► M5 The cast (ongoing)
+   foes, story, title,        wave 1&#x27;s chapter 1s,             20 towns, 40 dungeons,       on-device budgets,        waves 2–20,
+   sound, settings            measured play, balance           branches, chapters 2–5        ops, invited players      roster to 100</pre>
+<p>Each milestone ends with a phone play by the owner. Packets are written ahead, one milestone at a time; ids continue from Q62. When a piece lands, its row leaves this page and <a href="game.html">game.md</a> describes it.</p>
+<h3>M1: out of the sandbox</h3>
+<p>The goal: a new save opens on a title, plays band 1 against real foes with sound, and nothing on screen is a tool.</p>
+<div class="scroll"><table><tr><th>Id</th><th>Work</th><th>Who</th><th>Needs</th></tr><tr><td><a href="tasks/Q16-baseline-enemies.md">Q16</a></td><td>The forest's cast end to end: format and master data (A), drawn (B), fought (C)</td><td>uma-platform session · ChatGPT · Claude</td><td>—</td></tr><tr><td><a href="tasks/Q39-enemy-pipeline.md">Q39</a></td><td>The enemy pipeline: stages, gates, batch tools and templates</td><td>Claude in a uma-platform session</td><td>Q16</td></tr><tr><td><a href="tasks/Q34-band-1-enemies.md">Q34</a></td><td>Band 1's other nine casts, in batches through the pipeline</td><td>ChatGPT</td><td>Q39</td></tr><tr><td><a href="tasks/Q25-band-1-encounters.md">Q25</a></td><td>Every band-1 dungeon's encounters: slots, dealt weaknesses, pools</td><td>Claude</td><td>Q16 part C</td></tr><tr><td>Q62</td><td><b>Chapters as private content:</b> chapter files in the content bucket, served to the signed-in player, flags kept per lead</td><td>Claude</td><td>—</td></tr><tr><td>Q63</td><td><b>The quest log:</b> each member's next chapter, its town and suggested level, and why it waits</td><td>Claude</td><td>Q62</td></tr><tr><td>Q64</td><td><b>Title and first run:</b> a title screen (Continue, New game, Settings), Home's sync details moved to Settings, a first run that walks the Warrior town and the forest with short prompts</td><td>Claude</td><td>—</td></tr><tr><td>Q65</td><td><b>Sound:</b> a music bed per place type (town, dungeon, fight, victory) and effects for steps, menus, hits, breaks and level-ups; cheap, original or freely licensed; a volume setting</td><td>Claude (code), the owner (picks)</td><td>—</td></tr><tr><td>Q66</td><td><b>Settings:</b> sound, encounters, sweeps, battery saver, reduced motion, text speed, account and sync, in one screen</td><td>Claude</td><td>Q64</td></tr><tr><td>Q67</td><td><b>Dev surfaces out of the way:</b> the test room and <code>?debug</code> only in development builds or behind an owner switch; the measured play kept for battery checks</td><td>Claude</td><td>—</td></tr><tr><td>Q68</td><td><b>The field party at its size:</b> the stage draws as many walkers as the party has (a "Both apps" request to uma-platform's uma-stage)</td><td>uma-platform session, then Claude</td><td>—</td></tr><tr><td><a href="tasks/Q61-adult-weapons.md">Q61</a></td><td>Every weapon kind on its own pose in fights</td><td>uma-platform session · Claude</td><td><a href="tasks/Q46-adult-keys-batch-3.md">Q46</a></td></tr></table></div>
+<h3>M2: band 1, complete and tuned</h3>
+<p>The goal: band 1 plays as the finished game will, with wave 1's chapter 1s and numbers set from real play.</p>
+<div class="scroll"><table><tr><th>Id</th><th>Work</th><th>Who</th><th>Needs</th></tr><tr><td><a href="tasks/Q54-wave-1-tournament-shape.md">Q54</a></td><td>Wave 1's stories on the tournament shape</td><td>Claude</td><td><a href="tasks/Q60-cast-counts.md">Q60</a></td></tr><tr><td><a href="tasks/Q55-world-pack-into-the-game.md">Q55</a></td><td>The world pack's town and dungeon names and descriptions into the game</td><td>Claude</td><td>The owner's approval of the names</td></tr><tr><td>Q69</td><td><b>Wave 1's five chapter 1s</b> in the game: private scripts, each opening and closing in its town with its dungeon's boss</td><td>Claude</td><td>Q62, Q25, Q54</td></tr><tr><td>Q70</td><td><b>Band 1 measured:</b> the owner's play of the chapter 1s recorded (runs already record themselves), the numbers written up</td><td>Claude, the owner</td><td>Q69</td></tr><tr><td>Q71</td><td><b>Band 1's balance set:</b> pay, prices, EXP and foe strength from Q70's numbers; the balance bar re-held</td><td>Claude</td><td>Q70</td></tr><tr><td>Q72</td><td><b>Parcels from uma-farm:</b> the accept list below, applied to the bag once a day, through uma-post when uma-farm ships it</td><td>Claude</td><td>uma-farm's parcels</td></tr></table></div>
+<p><b>Story groundwork,</b> beside M1 and M2, in the Story Sandbox: the story cast (the Ranker's 100 Umas) and its three tag sets are in (<a href="design/story-cast.md">story-cast.md</a>); next are <a href="tasks/Q40-careers.md">Q40</a> careers, eras and relationships (<a href="tasks/Q59-eras-circles-relationships.md">Q59</a>) and their counts (<a href="tasks/Q60-cast-counts.md">Q60</a>), each read by the owner before the next. The cast gives each Uma her Way through her story class; when chapters reach the game (Q62), the roster takes its Ways from there.</p>
+<h3>M3: bands 2–5, to Lv 50</h3>
+<p>The goal: the whole climb for wave 1, Lv 1–50.</p>
+<div class="scroll"><table><tr><th>Id</th><th>Work</th><th>Who</th></tr><tr><td>Q73</td><td><b>Six biome kits</b> the outer zones need (cavern, highlands, snowfield, desert, volcano, sky), code-drawn</td><td>Claude in a uma-platform session</td></tr><tr><td>Q74</td><td><b>Room designs</b> for the six biomes, each generator sound on 500 seeds</td><td>Claude</td></tr><tr><td>Q75</td><td><b>Twenty towns</b> on the region kits: designs, townsfolk, lines</td><td>Claude</td></tr><tr><td>Q76</td><td><b>Forty dungeons' data and encounters</b>, band by band, with their enemy batches</td><td>Claude · ChatGPT</td></tr><tr><td>Q77</td><td><b>The class ladder's top:</b> branches at Rank 20 (swapped free at an inn) with skills at 20, 30 and 40, capstones and masteries at 50, for all eight classes</td><td>Claude</td></tr><tr><td>Q78</td><td><b>Wave 1's chapters 2–5,</b> private, one band each</td><td>Claude</td></tr><tr><td>Q79</td><td><b>Balance to Lv 50:</b> the bar held at every band, prices and pay re-measured</td><td>Claude, the owner</td></tr></table></div>
+<h3>M4: release quality</h3>
+<p>The goal: the game a player can trust, on the phone it's played on.</p>
+<div class="scroll"><table><tr><th>Id</th><th>Work</th></tr><tr><td>Q80</td><td><b>On-device budgets:</b> frame rate, load times, battery per ten minutes and memory, measured on the owner's phone with a set bar, held in CI where it can be</td></tr><tr><td>Q81</td><td><b>Errors and alerts:</b> client error reports, API error alerts, a weekly backup of every save, a restore drill</td></tr><tr><td>Q82</td><td><b>Invited players</b> (if wanted): an allowlist beside the owner, each with their own save, private content still behind sign-in, a free-tier cost table first</td></tr><tr><td>Q83</td><td><b>Accessibility:</b> text size, contrast, reduced motion everywhere, every control reachable by touch targets of 44 pt</td></tr><tr><td>Q84</td><td><b>Releases:</b> a version on Home, release notes per deploy, a rollback path</td></tr></table></div>
+<h3>M5: the cast (ongoing)</h3>
+<p>Waves 2–20: each wave five travelers (one a Way) drawn as sprites and adult keys, and each new character's five chapters written, read by the owner before they're scripted. The roster grows to 100, 65 characters' stories in all. Art batches continue through uma-platform's pipeline (<a href="tasks/Q46-adult-keys-batch-3.md">Q46</a> is the current one).</p>
+</section>
+<section class="card" id="the-design-still-to-build"><h2>The design still to build</h2>
+<p>The rules the milestones carry, so nothing waits on the retired spec:</p>
+<ul><li><b>Stories:</b> every character has five chapters, chapter <i>n</i> suggested for band <i>n</i> (Lv 10*n* − 9 to 10*n*). A chapter runs only while its traveler leads; levels are suggested, never locked; chapter <i>n</i> + 1 waits only for chapter <i>n</i>. A character's outfits share her story, each on her own progress, and two of them never travel together. Scenes speak with the story's own cast; other party members stay silent. Every story is on the tournament shape: no racing, each real race a tourney under its name, fought through a dungeon.</li><li><b>Chapter bosses:</b> when the lead's chapter is set in a dungeon, its boss replaces the dungeon's resident boss.</li><li><b>The quest log</b> is worked out, never stored: each member's next chapter, its town and suggested level, and why it waits (another member leads, an outfit of her rival travels with the party, or the previous chapter isn't done).</li><li><b>Bands 2–5</b> follow the world's rules already in the game: levels, kinds and biomes by zone; materials of grade 2*b* − 1 and 2*b*; armor to G2*b* in band <i>b</i>'s towns.</li><li><b>The ladder's top:</b> the branch at Rank 20 is one of the class's two, with +15% on its weapon group's kinds, its weapon set and its first class skill; skills at 30 and 40; the capstone and mastery at 50.</li><li><b>Parcels from uma-farm, the accept list (final):</b> uma-quest takes only <code>tonic</code> (10 a day), <code>party-meal</code> (5 a day) and <code>revive</code> (3 a day), each its own cap group, with uma-quest's own effects. Never weapon materials, gold or gear. About 1,060 gold of items a day at shop prices: help for a new player, never a replacement for play.</li></ul>
+</section>
+<section class="card" id="what-the-owner-does"><h2>What the owner does</h2>
+<p>Only what needs hands: a phone play at the end of each milestone, reading each story layer before the next is written, approving names (Q55) and art looks, and the sound picks (Q65).</p>
+</section>
+<section class="card" id="an-option-not-planned-a-public-release"><h2>An option, not planned: a public release</h2>
+<p>Possible only with an original cast: original characters and outfits in place of master data's, original art for every traveler and townsperson, the game's own name and look, no franchise terms, and a legal read before anything is public. The engine, the world, the rules and the tools carry over; the cast, the art and the stories don't.</p>
+</section>
+</main>
+</body>
+</html>
