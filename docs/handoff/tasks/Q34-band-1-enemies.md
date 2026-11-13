@@ -17,7 +17,7 @@ Q39's pipeline in eight batches, so they can land a few at a time while B2 and B
 - [Q39](Q39-enemy-pipeline.md): the stages and gates, the tools, the two templates (an enemy batch of up to 12
   Regulars and Keys; a boss batch of 1–3 Bosses), and placing a batch in uma-quest's `encounters.ts`.
 - [Q16](Q16-baseline-enemies.md): the baseline cast, its picks and its reviews, the standard every batch matches.
-- [Q24](Q24-band-1-dungeons.md): band 1's dungeons, their levels, biomes and kinds; the spec's
+- Q24 ([dungeons.md](../../game/dungeons.md)): band 1's dungeons, their levels, biomes and kinds; the spec's
   [part 1](../../design/spec/01-campaign.md) §4 (levels; SP10 as D34 revised it).
 
 ## Decisions made

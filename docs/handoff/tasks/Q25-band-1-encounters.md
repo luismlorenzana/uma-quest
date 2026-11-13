@@ -17,7 +17,7 @@ balance at each level, and their pools in `encounters.ts`, which Q34's batches f
 
 - [Q16](Q16-baseline-enemies.md) part C (the slots and ranks, `encounters.ts`, the key-pose player, the fallback to
   stand-ins) and [the enemy art review](../../design/enemy-art-review.md) (EN9: tier isn't rank).
-- [Q34](Q34-band-1-enemies.md) (the batches that fill the pools) and [Q24](Q24-band-1-dungeons.md) (the dungeons).
+- [Q34](Q34-band-1-enemies.md) (the batches that fill the pools) and Q24 ([dungeons.md](../../game/dungeons.md)) (the dungeons).
 - The spec's [part 3](../../design/spec/03-dungeons.md) (SP31, SP32, SP43 as D34 revised them) and
   [part 1](../../design/spec/01-campaign.md) (SP10, SP13, SP14 as revised).
 - The code: `packages/domain/src/slice/foes.ts` (`forestFoes`, `forestFight`, `foeReach`), `rpg/campaign/enemies.ts`

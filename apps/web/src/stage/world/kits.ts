@@ -6,6 +6,15 @@ import forestAtlas from '@luismlorenzana/uma-art/kit-forest/atlas.json'
 import forestUrl from '@luismlorenzana/uma-art/kit-forest/atlas.png?url'
 import warriorTownAtlas from '@luismlorenzana/uma-art/kit-town-warrior/atlas.json'
 import warriorTownUrl from '@luismlorenzana/uma-art/kit-town-warrior/atlas.png?url'
+import meadowAtlas from '@luismlorenzana/uma-art/kit-meadow/atlas.json'
+import meadowUrl from '@luismlorenzana/uma-art/kit-meadow/atlas.png?url'
+import ruinsAtlas from '@luismlorenzana/uma-art/kit-ruins/atlas.json'
+import ruinsUrl from '@luismlorenzana/uma-art/kit-ruins/atlas.png?url'
+import marshAtlas from '@luismlorenzana/uma-art/kit-marsh/atlas.json'
+import marshUrl from '@luismlorenzana/uma-art/kit-marsh/atlas.png?url'
+import coastAtlas from '@luismlorenzana/uma-art/kit-coast/atlas.json'
+import coastUrl from '@luismlorenzana/uma-art/kit-coast/atlas.png?url'
+import type { DungeonBiome } from '@quest/domain'
 import { checkedKit, loadKitPage, parseKitAtlas, type KitAtlas, type KitKind, type LoadedKit } from '@luismlorenzana/uma-stage'
 
 export { loadedKit, standInKit, type KitKind, type LoadedKit } from '@luismlorenzana/uma-stage'
@@ -14,6 +23,21 @@ export { loadedKit, standInKit, type KitKind, type LoadedKit } from '@luismloren
 export const FOREST_KIT: KitAtlas = checkedKit(parseKitAtlas(forestAtlas), 'kit-forest')
 /** The Warrior region's town kit (Q15, Q38), checked the same way; the Hub uses it too (SP5). */
 export const WARRIOR_TOWN_KIT: KitAtlas = checkedKit(parseKitAtlas(warriorTownAtlas), 'kit-town-warrior')
+
+/** Band 1's biome kits (Q33, drawn in code; Q24): each dungeon builds on its biome's, checked like the forest's. */
+export const BIOME_KITS: Readonly<Record<DungeonBiome, { kit: KitAtlas; url: string }>> = {
+  forest: { kit: FOREST_KIT, url: forestUrl },
+  meadow: { kit: checkedKit(parseKitAtlas(meadowAtlas), 'kit-meadow'), url: meadowUrl },
+  ruins: { kit: checkedKit(parseKitAtlas(ruinsAtlas), 'kit-ruins'), url: ruinsUrl },
+  marsh: { kit: checkedKit(parseKitAtlas(marshAtlas), 'kit-marsh'), url: marshUrl },
+  coast: { kit: checkedKit(parseKitAtlas(coastAtlas), 'kit-coast'), url: coastUrl },
+}
+
+/** A dungeon's biome kit, loaded as the stage's biome kit (its floors and its fights' battle set). */
+export function loadBiomeKit(biome: DungeonBiome): Promise<LoadedKit | null> {
+  const b = BIOME_KITS[biome]
+  return loadKitPage('biome', b.kit, b.url)
+}
 
 /** A kind's kit, loaded once; a page that fails to load leaves the stand-in in place. */
 export function loadKit(kind: KitKind): Promise<LoadedKit | null> {

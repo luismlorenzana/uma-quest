@@ -11,7 +11,7 @@ export {
 export {
   activeParty, fieldOrderOf, freshRun, joinRun, partyOf, partyRun, SPRING_RECHARGE_MS, withLeader, withPartyAt, withPartyRun, type PartyRun,
 } from './save/party'
-export { dungeonInfo, DUNGEONS, FOREST_DUNGEON, type DungeonInfo } from './dungeon/dungeons'
+export { BAND_1_DUNGEONS, BIOME_ROOMS, dungeonInfo, DUNGEONS, FOREST_DUNGEON, roomsOf, type DungeonBiome, type DungeonInfo } from './dungeon/dungeons'
 export { BATCH_1 } from './roster/batch1'
 
 export { batteryPerTenMinutes, MEASUREMENT_MAX_MS, MeasurementParseError, parseMeasurement, type Measurement } from './measure/measurement'
@@ -31,6 +31,7 @@ export {
 } from './world/places'
 
 export { FOREST_ROOMS } from './dungeon/forest-rooms'
+export { COAST_ROOMS, MARSH_ROOMS, MEADOW_ROOMS, RUINS_ROOMS } from './dungeon/band1-rooms'
 export { FLOOR_PLAN, floorProblems, generateDungeon, generateFloor, MAX_ATTEMPTS, SLOT, type Dungeon, type Floor, type FloorRoom } from './dungeon/generate'
 export { fightSeed, mix, rng, type Rng } from './dungeon/rng'
 export { exploreGoal, pathTo, roomAt, stepsFrom, type ExploreGoal } from './dungeon/explore'

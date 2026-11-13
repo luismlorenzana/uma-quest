@@ -6,7 +6,8 @@
 > parses each atlas with `parseKitAtlas`, refuses it if `kitMissing` finds a gap, and hands it to uma-stage, which loads
 > its page once as a texture. A room or dungeon builds on the stand-in until its page arrives, then rebuilds on it; the
 > town waits up to 2.5 s for its kit (in the install, so it usually arrives at once), then builds once. 2.28.0 also holds
-> the four region towns' and four band-1 biomes' kits (Q32, Q33, drawn in code), which Q23 and Q24 build from. The contract is [the kit spec](../design/kits.md). Visual page:
+> the four band-1 biomes' kits (Q33, drawn in code), which band 1's dungeons build on (Q24), and the four region towns'
+> (Q32), which Q23 builds from. The contract is [the kit spec](../design/kits.md). Visual page:
 > [previews/world.html](previews/world.html).
 
 ## The short answer

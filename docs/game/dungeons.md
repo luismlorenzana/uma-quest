@@ -1,8 +1,9 @@
 # Dungeons
 
-> **Status: 2026-11-09, Q10 (D18), Q11 (D22), Q12 (D23) and save v4's runs and growth (Q20, D31).** How a dungeon is
+> **Status: 2026-11-12, Q10 (D18), Q11 (D22), Q12 (D23), save v4's runs and growth (Q20, D31), and band 1's ten dungeons (Q24, D63).** How a dungeon is
 > generated (five floors from a seed and a biome's room designs, every room reachable) and how a run plays: the world map →
-> **The forest** (`warrior-1a`), built from ChatGPT's forest kit (Q7, pinned by Q37). Foes are stand-ins until ChatGPT's Q16; rewards follow the design spec (Q17) as its packets land. Visual page: [previews/dungeons.html](previews/dungeons.html).
+> any of band 1's ten (`/dungeon/:id`), each on its biome's kit from uma-art 2.28.0: the forest's two on ChatGPT's painted
+> forest kit (Q7), the meadow, ruins, marsh and coast on their code-drawn kits (Q33). Foes are stand-ins until ChatGPT's Q16; rewards follow the design spec (Q17) as its packets land. Visual page: [previews/dungeons.html](previews/dungeons.html).
 
 ## The short answer
 
@@ -81,6 +82,50 @@ room; every room's decoration spots get the kit's decorations.
 
 **Randomness** is one seeded generator (Mulberry32) from the dungeon's seed, the floor and the attempt. **A fight's seed**
 is `fightSeed(dungeon seed, floor, fight number)`, so a run reopened from its save meets the same foes (DN7, Q11).
+
+## Band 1's ten dungeons (Q24)
+
+Each has one seed for good (SP38) and its level, weapon kind, biome and name from the world's places
+([map.md](map.md)); its five floors are its biome's generator output, tested sound.
+
+| Dungeon | Lv | Biome | Weapon kind | Name | Kit |
+|---|---|---|---|---|---|
+| `warrior-1a` | 1 | forest | greatsword | The forest | `kit-forest` (painted) |
+| `spellblade-1a` | 2 | meadow | katana | The meadow | `kit-meadow` |
+| `mage-1a` | 3 | ruins | fire tome | The old school | `kit-ruins` |
+| `summoner-1a` | 4 | marsh | bow | The bog | `kit-marsh` |
+| `healer-1a` | 5 | coast | lance | The tide shore | `kit-coast` |
+| `warrior-1b` | 6 | forest | axe | The thicket | `kit-forest` (painted) |
+| `spellblade-1b` | 7 | meadow | lightning tome | The storm fields | `kit-meadow` |
+| `mage-1b` | 8 | ruins | ice tome | The cold cloister | `kit-ruins` |
+| `summoner-1b` | 9 | marsh | dark tome | The gloom fen | `kit-marsh` |
+| `healer-1b` | 10 | coast | light tome | The pearl strand | `kit-coast` |
+
+- **One screen for all ten:** `/dungeon/:id` builds its biome's floors on its biome's kit, at its level, on its seed; the
+  prompts and the cleared dialog name it (**Leave the meadow**, **The meadow is cleared**); measurements' scenes are
+  `<id>-<floor>`. An unbuilt id goes to the map, and a party with a run open in another dungeon goes back to that run (one
+  run a party, SP36); **End the run** in the pause menu closes one.
+- **Foes until Q25:** every dungeon fields the forest's fights at its floors' levels (SP32: *L* − 1, *L*, *L* + 1), on
+  stand-in bodies. **The balance bar** holds at all ten levels: a party on curve wins at least 80% of 200 random fights and
+  its mini-boss and boss on three seeds.
+- **On the map:** the ten are built; the forest and the thicket are one tap from the Warrior town, and the other eight open
+  once Q23 builds their region's town.
+
+## Each biome's designs (Q24)
+
+Written like the forest's ([band1-rooms.ts](../../packages/domain/src/dungeon/band1-rooms.ts), one shared helper,
+[room-plan.ts](../../packages/domain/src/dungeon/room-plan.ts)), each in the forest's mix: 4 start, 4 end and 2 boss rooms,
+then a large one, a rest room, a small corridor, a bend and the rest; every socket at level 0; rooms up to 16 × 16.
+
+| Biome | Rooms | Its features |
+|---|---|---|
+| **meadow** | 16 | Open rooms, hedge rows as walls, low ledges, streams as void |
+| **ruins** | 18 | Broken walls, daises up stairs, pillars, collapsed floor as void |
+| **marsh** | 16 | Boardwalks over water (void), reed beds as walls, raised hummocks |
+| **coast** | 16 | Rock shelves (raised), wrecks as walls, tide pools as void |
+
+The generator is the slice's, over each biome's designs: tested on 500 seeds a biome (2,500 floors each), every tile and
+piece reachable, never on its last attempt.
 
 ## The forest's designs
 

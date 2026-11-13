@@ -1,4 +1,4 @@
-// The dungeon screen (Q11, R12): a run through the forest's five floors on the turned stage. The field is Q4–Q6's engine on
+// The dungeon screen (Q11, R12; any band-1 dungeon by id since Q24): a run through a dungeon's five floors on the turned stage. The field is Q4–Q6's engine on
 // Q10's floors; the rules are the run director's (director.ts) and the domain's; this screen draws the slice's own HUD and
 // menus over the canvas (SL10), opens each fight on Q9's fight screen, saves every change to the run and records each
 // floor as it's played (R17). Q12 adds the chapter's boss scene, chests paying into the save's gold and bag, and items on
@@ -6,7 +6,7 @@
 // Loaded on demand with three.js (N1).
 import { Button, readPref, Sheet, writePref } from '@luismlorenzana/uma-kit/ui'
 import {
-  activeParty, chapterState, dueScene, expToNext, fieldOrderOf, FOREST_ROOMS, generateDungeon, ITEM_IDS, partyRun, STAND_IN_CHAPTER, withFlag, type ItemId,
+  activeParty, chapterState, dueScene, DUNGEONS, expToNext, fieldOrderOf, generateDungeon, isBuilt, ITEM_IDS, partyRun, roomsOf, STAND_IN_CHAPTER, withFlag, type DungeonInfo, type ItemId,
   type PartyRun,
 } from '@quest/domain'
 import {
@@ -25,9 +25,9 @@ import { changeSave, saveRun, useGame } from '../save/game'
 import { BATCH_1, BATCH_SETS } from '../sprites/batch1'
 import { KEY_SETS } from '../sprites/keySets'
 import { capture, initialSaver, standalone, ToggleRow, StageEngine, BUTTON_SIZE, STILL, TurnedStage, type StageLayout, useFieldInput } from '@luismlorenzana/uma-stage'
-import { loadKit } from '../stage/world/kits'
+import { loadBiomeKit } from '../stage/world/kits'
 import { useScenes } from '../story/useScenes'
-import { FOREST, RunDirector, type DirectorUi, type FightRequest, type FloorStat } from './director'
+import { dungeonWords, leaveWords, RunDirector, type DirectorUi, type FightRequest, type FloorStat } from './director'
 
 const FightScreen = lazy(() => import('../fight/FightScreen'))
 /** "EXP 40 / 152 · JP 90": toward her next level, and her unspent Job Points. */
@@ -52,13 +52,17 @@ export default function DungeonScreen() {
   // The party stands on its outfits' own stats (Q20): the field waits for them, once, so a run never changes them midway.
   const outfits = useOutfitStats()
   useEffect(() => { void loadOutfitStats() }, [])
-  // Only built dungeons have a screen (Q22); any other id goes to the map.
-  if (id !== FOREST.id) return <Navigate to="/map" replace />
+  // Only built dungeons have a screen (Q22, Q24); any other id goes to the map.
+  const info = id && isBuilt(id) ? DUNGEONS[id] : undefined
+  if (!info) return <Navigate to="/map" replace />
+  // A party with a run open elsewhere goes back to it (one run a party, SP36).
+  const open = save && activeParty(save)?.run
+  if (open && open.dungeonId !== info.id) return <Navigate to={`/dungeon/${open.dungeonId}`} replace />
   if (!save || !outfits) return <div className="fixed inset-0 flex items-center justify-center bg-page text-ink-soft">Loading</div>
-  return <TurnedStage>{(layout) => <Field layout={layout} />}</TurnedStage>
+  return <TurnedStage>{(layout) => <Field key={info.id} layout={layout} info={info} />}</TurnedStage>
 }
 
-function Field({ layout }: { layout: StageLayout }) {
+function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const save = useGame((g) => g.save)!
@@ -90,18 +94,18 @@ function Field({ layout }: { layout: StageLayout }) {
     const current = useGame.getState().save
     const party = current && activeParty(current)
     if (!canvas.current || !current || !party) return
-    // A reopened run starts at its last waystone (DN18); none open starts a new one on the forest's own seed (SP38).
+    // A reopened run starts at its last waystone (DN18); none open starts a new one on the dungeon's own seed (SP38).
     const stored = partyRun(current, party.id)
-    let opened = stored ?? newRun(current, party.id, FOREST.id, currentBuild())
+    let opened = stored ?? newRun(current, party.id, info.id, currentBuild())
     if (opened.floor !== opened.waystone) opened = changeFloor(opened, opened.waystone)
     if (!stored || opened.floor !== stored.floor) void saveRun(opened)
-    // The forest is a reached place on the world map (CM24).
-    void changeSave((s) => (s.story.places.includes(FOREST.id) ? s : { ...s, story: { ...s.story, places: [...s.story.places, FOREST.id] } }))
+    // The dungeon is a reached place on the world map (CM24).
+    void changeSave((s) => (s.story.places.includes(info.id) ? s : { ...s, story: { ...s.story, places: [...s.story.places, info.id] } }))
     setRun(opened)
     const e = new StageEngine(canvas.current, { saver: initialSaver() })
     engine.current = e
-    // The forest's art (Q7, Q37): the floor builds on the stand-in until the kit's page loads, then rebuilds on it.
-    void loadKit('biome').then((kit) => { if (kit && engine.current === e) e.setKit('biome', kit) })
+    // Its biome's kit (Q7, Q37; Q33, Q24): the floor builds on the stand-in until the kit's page loads, then rebuilds on it.
+    void loadBiomeKit(info.biome).then((kit) => { if (kit && engine.current === e) e.setKit('biome', kit) })
     const order = fieldOrderOf(party)
     e.setPartyOrder(order)
     e.resize(layout.width, layout.height, window.devicePixelRatio || 1)
@@ -118,7 +122,7 @@ function Field({ layout }: { layout: StageLayout }) {
         setMenu(null)
         // The chapter's boss meets the party with its scene first (CM26), then the fight.
         const story = useGame.getState().save?.story
-        const scene = request.kind === 'boss' && story ? dueScene(CHAPTER, story, { place: FOREST.id, trigger: { kind: 'boss' } }) : null
+        const scene = request.kind === 'boss' && story ? dueScene(CHAPTER, story, { place: info.id, trigger: { kind: 'boss' } }) : null
         if (!scene) { e.stop(); setFight(request); return }
         void playScene.current(scene, setFlag).finally(() => { e.stop(); setFight(request) })
       },
@@ -157,7 +161,7 @@ function Field({ layout }: { layout: StageLayout }) {
         }))
       } catch { /* a record that can't be kept never stops the run */ }
     }
-    const dungeon = generateDungeon({ id: opened.dungeonId, biome: FOREST.biome, level: FOREST.level, seed: opened.seed, designs: FOREST_ROOMS })
+    const dungeon = generateDungeon({ id: opened.dungeonId, biome: info.biome, level: info.level, seed: opened.seed, designs: roomsOf(info) })
     const d = new RunDirector(e, dungeon, opened, ui, (kind) => standInFoe(FOE_BODY[kind][0], FOE_BODY[kind][1]),
       { encounters: initialEncounters(), clock: () => Date.now(), iso: () => new Date().toISOString(), build: currentBuild })
     director.current = d
@@ -320,7 +324,7 @@ function Field({ layout }: { layout: StageLayout }) {
           <Button variant="secondary" size="sm" onClick={() => setMenu('party')}>Party</Button>
           <ToggleRow label="Encounters" on={encounters === 'normal'} value={encounters === 'normal' ? 'Normal' : 'Half'} onChange={(on) => setEncounters(on ? 'normal' : 'half')} />
           <ToggleRow label="Battery saver" on={saver} onChange={setSaver} />
-          <Button variant="secondary" size="sm" onClick={() => leaveRun(false)}>Leave the forest</Button>
+          <Button variant="secondary" size="sm" onClick={() => leaveRun(false)}>{leaveWords(info.id)}</Button>
           <Button variant={ending ? 'destructive' : 'secondary'} size="sm" onClick={() => (ending ? leaveRun(true) : setEnding(true))}>{ending ? 'Tap again to end the run' : 'End the run'}</Button>
         </div>
       </Sheet>
@@ -362,10 +366,10 @@ function Field({ layout }: { layout: StageLayout }) {
 
       {cleared && run && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/55" onPointerDown={(ev) => ev.stopPropagation()}>
-          <div className="flex w-80 flex-col gap-3 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Forest cleared">
-            <p className="font-display text-xl font-bold">The forest is cleared</p>
+          <div className="flex w-80 flex-col gap-3 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Dungeon cleared">
+            <p className="font-display text-xl font-bold">{dungeonWords(info.id).replace(/^the /, 'The ')} is cleared</p>
             <p className="text-sm text-ink-soft">{run.fightCount} fights · its chests gave {found.gold} gold and {found.tonics} tonic{found.tonics === 1 ? '' : 's'}</p>
-            <Button onClick={() => leaveRun(true)}>Leave the forest</Button>
+            <Button onClick={() => leaveRun(true)}>{leaveWords(info.id)}</Button>
           </div>
         </div>
       )}

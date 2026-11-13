@@ -115,9 +115,12 @@ export function isTravellable(id: string, reached: readonly string[]): boolean {
   return r.has(id) || WORLD_LINKS.some(([a, b]) => (a === id && r.has(b)) || (b === id && r.has(a)))
 }
 
-/** The places the game has built so far: a town with its design, a dungeon with its designs and data. Q23 and Q24 add
- * band 1's others. */
-export const BUILT_PLACES: ReadonlySet<string> = new Set(['warrior-1', 'warrior-1a'])
+/** The places the game has built so far: a town with its design, a dungeon with its designs and data. Q24 built band 1's
+ * ten dungeons; Q23 adds the Hub and the four region towns. */
+export const BUILT_PLACES: ReadonlySet<string> = new Set([
+  'warrior-1',
+  'warrior-1a', 'spellblade-1a', 'mage-1a', 'summoner-1a', 'healer-1a', 'warrior-1b', 'spellblade-1b', 'mage-1b', 'summoner-1b', 'healer-1b',
+])
 
 /** Whether a place is open: built, so a party can go there. */
 export const isBuilt = (id: string): boolean => BUILT_PLACES.has(id)

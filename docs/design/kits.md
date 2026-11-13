@@ -167,7 +167,7 @@ A **town design** (`TownDesign`, parsed by `parseTownDesign`) uses the same grid
 `apps/web/src/stage/world/standInKit.ts` draws both kits in code to this spec (flat colours and simple marks, no art).
 **The forest's is replaced by Q7's kit** (uma-art 2.23.0, pinned by Q37, D30) and stays only as the fallback while its
 page loads or offline before it was ever fetched; **the town's is replaced by Q15's kit** (pinned by Q38, D60, at
-uma-art 2.28.0) the same way. Both stand-ins now live in uma-stage (`standInKitAtlas`, ST1); they still name a town's
+uma-art 2.28.0) the same way, and **the meadow, ruins, marsh and coast by Q33's code-drawn kits** (Q24, D63). Both stand-ins now live in uma-stage (`standInKitAtlas`, ST1); they still name a town's
 `stall` and `flowers`, so a town on the stand-in shows no market stall or flower boxes until its kit arrives. The test room and test town were built
 from them: a forest hall with a raised back, stairs, a
 drop, pillars and every dungeon piece; and a town corner with an inn, a house, a shop, a square, a well and a terrace.

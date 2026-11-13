@@ -3,7 +3,7 @@
 // the Spring, chests, waystones), runs Auto-explore and takes each fight's result. The run changes only through the
 // domain's rules, and the screen saves each change. From Q20 it plays the active party's run, each Uma as her own traveler
 // (the screen's builder), and a win pays growth through the screen. No three.js and no React: tested with a stand-in field.
-import { exploreGoal, FOREST_DUNGEON, roomAt, type Dungeon, type Floor, type Grid, type PartyRun, type Tile } from '@quest/domain'
+import { exploreGoal, FOREST_DUNGEON, placeName, roomAt, type Dungeon, type Floor, type Grid, type PartyRun, type Tile } from '@quest/domain'
 import {
   afterFight, beatFoe, castOnRun, changeFloor, drinkSpring, fillDanger, floorLevel, isBeaten, nextFightSeed, openChest, partyLow, roomId, runAllies,
   runCarry, runCleared, seeRoom, springLeftMs, touchWaystone, type BattleAlly, type ChestReward, type Encounters, type FightCarry, type FightKind,
@@ -14,6 +14,11 @@ import { besideTile, floorPieces, pieceNear, reachOf, type Piece } from './piece
 
 /** The forest dungeon of the slice: the Warrior zone's easier one, Lv 1, on its one seed (SL4, CM25, SP38). */
 export const FOREST = FOREST_DUNGEON
+
+/** A dungeon's name in a sentence: "the meadow" (Q24). */
+export const dungeonWords = (id: string): string => placeName(id).replace(/^The /, 'the ')
+/** The way out from floor 1: "Leave the meadow". */
+export const leaveWords = (id: string): string => `Leave ${dungeonWords(id)}`
 /** How near a piece the leader must stand for Interact, in tiles. */
 export const REACH = 1.5
 /** Walking this near a waystone touches it (DN16). */
@@ -208,7 +213,7 @@ export class RunDirector {
   prompt(now: number): string | null {
     const p = this.near()
     if (!p) return null
-    if (p.kind === 'entrance') return this.floor.floor === 1 ? 'Leave the forest' : 'Go up'
+    if (p.kind === 'entrance') return this.floor.floor === 1 ? leaveWords(this.dungeon.id) : 'Go up'
     if (p.kind === 'exit-down') return 'Go down'
     if (p.kind === 'chest') return 'Open'
     if (p.kind === 'waystone') return 'Waystone'
