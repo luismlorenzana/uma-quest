@@ -1,6 +1,6 @@
 # Q61 — Adult weapons for every kind, and lances and bows on their own poses
 
-**M1 · Part A: uma-platform `scripts/pixel-art` · a uma-platform Claude session (code-drawn art) · M · Part B: uma-quest ·
+**Content lane (traveler art) · Part A: uma-platform `scripts/pixel-art` · a uma-platform Claude session (code-drawn art) · M · Part B: uma-quest ·
 Claude · S · Needs: A: nothing; B: A, and Q46 batch 3's family poses · Unblocks: every class and weapon change shown in
 fights**
 
@@ -38,5 +38,5 @@ every tome is the same book (`keyWeaponKind` in `apps/web/src/sprites/keys.ts`).
 ## Deliver
 
 A: commits to uma-platform's `main` with a P-decision. B: commit to uma-quest's `main` (`feat(fights): …`) and watch the
-deploy; in the same commit delete this packet, remove its row from [the roadmap](../roadmap.md#m1-out-of-the-sandbox),
+deploy; in the same commit delete this packet, remove its row from [the roadmap](../roadmap.md#content-landing-all-along),
 and update [fights.md](../technical/fights.md) where it says a lance or a bow swings.

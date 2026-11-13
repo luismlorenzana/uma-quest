@@ -1,6 +1,6 @@
 # Q16 — The baseline enemies, end to end
 
-**M1 · Three parts, in order · A: the uma-platform session · B: ChatGPT · C: uma-quest (Claude) · L · Needs: the enemy art
+**Content lane (enemies) · Three parts, in order · A: the uma-platform session · B: ChatGPT · C: uma-quest (Claude) · L · Needs: the enemy art
 review ✓ · Unblocks: Q39 (the pipeline, from what this proves), Q34 (band 1's enemies), Q25 (band 1's encounters), M1's
 phone play on real foes**
 
@@ -177,5 +177,5 @@ pipeline that adds the rest (Q39) is built on something proven.
   done in the table above with a one-line uma-quest pull request.
 - **B:** the publish, a P-decision; mark part B done the same way.
 - **C:** commit to `main` (`feat(fight): …`) and watch the deploy. As the last part, delete this packet in the same
-  commit and remove its row from [the roadmap](../roadmap.md#m1-out-of-the-sandbox), with
+  commit and remove its row from [the roadmap](../roadmap.md#content-landing-all-along), with
   [game.md](../game.md#stand-ins) (and its page) updated.

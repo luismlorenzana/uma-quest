@@ -1,6 +1,6 @@
 # Q46 (batch 3) — Adult keys: wave 3's five, and the thrust and shot poses
 
-**M5 (the cast's art batches; it also feeds Q61 in M1) · uma-platform's private authoring
+**Content lane (traveler art; it also feeds Q61) · uma-platform's private authoring
 (`content/authoring/traveler-keys/`) · ChatGPT (character art only) · L · Needs: nothing open (the key pack exists and
 fights play it; batches 1 and 2 are done) · Unblocks: wave 3 in fights, and lances and bows played on their own poses
 (Q61's part B)**
@@ -61,5 +61,5 @@ lance or a bow swings like a sword.
 ## Deliver
 
 Private authoring and the source-art release; in uma-quest, one pull request that deletes this packet, names the
-release, and updates the [roadmap](../roadmap.md#m5-the-cast-ongoing)'s lines for it (M5's current batch, Q61's Needs).
+release, and updates the [roadmap](../roadmap.md#content-landing-all-along)'s lines for it (the traveler-art lane's current batch, Q61's Needs).
 A Claude session then rebuilds the key pack (`tools/traveler-keys/pack.mjs`, `publish.mjs`) as Q61's part B.

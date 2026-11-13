@@ -1,6 +1,6 @@
 # Q39 — The enemy pipeline: adding Regulars, Keys and Bosses
 
-**M1 · uma-platform's private authoring and tools · Claude (a uma-platform session; uma-platform P126) · M · Needs: Q16
+**Content lane (enemies) · uma-platform's private authoring and tools · Claude (a uma-platform session; uma-platform P126) · M · Needs: Q16
 (the baseline proves every step once) · Unblocks: Q34 (band 1's enemies, batch by batch), every later band's enemies
 (M3's Q76)**
 
@@ -95,5 +95,5 @@ townsfolk batches copy UA11. Adding enemies then needs no new code in uma-quest,
 ## Deliver
 
 A pull request in uma-platform, merged (`feat(sprites): …`); a P-decision there (fetch `main` first). In uma-quest:
-delete this packet and remove its row from [the roadmap](../roadmap.md#m1-out-of-the-sandbox), as a one-line pull request
+delete this packet and remove its row from [the roadmap](../roadmap.md#content-landing-all-along), as a one-line pull request
 you merge yourself.

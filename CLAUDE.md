@@ -2,6 +2,9 @@
 
 - Before working here, read the cross-game plan in the sibling repo: `../uma-platform/docs/architecture.md`,
   `roadmap.md` and `decisions.md` (also on GitHub at `luismlorenzana/uma-platform`).
+- **The game is built whole and content lands into it as data** (the roadmap's principle): story packs from the story
+  session, enemies and traveler art as they're published, each slot on a placeholder until then. The story session owns
+  the story entirely; the game only says which files it reads ([Q87](docs/tasks/Q87-story-opening.md)–[Q89](docs/tasks/Q89-story-chapters.md)).
 - **Three docs say what this game is and where it's going:**
   - [docs/game.md](docs/game.md): every rule the game plays by today, written from the code. A rule change updates it in
     the same commit.
@@ -9,7 +12,7 @@
   - [docs/technical/](docs/technical/): how it's built (architecture, stage, world, sprites, fights, dungeons, story,
     album, infrastructure).
 - **Packets** live in [docs/tasks/](docs/tasks/README.md), one per roadmap item, written ahead of the milestone. Ids continue
-  the roadmap's (it reserves Q62–Q84); the next new id is Q85.
+  the roadmap's; the next new id is Q90.
 - **There is no decision log.** A rule lives in game.md, a plan call in the roadmap, a packet's choices in its packet and
   its commit message. Old ids in code comments (D, SP, CM, DN, NG, SL, R and finished Q ids) point at retired docs in git
   history: drop them when you touch that code.

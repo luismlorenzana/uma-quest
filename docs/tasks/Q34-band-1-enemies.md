@@ -1,6 +1,6 @@
 # Q34 — Band 1's enemies, batch by batch
 
-**M1 · uma-platform's private authoring · ChatGPT · L · Needs: Q39 (the pipeline and its two templates) · Unblocks: Q25's
+**Content lane (enemies) · uma-platform's private authoring · ChatGPT · L · Needs: Q39 (the pipeline and its two templates) · Unblocks: Q25's
 encounters on real foes, Q69 (wave 1's chapter 1 bosses)**
 
 > This packet is a plan of batches: each row becomes its own copy of Q39's templates in uma-platform's handoff when it
@@ -77,4 +77,4 @@ Placed, and record it in the table below.
 
 Each batch: its uma-platform packet's own delivery (a P-decision there) and the one-line uma-quest pull request placing
 it, which fills its row above. After the last batch: delete this packet and remove its row from
-[the roadmap](../roadmap.md#m1-out-of-the-sandbox), as a one-line pull request you merge yourself.
+[the roadmap](../roadmap.md#content-landing-all-along), as a one-line pull request you merge yourself.

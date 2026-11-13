@@ -4,6 +4,10 @@
 stand (uma-platform P113–P116); best after the owner ranks the new boss boards · Before: Q69 (wave 1's chapter 1s and
 their bosses) · Unblocks: Q69's boss picks, M3's chapters 2–5 (Q78), Q34's chapter-boss rule**
 
+> **The story session's own.** Written before the owner gave the story session full autonomy (2026-11-13): it's that
+> session's note to keep, change or drop, not a requirement from the game. What the game reads is
+> [Q88](Q88-story-cast-file.md), [Q87](Q87-story-opening.md) and [Q89](Q89-story-chapters.md).
+
 > From uma-platform's TA3. Wave 1 doesn't change: its five travelers, their bibles and batch 1's sprites stay as they
 > are.
 
@@ -28,8 +32,8 @@ own docs (the roadmap), with tiers.md as the brief.
 - The private `content/authoring/tiers/plan.json` in uma-platform: the boards in authoring order and the career numbers.
   **Only counts are copied into git, never a name.**
 - The story plan as it stands: the roadmap's [design still to build](../roadmap.md#the-design-still-to-build) (stories,
-  chapter bosses, the quest log), its [M2](../roadmap.md#m2-band-1-complete-and-tuned) row for Q69 (wave 1's chapter 1s)
-  and [M5](../roadmap.md#m5-the-cast-ongoing) (the waves and the roster); [game.md](../game.md#the-story) (chapters as
+  chapter bosses, the quest log), its [M2](../roadmap.md#the-story-sessions-own) row for Q69 (wave 1's chapter 1s)
+  and [M5](../roadmap.md#content-landing-all-along) (the waves and the roster); [game.md](../game.md#the-story) (chapters as
   built); and the story cast planned in the sandbox, [story-cast.md](../design/story-cast.md).
 - [The enemy art review](../design/enemy-art-review.md) (EN1: enemies from the tier boards), [Q34](Q34-band-1-enemies.md)'s
   chapter-boss rule, and the save as built ([architecture.md](../technical/architecture.md#the-save): travelers keyed by
@@ -54,7 +58,7 @@ it into the roadmap.
 
 1. Read the boards' counts from `plan.json` (counts only) and recompute the career table by tier.
 2. Revise the roadmap's story plan: each rule this touches in
-   [the design still to build](../roadmap.md#the-design-still-to-build) and [M5](../roadmap.md#m5-the-cast-ongoing)
+   [the design still to build](../roadmap.md#the-design-still-to-build) and [M5](../roadmap.md#content-landing-all-along)
    rewritten in place to the settled call, the numbers and volume recomputed, and its page (`roadmap.html`) with it.
 3. Revise the chapter rules the careers touch (residents, chapter 1 bosses, rival bosses, and the chapter rules they
    touch) in the same section, and the milestone rows that carry them (M2's Q69, M3's Q78).

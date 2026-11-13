@@ -1,7 +1,7 @@
 # Q25 — Band 1's encounters
 
-**M1 · uma-quest · Claude · M · Needs: Q16 part C (the key-pose player, slots and `encounters.ts`); band 1's ten dungeons
-are built · Unblocks: Q69 (wave 1's chapter 1s and their bosses), Q70's play**
+**Content lane (enemies) · uma-quest · Claude · M · Needs: [Q86](Q86-enemies-land-as-data.md) (slots and pools as data), Q16 part C
+(the key-pose player); band 1's ten dungeons are built · Unblocks: Q69 (wave 1's chapter 1s and their bosses), Q70's play**
 
 > The characters come from master data (Q16, Q34); this packet gives every band-1 dungeon its fights.
 
@@ -51,7 +51,7 @@ balance at each level, and their pools in `encounters.ts`, which Q34's batches f
   dealt ones.** A weakness belongs to the slot, so a face drawn later never changes a fight.
 - **Elements by slot** from the dungeon's kind and biome (each a fixed table in the domain), so foes match their place
   whoever's face they wear.
-- **Pools:** `encounters.ts` keeps every dungeon's Boss, Keys and Regulars by numeric id, filled by Q34's batches; an
+- **Pools (as data since [Q86](Q86-enemies-land-as-data.md), not `encounters.ts` in git):** every dungeon's Boss, Keys and Regulars by numeric id, filled by Q34's batches as they publish; an
   empty or unpublished slot draws the code-drawn stand-in (`fight/foeSets.ts`), so every dungeon plays from this packet
   on.
 - **The balance bar** (`packages/domain/src/dungeon/dungeons.test.ts`), at each dungeon's level on its own slots: a
@@ -79,4 +79,4 @@ balance at each level, and their pools in `encounters.ts`, which Q34's batches f
 ## Deliver
 
 Commit to `main` (`feat(fight): …`) and watch the deploy; in the same commit delete this packet and remove its row from
-[the roadmap](../roadmap.md#m1-out-of-the-sandbox).
+[the roadmap](../roadmap.md#content-landing-all-along).

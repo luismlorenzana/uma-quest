@@ -4,6 +4,10 @@
 tag); the owner's read of the World page and 1068's new road, or the owner's go (ST6b) · Before: the other fifteen (ST8)
 and scenes on the new shape (ST9) · Unblocks: wave 1's chapter 1 scenes on the new shape (Q69)**
 
+> **The story session's own.** Written before the owner gave the story session full autonomy (2026-11-13): it's that
+> session's note to keep, change or drop, not a requirement from the game. What the game reads is
+> [Q88](Q88-story-cast-file.md), [Q87](Q87-story-opening.md) and [Q89](Q89-story-chapters.md).
+
 > Written from [the Story Sandbox design](../design/story-sandbox.md), step ST7.
 
 ## Why
@@ -51,5 +55,5 @@ against 1068, which 1068's chapter 2 already tells from the other side.
 ## Deliver
 
 Code changes, if any, to `main` (`feat(stories): …`); content stays private. In the same commit delete this packet and
-remove its row from [the roadmap](../roadmap.md#m2-band-1-complete-and-tuned); write the next packet ahead (wave 1's
+remove its row from [the roadmap](../roadmap.md#the-story-sessions-own); write the next packet ahead (wave 1's
 chapter 1 scenes on the new shape, or wave 2's rewrites), and ask the owner in one line to read wave 1's new roads.

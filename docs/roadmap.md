@@ -1,7 +1,7 @@
 # The roadmap: from sandbox to a full game
 
 > **2026-11-13.** Where uma-quest stands, what "a full game" means for it, and the work in order. The game as it plays today is
-> [game.md](game.md); each piece of work becomes a packet in [tasks/](tasks/) before it starts. Visual page:
+> [game.md](game.md); each piece of work becomes a packet in [tasks/](tasks/README.md) before it starts. Visual page:
 > [roadmap.html](roadmap.html).
 
 ## Where it stands
@@ -12,125 +12,137 @@ a sandbox is what still stands in for content and polish:
 
 | Sandbox today | Why it's a sandbox |
 |---|---|
+| A new account starts with batch 1 already in a party | There's no opening, no choice of party and no way to grow the roster |
 | Stand-in foes in every dungeon | No dungeon has its own cast, art or weaknesses yet |
-| One stand-in chapter | The story, the game's reason to travel, isn't in the game |
-| No title, no first-run, no sound | It opens on Home with sync details; nothing teaches it; it's silent |
+| One stand-in chapter | The story isn't in the game, and there's no path for it to arrive |
+| No title, no sound, no settings | It opens on Home with sync details, and it's silent |
 | The test room, `?debug`, the measured play | Development tools sit beside the game |
-| Unmeasured numbers | Prices, pay and EXP come from the design and have never been tuned on real play |
 | Band 1 only | Bands 2–5 (Lv 11–50) are on the map, closed |
-| Ten travelers | The roster is two a Way of the hundred planned |
+| Unmeasured numbers | Prices, pay and EXP come from the design and have never been tuned on real play |
 
 ## What "a full game" means here
 
-**The call: a complete, polished private game, not a public release.** The cast, names and art derive from the original
-game's master data, which stays private (the repo, the content bucket and the owner-only sign-in exist for that). A
-public release would need an original cast, original art and names, and a legal read, which is a different project; it's
-listed as an option at the end, not planned.
+**A complete, polished private game, not a public release.** The cast, names and art derive from the original game's
+master data, which stays private (the repo, the content bucket and the owner-only sign-in exist for that). A public
+release would need an original cast, original art and names, and a legal read, which is a different project; it's listed
+as an option at the end, not planned.
 
-So "full" means:
+So "full" means **complete** (five bands to Lv 50, all 25 towns and 50 dungeons, the whole cast of 100 recruitable),
+**a game, not a tool** (a title, a lean opening, sound, settings, no developer surfaces in the way), **tuned** (numbers
+from measured play), **dependable** (saves that never lose progress, error reports, backups, release notes), and
+**playable by invited players** if the owner wants, still private.
 
-1. **Complete:** five bands to Lv 50, all 25 towns and 50 dungeons with their own foes, the story's chapters, the roster
-   filling to 100 as art lands.
-2. **A game, not a tool:** a title, a first run that teaches by playing, sound, settings, and no developer surfaces in
-   the player's way.
-3. **Tuned:** numbers set from measured play, a balance bar held by tests at every band.
-4. **Dependable:** saves that never lose progress, error reports, alerts, backups, a release process with notes.
-5. **Playable by invited players** (an allowlist beside the owner) if the owner wants, each with their own save, still
-   private.
+## The principle: the game is complete, and content lands into it
+
+Story is written long-form and enemy art takes a while, so **the game is built whole first, on plain placeholders, and
+content lands into it as data while it's played**. Nothing waits on content, and no content waits on a release.
+
+| Content | Who makes it | What stands in until it lands | How it lands |
+|---|---|---|---|
+| **The cast** (the 100 travelers, their Ways, starting classes, intros, where they wait) | The story session | The ten travelers the game knows | `cast.json` in the story pack |
+| **The opening** | The story session | Three plain narrated lines | `opening.json` in the story pack |
+| **Chapters, scenes, recruit lines** | The story session | "Not written yet" in the quest log; one plain line on recruiting | Files in the story pack, one a chapter |
+| **Place names** | The story session, the owner's approval | "Mage 3 town", "Mage 3, Lv 21" and band 1's working names | `world.json` in the story pack ([Q55](tasks/Q55-world-pack-into-the-game.md)) |
+| **Enemies** (each dungeon's cast and its art) | uma-platform session · ChatGPT | Stand-in foe cards on every slot, fighting at full strength | Pools and enemy keys as published data ([Q86](tasks/Q86-enemies-land-as-data.md)) |
+| **Traveler art** (field sprites, adult keys) | ChatGPT | A stand-in figure on the field; master data's bust in menus | Master data's sprites and the private key pack, by outfit id |
+
+**Landing rules,** the same for every lane:
+- **Read at run time and checked.** A file that doesn't parse is skipped and named in the dev log; it never breaks the
+  game or a save. What landed shows the next time the app opens.
+- **Stable ids carry progress.** The save keeps only ids (a chapter's id, an outfit, a place, a flag), so content can be
+  rewritten without touching a save. A chapter changed after it was played stays played.
+- **Story unlocks story, never mechanics.** Chapters, scenes, intros, lines and names arrive; levels, travel, the
+  roster, fights and growth never wait on them.
 
 ## The milestones
 
 ```
-M1 Out of the sandbox ──► M2 Band 1, complete and tuned ──► M3 Bands 2–5, to Lv 50 ──► M4 Release quality ──► M5 The cast (ongoing)
-   foes, story, title,        wave 1's chapter 1s,             20 towns, 40 dungeons,       on-device budgets,        waves 2–20,
-   sound, settings            measured play, balance           branches, chapters 2–5        ops, invited players      roster to 100
+M1 A new game, start to finish ──► M2 The whole world ──► M3 Tuned ──► M4 Release quality
+   opening, Choose five, recruiting,    bands 2–5 on           measured play,   budgets, ops, invited
+   story packs, enemies as data,        placeholders,          balance to       players, accessibility,
+   chapters, title, sound, settings     the ladder's top       Lv 50            releases
+
+Content lands all along: the cast, the opening, chapters, names, enemies, traveler art
 ```
 
-Each milestone ends with a phone play by the owner. Packets are written ahead, one milestone at a time; ids continue
-from Q62. When a piece lands, its row leaves this page and [game.md](game.md) describes it.
+Each milestone ends with a phone play by the owner. Its packets are written before it starts; when a piece lands, its row
+leaves this page and [game.md](game.md) describes it.
 
-### M1: out of the sandbox
+### M1: a new game, start to finish, ready for content
 
-The goal: a new save opens on a title, plays band 1 against real foes with sound, and nothing on screen is a tool.
-
-| Id | Work | Who | Needs |
-|---|---|---|---|
-| [Q16](tasks/Q16-baseline-enemies.md) | The forest's cast end to end: format and master data (A), drawn (B), fought (C) | uma-platform session · ChatGPT · Claude | — |
-| [Q39](tasks/Q39-enemy-pipeline.md) | The enemy pipeline: stages, gates, batch tools and templates | Claude in a uma-platform session | Q16 |
-| [Q34](tasks/Q34-band-1-enemies.md) | Band 1's other nine casts, in batches through the pipeline | ChatGPT | Q39 |
-| [Q25](tasks/Q25-band-1-encounters.md) | Every band-1 dungeon's encounters: slots, dealt weaknesses, pools | Claude | Q16 part C |
-| Q62 | **Chapters as private content:** chapter files in the content bucket, served to the signed-in player, flags kept per lead | Claude | — |
-| Q63 | **The quest log:** each member's next chapter, its town and suggested level, and why it waits | Claude | Q62 |
-| Q64 | **Title and first run:** a title screen (Continue, New game, Settings), Home's sync details moved to Settings, a first run that walks the Warrior town and the forest with short prompts | Claude | — |
-| Q65 | **Sound:** a music bed per place type (town, dungeon, fight, victory) and effects for steps, menus, hits, breaks and level-ups; cheap, original or freely licensed; a volume setting | Claude (code), the owner (picks) | — |
-| Q66 | **Settings:** sound, encounters, sweeps, battery saver, reduced motion, text speed, account and sync, in one screen | Claude | Q64 |
-| Q67 | **Dev surfaces out of the way:** the test room and `?debug` only in development builds or behind an owner switch; the measured play kept for battery checks | Claude | — |
-| Q68 | **The field party at its size:** the stage draws as many walkers as the party has (a "Both apps" request to uma-platform's uma-stage) | uma-platform session, then Claude | — |
-| [Q61](tasks/Q61-adult-weapons.md) | Every weapon kind on its own pose in fights | uma-platform session · Claude | [Q46](tasks/Q46-adult-keys-batch-3.md) |
-
-### M2: band 1, complete and tuned
-
-The goal: band 1 plays as the finished game will, with wave 1's chapter 1s and numbers set from real play.
+The goal: a new save opens on a title, plays a lean opening, chooses five of the whole cast, recruits the rest from the
+map, and every story and enemy slot is in place to fill.
 
 | Id | Work | Who | Needs |
 |---|---|---|---|
-| [Q54](tasks/Q54-wave-1-tournament-shape.md) | Wave 1's stories on the tournament shape | Claude | The owner's read of the counts |
-| [Q55](tasks/Q55-world-pack-into-the-game.md) | The world pack's town and dungeon names and descriptions into the game | Claude | The owner's approval of the names |
-| Q69 | **Wave 1's five chapter 1s** in the game: private scripts, each opening and closing in its town with its dungeon's boss | Claude | Q62, Q25, Q54 |
-| Q70 | **Band 1 measured:** the owner's play of the chapter 1s recorded (runs already record themselves), the numbers written up | Claude, the owner | Q69 |
-| Q71 | **Band 1's balance set:** pay, prices, EXP and foe strength from Q70's numbers; the balance bar re-held | Claude | Q70 |
-| Q72 | **Parcels from uma-farm:** the accept list below, applied to the bag once a day, through uma-post when uma-farm ships it | Claude | uma-farm's parcels |
+| [Q62](tasks/Q62-story-packs.md) | **Story packs:** the pack's files and index in the content bucket, served to the signed-in player, read and checked at run time, each slot with its placeholder; a sandbox export that builds a pack | Claude | — |
+| [Q64](tasks/Q64-new-game.md) | **A new game:** the title, an empty new save, the lean opening, **Choose five** ([design](design/new-game.md)), setting out at the Hub, three hints | Claude | Q62 |
+| [Q85](tasks/Q85-recruitment.md) | **Recruiting the cast:** everyone not on the roster waits at a place on the map; the Recruit panel; the roster is who you recruited | Claude | Q62, Q64 |
+| [Q86](tasks/Q86-enemies-land-as-data.md) | **Enemies land as data:** every dungeon's encounter slots and pools read at run time, stand-in cards until each enemy's keys are published, no app release per batch | Claude | — |
+| [Q63](tasks/Q63-chapters-and-quest-log.md) | **Chapters and the quest log:** the game plays any chapter in the story pack (its lead, its places, its boss), flags per lead, the quest log with "not written yet" | Claude | Q62 |
+| [Q65](tasks/Q65-sound.md) | **Sound:** a music bed per place type and effects, cheap, original or freely licensed; a volume setting | Claude (code), the owner (picks) | — |
+| [Q66](tasks/Q66-settings.md) | **Settings:** sound, encounters, sweeps, battery saver, reduced motion, text speed, account and sync, in one screen | Claude | Q64 |
+| [Q67](tasks/Q67-dev-surfaces.md) | **Dev surfaces out of the way:** the test room and `?debug` only for development builds or behind an owner switch | Claude | — |
+| [Q68](tasks/Q68-field-party-size.md) | **The field party at its size:** the stage draws as many walkers as the party has (a "Both apps" request to uma-stage) | uma-platform session, then Claude | — |
 
-**Story groundwork,** beside M1 and M2, in the Story Sandbox: the story cast (the Ranker's 100 Umas), its three tag sets
-and its eras, circles and relationships are in ([story-cast.md](design/story-cast.md)); next are [Q40](tasks/Q40-careers.md)
-careers, and the balancing pass once the owner has read the counts (the sandbox's Counts page, with a recommendation for each
-imbalance). The cast gives each Uma her Way through her story class; when chapters reach the game (Q62), the roster
-takes its Ways from there.
+### M2: the whole world, on placeholders
 
-### M3: bands 2–5, to Lv 50
-
-The goal: the whole climb for wave 1, Lv 1–50.
+The goal: Lv 1–50 playable end to end, every town and dungeon present, filled as content lands.
 
 | Id | Work | Who |
 |---|---|---|
 | Q73 | **Six biome kits** the outer zones need (cavern, highlands, snowfield, desert, volcano, sky), code-drawn | Claude in a uma-platform session |
 | Q74 | **Room designs** for the six biomes, each generator sound on 500 seeds | Claude |
-| Q75 | **Twenty towns** on the region kits: designs, townsfolk, lines | Claude |
-| Q76 | **Forty dungeons' data and encounters**, band by band, with their enemy batches | Claude · ChatGPT |
+| Q75 | **Twenty towns** on the region kits: designs, townsfolk, generic lines | Claude |
+| Q76 | **Forty dungeons:** their data and encounter slots, on stand-in foes until their casts land | Claude |
 | Q77 | **The class ladder's top:** branches at Rank 20 (swapped free at an inn) with skills at 20, 30 and 40, capstones and masteries at 50, for all eight classes | Claude |
-| Q78 | **Wave 1's chapters 2–5,** private, one band each | Claude |
+
+### M3: tuned
+
+| Id | Work | Who |
+|---|---|---|
+| Q70 | **Measured play:** the owner's play recorded (runs already record themselves), the numbers written up | Claude, the owner |
+| Q71 | **Band 1's balance set** from those numbers: pay, prices, EXP, foe strength; the balance bar re-held | Claude |
 | Q79 | **Balance to Lv 50:** the bar held at every band, prices and pay re-measured | Claude, the owner |
 
 ### M4: release quality
 
-The goal: the game a player can trust, on the phone it's played on.
-
 | Id | Work |
 |---|---|
-| Q80 | **On-device budgets:** frame rate, load times, battery per ten minutes and memory, measured on the owner's phone with a set bar, held in CI where it can be |
-| Q81 | **Errors and alerts:** client error reports, API error alerts, a weekly backup of every save, a restore drill |
+| Q80 | **On-device budgets:** frame rate, load times, battery per ten minutes and memory on the owner's phone, held in CI where it can be |
+| Q81 | **Errors and alerts:** client error reports, API alerts, a weekly backup of every save, a restore drill |
 | Q82 | **Invited players** (if wanted): an allowlist beside the owner, each with their own save, private content still behind sign-in, a free-tier cost table first |
-| Q83 | **Accessibility:** text size, contrast, reduced motion everywhere, every control reachable by touch targets of 44 pt |
-| Q84 | **Releases:** a version on Home, release notes per deploy, a rollback path |
+| Q83 | **Accessibility:** text size, contrast, reduced motion everywhere, touch targets of 44 pt |
+| Q84 | **Releases:** a version on the title, release notes per deploy, a rollback path |
+| Q72 | **Parcels from uma-farm:** the accept list below, applied to the bag once a day, through uma-post when uma-farm ships it |
 
-### M5: the cast (ongoing)
+## Content, landing all along
 
-Waves 2–20: each wave five travelers (one a Way) drawn as sprites and adult keys, and each new character's five chapters
-written, read by the owner before they're scripted. The roster grows to 100, 65 characters' stories in all. Art batches
-continue through uma-platform's pipeline ([Q46](tasks/Q46-adult-keys-batch-3.md) is the current one).
+| Lane | Who | Packets |
+|---|---|---|
+| **The story pack:** the cast, the opening, chapters, recruit lines | The story session, entirely its own call | What the game reads: [Q88](tasks/Q88-story-cast-file.md) the cast file, [Q87](tasks/Q87-story-opening.md) the opening, [Q89](tasks/Q89-story-chapters.md) chapters. Q69 marks the first chapters playing in the game, Q78 the climb's chapters through Lv 50 |
+| **Names** | The story session; the owner approves | [Q55](tasks/Q55-world-pack-into-the-game.md) |
+| **Enemies** | uma-platform session · ChatGPT · Claude | [Q16](tasks/Q16-baseline-enemies.md), [Q39](tasks/Q39-enemy-pipeline.md), [Q34](tasks/Q34-band-1-enemies.md), [Q25](tasks/Q25-band-1-encounters.md) |
+| **Traveler art** | ChatGPT; a uma-platform session | [Q46](tasks/Q46-adult-keys-batch-3.md), [Q61](tasks/Q61-adult-weapons.md), and uma-platform's sprite batches |
+
+### The story session's own
+
+**World building, backgrounds and the stories themselves belong to the story session.** The game sets no requirements on
+how a story is built: much of what it writes may never appear in the game, and it informs the lines that do. The game
+asks only for the few files it reads, and each of those packets says what's needed at a minimum and that everything else
+is the story's call. The story session's earlier notes ([Q40](tasks/Q40-careers.md) careers, [Q54](tasks/Q54-wave-1-tournament-shape.md)
+the tournament shape) are its own to keep, change or drop. The cast, its tags, eras, circles and relationships are already
+in the Story Sandbox ([story-cast.md](design/story-cast.md)).
 
 ## The design still to build
 
-The rules the milestones carry, so nothing waits on the retired spec:
+The game's defaults, so nothing waits on the retired spec. Where a story pack sets otherwise, the pack wins.
 
-- **Stories:** every character has five chapters, chapter *n* suggested for band *n* (Lv 10*n* − 9 to 10*n*). A chapter runs
-  only while its traveler leads; levels are suggested, never locked; chapter *n* + 1 waits only for chapter *n*. A
-  character's outfits share her story, each on her own progress, and two of them never travel together. Scenes speak
-  with the story's own cast; other party members stay silent. Every story is on the tournament shape: no racing, each
-  real race a tourney under its name, fought through a dungeon.
-- **Chapter bosses:** when the lead's chapter is set in a dungeon, its boss replaces the dungeon's resident boss.
-- **The quest log** is worked out, never stored: each member's next chapter, its town and suggested level, and why it waits
-  (another member leads, an outfit of her rival travels with the party, or the previous chapter isn't done).
+- **Chapters:** a chapter belongs to one traveler and plays only while she leads the active party; levels are suggested,
+  never locked; a traveler's next chapter waits only for her previous one. When the lead's chapter is set in a dungeon,
+  its boss replaces the dungeon's resident boss. Other party members stay silent unless the chapter gives them lines.
+- **The quest log** is worked out, never stored: each member's next chapter, where it is and its suggested level, or
+  "not written yet", and why it waits (another member leads, the previous chapter isn't done).
 - **Bands 2–5** follow the world's rules already in the game: levels, kinds and biomes by zone; materials of grade 2*b* − 1
   and 2*b*; armor to G2*b* in band *b*'s towns.
 - **The ladder's top:** the branch at Rank 20 is one of the class's two, with +15% on its weapon group's kinds, its weapon
@@ -141,7 +153,7 @@ The rules the milestones carry, so nothing waits on the retired spec:
 
 ## What the owner does
 
-Only what needs hands: a phone play at the end of each milestone, reading each story layer before the next is written,
+Only what needs hands: a phone play at the end of each milestone, reading what the story session asks to be read,
 approving names (Q55) and art looks, and the sound picks (Q65).
 
 ## An option, not planned: a public release

@@ -1,6 +1,6 @@
 # Q55 — The world pack into the game
 
-**M2 · uma-quest · Claude · M (game data and copy) · Needs: the owner's approval of the world pack's names (ST10) ·
+**Content lane (names) · uma-quest · Claude · M (game data and copy) · Needs: the owner's approval of the world pack's names (ST10) ·
 Before: towns and dungeons built past band 1 (M3) · Unblocks: real names on the world map, the towns and the dungeons**
 
 > Written from [the Story Sandbox design](../design/story-sandbox.md), step ST10.
@@ -39,5 +39,5 @@ approved parts in.
 ## Deliver
 
 To `main` (`feat(world): …`), watching the deploy; in the same commit delete this packet, remove its row from
-[the roadmap](../roadmap.md#m2-band-1-complete-and-tuned) and update [game.md](../game.md#the-world) (and its page) with
+[the roadmap](../roadmap.md#content-landing-all-along) and update [game.md](../game.md#the-world) (and its page) with
 the names. Ask the owner in one line to look at the map in the game.
