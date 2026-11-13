@@ -3,7 +3,7 @@
 > The Story Sandbox, a local web app for drafting and reviewing uma-quest's stories, and how the stories are authored:
 > each playable Uma with five bosses (one from each boss board, the last from Azur Lane), her own background, goals and
 > ties to every boss, the bosses tied to each other, Octopath-style themes, menus from a hero to each boss, images, and a
-> multi-hour story with reused places and people, solo to party. Calls **SB1–SB32**. Stories are written on
+> multi-hour story with reused places and people, solo to party. Calls **SB1–SB33**. Stories are written on
 > [the tournament shape](#the-tournament-shape-and-the-world-pack); the cast and its tags are in
 > [story-cast.md](story-cast.md). No character name or story text is in git: the sandbox shows the private
 > `content/stories/`. Visual page: [previews/story-sandbox.html](previews/story-sandbox.html).
@@ -213,17 +213,18 @@ shape.
 | SB29 | **Her Way comes from her class** (story-cast's SC7): a story on the tournament shape starts chapter 1 in her class's Way's first town; the running-style rule is retired, and the racing drafts keep their old roads until each is rewritten (SB24) |
 | SB30 | **Eras, circles and relationships** (story-cast's SC11–SC16): `content/stories/relationships.json` holds the eras, each Uma's classic year and era, the circles (three to eight, one home circle each), the moves made to fill them, and the relationships, each with a stable kebab-case id (a sister's mirrored tie names the tie it mirrors, SC23), a kind, one line, a weight and a source (from the record, or ours), and a non-cast Uma it runs through. The sandbox checks it; the Relationships page shows the era boards with a graph per circle, the moves and the least connected; a character's page and a story's Relationships tab list her ties; each written crossing points at its relationship (`rel`) |
 | SB31 | **The whole cast's ring** (Q60): every Uma on one ring, era by era and circle by circle (each era's sisters last), with every relationship drawn across it; hover a face to light her ties, and keep only the major ties or only those from the record. It takes the Crossings page's place, whose crossings are relationships now; the dual and party proposals move under it. The 22 circle graphs stay as its close-ups |
-| SB32 | **The Counts page** (Q60; story-cast's SC17): Umas per class, Way, personality, face type, story type, era and circle, each with the Umas behind it; every Uma ranked by her ties, those under four and those with no major tie flagged; the face-set candidates; and the private read of what looks unbalanced (`content/stories/counts-notes.json`), a recommendation each. Balancing waits for the owner's read (SC18) |
+| SB32 | **The Counts page** (Q60; story-cast's SC17): Umas per class, Way, personality, face type, story type, era and circle, each with the Umas behind it; every Uma ranked by her ties, those under four and those with no major tie flagged; the face-set candidates; and the private read of what looks unbalanced (`content/stories/counts-notes.json`), a recommendation each. Balancing waited for the owner's read (SC18); the notes now show each recommendation with the owner's answer and what was done (SC24) |
+| SB33 | **The game's files** (story-cast's SC25; the owner, 2026-11-13: launch first): `content/stories/game/` holds what the game reads, written by the story session: `cast.json` (an intro and a recruit line for every Uma, by hero id), `opening.json` (the opening at Concord, narration only, seven lines ending on the choice of five) and, until the owner approves the names, `world.proposed.json` (all 76 places, which the export skips; renamed `world.json` once approved). `pnpm stories:export-game` builds the pack and `stories:publish-game` sends it to the game, which reads it the next time it opens |
 ## Open work
 
 | Step | What | Who | Needs |
 |---|---|---|---|
 | ST6b | **Your read of the World page and 1068's new road** (and the pack's names, for the game) | The owner | — |
-| ST6c | **The story cast** ([story-cast.md](story-cast.md)): the cast, its tag sets, its relationships and the counts are in; your read of the counts, then the balancing pass | The owner, then Claude | — |
-| ST7 | [Q54](../tasks/Q54-wave-1-tournament-shape.md): wave 1's other four rewritten on the tournament shape, and the band-2 spread planned | Claude | ST6c (a story's home comes from her class tag) |
+| ST6d | **Your play of the launch pack** (SB33): a New game, its opening and Choose five's intros, and a recruit on the map | The owner | — |
+| ST7 | [Q54](../tasks/Q54-wave-1-tournament-shape.md): wave 1's other four rewritten on the tournament shape, and the band-2 spread planned | Claude | — (the counts are balanced) |
 | ST8 | The other fifteen rewritten on the tournament shape, by wave | Claude | ST7 |
 | ST9 | Scenes on the new shape, chapter by chapter, wave 1 first; then into the game's chapter files with the steps the owner likes (title, narrate, boss, thought first) | Claude | ST7 |
-| ST10 | [Q55](../tasks/Q55-world-pack-into-the-game.md): the world pack into the game: town and dungeon names and descriptions, the tourneys on the notice boards | Claude | The owner's approval of the names |
+| ST10 | [Q55](../tasks/Q55-world-pack-into-the-game.md): the world pack into the game: town and dungeon names and descriptions (proposed in `game/world.proposed.json`, 2026-11-13), the tourneys on the notice boards | Claude | The owner's approval of the names |
 | ST5 | The dual stories, then a party | Claude | ST9's first wave |
 
 The plan beyond these is in [roadmap.md](../roadmap.md).

@@ -50,8 +50,8 @@ content bucket, served at `/api/content/story/…` to the signed-in player.
 | File | Holds | Read by | Placeholder |
 |---|---|---|---|
 | `story/index.json` | Which files hold which slots, each with its size and SHA-256 (`schema: 1`, `builtAt`, `cast`, `opening`, `world`, `chapters`) | `parseStoryIndex`, strictly: an unreadable index skips the pack whole | No pack |
-| `story/cast.<hash16>.json` | The travelers the game offers: `outfitId` and `way` needed; `name`, `startClass`, `intro`, `waitsAt`, `recruit`, `sameAs` optional ([Q88](../tasks/Q88-story-cast-file.md)) | `parseCast` | The ten known travelers |
-| `story/opening.<hash16>.json` | The opening's scenes ([Q87](../tasks/Q87-story-opening.md)) | `parseOpening` | Three narrated lines |
+| `story/cast.<hash16>.json` | The travelers the game offers: `outfitId` and `way` needed; `name`, `startClass`, `intro`, `waitsAt`, `recruit`, `sameAs` optional | `parseCast` | The ten known travelers |
+| `story/opening.<hash16>.json` | The opening's scenes | `parseOpening` | Three narrated lines |
 | `story/world.<hash16>.json` | Place names (`places: { <id>: { name, about? } }`) | `parseWorldNames` | The game's own names |
 | `story/chapters/<id>.<hash16>.json` | One chapter each ([Q89](../tasks/Q89-story-chapters.md)) | Listed now; played by [Q63](../tasks/Q63-chapters-and-quest-log.md) | "Not written yet" |
 
@@ -67,7 +67,11 @@ content bucket, served at `/api/content/story/…` to the signed-in player.
   `tags.json` (a sister's own name from the pack), plus `game/cast.json` (extras by hero or outfit id), `game/opening.json`,
   `game/world.json` and `game/chapters/*.json` as the story session writes them. `pnpm stories:publish-game` uploads it to
   `gs://uma-quest-content/story/` like the key pack: hash-named files never overwritten, the index last with no-cache,
-  read back. Either session can run them; the story session decides when.
+  read back (on Windows through `gcloud.cmd`). Either session can run them; the story session decides when.
+- **Live since 2026-11-13:** the cast (all 100 travelers, each with an intro, a recruit line and her starting class) and
+  the opening (seven narrated lines at Concord). The place names are proposed in `game/world.proposed.json`, which the
+  export skips until the owner approves them ([Q55](../tasks/Q55-world-pack-into-the-game.md)); chapters wait for
+  [Q63](../tasks/Q63-chapters-and-quest-log.md).
 
 ## The scene runner
 

@@ -4,7 +4,7 @@
 > yet written, so no story is deleted and the written ones are picked up when their batch comes. Three tag sets for every
 > Uma (a story class, a personality, a story type), from her real career, not her running style. The Umas clustered by
 > era and then by circle, their relationships, and everything counted before anything is balanced. Bosses wait. Calls
-> **SC1–SC23**. No character name, tag assignment or story text is in git: they live in the private `content/stories/`.
+> **SC1–SC25**. No character name, tag assignment or story text is in git: they live in the private `content/stories/`.
 > Visual page: [previews/story-cast.html](previews/story-cast.html).
 >
 > **Local first:** the owner authors and reviews in this sandbox, and every page is built here. uma-platform's Uma Story
@@ -15,14 +15,15 @@
 >
 > **The cast is in** (SC1–SC4): the sandbox holds the 100 Umas by batch from the Ranker's `ranker-2026-11-11` pack, the
 > twenty written stories and 80 placeholders (story-sandbox's SB25–SB27). **The tags are in** (SC5–SC10): all 100 tagged
-> with reasons (Ways: Healer 33, Spellblade 26, Warrior 20, Mage 15, Summoner 6), her Way from her class, and the Tags
-> page (story-sandbox's SB28, SB29). **The relationships are in** (SC11–SC16, SC23): eight eras by classic year, 22 circles
-> of three to eight (each era's Ranker sisters in one circle that mirrors their siblings'), and 250 relationships (79 from
-> the record, 51 major, at least three an Uma; every great rivalry inside one circle, the sisters' ties mirroring their
-> siblings' level by level), every
+> with reasons (Ways after the balancing: Healer 26, Spellblade 24, Warrior 20, Mage 17, Summoner 13; all forty classes in
+> use), her Way from her class, and the Tags page (story-sandbox's SB28, SB29). **The relationships are in** (SC11–SC16,
+> SC23): nine eras by classic year, 23 circles of three to seven (each era's Ranker sisters in one circle that mirrors
+> their siblings'), and 271 relationships (79 from the record, 82 major, four to twelve an Uma and a major tie for every
+> one; every great rivalry inside one circle, the sisters' ties mirroring their siblings' level by level), every
 > written crossing pointing at its relationship, and the Relationships page (story-sandbox's SB30). **The counts are in**
-> (SC17): the Counts page, with a recommendation for each imbalance (story-sandbox's SB31, SB32). The balancing waits for
-> your read (SC18).
+> (SC17): the Counts page (story-sandbox's SB31, SB32). **The balancing is done** (SC24) from your answers: 13 class
+> retags, ten personality and ten story-type moves, 30 ties made major and 21 new ones, and the old guard split in two.
+> **The cast is in the game** (SC25): every Uma's intro and recruit line, and the opening, in the live story pack.
 >
 > Builds on [story-sandbox.md](story-sandbox.md) (SB1–SB30) and its world pack.
 
@@ -35,7 +36,7 @@
   classes, each mapped to one of the game's five Ways, its starting class and a Tier 2 branch), a **personality** (43,
   each mapped to one of the game's eight face types), and a **story type** (the 13 themes). Her Way comes from
   her class, not from her running style.
-- **Relationships by era, then circle:** eight eras by classic year; inside each, circles (a house, a rival crop, a
+- **Relationships by era, then circle:** nine eras by classic year; inside each, circles (a house, a rival crop, a
   stable, a specialist field, an Uma and her sisters). Relationships are written inside circles first, then across
   them for family and famous rivalries. Loose: Umas move to fill holes.
 - **Then the counts:** classes, Ways, personalities, faces, story types, eras, circles, and every Uma ranked by her
@@ -116,7 +117,7 @@ intrigue, redemption. The twenty written stories keep theirs.
 
 | Id | Call |
 |---|---|
-| SC11 | **Eight eras by an Uma's classic year** (her second season, as the circuit counts it): the table below. A sister takes her sibling's era; her own "Age" stays flavour |
+| SC11 | **Nine eras by an Uma's classic year** (her second season, as the circuit counts it): the table below. A sister takes her sibling's era; her own "Age" stays flavour |
 | SC12 | **Circles inside an era,** each Uma in one home circle of three to eight: a **house** (a family name), a **crop** (a classic year's rivals), a **stable** (a trainer or owner), a **field** (dirt, sprint, mile, stayers), or **sisters** (an era's Ranker sisters, mirroring their siblings' circles: SC23) |
 | SC13 | **Loose on purpose:** where an era or circle is too thin or too crowded, borderline Umas (careers across two eras, two houses) move to fill the hole. Every move is logged with its reason |
 | SC14 | **A relationship** joins two cast Umas: a kind (rival, nemesis, friend, family: mother, daughter, sister, twin; stablemate, mentor and student, admirer, shared race), one line, a weight (major or minor), and a source: **real** (the race or fact, checked against public records) or **story** (ours). A real tie that runs through a non-cast Uma (the NPC board) is noted on the relationship, not drawn as a node |
@@ -126,14 +127,15 @@ intrigue, redemption. The twenty written stories keep theirs.
 
 | Era | Classic years | |
 |---|---|---|
-| E1 | to 1990 | The old guard |
-| E2 | 1991–1994 | The early nineties |
-| E3 | 1995–1999 | The late nineties |
-| E4 | 2000–2004 | The early two-thousands |
-| E5 | 2005–2008 | The late two-thousands |
-| E6 | 2009–2013 | The golden years |
-| E7 | 2014–2017 | The late tens |
-| E8 | 2018 on | The new generation |
+| E1 | to 1987 | The old guard |
+| E2 | 1988–1990 | The turn of the age (split from the old guard, SC24) |
+| E3 | 1991–1994 | The early nineties |
+| E4 | 1995–1999 | The late nineties |
+| E5 | 2000–2004 | The early two-thousands |
+| E6 | 2005–2008 | The late two-thousands |
+| E7 | 2009–2013 | The golden years |
+| E8 | 2014–2017 | The late tens |
+| E9 | 2018 on | The new generation |
 
 ## 4. Counts (SC17–SC18)
 
@@ -141,6 +143,7 @@ intrigue, redemption. The twenty written stories keep theirs.
 |---|---|
 | SC17 | **A Counts page:** Umas per class, per Way, per personality and face type, per story type, per era and per circle; every Uma ranked by her number of relationships (major and minor), the least connected flagged; candidates for new face sets listed |
 | SC18 | **Balancing waits for your read** of the counts: new relationships, moves between circles, retags. No quotas before |
+| SC24 | **The balancing pass** (the owner, 2026-11-13: "we don't need to adhere fully to real life races … we can make up new relationships that would make sense and enhance the actual Game"). Ties serve the story and the world first: 30 ties made major and 21 new ones of our own, so every Uma has four to twelve ties and at least one major, the sisters' new majors mirrored down their lines (SC23). Multiple retags where a career allows: 13 classes (Ways now Healer 26, Spellblade 24, Warrior 20, Mage 17, Summoner 13; all forty classes in use), ten personalities (timid now five) and ten story types (justice, intrigue and redemption three or four each); the twenty written stories keep their theme. No new face set (two or three each is thin). The old guard splits at 1988: E1 to 1987 and E2 the turn of the age, 1988–1990, each with its own circles and sisters' circle: nine eras, 23 circles. The Counts page shows each recommendation with the owner's answer and what was done |
 
 ## 5. What stays and what waits (SC19–SC22)
 
@@ -148,7 +151,8 @@ intrigue, redemption. The twenty written stories keep theirs.
 |---|---|
 | SC19 | **Nothing is deleted:** the twenty written stories stay as they are; the racing drafts stay archived; every story is rewritten on the tournament shape when its batch comes |
 | SC20 | **Bosses wait** (discussion only): the owner's idea is three unique bosses a story with shared fill-in bosses between, such as a small pool for chapter 1 that many Umas fight. Placeholders say "to be decided" |
-| SC21 | **The game waits:** the game's Ways come from the owner's board for batch 1 and wave 2, and from running styles for everyone else; adopting the class tags there is a later game packet, after the counts |
+| SC21 | **The game reads the class tags** (was: the game waits): since the story pack (Q62), the cast the game offers takes each Uma's Way and starting class from her class tag |
+| SC25 | **The cast in the game** (the owner, 2026-11-13: the world building and the first story beats first, to launch the game). `content/stories/game/cast.json` gives all 100 an intro (one or two lines for her card in Choose five and on the map) and a recruit line (what she says when she joins), in the world's voice: the Ways as callings, the tourneys as passes of arms, no modern things; she waits in her Way's band-1 town. With the opening at Concord, it is exported and published as the game's story pack (story-sandbox's SB33). Each line is rewritten when her story is |
 | SC22 | **Backups:** after each packet, `content/stories/` is copied to `gs://uma-platform-authoring/stories/` (the existing private authoring bucket, project `uma-platform-lm`; additive, nothing deleted). No new cloud resource; the cost is below |
 
 | Piece | Size | Free tier | A month |
@@ -160,8 +164,9 @@ intrigue, redemption. The twenty written stories keep theirs.
 
 | Step | Packet | What | Who | Needs |
 |---|---|---|---|---|
-| SC-D | Your read | The counts are in (SC17); read the Counts page and its recommendations, and the balancing packet is written from your answer (SC18) | You, then Claude | — |
+| SC-E | Your play | The opening and the cast's intros and recruit lines in the game: a New game (the preview saves nothing), Choose five and the map's Recruit panel (SC25) | You | — |
+| SC-F | Your approval | The place names for the game: the World page, and `game/world.proposed.json` (story-sandbox's ST10, [Q55](../tasks/Q55-world-pack-into-the-game.md)) | You, then Claude | — |
 
 [Q54](../tasks/Q54-wave-1-tournament-shape.md) (wave 1 on the tournament shape) and
-[Q55](../tasks/Q55-world-pack-into-the-game.md) (the world pack into the game) follow your read of the counts, because a story's home region comes
-from her class tag.
+[Q55](../tasks/Q55-world-pack-into-the-game.md) (the world pack into the game) are unblocked now that the counts are balanced: a story's home
+region comes from her class tag.

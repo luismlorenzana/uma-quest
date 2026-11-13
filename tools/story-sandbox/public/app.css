@@ -297,5 +297,6 @@ a.chip.tag:hover { border-color: var(--gold); text-decoration: none; }
 .table.ranking tr.few td { background: color-mix(in srgb, var(--danger) 8%, transparent); }
 .badge.flag { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
 .notes .recommend { margin-top: 4px; color: var(--ink-2); }
+.notes .answer { margin-top: 4px; font-style: italic; }
 .notes li { margin-bottom: 10px; }
 

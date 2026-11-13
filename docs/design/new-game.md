@@ -46,7 +46,7 @@ Title ──► New game ──► Opening (3–6 lines) ──► Choose five �
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│ Choose five   [All 100][Warrior 20][Spellblade 26][Mage 15][Summoner 6][Healer 33]  Sort: Way ▾ │ 44
+│ Choose five   [All 100][Warrior 20][Spellblade 24][Mage 17][Summoner 13][Healer 26] Sort: Way ▾ │ 44
 ├──────────────────────────────────────────────────────┬────────────────────────────┤
 │  ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐                    │  ┌──────┐  Her name         │
 │  │bust│ │bust│ │bust│ │bust│ │bust│   5 a row,        │  │ bust │  Warrior · Brawler │
@@ -126,8 +126,8 @@ the five towns, all reachable from the Hub.
 | `cast.json` | Each traveler's outfit id and Way | Her starting class (one of her Way's), an intro line, where she waits, a recruit line or short scene, groups of outfits that are one Uma | The ten known travelers (batch 1 and wave 2), their Ways from the owner's board |
 | `opening.json` | — | The opening's scenes, in the script format | Three narrated lines |
 
-The story session decides every value; the game only reads them ([Q88](../tasks/Q88-story-cast-file.md),
-[Q87](../tasks/Q87-story-opening.md)). The cast may also give a traveler her own `name` (a sister), which the game shows over master data's.
+The story session decides every value; the game only reads them ([the story pack](../technical/story.md#the-story-pack);
+the cast file and the opening landed 2026-11-13). The cast may also give a traveler her own `name` (a sister), which the game shows over master data's.
 
 ## 5. What changes in the game
 

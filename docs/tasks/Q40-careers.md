@@ -6,7 +6,8 @@ their bosses) · Unblocks: Q69's boss picks, M3's chapters 2–5 (Q78), Q34's ch
 
 > **The story session's own.** Written before the owner gave the story session full autonomy (2026-11-13): it's that
 > session's note to keep, change or drop, not a requirement from the game. What the game reads is
-> [Q88](Q88-story-cast-file.md), [Q87](Q87-story-opening.md) and [Q89](Q89-story-chapters.md).
+> the story pack's cast file and opening ([story.md](../technical/story.md#the-story-pack); both landed 2026-11-13) and
+> [Q89](Q89-story-chapters.md).
 
 > From uma-platform's TA3. Wave 1 doesn't change: its five travelers, their bibles and batch 1's sprites stay as they
 > are.

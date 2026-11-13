@@ -17,6 +17,11 @@ approved parts in.
 
 - The World page in the Story Sandbox (`pnpm stories`), from the private `content/stories/world.json`: the town cards
   and the circuit. [story-sandbox.md](../design/story-sandbox.md)'s SB22–SB23.
+- **The proposal (2026-11-13):** `content/stories/game/world.proposed.json`, all 76 places (the Hub, 25 towns, 50
+  dungeons) with a name and an about each, from the world pack's town names (`setting.json`) and dungeons (`world.json`).
+  The export skips it; once the owner approves, apply any renames and rename it `game/world.json`, then
+  `pnpm stories:export-game` and `stories:publish-game` put the names in the game as data (`parseWorldNames`, no app
+  release). The notice boards' tourneys are the game-side part left.
 - The owner's approval and any renames: `content/stories/reviews.json` or the request itself.
 - [game.md](../game.md#the-world)'s world and [towns](../game.md#towns), and wherever the game's map, town and dungeon
   data live today (find them before writing: the world map, the Hub and towns, band 1's dungeons; the 76 places and

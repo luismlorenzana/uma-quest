@@ -16,7 +16,12 @@ const BUCKET = arg('--bucket', process.env.CONTENT_BUCKET ?? 'uma-quest-content'
 const content = resolve(process.env.UMA_QUEST_CONTENT ?? resolve(here, '../../content'))
 const PACK = join(content, 'story')
 const env = { ...process.env, CLOUDSDK_ACTIVE_CONFIG_NAME: 'default', CLOUDSDK_CORE_PROJECT: process.env.CLOUDSDK_CORE_PROJECT ?? 'uma-rpg' }
-const gcloud = (...args) => execFileSync('gcloud', ['storage', ...args], { env, stdio: ['ignore', 'pipe', 'inherit'] }).toString()
+// On Windows gcloud is a .cmd script, which only runs through the shell, so each argument is quoted there.
+const win = process.platform === 'win32'
+const quote = (a) => (/^[\w@%+=:,./-]+$/.test(a) ? a : `"${a.replace(/"/g, '\\"')}"`)
+const gcloud = (...args) => (win
+  ? execFileSync('gcloud.cmd', ['storage', ...args].map(quote), { env, shell: true, stdio: ['ignore', 'pipe', 'inherit'] })
+  : execFileSync('gcloud', ['storage', ...args], { env, stdio: ['ignore', 'pipe', 'inherit'] })).toString()
 
 const raw = await readFile(join(PACK, 'index.json'), 'utf8')
 const index = JSON.parse(raw)
