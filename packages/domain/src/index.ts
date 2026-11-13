@@ -3,7 +3,7 @@
 export const GAME = 'uma-quest' as const
 
 export {
-  chestBit, CHESTS_PER_FLOOR, CLASS_IDS, HOME_TOWN, ITEM_IDS, migrateV1, migrateV2, migrateV3, newSave, newTraveler, parseSave, parseSaveEnvelope, parseSavePut, PARTIES_MAX,
+  chestBit, CHESTS_PER_FLOOR, CLASS_IDS, freshSave, HOME_TOWN, ITEM_IDS, migrateV1, migrateV2, migrateV3, newSave, newTraveler, parseSave, parseSaveEnvelope, parseSavePut, PARTIES_MAX,
   PARTY_SIZE, RENAMED_PLACES, resolveConflict, SAVE_VERSION, SaveParseError, touched, travelerOf, versionOf,
   type Account, type Bag, type ClassId, type DungeonState, type HeldClass, type ItemId, type Party, type Run, type RunUma, type RunV3, type Save,
   type SaveEnvelope, type SavePut, type SaveV1, type SaveV2, type SaveV3, type SaveV4, type Story, type StoryV3, type Traveler,
@@ -18,6 +18,7 @@ export {
   addToParty, classOf, disbandParty, FILL_ORDER, freePartyId, HEALER_CLASSES, isHealerClass, joinBlock, lodgeOf, newParty, PARTY_ERROR_WORDS, partyWarning,
   partyWith, removeFromParty, type PartyChange, type PartyError,
 } from './roster/parties'
+export { noHealer, PICK_WORDS, pickBlock, START_PLACE, startParty, startsHealing, suggest, SUGGEST_ORDER, swapIn, type PickBlock, type StartError } from './roster/start'
 
 export { batteryPerTenMinutes, MEASUREMENT_MAX_MS, MeasurementParseError, parseMeasurement, type Measurement } from './measure/measurement'
 
@@ -50,9 +51,13 @@ export { actFor, skillChoices, SLICE_PARTY, sliceParty } from './slice/party'
 export { FOREST_BODIES, forestFight, forestFoes, type FightKind, type FoeBody } from './slice/foes'
 
 export {
-  BUBBLES, chapterState, dueScene, EMOTE_BUBBLE, EMOTES, LINE_MAX, parseChapter, SCENE_FACINGS, ScriptParseError, withFlag,
+  BUBBLES, chapterState, dueScene, EMOTE_BUBBLE, EMOTES, LINE_MAX, looseSteps, parseChapter, SCENE_FACINGS, ScriptParseError, splitText, withFlag,
   type Bubble, type CastMember, type Chapter, type Emote, type Scene, type SceneFacing, type Step, type Trigger,
 } from './story/script'
+export {
+  classFrom, parseCast, parseOpening, parseStoryIndex, parseWorldNames, PLACEHOLDER_CAST, PLACEHOLDER_OPENING, sameUma, startClassOf, STORY_FILE,
+  StoryPackError, type CastEntry, type Opening, type PackFile, type StoryIndex, type WorldNames,
+} from './story/pack'
 export { STAND_IN_CHAPTER } from './story/stand-in'
 export { WARRIOR_TOWN, WARRIOR_TOWNSFOLK } from './town/warrior-town'
 export { HEALER_TOWN, HUB, MAGE_TOWN, SPELLBLADE_TOWN, SUMMONER_TOWN, TOWNS, type TownEntry, type TownExtra, type TownFolk } from './town/towns'

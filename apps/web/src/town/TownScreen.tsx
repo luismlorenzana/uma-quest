@@ -61,10 +61,19 @@ export default function TownScreen() {
   const entry = id ? TOWNS[id] : undefined
   if (!entry) return <Navigate to="/map" replace />
   if (!save || !outfits) return <div className="fixed inset-0 flex items-center justify-center bg-page text-ink-soft">Loading</div>
+  // A save with no party yet (a new game, Q64) starts at the title.
+  if (!save.parties.length) return <Navigate to="/" replace />
   return <TurnedStage>{(layout) => <Town key={entry.design.id} layout={layout} entry={entry} />}</TurnedStage>
 }
 
 type Target = { kind: 'marker'; marker: AnyMarker } | { kind: 'folk'; outfitId: number }
+
+/** The first run's hints in the Hub (Q64). */
+const HINTS = [
+  { id: 'map', text: 'The south gate opens the world map' },
+  { id: 'inn', text: 'At any inn: rest, and change your party' },
+  { id: 'sheet', text: 'Tap a traveler in the party menu to spend her Job Points' },
+] as const
 
 function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
   const TOWN = entry.design
@@ -85,6 +94,7 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
   const held = useRef<Set<number>>(new Set())
   const [prompt, setPrompt] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
+  const [hint, setHint] = useState<string | null>(null)
   const [saver, setSaver] = useState(initialSaver)
   const scenes = useScenes(engine, layout, (id) => CALLING[id] ?? 'Townsperson')
   const playRef = useRef(scenes.play)
@@ -165,6 +175,16 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => engine.current?.resize(layout.width, layout.height, window.devicePixelRatio || 1), [layout])
+  // The first run's three hints (Q64), once each on this phone, in the Hub only.
+  useEffect(() => {
+    if (TOWN.id !== 'hub') return
+    const due = HINTS.filter((h) => readPref(`hint.${h.id}`) !== 'seen')
+    if (!due.length) return
+    const timers = due.map((h, i) => window.setTimeout(() => { setHint(h.text); writePref(`hint.${h.id}`, 'seen') }, 1200 + i * 4200))
+    const clear = window.setTimeout(() => setHint(null), 1200 + due.length * 4200)
+    return () => { timers.forEach(window.clearTimeout); window.clearTimeout(clear) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   // The party menu changed the active party (Q27): the field walks the new order, stand-ins in places nobody fills.
   const partyKey = (() => { const p = activeParty(save); return p ? `${p.id}:${fieldOrderOf(p).join(',')}` : '' })()
   const shownKey = useRef(partyKey)
@@ -295,6 +315,11 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
             </div>
           </div>
         </>
+      )}
+
+      {hint && !toast && !scenes.playing && !menu && (
+        <div className="pointer-events-none absolute max-w-[60%] rounded-md bg-accent/90 px-3 py-2 text-center text-sm font-semibold text-accent-ink" role="status" data-testid="hint"
+          style={{ top: inset.top + 54, left: '50%', transform: 'translateX(-50%)' }}>{hint}</div>
       )}
 
       {toast && !scenes.playing && (

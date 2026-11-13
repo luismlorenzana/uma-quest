@@ -71,17 +71,17 @@ leaves this page and [game.md](game.md) describes it.
 ### M1: a new game, start to finish, ready for content
 
 The goal: a new save opens on a title, plays a lean opening, chooses five of the whole cast, recruits the rest from the
-map, and every story and enemy slot is in place to fill.
+map, and every story and enemy slot is in place to fill. **Built:** the story pack (its index, cast, opening and names,
+checked as they load, each slot with its placeholder, and the sandbox's export and publish) and a new game's title,
+opening and Choose five ([game.md](game.md#starting-out), [the story pack](technical/story.md#the-story-pack)).
 
 | Id | Work | Who | Needs |
 |---|---|---|---|
-| [Q62](tasks/Q62-story-packs.md) | **Story packs:** the pack's files and index in the content bucket, served to the signed-in player, read and checked at run time, each slot with its placeholder; a sandbox export that builds a pack | Claude | — |
-| [Q64](tasks/Q64-new-game.md) | **A new game:** the title, an empty new save, the lean opening, **Choose five** ([design](design/new-game.md)), setting out at the Hub, three hints | Claude | Q62 |
-| [Q85](tasks/Q85-recruitment.md) | **Recruiting the cast:** everyone not on the roster waits at a place on the map; the Recruit panel; the roster is who you recruited | Claude | Q62, Q64 |
+| [Q85](tasks/Q85-recruitment.md) | **Recruiting the cast:** everyone not on the roster waits at a place on the map; the Recruit panel; the roster is who you recruited | Claude | — |
 | [Q86](tasks/Q86-enemies-land-as-data.md) | **Enemies land as data:** every dungeon's encounter slots and pools read at run time, stand-in cards until each enemy's keys are published, no app release per batch | Claude | — |
-| [Q63](tasks/Q63-chapters-and-quest-log.md) | **Chapters and the quest log:** the game plays any chapter in the story pack (its lead, its places, its boss), flags per lead, the quest log with "not written yet" | Claude | Q62 |
+| [Q63](tasks/Q63-chapters-and-quest-log.md) | **Chapters and the quest log:** the game plays any chapter in the story pack (its lead, its places, its boss), flags per lead, the quest log with "not written yet" | Claude | — |
 | [Q65](tasks/Q65-sound.md) | **Sound:** a music bed per place type and effects, cheap, original or freely licensed; a volume setting | Claude (code), the owner (picks) | — |
-| [Q66](tasks/Q66-settings.md) | **Settings:** sound, encounters, sweeps, battery saver, reduced motion, text speed, account and sync, in one screen | Claude | Q64 |
+| [Q66](tasks/Q66-settings.md) | **Settings:** sound, encounters, sweeps, battery saver, reduced motion, text speed, account and sync, in one screen | Claude | — |
 | [Q67](tasks/Q67-dev-surfaces.md) | **Dev surfaces out of the way:** the test room and `?debug` only for development builds or behind an owner switch | Claude | — |
 | [Q68](tasks/Q68-field-party-size.md) | **The field party at its size:** the stage draws as many walkers as the party has (a "Both apps" request to uma-stage) | uma-platform session, then Claude | — |
 

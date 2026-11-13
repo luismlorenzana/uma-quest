@@ -21,6 +21,8 @@ export const LINE_MAX = 160
 
 export type Step =
   | { kind: 'line'; speaker: number; text: string }
+  /** Narration in the text box, with no speaker (the opening, a chapter's narrator). */
+  | { kind: 'narrate'; text: string }
   | { kind: 'emote'; actor: number; emote?: Emote; bubble?: Bubble }
   | { kind: 'walk'; actor: number; to: Tile }
   | { kind: 'face'; actor: number; facing: SceneFacing }
@@ -118,6 +120,7 @@ function step(value: unknown, path: string): Step {
   const kind = (value as { kind?: unknown } | null)?.kind
   switch (kind) {
     case 'line': { const o = object(value, path, ['kind', 'speaker', 'text']); return { kind, speaker: outfit(o.speaker, `${path}.speaker`), text: text(o.text, `${path}.text`, LINE_MAX) } }
+    case 'narrate': { const o = object(value, path, ['kind', 'text']); return { kind, text: text(o.text, `${path}.text`, LINE_MAX) } }
     case 'emote': {
       const o = object(value, path, ['kind', 'actor'], ['emote', 'bubble'])
       if (o.emote === undefined && o.bubble === undefined) throw new ScriptParseError(path, 'expected an emote, a bubble or both')
@@ -133,7 +136,7 @@ function step(value: unknown, path: string): Step {
       if (typeof o.set !== 'boolean') throw new ScriptParseError(`${path}.set`, 'expected true or false')
       return { kind, flag: id(o.flag, `${path}.flag`), set: o.set }
     }
-    default: throw new ScriptParseError(`${path}.kind`, 'expected line, emote, walk, face, camera, wait or flag')
+    default: throw new ScriptParseError(`${path}.kind`, 'expected line, narrate, emote, walk, face, camera, wait or flag')
   }
 }
 
@@ -198,3 +201,63 @@ export function withFlag(story: Story, flag: string, set: boolean): Story {
 export function chapterState(chapter: Pick<Chapter, 'opens' | 'ends'>, story: Pick<Story, 'flags'>): 'none' | 'open' | 'done' {
   return story.flags.includes(chapter.ends) ? 'done' : story.flags.includes(chapter.opens) ? 'open' : 'none'
 }
+
+// --- Story-pack steps (Q62): content that lands while it's still being written ----------------------------------------
+
+/** Text cut into text-box pieces of at most `max` characters, at sentence ends where it can, else at spaces. */
+export function splitText(value: string, max = LINE_MAX): string[] {
+  const words = value.replace(/\s+/g, ' ').trim()
+  if (!words) return []
+  const sentences = words.match(/[^.!?…]+[.!?…]+["'”’)]*\s*|[^.!?…]+$/g) ?? [words]
+  const out: string[] = []
+  let cur = ''
+  const push = () => { if (cur.trim()) out.push(cur.trim()); cur = '' }
+  for (const sentence of sentences) {
+    if ((cur + sentence).trim().length <= max) { cur += sentence; continue }
+    push()
+    if (sentence.trim().length <= max) { cur = sentence; continue }
+    for (const word of sentence.trim().split(' ')) {
+      if ((cur ? `${cur} ${word}` : word).length > max) push()
+      cur = cur ? `${cur} ${word}` : word.slice(0, max)
+    }
+  }
+  push()
+  return out
+}
+
+/**
+ * Steps from a story pack, forward-compatible: a step the game plays is read as the format says (`kind`, or the
+ * sandbox's `t`), with any extra keys ignored; a line or narration longer than a text box is split into several; a step
+ * the game doesn't play yet becomes narration when it has text and is skipped when it hasn't. Nothing here throws: what
+ * can't be read is skipped and named in `issues`.
+ */
+export function looseSteps(value: unknown, path: string): { steps: Step[]; issues: string[] } {
+  const steps: Step[] = [], issues: string[] = []
+  if (!Array.isArray(value)) return { steps, issues: [`${path}: expected a list of steps`] }
+  value.forEach((raw, i) => {
+    const at = `${path}[${i}]`
+    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) { issues.push(`${at}: expected a step`); return }
+    const o = raw as Record<string, unknown>
+    const kind = typeof o.kind === 'string' ? o.kind : typeof o.t === 'string' ? o.t : null
+    const words = typeof o.text === 'string' ? o.text : null
+    if ((kind === 'line' || kind === 'narrate') && words !== null) {
+      const speaker = kind === 'line' && typeof o.speaker === 'number' && Number.isSafeInteger(o.speaker) && o.speaker > 0 ? o.speaker : null
+      for (const piece of splitText(words)) steps.push(speaker !== null ? { kind: 'line', speaker, text: piece } : { kind: 'narrate', text: piece })
+      if (kind === 'line' && speaker === null) issues.push(`${at}: a line without a speaker plays as narration`)
+      return
+    }
+    const known = { emote: ['actor', 'emote', 'bubble'], walk: ['actor', 'to'], face: ['actor', 'facing'], camera: ['to', 'ms'], wait: ['ms'], flag: ['flag', 'set'] } as const
+    if (kind !== null && kind in known) {
+      const picked = Object.fromEntries([['kind', kind], ...known[kind as keyof typeof known].filter((k) => k in o).map((k) => [k, o[k]])])
+      try { steps.push(step(picked, at)); return } catch (e) { issues.push(e instanceof Error ? e.message : `${at}: unreadable`); return }
+    }
+    if (words !== null) {
+      for (const piece of splitText(words)) steps.push({ kind: 'narrate', text: piece })
+      if (kind !== null) issues.push(`${at}: ${kind} plays as narration until the game builds it`)
+      return
+    }
+    issues.push(`${at}: ${kind ?? 'a step'} is skipped (the game doesn't play it yet)`)
+  })
+  return { steps, issues }
+}
+

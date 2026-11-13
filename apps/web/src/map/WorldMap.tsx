@@ -10,7 +10,7 @@ import {
 import { Button, Sheet } from '@luismlorenzana/uma-kit/ui'
 import { TurnedStage, type StageLayout } from '@luismlorenzana/uma-stage'
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 import { changeSave, useGame } from '../save/game'
 import { discLayout, sectorMiddle, sectorPath, sectorPips, zoneAt } from './disc'
 import { routeOf, standsAt } from './where'
@@ -30,6 +30,8 @@ const KIND_WORD: Record<string, string> = {
 export default function WorldMap() {
   const save = useGame((g) => g.save)
   if (!save) return <div className="fixed inset-0 flex items-center justify-center bg-page text-ink-soft">Loading</div>
+  // A save with no party yet (a new game, Q64) starts at the title.
+  if (!save.parties.length) return <Navigate to="/" replace />
   return <TurnedStage>{(layout) => <MapView layout={layout} />}</TurnedStage>
 }
 

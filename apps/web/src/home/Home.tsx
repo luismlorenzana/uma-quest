@@ -51,11 +51,11 @@ export function Home() {
   return (
     <AppFrame
       top={
-        <AccountBar initial={who.slice(0, 1).toUpperCase()} account={{ to: '/?menu=1', label: 'Menu' }} chips={[]}
-          sync={{ state: BAR_SYNC[game.sync], text: SYNC_WORDS[game.sync], label: `Save: ${SYNC_WORDS[game.sync]}`, to: '/?menu=1' }} />
+        <AccountBar initial={who.slice(0, 1).toUpperCase()} account={{ to: '/account?menu=1', label: 'Menu' }} chips={[]}
+          sync={{ state: BAR_SYNC[game.sync], text: SYNC_WORDS[game.sync], label: `Save: ${SYNC_WORDS[game.sync]}`, to: '/account?menu=1' }} />
       }
       overlays={
-        <Sheet open={menuOpen} onClose={() => void navigate('/', { replace: true })} title="Menu">
+        <Sheet open={menuOpen} onClose={() => void navigate('/account', { replace: true })} title="Menu">
           <div className="flex flex-col gap-3 pb-2">
             <Row label="Account">{who}</Row>
             <Row label="Build">{APP_BUILD_ID}</Row>
@@ -68,6 +68,7 @@ export function Home() {
     >
       <main className="pb-safe h-full overflow-y-auto bg-page px-4 py-6">
         <div className="mx-auto flex max-w-md flex-col gap-4">
+          <Button variant="secondary" onClick={() => void navigate('/')}>‹ Title</Button>
           <h1 className="font-display text-center text-3xl font-bold tracking-tight">uma-quest</h1>
           <Panel>
             <Row label="Account">{who}</Row>
@@ -77,7 +78,7 @@ export function Home() {
             <Row label="Farm">{FARM_WORDS[farm]}</Row>
           </Panel>
           <Button variant="secondary" disabled={game.sync === 'syncing'} onClick={() => void syncNow()}>Sync now</Button>
-          <Button variant="primary" onClick={() => void navigate(game.save && game.save.active ? routeOf(game.save, game.save.active) : '/town/warrior-1')}>
+          <Button variant="primary" onClick={() => void navigate(game.save && game.save.active ? routeOf(game.save, game.save.active) : '/new')}>
             {run ? `Continue ${placeName(run.dungeonId).replace(/^The /, 'the ')} · floor ${run.waystone}` : 'Play'}
           </Button>
           <Button variant="secondary" onClick={() => void navigate('/map')}>World map</Button>

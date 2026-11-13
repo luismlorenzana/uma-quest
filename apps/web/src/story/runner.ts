@@ -24,6 +24,9 @@ export interface SceneUi {
   wait(ms: number): Promise<void>
 }
 
+/** The speaker of narration: the text box shows no portrait and no name. */
+export const NARRATOR = 0
+
 /** How long a bubble shows when no emote plays with it. */
 export const BUBBLE_MS = 900
 
@@ -39,6 +42,9 @@ export async function playScene(scene: Scene, stage: SceneStage, ui: SceneUi, op
       switch (step.kind) {
         case 'line':
           if (!skip) await ui.line(step.speaker, step.text)
+          break
+        case 'narrate':
+          if (!skip) await ui.line(NARRATOR, step.text)
           break
         case 'emote': {
           if (skip) break

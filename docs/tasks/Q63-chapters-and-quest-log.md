@@ -1,6 +1,6 @@
 # Q63 — Chapters and the quest log
 
-**M1 · uma-quest · Claude · M · Needs: Q62 (the chapter slots) · Unblocks: every chapter the story session publishes**
+**M1 · uma-quest · Claude · M · Needs: nothing (the story pack lists chapters already) · Unblocks: every chapter the story session publishes**
 
 ## Why
 
@@ -32,7 +32,7 @@ with no release.
 - **A chapter rewritten after it was played stays played:** progress is its id and its flags. A chapter whose file
   disappears keeps its progress and shows "not written yet" until it returns.
 - **The text box grows the steps the sandbox already has** when a chapter uses them: `narrate`, `title`, `thought`,
-  `letter` first (text variants); others play as narration until built (Q62's rule).
+  `letter` first (text variants); others play as narration until built (`looseSteps`).
 
 ## Do
 

@@ -3,19 +3,19 @@
 One packet per piece of work, self-contained, kept until the work lands; then it's deleted and its row leaves the
 [roadmap](../roadmap.md). Start a worker (Claude or ChatGPT) with uma-platform's
 [master prompt](https://github.com/luismlorenzana/uma-platform/blob/main/docs/handoff/master-prompt.md) and name the packet:
-"Take Q62". New packets are written from the roadmap ahead of their milestone; the next new id is Q90.
+"Take Q85". New packets are written from the roadmap ahead of their milestone; the next new id is Q90.
 
 ## M1: a new game, start to finish, ready for content
 
+Built: the story pack and a new game's title, opening and Choose five ([game.md](../game.md#starting-out)).
+
 | Id | Packet | Who | Waits on |
 |---|---|---|---|
-| Q62 | [Story packs: content lands in the game as data](Q62-story-packs.md) | Claude | — |
-| Q64 | [A new game: the title, the opening, Choose five](Q64-new-game.md) ([design](../design/new-game.md)) | Claude | Q62 |
-| Q85 | [Recruiting the cast from the world map](Q85-recruitment.md) | Claude | Q62, Q64 |
+| Q85 | [Recruiting the cast from the world map](Q85-recruitment.md) | Claude | — |
 | Q86 | [Enemies land as data](Q86-enemies-land-as-data.md) | Claude | — |
-| Q63 | [Chapters and the quest log](Q63-chapters-and-quest-log.md) | Claude | Q62 |
+| Q63 | [Chapters and the quest log](Q63-chapters-and-quest-log.md) | Claude | — |
 | Q65 | [Sound](Q65-sound.md) | Claude, the owner's picks | — |
-| Q66 | [Settings](Q66-settings.md) | Claude | Q64 |
+| Q66 | [Settings](Q66-settings.md) | Claude | — |
 | Q67 | [Dev surfaces out of the way](Q67-dev-surfaces.md) | Claude | — |
 | Q68 | [The field party at its size](Q68-field-party-size.md) | uma-platform session (A) · Claude (B) | — |
 

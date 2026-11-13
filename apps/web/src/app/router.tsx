@@ -1,8 +1,9 @@
-// The routes: Home, the town (Q12), the world map (Q12), the forest dungeon (Q11) and the test room (Q4), each loading the
+// The routes: the title (Q64) and New game, the account page (Home), the town (Q12), the world map (Q12), the forest dungeon (Q11) and the test room (Q4), each loading the
 // stage on demand (N1); `/album` sends the owner to the Uma Platform app's Character Art (Q56).
 import { lazy, Suspense, useEffect } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { Home } from '../home/Home'
+import { Title } from '../start/Title'
 import { markStageRequested } from '@luismlorenzana/uma-stage'
 import { characterArtUrl } from './characterArt'
 import { Root } from './Root'
@@ -22,6 +23,8 @@ const TownScreen = lazy(() => {
   return import('../town/TownScreen')
 })
 const WorldMap = lazy(() => import('../map/WorldMap'))
+/** A new game (Q64): the opening and Choose five, loaded on demand. */
+const NewGame = lazy(() => import('../start/NewGame'))
 
 /** The Album moved to the platform (Q56): an old `/album` link, deep links included, lands on Character Art. */
 function AlbumMoved() {
@@ -37,7 +40,10 @@ export const routes: RouteObject[] = [
   {
     element: <Root />,
     children: [
-      { index: true, element: <Home /> },
+      { index: true, element: <Title /> },
+      // Home's account, sync and build details, until Settings (Q66).
+      { path: 'account', element: <Home /> },
+      { path: 'new', element: <Suspense fallback={<StageLoading />}><NewGame /></Suspense> },
       { path: 'test-room', element: <Suspense fallback={<StageLoading />}><TestRoom /></Suspense> },
       { path: 'town/:id', element: <Suspense fallback={<StageLoading />}><TownScreen /></Suspense> },
       // The slice's paths (Q22): an installed app's history still lands, on the Warrior town and its forest.

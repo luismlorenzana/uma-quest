@@ -1,6 +1,6 @@
 # Q66 — Settings
 
-**M1 · uma-quest · Claude · S · Needs: Q64 (the title) · Unblocks: Home's retirement**
+**M1 · uma-quest · Claude · S · Needs: nothing (the title is built) · Unblocks: Home's retirement**
 
 ## Why
 

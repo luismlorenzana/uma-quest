@@ -1,7 +1,7 @@
 # The story
 
-> As built, 2026-11-13. How chapters are written and played: the script format, the scene runner, the stand-in chapter,
-> and the story in the save. Written stories are private content; git holds only the format and a stand-in chapter with
+> As built, 2026-11-13. How chapters are written and played: the script format, the story pack, the scene runner, the
+> stand-in chapter, and the story in the save. Written stories are private content; git holds only the format and a stand-in chapter with
 > no story in it. The story's place in the game is in [game.md](../game.md#the-story). Visual page:
 > [previews/story.html](previews/story.html).
 
@@ -18,6 +18,7 @@
 
 | Step | Fields | Plays as |
 |---|---|---|
+| `narrate` | text (≤ 160 characters) | The text box with no portrait or name |
 | `line` | speaker, text (≤ 160 characters) | The text box with her portrait and name; a tap, Space or Enter moves on |
 | `emote` | actor, `emote` and/or `bubble` | She turns to the camera, her bubble shows over her head, and she plays the emote (format.md §7.4) |
 | `walk` | actor, tile | She walks there in a straight line |
@@ -40,6 +41,33 @@ everyone who speaks or acts, each placed on a tile when the scene starts or left
 **A chapter** names its lead, town, dungeon and boss, and three flags: the one that **opens** it, the one that **ends**
 it, and the one the game sets when its **boss** falls. The parser refuses unknown steps and keys, speakers outside the
 cast, repeated scene ids, and flags no scene sets.
+
+## The story pack
+
+Story content lands in the game as data while it's written, with no app release: a **story pack** in the private
+content bucket, served at `/api/content/story/…` to the signed-in player.
+
+| File | Holds | Read by | Placeholder |
+|---|---|---|---|
+| `story/index.json` | Which files hold which slots, each with its size and SHA-256 (`schema: 1`, `builtAt`, `cast`, `opening`, `world`, `chapters`) | `parseStoryIndex`, strictly: an unreadable index skips the pack whole | No pack |
+| `story/cast.<hash16>.json` | The travelers the game offers: `outfitId` and `way` needed; `name`, `startClass`, `intro`, `waitsAt`, `recruit`, `sameAs` optional ([Q88](../tasks/Q88-story-cast-file.md)) | `parseCast` | The ten known travelers |
+| `story/opening.<hash16>.json` | The opening's scenes ([Q87](../tasks/Q87-story-opening.md)) | `parseOpening` | Three narrated lines |
+| `story/world.<hash16>.json` | Place names (`places: { <id>: { name, about? } }`) | `parseWorldNames` | The game's own names |
+| `story/chapters/<id>.<hash16>.json` | One chapter each ([Q89](../tasks/Q89-story-chapters.md)) | Listed now; played by [Q63](../tasks/Q63-chapters-and-quest-log.md) | "Not written yet" |
+
+- **The web reads it once a session** (`apps/web/src/story/pack.ts`): the index, then each file through the content
+  client, which checks its hash. `castOf`, `openingOf` and `placeNameOf` answer each slot with the pack's content or its
+  placeholder. The test room's **Story pack** page lists what landed and every problem.
+- **Forgiving by design** (`packages/domain/src/story/pack.ts`): only the index is strict. A bad cast entry, a bad optional
+  field or an unreadable step is skipped and named; the rest of the file still lands. Steps are read by `looseSteps`:
+  `kind` or the sandbox's `t`, extra keys ignored, a line or narration longer than 160 characters split at sentence ends
+  (`splitText`), and a step the game doesn't play yet played as narration when it has text, skipped when it hasn't.
+- **Building and publishing:** `pnpm stories:export-game` writes the pack into the ignored `content/story/` (served as is by
+  the local API) from the Story Sandbox's files: the newest cast pack's heroes with their Way and starting class from
+  `tags.json` (a sister's own name from the pack), plus `game/cast.json` (extras by hero or outfit id), `game/opening.json`,
+  `game/world.json` and `game/chapters/*.json` as the story session writes them. `pnpm stories:publish-game` uploads it to
+  `gs://uma-quest-content/story/` like the key pack: hash-named files never overwritten, the index last with no-cache,
+  read back. Either session can run them; the story session decides when.
 
 ## The scene runner
 

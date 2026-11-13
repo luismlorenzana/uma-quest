@@ -219,9 +219,10 @@ const FLOORS = 5
 
 const emptyBag = (): Bag => ({ tonic: 0, 'party-meal': 0, revive: 0 })
 
-/** A traveler as she first joins (SP63): Lv 1 in her Way's class at Rank 10, G0 weapons and armor, her story unstarted. */
-export function newTraveler(way: Way): Traveler {
-  const classId = WAY_START[way]
+/** A traveler as she first joins: Lv 1 in her starting class (the cast's, else her Way's first) at Rank 10, G0 weapons and
+ * armor, her story unstarted. */
+export function newTraveler(way: Way, startClass?: ClassId): Traveler {
+  const classId = startClass ?? WAY_START[way]
   return { level: 1, exp: 0, jp: 0, classId, classes: { [classId]: { rank: RANK_OPEN, equipped: [] } }, weapons: {}, armor: 0,
     story: { done: 0, open: false }, path: [] }
 }
@@ -240,7 +241,13 @@ function firstParty(leader: number | null, at: string): { travelers: Record<stri
   }
 }
 
-/** A new account's save: batch 1 as party `p1` in the home town. */
+/** A new account's save (Q64): empty, no travelers and no parties, so the game opens on New game. */
+export function freshSave(uid: string, now: string): Save {
+  return { version: SAVE_VERSION, account: { uid, createdAt: now, updatedAt: now }, gold: 0, bag: emptyBag(), materials: {}, travelers: {},
+    parties: [], active: null, story: { flags: [], places: [] }, dungeons: {} }
+}
+
+/** The slice's start, kept for tests and older flows: batch 1 as party `p1` in the home town. */
 export function newSave(uid: string, now: string): Save {
   const { travelers, party } = firstParty(null, HOME_TOWN)
   return { version: SAVE_VERSION, account: { uid, createdAt: now, updatedAt: now }, gold: 0, bag: emptyBag(), materials: {}, travelers,

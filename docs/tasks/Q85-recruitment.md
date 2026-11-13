@@ -1,6 +1,6 @@
 # Q85 — Recruiting the cast from the world map
 
-**M1 · uma-quest · Claude · M · Needs: Q62 (the cast slot), Q64 (the empty new save) · Unblocks: the roster's growth for
+**M1 · uma-quest · Claude · M · Needs: the story pack's cast slot and the empty new save, both built · Unblocks: the roster's growth for
 every later milestone**
 
 ## Why
@@ -30,6 +30,10 @@ the start; recruiting is how the roster grows. The design is [design/new-game.md
 - **One Uma, one place** reads the cast's grouping from now on, not master data's character (each cast traveler,
   sisters included, is her own Uma unless the cast groups two outfits).
 - **Never un-recruited;** no cost, no limit beyond the cast.
+- **Names:** a cast entry's own `name` (a sister's) shows everywhere a traveler is named (the party menu, the lodge, the
+  register board, the sheet, the field's toasts), as Choose five already does; master data's otherwise.
+- **The Hub's hints** gain one for recruiting ("More travelers wait in the towns: recruit them from the world map") once
+  this lands.
 - **No save change:** recruiting is a traveler entry, which v4 already holds (up to 100).
 
 ## Do

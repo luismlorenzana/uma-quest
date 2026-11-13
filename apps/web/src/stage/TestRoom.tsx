@@ -12,6 +12,8 @@ import { flushMeasurements, saveMeasurement } from '../measure/queue'
 import { batteryPercent, buildMeasurement, chunkSizes, clock } from '../measure/recorder'
 import { capture, CycleRow, initialSaver, standalone, ToggleRow, StageEngine, type EngineDebug, type SceneName, BUTTON_SIZE, DASH_KEYS, INTERACT_KEYS, isStickSide, keyMove, STICK_RADIUS, stickKnob, stickMove, STILL, stageRequestedAt, TurnedStage, toStage, type Point, type StageLayout } from '@luismlorenzana/uma-stage'
 import { loadKit } from './world/kits'
+import { loadStoryPack } from '../story/pack'
+import { StoryPackSheet } from '../story/StoryPackSheet'
 
 const MODULE_LOADED_AT = performance.now()
 /** The fight screen (Q9), loaded the first time a fight starts. */
@@ -56,6 +58,8 @@ function Room({ layout }: { layout: StageLayout }) {
   const [wave, setWave] = useState<1 | 2>(1)
   const fights = useRef(0)
   const [paused, setPaused] = useState(false)
+  const [storyOpen, setStoryOpen] = useState(false)
+  useEffect(() => { void loadStoryPack() }, [])
   const [stick, setStick] = useState<{ id: number; origin: Point; at: Point } | null>(null)
   const [measure, setMeasure] = useState<Measure>({ phase: 'idle' })
   const [left, setLeft] = useState(PLAY_MS)
@@ -289,9 +293,11 @@ function Room({ layout }: { layout: StageLayout }) {
             if (wave === 2) for (const id of Object.values(WAVE_2)) void KEY_SETS.hold(id).then(() => KEY_SETS.release(id, performance.now()), () => null)
             setFight({ kind: fightKind, level: scene === 'dungeon' ? floor : 1, seed: 9_001 + fights.current++, wave })
           }}>Start fight</Button>
+          <Button variant="secondary" size="sm" onClick={() => { setPaused(false); setStoryOpen(true) }}>Story pack</Button>
           <Button variant="secondary" size="sm" onClick={() => void navigate('/')}>Leave</Button>
         </div>
       </Sheet>
+      <StoryPackSheet open={storyOpen} onClose={() => { setStoryOpen(false); setPaused(true) }} />
 
       {asking && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/50" onPointerDown={(ev) => ev.stopPropagation()}>

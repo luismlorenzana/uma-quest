@@ -1,9 +1,9 @@
 # A new game: the opening, Choose five, and recruiting the cast
 
-> **Design, 2026-11-13, not built yet.** How a new save starts and how the roster grows: a lean opening, a screen to
-> choose the first five travelers, and the other ninety-five recruited by hand from the world map. Built by
-> [Q64](../tasks/Q64-new-game.md) and [Q85](../tasks/Q85-recruitment.md) on the content packs of
-> [Q62](../tasks/Q62-story-packs.md). Visual page with every screen drawn: [previews/new-game.html](previews/new-game.html).
+> **Design, 2026-11-13. The opening and Choose five are built ([game.md](../game.md#starting-out)); recruiting waits for
+> Q85.** How a new save starts and how the roster grows: a lean opening, a screen to
+> choose the first five travelers, and the other ninety-five recruited by hand from the world map
+> ([Q85](../tasks/Q85-recruitment.md)), all on the story pack. Visual page with every screen drawn: [previews/new-game.html](previews/new-game.html).
 
 ## The short answer
 
@@ -129,7 +129,7 @@ the five towns, all reachable from the Hub.
 | `opening.json` | — | The opening's scenes, in the script format | Three narrated lines |
 
 The story session decides every value; the game only reads them ([Q88](../tasks/Q88-story-cast-file.md),
-[Q87](../tasks/Q87-story-opening.md)).
+[Q87](../tasks/Q87-story-opening.md)). The cast may also give a traveler her own `name` (a sister), which the game shows over master data's.
 
 ## 5. What changes in the game
 

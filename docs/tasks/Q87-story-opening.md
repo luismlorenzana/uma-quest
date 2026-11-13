@@ -1,6 +1,6 @@
 # Q87 — For the story session: the opening
 
-**Content lane · the story session · S · Needs: nothing on the game side (Q62 and Q64 play it when it lands)**
+**Content lane · the story session · S · Needs: nothing on the game side (the game plays it when it lands)**
 
 > **This is the game's side only.** It says where the opening plays and what file the game reads. What it says, who
 > speaks, its tone and what it sets up are the story session's call.
@@ -23,5 +23,5 @@ plays are marked `game` in the sandbox; any other step with text plays as narrat
 
 ## When it lands
 
-Export and publish the story pack (Q62's `stories:export-game` and `stories:publish-game`), or ask the uma-quest
+Export and publish the story pack ([`stories:export-game` and `stories:publish-game`](../technical/story.md#the-story-pack)), or ask the uma-quest
 session to. Only new games see it.

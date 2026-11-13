@@ -17,8 +17,28 @@ form parties, clear five-floor dungeons in turn-based fights, grow, and spend wh
 | **Fights** | Turn-based, five Umas against up to eight foes and two waves; shields, breaks, charged moves, Limit Breaks, Auto |
 | **Growth** | Each traveler levels to 50 on her own; Job Points buy Class Ranks (10–50) and the other classes of her Way |
 | **Economy** | Gold and weapon materials from fights and chests; items, armor and weapon raises in town |
-| **Story** | One stand-in chapter in the Warrior town; real chapters are private content still to come |
+| **Start** | A title, a short opening, and **Choose five** from the whole cast; the party sets out from the Hub |
+| **Story** | Lands as a private story pack while the game is played (the cast, the opening today); one stand-in chapter in the Warrior town |
 | **Save** | One document on the phone first, synced to the cloud; nothing is lost offline |
+
+## Starting out
+
+| Beat | What happens |
+|---|---|
+| **The title** | The game's name at dusk. **Continue** opens where the active party stands (a save with a party); **New game** (a save with none); **Settings** (the account, the save's sync and the build, for now) |
+| **The opening** | A few lines in the text box over a dusk backdrop, before any party exists: the story pack's opening, or three plain narrated lines until it lands. Tap to go on; **Skip** ends it. It plays once (`opening.done`) |
+| **Choose five** | The whole cast as cards (bust, name, Way), in Way tabs with counts, sorted by Way or name; the focused traveler's detail (Way, starting class, its three weapons, her Lv 1 numbers, her intro line); five places, the first leading. **Suggest** fills empty places with one of each missing Way, re-rolling only what it filled; **Set out** at exactly five, after one confirm |
+| **Setting out** | The five join at Lv 1, each in her starting class, as party `p1` standing in the Hub, which the save reaches |
+| **Three hints** | In the Hub, once each on the phone: the gate opens the world map; any inn rests and changes your party; a traveler's sheet spends her Job Points |
+
+- **Choose five's rules:** exactly five; one healer class a party (a second traveler starting as a Cleric or Paladin is
+  locked, and her card offers **Swap** with the healer already picked; a Healer who starts in another class isn't one);
+  one Uma a place, by the cast's own grouping (none by default, so sisters are their own Umas); no healer only warns.
+  With five picked, any other card offers **Swap for…** a place.
+- **The cast** is the story pack's when it has landed (each traveler's outfit, Way, starting class and, optionally, her
+  name, intro and more), else the ten travelers the game knows.
+- **A new account starts empty** (no travelers, no parties) and goes to New game. A save that has a party never sees it,
+  and nothing a player does resets a save.
 
 ## The world
 
@@ -267,8 +287,13 @@ real play is measured.
   emote and its bubble, a walk, a facing, a camera beat, a wait, a flag. It triggers by talking at the chapter marker,
   arriving in a place, or meeting the dungeon's boss, when its flags allow.
 - **Speakers** are outfit ids; their names and busts come from master data beside the text box.
+- **Narration** plays in the text box with no portrait or name.
+- **The story pack** carries the story into the game while it's written: the cast and the opening today, chapters and
+  place names as they're built to play. It's read when the app opens and checked file by file and entry by entry; what
+  can't be read is skipped and the slot keeps its placeholder, so a half-written pack never breaks the game. A step the
+  game doesn't play yet plays as narration when it has text. The test room's **Story pack** page shows what landed.
 - **Today one stand-in chapter** plays end to end: opening scenes in the Warrior town, the forest and its boss, closing
-  scenes back in town. Real chapters are private content, drafted in the Story Sandbox and not yet in the game.
+  scenes back in town. Chapters from the pack play once [Q63](tasks/Q63-chapters-and-quest-log.md) lands.
 
 ## The save and the app
 
@@ -297,8 +322,8 @@ What still stands in for the real thing, and what the [roadmap](roadmap.md) repl
 | Stand-in | Today | The real thing |
 |---|---|---|
 | **Foes** | Uma-rpg's tuned foe builder on generic cards, the forest's fights in every dungeon | Each dungeon's own cast, drawn, with dealt weaknesses ([Q16](tasks/Q16-baseline-enemies.md), [Q25](tasks/Q25-band-1-encounters.md), [Q34](tasks/Q34-band-1-enemies.md)) |
-| **Story** | One stand-in chapter | Five chapters a character, written privately |
-| **Roster** | Ten travelers; wave 2 as stand-in figures on the field | Up to 100 as art lands |
+| **Story** | The pack's cast and opening, or their placeholders; one stand-in chapter | Chapters, names and lines from the story pack as they're written |
+| **Roster** | Choose five from the cast; afterwards the party menu offers the ten known travelers; travelers without field sprites walk as stand-in figures | Everyone recruited from the map ([Q85](tasks/Q85-recruitment.md)) |
 | **World** | Band 1 open, bands 2–5 closed; band 1's working names | Five bands, named |
 | **Numbers** | Prices and rewards from the design, unmeasured | Tuned from real play |
 | **Field party** | Always five walkers | The party's own size |

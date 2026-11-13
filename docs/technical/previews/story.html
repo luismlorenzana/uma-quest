@@ -104,7 +104,7 @@
 <main>
   <h1>uma-quest: the story</h1>
   <p>As built · 2026-11-13 (<a href="../story.md">story.md</a>): how chapters are written and played. Written stories are private; git holds the format and a stand-in chapter with no story in it, the only chapter in the game.</p>
-  <nav><a href="#format">The format</a><a href="#box">The text box</a><a href="#chapter">The stand-in chapter</a><a href="#map">The world map</a></nav>
+  <nav><a href="#format">The format</a><a href="#pack">The story pack</a><a href="#box">The text box</a><a href="#chapter">The stand-in chapter</a><a href="#map">The world map</a></nav>
   <div class="grid2">
     <section class="card" id="format">
       <h2>Scenes as data</h2>
@@ -125,6 +125,24 @@
       <p class="note">Speakers are outfit ids: the name is her character's English name and the portrait her outfit's bust, both read from master data at run time, never from git. The bubbles are uma-art's eight, drawn at one texel a device pixel over her head (here, stand-in marks).</p>
     </section>
   </div>
+  <section class="card" id="pack">
+    <h2>The story pack: content lands as data</h2>
+    <div class="scroll"><svg viewBox="0 0 860 150" role="img" aria-label="The Story Sandbox exports a pack into content/story, publishes it to the private bucket, and the game reads its index and files when it opens, each slot falling back to its placeholder">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color: var(--ink-faint)"/></marker></defs>
+      <rect x="10" y="40" width="180" height="60" rx="10" class="box phone"/><text x="22" y="64" class="title">Story Sandbox</text><text x="22" y="82" class="soft">cast pack, tags, game/…</text>
+      <rect x="230" y="40" width="180" height="60" rx="10" class="box"/><text x="242" y="64" class="title">stories:export-game</text><text x="242" y="82" class="soft">content/story/, hash-named</text>
+      <rect x="450" y="40" width="180" height="60" rx="10" class="box cloud"/><text x="462" y="64" class="title">stories:publish-game</text><text x="462" y="82" class="soft">gs://uma-quest-content/story/</text>
+      <rect x="670" y="40" width="180" height="60" rx="10" class="box data"/><text x="682" y="64" class="title">The game, on open</text><text x="682" y="82" class="soft">index → files → slots</text>
+      <path d="M190 70 L228 70" class="wire"/><path d="M410 70 L448 70" class="wire"/><path d="M630 70 L668 70" class="wire"/>
+      <text x="682" y="124" class="soft">a slot without content keeps its placeholder</text>
+    </svg></div>
+    <table><tr><th>Slot</th><th>File</th><th>Placeholder</th></tr>
+      <tr><td>The cast</td><td><code>story/cast.&lt;hash16&gt;.json</code>: outfit id and Way needed; name, start class, intro, where she waits, recruit, same Uma optional</td><td>The ten known travelers</td></tr>
+      <tr><td>The opening</td><td><code>story/opening.&lt;hash16&gt;.json</code>: scenes of steps</td><td>Three narrated lines</td></tr>
+      <tr><td>Place names</td><td><code>story/world.&lt;hash16&gt;.json</code></td><td>The game's own</td></tr>
+      <tr><td>Chapters</td><td><code>story/chapters/&lt;id&gt;.&lt;hash16&gt;.json</code></td><td>"Not written yet" (played once Q63 lands)</td></tr></table>
+    <p class="note">Only the index is strict. A bad entry or step is skipped and named; a step the game doesn't play yet plays as narration when it has text; long text splits into text boxes at sentence ends. The test room's Story pack page lists what landed and what was skipped.</p>
+  </section>
   <section class="card" id="chapter">
     <h2>The stand-in chapter</h2>
     <table>

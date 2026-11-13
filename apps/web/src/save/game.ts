@@ -1,7 +1,7 @@
 // The game store and its sync engine (copied from uma-rpg at 30a322a, its D32 and D260, cut to save v1): the save lives
 // on the device (Dexie) and in a Zustand store; every change writes both and schedules a background sync. Play never
 // waits on the network. From save v4 (Q20) a run belongs to the active party.
-import { activeParty, newSave, touched, withPartyRun, type PartyRun, type Save } from '@quest/domain'
+import { activeParty, freshSave, touched, withPartyRun, type PartyRun, type Save } from '@quest/domain'
 import { create } from 'zustand'
 import { conflictEnvelope, saveApi } from '../api/client'
 import { addSafetyCopy, readSaveRow, writeSaveRow } from './db'
@@ -63,7 +63,8 @@ export async function boot(uid: string): Promise<void> {
     // Offline on a fresh device: start the account here; sync adopts the server's if it turns out to hold one (D11).
   }
   useGame.setState({ status: 'ready' })
-  await commit(newSave(uid, nowIso()))
+  // A new account starts empty (Q64): the title offers New game, the opening and Choose five.
+  await commit(freshSave(uid, nowIso()))
 }
 
 export function resetGame(): void {

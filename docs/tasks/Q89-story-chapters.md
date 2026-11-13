@@ -1,6 +1,6 @@
 # Q89 — For the story session: chapters into the game
 
-**Content lane · the story session · S · Needs: nothing on the game side (Q62 and Q63 play them when they land)**
+**Content lane · the story session · S · Needs: nothing on the game side (the story pack carries them; Q63 plays them)**
 
 > **This is the game's side only.** It says what a chapter file must name so the game can place and play it. How many
 > chapters a traveler has, what happens in them, who appears, how long they run and how they connect are the story
@@ -37,5 +37,5 @@ One file per chapter in the story pack (`chapters/<chapterId>.json`), in the scr
 
 ## When it lands
 
-Mark a chapter `scripted` in the sandbox, then export and publish the story pack (Q62's tools), or ask the uma-quest
+Mark a chapter `scripted` in the sandbox, then export and publish the story pack ([`stories:export-game` and `stories:publish-game`](../technical/story.md#the-story-pack)), or ask the uma-quest
 session to. It plays the next time the game opens.

@@ -72,6 +72,8 @@ export default function DungeonScreen() {
   const open = save && activeParty(save)?.run
   if (open && open.dungeonId !== info.id) return <Navigate to={`/dungeon/${open.dungeonId}`} replace />
   if (!save || !outfits) return <div className="fixed inset-0 flex items-center justify-center bg-page text-ink-soft">Loading</div>
+  // A save with no party yet (a new game, Q64) starts at the title.
+  if (!save.parties.length) return <Navigate to="/" replace />
   return <TurnedStage>{(layout) => <Field key={info.id} layout={layout} info={info} />}</TurnedStage>
 }
 
