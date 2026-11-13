@@ -67,8 +67,8 @@ importers:
   apps/web:
     dependencies:
       '@luismlorenzana/uma-art':
-        specifier: 2.23.0
-        version: 2.23.0
+        specifier: 2.28.0
+        version: 2.28.0
       '@luismlorenzana/uma-data':
         specifier: 1.4.0
         version: 1.4.0
@@ -149,8 +149,8 @@ importers:
   packages/domain:
     dependencies:
       '@luismlorenzana/uma-art':
-        specifier: 2.23.0
-        version: 2.23.0
+        specifier: 2.28.0
+        version: 2.28.0
       '@luismlorenzana/uma-data':
         specifier: 1.4.0
         version: 1.4.0
@@ -1480,8 +1480,8 @@ packages:
   '@js-sdsl/ordered-map@4.4.2':
     resolution: {integrity: sha512-iUKgm52T8HOE/makSxjqoWhe95ZJA1/G1sYsGev2JDKUSS14KAgg1LHb+Ba+IPow0xflbnSkOsZcO08C7w1gYw==}
 
-  '@luismlorenzana/uma-art@2.23.0':
-    resolution: {integrity: sha512-1g6BQd7LUjOQhOTbBkmpumujY2oFZiJ6vTH2/ZartyfWpbc9IMIaHHoRuU+rTedEx0zFm+0/UECweBURo/Egog==, tarball: https://npm.pkg.github.com/download/@luismlorenzana/uma-art/2.23.0/ca93a69219cdd972292a43193010ff869b2af05d}
+  '@luismlorenzana/uma-art@2.28.0':
+    resolution: {integrity: sha512-Cxkyaa3DrdxMeJGzpSwK+Wx6yZftAItaqAqoB+ziWFtr3kAqh6m0aYND/odtsjIQFZ3Cu20BsxvtShM7XlcPOA==, tarball: https://npm.pkg.github.com/download/@luismlorenzana/uma-art/2.28.0/c319be6ccbd5c3176c6b845b10f8a1d94dcc3221}
 
   '@luismlorenzana/uma-data@1.4.0':
     resolution: {integrity: sha512-fK8BkVkFAs+vfFr70mtSmR5jcHvEU9xeViKwGkhmGI/M4IxOn1JMT16nxGtgP+WJBpk514R48Oq4eQPEbzQcLQ==, tarball: https://npm.pkg.github.com/download/@luismlorenzana/uma-data/1.4.0/7e4784f5811b251f68458ec3e6a974e214fef2c9}
@@ -1529,6 +1529,15 @@ packages:
       '@luismlorenzana/uma-kit': '>=0.18.0 <1.0.0'
       react: ^19.3.0
       three: 0.187.0
+    peerDependenciesMeta:
+      '@luismlorenzana/uma-data':
+        optional: true
+      '@luismlorenzana/uma-kit':
+        optional: true
+      react:
+        optional: true
+      three:
+        optional: true
 
   '@luismlorenzana/uma-work@0.1.0':
     resolution: {integrity: sha512-Xma63ehhlKM3mkRVJ118MX90iOXhHxnZPpCYWnVRsuOn0hC5p2UkdLzeI6RR0RZMeVnAqNOypoqVRtYP3VwvvQ==, tarball: https://npm.pkg.github.com/download/@luismlorenzana/uma-work/0.1.0/e31be269e4b6a9191ce9a8d32fe33f7fbf2b8c0c}
@@ -5985,7 +5994,7 @@ snapshots:
   '@js-sdsl/ordered-map@4.4.2':
     optional: true
 
-  '@luismlorenzana/uma-art@2.23.0': {}
+  '@luismlorenzana/uma-art@2.28.0': {}
 
   '@luismlorenzana/uma-data@1.4.0': {}
 
@@ -6011,7 +6020,7 @@ snapshots:
       '@google-cloud/storage': 7.22.0
 
   '@luismlorenzana/uma-stage@0.3.0(@luismlorenzana/uma-data@1.4.0)(@luismlorenzana/uma-kit@0.18.0(@luismlorenzana/uma-data@1.4.0)(@luismlorenzana/uma-work@0.1.0)(firebase@12.19.0)(motion@12.43.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(phaser@4.2.1)(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(react@19.3.1)(three@0.187.0)':
-    dependencies:
+    optionalDependencies:
       '@luismlorenzana/uma-data': 1.4.0
       '@luismlorenzana/uma-kit': 0.18.0(@luismlorenzana/uma-data@1.4.0)(@luismlorenzana/uma-work@0.1.0)(firebase@12.19.0)(motion@12.43.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(phaser@4.2.1)(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       react: 19.3.1

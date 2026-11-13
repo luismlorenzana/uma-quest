@@ -81,6 +81,8 @@ function Room({ layout }: { layout: StageLayout }) {
     e.start()
     // The forest's art (Q7, Q37): the floor builds on the stand-in until the kit's page loads, then rebuilds on it.
     void loadKit('biome').then((kit) => { if (kit && engine.current === e) e.setKit('biome', kit) })
+    // The Warrior town kit too (Q38): the test town builds on it whenever it's chosen after the page has arrived.
+    void loadKit('town').then((kit) => { if (kit && engine.current === e) e.setKit('town', kit) })
     const onVisible = () => (document.visibilityState === 'visible' ? e.start() : e.stop())
     document.addEventListener('visibilitychange', onVisible)
     void flushMeasurements()

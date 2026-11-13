@@ -1,7 +1,9 @@
 # The town
 
 > **Status: 2026-11-09, Q12 (D23); the inn, the shop and the pause menu are uma-kit sheets (Q21, D29); the inn on the active party (Q20, D31).** The Warrior region's inner town as it runs: Home → **Play**, or the world map →
-> **Warrior town**. Built from the stand-in town kit until ChatGPT's Q15; the party and the three townsfolk are master
+> **Warrior town**. Built from ChatGPT's Warrior town kit (Q15, uma-art 2.28.0; Q38, D60), the town waiting up to 2.5 s for its page and
+> building on the stand-in only if it doesn't come; the design names the kit's props (`stall-1`, `flower-box`), and a test
+> checks every prop it names has a frame; the party and the three townsfolk are master
 > data's sets (UA5, UA10). Visual page: [previews/town.html](previews/town.html).
 
 ## The short answer

@@ -71,10 +71,10 @@ export const WARRIOR_TOWN: TownDesign = {
     { kind: 'chapter', x: 15, z: 13 },
   ],
   props: [
-    { name: 'well', x: 11, z: 12 }, { name: 'stall', x: 9, z: 12 }, { name: 'lantern', x: 12, z: 8 }, { name: 'lantern', x: 17, z: 8 },
+    { name: 'well', x: 11, z: 12 }, { name: 'stall-1', x: 9, z: 12 }, { name: 'lantern', x: 12, z: 8 }, { name: 'lantern', x: 17, z: 8 },
     { name: 'lantern', x: 10, z: 19 }, { name: 'lantern', x: 19, z: 19 }, { name: 'barrel', x: 27, z: 10 }, { name: 'barrel', x: 8, z: 14 },
     { name: 'tree-1', x: 1, z: 16 }, { name: 'tree-1', x: 28, z: 16 }, { name: 'tree-1', x: 1, z: 20 }, { name: 'tree-1', x: 28, z: 20 },
-    { name: 'flowers', x: 9, z: 6 }, { name: 'flowers', x: 22, z: 6 }, { name: 'fence', x: 27, z: 7 }, { name: 'flowers', x: 16, z: 10 },
+    { name: 'flower-box', x: 9, z: 6 }, { name: 'flower-box', x: 22, z: 6 }, { name: 'fence', x: 27, z: 7 }, { name: 'flower-box', x: 16, z: 10 },
   ],
 }
 

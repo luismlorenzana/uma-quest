@@ -1,10 +1,12 @@
 # The world
 
 > **Status: 2026-11-08, Q5 (D15).** How a room and a town are built and walked, as running in the test scenes
-> (`/test-room`, the pause menu's **Scene**). **The forest is built from ChatGPT's forest kit** (Q7, uma-art 2.23.0;
-> pinned by Q37, D30): `stage/world/kits.ts` parses its atlas with `parseKitAtlas`, refuses it if `kitMissing` finds a
-> gap, and loads its page once as a texture; the scene builds on the stand-in until the page arrives, then rebuilds on
-> it. The town kit stays a stand-in drawn in code until Q15. The contract is [the kit spec](../design/kits.md). Visual page:
+> (`/test-room`, the pause menu's **Scene**). **The forest is built from ChatGPT's forest kit** (Q7; pinned by Q37, D30)
+> **and the towns from its Warrior town kit** (Q15; pinned by Q38, D60), both from uma-art **2.28.0**: `stage/world/kits.ts`
+> parses each atlas with `parseKitAtlas`, refuses it if `kitMissing` finds a gap, and hands it to uma-stage, which loads
+> its page once as a texture. A room or dungeon builds on the stand-in until its page arrives, then rebuilds on it; the
+> town waits up to 2.5 s for its kit (in the install, so it usually arrives at once), then builds once. 2.28.0 also holds
+> the four region towns' and four band-1 biomes' kits (Q32, Q33, drawn in code), which Q23 and Q24 build from. The contract is [the kit spec](../design/kits.md). Visual page:
 > [previews/world.html](previews/world.html).
 
 ## The short answer

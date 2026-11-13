@@ -17,6 +17,7 @@ import { buildMeasurement, chunkSizes } from '../measure/recorder'
 import { loadOutfitStats, outfitStats, useOutfitStats } from '../master/outfits'
 import { changeSave, saveRun, useGame } from '../save/game'
 import { BATCH_SETS } from '../sprites/batch1'
+import { kitWithin } from '../stage/world/kits'
 import { standInSet, capture, initialSaver, standalone, ToggleRow, StageEngine, BUTTON_SIZE, TurnedStage, type StageLayout, useFieldInput } from '@luismlorenzana/uma-stage'
 import { useScenes } from '../story/useScenes'
 
@@ -88,10 +89,17 @@ function Town({ layout }: { layout: StageLayout }) {
     e.setPartyOrder(order)
     e.resize(layout.width, layout.height, window.devicePixelRatio || 1)
     const spawn = TOWN.markers.find((m) => m.kind === 'spawn')!
-    e.loadTown(TOWN, spawn, WARRIOR_TOWNSFOLK.map((f, i) => ({
+    const build = () => e.loadTown(TOWN, spawn, WARRIOR_TOWNSFOLK.map((f, i) => ({
       outfitId: f.outfitId, source: standInSet(i + 2),
       ...('stand' in f ? { stand: f.stand } : { route: TOWN.paths.find((p) => p.id === f.path)!.points }),
     })))
+    // The Warrior town kit (Q38): the town builds once, on the kit if its page arrives within 2.5 s (it's in the install,
+    // so it usually does), else on the stand-in. The engine keeps the kit for the next build.
+    void kitWithin('town', 2500).then((kit) => {
+      if (engine.current !== e) return
+      if (kit) e.setKit('town', kit)
+      build()
+    })
     e.start()
     const onVisible = () => (document.visibilityState === 'visible' ? e.start() : e.stop())
     document.addEventListener('visibilitychange', onVisible)
