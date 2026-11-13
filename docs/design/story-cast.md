@@ -4,7 +4,7 @@
 > yet written, so no story is deleted and the written ones are picked up when their batch comes. Three tag sets for every
 > Uma (a story class, a personality, a story type), from her real career, not her running style. The Umas clustered by
 > era and then by circle, their relationships, and everything counted before anything is balanced. Bosses wait. Calls
-> **SC1–SC22**. No character name, tag assignment or story text is in git: they live in the private `content/stories/`.
+> **SC1–SC23**. No character name, tag assignment or story text is in git: they live in the private `content/stories/`.
 > Visual page: [previews/story-cast.html](previews/story-cast.html).
 >
 > **Local first:** the owner authors and reviews in this sandbox, and every page is built here. uma-platform's Uma Story
@@ -16,8 +16,10 @@
 > **The cast is in** (SC1–SC4): the sandbox holds the 100 Umas by batch from the Ranker's `ranker-2026-11-11` pack, the
 > twenty written stories and 80 placeholders (story-sandbox's SB25–SB27). **The tags are in** (SC5–SC10): all 100 tagged
 > with reasons (Ways: Healer 33, Spellblade 26, Warrior 20, Mage 15, Summoner 6), her Way from her class, and the Tags
-> page (story-sandbox's SB28, SB29). **The relationships are in** (SC11–SC16): eight eras by classic year, 25 circles of
-> three to eight, and 256 relationships (79 from the record, 69 major, 161 inside a circle, at least three an Uma), every
+> page (story-sandbox's SB28, SB29). **The relationships are in** (SC11–SC16, SC23): eight eras by classic year, 22 circles
+> of three to eight (each era's Ranker sisters in one circle that mirrors their siblings'), and 250 relationships (79 from
+> the record, 51 major, at least three an Uma; every great rivalry inside one circle, the sisters' ties mirroring their
+> siblings' level by level), every
 > written crossing pointing at its relationship, and the Relationships page (story-sandbox's SB30). The counts are open:
 > [Q60](../tasks/Q60-cast-counts.md).
 >
@@ -114,11 +116,12 @@ intrigue, redemption. The twenty written stories keep theirs.
 | Id | Call |
 |---|---|
 | SC11 | **Eight eras by an Uma's classic year** (her second season, as the circuit counts it): the table below. A sister takes her sibling's era; her own "Age" stays flavour |
-| SC12 | **Circles inside an era,** each Uma in one home circle of three to eight: a **house** (a family name), a **crop** (a classic year's rivals), a **stable** (a trainer or owner), a **field** (dirt, sprint, mile, stayers), or **sisters** (an Uma and her Ranker sisters) |
+| SC12 | **Circles inside an era,** each Uma in one home circle of three to eight: a **house** (a family name), a **crop** (a classic year's rivals), a **stable** (a trainer or owner), a **field** (dirt, sprint, mile, stayers), or **sisters** (an era's Ranker sisters, mirroring their siblings' circles: SC23) |
 | SC13 | **Loose on purpose:** where an era or circle is too thin or too crowded, borderline Umas (careers across two eras, two houses) move to fill the hole. Every move is logged with its reason |
 | SC14 | **A relationship** joins two cast Umas: a kind (rival, nemesis, friend, family: mother, daughter, sister, twin; stablemate, mentor and student, admirer, shared race), one line, a weight (major or minor), and a source: **real** (the race or fact, checked against public records) or **story** (ours). A real tie that runs through a non-cast Uma (the NPC board) is noted on the relationship, not drawn as a node |
 | SC15 | **Inside the circle first,** then across circles for family and famous rivalries; about four to six an Uma, some 250–300 in all. The 25 crossings already written move into the same file |
 | SC16 | **Relationships live in one private file,** `content/stories/relationships.json`: the eras, the circles and the relationships. The sandbox's Relationships page shows era boards, a graph per circle and each Uma's ties, and checks every Uma has one era and one circle and every relationship joins two cast Umas once |
+| SC23 | **Sisters mirror their siblings** (the owner, after Q59: the sisters are made up, so their main ties are not with each other but mirror their siblings'). A character and her Ranker sisters form a line. A tie between two characters who both have lines is mirrored down them: the paired sisters (by colour or relation: s106803 with s110802 and s106703, s106802 with s106702) take the same kind of tie in their own Ages, naming the tie they mirror; a sister with no counterpart has no tie to that line (s106802 has none to 1108's). Her other ties fill the gaps, to characters with no sisters, each sister of a line to different ones. Family ties between Ranker sisters stay, minor. Each era's sisters form one circle beside their siblings' circles, so a rivalry sits inside one circle on both levels |
 
 | Era | Classic years | |
 |---|---|---|

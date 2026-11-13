@@ -267,8 +267,23 @@ export function parseRelationships(value, { pack, bundles = [] }) {
     if (!SOURCES.includes(r.source)) issues.push(`relationship ${r.id}: source should be real or story`)
     if (!text(r.line, 400)) issues.push(`relationship ${r.id} needs its one line`)
   }
-  // The written crossings moved in (SC15): each points at the relationship for its pair.
+  // Sisters mirror their siblings (SC23): between two lines (a character and her Ranker sisters), ties go level by level
+  // (a sister to a sister) and each one names the tie it mirrors; a sister ties to a character only if she has no sisters.
   const byId = new Map(value.relationships.filter(object).map((r) => [r.id, r]))
+  const mainOf = (id) => value.umas[id]?.sisterOf ?? id
+  const hasLine = new Set(Object.values(value.umas).map((u) => u?.sisterOf).filter(Boolean))
+  for (const r of value.relationships) {
+    if (!object(r) || mainOf(r.a) === mainOf(r.b)) continue
+    const sa = mainOf(r.a) !== r.a, sb = mainOf(r.b) !== r.b
+    if (sa !== sb && hasLine.has(sa ? r.b : r.a)) issues.push(`${r.id}: a sister ties to ${sa ? r.b : r.a}'s line through her sisters, not to her (SC23)`)
+    if (sa && sb && !r.mirrors) issues.push(`${r.id}: two sisters of different lines tie only as a mirror of their siblings' tie (SC23)`)
+    if (r.mirrors) {
+      const m = byId.get(r.mirrors)
+      if (!m) issues.push(`${r.id} mirrors ${r.mirrors}, which is not in the file`)
+      else if ([m.a, m.b].sort().join('|') !== [mainOf(r.a), mainOf(r.b)].sort().join('|')) issues.push(`${r.id} mirrors ${r.mirrors}, which does not join their siblings`)
+    }
+  }
+  // The written crossings moved in (SC15): each points at the relationship for its pair.
   for (const b of bundles) for (const x of b?.crossings ?? []) {
     if (!object(x)) continue
     const r = byId.get(x.rel)

@@ -15,7 +15,7 @@ relationships, moving Umas between circles or retagging.
 ## Context (read first)
 
 - [story-cast.md](../design/story-cast.md) §4. The tags (`content/stories/tags.json`) and relationships
-  (`content/stories/relationships.json`: eras, circles and 256 relationships) files.
+  (`content/stories/relationships.json`: eras, 22 circles and 250 relationships, the sisters' mirroring their siblings') files.
 
 ## Do
 

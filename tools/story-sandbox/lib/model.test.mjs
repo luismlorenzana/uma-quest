@@ -318,6 +318,21 @@ test('relationships: one era and one home circle each, circles of three to eight
   assert.throws(() => parseRelationships({ kind: 'story-relationships', schemaVersion: 1 }, { pack }), /missing its kinds/)
 })
 
+test('sisters mirror their siblings: level by level between lines, each mirror naming its tie (SC23)', () => {
+  const pack = relPack()
+  pack.characters.push({ id: '703', role: 'hero', name: 'Runner 703', images: {} }, { id: 's70302', role: 'hero', name: 'Sister of 703', images: {} })
+  const umas = { 701: { era: 'e1' }, s70102: { era: 'e1', sisterOf: '701' }, 702: { era: 'e1' }, 703: { era: 'e1' }, s70302: { era: 'e1', sisterOf: '703' } }
+  const circles = [{ id: 'c1', era: 'e1', kind: 'crop', members: ['701', '702', '703'] }, { id: 'c2', era: 'e1', kind: 'sisters', members: ['s70102', 's70302'] }]
+  const tie = (a, b, change = {}) => ({ id: `${a}-${b}-rival`, a, b, kind: 'rival', weight: 'minor', source: 'story', line: 'A tie.', ...change })
+  const file = (relationships) => relFile({ umas, circles, relationships })
+  const good = [tie('701', '703'), tie('s70102', 's70302', { mirrors: '701-703-rival' }), tie('s70102', '702')]
+  const issues = (rels) => parseRelationships(file(rels), { pack }).issues.filter((i) => /SC23|mirrors/.test(i))
+  assert.deepEqual(issues(good), [], 'a mirror, and a sister tied to a character with no sisters')
+  assert.match(issues([...good, tie('s70102', '703')]).join('\n'), /s70102-703-rival: a sister ties to 703's line through her sisters/)
+  assert.match(issues([tie('701', '703'), tie('s70102', 's70302')]).join('\n'), /two sisters of different lines tie only as a mirror/)
+  assert.match(issues([tie('701', '702'), tie('s70102', 's70302', { mirrors: '701-702-rival' })]).join('\n'), /mirrors 701-702-rival, which does not join their siblings/)
+})
+
 test('word counts skip ids and keys', () => {
   assert.equal(wordCount({ id: 'skip me', title: 'two words', steps: [{ t: 'line', speaker: 'x', text: 'three more words' }] }), 5)
 })

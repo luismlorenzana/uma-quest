@@ -494,6 +494,11 @@ function tiesOfUma(id) {
   return (relData()?.relationships ?? []).filter((r) => r.a === id || r.b === id).map((r) => ({ ...r, other: r.a === id ? r.b : r.a }))
     .sort((x, y) => (x.weight === y.weight ? 0 : x.weight === 'major' ? -1 : 1))
 }
+/** A sister's tie that mirrors her sibling's (SC23): " · mirrors A ↔ B". */
+function mirrorNote(t) {
+  const m = t.mirrors ? relData()?.relationships?.find((x) => x.id === t.mirrors) : null
+  return m ? ` · mirrors ${who(m.a).name} ↔ ${who(m.b).name}` : ''
+}
 /** Her ties in the cast, as rows: the other Uma, the kind, the line, and whether it is real or ours. */
 function tiesList(id, title = 'Her ties in the cast') {
   const ties = tiesOfUma(id)
@@ -505,7 +510,7 @@ function tiesList(id, title = 'Her ties in the cast') {
     h('div', { class: 'legend-list', style: null }, ties.map((t) => { const o = who(t.other); return h('a', { class: `boss tie-row ${t.weight}`, href: `#/c/${t.other}` },
       face(o, 'lg'),
       h('div', {},
-        h('div', { class: 'ch-num', text: `${t.kind} · ${t.weight} · ${t.source === 'real' ? 'from the record' : 'ours'}${t.via ? ` · through ${t.via}` : ''}` }),
+        h('div', { class: 'ch-num', text: `${t.kind} · ${t.weight} · ${t.source === 'real' ? 'from the record' : 'ours'}${t.via ? ` · through ${t.via}` : ''}${mirrorNote(t)}` }),
         h('div', { class: 'boss-name', text: o.name }),
         h('div', { class: 'boss-tie', text: t.line }))) })),
   )
@@ -537,7 +542,7 @@ export function relationshipsView(focus) {
   const eras = focus ? rel.eras.filter((e) => e.id === focus) : rel.eras
   return h('div', {},
     h('h1', { text: 'Relationships' }),
-    h('p', { class: 'muted', text: 'The cast in eight eras by classic year, circles of three to eight inside each era, and the ties among them: inside the circles first, then across them for family and famous rivalries (story-cast.md SC11–SC16). Gold is family, red is rivalry; a thick line is a major tie. Hover a line for its story, a face for her tie count; a face opens her page.' }),
+    h('p', { class: 'muted', text: 'The cast in eight eras by classic year, circles of three to eight inside each era, and the ties among them: inside the circles first, then across them for family and famous rivalries (story-cast.md SC11–SC16). Each era’s Ranker sisters form one circle that mirrors their siblings’ ties, level by level (SC23). Gold is family, red is rivalry; a thick line is a major tie. Hover a line for its story, a face for her tie count; a face opens her page.' }),
     D.data.relationshipIssues?.length ? h('div', { class: 'error-box' }, h('b', { text: 'The relationships' }), h('ul', { class: 'list' }, D.data.relationshipIssues.map((i) => h('li', { text: i })))) : null,
     h('div', { class: 'summary' },
       stat(all.length, 'relationships'),
