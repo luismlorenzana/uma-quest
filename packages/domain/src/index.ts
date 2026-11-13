@@ -60,3 +60,7 @@ export {
   addMaterials, BAND_KINDS, bandOf, bossDrop, chestFind, chestGold, clearDungeon, dropWords, fightGold, firstClearGold, goldUnit, MATERIAL_MAX, materialId,
   type ChestFind, type Clear, type Drop,
 } from './economy/pay'
+export {
+  armorOnSale, armorPrice, bandGearCost, EXCHANGE_RATE, exchangeMaterials, GEAR_GRADE_MAX, materialLines, raiseArmor, raiseWeapon, SMITH_ERROR_WORDS,
+  weaponPrice, type MaterialLine, type SmithChange, type SmithError,
+} from './economy/smith'

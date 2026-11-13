@@ -6,9 +6,9 @@
 import { Button, readPref, Sheet, writePref } from '@luismlorenzana/uma-kit/ui'
 import {
   activeParty, BAND_1_DUNGEONS, chapterState, CLASS_NAME, classOf, dueScene, fieldOrderOf, HOME_TOWN, ITEM_IDS, lodgeOf, partyRun, placeName, SLICE_PARTY,
-  STAND_IN_CHAPTER, TOWNS, withFlag, withLeader, withPartyAt, type ItemId, type MarkerKind, type Scene, type TownEntry,
+  STAND_IN_CHAPTER, TOWNS, withFlag, withLeader, withPartyAt, type MarkerKind, type Scene, type TownEntry,
 } from '@quest/domain'
-import { buyItem, ITEMS, partyBuilder, restAtInn } from '@quest/domain/fight'
+import { ITEMS, partyBuilder, restAtInn } from '@quest/domain/fight'
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { APP_BUILD_ID } from '../app/build'
@@ -21,6 +21,7 @@ import { townKitWithin } from '../stage/world/kits'
 import { routeOf } from '../map/where'
 import { PartyMenu } from '../party/PartyMenu'
 import { TravelerSheet } from '../party/TravelerSheet'
+import { MaterialChips, ShopPanel } from './ShopPanel'
 import { nameOr, useNames } from '../roster/names'
 import { loadRoster, useRoster } from '../roster/roster'
 import { standInSet, capture, initialSaver, standalone, ToggleRow, StageEngine, BUTTON_SIZE, TurnedStage, type StageLayout, useFieldInput } from '@luismlorenzana/uma-stage'
@@ -75,7 +76,7 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<StageEngine | null>(null)
   const marks = useRef<string[]>([])
-  const [menu, setMenu] = useState<null | 'pause' | 'inn' | 'shop' | 'lodge' | 'register' | 'parties'>(null)
+  const [menu, setMenu] = useState<null | 'pause' | 'inn' | 'shop' | 'lodge' | 'register' | 'parties' | 'bag'>(null)
   const roster = useRoster(save.travelers)
   /** The traveler sheet (Q28): whose, whether at the inn, and the menu to return to. */
   const [sheet, setSheet] = useState<{ id: number; atInn: boolean; back: 'inn' | 'lodge' | 'parties' } | null>(null)
@@ -250,12 +251,7 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
     e.setParty(sources)
     void changeSave((s) => withLeader(s, party.id, outfitId))
   }
-  const buy = (id: ItemId) => {
-    const bought = buyItem(save, id)
-    if ('error' in bought) { say(bought.error === 'gold' ? 'Not enough gold' : 'Your bag is full'); return }
-    void changeSave((s) => ({ ...s, ...bought }))
-    say(`Bought a ${ITEMS[id].label.toLowerCase()}`)
-  }
+
 
   const inset = layout.insets
   const chapter = chapterState(CHAPTER, save.story)
@@ -310,6 +306,7 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
         footer={<Button className="w-full" onClick={() => setMenu(null)}>Resume</Button>}>
         <div className="flex flex-col gap-2">
           <ToggleRow label="Battery saver" on={saver} onChange={setSaver} />
+          <Button variant="secondary" size="sm" onClick={() => setMenu('bag')}>Bag</Button>
           <Button variant="secondary" size="sm" onClick={() => void navigate('/map')}>World map</Button>
           <Button variant="secondary" size="sm" onClick={() => void navigate('/')}>Home</Button>
         </div>
@@ -335,17 +332,6 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
         </div>
       </Sheet>
 
-      <Sheet open={menu === 'shop'} onClose={() => setMenu(null)} title={`Shop · ${save.gold} gold`} label="Shop"
-        footer={<Button variant="secondary" className="w-full" onClick={() => setMenu(null)}>Leave</Button>}>
-        <div className="flex flex-col gap-2">
-          {ITEM_IDS.map((id) => (
-            <div key={id} className="flex items-center justify-between gap-3 rounded-sm bg-sunken px-3 py-2">
-              <div className="flex flex-col"><span className="font-semibold">{ITEMS[id].label} <span className="text-xs text-ink-soft">×{save.bag[id]}</span></span><span className="text-xs text-ink-soft">{ITEMS[id].what}</span></div>
-              <Button size="sm" disabled={save.gold < ITEMS[id].price} onClick={() => buy(id)}>{`${ITEMS[id].price} gold`}</Button>
-            </div>
-          ))}
-        </div>
-      </Sheet>
 
       <Sheet open={menu === 'lodge'} onClose={() => setMenu(null)} title="The lodge" label="Lodge"
         footer={<Button variant="secondary" className="w-full" onClick={() => setMenu(null)}>Leave</Button>}>
@@ -382,6 +368,19 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
         </div>
       </Sheet>
 
+      {menu === 'shop' && (
+        <ShopPanel save={save} roster={roster} placeId={TOWN.id} members={party ? fieldOrderOf(party) : []} insets={inset} onClose={() => setMenu(null)} />
+      )}
+      <Sheet open={menu === 'bag'} onClose={() => setMenu(null)} title={`Bag · ${save.gold} gold`} label="Bag"
+        footer={<Button variant="secondary" className="w-full" onClick={() => setMenu('pause')}>Back</Button>}>
+        <div className="flex flex-col gap-2">
+          {ITEM_IDS.map((id) => (
+            <div key={id} className="flex items-center justify-between rounded-sm bg-sunken px-3 py-2"><span className="font-semibold">{ITEMS[id].label}</span><span className="tabular-nums">×{save.bag[id]}</span></div>
+          ))}
+          <p className="mt-1 text-sm text-ink-soft">Materials</p>
+          <MaterialChips materials={save.materials} />
+        </div>
+      </Sheet>
       {menu === 'parties' && (
         <PartyMenu save={save} roster={roster} at={TOWN.id} insets={inset} onClose={() => setMenu('inn')} onPlay={playParty} onTraveler={(id) => openSheet(id, 'parties')} />
       )}

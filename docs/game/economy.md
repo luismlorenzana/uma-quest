@@ -1,10 +1,12 @@
 # The economy
 
-> **Status: 2026-11-12, Q26 (D66).** What a run pays, as running: gold by the foes' level, weapon materials from bosses and
-> chests, a party's first clear, claims and registers, and Sweeps. The spec is [part 4](../design/spec/04-economy.md)
+> **Status: 2026-11-12, Q26 (D66) and Q29 (D70).** What a run pays and what the shop and the smith take, as running: gold
+> by the foes' level, weapon materials from bosses and chests, a party's first clear, claims and registers, Sweeps; armor
+> by grade, weapon raises, the exchange. The spec is [part 4](../design/spec/04-economy.md)
 > (SP46–SP48, SP52) and [part 3](../design/spec/03-dungeons.md) (SP35, SP39–SP41); the code is
 > [economy/pay.ts](../../packages/domain/src/economy/pay.ts) and [slice/sweep.ts](../../packages/domain/src/slice/sweep.ts).
-> What's spent (the smith, armor, items) arrives with Q29. Visual page: [previews/economy.html](previews/economy.html).
+> The spending is [economy/smith.ts](../../packages/domain/src/economy/smith.ts) and the town's
+> [ShopPanel.tsx](../../apps/web/src/town/ShopPanel.tsx) (SP49–SP53). Visual page: [previews/economy.html](previews/economy.html).
 
 ## Gold coming in
 
@@ -51,3 +53,34 @@ In a dungeon the party has cleared, a random fight whose foes stand at least fiv
 the screen's would (HP and MP carried, EXP, JP, gold), with one line: **Swept: 3 foes · +18 EXP · +24 gold** (EXP the
 party's average gain). A sweep it wouldn't win opens the fight at its start instead. Mini-bosses and bosses never sweep.
 **Sweeps** is a setting in the pause menu, on by default, kept on the phone.
+
+## Gold going out (Q29)
+
+| What | Price | Where |
+|---|---|---|
+| Tonic, Party meal, Revive | 30, 80, 120 | Any shop, up to 99 each in the bag |
+| **Armor**, one grade up to *g* | 150 × *g* (G1 150 … G10 1,500) | A shop in band ⌈*g* ÷ 2⌉ or beyond: a band-*b* town sells to G2*b*, **the Hub G1–G2** |
+| **A weapon kind**, one grade up to *g* | 100 × *g* and **one material of that kind at grade *g*** | The smith, at any shop |
+| **The exchange** | Free: 3 of one kind for 1 of another kind at the same grade | The smith, at any shop |
+| Resting at an inn | Free | Any inn |
+
+- **One grade at a time,** one tap a grade, so the purse always shows what's left; refused past G10, past what this shop
+  sells, short of gold or of the material.
+- **Any of the ten kinds** can be raised for any traveler: her grades are hers by kind and serve every class (SP23); the
+  Smith tab puts her class's three first.
+- **Who shops:** the active party's members, picked by name at the counter.
+- **SP49's budget holds:** gear for five (three weapons and a suit raised by the band's two grades) is 6,750 in band 1 and
+  42,750 in band 5, about 90% of a band's seven first runs, held by a test. The prices are stand-ins until Q13's numbers,
+  all in one table.
+
+## The shop's tabs
+
+| Tab | Holds |
+|---|---|
+| **Buy** | The three field items; each member's armor and its next grade's price (or "further out", or Top) |
+| **Smith** | A member picked by name; the ten kinds' grades, each raise's price and the material it needs (and how many you hold); the materials held |
+| **Exchange** | The materials held as chips: pick one you hold three of, then the kind you want |
+
+**Materials shown in the menu:** the town's pause menu has **Bag** (the items and every material, by grade), and the
+dungeon's Party sheet lists the materials under the items.
+

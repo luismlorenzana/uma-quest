@@ -22,7 +22,7 @@
 | Where | A does | What |
 |---|---|---|
 | **The inn** (its door, on the terrace) | **Inn** | **Rest** (Q20): the active party's open run back to full HP and MP, the fallen revived, each Uma at her own maximum, for free; with no run open, everyone is already rested. **Who leads:** the party's leader (`p1.leader` in save v4), at the front of the line on the field; the others follow in the party's order. Fights keep their own order, since each Uma's place there is her class's. **Parties** (Q27) opens [the party menu](parties.md); Who leads shows names. **Classes** (Q28) opens each member's [traveler sheet](growth.md), where her class changes |
-| **The shop** (its door, in the square) | **Shop** | DN14's three field items for gold: **Tonic** 30 (one Uma +50% HP), **Party meal** 80 (everyone standing +30% HP), **Revive** 120 (one fallen Uma up at 50% HP). Up to 99 of each. Prices and strengths are stand-ins until the design spec's economy (Q17) |
+| **The shop** (its door, in the square) | **Shop** | DN14's three field items for gold: **Tonic** 30 (one Uma +50% HP), **Party meal** 80 (everyone standing +30% HP), **Revive** 120 (one fallen Uma up at 50% HP). Up to 99 of each. From Q29 a full panel with **Buy** (items and armor by grade), **Smith** (weapon raises) and **Exchange**: [economy.md](economy.md#gold-going-out-q29). The pause menu's **Bag** lists items and materials |
 | **The chapter's townsperson** (by the well) | **Talk** | The chapter's scenes when one is due ([story.md](story.md)); a short line otherwise |
 | **The other townsfolk** | **Talk** | A short line each; one strolls round the square, one along the terrace |
 | **The south gate** | **World map** | The world map ([story.md](story.md#the-world-map)) |

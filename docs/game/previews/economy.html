@@ -81,8 +81,8 @@
 <body>
 <main>
   <h1>The economy</h1>
-  <p>Q26 · D66 · 2026-11-12. What a run pays: gold by the foes' level, materials, first clears, claims and Sweeps (<a href="../economy.md">economy.md</a>; the spec's <a href="../../design/spec/04-economy.md">part 4</a>).</p>
-  <nav><a href="#gold">Gold</a><a href="#budget">Band 1's first run</a><a href="#materials">Materials</a><a href="#claims">Clears and claims</a><a href="#sweeps">Sweeps</a></nav>
+  <p>Q26 · D66, Q29 · D70 · 2026-11-12. What a run pays (gold by the foes' level, materials, first clears, claims and Sweeps) and what the shop and the smith take (<a href="../economy.md">economy.md</a>; the spec's <a href="../../design/spec/04-economy.md">part 4</a>).</p>
+  <nav><a href="#gold">Gold</a><a href="#budget">Band 1's first run</a><a href="#materials">Materials</a><a href="#claims">Clears and claims</a><a href="#sweeps">Sweeps</a><a href="#spend">Gold going out</a><a href="#smith">The smith</a><a href="#shop">The shop</a></nav>
   <section class="card" id="gold">
     <h2>Gold: g = 8 + 2 × the foes' level</h2>
     <table><tr><th>Foes</th><th>Random fight (g)</th><th>Mini-boss (5g)</th><th>Boss (10g)</th><th>Chest (2.5g)</th><th>First clear (+10g)</th></tr><tr><td>Lv 1</td><td>10</td><td>50</td><td>100</td><td>25</td><td>100</td></tr><tr><td>Lv 3</td><td>14</td><td>70</td><td>140</td><td>35</td><td>140</td></tr><tr><td>Lv 5</td><td>18</td><td>90</td><td>180</td><td>45</td><td>180</td></tr><tr><td>Lv 8</td><td>24</td><td>120</td><td>240</td><td>60</td><td>240</td></tr><tr><td>Lv 10</td><td>28</td><td>140</td><td>280</td><td>70</td><td>280</td></tr></table>
@@ -111,6 +111,31 @@
   <section class="card" id="sweeps">
     <h2>Sweeps</h2>
     <p>In a cleared dungeon, a random fight five or more levels under the party's average plays itself on Auto from the same seed and pays as the screen's would: <b>Swept: 3 foes · +18 EXP · +24 gold</b>. One it wouldn't win opens the fight; mini-bosses and bosses never sweep. The pause menu's <b>Sweeps</b>, on by default.</p>
+  </section>
+  <section class="card" id="spend">
+    <h2>Gold going out: one grade at a time</h2>
+    <div class="scroll"><svg viewBox="0 0 860 230" role="img" aria-label="Armor 150 times the grade and a weapon raise 100 times the grade plus a material, G1 to G10"><text x="0" y="22" class="soft">G1</text><rect x="40" y="10" width="30" height="8" rx="2" class="box phone"/><rect x="40" y="19" width="20" height="8" rx="2" class="box data"/><text x="76" y="19" class="soft">armor 150 · weapon 100 + G1 material</text><text x="0" y="44" class="soft">G2</text><rect x="40" y="32" width="60" height="8" rx="2" class="box phone"/><rect x="40" y="41" width="40" height="8" rx="2" class="box data"/><text x="106" y="41" class="soft">armor 300 · weapon 200 + G2 material</text><text x="0" y="66" class="soft">G3</text><rect x="40" y="54" width="90" height="8" rx="2" class="box phone"/><rect x="40" y="63" width="60" height="8" rx="2" class="box data"/><text x="136" y="63" class="soft">armor 450 · weapon 300 + G3 material</text><text x="0" y="88" class="soft">G4</text><rect x="40" y="76" width="120" height="8" rx="2" class="box phone"/><rect x="40" y="85" width="80" height="8" rx="2" class="box data"/><text x="166" y="85" class="soft">armor 600 · weapon 400 + G4 material</text><text x="0" y="110" class="soft">G5</text><rect x="40" y="98" width="150" height="8" rx="2" class="box phone"/><rect x="40" y="107" width="100" height="8" rx="2" class="box data"/><text x="196" y="107" class="soft">armor 750 · weapon 500 + G5 material</text><text x="0" y="132" class="soft">G6</text><rect x="40" y="120" width="180" height="8" rx="2" class="box phone"/><rect x="40" y="129" width="120" height="8" rx="2" class="box data"/><text x="226" y="129" class="soft">armor 900 · weapon 600 + G6 material</text><text x="0" y="154" class="soft">G7</text><rect x="40" y="142" width="210" height="8" rx="2" class="box phone"/><rect x="40" y="151" width="140" height="8" rx="2" class="box data"/><text x="256" y="151" class="soft">armor 1,050 · weapon 700 + G7 material</text><text x="0" y="176" class="soft">G8</text><rect x="40" y="164" width="240" height="8" rx="2" class="box phone"/><rect x="40" y="173" width="160" height="8" rx="2" class="box data"/><text x="286" y="173" class="soft">armor 1,200 · weapon 800 + G8 material</text><text x="0" y="198" class="soft">G9</text><rect x="40" y="186" width="270" height="8" rx="2" class="box phone"/><rect x="40" y="195" width="180" height="8" rx="2" class="box data"/><text x="316" y="195" class="soft">armor 1,350 · weapon 900 + G9 material</text><text x="0" y="220" class="soft">G10</text><rect x="40" y="208" width="300" height="8" rx="2" class="box phone"/><rect x="40" y="217" width="200" height="8" rx="2" class="box data"/><text x="346" y="217" class="soft">armor 1,500 · weapon 1,000 + G10 material</text></svg></div>
+    <table><tr><th>What</th><th>Price</th><th>Where</th></tr>
+      <tr><td>Tonic · Party meal · Revive</td><td>30 · 80 · 120</td><td>Any shop, 99 each in the bag</td></tr>
+      <tr><td>Armor to G<i>g</i></td><td>150 × g</td><td>A band-b town sells to G2b; the Hub G1–G2</td></tr>
+      <tr><td>A weapon kind to G<i>g</i></td><td>100 × g + one G<i>g</i> material of that kind</td><td>The smith, any shop</td></tr>
+      <tr><td>Exchange</td><td>Free: 3 → 1, same grade</td><td>The smith, any shop</td></tr></table>
+    <p class="note">Gear for five (three weapons and a suit by the band's two grades): 6,750 in band 1 … 42,750 in band 5, about 90% of a band's seven first runs (SP49), held by a test.</p>
+  </section>
+  <section class="card" id="smith">
+    <h2>The smith: materials gate weapons, not levels</h2>
+    <div class="grid2">
+      <div><p><b>Raise:</b> a kind from G<i>g</i>−1 to G<i>g</i> for 100 × g and one <code>&lt;kind&gt;.&lt;g&gt;</code>. Grade g drops only in band ⌈g ÷ 2⌉ (SP51), so band 1 raises to G2.</p><p>Any of the ten kinds, for any traveler: grades are hers by kind and serve every class (SP23).</p></div>
+      <div><p><b>Exchange:</b> three of one kind for one of another at the same grade, free, so no party waits on one dungeon (SP53).</p><div class="rule" style="border-color: var(--success); background: var(--success-wash)">3 axe G1 → 1 katana G1</div></div>
+    </div>
+  </section>
+  <section class="card" id="shop">
+    <h2>The shop's three tabs</h2>
+    <table><tr><th>Tab</th><th>Holds</th></tr>
+      <tr><td class="step">Buy</td><td>The three items; each member's armor and its next grade (or "further out", or Top)</td></tr>
+      <tr><td class="step">Smith</td><td>A member by name; ten kinds' grades, each raise's price and material (and how many held), her class's three first; the materials</td></tr>
+      <tr><td class="step">Exchange</td><td>The materials as chips; pick one held three times, then the kind wanted</td></tr></table>
+    <p class="note">Materials also show in the town's pause menu (<b>Bag</b>) and under the items on the dungeon's Party sheet.</p>
   </section>
 </main>
 </body>

@@ -27,6 +27,7 @@ import { KEY_SETS } from '../sprites/keySets'
 import { capture, initialSaver, standalone, ToggleRow, StageEngine, BUTTON_SIZE, STILL, TurnedStage, type StageLayout, useFieldInput } from '@luismlorenzana/uma-stage'
 import { loadBiomeKit } from '../stage/world/kits'
 import { TravelerSheet } from '../party/TravelerSheet'
+import { MaterialChips } from '../town/ShopPanel'
 import { nameOr, useNames } from '../roster/names'
 import { loadRoster, useRoster } from '../roster/roster'
 import { useScenes } from '../story/useScenes'
@@ -430,6 +431,7 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
                 </Button>
               ))}
             </div>
+            <MaterialChips materials={save.materials} />
             <p className="text-sm text-ink-soft">Fights {run.fightCount} · chests here gave {found.gold} gold · {save.gold} gold</p>
           </div>
         )}
