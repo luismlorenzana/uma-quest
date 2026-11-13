@@ -1,6 +1,6 @@
 # Handoff: open work
 
-> **Status: 2026-11-12, after D66.** **The Story Sandbox is built** (D36, Q41), **all twenty stories are outlined,** four stories to a town (D39, Q42), and **all twenty are at bible depth** (D37, D40, D42, D43; Q43, Q47–Q49); **D48 moves every story to the tournament shape** (no racing: every real race is a tourney under its real name, a pass of arms through a dungeon) **and adds the world pack**, with 1068 rewritten first; **D50 plans the story cast** ([story-cast.md](../design/story-cast.md)): the Ranker's top 100, 95 Umas, in the sandbox, three tag sets, eras and relationships, then the counts (Q57–Q60, on your go); Q54 follows. **M1 is met** (Q14). M2's code is in (Q3–Q6); Q7's forest kit is delivered in
+> **Status: 2026-11-12, after D67.** **The Story Sandbox is built** (D36, Q41), **all twenty stories are outlined,** four stories to a town (D39, Q42), and **all twenty are at bible depth** (D37, D40, D42, D43; Q43, Q47–Q49); **D48 moves every story to the tournament shape** (no racing: every real race is a tourney under its real name, a pass of arms through a dungeon) **and adds the world pack**, with 1068 rewritten first; **D50 plans the story cast** ([story-cast.md](../design/story-cast.md)): the Ranker's top 100, 95 Umas, in the sandbox, three tag sets, eras and relationships, then the counts (Q57–Q60, on your go); Q54 follows. **M1 is met** (Q14). M2's code is in (Q3–Q6); Q7's forest kit is delivered in
 > uma-art **2.23.0** (uma-platform P110) and the forest is built from it (Q37, D30). The owner skips the measured plays, and
 > runs record themselves instead (D21). **M3's code is done** (Q8–Q12): the
 > stand-in chapter plays from town to the forest's boss and back, saved as save v4 (Q20), the forest on Q7's kit, the town
@@ -67,7 +67,9 @@ art's three are written** (D32).
 | | Q23 | The Hub and band 1's other four towns: five designs, the lodge, the register board, twenty townsfolk | Claude | M | Q22; Q38 for the Hub's kit | **Done** (D64) |
 | | Q25 | [Band 1's encounters](tasks/Q25-band-1-encounters.md): every dungeon's slots, weaknesses v2 dealt per dungeon, pools filled by Q34, stand-ins meanwhile | Claude | M | Q24, Q16 part C | **Ready** once its needs land (rewritten by D34) |
 | | Q26 | Pay, drops, claims and Sweeps: fight gold, materials, chests, first clears, claims and registers, headless Sweeps | Claude | M | Q24, Q25 | **Done** (D66) |
-| B3, the party's screens | Q27–Q29 | The party menu; the traveler sheet and classes; the shop and the smith | Claude | M | B1, Q26 | To write before B3 |
+| B3, the party's screens | Q27 | [The party menu](tasks/Q27-party-menu.md): the roster from published art, up to 20 parties at any inn, one of each Way by default, the one-character and one-healer rules, disbanding | Claude | M | Q20 ✓, Q21 ✓, Q23 ✓ | **Ready** (D67) |
+| | Q28 | [The traveler sheet and classes](tasks/Q28-traveler-sheet-classes.md): JP into ranks and classes, equipped skills, gear at a glance, class change at an inn, the level-up toast | Claude | M | Q19 ✓, Q21 ✓, Q27 | **Ready** after Q27 (D67) |
+| | Q29 | [The shop and the smith](tasks/Q29-shop-smith.md): armor by grade and band, weapon raises with materials, the exchange, materials in the menu | Claude | M | Q26 ✓, Q27 | **Ready** after Q27 (D67) |
 | B4, wave 1's chapter 1s | Q30, Q31, Q35, Q36 | Chapters as private content; the quest log; the five chapter 1s; band 1 measured | Claude | S–L | B2, your read of the bibles, your play | To write before B4 |
 | Art | Q32 | Art: four town kits (uma-art, code-drawn): Spellblade, Mage, Summoner, Healer, by the Warrior kit's frames | A uma-platform Claude session (D56) | L | Q15 ✓ | **Done** (D59, D60): `@luismlorenzana/uma-art` 2.28.0, all four, looks approved, pinned by Q38 |
 | | Q33 | Art: four biome kits (uma-art, code-drawn): meadow, ruins, marsh, coast | A uma-platform Claude session (D56) | L | Q7 ✓ | **Done** (D59, D60): `@luismlorenzana/uma-art` 2.28.0, all four, looks approved, pinned by Q38 |
@@ -85,7 +87,7 @@ Q46, and nothing else: it does no other art (D56). The kits Q32 and Q33 are a um
 [Q16](tasks/Q16-baseline-enemies.md)'s part A in a uma-platform session, part B ChatGPT's, part C here; then
 [Q39](tasks/Q39-enemy-pipeline.md) (Claude's tools, D49) makes the steps a pipeline and [Q34](tasks/Q34-band-1-enemies.md) runs band 1's
 batches through it, which [Q25](tasks/Q25-band-1-encounters.md) fields. Stand-ins carry every fight until a batch lands.
-B3's packets (Q27–Q29) are written before B3 starts. **[Q40](tasks/Q40-careers.md)** (careers) lands before Q35 writes
+**B3's packets are written** (D67): Q27 first, then Q28 and Q29. **[Q40](tasks/Q40-careers.md)** (careers) lands before Q35 writes
 the chapter 1s.
 
 ## Story authoring
