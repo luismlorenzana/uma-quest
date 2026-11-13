@@ -219,12 +219,12 @@ shape.
 
 | Step | What | Who | Needs |
 |---|---|---|---|
-| ST6b | **Your read of the World page and 1068's new road** (and the pack's names, for the game) | The owner | — |
+| ST6b | **Your read of the World page and 1068's new road** | The owner | — |
 | ST6d | **Your play of the launch pack** (SB33): a New game, its opening and Choose five's intros, and a recruit on the map | The owner | — |
 | ST7 | [Q54](../tasks/Q54-wave-1-tournament-shape.md): wave 1's other four rewritten on the tournament shape, and the band-2 spread planned | Claude | — (the counts are balanced) |
 | ST8 | The other fifteen rewritten on the tournament shape, by wave | Claude | ST7 |
 | ST9 | Scenes on the new shape, chapter by chapter, wave 1 first; then into the game's chapter files with the steps the owner likes (title, narrate, boss, thought first) | Claude | ST7 |
-| ST10 | [Q55](../tasks/Q55-world-pack-into-the-game.md): the world pack into the game: town and dungeon names and descriptions (proposed in `game/world.proposed.json`, 2026-11-13), the tourneys on the notice boards | Claude | The owner's approval of the names |
+| ST10 | The world pack into the game. **Data done 2026-11-13:** the owner approved all 76 names as proposed; `game/world.json` (names, epithets, abouts, and the circuit's 48 tourneys on the towns that hold them) is live in the story pack. On screen: [Q55](../tasks/Q55-world-pack-into-the-game.md), game code | The game session | — |
 | ST5 | The dual stories, then a party | Claude | ST9's first wave |
 
 The plan beyond these is in [roadmap.md](../roadmap.md).

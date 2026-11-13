@@ -23,7 +23,7 @@ Built: the story pack, a new game's title, opening and Choose five, and recruiti
 | Id | Packet | Who | Waits on |
 |---|---|---|---|
 | Q89 | [For the story session: chapters into the game](Q89-story-chapters.md) | The story session | — |
-| Q55 | [The world pack into the game](Q55-world-pack-into-the-game.md) | Claude | The owner's approval of the names (proposed 2026-11-13) |
+| Q55 | [The place names and the tourneys on screen](Q55-world-pack-into-the-game.md) | The game session | — (the data is live since 2026-11-13; pick it up when the game wants it) |
 | Q16 | [The baseline enemies, end to end](Q16-baseline-enemies.md) | uma-platform session (A) · ChatGPT (B) · Claude (C) | — |
 | Q39 | [The enemy pipeline](Q39-enemy-pipeline.md) | Claude in a uma-platform session | Q16 |
 | Q34 | [Band 1's enemies, batch by batch](Q34-band-1-enemies.md) | ChatGPT | Q39 |

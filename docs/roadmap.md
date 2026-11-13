@@ -42,7 +42,7 @@ content lands into it as data while it's played**. Nothing waits on content, and
 | **The cast** (the 100 travelers, their Ways, starting classes, intros, where they wait) | The story session | The ten travelers the game knows | `cast.json` in the story pack |
 | **The opening** | The story session | Three plain narrated lines | `opening.json` in the story pack |
 | **Chapters, scenes, recruit lines** | The story session | "Not written yet" in the quest log; one plain line on recruiting | Files in the story pack, one a chapter |
-| **Place names** | The story session, the owner's approval | "Mage 3 town", "Mage 3, Lv 21" and band 1's working names | `world.json` in the story pack ([Q55](tasks/Q55-world-pack-into-the-game.md)); all 76 proposed 2026-11-13, waiting for the owner's approval |
+| **Place names** | The story session, the owner's approval | "Mage 3 town", "Mage 3, Lv 21" and band 1's working names | `world.json` in the story pack: all 76 approved and live since 2026-11-13, with the circuit's tourneys; on screen once the game session builds [Q55](tasks/Q55-world-pack-into-the-game.md) |
 | **Enemies** (each dungeon's cast and its art) | uma-platform session · ChatGPT | Stand-in foe cards on every slot, fighting at full strength | Pools and enemy keys as published data ([Q86](tasks/Q86-enemies-land-as-data.md)) |
 | **Traveler art** (field sprites, adult keys) | ChatGPT | A stand-in figure on the field; master data's bust in menus | Master data's sprites and the private key pack, by outfit id |
 
@@ -121,7 +121,7 @@ The goal: Lv 1–50 playable end to end, every town and dungeon present, filled 
 | Lane | Who | Packets |
 |---|---|---|
 | **The story pack:** the cast, the opening, chapters, recruit lines | The story session, entirely its own call | What the game reads: the cast file and the opening (**landed 2026-11-13:** all 100 travelers, each with an intro, a recruit line and her starting class, and the opening at Concord), [Q89](tasks/Q89-story-chapters.md) chapters. Q69 marks the first chapters playing in the game, Q78 the climb's chapters through Lv 50 |
-| **Names** | The story session; the owner approves | [Q55](tasks/Q55-world-pack-into-the-game.md) |
+| **Names** | The story session writes them, the owner approves (all 76 approved, 2026-11-13); the game session shows them | [Q55](tasks/Q55-world-pack-into-the-game.md) (game code) |
 | **Enemies** | uma-platform session · ChatGPT · Claude | [Q16](tasks/Q16-baseline-enemies.md), [Q39](tasks/Q39-enemy-pipeline.md), [Q34](tasks/Q34-band-1-enemies.md), [Q25](tasks/Q25-band-1-encounters.md) |
 | **Traveler art** | ChatGPT; a uma-platform session | [Q46](tasks/Q46-adult-keys-batch-3.md), [Q61](tasks/Q61-adult-weapons.md), and uma-platform's sprite batches |
 
@@ -154,7 +154,7 @@ The game's defaults, so nothing waits on the retired spec. Where a story pack se
 ## What the owner does
 
 Only what needs hands: a phone play at the end of each milestone, reading what the story session asks to be read,
-approving names (Q55) and art looks, and the sound picks (Q65).
+approving art looks, and the sound picks (Q65).
 
 ## An option, not planned: a public release
 

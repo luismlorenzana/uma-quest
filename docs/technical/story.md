@@ -69,8 +69,9 @@ content bucket, served at `/api/content/story/…` to the signed-in player.
   `gs://uma-quest-content/story/` like the key pack: hash-named files never overwritten, the index last with no-cache,
   read back (on Windows through `gcloud.cmd`). Either session can run them; the story session decides when.
 - **Live since 2026-11-13:** the cast (all 100 travelers, each with an intro, a recruit line and her starting class) and
-  the opening (seven narrated lines at Concord). The place names are proposed in `game/world.proposed.json`, which the
-  export skips until the owner approves them ([Q55](../tasks/Q55-world-pack-into-the-game.md)); chapters wait for
+  the opening (seven narrated lines at Concord). The place names too (all 76, approved by the owner, with an epithet, an
+  about and the circuit's tourneys on the towns that hold them), read but not on screen until the game session builds
+  [Q55](../tasks/Q55-world-pack-into-the-game.md); chapters wait for
   [Q63](../tasks/Q63-chapters-and-quest-log.md).
 
 ## The scene runner

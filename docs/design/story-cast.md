@@ -165,8 +165,9 @@ intrigue, redemption. The twenty written stories keep theirs.
 | Step | Packet | What | Who | Needs |
 |---|---|---|---|---|
 | SC-E | Your play | The opening and the cast's intros and recruit lines in the game: a New game (the preview saves nothing), Choose five and the map's Recruit panel (SC25) | You | — |
-| SC-F | Your approval | The place names for the game: the World page, and `game/world.proposed.json` (story-sandbox's ST10, [Q55](../tasks/Q55-world-pack-into-the-game.md)) | You, then Claude | — |
+| SC-F | ~~Your approval~~ **Done 2026-11-13** | The place names: you approved all 76 as proposed. They're live in the story pack (`game/world.json`), with the circuit's tourneys; the game session puts them on screen ([Q55](../tasks/Q55-world-pack-into-the-game.md), game code) | You | — |
 
-[Q54](../tasks/Q54-wave-1-tournament-shape.md) (wave 1 on the tournament shape) and
-[Q55](../tasks/Q55-world-pack-into-the-game.md) (the world pack into the game) are unblocked now that the counts are balanced: a story's home
-region comes from her class tag.
+[Q54](../tasks/Q54-wave-1-tournament-shape.md) (wave 1 on the tournament shape) is unblocked now that the counts are
+balanced: a story's home region comes from her class tag. [Q55](../tasks/Q55-world-pack-into-the-game.md) (the names and tourneys on screen) is the
+game session's: the data is live, and only the game's screens are left. This session writes no game code (the owner,
+2026-11-13).
