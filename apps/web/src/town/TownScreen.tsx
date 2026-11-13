@@ -71,6 +71,7 @@ type Target = { kind: 'marker'; marker: AnyMarker } | { kind: 'folk'; outfitId: 
 /** The first run's hints in the Hub (Q64). */
 const HINTS = [
   { id: 'map', text: 'The south gate opens the world map' },
+  { id: 'recruit', text: 'More travelers wait in the towns: recruit them from the world map' },
   { id: 'inn', text: 'At any inn: rest, and change your party' },
   { id: 'sheet', text: 'Tap a traveler in the party menu to spend her Job Points' },
 ] as const

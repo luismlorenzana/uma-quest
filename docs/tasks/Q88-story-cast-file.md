@@ -1,7 +1,7 @@
 # Q88 — For the story session: the cast file the game reads
 
 **Content lane · the story session · S · Needs: nothing on the game side (the game reads it when it lands) · Unblocks: the whole
-cast in Choose five and on the world map (Q85)**
+cast in Choose five and on the world map's Recruit panel**
 
 > **This is the game's side only.** It says what file the game reads and the least it needs. Who is in the cast, their
 > Ways, classes, intros, where they wait and what they say are the story session's call. Add any field you want; the

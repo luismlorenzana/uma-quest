@@ -45,8 +45,10 @@ export function wayOf(outfitId: number, strategy?: StrategyGrades | null): Way |
 export interface RosterEntry {
   outfitId: number
   way: Way
-  /** Master data's character; absent until it loads, when the one-character rule can't be checked. */
+  /** Her Uma: the one-Uma rule's key (the cast's grouping, else master data's character); absent: unchecked. */
   characterId?: number
+  /** Her own name when it isn't master data's (a sister's, from the cast). */
+  name?: string
 }
 export type Roster = readonly RosterEntry[]
 

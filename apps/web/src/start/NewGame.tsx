@@ -14,7 +14,8 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { loadOutfitStats, outfitStats, useOutfitStats } from '../master/outfits'
 import { nameOr, useNames } from '../roster/names'
 import { changeSave, useGame } from '../save/game'
-import { castInfo, castPortrait, type CastInfo } from '../story/cast'
+import { Bust } from '../roster/Bust'
+import { castInfo, type CastInfo } from '../story/cast'
 import { castOf, loadStoryPack, openingOf, useStoryPack } from '../story/pack'
 import { NARRATOR } from '../story/runner'
 import { WAY_COLOR } from './ways'
@@ -106,30 +107,6 @@ function Opening({ layout, onDone, preview }: { layout: StageLayout; onDone: () 
 }
 
 // --- Choose five --------------------------------------------------------------------------------------------------------
-
-/** Her bust, loaded when its card scrolls near; her Way's silhouette until then, or when there's none. */
-function Bust({ id, way, size, initial }: { id: number; way: Way; size: number; initial: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [src, setSrc] = useState<string | null>(null)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    let live = true
-    const io = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return
-      io.disconnect()
-      void castPortrait(id).then((url) => { if (live) setSrc(url) })
-    }, { rootMargin: '240px' })
-    io.observe(el)
-    return () => { live = false; io.disconnect() }
-  }, [id])
-  return (
-    <div ref={ref} className="flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold text-white"
-      style={{ width: size, height: size, background: `${WAY_COLOR[way]}66`, fontSize: size * 0.4 }}>
-      {src ? <img src={src} alt="" className="size-full object-cover object-top" /> : initial}
-    </div>
-  )
-}
 
 type Tab = 'all' | Way
 

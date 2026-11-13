@@ -19,6 +19,7 @@ export {
   partyWith, removeFromParty, type PartyChange, type PartyError,
 } from './roster/parties'
 export { noHealer, PICK_WORDS, pickBlock, START_PLACE, startParty, startsHealing, suggest, SUGGEST_ORDER, swapIn, type PickBlock, type StartError } from './roster/start'
+export { candidates, canRecruit, recruit, RECRUIT_WORDS, rosterFromSave, umaGroups, waitingAt, waitsAt, type RecruitError } from './roster/recruit'
 
 export { batteryPerTenMinutes, MEASUREMENT_MAX_MS, MeasurementParseError, parseMeasurement, type Measurement } from './measure/measurement'
 

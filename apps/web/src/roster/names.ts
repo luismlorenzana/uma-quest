@@ -34,8 +34,8 @@ export function usePortraits(ids: readonly number[]): Record<number, string> {
   return pics
 }
 
-/** Her name, else her Way's ("Warrior"), else "Traveler 106801". */
+/** Her own name from the cast (a sister's), else master data's, else her Way's ("Warrior"), else "Traveler 106801". */
 export function nameOr(names: Readonly<Record<number, string>>, roster: Roster, outfitId: number): string {
-  const way = roster.find((e) => e.outfitId === outfitId)?.way
-  return names[outfitId] ?? (way ? WAY_NAME[way] : `Traveler ${outfitId}`)
+  const e = roster.find((x) => x.outfitId === outfitId)
+  return e?.name ?? names[outfitId] ?? (e ? WAY_NAME[e.way] : `Traveler ${outfitId}`)
 }

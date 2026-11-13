@@ -12,7 +12,7 @@ form parties, clear five-floor dungeons in turn-based fights, grow, and spend wh
 | | Today |
 |---|---|
 | **World** | A disc of 76 places: the Hub, 25 towns and 50 dungeons (Lv 1–50). **Band 1 is open:** the Hub, five towns and ten dungeons, Lv 1–10 |
-| **Travelers** | 10 on the roster, two of each Way; up to 100 as their art lands |
+| **Travelers** | The roster is who you chose and recruited; the whole cast waits on the world map to be recruited |
 | **Parties** | Up to 20, one to five travelers each; one is played at a time |
 | **Fights** | Turn-based, five Umas against up to eight foes and two waves; shields, breaks, charged moves, Limit Breaks, Auto |
 | **Growth** | Each traveler levels to 50 on her own; Job Points buy Class Ranks (10–50) and the other classes of her Way |
@@ -29,7 +29,7 @@ form parties, clear five-floor dungeons in turn-based fights, grow, and spend wh
 | **The opening** | A few lines in the text box over a dusk backdrop, before any party exists: the story pack's opening, or three plain narrated lines until it lands. Tap to go on; **Skip** ends it. It plays once (`opening.done`) |
 | **Choose five** | The whole cast as cards (bust, name, Way), in Way tabs with counts, sorted by Way or name; the focused traveler's detail (Way, starting class, its three weapons, her Lv 1 numbers, her intro line); five places, the first leading. **Suggest** fills empty places with one of each missing Way, re-rolling only what it filled; **Set out** at exactly five, after one confirm |
 | **Setting out** | The five join at Lv 1, each in her starting class, as party `p1` standing in the Hub, which the save reaches |
-| **Three hints** | In the Hub, once each on the phone: the gate opens the world map; any inn rests and changes your party; a traveler's sheet spends her Job Points |
+| **Four hints** | In the Hub, once each on the phone: the gate opens the world map; more travelers wait to be recruited from the map; any inn rests and changes your party; a traveler's sheet spends her Job Points |
 
 - **Choose five's rules:** exactly five; one healer class a party (a second traveler starting as a Cleric or Paladin is
   locked, and her card offers **Swap** with the healer already picked; a Healer who starts in another class isn't one);
@@ -104,11 +104,20 @@ The town's pause menu: **Bag** (items and materials), Battery saver, World map, 
 
 A traveler is one outfit: her own level, class, gear, Way and story progress, whatever party she's in.
 
-- **The roster** is every traveler whose art is approved: batch 1 and wave 2, and anyone with an approved adult key set
-  in the private art pack, plus anyone the save already holds. **Today ten, two a Way.** Wave 2 walks the field as a
-  stand-in figure until her field sprites are drawn; she fights in her adult art.
-- **Her Way** is one of five: Warrior, Spellblade, Mage, Summoner, Healer. Known travelers take it from the owner's board;
-  any other outfit by her best running style in master data:
+- **The cast** is everyone the game offers: the story pack's (each traveler's outfit, Way, starting class and, optionally,
+  her own name, intro, where she waits and recruit line), else the ten travelers the game knows.
+- **The roster** is the save's travelers: the five chosen in Choose five and everyone recruited since. The party menu, the
+  lodge and the register board show only them, and nobody is ever un-recruited.
+- **Recruiting** happens on the world map. Each cast traveler not on the roster **waits at a place**: the cast's place for
+  her, else her Way's band-1 town. **Recruit · N** (under the party picker) opens the panel: everyone waiting in Way tabs
+  with counts, each with her starting class and where she waits; her card shows her Lv 1 numbers and intro. A town's dot
+  on the disc shows how many wait there, and its zone sheet shows them as a strip of busts that opens her card.
+  Recruiting is **free and at once when her place is open** (built and one tap from a reached place, so all of band 1
+  from the start). She joins at Lv 1 in her starting class and rests at the Hub's lodge; her recruit line plays (the
+  cast's, or "(Name) joins the roster. She rests at the Hub's lodge."). The catch-up EXP (double below the party's
+  average level) brings recruits up.
+- **Her Way** is one of five: Warrior, Spellblade, Mage, Summoner, Healer: the cast's, else the owner's board for batch 1
+  and wave 2, else her best running style in master data:
 
   | Best running styles | Way |
   |---|---|
@@ -118,12 +127,11 @@ A traveler is one outfit: her own level, class, gear, Way and story progress, wh
   | End among them | Summoner |
   | Late alone | Healer |
 
-- **Her character** comes from master data. Two outfits of one character are one Uma to the story, so they never share a
-  party.
-- **Names, busts and stats** come from master data at run time, never from the repo. Her six fight numbers grow from her
-  outfit's base stats and growth rates.
-- **An untouched traveler** is Lv 1 in her Way's first class at Rank 10 with G0 gear, and gets her save entry the first
-  time she joins a party or spends.
+- **One Uma, one place:** the cast decides who is the same person (`sameAs`); by default every cast traveler is her own
+  Uma, sisters included. Two outfits of one Uma never share a party.
+- **Names, busts and stats** come from master data at run time, never from the repo (a sister's own name from the cast).
+  Her six fight numbers grow from her outfit's base stats and growth rates. A traveler without field sprites walks as a
+  stand-in figure and fights in her adult art when she has it.
 
 ## Parties
 
@@ -324,7 +332,7 @@ What still stands in for the real thing, and what the [roadmap](roadmap.md) repl
 |---|---|---|
 | **Foes** | Uma-rpg's tuned foe builder on generic cards, the forest's fights in every dungeon | Each dungeon's own cast, drawn, with dealt weaknesses ([Q16](tasks/Q16-baseline-enemies.md), [Q25](tasks/Q25-band-1-encounters.md), [Q34](tasks/Q34-band-1-enemies.md)) |
 | **Story** | The pack's cast and opening, or their placeholders; one stand-in chapter | Chapters, names and lines from the story pack as they're written |
-| **Roster** | Choose five from the cast; afterwards the party menu offers the ten known travelers; travelers without field sprites walk as stand-in figures | Everyone recruited from the map ([Q85](tasks/Q85-recruitment.md)) |
+| **Roster** | The cast's placeholder is the ten known travelers until the story pack's cast lands; travelers without field sprites walk as stand-in figures | The story's cast of 100, each with her art |
 | **World** | Band 1 open, bands 2–5 closed; band 1's working names | Five bands, named |
 | **Numbers** | Prices and rewards from the design, unmeasured | Tuned from real play |
 | **Field party** | Always five walkers | The party's own size |

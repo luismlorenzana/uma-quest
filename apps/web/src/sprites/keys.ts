@@ -103,12 +103,6 @@ function keyIndex(files: KeyFiles): Promise<KeyIndex> {
   return indexPromise
 }
 
-/** The outfits the pack has a key set for (Q27's roster): each an approved traveler. */
-export async function keySetIds(files: KeyFiles): Promise<number[]> {
-  const index = await keyIndex(files)
-  return Object.keys(index.sets).map(Number).filter((n) => Number.isSafeInteger(n) && n > 0)
-}
-
 /** An outfit's key set and its decoded pages, or null when the pack has none for her. */
 export async function loadKeySet<Img>(files: KeyFiles, outfitId: number, decode: Decode<Img>): Promise<LoadedKeys<Img> | null> {
   const index = await keyIndex(files)
