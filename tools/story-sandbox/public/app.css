@@ -264,3 +264,13 @@ a.chip.tag:hover { border-color: var(--gold); text-decoration: none; }
 .tag-count { font: 600 18px/1 var(--serif); color: var(--gold-2); }
 .tag-count.none { color: var(--muted); }
 
+/* Q59: eras, circles and relationships */
+.web .edge.major { stroke-width: 3.4; }
+.web .edge.kin.major { stroke-width: 4; }
+.cards.circles { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.circle-card { display: grid; gap: 8px; align-content: start; }
+.circle-graph { max-width: 300px; justify-self: center; }
+.circle-names { color: var(--ink-2); }
+.era-board { margin-bottom: 18px; }
+.tie-row.major { border-color: color-mix(in srgb, var(--gold) 45%, var(--line)); }
+

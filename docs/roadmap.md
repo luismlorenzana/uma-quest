@@ -81,10 +81,9 @@ The goal: band 1 plays as the finished game will, with wave 1's chapter 1s and n
 | Q71 | **Band 1's balance set:** pay, prices, EXP and foe strength from Q70's numbers; the balance bar re-held | Claude | Q70 |
 | Q72 | **Parcels from uma-farm:** the accept list below, applied to the bag once a day, through uma-post when uma-farm ships it | Claude | uma-farm's parcels |
 
-**Story groundwork,** beside M1 and M2, in the Story Sandbox: the story cast (the Ranker's 100 Umas) and its three tag sets
-are in ([story-cast.md](design/story-cast.md)); next are [Q40](tasks/Q40-careers.md) careers, eras and relationships
-([Q59](tasks/Q59-eras-circles-relationships.md)) and their counts ([Q60](tasks/Q60-cast-counts.md)), each read by the owner
-before the next. The cast gives each Uma her Way through her story class; when chapters reach the game (Q62), the roster
+**Story groundwork,** beside M1 and M2, in the Story Sandbox: the story cast (the Ranker's 100 Umas), its three tag sets
+and its eras, circles and relationships are in ([story-cast.md](design/story-cast.md)); next are [Q40](tasks/Q40-careers.md)
+careers and the counts ([Q60](tasks/Q60-cast-counts.md)), each read by the owner before the next. The cast gives each Uma her Way through her story class; when chapters reach the game (Q62), the roster
 takes its Ways from there.
 
 ### M3: bands 2–5, to Lv 50

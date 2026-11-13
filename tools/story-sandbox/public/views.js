@@ -216,7 +216,7 @@ export function storyView(heroId, tab, onReview) {
       ),
     ),
     h('nav', { class: 'tabs' }, tabs.map(([id, label]) => h('a', { href: `#/s/${heroId}/${id}`, class: tab === id ? 'on' : '', text: label }))),
-    tab === 'road' ? roadTab(b) : tab === 'web' ? (b.bosses?.length ? webTab(b) : h('p', { class: 'empty', text: 'No relationships yet: her bosses are to be decided (SC20), and her circle and ties come with the cast’s relationships (Q59).' }))
+    tab === 'road' ? roadTab(b) : tab === 'web' ? h('div', {}, b.bosses?.length ? webTab(b) : h('p', { class: 'empty', text: 'Her bosses are to be decided (SC20); her ties in the cast are below.' }), tiesList(heroId))
       : tab === 'scenes' ? scenesTab(b) : tab === 'review' ? reviewTab(heroId, entry, onReview) : placeholder ? placeholderTab(b, hero, entry) : overviewTab(b, hero),
   )
 }
@@ -457,6 +457,7 @@ export function characterView(id) {
       c.sister ? h('div', { class: 'panel prose' }, h('h4', { text: `${sisterLine(c)}, ${c.sister.age}` }), h('p', { text: c.sister.profile }), h('p', { class: 'small' }, 'Her sister: ', h('a', { href: `#/c/${c.sister.of}`, text: c.sister.ofName }), D.byId.has(c.sister.of) ? '' : ' (not in the ten tiers)')) : null,
       c.role === 'hero' && c.outfits?.length > 1 ? h('p', { class: 'small muted', text: `Her outfits: ${c.outfits.map((o) => `${o.title}${o.id === c.outfit?.id ? ' (in the tiers)' : o.tier ? ` · ${o.tier}` : ' · unranked'}`).join(' · ')}` }) : null,
       c.role === 'hero' ? siblingsOf(c) : null,
+      c.role === 'hero' ? tiesList(id) : null,
       story ? h('p', {}, 'In ', h('a', { href: `#/s/${story.hero}` }, `${who(story.hero).name}’s story, “${story.title}”`), role?.role ? ` — ${role.role}` : '') : c.role === 'boss' ? h('p', { class: 'muted', text: 'Not placed in any story yet.' }) : null,
       role ? h('div', { class: 'panel prose' },
         h('h4', { text: `Her tie to ${who(story.hero).name}: ${role.tie?.kind}` }), h('p', { text: role.tie?.summary }),
@@ -478,6 +479,96 @@ export function characterView(id) {
       ) : null,
       c.sources?.pageUrl && !p?.source ? h('p', { class: 'small' }, h('a', { href: c.sources.pageUrl, target: '_blank', rel: 'noopener noreferrer', text: `Her public page on ${host(c.sources.pageUrl)}` })) : null,
     ),
+  )
+}
+
+// ── Relationships (Q59, SC11–SC16) ───────────────────────────────────────────
+const KIN = new Set(['mother', 'sister', 'twin', 'kin'])
+const edgeClass = (r) => `${KIN.has(r.kind) ? 'kin' : r.kind === 'rival' || r.kind === 'nemesis' ? 'rival' : ''} ${r.weight === 'major' ? 'major' : ''}`
+const relData = () => D.data.relationships
+const eraOfUma = (id) => relData()?.eras?.find((e) => e.id === relData()?.umas?.[id]?.era)
+const circleOfUma = (id) => relData()?.circles?.find((c) => c.members.includes(id))
+const eraYears = (e) => (e.from && e.to ? `${e.from}–${e.to}` : e.to ? `to ${e.to}` : `${e.from} on`)
+/** Her relationships with the other Uma, the major ones first (the model's tiesOf, on the page). */
+function tiesOfUma(id) {
+  return (relData()?.relationships ?? []).filter((r) => r.a === id || r.b === id).map((r) => ({ ...r, other: r.a === id ? r.b : r.a }))
+    .sort((x, y) => (x.weight === y.weight ? 0 : x.weight === 'major' ? -1 : 1))
+}
+/** Her ties in the cast, as rows: the other Uma, the kind, the line, and whether it is real or ours. */
+function tiesList(id, title = 'Her ties in the cast') {
+  const ties = tiesOfUma(id)
+  if (!relData()) return null
+  const era = eraOfUma(id), circle = circleOfUma(id)
+  return h('div', {},
+    h('h3', { class: 'section-head', text: `${title} · ${ties.length}` }),
+    h('div', { class: 'row small' }, era ? h('a', { class: 'chip', href: `#/rel/${era.id}`, text: `${era.name} · ${eraYears(era)}` }) : null, circle ? h('a', { class: 'chip', href: `#/rel/${circle.era}`, text: `${circle.name} (${circle.kind})` }) : null),
+    h('div', { class: 'legend-list', style: null }, ties.map((t) => { const o = who(t.other); return h('a', { class: `boss tie-row ${t.weight}`, href: `#/c/${t.other}` },
+      face(o, 'lg'),
+      h('div', {},
+        h('div', { class: 'ch-num', text: `${t.kind} · ${t.weight} · ${t.source === 'real' ? 'from the record' : 'ours'}${t.via ? ` · through ${t.via}` : ''}` }),
+        h('div', { class: 'boss-name', text: o.name }),
+        h('div', { class: 'boss-tie', text: t.line }))) })),
+  )
+}
+/** One circle as a small ring: its Umas round it, the relationships among them drawn between. */
+function circleGraph(c) {
+  const W = 300, cx = W / 2, R = 100, r = 22, n = c.members.length
+  const pos = new Map(c.members.map((id, i) => { const a = (-90 + (360 / n) * i) * Math.PI / 180; return [id, { x: cx + R * Math.cos(a), y: cx + R * Math.sin(a) }] }))
+  const inside = (relData()?.relationships ?? []).filter((x) => pos.has(x.a) && pos.has(x.b))
+  return s('svg', { class: 'web circle-graph', viewBox: `0 0 ${W} ${W}`, role: 'img', 'aria-label': `${c.name}: ${inside.length} relationships` },
+    s('defs', {}, c.members.map((id, i) => { const p = pos.get(id); return s('clipPath', { id: `cg-${c.id}-${i}` }, s('circle', { cx: p.x, cy: p.y, r })) })),
+    inside.map((x) => { const a = pos.get(x.a), b = pos.get(x.b); return s('line', { class: `edge ${edgeClass(x)}`, x1: a.x, y1: a.y, x2: b.x, y2: b.y }, s('title', { text: `${who(x.a).name} ↔ ${who(x.b).name}: ${x.kind}. ${x.line}` })) }),
+    c.members.map((id, i) => { const p = pos.get(id), u = who(id); return s('a', { href: `#/c/${id}` },
+      u.images?.face ? s('image', { href: u.images.face, x: p.x - r, y: p.y - r, width: r * 2, height: r * 2, preserveAspectRatio: 'xMidYMin slice', 'clip-path': `url(#cg-${c.id}-${i})` }) : s('circle', { cx: p.x, cy: p.y, r, fill: 'var(--panel-2)' }),
+      s('circle', { class: 'ring', cx: p.x, cy: p.y, r }),
+      s('title', { text: `${u.name}: ${tiesOfUma(id).length} ties` })) }),
+  )
+}
+// The Relationships page: era boards, a graph per circle, the moves, and the least connected.
+export function relationshipsView(focus) {
+  const rel = relData()
+  if (!rel) return h('div', {}, h('h1', { text: 'Relationships' }), h('p', { class: 'empty', text: 'No content/stories/relationships.json yet.' }))
+  const heroes = D.data.pack.characters.filter((c) => c.role === 'hero')
+  const count = new Map(heroes.map((c) => [c.id, tiesOfUma(c.id).length]))
+  const least = [...heroes].sort((a, b) => count.get(a.id) - count.get(b.id)).slice(0, 10)
+  const all = rel.relationships
+  const circleOf = new Map(rel.circles.flatMap((c) => c.members.map((m) => [m, c.id])))
+  const inCircle = all.filter((x) => circleOf.get(x.a) === circleOf.get(x.b)).length
+  const eras = focus ? rel.eras.filter((e) => e.id === focus) : rel.eras
+  return h('div', {},
+    h('h1', { text: 'Relationships' }),
+    h('p', { class: 'muted', text: 'The cast in eight eras by classic year, circles of three to eight inside each era, and the ties among them: inside the circles first, then across them for family and famous rivalries (story-cast.md SC11–SC16). Gold is family, red is rivalry; a thick line is a major tie. Hover a line for its story, a face for her tie count; a face opens her page.' }),
+    D.data.relationshipIssues?.length ? h('div', { class: 'error-box' }, h('b', { text: 'The relationships' }), h('ul', { class: 'list' }, D.data.relationshipIssues.map((i) => h('li', { text: i })))) : null,
+    h('div', { class: 'summary' },
+      stat(all.length, 'relationships'),
+      stat(all.filter((x) => x.source === 'real').length, 'from the record, the rest ours'),
+      stat(all.filter((x) => x.weight === 'major').length, 'major'),
+      stat(inCircle, 'inside a circle'),
+      stat(rel.circles.length, `circles in ${rel.eras.length} eras`),
+      stat((all.length * 2 / heroes.length).toFixed(1), 'ties an Uma on average'),
+    ),
+    h('div', { class: 'filters' },
+      h('a', { class: `chip ${focus ? 'off' : ''}`, href: '#/rel', text: 'All eras' }),
+      rel.eras.map((e) => h('a', { class: `chip ${focus && focus !== e.id ? 'off' : ''}`, href: `#/rel/${e.id}`, text: `${e.name} · ${heroes.filter((c) => rel.umas[c.id]?.era === e.id).length}` }))),
+    eras.map((e) => {
+      const circles = rel.circles.filter((c) => c.era === e.id)
+      const members = heroes.filter((c) => rel.umas[c.id]?.era === e.id)
+      return h('section', { class: 'era-board' },
+        h('div', { class: 'section-head' }, h('h2', { text: `${e.name} · ${eraYears(e)}` }), h('span', { class: 'muted small', text: `${members.length} Umas in ${circles.length} circle${circles.length === 1 ? '' : 's'}` })),
+        h('div', { class: 'cards circles' }, circles.map((c) => h('div', { class: 'panel circle-card' },
+          h('div', { class: 'row' }, h('b', { text: c.name }), h('span', { class: 'chip', text: c.kind })),
+          c.about ? h('div', { class: 'small muted', text: c.about }) : null,
+          circleGraph(c),
+          h('div', { class: 'small circle-names', text: c.members.map((m) => `${who(m).name} (${count.get(m)})`).join(' · ') })))))
+    }),
+    focus ? null : [
+      h('h2', { class: 'section-head', text: 'The least connected' }),
+      h('p', { class: 'muted small', text: 'Ranked by ties; the full ranking and the balancing come with the counts (Q60).' }),
+      h('div', { class: 'row tag-umas' }, least.map((c) => h('a', { class: 'chip', href: `#/c/${c.id}`, text: `${c.name} · ${count.get(c.id)}` }))),
+      rel.moves?.length ? [h('h2', { class: 'section-head', text: 'Moves made to fill the circles' }), h('p', { class: 'muted small', text: 'Loose on purpose (SC13): every move, with its reason.' }),
+        h('table', { class: 'table' }, h('tr', {}, ['Uma', 'From', 'To', 'Why'].map((x) => h('th', { text: x }))),
+          rel.moves.map((m) => h('tr', {}, h('td', {}, h('a', { href: `#/c/${m.uma}`, text: who(m.uma).name })), h('td', { class: 'small', text: m.from }), h('td', { class: 'small', text: rel.circles.find((c) => c.id === m.to)?.name ?? m.to }), h('td', { class: 'small', text: m.why }))))] : null,
+    ],
   )
 }
 

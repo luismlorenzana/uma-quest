@@ -33,6 +33,9 @@ skips the downloads, `--refresh` downloads again, `--bosses <pack>` names the bo
   - `tags.json`: the three tag sets: the vocabularies with their mappings (a story class to a Way, its starting class
     and a branch; a personality to a face type; the story types) and each Uma's three tags with a reason. Her Way comes
     from her class. The Tags page shows them.
+  - `relationships.json`: the eras, each Uma's era and home circle, the circles, the moves made to fill them, and the
+    relationships (each with a stable id that uma-farm's ties point at). The Relationships page shows them; a written
+    crossing points at its relationship with `rel`.
   - `reviews.json`: the owner's status and note per story, written by the page's Review tab.
 - **Edit and come back:** the server reads the files on every request, and the page reloads them when it regains focus.
 - **Checks** on every load (`lib/model.mjs`): a placeholder needs only its hero and its sections; the rest need five bosses, one from each boss board, the last from the setting's finale

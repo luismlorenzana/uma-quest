@@ -3,7 +3,7 @@
 > The Story Sandbox, a local web app for drafting and reviewing uma-quest's stories, and how the stories are authored:
 > each playable Uma with five bosses (one from each boss board, the last from Azur Lane), her own background, goals and
 > ties to every boss, the bosses tied to each other, Octopath-style themes, menus from a hero to each boss, images, and a
-> multi-hour story with reused places and people, solo to party. Calls **SB1–SB29**. Stories are written on
+> multi-hour story with reused places and people, solo to party. Calls **SB1–SB30**. Stories are written on
 > [the tournament shape](#the-tournament-shape-and-the-world-pack); the cast and its tags are in
 > [story-cast.md](story-cast.md). No character name or story text is in git: the sandbox shows the private
 > `content/stories/`. Visual page: [previews/story-sandbox.html](previews/story-sandbox.html).
@@ -206,16 +206,17 @@ shape.
 | SB24 | **The racing drafts are archived, not deleted** (`content/stories/archive/2026-11-10-racing/`), and each story is rewritten on the tournament shape, wave 1 first, scenes after its new outline is read. While both shapes exist, each is spread over the towns on its own (SB16) |
 | SB25 | **The placeholder layer** (story-cast's SC3): `placeholder` is the first status, below skeleton. Every section is present and empty (title, theme, tone, tale, logline, premise, the ten bible fields, five chapters on the tournament shape, links, crossings, extras, scenes), the bosses to be decided; it needs only its hero and its sections, and the boss, theme and outline checks start when it becomes a skeleton. `pnpm stories:placeholders` writes one for every Uma without a bundle and never replaces one |
 | SB26 | **The cast comes from the Uma Ranker** (story-cast's SC1, SC2): `pnpm stories:import-ranker` reads uma-platform's local mirror of the Ranker and builds `packs/ranker-<date>/`: the Umas of the ten tiers, sisters as themselves (`s<outfitId>`), each with her tier, batch, place, other outfits and a sister's profile; faces from master data's per-outfit faces, art from GameTora; the bosses carried over unchanged until the boss approach is decided. A new Ranker pass is a new pull and a new import |
-| SB27 | **The Stories page is by batch** (story-cast's SC4): T1 to T10 in the Ranker's order, each card with its tier and place; filters for batch, status, story type, Way and tag (circle comes with [Q59](../tasks/Q59-eras-circles-relationships.md)); written stories and placeholders counted apart |
+| SB27 | **The Stories page is by batch** (story-cast's SC4): T1 to T10 in the Ranker's order, each card with its tier and place; filters for batch, status, story type, Way and tag (circle comes with Q59); written stories and placeholders counted apart |
 
 | SB28 | **The three tag sets** (story-cast's SC5–SC10): `content/stories/tags.json` holds the vocabularies with their mappings and each Uma's class, personality and story type with a reason; the sandbox checks it, shows the tags on cards and stories, and lists them on the Tags page with the Umas under each |
 | SB29 | **Her Way comes from her class** (story-cast's SC7): a story on the tournament shape starts chapter 1 in her class's Way's first town; the running-style rule is retired, and the racing drafts keep their old roads until each is rewritten (SB24) |
+| SB30 | **Eras, circles and relationships** (story-cast's SC11–SC16): `content/stories/relationships.json` holds the eras, each Uma's classic year and era, the circles (three to eight, one home circle each), the moves made to fill them, and the relationships, each with a stable kebab-case id, a kind, one line, a weight and a source (from the record, or ours), and a non-cast Uma it runs through. The sandbox checks it; the Relationships page shows the era boards with a graph per circle, the moves and the least connected; a character's page and a story's Relationships tab list her ties; each written crossing points at its relationship (`rel`) |
 ## Open work
 
 | Step | What | Who | Needs |
 |---|---|---|---|
 | ST6b | **Your read of the World page and 1068's new road** (and the pack's names, for the game) | The owner | — |
-| ST6c | **The story cast** ([story-cast.md](story-cast.md)): eras, circles and relationships ([Q59](../tasks/Q59-eras-circles-relationships.md)), then the counts ([Q60](../tasks/Q60-cast-counts.md)) | Claude, then the owner | — |
+| ST6c | **The story cast** ([story-cast.md](story-cast.md)): the counts ([Q60](../tasks/Q60-cast-counts.md)); the cast, its tag sets and its relationships are in | Claude, then the owner | — |
 | ST7 | [Q54](../tasks/Q54-wave-1-tournament-shape.md): wave 1's other four rewritten on the tournament shape, and the band-2 spread planned | Claude | ST6c (a story's home comes from her class tag) |
 | ST8 | The other fifteen rewritten on the tournament shape, by wave | Claude | ST7 |
 | ST9 | Scenes on the new shape, chapter by chapter, wave 1 first; then into the game's chapter files with the steps the owner likes (title, narrate, boss, thought first) | Claude | ST7 |

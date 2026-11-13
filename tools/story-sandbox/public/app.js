@@ -1,5 +1,5 @@
 // The Story Sandbox's entry: loads the private state from the local server and routes between views.
-import { castView, characterView, crossingsView, formatView, h, index, storiesView, storyView, tagsView, worldView, D } from './views.js'
+import { castView, characterView, crossingsView, formatView, h, index, relationshipsView, storiesView, storyView, tagsView, worldView, D } from './views.js'
 import { playerView } from './player.js'
 
 const app = document.getElementById('app')
@@ -35,7 +35,7 @@ function route() {
     history.replaceState(null, '', '#/')
     return route()
   }
-  const nav = { '': 'stories', s: 'stories', c: 'cast', cast: 'cast', crossings: 'crossings', world: 'world', format: 'format', play: 'stories', tags: 'tags' }[head] ?? 'stories'
+  const nav = { '': 'stories', s: 'stories', c: 'cast', cast: 'cast', crossings: 'crossings', world: 'world', format: 'format', play: 'stories', tags: 'tags', rel: 'rel' }[head] ?? 'stories'
   for (const link of document.querySelectorAll('[data-nav]')) link.classList.toggle('on', link.dataset.nav === nav)
   let view
   try {
@@ -43,6 +43,7 @@ function route() {
     else if (head === 'c' && a) view = characterView(a)
     else if (head === 'cast') view = castView()
     else if (head === 'tags') view = tagsView()
+    else if (head === 'rel') view = relationshipsView(a || null)
     else if (head === 'crossings') view = crossingsView()
     else if (head === 'world') view = worldView(a || null)
     else if (head === 'format') view = formatView()

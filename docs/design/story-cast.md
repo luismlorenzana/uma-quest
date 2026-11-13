@@ -16,10 +16,12 @@
 > **The cast is in** (SC1–SC4): the sandbox holds the 100 Umas by batch from the Ranker's `ranker-2026-11-11` pack, the
 > twenty written stories and 80 placeholders (story-sandbox's SB25–SB27). **The tags are in** (SC5–SC10): all 100 tagged
 > with reasons (Ways: Healer 33, Spellblade 26, Warrior 20, Mage 15, Summoner 6), her Way from her class, and the Tags
-> page (story-sandbox's SB28, SB29). The relationships and the counts are open:
-> [Q59](../tasks/Q59-eras-circles-relationships.md), then [Q60](../tasks/Q60-cast-counts.md).
+> page (story-sandbox's SB28, SB29). **The relationships are in** (SC11–SC16): eight eras by classic year, 25 circles of
+> three to eight, and 256 relationships (79 from the record, 69 major, 161 inside a circle, at least three an Uma), every
+> written crossing pointing at its relationship, and the Relationships page (story-sandbox's SB30). The counts are open:
+> [Q60](../tasks/Q60-cast-counts.md).
 >
-> Builds on [story-sandbox.md](story-sandbox.md) (SB1–SB27) and its world pack.
+> Builds on [story-sandbox.md](story-sandbox.md) (SB1–SB30) and its world pack.
 
 ## The short answer
 
@@ -154,8 +156,7 @@ intrigue, redemption. The twenty written stories keep theirs.
 
 | Step | Packet | What | Who | Needs |
 |---|---|---|---|---|
-| SC-C | [Q59](../tasks/Q59-eras-circles-relationships.md) | Eras, circles and relationships, the Relationships page (SC11–SC16) | Claude | — |
-| SC-D | [Q60](../tasks/Q60-cast-counts.md) | The Counts page, then your read (SC17–SC18) | Claude, then you | SC-C |
+| SC-D | [Q60](../tasks/Q60-cast-counts.md) | The Counts page, then your read (SC17–SC18) | Claude, then you | — |
 
 [Q54](../tasks/Q54-wave-1-tournament-shape.md) (wave 1 on the tournament shape) and
 [Q55](../tasks/Q55-world-pack-into-the-game.md) (the world pack into the game) follow Q60, because a story's home region comes

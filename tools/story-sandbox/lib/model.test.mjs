@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { deflateRawSync } from 'node:zlib'
-import { buildPack, buildRankerPack, crossCheck, parseBundle, parseSetting, parseTags, parseWorld, placeholderBundle, STATUSES, toWrite, wayOf, wordCount } from './model.mjs'
+import { buildPack, buildRankerPack, crossCheck, parseBundle, parseRelationships, parseSetting, parseTags, parseWorld, placeholderBundle, STATUSES, tiesOf, toWrite, wayOf, wordCount } from './model.mjs'
 import { readZip } from './zip.mjs'
 
 const board = (id, franchise, n) => ({
@@ -268,6 +268,54 @@ test("her Way comes from her class: chapter 1 of a tournament-shape story is in 
   assert.deepEqual(parseBundle(shaped, { pack, setting: world, world: w, tags: fighter }).issues, [])
   assert.match(parseBundle(shaped, { pack, setting: world, world: w, tags: scholar }).issues.join('\n'), /chapter 1 should be in her Way's first town \(the mage region, for her class scholar\)/)
   assert.deepEqual(parseBundle(shaped, { pack, setting: world, world: w }).issues, [], 'no tags, no home check: the running-style rule is retired')
+})
+
+// Invented: an era, a circle of the cast's three Umas, and their ties.
+const relFile = (change = {}) => ({
+  schemaVersion: 1, kind: 'story-relationships', kinds: ['rival', 'sister'],
+  eras: [{ id: 'e1' }, { id: 'e2' }],
+  umas: { 701: { era: 'e1' }, s70102: { era: 'e1' }, 702: { era: 'e1' } },
+  circles: [{ id: 'c1', era: 'e1', kind: 'crop', members: ['701', 's70102', '702'] }],
+  relationships: [
+    { id: '701-s70102-sister', a: '701', b: 's70102', kind: 'sister', weight: 'major', source: 'story', line: 'Sisters.' },
+    { id: '701-702-rival', a: '701', b: '702', kind: 'rival', weight: 'minor', source: 'real', line: 'A race they shared.' },
+  ],
+  ...change,
+})
+const relPack = () => { const p = buildRankerPack(rankerInputs()); p.characters.push({ id: '702', role: 'hero', name: 'Runner 702', images: {} }); return p }
+
+test('relationships: one era and one home circle each, circles of three to eight, every pair joined once', () => {
+  const pack = relPack()
+  assert.deepEqual(parseRelationships(relFile(), { pack }).issues, [])
+  assert.deepEqual(tiesOf(relFile(), '701').map((t) => [t.other, t.weight]), [['s70102', 'major'], ['702', 'minor']])
+  const bad = relFile({
+    umas: { 701: { era: 'e1' }, s70102: { era: 'e2' }, 999: { era: 'e1' } },
+    circles: [{ id: 'c1', era: 'e1', kind: 'gang', members: ['701', 's70102'] }, { id: 'c2', era: 'e1', kind: 'crop', members: ['701', '702', '999'] }],
+    relationships: [
+      ...relFile().relationships,
+      { id: '702-701-sister', a: '702', b: '701', kind: 'sister', weight: 'huge', source: 'rumour', line: '' },
+      { id: 'Bad Id', a: '701', b: '701', kind: 'rival', weight: 'minor', source: 'real', line: 'x' },
+    ],
+  })
+  const issues = parseRelationships(bad, { pack }).issues.join('\n')
+  assert.match(issues, /circle c1: kind gang should be one of/)
+  assert.match(issues, /circle c1 has 2 Umas; a circle holds three to eight/)
+  assert.match(issues, /circle c2: 999 is not in the cast/)
+  assert.match(issues, /701 is in 2 circles/)
+  assert.match(issues, /702 has no era/)
+  assert.match(issues, /s70102 is of era e2 but her circle c1 is of e1/)
+  assert.match(issues, /999 has an era but is not in the cast/)
+  assert.match(issues, /702 and 701 are joined twice/)
+  assert.match(issues, /weight should be major or minor/)
+  assert.match(issues, /source should be real or story/)
+  assert.match(issues, /702-701-sister needs its one line/)
+  assert.match(issues, /a relationship needs a kebab-case id \(Bad Id\)/)
+  const crossings = [{ hero: '701', crossings: [{ hero: '702', rel: '701-702-rival' }, { hero: 's70102', rel: '701-702-rival' }, { hero: '702' }] }]
+  const pointed = parseRelationships(relFile(), { pack, bundles: crossings }).issues.join('\n')
+  assert.match(pointed, /701: her crossing with s70102 points at 701-702-rival, which joins 701 and 702/)
+  assert.match(pointed, /701: her crossing with 702 points at no relationship/)
+  assert.doesNotMatch(pointed, /crossing with 702 points at 701-702-rival/)
+  assert.throws(() => parseRelationships({ kind: 'story-relationships', schemaVersion: 1 }, { pack }), /missing its kinds/)
 })
 
 test('word counts skip ids and keys', () => {

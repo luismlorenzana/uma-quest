@@ -210,6 +210,82 @@ export function parseTags(value, { pack, setting = null, bundles = [] }) {
   return { tags: value, issues }
 }
 
+/** A circle's kinds (SC12) and a relationship's weights and sources (SC14). The kinds of relationship are the file's. */
+export const CIRCLE_KINDS = ['house', 'crop', 'stable', 'field', 'sisters']
+export const WEIGHTS = ['major', 'minor']
+export const SOURCES = ['real', 'story']
+const REL_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/
+/** Kinds drawn as family on the page. */
+export const FAMILY = ['mother', 'sister', 'twin', 'kin']
+
+/**
+ * Reads the relationships file (Q59, SC11–SC16): the eras, each Uma's era, the circles inside the eras, and the
+ * relationships. Throws on a malformed file; returns { relationships, issues } for authoring checks: every cast Uma in
+ * one era and one home circle of that era, circles of three to eight, every relationship joining two cast Umas once with
+ * a stable id, and every written crossing pointing at the relationship for its pair.
+ */
+export function parseRelationships(value, { pack, bundles = [] }) {
+  if (!object(value) || value.schemaVersion !== 1 || value.kind !== 'story-relationships') throw new Error('Not a relationships file (schemaVersion 1, kind story-relationships).')
+  for (const key of ['kinds', 'eras', 'circles', 'relationships']) if (!Array.isArray(value[key])) throw new Error(`The relationships file is missing its ${key}.`)
+  if (!object(value.umas)) throw new Error('The relationships file is missing its umas.')
+  const issues = []
+  const cast = new Set(pack.characters.filter((c) => c.role === 'hero').map((c) => c.id))
+  const eras = new Set(value.eras.map((e) => e?.id))
+  const home = new Map()
+  const circleIds = new Set()
+  for (const c of value.circles) {
+    if (!object(c) || !ID.test(c.id ?? '') || !Array.isArray(c.members)) { issues.push('a circle is malformed'); continue }
+    if (circleIds.has(c.id)) issues.push(`circle ${c.id} appears twice`)
+    circleIds.add(c.id)
+    if (!eras.has(c.era)) issues.push(`circle ${c.id}: era ${c.era} is not one of the eras`)
+    if (!CIRCLE_KINDS.includes(c.kind)) issues.push(`circle ${c.id}: kind ${c.kind} should be one of ${CIRCLE_KINDS.join(', ')}`)
+    if (c.members.length < 3 || c.members.length > 8) issues.push(`circle ${c.id} has ${c.members.length} Umas; a circle holds three to eight`)
+    for (const m of c.members) {
+      if (!cast.has(m)) issues.push(`circle ${c.id}: ${m} is not in the cast`)
+      home.set(m, [...(home.get(m) ?? []), c])
+    }
+  }
+  for (const id of cast) {
+    const u = value.umas[id]
+    if (!object(u) || !eras.has(u.era)) issues.push(`${id} has no era`)
+    const circles = home.get(id) ?? []
+    if (circles.length !== 1) issues.push(circles.length ? `${id} is in ${circles.length} circles (${circles.map((c) => c.id).join(', ')}); one home circle each` : `${id} has no circle`)
+    else if (object(u) && circles[0].era !== u.era) issues.push(`${id} is of era ${u.era} but her circle ${circles[0].id} is of ${circles[0].era}`)
+  }
+  for (const id of Object.keys(value.umas)) if (!cast.has(id)) issues.push(`${id} has an era but is not in the cast`)
+  const kinds = new Set(value.kinds), ids = new Set(), pairs = new Map()
+  for (const r of value.relationships) {
+    if (!object(r) || !REL_ID.test(r.id ?? '')) { issues.push(`a relationship needs a kebab-case id (${r?.id})`); continue }
+    if (ids.has(r.id)) issues.push(`relationship ${r.id} appears twice`)
+    ids.add(r.id)
+    if (!cast.has(r.a) || !cast.has(r.b) || r.a === r.b) issues.push(`relationship ${r.id} should join two Umas of the cast (${r.a}, ${r.b})`)
+    const pair = [r.a, r.b].sort().join('|')
+    if (pairs.has(pair)) issues.push(`${r.a} and ${r.b} are joined twice (${pairs.get(pair)}, ${r.id}); one relationship a pair`)
+    pairs.set(pair, r.id)
+    if (!kinds.has(r.kind)) issues.push(`relationship ${r.id}: kind ${r.kind} is not one of the file's kinds`)
+    if (!WEIGHTS.includes(r.weight)) issues.push(`relationship ${r.id}: weight should be major or minor`)
+    if (!SOURCES.includes(r.source)) issues.push(`relationship ${r.id}: source should be real or story`)
+    if (!text(r.line, 400)) issues.push(`relationship ${r.id} needs its one line`)
+  }
+  // The written crossings moved in (SC15): each points at the relationship for its pair.
+  const byId = new Map(value.relationships.filter(object).map((r) => [r.id, r]))
+  for (const b of bundles) for (const x of b?.crossings ?? []) {
+    if (!object(x)) continue
+    const r = byId.get(x.rel)
+    if (!x.rel) issues.push(`${b.hero}: her crossing with ${x.hero} points at no relationship`)
+    else if (!r) issues.push(`${b.hero}: her crossing with ${x.hero} points at ${x.rel}, which is not in the file`)
+    else if ([r.a, r.b].sort().join('|') !== [b.hero, x.hero].sort().join('|')) issues.push(`${b.hero}: her crossing with ${x.hero} points at ${x.rel}, which joins ${r.a} and ${r.b}`)
+  }
+  return { relationships: value, issues }
+}
+
+/** Her relationships, each with the other Uma, the major ones first. */
+export function tiesOf(relationships, heroId) {
+  return (relationships?.relationships ?? []).filter((r) => r.a === heroId || r.b === heroId)
+    .map((r) => ({ ...r, other: r.a === heroId ? r.b : r.a }))
+    .sort((x, y) => (x.weight === y.weight ? 0 : x.weight === 'major' ? -1 : 1))
+}
+
 /** Her Way from her story class (SC7), or null when she has no valid class tag. */
 export function wayOf(tags, heroId) {
   const id = tags?.umas?.[heroId]?.class?.id

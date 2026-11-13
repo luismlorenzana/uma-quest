@@ -16,7 +16,6 @@ One packet per piece of work, self-contained, kept until the work lands; then it
 | Q54 | [Wave 1 on the tournament shape](Q54-wave-1-tournament-shape.md) | M2 | Claude | Q60 |
 | Q55 | [The world pack into the game](Q55-world-pack-into-the-game.md) | M2 | Claude | The owner's approval of the names |
 | Q40 | [Careers](Q40-careers.md) | Story groundwork | Claude | — |
-| Q59 | [Eras, circles and relationships](Q59-eras-circles-relationships.md) | Story groundwork | Claude | — |
-| Q60 | [The counts](Q60-cast-counts.md) | Story groundwork | Claude, then the owner | Q59 |
+| Q60 | [The counts](Q60-cast-counts.md) | Story groundwork | Claude, then the owner | — |
 
 The roadmap's other items (Q62–Q84) become packets here before their milestone starts.

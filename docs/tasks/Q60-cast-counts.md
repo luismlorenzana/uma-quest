@@ -1,7 +1,7 @@
 # Q60 — The story cast's counts
 
-**Story groundwork, beside M1–M2 · uma-quest · Claude, then the owner · M (sandbox code) · Needs: Q59 (Q58's tags are
-in) · Before: Q54, Q55 and any balancing · Unblocks: the owner's read and the balancing pass**
+**Story groundwork, beside M1–M2 · uma-quest · Claude, then the owner · M (sandbox code) · Needs: the tags and the
+relationships, both in · Before: Q54, Q55 and any balancing · Unblocks: the owner's read and the balancing pass**
 
 > Written from [story-cast.md](../design/story-cast.md), step SC-D, calls SC17–SC18.
 >
@@ -14,8 +14,8 @@ relationships, moving Umas between circles or retagging.
 
 ## Context (read first)
 
-- [story-cast.md](../design/story-cast.md) §4. The tags (`content/stories/tags.json`) and relationships (Q59's
-  `content/stories/relationships.json`) files.
+- [story-cast.md](../design/story-cast.md) §4. The tags (`content/stories/tags.json`) and relationships
+  (`content/stories/relationships.json`: eras, circles and 256 relationships) files.
 
 ## Do
 

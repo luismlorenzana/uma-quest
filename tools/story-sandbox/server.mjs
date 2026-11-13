@@ -6,7 +6,7 @@ import { createServer } from 'node:http'
 import { readdir, readFile, realpath, rename, writeFile } from 'node:fs/promises'
 import { dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { crossCheck, parseBundle, parsePack, parseSetting, parseTags, parseWorld, STEPS, toWrite, wordCount, GAME_LINE_LIMIT, TOWN_LIMIT } from './lib/model.mjs'
+import { crossCheck, parseBundle, parsePack, parseRelationships, parseSetting, parseTags, parseWorld, STEPS, toWrite, wordCount, GAME_LINE_LIMIT, TOWN_LIMIT } from './lib/model.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const content = resolve(process.env.UMA_QUEST_CONTENT ?? resolve(here, '../../content'))
@@ -59,9 +59,16 @@ async function state() {
     } catch (e) { errors.push({ file: `bundles/${name}`, error: e.message }) }
   }
   const reviews = await maybeJson(join(stories, 'reviews.json'), { schemaVersion: 1, items: {} })
+  // The eras, circles and relationships (Q59), checked against the cast and the written crossings.
+  let relationships = null, relationshipIssues = []
+  try {
+    const raw = await maybeJson(join(stories, 'relationships.json'), null)
+    if (raw) ({ relationships, issues: relationshipIssues } = parseRelationships(raw, { pack, bundles: bundles.map((b) => b.bundle) }))
+  } catch (e) { errors.push({ file: 'relationships.json', error: e.message }) }
   const characters = pack.characters.map((c) => ({ ...c, images: Object.fromEntries(Object.entries(c.images).map(([k, p]) => [k, `/img/${pack.id}/${p.slice(7)}`])) }))
   return {
     pack: { ...pack, characters }, packs: all, setting, world, worldIssues, bundles, errors, reviews,
+    relationships, relationshipIssues,
     tags, tagIssues: tags ? parseTags(tags, { pack, setting, bundles: bundles.map((b) => b.bundle) }).issues : [],
     cross: crossCheck(pack, bundles.map((b) => b.bundle), setting),
     steps: STEPS, lineLimit: GAME_LINE_LIMIT, townLimit: TOWN_LIMIT,
