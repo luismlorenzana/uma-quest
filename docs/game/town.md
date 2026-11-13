@@ -76,7 +76,8 @@ town screen plays any of them by id; arriving stands the party there (unless it'
 - **The lodge and the register are markers this game keeps beside the Hub's design** (`extras`), since the shared town
   format in uma-stage has five marker kinds; folding them into it is a "Both apps" request when another game needs them.
 - **Townsfolk (CM12, SP76):** four a town, two standing and two walking, from uma-platform's townsfolk batches T2 and T3
-  (UA11's table); until a set is published, she stands on a code-drawn stand-in. Each says her town's short line when no
+  (UA13, UA14; P153), which follow the Ranker's Uma NPCs board in TA2's order (every Uma with no outfit on Playable Umas,
+  each in her default outfit; D65); until a set is published, she stands on a code-drawn stand-in. Each says her town's short line when no
   scene is due. The four new chapter markers stand idle until Q35 writes wave 1's chapter 1s.
 - **Tested:** each design parses, 24–36 tiles a side; every marker, extra, door front, path point and standing townsperson
   is reachable from the spawn with props blocking; props are only the kit's names and stay off markers, doors and paths.

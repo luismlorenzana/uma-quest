@@ -182,24 +182,25 @@ export const HEALER_TOWN: TownDesign = town({
   ],
 })
 
-/** Every built town by id (Q12, Q23): its design, kit, townsfolk (four a town from uma-platform's T2 and T3, UA11's table;
- * stand-ins until each set is published), its extra markers and its townsfolk's lines. */
+/** Every built town by id (Q12, Q23): its design, kit, townsfolk (four a town from uma-platform's T2 and T3, UA13 and UA14,
+ * from the Ranker's Uma NPCs board in TA2's order, P153; stand-ins until each set is published), its extra markers and its
+ * townsfolk's lines. */
 export const TOWNS: Readonly<Record<string, TownEntry>> = {
   'warrior-1': { design: WARRIOR_TOWN, kit: 'warrior', folk: WARRIOR_TOWNSFOLK, extras: [],
     lines: ['The forest is past the south gate.', 'Lovely day for a walk around the square.', 'You can see the whole square from up here.'] },
   hub: { design: HUB, kit: 'warrior', extras: [{ kind: 'lodge', x: 29, z: 7 }, { kind: 'register', x: 21, z: 13 }],
-    folk: [{ outfitId: 103801, stand: { x: 16, z: 12 } }, { outfitId: 111201, stand: { x: 9, z: 20 } }, { outfitId: 111901, path: 'square' }, { outfitId: 104001, path: 'terrace' }],
+    folk: [{ outfitId: 113501, stand: { x: 16, z: 12 } }, { outfitId: 106301, stand: { x: 9, z: 20 } }, { outfitId: 106001, path: 'square' }, { outfitId: 104701, path: 'terrace' }],
     lines: ['Every road starts here.', 'Travelers rest at the lodge when they’re not out.', 'The board lists who has claimed what.', 'Five roads, five towns.'] },
   'spellblade-1': { design: SPELLBLADE_TOWN, kit: 'spellblade',
-    folk: [{ outfitId: 109901, stand: { x: 14, z: 14 } }, { outfitId: 106301, stand: { x: 6, z: 10 } }, { outfitId: 110401, path: 'green' }, { outfitId: 113201, path: 'terrace' }],
+    folk: [{ outfitId: 102301, stand: { x: 14, z: 14 } }, { outfitId: 103301, stand: { x: 6, z: 10 } }, { outfitId: 108001, path: 'green' }, { outfitId: 110201, path: 'terrace' }],
     extras: [], lines: ['The meadow is past the gate.', 'The hedges keep the wind off.', 'Good grass for running, out here.', 'The terrace has the best view.'] },
   'mage-1': { design: MAGE_TOWN, kit: 'mage',
-    folk: [{ outfitId: 102401, stand: { x: 15, z: 13 } }, { outfitId: 110301, stand: { x: 9, z: 15 } }, { outfitId: 108001, path: 'court' }, { outfitId: 107301, path: 'colonnade' }],
+    folk: [{ outfitId: 107201, stand: { x: 15, z: 13 } }, { outfitId: 102401, stand: { x: 9, z: 15 } }, { outfitId: 110701, path: 'court' }, { outfitId: 104401, path: 'colonnade' }],
     extras: [], lines: ['The old school is quieter than it looks.', 'Mind the broken columns.', 'They still teach up on the dais.', 'Half these stones are older than the town.'] },
   'summoner-1': { design: SUMMONER_TOWN, kit: 'summoner',
-    folk: [{ outfitId: 104701, stand: { x: 11, z: 13 } }, { outfitId: 110701, stand: { x: 24, z: 10 } }, { outfitId: 107901, path: 'boardwalk' }, { outfitId: 111301, path: 'street' }],
+    folk: [{ outfitId: 103401, stand: { x: 11, z: 13 } }, { outfitId: 101201, stand: { x: 24, z: 10 } }, { outfitId: 103901, path: 'boardwalk' }, { outfitId: 113201, path: 'street' }],
     extras: [], lines: ['The bog starts where the boards end.', 'Keep to the boardwalk after dark.', 'The houses stand on stilts for a reason.', 'You hear the frogs before you see the water.'] },
   'healer-1': { design: HEALER_TOWN, kit: 'healer',
-    folk: [{ outfitId: 107801, stand: { x: 15, z: 3 } }, { outfitId: 101501, stand: { x: 24, z: 12 } }, { outfitId: 100201, path: 'beach' }, { outfitId: 106401, path: 'terrace' }],
+    folk: [{ outfitId: 105501, stand: { x: 15, z: 3 } }, { outfitId: 105601, stand: { x: 24, z: 12 } }, { outfitId: 106201, path: 'beach' }, { outfitId: 105801, path: 'terrace' }],
     extras: [], lines: ['The shrine is at the top of the steps.', 'The tide shore is past the gate.', 'Sea air does you good.', 'Mind the steps when they’re wet.'] },
 }
