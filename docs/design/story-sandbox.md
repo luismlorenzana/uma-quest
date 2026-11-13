@@ -3,7 +3,7 @@
 > The Story Sandbox, a local web app for drafting and reviewing uma-quest's stories, and how the stories are authored:
 > each playable Uma with five bosses (one from each boss board, the last from Azur Lane), her own background, goals and
 > ties to every boss, the bosses tied to each other, Octopath-style themes, menus from a hero to each boss, images, and a
-> multi-hour story with reused places and people, solo to party. Calls **SB1–SB30**. Stories are written on
+> multi-hour story with reused places and people, solo to party. Calls **SB1–SB32**. Stories are written on
 > [the tournament shape](#the-tournament-shape-and-the-world-pack); the cast and its tags are in
 > [story-cast.md](story-cast.md). No character name or story text is in git: the sandbox shows the private
 > `content/stories/`. Visual page: [previews/story-sandbox.html](previews/story-sandbox.html).
@@ -51,7 +51,7 @@ pack (the Ranker's cast)          setting (one per world)          bundle (one p
 |---|---|---|---|
 | **Tie** | the hero and each of her five bosses | kind (mentor, rival, breaker, patron…) and a summary | gold spokes on the story's web |
 | **Link** | two bosses, inside one story or across two | kind and a summary | numbered curves; dashed when the other end is in another story |
-| **Crossing** | two heroes | the real race they met in, whether it's been checked | the Crossings ring: gold for family, red for rivalry |
+| **Crossing** | two heroes | the real race they met in, whether it's been checked | on the whole cast's ring (Relationships page): gold for family, red for rivalry; each crossing points at its relationship |
 
 **The finale rule** (SB5): every band-5 town sits on the rim of the world, and beyond the rim is the Endless Sea where the
 Admiralties ride. So every story's chapter 5 meets one of them where the map ends, and she is the hero's mentor, patron,
@@ -90,7 +90,8 @@ three hours; twenty are about sixty.
 | **A character** | Her art, her place in a story with her full bible entry, her links in every story, and her public profile with its source |
 | **Cast** | Every character by board, with the story she's in, or "unplaced" |
 | **Tags** | The three vocabularies with their mappings (a story class to its Way, starting class and branch; a personality to its face type; the story types) and the Umas under each tag |
-| **Crossings** | The heroes in a ring with their real-race ties, and the dual and party proposals |
+| **Relationships** | The whole cast's ring (every Uma, every tie), the circles era by era, the moves, and the dual and party proposals; it took the Crossings page's place |
+| **Counts** | Every count of the story cast with the Umas behind it, every Uma ranked by her ties, and the read of what looks unbalanced |
 | **World** | The disc map (Concord and five regions of five towns) with a story's road drawn on it, the world pack (the circuit, the towns, history, customs), the five powers, the themes |
 | **Format** | Every step kind, whether the game plays it today, and how often the bundles use it; the layers; the story modes |
 | **Player** | A scene on a stage: portraits, the text box, bubbles, title and boss cards, flashback tint, letters, choices; Back, Next, Auto, Restart and the script beside it, with lines over the game's 160 characters flagged |
@@ -211,12 +212,14 @@ shape.
 | SB28 | **The three tag sets** (story-cast's SC5–SC10): `content/stories/tags.json` holds the vocabularies with their mappings and each Uma's class, personality and story type with a reason; the sandbox checks it, shows the tags on cards and stories, and lists them on the Tags page with the Umas under each |
 | SB29 | **Her Way comes from her class** (story-cast's SC7): a story on the tournament shape starts chapter 1 in her class's Way's first town; the running-style rule is retired, and the racing drafts keep their old roads until each is rewritten (SB24) |
 | SB30 | **Eras, circles and relationships** (story-cast's SC11–SC16): `content/stories/relationships.json` holds the eras, each Uma's classic year and era, the circles (three to eight, one home circle each), the moves made to fill them, and the relationships, each with a stable kebab-case id (a sister's mirrored tie names the tie it mirrors, SC23), a kind, one line, a weight and a source (from the record, or ours), and a non-cast Uma it runs through. The sandbox checks it; the Relationships page shows the era boards with a graph per circle, the moves and the least connected; a character's page and a story's Relationships tab list her ties; each written crossing points at its relationship (`rel`) |
+| SB31 | **The whole cast's ring** (Q60): every Uma on one ring, era by era and circle by circle (each era's sisters last), with every relationship drawn across it; hover a face to light her ties, and keep only the major ties or only those from the record. It takes the Crossings page's place, whose crossings are relationships now; the dual and party proposals move under it. The 22 circle graphs stay as its close-ups |
+| SB32 | **The Counts page** (Q60; story-cast's SC17): Umas per class, Way, personality, face type, story type, era and circle, each with the Umas behind it; every Uma ranked by her ties, those under four and those with no major tie flagged; the face-set candidates; and the private read of what looks unbalanced (`content/stories/counts-notes.json`), a recommendation each. Balancing waits for the owner's read (SC18) |
 ## Open work
 
 | Step | What | Who | Needs |
 |---|---|---|---|
 | ST6b | **Your read of the World page and 1068's new road** (and the pack's names, for the game) | The owner | — |
-| ST6c | **The story cast** ([story-cast.md](story-cast.md)): the counts ([Q60](../tasks/Q60-cast-counts.md)); the cast, its tag sets and its relationships are in | Claude, then the owner | — |
+| ST6c | **The story cast** ([story-cast.md](story-cast.md)): the cast, its tag sets, its relationships and the counts are in; your read of the counts, then the balancing pass | The owner, then Claude | — |
 | ST7 | [Q54](../tasks/Q54-wave-1-tournament-shape.md): wave 1's other four rewritten on the tournament shape, and the band-2 spread planned | Claude | ST6c (a story's home comes from her class tag) |
 | ST8 | The other fifteen rewritten on the tournament shape, by wave | Claude | ST7 |
 | ST9 | Scenes on the new shape, chapter by chapter, wave 1 first; then into the game's chapter files with the steps the owner likes (title, narrate, boss, thought first) | Claude | ST7 |

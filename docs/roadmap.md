@@ -74,7 +74,7 @@ The goal: band 1 plays as the finished game will, with wave 1's chapter 1s and n
 
 | Id | Work | Who | Needs |
 |---|---|---|---|
-| [Q54](tasks/Q54-wave-1-tournament-shape.md) | Wave 1's stories on the tournament shape | Claude | [Q60](tasks/Q60-cast-counts.md) |
+| [Q54](tasks/Q54-wave-1-tournament-shape.md) | Wave 1's stories on the tournament shape | Claude | The owner's read of the counts |
 | [Q55](tasks/Q55-world-pack-into-the-game.md) | The world pack's town and dungeon names and descriptions into the game | Claude | The owner's approval of the names |
 | Q69 | **Wave 1's five chapter 1s** in the game: private scripts, each opening and closing in its town with its dungeon's boss | Claude | Q62, Q25, Q54 |
 | Q70 | **Band 1 measured:** the owner's play of the chapter 1s recorded (runs already record themselves), the numbers written up | Claude, the owner | Q69 |
@@ -83,7 +83,8 @@ The goal: band 1 plays as the finished game will, with wave 1's chapter 1s and n
 
 **Story groundwork,** beside M1 and M2, in the Story Sandbox: the story cast (the Ranker's 100 Umas), its three tag sets
 and its eras, circles and relationships are in ([story-cast.md](design/story-cast.md)); next are [Q40](tasks/Q40-careers.md)
-careers and the counts ([Q60](tasks/Q60-cast-counts.md)), each read by the owner before the next. The cast gives each Uma her Way through her story class; when chapters reach the game (Q62), the roster
+careers, and the balancing pass once the owner has read the counts (the sandbox's Counts page, with a recommendation for each
+imbalance). The cast gives each Uma her Way through her story class; when chapters reach the game (Q62), the roster
 takes its Ways from there.
 
 ### M3: bands 2–5, to Lv 50

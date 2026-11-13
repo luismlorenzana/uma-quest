@@ -294,6 +294,54 @@ export function parseRelationships(value, { pack, bundles = [] }) {
   return { relationships: value, issues }
 }
 
+/** Fewer ties than this flags an Uma as least connected (SC15 asks about four to six an Uma). */
+export const FEW_TIES = 4
+
+/**
+ * The story cast's counts (Q60, SC17): Umas per class, Way, personality, face type, story type, era and circle, each
+ * count with the Umas behind it, in vocabulary order; every Uma ranked by her relationships (total, then major), the
+ * least connected and those with no major tie flagged; the personalities that are candidates for a face set of their own.
+ */
+export function castCounts({ pack, tags = null, relationships = null }) {
+  const heroes = pack.characters.filter((c) => c.role === 'hero').map((c) => c.id)
+  const v = tags?.vocabularies ?? {}
+  const cls = new Map((v.classes ?? []).map((c) => [c.id, c]))
+  const per = new Map((v.personalities ?? []).map((p) => [p.id, p]))
+  const tagOf = (h, set) => tags?.umas?.[h]?.[set]?.id ?? null
+  const count = (id, umas, extra = {}) => ({ id, ...extra, n: umas.length, umas })
+  const under = (keyOf, id) => heroes.filter((h) => keyOf(h) === id)
+  const ties = new Map(heroes.map((h) => [h, { id: h, total: 0, major: 0, minor: 0, real: 0 }]))
+  for (const r of relationships?.relationships ?? []) {
+    for (const u of [r.a, r.b]) {
+      const t = ties.get(u)
+      if (!t) continue
+      t.total++
+      t[r.weight === 'major' ? 'major' : 'minor']++
+      if (r.source === 'real') t.real++
+    }
+  }
+  const ranking = [...ties.values()].sort((a, b) => b.total - a.total || b.major - a.major || a.id.localeCompare(b.id))
+    .map((t, i) => ({ ...t, rank: i + 1, few: t.total < FEW_TIES }))
+  const personalities = (v.personalities ?? []).map((p) => count(p.id, under((h) => tagOf(h, 'personality'), p.id), { face: p.face, candidate: !!p.candidate }))
+  const classes = (v.classes ?? []).map((c) => count(c.id, under((h) => tagOf(h, 'class'), c.id), { name: c.name, way: c.way }))
+  return {
+    umas: heroes.length,
+    relationships: relationships?.relationships?.length ?? 0,
+    ways: (v.ways ?? []).map((w) => count(w.id, heroes.filter((h) => cls.get(tagOf(h, 'class'))?.way === w.id), { name: w.name })),
+    classes,
+    faces: (v.faces ?? []).map((f) => count(f, heroes.filter((h) => per.get(tagOf(h, 'personality'))?.face === f))),
+    personalities,
+    storyTypes: (v.storyTypes ?? []).map((s) => count(s, under((h) => tagOf(h, 'story'), s))),
+    eras: (relationships?.eras ?? []).map((e) => count(e.id, under((h) => relationships.umas?.[h]?.era, e.id), { name: e.name })),
+    circles: (relationships?.circles ?? []).map((c) => count(c.id, c.members.filter((m) => ties.has(m)), { name: c.name, era: c.era, kind: c.kind })),
+    ranking,
+    few: ranking.filter((t) => t.few).map((t) => t.id),
+    noMajor: ranking.filter((t) => t.major === 0).map((t) => t.id),
+    candidates: personalities.filter((p) => p.candidate),
+    unused: { classes: classes.filter((c) => !c.n).map((c) => c.id), personalities: personalities.filter((p) => !p.n).map((p) => p.id) },
+  }
+}
+
 /** Her relationships, each with the other Uma, the major ones first. */
 export function tiesOf(relationships, heroId) {
   return (relationships?.relationships ?? []).filter((r) => r.a === heroId || r.b === heroId)

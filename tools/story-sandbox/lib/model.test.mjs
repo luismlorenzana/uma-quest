@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { deflateRawSync } from 'node:zlib'
-import { buildPack, buildRankerPack, crossCheck, parseBundle, parseRelationships, parseSetting, parseTags, parseWorld, placeholderBundle, STATUSES, tiesOf, toWrite, wayOf, wordCount } from './model.mjs'
+import { buildPack, buildRankerPack, castCounts, crossCheck, parseBundle, parseRelationships, parseSetting, parseTags, parseWorld, placeholderBundle, STATUSES, tiesOf, toWrite, wayOf, wordCount } from './model.mjs'
 import { readZip } from './zip.mjs'
 
 const board = (id, franchise, n) => ({
@@ -331,6 +331,27 @@ test('sisters mirror their siblings: level by level between lines, each mirror n
   assert.match(issues([...good, tie('s70102', '703')]).join('\n'), /s70102-703-rival: a sister ties to 703's line through her sisters/)
   assert.match(issues([tie('701', '703'), tie('s70102', 's70302')]).join('\n'), /two sisters of different lines tie only as a mirror/)
   assert.match(issues([tie('701', '702'), tie('s70102', 's70302', { mirrors: '701-702-rival' })]).join('\n'), /mirrors 701-702-rival, which does not join their siblings/)
+})
+
+test('the counts: Umas per tag, Way, face, era and circle with the Umas behind each; every Uma ranked by her ties', () => {
+  const pack = relPack()
+  const tags = tagFile({ 701: tagged('fighter'), s70102: tagged('scholar'), 702: { ...tagged('scholar'), personality: { id: 'grave', why: 'x' } } })
+  tags.vocabularies.personalities[1].candidate = true
+  const c = castCounts({ pack, tags, relationships: relFile() })
+  assert.equal(c.umas, 3)
+  assert.equal(c.relationships, 2)
+  assert.deepEqual(c.ways.map((w) => [w.id, w.n]), [['warrior', 1], ['spellblade', 0], ['mage', 2], ['summoner', 0], ['healer', 0]])
+  assert.deepEqual(c.ways[2].umas, ['s70102', '702'])
+  assert.deepEqual(c.classes.map((x) => [x.id, x.n]), [['fighter', 1], ['scholar', 2], ['odd', 0]])
+  assert.deepEqual(c.faces.map((f) => [f.id, f.n]), [['cheery', 2], ['serious', 1]])
+  assert.deepEqual(c.candidates.map((p) => [p.id, p.umas]), [['grave', ['702']]])
+  assert.deepEqual(c.unused, { classes: ['odd'], personalities: [] })
+  assert.deepEqual(c.eras.map((e) => [e.id, e.n]), [['e1', 3], ['e2', 0]])
+  assert.deepEqual(c.circles.map((x) => [x.id, x.n]), [['c1', 3]])
+  assert.deepEqual(c.ranking.map((t) => [t.id, t.total, t.major, t.real, t.rank]), [['701', 2, 1, 1, 1], ['s70102', 1, 1, 0, 2], ['702', 1, 0, 1, 3]])
+  assert.deepEqual(c.few, ['701', 's70102', '702'], 'fewer than four ties each')
+  assert.deepEqual(c.noMajor, ['702'])
+  assert.deepEqual(castCounts({ pack }).ways, [], 'no tags, no tag counts')
 })
 
 test('word counts skip ids and keys', () => {

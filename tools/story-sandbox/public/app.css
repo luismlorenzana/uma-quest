@@ -274,3 +274,28 @@ a.chip.tag:hover { border-color: var(--gold); text-decoration: none; }
 .era-board { margin-bottom: 18px; }
 .tie-row.major { border-color: color-mix(in srgb, var(--gold) 45%, var(--line)); }
 
+/* Q60: the whole cast's ring and the counts */
+.ring-wrap { display: grid; gap: 8px; }
+.cast-ring { max-width: 1100px; }
+.cast-ring .edge { stroke-width: 1; opacity: 0.4; transition: opacity 0.15s; }
+.cast-ring .edge.major { stroke-width: 2.2; opacity: 0.75; }
+.cast-ring .edge.kin { stroke-width: 1.6; }
+.cast-ring.only-major .edge:not(.major), .cast-ring.only-real .edge:not(.real) { display: none; }
+.cast-ring.focus .edge { opacity: 0.05; }
+.cast-ring.focus .edge.on { opacity: 1; stroke-width: 2.6; }
+.cast-ring .ring-node { transition: opacity 0.15s; }
+.cast-ring.focus .ring-node { opacity: 0.25; }
+.cast-ring.focus .ring-node.on { opacity: 1; }
+.cast-ring .era-arc { fill: none; stroke: var(--gold); stroke-width: 3; opacity: 0.55; }
+.cast-ring .era-label { fill: var(--gold-2); font: 600 14px var(--serif); }
+.ring-info { min-height: 1.4em; }
+.table.counts td { vertical-align: middle; }
+.count-label { min-width: 160px; }
+.bar-cell { width: 28%; }
+.bar { display: block; height: 10px; border-radius: 5px; background: var(--panel-2); overflow: hidden; }
+.bar-fill { display: block; height: 100%; width: var(--w, 0); background: linear-gradient(90deg, var(--gold), var(--gold-2)); }
+.table.ranking tr.few td { background: color-mix(in srgb, var(--danger) 8%, transparent); }
+.badge.flag { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
+.notes .recommend { margin-top: 4px; color: var(--ink-2); }
+.notes li { margin-bottom: 10px; }
+

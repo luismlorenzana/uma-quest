@@ -6,7 +6,7 @@ import { createServer } from 'node:http'
 import { readdir, readFile, realpath, rename, writeFile } from 'node:fs/promises'
 import { dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { crossCheck, parseBundle, parsePack, parseRelationships, parseSetting, parseTags, parseWorld, STEPS, toWrite, wordCount, GAME_LINE_LIMIT, TOWN_LIMIT } from './lib/model.mjs'
+import { castCounts, crossCheck, parseBundle, parsePack, parseRelationships, parseSetting, parseTags, parseWorld, STEPS, toWrite, wordCount, GAME_LINE_LIMIT, TOWN_LIMIT } from './lib/model.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const content = resolve(process.env.UMA_QUEST_CONTENT ?? resolve(here, '../../content'))
@@ -69,6 +69,8 @@ async function state() {
   return {
     pack: { ...pack, characters }, packs: all, setting, world, worldIssues, bundles, errors, reviews,
     relationships, relationshipIssues,
+    // The counts (Q60) and the private read of what looks unbalanced, with a recommendation each.
+    counts: castCounts({ pack, tags, relationships }), countsNotes: await maybeJson(join(stories, 'counts-notes.json'), null),
     tags, tagIssues: tags ? parseTags(tags, { pack, setting, bundles: bundles.map((b) => b.bundle) }).issues : [],
     cross: crossCheck(pack, bundles.map((b) => b.bundle), setting),
     steps: STEPS, lineLimit: GAME_LINE_LIMIT, townLimit: TOWN_LIMIT,

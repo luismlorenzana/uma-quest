@@ -20,8 +20,9 @@
 > of three to eight (each era's Ranker sisters in one circle that mirrors their siblings'), and 250 relationships (79 from
 > the record, 51 major, at least three an Uma; every great rivalry inside one circle, the sisters' ties mirroring their
 > siblings' level by level), every
-> written crossing pointing at its relationship, and the Relationships page (story-sandbox's SB30). The counts are open:
-> [Q60](../tasks/Q60-cast-counts.md).
+> written crossing pointing at its relationship, and the Relationships page (story-sandbox's SB30). **The counts are in**
+> (SC17): the Counts page, with a recommendation for each imbalance (story-sandbox's SB31, SB32). The balancing waits for
+> your read (SC18).
 >
 > Builds on [story-sandbox.md](story-sandbox.md) (SB1–SB30) and its world pack.
 
@@ -159,8 +160,8 @@ intrigue, redemption. The twenty written stories keep theirs.
 
 | Step | Packet | What | Who | Needs |
 |---|---|---|---|---|
-| SC-D | [Q60](../tasks/Q60-cast-counts.md) | The Counts page, then your read (SC17–SC18) | Claude, then you | — |
+| SC-D | Your read | The counts are in (SC17); read the Counts page and its recommendations, and the balancing packet is written from your answer (SC18) | You, then Claude | — |
 
 [Q54](../tasks/Q54-wave-1-tournament-shape.md) (wave 1 on the tournament shape) and
-[Q55](../tasks/Q55-world-pack-into-the-game.md) (the world pack into the game) follow Q60, because a story's home region comes
+[Q55](../tasks/Q55-world-pack-into-the-game.md) (the world pack into the game) follow your read of the counts, because a story's home region comes
 from her class tag.
