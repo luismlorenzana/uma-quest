@@ -82,6 +82,7 @@ export function Home() {
             {run ? `Continue ${placeName(run.dungeonId).replace(/^The /, 'the ')} · floor ${run.waystone}` : 'Play'}
           </Button>
           <Button variant="secondary" onClick={() => void navigate('/map')}>World map</Button>
+          <Button variant="secondary" onClick={() => void navigate('/new?preview')}>New game preview</Button>
           <Button variant="secondary" onClick={() => window.location.assign(CHARACTER_ART_URL)}>Character Art</Button>
           <Button variant="secondary" onClick={() => void navigate('/test-room')}>Test room</Button>
         </div>

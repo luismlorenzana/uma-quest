@@ -38,7 +38,8 @@ form parties, clear five-floor dungeons in turn-based fights, grow, and spend wh
 - **The cast** is the story pack's when it has landed (each traveler's outfit, Way, starting class and, optionally, her
   name, intro and more), else the ten travelers the game knows.
 - **A new account starts empty** (no travelers, no parties) and goes to New game. A save that has a party never sees it,
-  and nothing a player does resets a save.
+  and nothing a player does resets a save. **New game preview** (on the account page) plays the opening and Choose five
+  on any save and saves nothing.
 
 ## The world
 

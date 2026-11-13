@@ -10,7 +10,7 @@ import {
 import { AVERAGE_OUTFIT, rpgPresetWeapons, travelerAlly } from '@quest/domain/fight'
 import { TurnedStage, type StageLayout } from '@luismlorenzana/uma-stage'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { loadOutfitStats, outfitStats, useOutfitStats } from '../master/outfits'
 import { nameOr, useNames } from '../roster/names'
 import { changeSave, useGame } from '../save/game'
@@ -26,22 +26,26 @@ const setFlag = (flag: string, set = true) => void changeSave((s) => { const sto
 
 export default function NewGame() {
   const save = useGame((g) => g.save)
+  // `?preview` (the account page's New game preview) plays the opening and Choose five on any save and saves nothing, so
+  // a save that already has a party can still see them.
+  const preview = useSearchParams()[0].has('preview')
   useEffect(() => { void loadStoryPack(); void loadOutfitStats() }, [])
   if (!save) return <div className="fixed inset-0 flex items-center justify-center bg-page text-ink-soft">Loading</div>
-  if (save.parties.length) return <Navigate to="/" replace />
-  return <TurnedStage>{(layout) => <NewGameView layout={layout} opened={save.story.flags.includes(OPENING_DONE)} />}</TurnedStage>
+  if (save.parties.length && !preview) return <Navigate to="/" replace />
+  return <TurnedStage>{(layout) => <NewGameView layout={layout} opened={!preview && save.story.flags.includes(OPENING_DONE)} preview={preview} />}</TurnedStage>
 }
 
-function NewGameView({ layout, opened }: { layout: StageLayout; opened: boolean }) {
+function NewGameView({ layout, opened, preview }: { layout: StageLayout; opened: boolean; preview: boolean }) {
   const [phase, setPhase] = useState<'opening' | 'choose'>(opened ? 'choose' : 'opening')
-  return phase === 'opening' ? <Opening layout={layout} onDone={() => setPhase('choose')} /> : <ChooseFive layout={layout} />
+  return phase === 'opening' ? <Opening layout={layout} preview={preview} onDone={() => setPhase('choose')} /> : <ChooseFive layout={layout} preview={preview} />
 }
 
 // --- The opening --------------------------------------------------------------------------------------------------------
 
 const isText = (s: Step): s is Extract<Step, { kind: 'line' | 'narrate' }> => s.kind === 'line' || s.kind === 'narrate'
 
-function Opening({ layout, onDone }: { layout: StageLayout; onDone: () => void }) {
+function Opening({ layout, onDone, preview }: { layout: StageLayout; onDone: () => void; preview: boolean }) {
+  const flag = (f: string, set = true) => { if (!preview) setFlag(f, set) }
   const pack = useStoryPack()
   // The steps are fixed once the pack has been read (a few hundred ms), so a pack arriving mid-opening can't jump it.
   const [steps, setSteps] = useState<Step[] | null>(null)
@@ -49,12 +53,12 @@ function Opening({ layout, onDone }: { layout: StageLayout; onDone: () => void }
   const [i, setI] = useState(0)
   const [info, setInfo] = useState<CastInfo | null>(null)
   const done = useRef(false)
-  const finish = () => { if (done.current) return; done.current = true; setFlag(OPENING_DONE); onDone() }
+  const finish = () => { if (done.current) return; done.current = true; flag(OPENING_DONE); onDone() }
   // Flags apply as they're reached; steps the opening can't stage (walks, camera beats, emotes) pass by.
   useEffect(() => {
     if (!steps) return
     let j = i
-    while (j < steps.length && !isText(steps[j]!)) { const s = steps[j]!; if (s.kind === 'flag') setFlag(s.flag, s.set); j++ }
+    while (j < steps.length && !isText(steps[j]!)) { const s = steps[j]!; if (s.kind === 'flag') flag(s.flag, s.set); j++ }
     if (j >= steps.length) { finish(); return }
     if (j !== i) setI(j)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -129,7 +133,7 @@ function Bust({ id, way, size, initial }: { id: number; way: Way; size: number; 
 
 type Tab = 'all' | Way
 
-function ChooseFive({ layout }: { layout: StageLayout }) {
+function ChooseFive({ layout, preview }: { layout: StageLayout; preview: boolean }) {
   const pack = useStoryPack()
   const cast = castOf(pack)
   useOutfitStats()
@@ -173,6 +177,7 @@ function ChooseFive({ layout }: { layout: StageLayout }) {
     setNote(null)
   }
   const setOut = () => {
+    if (preview) { void navigate('/account'); return }
     const now = useGame.getState().save
     if (!now) return
     const r = startParty(now, cast, picks)
@@ -195,6 +200,7 @@ function ChooseFive({ layout }: { layout: StageLayout }) {
       style={{ paddingLeft: inset.left + 10, paddingRight: inset.right + 10, paddingTop: inset.top + 6, paddingBottom: inset.bottom + 6 }}>
       <header className="flex items-center gap-3 pb-1.5">
         <h1 className="shrink-0 font-display text-lg font-bold">Choose five</h1>
+        {preview && <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-accent-ink">Preview: nothing is saved</span>}
         <Tabs label="Ways" value={tab} onChange={setTab} className="min-w-0 flex-1"
           options={[{ value: 'all' as Tab, label: `All ${cast.length}` }, ...WAYS.map((w) => ({ value: w as Tab, label: `${WAY_NAME[w]} ${cast.filter((e) => e.way === w).length}` }))]} />
         <button type="button" className="min-h-9 shrink-0 rounded-full bg-sunken px-3 text-xs font-semibold" onClick={() => setSort(sort === 'way' ? 'name' : 'way')}>
@@ -279,11 +285,11 @@ function ChooseFive({ layout }: { layout: StageLayout }) {
       {confirm && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/50" onClick={() => setConfirm(false)}>
           <div className="flex w-[22rem] flex-col gap-3 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Set out" onClick={(e) => e.stopPropagation()}>
-            <p className="text-center font-display text-lg font-bold">Set out with these five?</p>
-            <p className="text-center text-sm text-ink-soft">{cast.length > PARTY_SIZE ? `The other ${cast.length - PARTY_SIZE} wait on the world map.` : 'More travelers arrive as the cast loads.'}</p>
+            <p className="text-center font-display text-lg font-bold">{preview ? 'End the preview?' : 'Set out with these five?'}</p>
+            <p className="text-center text-sm text-ink-soft">{preview ? 'A preview saves nothing: your save and parties stay as they are.' : cast.length > PARTY_SIZE ? `The other ${cast.length - PARTY_SIZE} wait on the world map.` : 'More travelers arrive as the cast loads.'}</p>
             <div className="flex gap-2">
               <Button variant="secondary" className="flex-1" onClick={() => setConfirm(false)}>Back</Button>
-              <Button className="flex-1" onClick={setOut}>Set out</Button>
+              <Button className="flex-1" onClick={setOut}>{preview ? 'End preview' : 'Set out'}</Button>
             </div>
           </div>
         </div>

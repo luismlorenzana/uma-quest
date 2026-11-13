@@ -28,8 +28,8 @@ iPhone (Home Screen app)                 Firebase Hosting: uma-quest.web.app
 |---|---|
 | (the gates) | uma-kit's boot gates: the splash, then **Sign in with Google** when signed out, then the boot below |
 | `/` | **The title:** the game's name at dusk; **Continue** (where the active party stands) for a save with a party, **New game** for one without; **Settings** and the account button go to `/account` |
-| `/new` | **A new game:** the opening, then **Choose five** ([game.md](../game.md#starting-out)); loaded on demand; a save with a party goes back to `/` |
-| `/account` | **The account page** (until Settings): the account; the save's state (Synced and when, Syncing, Offline, Not synced); its revision; master data's release version; the farm link; **Sync now**, **Play** or **Continue**, **World map**, **Character Art**, **Test room**, **‹ Title** |
+| `/new` | **A new game:** the opening, then **Choose five** ([game.md](../game.md#starting-out)); loaded on demand; a save with a party goes back to `/`. `/new?preview` plays both on any save and saves nothing (the account page's **New game preview**) |
+| `/account` | **The account page** (until Settings): the account; the save's state (Synced and when, Syncing, Offline, Not synced); its revision; master data's release version; the farm link; **Sync now**, **Play** or **Continue**, **World map**, **New game preview**, **Character Art**, **Test room**, **‹ Title** |
 | `/account?menu=1` | **The menu** (the account disc, top left): the account, the build id and **Sign out** |
 | `/town/:id` | **A town:** the Hub (`hub`) or a zone-1 town (`warrior-1`, `spellblade-1`, `mage-1`, `summoner-1`, `healer-1`), each on its region's kit; Home's **Play** opens the active party's town; `/town` redirects to `warrior-1`, and an unbuilt id goes to the map ([game.md](../game.md#towns)) |
 | `/map` | **The world map:** the disc of 25 zones round the Hub, travel and the party picker; Home's **World map**, a town's gate, leaving a dungeon ([game.md](../game.md#the-world)) |
