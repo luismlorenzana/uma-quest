@@ -10,7 +10,7 @@ real foes**
 >
 > | Part | What | Who | State |
 > |---|---|---|---|
-> | A | The enemy-key format, the `enemies` roster and the `enemy-keys` family in master data | uma-platform session | **Ready** |
+> | A | The enemy-key format, the `enemies` roster and the `enemy-keys` family in master data | uma-platform session | **Done** 2026-11-12: [enemy-keys.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/sprites/enemy-keys.md), uma-data 1.6.0, `enemies:pack` and `release:publish -- --enemies-only`, a dry run read back (uma-platform P152, [#85](https://github.com/luismlorenzana/uma-platform/pull/85)) |
 > | B | The baseline cast: picked, drawn, checked, approved, published | ChatGPT | Waits on A |
 > | C | The baseline cast in the game: the key-pose player, the forest's slots | uma-quest, Claude | Waits on A (B for real art; stand-ins until then) |
 >
