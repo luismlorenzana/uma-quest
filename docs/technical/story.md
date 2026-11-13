@@ -64,8 +64,9 @@ content bucket, served at `/api/content/story/…` to the signed-in player.
   (`splitText`), and a step the game doesn't play yet played as narration when it has text, skipped when it hasn't.
 - **Building and publishing:** `pnpm stories:export-game` writes the pack into the ignored `content/story/` (served as is by
   the local API) from the Story Sandbox's files: the newest cast pack's heroes with their Way and starting class from
-  `tags.json` (a sister's own name from the pack), plus `game/cast.json` (extras by hero or outfit id), `game/opening.json`,
-  `game/world.json` and `game/chapters/*.json` as the story session writes them. `pnpm stories:publish-game` uploads it to
+  `tags.json` (a sister's own name from the pack), plus `game/cast.json` (extras by hero or outfit id), `game/opening.json` and
+  `game/world.json` as the story session writes them, and the chapters: every chapter the story session marks `scripted` in
+  its bundle, written as Q89's file (the Story Sandbox's SB34), plus any `game/chapters/*.json` written by hand. `pnpm stories:publish-game` uploads it to
   `gs://uma-quest-content/story/` like the key pack: hash-named files never overwritten, the index last with no-cache,
   read back (on Windows through `gcloud.cmd`). Either session can run them; the story session decides when.
 - **Live since 2026-11-13:** the cast (all 100 travelers, each with an intro, a recruit line and her starting class) and

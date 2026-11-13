@@ -39,6 +39,19 @@ const LISTS = new Set(['goals', 'objectives', 'careerEchoes'])
 export const BATCH_TIERS = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10']
 /** The game's five Ways, by region id (spec §3). Her Way comes from her story class (SC7, Q58), not her running style. */
 export const WAY_IDS = ['warrior', 'spellblade', 'mage', 'summoner', 'healer']
+/** The game's 76 places (uma-quest's Q22): the Hub, 25 towns `<region>-<band>`, 50 dungeons `<town>a` and `<town>b`. A
+ *  scene bound for the game plays at one of them. */
+export const PLACE_IDS = new Set(['hub', ...WAY_IDS.flatMap((r) => [1, 2, 3, 4, 5].flatMap((b) => [`${r}-${b}`, `${r}-${b}a`, `${r}-${b}b`]))])
+export const isDungeonId = (id) => typeof id === 'string' && /^[a-z]+-[1-5][ab]$/.test(id)
+/** The town markers a `talk` trigger can name (the game's own). */
+export const TALK_MARKERS = ['inn', 'shop', 'chapter', 'world-map']
+/** When a scene plays in the game (uma-quest's Q89): talking at a town marker, arriving in its place, or walking into the
+ *  dungeon's boss. Null when the trigger reads, else what's wrong. */
+export function triggerProblem(t) {
+  if (!object(t)) return 'a trigger is { kind: talk, marker }, { kind: arrive } or { kind: boss }'
+  if (t.kind === 'talk') return TALK_MARKERS.includes(t.marker) ? null : `a talk trigger names a marker (${TALK_MARKERS.join(', ')})`
+  return t.kind === 'arrive' || t.kind === 'boss' ? null : `unknown trigger ${t.kind}`
+}
 /** The game's eight starting classes (spec SP21, SP22) a story class maps to. */
 export const STARTING_CLASSES = ['Brawler', 'Arms Spellblade', 'Tome Spellblade', 'Sorcerer', 'Tome Summoner', 'Arms Summoner', 'Cleric', 'Paladin']
 /** The game's eight face types (D38) a personality maps to. */
@@ -508,6 +521,25 @@ export function parseBundle(value, { pack, setting, world = null, tags = null })
     const sceneCast = new Set(Array.isArray(s.cast) ? s.cast : [])
     for (const who of sceneCast) if (!cast.has(who) && !byId.has(who)) issues.push(`scene ${s.id}: ${who} is not in the pack`)
     s.steps.forEach((step, i) => issues.push(...stepProblems(step, `scene ${s.id} step ${i + 1}`, sceneCast)))
+    // Where and when it plays in the game (Q89, SB34).
+    if (s.chapter !== undefined && !(Number.isInteger(s.chapter) && s.chapter >= 1 && s.chapter <= CHAPTERS)) issues.push(`scene ${s.id}: chapter should be 1–${CHAPTERS}`)
+    if (s.place !== undefined && !PLACE_IDS.has(s.place)) issues.push(`scene ${s.id}: place ${s.place} is not one of the game's 76`)
+    if (s.trigger !== undefined) {
+      const problem = triggerProblem(s.trigger)
+      if (problem) issues.push(`scene ${s.id}: ${problem}`)
+      else if (s.trigger.kind === 'boss' && !isDungeonId(s.place)) issues.push(`scene ${s.id}: a boss trigger plays in a dungeon`)
+      else if (s.trigger.kind === 'talk' && isDungeonId(s.place)) issues.push(`scene ${s.id}: a talk trigger plays in a town`)
+    }
+  }
+  // A chapter marked `scripted` goes to the game as Q89's chapter file: its scenes need a place each.
+  for (const ch of value.chapters ?? []) {
+    if (!object(ch) || ch.scripted === undefined) continue
+    if (typeof ch.scripted !== 'boolean') { issues.push(`chapter ${ch.n}: scripted is true or false`); continue }
+    if (!ch.scripted) continue
+    const own = (value.scenes ?? []).filter((s) => object(s) && s.chapter === ch.n)
+    if (!own.length) issues.push(`chapter ${ch.n} is marked scripted but has no scenes`)
+    for (const s of own) if (s.place === undefined) issues.push(`chapter ${ch.n}: scene ${s.id} needs a place to go to the game`)
+    if (ch.dungeon !== undefined && !isDungeonId(ch.dungeon)) issues.push(`chapter ${ch.n}: dungeon ${ch.dungeon} is not one of the game's 50`)
   }
   return { bundle: value, issues }
 }

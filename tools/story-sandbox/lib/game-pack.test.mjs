@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { describe, it } from 'node:test'
-import { buildIndex, castFromSandbox, chapterProblems, openingProblems, packFile } from './game-pack.mjs'
+import { buildIndex, castFromSandbox, chapterProblems, chaptersFromBundles, openingProblems, packFile, triggerOf } from './game-pack.mjs'
 
 const pack = { characters: [
   { id: '1002', role: 'hero', place: 2, outfit: { id: 100201 } },
@@ -41,4 +41,48 @@ describe('the game pack export (Q62)', () => {
     assert.deepEqual(chapterProblems({ id: '1001-1', lead: 100101, order: 1, scenes: [{}] }), [])
     assert.equal(chapterProblems({ id: 'Bad Id', scenes: [] }).length, 4)
   })
+
+  it('writes a scripted chapter as the game reads it (Q89): her outfit, its places, triggers, and named others', () => {
+    const bundle = {
+      hero: '1001', extras: [{ id: 'x-elder', name: 'An elder' }],
+      bosses: [{ id: 'boss-1', chapter: 1, epithet: 'the keeper of the gate' }],
+      chapters: [{ n: 1, title: 'A first chapter', city: 'warrior-1', boss: 'boss-1', scripted: true }, { n: 2, title: 'Not yet', scripted: false }],
+      scenes: [
+        { id: 'c1-square', chapter: 1, place: 'warrior-1', cast: ['1001', 'x-elder'], steps: [
+          { t: 'title', text: 'Chapter 1' },
+          { t: 'line', speaker: 'x-elder', text: 'You came.' },
+          { t: 'emote', actor: '1001', bubble: '!' },
+          { t: 'line', speaker: '1001', text: 'I did.' },
+        ] },
+        { id: 'c1-gate', chapter: 1, place: 'warrior-1b', cast: ['1001', 'boss-1'], steps: [{ t: 'boss', id: 'boss-1' }, { t: 'line', speaker: 'boss-1', text: 'Turn back.' }] },
+        { id: 'c1-home', chapter: 1, place: 'warrior-1', cast: ['1001', '1002'], steps: [{ t: 'line', speaker: '1002', text: 'Welcome back.' }] },
+        { id: 'c2-later', chapter: 2, place: 'warrior-2', cast: ['1001'], steps: [{ t: 'narrate', text: 'Later.' }] },
+      ],
+    }
+    const { chapters, issues } = chaptersFromBundles([bundle], pack)
+    assert.deepEqual(issues, [])
+    assert.equal(chapters.length, 1)
+    const [ch] = chapters
+    assert.deepEqual({ ...ch, scenes: undefined }, { id: '1001-1', lead: 100101, order: 1, title: 'A first chapter', town: 'warrior-1', dungeon: 'warrior-1b',
+      boss: 'boss-1', bossEpithet: 'the keeper of the gate', scenes: undefined })
+    assert.deepEqual(ch.scenes.map((s) => [s.id, s.trigger.kind]), [['c1-square', 'talk'], ['c1-gate', 'boss'], ['c1-home', 'arrive']])
+    assert.deepEqual(ch.scenes[0].cast, [{ outfitId: 100101 }, { id: 'x-elder', name: 'An elder' }])
+    assert.deepEqual(ch.scenes[0].steps[1], { t: 'line', text: 'You came.', speakerId: 'x-elder', speakerName: 'An elder' })
+    assert.deepEqual(ch.scenes[0].steps[2], { t: 'emote', actor: 100101, bubble: 'exclaim' })
+    assert.deepEqual(ch.scenes[2].steps[0], { t: 'line', speaker: 100201, text: 'Welcome back.' })
+    assert.equal(ch.scenes[1].steps[0].text, 'the keeper of the gate')
+    assert.deepEqual(chapterProblems(ch), [])
+  })
+
+  it('keeps a chapter out when it can\'t play, and says why', () => {
+    const noPlace = { hero: '1001', chapters: [{ n: 1, scripted: true }], scenes: [{ id: 'a', chapter: 1, place: 'nowhere', steps: [] }] }
+    const noOutfit = { hero: 'ghost', chapters: [{ n: 1, scripted: true }], scenes: [{ id: 'a', chapter: 1, place: 'hub', steps: [] }] }
+    const { chapters, issues } = chaptersFromBundles([noPlace, noOutfit], pack)
+    assert.equal(chapters.length, 0)
+    assert.match(issues.join('\n'), /1001 chapter 1: scene a has no place in the game/)
+    assert.match(issues.join('\n'), /ghost chapter 1: her outfit isn't in the cast pack/)
+    assert.deepEqual(triggerOf({ place: 'mage-2a', steps: [] }, false), { kind: 'arrive' })
+    assert.deepEqual(triggerOf({ place: 'mage-2', trigger: { kind: 'talk', marker: 'inn' } }, true), { kind: 'talk', marker: 'inn' })
+  })
 })
+

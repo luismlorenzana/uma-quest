@@ -11,7 +11,8 @@ with no release.
 ## Context (read first)
 
 - [The roadmap's design still to build](../roadmap.md#the-design-still-to-build) (chapters, the quest log) and
-  [Q89](Q89-story-chapters.md) (what a chapter file needs).
+  [Q89](Q89-story-chapters.md) (what a chapter file needs, and what the story side sends and asks: scenes in file order, named
+  speakers who aren't Umas, the boss card).
 - The code: `packages/domain/src/story/script.ts` (`parseChapter`, `dueScene`, `chapterState`), `story/stand-in.ts`,
   `apps/web/src/story/useScenes.tsx` and `runner.ts`, the town and dungeon screens' scene hooks, the save's `story.flags` and each
   traveler's `story` (`done`, `open`).

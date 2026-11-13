@@ -39,5 +39,6 @@ Not requirements from the game: the story session keeps, changes or drops them.
 |---|---|
 | Q40 | [Careers](Q40-careers.md) |
 | Q54 | [Wave 1 on the tournament shape](Q54-wave-1-tournament-shape.md) |
+| Q91 | [Wave 1's chapter 1s, as scenes, into the game](Q91-wave-1-chapter-1s.md) (Q89's story side; 1068 first) |
 
 The roadmap's other items (M2–M4) become packets here before their milestone starts.

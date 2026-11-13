@@ -131,7 +131,9 @@ The goal: Lv 1–50 playable end to end, every town and dungeon present, filled 
 how a story is built: much of what it writes may never appear in the game, and it informs the lines that do. The game
 asks only for the few files it reads, and each of those packets says what's needed at a minimum and that everything else
 is the story's call. The story session's earlier notes ([Q40](tasks/Q40-careers.md) careers, [Q54](tasks/Q54-wave-1-tournament-shape.md)
-the tournament shape) are its own to keep, change or drop. The cast, its tags, eras, circles and relationships are already
+the tournament shape) are its own to keep, change or drop. Q89's story side is built: a chapter the story session marks
+`scripted` goes to the game as Q89's file (the Story Sandbox's SB34), and [Q91](tasks/Q91-wave-1-chapter-1s.md) writes
+wave 1's chapter 1s first, 1068's before the rest. The cast, its tags, eras, circles and relationships are already
 in the Story Sandbox ([story-cast.md](design/story-cast.md)).
 
 ## The design still to build

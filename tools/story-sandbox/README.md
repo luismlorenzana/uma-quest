@@ -41,7 +41,8 @@ skips the downloads, `--refresh` downloads again, `--bosses <pack>` names the bo
 - **Edit and come back:** the server reads the files on every request, and the page reloads them when it regains focus.
 - **Checks** on every load (`lib/model.mjs`): a placeholder needs only its hero and its sections; the rest need five bosses, one from each boss board, the last from the setting's finale
   board, chapters 1–5 once each; links and crossings name real characters; every scene speaker is in her scene's cast; steps,
-  emotes and bubbles are known; choices have two to four options. Across bundles: each boss in one story, every hero with one.
+  emotes and bubbles are known; choices have two to four options; a scene's chapter is 1–5, its place one of the game's 76
+  and its trigger one the game has; a chapter marked `scripted` has scenes, each with a place (SB34). Across bundles: each boss in one story, every hero with one.
 - **Safety:** binds to 127.0.0.1, refuses other hosts, a same-origin content policy, images served only when the pack lists
   them, and the only write is `reviews.json`, from the page itself (JSON, same origin).
 - **Tests:** `node --test tools/story-sandbox/lib/model.test.mjs` (invented records only), part of `pnpm test`.

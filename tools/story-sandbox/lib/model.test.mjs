@@ -374,3 +374,27 @@ test('the zip reader reads stored and deflated entries', () => {
   const files = readZip(Buffer.concat([...locals, dir, end]))
   assert.deepEqual(files.map((f) => [f.name, f.bytes.toString()]), [['a/manifest.json', '{"stored":true}'], ['a/board.json', '{"deflated":true}']])
 })
+
+test('a scene bound for the game is checked: its chapter, one of the 76 places, a trigger that fits (SB34)', () => {
+  const { manifest, boards } = exportOf()
+  const pack = buildPack(manifest, boards, { importedAt: 'now', source: 'x' })
+  const line = [{ t: 'line', speaker: 'umas-1', text: 'Fine.' }]
+  const scenes = [
+    { id: 'ok-town', chapter: 1, place: 'warrior-1', trigger: { kind: 'talk', marker: 'chapter' }, cast: ['umas-1'], steps: line },
+    { id: 'ok-boss', chapter: 1, place: 'warrior-1b', trigger: { kind: 'boss' }, cast: ['umas-1'], steps: line },
+    { id: 'nowhere', chapter: 9, place: 'atlantis', cast: ['umas-1'], steps: line },
+    { id: 'boss-in-town', chapter: 2, place: 'warrior-1', trigger: { kind: 'boss' }, cast: ['umas-1'], steps: line },
+    { id: 'bad-marker', chapter: 2, place: 'warrior-1', trigger: { kind: 'talk', marker: 'well' }, cast: ['umas-1'], steps: line },
+    { id: 'no-place', chapter: 3, cast: ['umas-1'], steps: line },
+  ]
+  const chapters = [1, 2, 3, 4, 5].map((n) => ({ n, scripted: n === 3 || n === 4 }))
+  const { issues } = parseBundle(bundleFor('umas-1', 1, { scenes, chapters }), { pack, setting })
+  const all = issues.join('\n')
+  assert.match(all, /nowhere: chapter should be 1–5/)
+  assert.match(all, /nowhere: place atlantis is not one of the game's 76/)
+  assert.match(all, /boss-in-town: a boss trigger plays in a dungeon/)
+  assert.match(all, /bad-marker: a talk trigger names a marker/)
+  assert.match(all, /chapter 3: scene no-place needs a place/)
+  assert.match(all, /chapter 4 is marked scripted but has no scenes/)
+  assert.doesNotMatch(all, /ok-town|ok-boss/)
+})

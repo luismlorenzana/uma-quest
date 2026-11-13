@@ -3,14 +3,16 @@
 // by the local API, and uploaded by `stories:publish-game`):
 //   - the cast: the newest cast pack's heroes with their Way and starting class from `tags.json`, plus anything the story
 //     session writes in `game/cast.json` (by hero id or outfit id: intro, waitsAt, recruit, sameAs);
-//   - `game/opening.json`, `game/world.json` and `game/chapters/*.json` as the story session writes them.
+//   - `game/opening.json` and `game/world.json` as the story session writes them;
+//   - the chapters (Q89, SB34): every chapter marked `scripted` in a story bundle, with its scenes, and any file the story
+//     session writes by hand in `game/chapters/*.json` (a hand-written file wins over a bundle's chapter of the same id).
 // Hash-named files, never overwritten; the index last. Nothing goes in git (`content/` is ignored).
 //
 //   node tools/story-sandbox/export-game.mjs [--stories content/stories] [--out content/story] [--pack <id>]
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildIndex, castFromSandbox, chapterProblems, openingProblems, packFile } from './lib/game-pack.mjs'
+import { buildIndex, castFromSandbox, chapterProblems, chaptersFromBundles, openingProblems, packFile } from './lib/game-pack.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : fallback }
@@ -45,13 +47,18 @@ const world = await maybe(join(stories, 'game', 'world.json'))
 if (world) { files.world = packFile('world', world); report.push('place names: in') }
 
 const chapters = {}
+const bundleNames = (await readdir(join(stories, 'bundles')).catch(() => [])).filter((n) => n.endsWith('.json')).sort()
+const bundles = (await Promise.all(bundleNames.map((n) => maybe(join(stories, 'bundles', n))))).filter(Boolean)
+const fromStories = chaptersFromBundles(bundles, chosen?.pack)
+report.push(...fromStories.issues.map((i) => `  chapter skipped or noted: ${i}`))
+for (const ch of fromStories.chapters) chapters[ch.id] = packFile(`chapters/${ch.id}`, ch)
 for (const name of (await readdir(join(stories, 'game', 'chapters')).catch(() => [])).filter((n) => n.endsWith('.json')).sort()) {
   const ch = await readJson(join(stories, 'game', 'chapters', name))
   const problems = chapterProblems(ch)
   if (problems.length) { report.push(`chapters/${name}: ${problems.join('; ')}`); continue }
   chapters[ch.id] = packFile(`chapters/${ch.id}`, ch)
 }
-report.push(`chapters: ${Object.keys(chapters).length}`)
+report.push(`chapters: ${Object.keys(chapters).length}${Object.keys(chapters).length ? ` (${Object.keys(chapters).sort().join(', ')})` : ''}`)
 
 for (const f of [files.cast, files.opening, files.world, ...Object.values(chapters)].filter(Boolean)) {
   const target = join(out, f.path.slice('story/'.length))
