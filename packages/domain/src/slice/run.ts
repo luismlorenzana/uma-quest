@@ -9,7 +9,9 @@ import type { Save } from '../save/save'
 import { castInField, fieldSkills, type FieldCastError, type FieldSkill, type FightCarry } from '../rpg/battle/field'
 import type { BattleAlly } from '../rpg/battle/types'
 import type { RpgNodeRef } from '../rpg/rules'
-import { fightSeed, mix, rng } from '../dungeon/rng'
+import { fightSeed } from '../dungeon/rng'
+import { DUNGEONS } from '../dungeon/dungeons'
+import { addMaterials, chestFind, type ChestFind, type Drop } from '../economy/pay'
 import type { PartyBuilder } from '../growth/build'
 import { LEVEL_MAX } from '../growth/exp'
 
@@ -122,12 +124,13 @@ export const roomId = (floor: number, room: number): string => `${floor}.${room}
 /** A visible foe's id. */
 export const foeId = (floor: number, kind: 'miniboss' | 'boss'): string => `${floor}.${kind}`
 
-/** What a chest holds: a stand-in reward until the design spec's economy (Q17), the same for the same run. */
-export interface ChestReward { gold: number; tonics: number }
-export function chestReward(run: Pick<PartyRun, 'seed'>, id: string): ChestReward {
-  const [floor, n] = id.split('.').map(Number) as [number, number]
-  const r = rng(mix(run.seed, floor, 1_000 + n))
-  return { gold: (20 + r.int(41)) * floor, tonics: r.next() < 0.4 ? 1 : 0 }
+/** What a chest holds (Q26, SP48, SP52): 2.5g at its floor's foe level, and in half the chests one material; the same for
+ * the same run, a run migrated from v3 by the same rule on its own seed. No tonics: items come from the shop. */
+export type ChestReward = ChestFind
+export function chestReward(run: Pick<PartyRun, 'seed' | 'dungeonId'>, id: string): ChestReward {
+  const floor = Number(id.split('.')[0])
+  const level = DUNGEONS[run.dungeonId]?.level ?? 1
+  return chestFind(run.seed, id, level, floorLevel(level, floor))
 }
 
 /** Opens a chest once a run (DN22); null when it's already open. */
@@ -136,9 +139,15 @@ export function openChest(run: PartyRun, id: string): { run: PartyRun; reward: C
   return { run: { ...run, chests: [...run.chests, id] }, reward: chestReward(run, id) }
 }
 
-/** Everything the run's chests have given. */
-export function runFound(run: PartyRun): ChestReward {
-  return run.chests.reduce((sum, id) => { const r = chestReward(run, id); return { gold: sum.gold + r.gold, tonics: sum.tonics + r.tonics } }, { gold: 0, tonics: 0 })
+/** Everything the run's chests have given: their gold and their materials. */
+export function runFound(run: PartyRun): { gold: number; materials: Drop[] } {
+  let gold = 0, materials: Record<string, number> = {}
+  for (const id of run.chests) {
+    const r = chestReward(run, id)
+    gold += r.gold
+    if (r.material) materials = addMaterials(materials, [r.material])
+  }
+  return { gold, materials: Object.entries(materials).map(([id, count]) => ({ id, count })) }
 }
 
 /** Marks a room seen; the same run when it already was. */

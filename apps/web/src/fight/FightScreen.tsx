@@ -49,7 +49,7 @@ function usePartyKeys(ids: readonly string[]): ReadonlyMap<string, KeySource> | 
   return keys
 }
 
-export default function FightScreen({ layout, renderer, party, kind, level, seed, allies, wave = 1, canFlee = true, autoStart = false, onAuto, onDone }: {
+export default function FightScreen({ layout, renderer, party, kind, level, seed, allies, wave = 1, canFlee = true, autoStart = false, reward, onAuto, onDone }: {
   layout: StageLayout
   renderer: WebGLRenderer
   /** The five's sets in party order. */
@@ -63,6 +63,8 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
   allies?: readonly BattleAlly[]
   /** The test room's adult review (Q45): wave 2's leads instead of the slice's five, when no party is given. */
   wave?: 1 | 2
+  /** What a win pays, shown on its Victory (Q26): its gold and any materials. */
+  reward?: { gold: number; items: string[] }
   /** Whether the party may flee (random fights; never a mini-boss or a boss, D21). */
   canFlee?: boolean
   /** Auto on from the start (a run remembers it between fights, Q11), and told when it changes. */
@@ -287,6 +289,9 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
           <div className="flex w-64 flex-col gap-3 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Fight over">
             <p className="font-display text-xl font-bold">{state.current.outcome === 'victory' ? 'Victory' : 'Defeat'}</p>
             <p className="text-sm text-ink-soft">Round {state.current.round}</p>
+            {reward && state.current.outcome === 'victory' && (
+              <p className="text-sm font-semibold" data-testid="fight-reward">+{reward.gold} gold{reward.items.length ? ` · ${reward.items.join(' · ')}` : ''}</p>
+            )}
             <button type="button" className="min-h-11 rounded-sm bg-accent font-semibold text-accent-ink"
               onClick={() => onDone({ outcome: state.current.outcome === 'victory' ? 'victory' : 'loss', carry: fightCarry(state.current), rounds: state.current.round })}>Continue</button>
           </div>

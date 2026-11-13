@@ -3,7 +3,7 @@
 // the Spring, chests, waystones), runs Auto-explore and takes each fight's result. The run changes only through the
 // domain's rules, and the screen saves each change. From Q20 it plays the active party's run, each Uma as her own traveler
 // (the screen's builder), and a win pays growth through the screen. No three.js and no React: tested with a stand-in field.
-import { exploreGoal, FOREST_DUNGEON, placeName, roomAt, type Dungeon, type Floor, type Grid, type PartyRun, type Tile } from '@quest/domain'
+import { dropWords, exploreGoal, FOREST_DUNGEON, placeName, roomAt, type Dungeon, type Floor, type Grid, type PartyRun, type Tile } from '@quest/domain'
 import {
   afterFight, beatFoe, castOnRun, changeFloor, drinkSpring, fillDanger, floorLevel, isBeaten, nextFightSeed, openChest, partyLow, roomId, runAllies,
   runCarry, runCleared, seeRoom, springLeftMs, touchWaystone, type BattleAlly, type ChestReward, type Encounters, type FightCarry, type FightKind,
@@ -53,7 +53,7 @@ export interface DirectorUi {
   cleared(): void
   leave(): void
   floorDone(stat: FloorStat): void
-  /** A chest's reward, for the save's gold and bag (Q12). */
+  /** A chest's reward, for the save's gold and materials (Q12, Q26). */
   found?(reward: ChestReward): void
   /** A visible foe beaten: the chapter's boss sets its flag (Q12, CM26). */
   beaten?(kind: 'miniboss' | 'boss'): void
@@ -235,7 +235,7 @@ export class RunDirector {
       this.commit(opened.run)
       this.engine.openChests(new Set(this.pieces.filter((c) => c.kind === 'chest' && this.run.chests.includes(c.id)).map((c) => `${c.x},${c.z}`)))
       this.ui.found?.(opened.reward)
-      this.ui.say(`Found ${opened.reward.gold} gold${opened.reward.tonics ? ' and a tonic' : ''}`)
+      this.ui.say(`Found ${opened.reward.gold} gold${opened.reward.material ? ` and ${dropWords(opened.reward.material)}` : ''}`)
       return
     }
     const drunk = drinkSpring(this.run, n, this.clock(), this.build)

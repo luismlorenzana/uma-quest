@@ -123,9 +123,9 @@ describe('waystones, chests, rooms and foes', () => {
     const opened = openChest(run0(), '2.1')!
     expect(opened.run.chests).toEqual(['2.1'])
     expect(opened.reward).toEqual(chestReward(run0(), '2.1'))
-    expect(opened.reward.gold).toBeGreaterThanOrEqual(40)
+    expect(opened.reward.gold).toBe(25)
     expect(openChest(opened.run, '2.1')).toBeNull()
-    expect(runFound(opened.run)).toEqual(opened.reward)
+    expect(runFound(opened.run)).toEqual({ gold: opened.reward.gold, materials: opened.reward.material ? [opened.reward.material] : [] })
   })
   it('rooms are seen once', () => {
     const run = seeRoom(run0(), 2, 4)

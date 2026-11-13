@@ -20,3 +20,4 @@ export {
 } from './slice/run'
 export type { RpgNodeRef } from './rpg/rules'
 export { BAG_MAX, buyItem, ITEMS, restAtInn, applyItem, type ItemDef, type ItemError } from './slice/items'
+export { sweepFight, sweeps } from './slice/sweep'

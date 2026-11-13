@@ -6,11 +6,11 @@
 // Loaded on demand with three.js (N1).
 import { Button, readPref, Sheet, writePref } from '@luismlorenzana/uma-kit/ui'
 import {
-  activeParty, chapterState, dueScene, DUNGEONS, expToNext, fieldOrderOf, generateDungeon, isBuilt, ITEM_IDS, partyRun, roomsOf, STAND_IN_CHAPTER, withFlag, type DungeonInfo, type ItemId,
-  type PartyRun,
+  activeParty, addMaterials, bossDrop, chapterState, clearDungeon, dropWords, dueScene, DUNGEONS, expToNext, fieldOrderOf, fightGold, firstClearGold, generateDungeon,
+  isBuilt, ITEM_IDS, partyRun, roomsOf, STAND_IN_CHAPTER, withFlag, type Drop, type DungeonInfo, type ItemId, type PartyRun,
 } from '@quest/domain'
 import {
-  BAG_MAX, changeFloor, earnFight, ITEMS, newRun, partyBuilder, runFieldSkills, runFound, runStatus, SLICE_PARTY, applyItem, type Encounters,
+  changeFloor, earnFight, ITEMS, newRun, partyBuilder, runFieldSkills, runFound, runStatus, SLICE_PARTY, applyItem, type Encounters,
   type RpgNodeRef,
 } from '@quest/domain/fight'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
@@ -43,6 +43,15 @@ const currentBuild = () => partyBuilder(useGame.getState().save!.travelers, outf
 /** Encounters (DN8): Normal or Half, remembered on this device, never in the save. */
 function initialEncounters(): Encounters {
   return readPref('encounters') === 'half' ? 'half' : 'normal'
+}
+/** Sweeps (SP41): on unless turned off, remembered on this device like Encounters. */
+const initialSweeps = (): boolean => readPref('sweeps') !== 'off'
+
+/** What a won fight pays, shown on its Victory (Q26): its gold, a mini-boss's or boss's drop, a first clear's bonus. */
+export interface FightPay { gold: number; drops: Drop[]; firstClear: number }
+function payFor(kind: FightRequest['kind'], level: number, info: DungeonInfo, clearedBefore: boolean): FightPay {
+  const drops = kind === 'random' ? [] : [bossDrop(kind, info, clearedBefore)]
+  return { gold: fightGold(kind, level), drops, firstClear: kind === 'boss' && !clearedBefore ? firstClearGold(level) : 0 }
 }
 const setFlag = (flag: string, set: boolean) => void changeSave((s) => { const story = withFlag(s.story, flag, set); return story === s.story ? s : { ...s, story } })
 
@@ -79,6 +88,13 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
   const [item, setItem] = useState<ItemId | null>(null)
   const [ending, setEnding] = useState(false)
   const [cleared, setCleared] = useState(false)
+  /** The boss's first clear and claim, for the cleared dialog (SP39, SP40). */
+  const [clearNote, setClearNote] = useState<{ firstClear: number; claimed: boolean } | null>(null)
+  const [sweepsOn, setSweepsOn] = useState(initialSweeps)
+  const sweepsRef = useRef(sweepsOn)
+  sweepsRef.current = sweepsOn
+  /** The last win's pay and growth, for a sweep's line. */
+  const lastWin = useRef<{ gold: number; exp: number } | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [hud, setHud] = useState<{ danger: number; prompt: string | null }>({ danger: 0, prompt: null })
   const [encounters, setEncounters] = useState<Encounters>(initialEncounters)
@@ -120,6 +136,24 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
       changed: (next) => { setRun(next); void saveRun(next) },
       fight: (request) => {
         setMenu(null)
+        // Sweeps (SP41): a random fight in a cleared dungeon, its foes five levels under the party, plays itself on Auto;
+        // one it wouldn't win opens on the fight screen at its start.
+        const now = useGame.getState().save
+        const p = now && activeParty(now)
+        if (request.kind === 'random' && now && p) {
+          const levels = p.members.map((m) => now.travelers[String(m)]?.level ?? 1)
+          const avg = levels.reduce((a, b) => a + b, 0) / Math.max(1, levels.length)
+          void import('@quest/domain/fight').then(({ forestFight, sweepFight, sweeps }) => {
+            if (!sweeps({ on: sweepsRef.current, cleared: p.cleared.includes(info.id), foeLevel: request.level, partyAverage: avg })) { e.stop(); setFight(request); return }
+            const swept = sweepFight(forestFight('random', request.level, request.seed, request.allies))
+            if (!swept) { e.stop(); setFight(request); return }
+            lastWin.current = null
+            director.current?.fightDone(swept)
+            const w = lastWin.current as { gold: number; exp: number } | null
+            say(`Swept: ${swept.foes} foes · +${w?.exp ?? 0} EXP · +${w?.gold ?? 0} gold`)
+          })
+          return
+        }
         // The chapter's boss meets the party with its scene first (CM26), then the fight.
         const story = useGame.getState().save?.story
         const scene = request.kind === 'boss' && story ? dueScene(CHAPTER, story, { place: info.id, trigger: { kind: 'boss' } }) : null
@@ -130,7 +164,8 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
       cleared: () => setCleared(true),
       leave: () => void navigate('/map'),
       floorDone: (stat) => void recordFloor(e, stat),
-      found: (reward) => void changeSave((s) => ({ ...s, gold: s.gold + reward.gold, bag: { ...s.bag, tonic: Math.min(BAG_MAX, s.bag.tonic + reward.tonics) } })),
+      // A chest (SP48, SP52): its gold and, in half of them, a material, into the save's purse and materials.
+      found: (reward) => void changeSave((s) => ({ ...s, gold: s.gold + reward.gold, materials: reward.material ? addMaterials(s.materials, [reward.material]) : s.materials })),
       beaten: (kind) => {
         const story = useGame.getState().save?.story
         if (kind === 'boss' && story && chapterState(CHAPTER, story) === 'open') setFlag(CHAPTER.bossFlag, true)
@@ -141,7 +176,25 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
         const s = useGame.getState().save
         if (!s) return next
         const earned = earnFight({ travelers: s.travelers, run: next, foeLevel: request.level, kind: request.kind, outfits: outfitStats })
-        if (earned.gains.length) void changeSave((x) => ({ ...x, travelers: { ...x.travelers, ...earned.travelers } }))
+        // Pay (Q26, SP47, SP52, SP39, SP40): the fight's gold, a mini-boss's or boss's drop (doubled before the first clear),
+        // and on the boss the first clear's bonus, the claim, the register and each member's path.
+        const p = activeParty(s)
+        const clearedBefore = !!p?.cleared.includes(info.id)
+        const pay = payFor(request.kind, request.level, info, clearedBefore)
+        const members = next.party.map((u) => u.outfitId)
+        void changeSave((x) => {
+          let out = { ...x, travelers: earned.gains.length ? { ...x.travelers, ...earned.travelers } : x.travelers, gold: x.gold + pay.gold + pay.firstClear,
+            materials: addMaterials(x.materials, pay.drops) }
+          if (request.kind === 'boss' && p) {
+            const clear = clearDungeon(out, p.id, info.id, members)
+            out = clear.save
+            setClearNote({ firstClear: clear.firstClear ? pay.firstClear : 0, claimed: clear.claimed })
+          }
+          return out
+        })
+        if (pay.drops.length) say(`${pay.drops.map(dropWords).join(' · ')}${pay.firstClear ? ` · first clear +${pay.firstClear} gold` : ''}`, 3200)
+        const standing = earned.gains.length
+        lastWin.current = { gold: pay.gold, exp: standing ? Math.round(earned.gains.reduce((n, g) => n + g.exp, 0) / standing) : 0 }
         const ups = earned.gains.filter((g) => g.levels > 0)
         if (ups.length) say(`Level up! ${ups.map((g) => `${CALLING[g.outfitId] ?? 'An Uma'} Lv ${g.level}`).join(' · ')}`, 3500)
         return earned.run
@@ -199,6 +252,7 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
   useEffect(() => { if (!fight) engine.current?.resize(layout.width, layout.height, window.devicePixelRatio || 1) }, [layout, fight])
   useEffect(() => { engine.current?.setSaver(saver); writePref('saver', saver ? 'on' : 'off') }, [saver])
   useEffect(() => { if (director.current) director.current.encounters = encounters; writePref('encounters', encounters) }, [encounters])
+  useEffect(() => { writePref('sweeps', sweepsOn ? 'on' : 'off') }, [sweepsOn])
   useEffect(() => {
     if (!showDebug) return
     const w = window as { questStage?: StageEngine | null; questRun?: RunDirector | null }
@@ -254,7 +308,8 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
   const level = director.current?.level ?? 1
   const status = run ? runStatus(run, build) : []
   const traveler = (outfitId: number) => save.travelers[String(outfitId)]
-  const found = run ? runFound(run) : { gold: 0, tonics: 0 }
+  const found = run ? runFound(run) : { gold: 0, materials: [] as Drop[] }
+  const fightPay = fight ? payFor(fight.kind, fight.level, info, !!activeParty(save)?.cleared.includes(info.id)) : null
   const fightOrder = run ? run.party.map((u) => u.outfitId) : []
   return (
     <>
@@ -323,6 +378,7 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
         <div className="flex flex-col gap-2">
           <Button variant="secondary" size="sm" onClick={() => setMenu('party')}>Party</Button>
           <ToggleRow label="Encounters" on={encounters === 'normal'} value={encounters === 'normal' ? 'Normal' : 'Half'} onChange={(on) => setEncounters(on ? 'normal' : 'half')} />
+          <ToggleRow label="Sweeps" on={sweepsOn} onChange={setSweepsOn} />
           <ToggleRow label="Battery saver" on={saver} onChange={setSaver} />
           <Button variant="secondary" size="sm" onClick={() => leaveRun(false)}>{leaveWords(info.id)}</Button>
           <Button variant={ending ? 'destructive' : 'secondary'} size="sm" onClick={() => (ending ? leaveRun(true) : setEnding(true))}>{ending ? 'Tap again to end the run' : 'End the run'}</Button>
@@ -330,7 +386,7 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
       </Sheet>
 
       <Sheet open={menu === 'party' && !!run} onClose={() => setMenu(null)} title={run ? `Party · Floor ${run.floor}` : 'Party'}
-        footer={<Button variant="secondary" className="w-full" onClick={() => setMenu('pause')}>Back</Button>}>
+        footer={<div className="flex items-center gap-3"><span className="whitespace-nowrap text-sm font-semibold tabular-nums" data-testid="purse">{save.gold} gold</span><Button variant="secondary" className="w-full" onClick={() => setMenu('pause')}>Back</Button></div>}>
         {run && (
           <div className="flex flex-col gap-2">
             {status.map((u) => {
@@ -368,7 +424,9 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
         <div className="absolute inset-0 flex items-center justify-center bg-black/55" onPointerDown={(ev) => ev.stopPropagation()}>
           <div className="flex w-80 flex-col gap-3 rounded-lg bg-panel p-4 shadow-2" role="dialog" aria-label="Dungeon cleared">
             <p className="font-display text-xl font-bold">{dungeonWords(info.id).replace(/^the /, 'The ')} is cleared</p>
-            <p className="text-sm text-ink-soft">{run.fightCount} fights · its chests gave {found.gold} gold and {found.tonics} tonic{found.tonics === 1 ? '' : 's'}</p>
+            <p className="text-sm text-ink-soft">{run.fightCount} fights · its chests gave {found.gold} gold{found.materials.length ? ` and ${found.materials.map(dropWords).join(', ')}` : ''}</p>
+            {clearNote?.firstClear ? <p className="text-sm font-semibold">First clear: +{clearNote.firstClear} gold</p> : null}
+            {clearNote?.claimed ? <p className="text-sm font-semibold">{activeParty(save)?.id ?? 'Your party'} claims {dungeonWords(info.id)}: its pennant flies on the map</p> : null}
             <Button onClick={() => leaveRun(true)}>{leaveWords(info.id)}</Button>
           </div>
         </div>
@@ -379,7 +437,7 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
       {fight && engine.current && (
         <Suspense fallback={null}>
           <FightScreen layout={layout} renderer={engine.current.webgl} party={engine.current.partySourcesFor(fightOrder)} kind={fight.kind} level={fight.level} seed={fight.seed}
-            allies={fight.allies} canFlee={fight.kind === 'random'} autoStart={fightAuto.current} onAuto={(on) => { fightAuto.current = on }} onDone={endFight} />
+            allies={fight.allies} canFlee={fight.kind === 'random'} {...(fightPay ? { reward: { gold: fightPay.gold + fightPay.firstClear, items: fightPay.drops.map(dropWords) } } : {})} autoStart={fightAuto.current} onAuto={(on) => { fightAuto.current = on }} onDone={endFight} />
         </Suspense>
       )}
     </>
