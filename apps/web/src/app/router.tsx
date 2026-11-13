@@ -39,9 +39,12 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <Home /> },
       { path: 'test-room', element: <Suspense fallback={<StageLoading />}><TestRoom /></Suspense> },
-      { path: 'town', element: <Suspense fallback={<StageLoading />}><TownScreen /></Suspense> },
+      { path: 'town/:id', element: <Suspense fallback={<StageLoading />}><TownScreen /></Suspense> },
+      // The slice's paths (Q22): an installed app's history still lands, on the Warrior town and its forest.
+      { path: 'town', element: <Navigate to="/town/warrior-1" replace /> },
       { path: 'map', element: <Suspense fallback={<StageLoading />}><WorldMap /></Suspense> },
-      { path: 'dungeon', element: <Suspense fallback={<StageLoading />}><DungeonScreen /></Suspense> },
+      { path: 'dungeon/:id', element: <Suspense fallback={<StageLoading />}><DungeonScreen /></Suspense> },
+      { path: 'dungeon', element: <Navigate to="/dungeon/warrior-1a" replace /> },
       { path: 'album', element: <AlbumMoved /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],

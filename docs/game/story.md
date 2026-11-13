@@ -58,9 +58,9 @@ falling in behind. **Skip** plays the rest at once (walks land, beats cut, lines
 
 ## The world map
 
-**A screen, not a walked field** (CM24): the Warrior town and the forest, joined by a road. Tap a place you've reached,
-or one next to a place you've reached, to travel there. The forest shows an open run's floor, or the chapter waiting
-there. **Leave the forest** comes here, and so does the town's south gate.
+**A screen, not a walked field** (CM24), now the world's disc of 25 zones round the Hub (Q22): its places, travel, the
+zone sheets and the party picker are in [map.md](map.md). The forest's sheet shows an open run's floor, or the chapter
+waiting there. **Leave the forest** comes here, and so does the town's south gate.
 
 ## In the save (save v4)
 

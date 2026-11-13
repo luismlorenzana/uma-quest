@@ -28,9 +28,9 @@ iPhone (Home Screen app)                 Firebase Hosting: uma-quest.web.app
 | (the gates) | uma-kit's boot gates: the splash, then **Sign in with Google** when signed out, then the boot below |
 | `/` | **Home:** the game's name; the account; the save's state (Synced and when, Syncing, Offline, Not synced); its revision; master data's release version; the farm link (Linked, Not answering, or Not set up here); **Sync now** |
 | `/?menu=1` | **The menu** (the account disc, top left): the account, the build id and **Sign out** |
-| `/town` | **The Warrior town** (Q12): Home's **Play** with no run open ([town.md](town.md)) |
-| `/map` | **The world map** (Q12): Home's **World map**, the town's gate, leaving the forest ([story.md](story.md#the-world-map)) |
-| `/dungeon` | **The forest** (Q11): a dungeon run, from the world map or Home's **Continue the forest · floor n** ([dungeons.md](dungeons.md#playing-a-run-q11)) |
+| `/town/:id` | **A town** (Q12, Q22): `warrior-1`, the Warrior town, built so far; Home's **Play** with no run open; `/town` redirects to it ([town.md](town.md)) |
+| `/map` | **The world map** (Q12, Q22): the disc of 25 zones round the Hub, travel and the party picker; Home's **World map**, the town's gate, leaving a dungeon ([map.md](map.md)) |
+| `/dungeon/:id` | **A dungeon** (Q11, Q22): `warrior-1a`, the forest, built so far; from the map or Home's **Continue the forest · floor n**; `/dungeon` redirects to it; an unbuilt id goes to the map ([dungeons.md](dungeons.md#playing-a-run-q11)) |
 | `/test-room` | **The test room** (Q4–Q10): the test scenes, test fights and the measured play |
 
 Every other path goes to Home. The update prompt sits outside the gates, so a waiting build shows on any screen.

@@ -10,7 +10,7 @@ import {
 } from '@quest/domain'
 import { buyItem, ITEMS, partyBuilder, restAtInn } from '@quest/domain/fight'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { APP_BUILD_ID } from '../app/build'
 import { flushMeasurements, saveMeasurement } from '../measure/queue'
 import { buildMeasurement, chunkSizes } from '../measure/recorder'
@@ -46,9 +46,12 @@ const orderOf = (save: NonNullable<ReturnType<typeof useGame.getState>['save']>)
 
 export default function TownScreen() {
   const save = useGame((g) => g.save)
+  const { id } = useParams()
   // The inn rests the party on its outfits' own stats (Q20), so the town waits for them once too.
   const outfits = useOutfitStats()
   useEffect(() => { void loadOutfitStats() }, [])
+  // Only built towns have a screen (Q22); any other id goes to the map.
+  if (id !== TOWN.id) return <Navigate to="/map" replace />
   if (!save || !outfits) return <div className="fixed inset-0 flex items-center justify-center bg-page text-ink-soft">Loading</div>
   return <TurnedStage>{(layout) => <Town layout={layout} />}</TurnedStage>
 }

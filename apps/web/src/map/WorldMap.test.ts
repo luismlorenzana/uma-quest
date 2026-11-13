@@ -1,12 +1,27 @@
-import { HOME_TOWN } from '@quest/domain'
+import { newSave, withPartyAt, withPartyRun, freshRun } from '@quest/domain'
 import { describe, expect, it } from 'vitest'
-import { canTravel, PLACES } from './WorldMap'
+import { routeOf, standsAt } from './where'
 
-describe('the world map (R15, CM24)', () => {
-  it('lists the town and its forest by the spec’s ids', () => expect(PLACES.map((p) => p.id)).toEqual([HOME_TOWN, 'warrior-1a']))
-  it('travels to a reached place or one next to it', () => {
-    expect(canTravel(HOME_TOWN, [HOME_TOWN])).toBe(true)
-    expect(canTravel('warrior-1a', [HOME_TOWN])).toBe(true)
-    expect(canTravel('warrior-1a', [])).toBe(false)
+const now = '2026-11-12T00:00:00.000Z'
+
+describe('where a party is (Q22, SP71)', () => {
+  it('stands a new party in the home town and opens its screen', () => {
+    const save = newSave('u', now)
+    expect(standsAt(save, 'p1')).toBe('Warrior town')
+    expect(routeOf(save, 'p1')).toBe('/town/warrior-1')
+  })
+
+  it('names and opens the run’s dungeon while one is open', () => {
+    const save = newSave('u', now)
+    const run = freshRun(save, 'p1', 'warrior-1a', [])
+    const inRun = withPartyRun(save, 'p1', { ...run, waystone: 3 })
+    expect(standsAt(inRun, 'p1')).toBe('The forest, floor 3')
+    expect(routeOf(inRun, 'p1')).toBe('/dungeon/warrior-1a')
+  })
+
+  it('falls back to the home town for a place not built yet', () => {
+    const save = withPartyAt(newSave('u', now), 'p1', 'hub')
+    expect(standsAt(save, 'p1')).toBe('The Hub')
+    expect(routeOf(save, 'p1')).toBe('/town/warrior-1')
   })
 })

@@ -115,3 +115,11 @@ export function withLeader(save: Save, partyId: string, outfitId: number): Save 
 
 /** A party's field order: its leader, then the others in its order. */
 export const fieldOrderOf = (party: Pick<Party, 'members' | 'leader'>): number[] => [party.leader, ...party.members.filter((m) => m !== party.leader)]
+
+/** Travel (Q22, SP3): the party now stands in a place, and the save has reached it. The same save when nothing changes. */
+export function withPartyAt(save: Save, partyId: string, placeId: string): Save {
+  const party = partyOf(save, partyId)
+  if (!party) throw new RangeError(`no party ${partyId}`)
+  const moved = party.at === placeId ? save : { ...save, parties: save.parties.map((p) => (p.id === partyId ? { ...p, at: placeId } : p)) }
+  return moved.story.places.includes(placeId) ? moved : { ...moved, story: { ...moved.story, places: [...moved.story.places, placeId] } }
+}

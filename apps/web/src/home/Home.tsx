@@ -8,7 +8,8 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { APP_BUILD_ID } from '../app/build'
 import { CHARACTER_ART_URL } from '../app/characterArt'
 import { loadMaster, useMaster } from '../master/master'
-import { activeParty } from '@quest/domain'
+import { activeParty, placeName } from '@quest/domain'
+import { routeOf } from '../map/where'
 import { syncNow, useGame, type SyncStatus } from '../save/game'
 import { useFarmLink, type FarmLink } from './farm'
 
@@ -76,8 +77,8 @@ export function Home() {
             <Row label="Farm">{FARM_WORDS[farm]}</Row>
           </Panel>
           <Button variant="secondary" disabled={game.sync === 'syncing'} onClick={() => void syncNow()}>Sync now</Button>
-          <Button variant="primary" onClick={() => void navigate(run ? '/dungeon' : '/town')}>
-            {run ? `Continue the forest · floor ${run.waystone}` : 'Play'}
+          <Button variant="primary" onClick={() => void navigate(game.save && game.save.active ? routeOf(game.save, game.save.active) : '/town/warrior-1')}>
+            {run ? `Continue ${placeName(run.dungeonId).replace(/^The /, 'the ')} · floor ${run.waystone}` : 'Play'}
           </Button>
           <Button variant="secondary" onClick={() => void navigate('/map')}>World map</Button>
           <Button variant="secondary" onClick={() => window.location.assign(CHARACTER_ART_URL)}>Character Art</Button>

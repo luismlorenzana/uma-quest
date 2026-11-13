@@ -14,7 +14,7 @@ import {
   type RpgNodeRef,
 } from '@quest/domain/fight'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { APP_BUILD_ID } from '../app/build'
 import type { FightResult } from '../fight/FightScreen'
 import { standInFoe } from '../fight/foeSets'
@@ -48,9 +48,12 @@ const setFlag = (flag: string, set: boolean) => void changeSave((s) => { const s
 
 export default function DungeonScreen() {
   const save = useGame((g) => g.save)
+  const { id } = useParams()
   // The party stands on its outfits' own stats (Q20): the field waits for them, once, so a run never changes them midway.
   const outfits = useOutfitStats()
   useEffect(() => { void loadOutfitStats() }, [])
+  // Only built dungeons have a screen (Q22); any other id goes to the map.
+  if (id !== FOREST.id) return <Navigate to="/map" replace />
   if (!save || !outfits) return <div className="fixed inset-0 flex items-center justify-center bg-page text-ink-soft">Loading</div>
   return <TurnedStage>{(layout) => <Field layout={layout} />}</TurnedStage>
 }

@@ -9,7 +9,7 @@ export {
   type SaveEnvelope, type SavePut, type SaveV1, type SaveV2, type SaveV3, type SaveV4, type Story, type StoryV3, type Traveler,
 } from './save/save'
 export {
-  activeParty, fieldOrderOf, freshRun, joinRun, partyOf, partyRun, SPRING_RECHARGE_MS, withLeader, withPartyRun, type PartyRun,
+  activeParty, fieldOrderOf, freshRun, joinRun, partyOf, partyRun, SPRING_RECHARGE_MS, withLeader, withPartyAt, withPartyRun, type PartyRun,
 } from './save/party'
 export { dungeonInfo, DUNGEONS, FOREST_DUNGEON, type DungeonInfo } from './dungeon/dungeons'
 export { BATCH_1 } from './roster/batch1'
@@ -25,6 +25,10 @@ export {
   KIT_REQUIRED, KIT_ROLES, KIT_SIZES, KIT_TILE, kitMissing, KitParseError, kitVariants, parseKitAtlas, pickVariant,
   type KitAtlas, type KitFrame, type KitLight, type KitRole,
 } from './world/kit'
+export {
+  BANDS, BUILT_PLACES, canTravelTo, dungeonLevel, isBuilt, isTravellable, placeById, placeName, reachedWithHub, REGION_KINDS, REGIONS, WORLD_LINKS,
+  WORLD_PLACES, ZONE_BIOMES, zonePlaces, type Biome, type Place, type PlaceKind, type Region,
+} from './world/places'
 
 export { FOREST_ROOMS } from './dungeon/forest-rooms'
 export { FLOOR_PLAN, floorProblems, generateDungeon, generateFloor, MAX_ATTEMPTS, SLOT, type Dungeon, type Floor, type FloorRoom } from './dungeon/generate'
