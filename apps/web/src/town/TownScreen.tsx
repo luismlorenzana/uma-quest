@@ -20,6 +20,7 @@ import { BATCH_SETS } from '../sprites/batch1'
 import { townKitWithin } from '../stage/world/kits'
 import { routeOf } from '../map/where'
 import { PartyMenu } from '../party/PartyMenu'
+import { TravelerSheet } from '../party/TravelerSheet'
 import { nameOr, useNames } from '../roster/names'
 import { loadRoster, useRoster } from '../roster/roster'
 import { standInSet, capture, initialSaver, standalone, ToggleRow, StageEngine, BUTTON_SIZE, TurnedStage, type StageLayout, useFieldInput } from '@luismlorenzana/uma-stage'
@@ -76,6 +77,9 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
   const marks = useRef<string[]>([])
   const [menu, setMenu] = useState<null | 'pause' | 'inn' | 'shop' | 'lodge' | 'register' | 'parties'>(null)
   const roster = useRoster(save.travelers)
+  /** The traveler sheet (Q28): whose, whether at the inn, and the menu to return to. */
+  const [sheet, setSheet] = useState<{ id: number; atInn: boolean; back: 'inn' | 'lodge' | 'parties' } | null>(null)
+  const openSheet = (id: number, back: 'inn' | 'lodge' | 'parties') => { setSheet({ id, atInn: back !== 'lodge', back }); if (back !== 'parties') setMenu(null) }
   /** The sets this screen holds, released when it closes. */
   const held = useRef<Set<number>>(new Set())
   const [prompt, setPrompt] = useState<string | null>(null)
@@ -226,7 +230,7 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
     setMenu(t.marker === 'inn' ? 'inn' : t.marker === 'shop' ? 'shop' : t.marker === 'lodge' ? 'lodge' : 'register')
   }
 
-  const busy = !!menu || scenes.playing
+  const busy = !!menu || !!sheet || scenes.playing
   const input = useFieldInput({ layout, engine, enabled: !busy, onInteract: interact, onEscape: () => { if (!scenes.playing) setMenu((m) => (m ? null : 'pause')) } })
 
   const party = activeParty(save)
@@ -316,6 +320,12 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
         <div className="flex flex-col gap-2">
           <Button variant="secondary" size="sm" onClick={rest}>Rest</Button>
           <Button variant="secondary" size="sm" onClick={() => setMenu('parties')}>Parties</Button>
+          <p className="mt-2 text-sm text-ink-soft">Classes: each member's sheet, her class changed here</p>
+          <div className="grid grid-cols-2 gap-2">
+            {(party?.members ?? []).map((id) => (
+              <Button key={id} variant="secondary" size="sm" onClick={() => openSheet(id, 'inn')}>{`${nameOr(names, roster, id)} · ${CLASS_NAME[classOf(save, roster, id) ?? 'brawler']}`}</Button>
+            ))}
+          </div>
           <p className="mt-2 text-sm text-ink-soft">Who leads</p>
           <div className="grid grid-cols-2 gap-2">
             {(party?.members ?? []).map((id) => (
@@ -346,7 +356,7 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
               const c = classOf(save, roster, id)
               return (
                 <div key={id} className="flex items-center justify-between gap-3 rounded-sm bg-sunken px-3 py-2">
-                  <span className="font-semibold">{nameOr(names, roster, id)}</span>
+                  <button type="button" className="min-h-10 text-left font-semibold underline-offset-2 hover:underline" onClick={() => openSheet(id, 'lodge')}>{nameOr(names, roster, id)}</button>
                   <span className="text-xs text-ink-soft">Lv {save.travelers[String(id)]?.level ?? 1}{c ? ` · ${CLASS_NAME[c]}` : ''}</span>
                 </div>
               )
@@ -373,7 +383,11 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
       </Sheet>
 
       {menu === 'parties' && (
-        <PartyMenu save={save} roster={roster} at={TOWN.id} insets={inset} onClose={() => setMenu('inn')} onPlay={playParty} />
+        <PartyMenu save={save} roster={roster} at={TOWN.id} insets={inset} onClose={() => setMenu('inn')} onPlay={playParty} onTraveler={(id) => openSheet(id, 'parties')} />
+      )}
+      {sheet && (
+        <TravelerSheet save={save} roster={roster} outfitId={sheet.id} atInn={sheet.atInn} insets={inset}
+          onClose={() => { const back = sheet.back; setSheet(null); setMenu(back) }} />
       )}
 
       {scenes.layer}

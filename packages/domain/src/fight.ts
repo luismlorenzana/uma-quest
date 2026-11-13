@@ -11,6 +11,10 @@ export {
   travelerBuild, type OutfitStats, type PartyBuilder, type TravelerBuild,
 } from './growth/build'
 export { earnFight, JP_POOL_MAX, type FightGain } from './growth/earn'
+export {
+  changeClass, classSkills, equipSkills, heldSkills, openWayClass, raiseClassRank, SHEET_ERROR_WORDS, skillSlots, slotOpened,
+  type SheetChange, type SheetError, type SkillLine,
+} from './growth/sheet'
 export { FOREST_BODIES, forestFight, forestFoes, type FightKind, type FoeBody } from './slice/foes'
 export {
   afterFight, beatFoe, castOnRun, changeFloor, chestId, chestReward, DANGER_TILES, DASH_DANGER, fillDanger, floorLevel, foeId, fullParty, isBeaten,
@@ -19,5 +23,6 @@ export {
   type ChestReward, type Encounters, type FightOutcome, type SpringError,
 } from './slice/run'
 export type { RpgNodeRef } from './rpg/rules'
+export { rpgPresetWeapons } from './rpg/rules'
 export { BAG_MAX, buyItem, ITEMS, restAtInn, applyItem, type ItemDef, type ItemError } from './slice/items'
 export { sweepFight, sweeps } from './slice/sweep'

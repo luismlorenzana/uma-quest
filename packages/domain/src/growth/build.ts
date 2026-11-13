@@ -97,6 +97,8 @@ export interface TravelerBuild {
   /** Grade by weapon (G0 when absent). */
   grades: Readonly<Partial<Record<RpgWeapon, number>>>
   armor: number
+  /** Her equipped skills in this class (Q28), by node id: exactly her loadout when given; empty or absent is Auto. */
+  equipped?: readonly string[]
   hp?: number
   mp?: number
 }
@@ -128,7 +130,9 @@ export function travelerAlly(outfit: OutfitStats, build: TravelerBuild): BattleA
   const known = rpgLearnedSkills(profile).sort((a, b) => rpgNode(b.id)!.depth - rpgNode(a.id)!.depth)
   const slots = rpgActiveSlots(level)
   const loadout: RpgNodeRef[] = []
-  for (let pass = 0; pass < 5 && loadout.length < slots; pass++) {
+  // Her own pick (Q28): the skills she still holds, each once, up to her slots; a skill she no longer holds is dropped.
+  if (build.equipped?.length) for (const id of build.equipped) { const r = known.find((k) => k.id === id); if (r && !loadout.includes(r) && loadout.length < slots) loadout.push(r) }
+  for (let pass = 0; pass < 5 && loadout.length < slots && !build.equipped?.length; pass++) {
     for (const w of weapons) {
       const next = known.find((r) => rpgNode(r.id)!.weapon === w && !loadout.some((x) => x.id === r.id))
       if (next && loadout.length < slots) loadout.push(next)
@@ -153,11 +157,12 @@ export function onCurveAlly(classId: RpgTier1Class, level: number, id: string, c
     grades: Object.fromEntries(weapons.map((w) => [w, grade])), armor: grade, ...(carry ?? {}) })
 }
 
-/** Her build from her save entry (Q20): her level, class and rank, her weapons' grades and her armor; her class's preset
- * weapons until Q28's loadouts. */
+/** Her build from her save entry (Q20, Q28): her level, her class's rank and equipped skills, her weapons' grades and her
+ * armor, on her class's preset weapons. */
 export function travelerBuild(outfitId: number, t: Traveler, carry?: { hp: number; mp: number }): TravelerBuild {
-  return { id: String(outfitId), level: t.level, classId: t.classId, classRank: t.classes[t.classId]?.rank ?? RANK_OPEN, grades: t.weapons, armor: t.armor,
-    ...(carry ?? {}) }
+  const held = t.classes[t.classId]
+  return { id: String(outfitId), level: t.level, classId: t.classId, classRank: held?.rank ?? RANK_OPEN, grades: t.weapons, armor: t.armor,
+    ...(held?.equipped.length ? { equipped: held.equipped } : {}), ...(carry ?? {}) }
 }
 
 /** Builds a party member for a fight or the field: her traveler on her own outfit, carrying HP and MP when given. */

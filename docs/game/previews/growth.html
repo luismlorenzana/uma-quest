@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth and sheet</title>
+<!-- The manual's growth page (docs/game/growth.md, Q28, D69) as a desktop page. Self-contained, light and dark. -->
+<style>
+  :root {
+    --page: #edf1f6; --panel: #fff; --raised: #f3f6fa; --sunken: #e4eaf2;
+    --ink: #101a24; --ink-soft: #5a6b84; --ink-faint: #8a98ac;
+    --accent: #d39a2b; --accent-wash: #fbf1dd; --info: #2f6fe0; --info-wash: #e3ecfc; --success: #2f7a4f;
+    --success-wash: #e1f1e7; --danger: #c23b33; --danger-wash: #fbe7e5;
+    --hairline: rgb(16 26 36 / 0.08); --hairline-strong: rgb(16 26 36 / 0.16);
+    --radius: 12px; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+      --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+      --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+      --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2c1513;
+      --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --page: #0f1620; --panel: #17202b; --raised: #1f2a37; --sunken: #0b1118;
+    --ink: #e9eef4; --ink-soft: #a6b3c2; --ink-faint: #6f7d8e;
+    --accent: #d6a23e; --accent-wash: #2b2312; --info: #5b8def; --info-wash: #16233a; --success: #4fb37a;
+    --success-wash: #13261b; --danger: #e0645c; --danger-wash: #2c1513;
+    --hairline: rgb(255 255 255 / 0.08); --hairline-strong: rgb(255 255 255 / 0.16); color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, 'Inter', sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font: 700 24px/1.2 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; margin: 0 0 6px; }
+  h2 { font: 700 17px/1.25 ui-rounded, system-ui, sans-serif; margin: 0 0 10px; }
+  p, li { color: var(--ink-soft); max-width: 86ch; }
+  a { color: var(--info); }
+  code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--sunken); padding: 1px 5px; border-radius: 5px; color: var(--ink); }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 20px; }
+  nav a { font: 600 12px system-ui; padding: 6px 12px; border-radius: 999px; background: var(--sunken); color: var(--ink-soft); text-decoration: none; }
+  .card { background: var(--panel); border-radius: var(--radius); padding: 16px; box-shadow: 0 1px 0 var(--hairline-strong); margin-bottom: 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .scroll { overflow-x: auto; }
+  svg { display: block; width: 100%; height: auto; min-width: 860px; }
+  svg text { font: 12px system-ui, sans-serif; fill: var(--ink); }
+  svg .soft { fill: var(--ink-soft); font-size: 11px; }
+  svg .title { font: 700 13px system-ui, sans-serif; }
+  .box { fill: var(--raised); stroke: var(--hairline-strong); }
+  .box.phone { fill: var(--accent-wash); stroke: color-mix(in srgb, var(--accent) 50%, transparent); }
+  .box.cloud { fill: var(--info-wash); stroke: color-mix(in srgb, var(--info) 40%, transparent); }
+  .box.data { fill: var(--success-wash); stroke: color-mix(in srgb, var(--success) 40%, transparent); }
+  .wire { stroke: var(--ink-faint); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  th { font: 700 12px system-ui; color: var(--ink-soft); background: var(--raised); }
+  td.step { font-weight: 700; white-space: nowrap; }
+  .tag { display: inline-block; font: 700 11px system-ui; padding: 2px 8px; border-radius: 999px; }
+  .tag.push { background: var(--info-wash); color: var(--info); }
+  .tag.adopt { background: var(--success-wash); color: var(--success); }
+  .tag.none { background: var(--sunken); color: var(--ink-soft); }
+  .tag.new { background: var(--accent-wash); color: var(--accent); }
+  .rule { border-left: 3px solid var(--danger); padding: 6px 12px; background: var(--danger-wash); border-radius: 0 8px 8px 0; margin: 6px 0; color: var(--ink); }
+  .phone-mock { width: 260px; border-radius: 28px; background: var(--sunken); padding: 14px; margin: 0 auto; border: 1px solid var(--hairline-strong); }
+  .phone-mock .bar { display: flex; align-items: center; gap: 8px; padding: 6px; border-bottom: 1px solid var(--hairline); }
+  .phone-mock .disc { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #1b1406; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .phone-mock h3 { text-align: center; font: 700 20px ui-rounded, system-ui; margin: 14px 0 10px; }
+  .phone-mock .rows { background: var(--panel); border-radius: 10px; padding: 2px 10px; }
+  .phone-mock .row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--hairline); font-size: 12px; }
+  .phone-mock .row:last-child { border-bottom: 0; }
+  .phone-mock .row span:first-child { color: var(--ink-soft); }
+  .phone-mock .btn { margin-top: 10px; text-align: center; padding: 9px; border-radius: 10px; background: var(--panel); font-size: 12px; font-weight: 600; border: 1px solid var(--hairline-strong); }
+  .note { font-size: 12px; color: var(--ink-faint); }
+  svg.fit { min-width: 0; }
+  .uma { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 1.5; }
+  .trail { stroke: var(--info); stroke-width: 2; fill: none; stroke-dasharray: 6 5; }
+  .cell { fill: none; stroke: var(--hairline-strong); stroke-dasharray: 4 3; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Growth and the traveler sheet</h1>
+  <p>Q28 · D69 · 2026-11-12. How a traveler spends her growth (<a href="../growth.md">growth.md</a>; the spec's <a href="../../design/spec/02-growth.md">part 2</a>, SP20–SP25, and <a href="../../design/spec/06-save-and-screens.md">part 6</a>, SP72).</p>
+  <nav><a href="#jp">What JP buys</a><a href="#ladder">The ladder</a><a href="#skills">Skills and slots</a><a href="#class">Changing class</a><a href="#sheet">The sheet</a></nav>
+  <section class="card" id="jp">
+    <h2>What JP buys: 1.5× her EXP a win, spent anywhere outside a fight</h2>
+    <div class="scroll"><svg viewBox="0 0 860 236" role="img" aria-label="Class Rank costs from 280 JP at Rank 10 to 904 at Rank 49"><text x="0" y="22" class="soft">Rank 10 → 11</text><rect x="110" y="10" width="173" height="14" rx="3" class="box data"/><text x="289" y="22">280 JP</text><text x="0" y="44" class="soft">Rank 14 → 15</text><rect x="110" y="32" width="213" height="14" rx="3" class="box data"/><text x="329" y="44">344 JP</text><text x="0" y="66" class="soft">Rank 18 → 19</text><rect x="110" y="54" width="253" height="14" rx="3" class="box data"/><text x="369" y="66">408 JP</text><text x="0" y="88" class="soft">Rank 22 → 23</text><rect x="110" y="76" width="292" height="14" rx="3" class="box data"/><text x="408" y="88">472 JP</text><text x="0" y="110" class="soft">Rank 26 → 27</text><rect x="110" y="98" width="332" height="14" rx="3" class="box data"/><text x="448" y="110">536 JP</text><text x="0" y="132" class="soft">Rank 30 → 31</text><rect x="110" y="120" width="372" height="14" rx="3" class="box data"/><text x="488" y="132">600 JP</text><text x="0" y="154" class="soft">Rank 34 → 35</text><rect x="110" y="142" width="411" height="14" rx="3" class="box data"/><text x="527" y="154">664 JP</text><text x="0" y="176" class="soft">Rank 38 → 39</text><rect x="110" y="164" width="451" height="14" rx="3" class="box data"/><text x="567" y="176">728 JP</text><text x="0" y="198" class="soft">Rank 42 → 43</text><rect x="110" y="186" width="491" height="14" rx="3" class="box data"/><text x="607" y="198">792 JP</text><text x="0" y="220" class="soft">Rank 46 → 47</text><rect x="110" y="208" width="530" height="14" rx="3" class="box data"/><text x="646" y="220">856 JP</text></svg></div>
+    <p class="note">One Class Rank costs 120 + 16 × rank (23,680 JP from 10 to 50). Another class of her Way opens at Rank 10 for 3,600.</p>
+    <table><tr><th>Way</th><th>Starts as</th><th>Can open (3,600 JP each)</th></tr>
+      <tr><td>Warrior</td><td>Brawler</td><td>Arms Spellblade, Arms Summoner</td></tr>
+      <tr><td>Spellblade</td><td>Arms Spellblade</td><td>Tome Spellblade, Arms Summoner, Paladin</td></tr>
+      <tr><td>Mage</td><td>Sorcerer</td><td>Tome Spellblade, Tome Summoner</td></tr>
+      <tr><td>Summoner</td><td>Tome Summoner</td><td>Arms Summoner, Tome Spellblade, Cleric</td></tr>
+      <tr><td>Healer</td><td>Cleric</td><td>Paladin, Arms Spellblade, Tome Summoner</td></tr></table>
+  </section>
+  <section class="card" id="ladder">
+    <h2>A class's ladder</h2>
+    <table><tr><th>Class Rank</th><th>Opens</th><th>Skills held (3 weapons)</th></tr>
+      <tr><td>10</td><td>The class; depths 1 and 2</td><td>6</td></tr>
+      <tr><td>20</td><td>Depth 3 · the branch <span class="tag new">Phase 6</span></td><td>9</td></tr>
+      <tr><td>30</td><td>Depth 4</td><td>12</td></tr>
+      <tr><td>40</td><td>Depth 5</td><td>15</td></tr>
+      <tr><td>50</td><td>Capstone and mastery <span class="tag new">Phase 6</span></td><td>15</td></tr></table>
+  </section>
+  <section class="card" id="skills">
+    <h2>Skills and slots</h2>
+    <div class="grid2">
+      <table><tr><th>Level</th><th>Slots</th></tr><tr><td>1–9</td><td>3</td></tr><tr><td>10–19</td><td>4</td></tr><tr><td>20–29</td><td>5</td></tr><tr><td>30–39</td><td>6</td></tr><tr><td>40–50</td><td>7</td></tr></table>
+      <div><p><b>Auto</b> (nothing equipped, every traveler's start): each weapon's deepest skill in turn.</p><p><b>Her pick:</b> once you equip one, her loadout is exactly the list, each once, up to her slots; a new slot stays free until you fill it. Each class keeps its own list.</p><p class="note">The level-up toast says "a new skill slot" at Lv 10, 20, 30 and 40.</p></div>
+    </div>
+  </section>
+  <section class="card" id="class">
+    <h2>Changing class: at an inn</h2>
+    <div class="rule">Refused while her party is on a run, and when it would give her party a second healer class (the Paladin or the Cleric).</div>
+    <p>Each class keeps its own rank and equipped skills; weapon grades are hers by kind and serve every class. The inn's <b>Classes</b> and the party menu open her sheet with <b>Fight as this</b>.</p>
+  </section>
+  <section class="card" id="sheet">
+    <h2>The sheet: five tabs, opened from a member anywhere</h2>
+    <div class="scroll"><svg viewBox="0 0 860 220" role="img" aria-label="The traveler sheet: a header with her bust, name, Way, level, class and JP; tabs Status, Classes, Skills, Gear, Path; the Skills tab showing three weapons' skills with three equipped">
+      <rect x="0" y="0" width="860" height="220" rx="14" class="box"/>
+      <circle cx="30" cy="28" r="15" class="uma"/><text x="54" y="24" class="title">Her name</text><text x="54" y="40" class="soft">Mage · Lv 1 · Tome Spellblade · 1,120 JP</text><text x="640" y="30" class="soft">3 of 3 slots set</text><rect x="780" y="14" width="66" height="26" rx="8" class="box"/><text x="796" y="32">Done</text>
+      <rect x="14" y="52" width="832" height="26" rx="8" class="box"/><text x="60" y="70" class="soft">Status</text><text x="220" y="70" class="soft">Classes</text><rect x="330" y="54" width="160" height="22" rx="6" class="box phone"/><text x="388" y="70" class="title">Skills</text><text x="560" y="70" class="soft">Gear</text><text x="720" y="70" class="soft">Path</text>
+      <rect x="14" y="88" width="76" height="22" rx="6" class="box phone"/><text x="22" y="103">Sorcerer</text><rect x="96" y="88" width="110" height="22" rx="6" class="box"/><text x="104" y="103">Tome Spellblade</text><text x="214" y="103" class="soft">3 of 3 slots · her pick</text>
+      <text x="14" y="128" class="soft">Fire tome</text><rect x="14" y="134" width="832" height="20" rx="5" class="box phone"/><text x="22" y="148">Flame</text><text x="700" y="148" class="soft">depth 1 · 10 MP · equipped</text>
+      <text x="14" y="172" class="soft">Ice tome</text><rect x="14" y="178" width="832" height="20" rx="5" class="box phone"/><text x="22" y="192">Greater Frost</text><text x="700" y="192" class="soft">depth 2 · 18 MP · equipped</text>
+    </svg></div>
+    <table><tr><th>Tab</th><th>Holds</th></tr>
+      <tr><td class="step">Status</td><td>Level, EXP to next, JP, class and rank, HP, MP, ATK, M.ATK, DEF, M.DEF, Speed, slots</td></tr>
+      <tr><td class="step">Classes</td><td>Her Way's classes: Raise (next rank's cost), Open (3,600), Fight as this at an inn</td></tr>
+      <tr><td class="step">Skills</td><td>Each held class's skills by weapon and depth with MP; tap to equip or drop; Auto</td></tr>
+      <tr><td class="step">Gear</td><td>Armor's grade; the ten kinds' grades and might, her class's three highlighted</td></tr>
+      <tr><td class="step">Path</td><td>Chapters done; dungeons cleared in order</td></tr></table>
+    <p class="note">Opened from the party menu, the inn's Classes, the lodge and the dungeon's Party sheet (Sheet). Skill names are the engine's own.</p>
+  </section>
+</main>
+</body>
+</html>

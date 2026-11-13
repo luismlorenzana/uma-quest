@@ -7,10 +7,10 @@
 import { Button, readPref, Sheet, writePref } from '@luismlorenzana/uma-kit/ui'
 import {
   activeParty, addMaterials, bossDrop, chapterState, clearDungeon, dropWords, dueScene, DUNGEONS, expToNext, fieldOrderOf, fightGold, firstClearGold, generateDungeon,
-  isBuilt, ITEM_IDS, partyRun, roomsOf, STAND_IN_CHAPTER, withFlag, type Drop, type DungeonInfo, type ItemId, type PartyRun,
+  isBuilt, ITEM_IDS, partyRun, roomsOf, STAND_IN_CHAPTER, WAY_NAME, withFlag, type Drop, type DungeonInfo, type ItemId, type PartyRun,
 } from '@quest/domain'
 import {
-  changeFloor, earnFight, ITEMS, newRun, partyBuilder, runFieldSkills, runFound, runStatus, SLICE_PARTY, applyItem, type Encounters,
+  changeFloor, earnFight, ITEMS, newRun, partyBuilder, runFieldSkills, runFound, runStatus, SLICE_PARTY, slotOpened, applyItem, type Encounters,
   type RpgNodeRef,
 } from '@quest/domain/fight'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
@@ -26,6 +26,9 @@ import { BATCH_1, BATCH_SETS } from '../sprites/batch1'
 import { KEY_SETS } from '../sprites/keySets'
 import { capture, initialSaver, standalone, ToggleRow, StageEngine, BUTTON_SIZE, STILL, TurnedStage, type StageLayout, useFieldInput } from '@luismlorenzana/uma-stage'
 import { loadBiomeKit } from '../stage/world/kits'
+import { TravelerSheet } from '../party/TravelerSheet'
+import { nameOr, useNames } from '../roster/names'
+import { loadRoster, useRoster } from '../roster/roster'
 import { useScenes } from '../story/useScenes'
 import { dungeonWords, leaveWords, RunDirector, type DirectorUi, type FightRequest, type FloorStat } from './director'
 
@@ -60,7 +63,7 @@ export default function DungeonScreen() {
   const { id } = useParams()
   // The party stands on its outfits' own stats (Q20): the field waits for them, once, so a run never changes them midway.
   const outfits = useOutfitStats()
-  useEffect(() => { void loadOutfitStats() }, [])
+  useEffect(() => { void loadOutfitStats(); void loadRoster() }, [])
   // Only built dungeons have a screen (Q22, Q24); any other id goes to the map.
   const info = id && isBuilt(id) ? DUNGEONS[id] : undefined
   if (!info) return <Navigate to="/map" replace />
@@ -85,6 +88,14 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
   const [fight, setFight] = useState<FightRequest | null>(null)
   const [exploring, setExploring] = useState(false)
   const [menu, setMenu] = useState<null | 'pause' | 'party'>(null)
+  /** The traveler whose sheet is open (Q28), from the Party sheet. */
+  const [sheetId, setSheetId] = useState<number | null>(null)
+  const roster = useRoster(save.travelers)
+  const names = useNames(roster.map((e) => e.outfitId))
+  /** Her name from master data, else her Way's; a ref so the run's callbacks read the latest. */
+  const nameRef = useRef((id: number) => nameOr(names, roster, id))
+  nameRef.current = (id: number) => nameOr(names, roster, id)
+  const wayWord = (id: number) => { const w = roster.find((e) => e.outfitId === id)?.way; return w ? WAY_NAME[w] : CALLING[id] ?? '' }
   const [item, setItem] = useState<ItemId | null>(null)
   const [ending, setEnding] = useState(false)
   const [cleared, setCleared] = useState(false)
@@ -196,7 +207,8 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
         const standing = earned.gains.length
         lastWin.current = { gold: pay.gold, exp: standing ? Math.round(earned.gains.reduce((n, g) => n + g.exp, 0) / standing) : 0 }
         const ups = earned.gains.filter((g) => g.levels > 0)
-        if (ups.length) say(`Level up! ${ups.map((g) => `${CALLING[g.outfitId] ?? 'An Uma'} Lv ${g.level}`).join(' · ')}`, 3500)
+        // The level-up toast (Q28): her name, her new level, and a skill slot when one opens (Lv 10, 20, 30, 40).
+        if (ups.length) say(`Level up! ${ups.map((g) => `${nameRef.current(g.outfitId)} Lv ${g.level}${slotOpened(g.level - g.levels, g.level) ? ', a new skill slot' : ''}`).join(' · ')}`, 3500)
         return earned.run
       },
     }
@@ -272,7 +284,7 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
     return () => window.clearInterval(timer)
   }, [])
 
-  const busy = !!fight || !!menu || cleared || scenes.playing
+  const busy = !!fight || !!menu || sheetId !== null || cleared || scenes.playing
   const openMenu = (which: 'pause' | 'party') => { director.current?.setExplore(false); engine.current?.setMove(STILL); setEnding(false); setItem(null); setMenu(which) }
   const input = useFieldInput({
     layout, engine, enabled: !busy,
@@ -336,7 +348,7 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
           <div className="pointer-events-none absolute flex gap-1.5" style={{ top: inset.top + 10, right: inset.right + 10 }} data-testid="party-strip">
             {status.map((u) => (
               <div key={u.outfitId} className={`flex w-12 flex-col gap-0.5 rounded bg-black/45 px-1 py-1 text-[10px] font-semibold text-white ${u.down ? 'opacity-50' : ''}`}>
-                <span className="truncate">{CALLING[u.outfitId]} <span className="font-normal opacity-80">{traveler(u.outfitId)?.level ?? 1}</span></span>
+                <span className="truncate">{wayWord(u.outfitId)} <span className="font-normal opacity-80">{traveler(u.outfitId)?.level ?? 1}</span></span>
                 <div className="h-1 rounded-full bg-white/25"><div className="h-full rounded-full" style={{ width: `${(u.hp / u.maxHp) * 100}%`, background: u.hp < u.maxHp / 4 ? '#e5484d' : '#46a758' }} /></div>
                 <div className="h-1 rounded-full bg-white/25"><div className="h-full rounded-full bg-sky-400" style={{ width: `${u.maxMp ? (u.mp / u.maxMp) * 100 : 0}%` }} /></div>
               </div>
@@ -392,20 +404,23 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
             {status.map((u) => {
               const pickable = item === 'tonic' ? !u.down && u.hp < u.maxHp : item === 'revive' ? u.down : false
               return (
-                <button type="button" key={u.outfitId} disabled={!!item && !pickable} onClick={() => { if (item && pickable) use(item, u.outfitId) }}
-                  className={`flex min-h-11 items-center justify-between gap-3 rounded-sm px-3 py-2 text-left text-sm ${pickable ? 'bg-accent-wash ring-2 ring-accent' : 'bg-sunken'} disabled:opacity-50`}>
+                <div key={u.outfitId} className="flex items-center gap-2">
+                <button type="button" disabled={!!item && !pickable} onClick={() => { if (item && pickable) use(item, u.outfitId) }}
+                  className={`flex min-h-11 flex-1 items-center justify-between gap-3 rounded-sm px-3 py-2 text-left text-sm ${pickable ? 'bg-accent-wash ring-2 ring-accent' : 'bg-sunken'} disabled:opacity-50`}>
                   <span className="flex flex-col">
-                    <span className="font-semibold">{CALLING[u.outfitId]} · Lv {traveler(u.outfitId)?.level ?? 1}{u.down && <span className="ml-2 text-xs text-ink-soft">Down</span>}</span>
+                    <span className="font-semibold">{nameRef.current(u.outfitId)} · Lv {traveler(u.outfitId)?.level ?? 1}{u.down && <span className="ml-2 text-xs text-ink-soft">Down</span>}</span>
                     {traveler(u.outfitId) && <span className="text-xs text-ink-soft tabular-nums">{expWords(traveler(u.outfitId)!)}</span>}
                   </span>
                   <span className="tabular-nums">HP {u.hp}/{u.maxHp} · MP {u.mp}/{u.maxMp}</span>
                 </button>
+                <Button size="sm" variant="secondary" aria-label={`${nameRef.current(u.outfitId)}'s sheet`} disabled={!!item} onClick={() => { setMenu(null); setSheetId(u.outfitId) }}>Sheet</Button>
+                </div>
               )
             })}
             {item && <p className="text-sm text-ink-soft">{ITEMS[item].label}: pick an Uma.</p>}
             {runFieldSkills(run, build).map((caster) => caster.skills.map((s) => (
               <Button variant="secondary" size="sm" key={`${caster.outfitId}-${s.ref.id}`} disabled={!s.affordable} onClick={() => director.current?.cast(caster.outfitId, s.ref as RpgNodeRef)}>
-                {`${CALLING[caster.outfitId]}: ${s.label} · ${s.mp} MP`}
+                {`${nameRef.current(caster.outfitId)}: ${s.label} · ${s.mp} MP`}
               </Button>
             )))}
             <div className="flex flex-wrap gap-2">
@@ -419,6 +434,10 @@ function Field({ layout, info }: { layout: StageLayout; info: DungeonInfo }) {
           </div>
         )}
       </Sheet>
+
+      {sheetId !== null && (
+        <TravelerSheet save={save} roster={roster} outfitId={sheetId} atInn={false} insets={inset} onClose={() => { setSheetId(null); setMenu('party') }} />
+      )}
 
       {cleared && run && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/55" onPointerDown={(ev) => ev.stopPropagation()}>
