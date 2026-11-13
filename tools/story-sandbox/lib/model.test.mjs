@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { deflateRawSync } from 'node:zlib'
-import { buildPack, buildRankerPack, crossCheck, parseBundle, parseSetting, parseWorld, placeholderBundle, STATUSES, toWrite, wordCount } from './model.mjs'
+import { buildPack, buildRankerPack, crossCheck, parseBundle, parseSetting, parseTags, parseWorld, placeholderBundle, STATUSES, toWrite, wayOf, wordCount } from './model.mjs'
 import { readZip } from './zip.mjs'
 
 const board = (id, franchise, n) => ({
@@ -67,7 +67,7 @@ const world = parseSetting({ schemaVersion: 1, kind: 'story-setting', finale: 's
 const road = (n, region = 'warrior', change = {}) => Array.from({ length: 5 }, (_, i) => ({ n: i + 1, title: 'A chapter', city: `${i === 0 ? region : 'mage'}-${i + 1}`, boss: `${['court', 'march', 'path', 'blight', 'sea'][i]}-${n}`,
   careerBeat: 'A beat from her record.', summary: 'What happens.', beats: ['One.', 'Two.', 'Three.'], ...(change[i + 1] ?? {}) }))
 
-test('an outline is checked: towns by band, chapter 1 in her Way, the chapter’s boss, three to six beats, checked crossings', () => {
+test('an outline is checked: towns by band, the chapter’s boss, three to six beats, checked crossings', () => {
   const { manifest, boards } = exportOf()
   const pack = buildPack(manifest, boards, { importedAt: 'now', source: 'x' })
   pack.characters.find((c) => c.id === 'umas-1').playstyle = 'front'
@@ -76,7 +76,7 @@ test('an outline is checked: towns by band, chapter 1 in her Way, the chapter’
   const bad = bundleFor('umas-1', 1, { status: 'outline', chapters: road(1, 'mage', { 2: { city: 'mage-3' }, 3: { boss: 'path-2' }, 4: { beats: ['Only one.'] } }).filter((ch) => ch.n !== 5),
     crossings: [{ hero: 'umas-2', kind: 'rival', summary: 'A race.' }] })
   const issues = parseBundle(bad, { pack, setting: world }).issues.join('\n')
-  assert.match(issues, /chapter 1 should be in her Way's first town \(the warrior region/)
+  assert.doesNotMatch(issues, /first town/, 'a racing draft keeps its road: the home check is the tournament shape’s (SC7)')
   assert.match(issues, /chapter 2 is in mage 3, a band-3 town; it should be in band 2/)
   assert.match(issues, /chapter 3's boss should be path-1/)
   assert.match(issues, /chapter 4 needs three to six beats/)
@@ -224,6 +224,50 @@ test('a placeholder holds every section, empty; it passes with no boss or theme,
   const across = crossCheck(pack, [empty, placeholderBundle('s70102')], world)
   assert.deepEqual([across.placeholders, across.written, across.shaped, across.unwritten.length], [2, 0, 0, 0])
   assert.equal(across.issues.filter((i) => /no story/.test(i)).length, 0, 'placeholders never count as a finished road')
+})
+
+// Invented vocabularies: two Ways, three classes, two personalities, the setting's one theme.
+const tagFile = (umas, change = {}) => ({
+  schemaVersion: 1, kind: 'story-tags',
+  vocabularies: {
+    ways: [{ id: 'warrior', starts: ['Brawler'] }, { id: 'spellblade', starts: ['Arms Spellblade'] }, { id: 'mage', starts: ['Sorcerer'] }, { id: 'summoner', starts: ['Tome Summoner'] }, { id: 'healer', starts: ['Cleric', 'Paladin'] }],
+    classes: [{ id: 'fighter', name: 'Fighter', way: 'warrior', start: 'Brawler' }, { id: 'scholar', name: 'Scholar', way: 'mage', start: 'Sorcerer' }, { id: 'odd', name: 'Odd', way: 'mage', start: 'Brawler' }],
+    faces: ['cheery', 'serious'], personalities: [{ id: 'bright', face: 'cheery' }, { id: 'grave', face: 'serious' }], storyTypes: ['revenge'],
+    ...change,
+  },
+  umas,
+})
+const tagged = (cls) => ({ class: { id: cls, why: 'From her career.' }, personality: { id: 'bright', why: 'Her voice.' }, story: { id: 'revenge', why: 'Her theme.' } })
+
+test('tags: every Uma once per set, every tag in its vocabulary, every mapping one the game has', () => {
+  const pack = buildRankerPack(rankerInputs())
+  const good = tagFile({ 701: tagged('fighter'), s70102: tagged('scholar') })
+  const { issues } = parseTags(good, { pack, setting: world })
+  assert.deepEqual(issues, ['class odd: Brawler is not a starting class of the mage Way'])
+  assert.equal(wayOf(good, '701'), 'warrior')
+  assert.equal(wayOf(good, 's70102'), 'mage')
+  const bad = tagFile({ 701: { ...tagged('ranger'), personality: { id: 'bright' } }, 999: tagged('fighter') }, { personalities: [{ id: 'bright', face: 'smug' }] })
+  const named = parseTags(bad, { pack, setting: world }).issues.join('\n')
+  assert.match(named, /701: class ranger is not in its vocabulary/)
+  assert.match(named, /701: her personality tag needs a one-line reason/)
+  assert.match(named, /s70102 has no tags/)
+  assert.match(named, /999 is tagged but not in the cast/)
+  assert.match(named, /personality bright maps to smug/)
+  const themed = parseTags(good, { pack, setting: world, bundles: [{ hero: '701', status: 'bible', theme: 'legacy' }, { hero: 's70102', status: 'placeholder', theme: null }] }).issues
+  assert.ok(themed.includes("701: her story type is revenge, but her written story's theme is legacy"), 'a written story keeps its theme as her story type')
+  assert.throws(() => parseTags({ kind: 'story-tags', schemaVersion: 1 }, { pack }), /Not a tags file/)
+})
+
+test("her Way comes from her class: chapter 1 of a tournament-shape story is in her class's Way", () => {
+  const { manifest, boards } = exportOf()
+  const pack = buildPack(manifest, boards, { importedAt: 'now', source: 'x' })
+  pack.characters.find((c) => c.id === 'umas-1').playstyle = 'front'
+  const { world: w } = parseWorld(worldPack(), world)
+  const shaped = bundleFor('umas-1', 1, { status: 'outline', shape: 'tourney', chapters: road(1, 'warrior', { 1: { tourneys: ['junior-cup'] }, 2: { tourneys: ['great-cup'] } }) })
+  const fighter = tagFile({ 'umas-1': tagged('fighter') }), scholar = tagFile({ 'umas-1': tagged('scholar') })
+  assert.deepEqual(parseBundle(shaped, { pack, setting: world, world: w, tags: fighter }).issues, [])
+  assert.match(parseBundle(shaped, { pack, setting: world, world: w, tags: scholar }).issues.join('\n'), /chapter 1 should be in her Way's first town \(the mage region, for her class scholar\)/)
+  assert.deepEqual(parseBundle(shaped, { pack, setting: world, world: w }).issues, [], 'no tags, no home check: the running-style rule is retired')
 })
 
 test('word counts skip ids and keys', () => {

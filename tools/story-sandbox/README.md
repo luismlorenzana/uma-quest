@@ -28,6 +28,9 @@ skips the downloads, `--refresh` downloads again, `--bosses <pack>` names the bo
   - `setting.json`: themes, the five powers, regions and towns, story modes, dual proposals.
   - `bundles/<heroId>.json`: one story a hero (`schemaVersion` 1, `kind` `story-bundle`); a sister's id is `s<outfitId>`.
     Its status is `placeholder` (every section present and empty, SC3), `skeleton`, `outline`, `bible` or `scripted`.
+  - `tags.json`: the three tag sets (Q58): the vocabularies with their mappings (a story class to a Way, its starting
+    class and a branch; a personality to a face type; the story types) and each Uma's three tags with a reason. Her Way
+    comes from her class. The Tags page shows them.
   - `reviews.json`: the owner's status and note per story, written by the page's Review tab.
 - **Edit and come back:** the server reads the files on every request, and the page reloads them when it regains focus.
 - **Checks** on every load (`lib/model.mjs`): a placeholder needs only its hero and its sections; the rest need five bosses, one from each boss board, the last from the setting's finale

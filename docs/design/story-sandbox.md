@@ -5,7 +5,7 @@
 > to test storytelling and review story content, grouping each playable Uma with five bosses (one from each boss board,
 > the last from Azur Lane), each hero with her own background, goals and ties to every boss, the bosses tied to each
 > other, Octopath-style themes, menus from a hero to each boss, images, and a plan for a multi-hour story with reused
-> places and people, solo to party. This page records the approach (calls **SB1–SB27**), the sandbox as built, and the
+> places and people, solo to party. This page records the approach (calls **SB1–SB29**), the sandbox as built, and the
 > steps ahead. No character name or story text is in git: the sandbox shows the private `content/stories/`.
 > Visual page: [previews/story-sandbox.html](previews/story-sandbox.html).
 
@@ -204,6 +204,8 @@ the prototype, is 1068's.
 | SB25 | **The placeholder layer** (Q57, D71; story-cast SC3): `placeholder` is the first status, below skeleton. Every section is present and empty (title, theme, tone, tale, logline, premise, the ten bible fields, five chapters on the tournament shape, links, crossings, extras, scenes), the bosses to be decided; it needs only its hero and its sections, and the boss, theme and outline checks start when it becomes a skeleton. `pnpm stories:placeholders` writes one for every Uma without a bundle and never replaces one |
 | SB26 | **The cast comes from the Uma Ranker** (Q57, D71; SC1, SC2): `pnpm stories:import-ranker` reads uma-platform's local mirror of the Ranker and builds `packs/ranker-<date>/`: the Umas of the ten tiers, sisters as themselves (`s<outfitId>`), each with her tier, batch, place, other outfits and a sister's profile; faces from master data's per-outfit faces, art from GameTora; the bosses carried over unchanged until the boss approach is decided. A new Ranker pass is a new pull and a new import |
 | SB27 | **The Stories page is by batch** (Q57, D71; SC4): T1 to T10 in the Ranker's order, each card with its tier and place; filters for batch, status and story type (tag and circle with Q58 and Q59); written stories and placeholders counted apart |
+| SB28 | **The three tag sets** (Q58, D72; story-cast SC5–SC10): `content/stories/tags.json` holds the vocabularies with their mappings and each Uma's class, personality and story type with a reason; the sandbox checks it, shows the tags on cards and stories, and lists them on the Tags page with the Umas under each |
+| SB29 | **Her Way comes from her class** (Q58, D72; SC7): a story on the tournament shape starts chapter 1 in her class's Way's first town; the running-style rule is retired, and the racing drafts keep their old roads until each is rewritten (SB24) |
 
 ## The steps ahead
 
@@ -218,7 +220,7 @@ the prototype, is 1068's.
 | ST4 | Wave 1's chapter 1 scenes on the racing shape (D44, Q50: 21 scenes); archived by D48, with their chapter 2s (Q51) dropped | Claude | — ✓ |
 | ST6 | The tournament shape: the world pack v1 (48 tourneys, 26 towns, 50 dungeons) and the 1068 prototype rewritten on it (D48) | Claude | — ✓ |
 | ST6b | **Your read of the World page and 1068's new road** (and the pack's names, for the game) | The owner | ST6 |
-| ST6c | **The story cast** ([story-cast.md](story-cast.md), D50): the Ranker's top 100 (100 Umas) in the sandbox with placeholders (Q57 ✓, D71), three tag sets, eras, circles and relationships, the counts: Q57 ✓–[Q60](../handoff/tasks/Q60-cast-counts.md) | Claude, then you | Your go |
+| ST6c | **The story cast** ([story-cast.md](story-cast.md), D50): the Ranker's top 100 (100 Umas) in the sandbox with placeholders (Q57 ✓, D71), three tag sets (Q58 ✓, D72), three tag sets, eras, circles and relationships, the counts: Q57 ✓–[Q60](../handoff/tasks/Q60-cast-counts.md) | Claude, then you | Your go |
 | ST7 | [Q54](../handoff/tasks/Q54-wave-1-tournament-shape.md): wave 1's other four rewritten on the tournament shape, and the band-2 spread planned | Claude | ST6c (a story's home comes from her class tag) |
 | ST8 | The other fifteen rewritten on the tournament shape, by wave | Claude | ST7 |
 | ST9 | Scenes on the new shape, chapter by chapter, wave 1 first; then into the game's chapter files with the steps you liked (D44's recommendation: title, narrate, boss, thought) | Claude | ST7 |

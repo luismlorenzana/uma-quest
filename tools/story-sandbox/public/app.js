@@ -1,9 +1,9 @@
 // The Story Sandbox's entry: loads the private state from the local server and routes between views.
-import { castView, characterView, crossingsView, formatView, h, index, storiesView, storyView, worldView, D } from './views.js'
+import { castView, characterView, crossingsView, formatView, h, index, storiesView, storyView, tagsView, worldView, D } from './views.js'
 import { playerView } from './player.js'
 
 const app = document.getElementById('app')
-const filters = { theme: null, status: null, batch: null, set(change) { Object.assign(filters, change); route() } }
+const filters = { theme: null, status: null, batch: null, way: null, tag: null, set(change) { Object.assign(filters, change); route() } }
 let loadedAt = 0
 
 async function load() {
@@ -28,13 +28,21 @@ async function saveReview(input) {
 function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent)
   const [head, a, b] = parts
-  const nav = { '': 'stories', s: 'stories', c: 'cast', cast: 'cast', crossings: 'crossings', world: 'world', format: 'format', play: 'stories' }[head] ?? 'stories'
+  // A tag (#/t/<set>/<id>) or a Way (#/w/<way>) opens the Stories page filtered to it; the URL goes back to the
+  // Stories page so the filter chips can clear it.
+  if ((head === 't' && a && b) || (head === 'w' && a)) {
+    Object.assign(filters, head === 't' ? { tag: { set: a, id: b }, way: null } : { way: a, tag: null }, { theme: null, status: null, batch: null })
+    history.replaceState(null, '', '#/')
+    return route()
+  }
+  const nav = { '': 'stories', s: 'stories', c: 'cast', cast: 'cast', crossings: 'crossings', world: 'world', format: 'format', play: 'stories', tags: 'tags' }[head] ?? 'stories'
   for (const link of document.querySelectorAll('[data-nav]')) link.classList.toggle('on', link.dataset.nav === nav)
   let view
   try {
     if (head === 's' && a) view = storyView(a, b || 'overview', saveReview)
     else if (head === 'c' && a) view = characterView(a)
     else if (head === 'cast') view = castView()
+    else if (head === 'tags') view = tagsView()
     else if (head === 'crossings') view = crossingsView()
     else if (head === 'world') view = worldView(a || null)
     else if (head === 'format') view = formatView()

@@ -249,3 +249,18 @@ button.chip.off { opacity: 0.45; }
 .todo { color: var(--muted); font-style: italic; }
 .checklist li.todo b { color: var(--ink-2); font-style: normal; }
 .batch-head h2 { margin: 0; }
+
+/* Q58: the three tag sets */
+.tag-row { margin-top: 6px; gap: 6px; flex-wrap: wrap; }
+.chip.tag.class { border-color: color-mix(in srgb, var(--gold) 55%, var(--line-2)); }
+.chip.tag.personality { font-style: italic; }
+.chip.tag.story { border-color: var(--theme, var(--line-2)); background: color-mix(in srgb, var(--theme, var(--gold)) 16%, var(--panel)); }
+.chip.tag.on { border-color: var(--gold); color: var(--ink); }
+a.chip.tag:hover { border-color: var(--gold); text-decoration: none; }
+.tag-group { margin-bottom: 14px; }
+.tag-group .table td { vertical-align: middle; }
+.tag-group tr.unused td { opacity: 0.5; }
+.tag-umas { gap: 4px; flex-wrap: wrap; }
+.tag-count { font: 600 18px/1 var(--serif); color: var(--gold-2); }
+.tag-count.none { color: var(--muted); }
+

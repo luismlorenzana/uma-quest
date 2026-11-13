@@ -47,7 +47,46 @@ export function index(data) {
   const extras = new Map()
   for (const b of data.bundles) for (const e of b.bundle.extras ?? []) extras.set(e.id, { ...e, images: {}, role: 'extra', franchise: 'extra' })
   D.data = data
-  Object.assign(D, { byId, franchises, bundles, bossStory, themes, cities, factions, extras })
+  const voc = data.tags?.vocabularies
+  const classById = new Map((voc?.classes ?? []).map((c) => [c.id, c]))
+  const persById = new Map((voc?.personalities ?? []).map((p) => [p.id, p]))
+  const wayById = new Map((voc?.ways ?? []).map((w) => [w.id, w]))
+  Object.assign(D, { byId, franchises, bundles, bossStory, themes, cities, factions, extras, classById, persById, wayById })
+}
+
+// ── Tags (Q58) ────────────────────────────────────────────────────────────────
+/** Her three tags with their mappings, or null when the tags file has none for her. */
+export function tagsOf(id) {
+  const t = D.data.tags?.umas?.[id]
+  if (!t) return null
+  const cls = D.classById.get(t.class?.id), pers = D.persById.get(t.personality?.id)
+  return { t, cls, pers, way: D.wayById.get(cls?.way), story: D.themes.get(t.story?.id) ?? { id: t.story?.id, name: t.story?.id } }
+}
+const cap = (s) => String(s ?? '').replace(/^./, (x) => x.toUpperCase())
+const tagLink = (set, id, label, extra = {}, linked = true) => h(linked ? 'a' : 'span', { class: `chip tag ${set}`, href: linked ? `#/t/${set}/${encodeURIComponent(id)}` : null, text: label, ...extra })
+/** The three tags as chips: class (with her Way), personality (with its face), story type. Inside a card (itself a
+ *  link) they are plain chips; elsewhere each opens the Stories page on that tag. */
+function tagChips(id, linked = true) {
+  const x = tagsOf(id)
+  if (!x) return null
+  return h('span', { class: 'row tag-row' },
+    x.cls ? tagLink('class', x.cls.id, `${x.cls.name} · ${x.way?.name ?? x.cls.way}`, { title: `${x.t.class.why}\nStarts as ${x.cls.start}${x.cls.branch ? `, then ${x.cls.branch}` : ''}` }, linked) : null,
+    x.pers ? tagLink('personality', x.pers.id, `${x.pers.id}${x.pers.candidate ? '*' : ''}`, { title: `${x.t.personality.why}\nFace: ${x.pers.face}` }, linked) : null,
+    x.t.story?.id ? tagLink('story', x.t.story.id, x.story.name, { title: x.t.story.why, vars: { '--theme': x.story.color } }, linked) : null)
+}
+/** Her tags with their reasons, for a story's overview. */
+function tagPanel(id) {
+  const x = tagsOf(id)
+  if (!x) return null
+  const row = (label, chip, why, more) => [h('dt', {}, label), h('dd', {}, chip, ' ', h('span', { class: 'small', text: why }), more ? h('div', { class: 'small muted', text: more }) : null)]
+  return h('div', { class: 'panel' },
+    h('h3', { text: 'Her tags' }),
+    h('dl', { class: 'kv' },
+      row('Story class', tagLink('class', x.t.class.id, x.cls?.name ?? x.t.class.id), x.t.class.why, x.cls ? `The Way of the ${x.way?.name ?? x.cls.way} (${x.way?.home ?? ''}): starts as ${x.cls.start}${x.cls.branch ? `, then ${x.cls.branch}` : ''}.` : null),
+      row('Personality', tagLink('personality', x.t.personality.id, x.t.personality.id), x.t.personality.why, x.pers ? `Face: ${x.pers.face}${x.pers.candidate ? ' · a candidate for a face set of its own (SC8)' : ''}.` : null),
+      row('Story type', tagLink('story', x.t.story.id, x.story.name), x.t.story.why),
+    ),
+  )
 }
 export const who = (id) => D.byId.get(id) ?? D.extras.get(id) ?? { id, name: id, images: {}, franchise: '?', role: '?' }
 export const themeOf = (bundle) => D.themes.get(bundle?.theme)
@@ -76,8 +115,12 @@ export function storiesView(filters) {
   const statusOf = (c) => D.bundles.get(c.id)?.bundle.status ?? 'none'
   const matches = (c) => {
     const b = D.bundles.get(c.id)?.bundle
-    return (!filters.theme || b?.theme === filters.theme) && (!filters.status || statusOf(c) === filters.status) && (!filters.batch || c.batch === filters.batch)
+    const x = tagsOf(c.id)
+    return (!filters.theme || b?.theme === filters.theme) && (!filters.status || statusOf(c) === filters.status) && (!filters.batch || c.batch === filters.batch) &&
+      (!filters.way || x?.cls?.way === filters.way) && (!filters.tag || x?.t?.[filters.tag.set]?.id === filters.tag.id)
   }
+  const ways = data.tags?.vocabularies?.ways ?? []
+  const tagLabel = filters.tag ? { class: 'Class', personality: 'Personality', story: 'Story type' }[filters.tag.set] ?? filters.tag.set : null
   const statuses = ['placeholder', 'skeleton', 'outline', 'bible', 'scripted', 'none'].filter((st) => heroes.some((c) => statusOf(c) === st))
   const batches = data.pack.batches ?? null
   const byId = new Map(heroes.map((c) => [c.id, c]))
@@ -88,6 +131,7 @@ export function storiesView(filters) {
   return h('div', {},
     data.errors.length ? h('div', { class: 'error-box' }, h('b', { text: 'Files that did not load' }), h('ul', { class: 'list' }, data.errors.map((e) => h('li', { text: `${e.file}: ${e.error}` })))) : null,
     data.cross.issues.length ? h('div', { class: 'error-box' }, h('b', { text: 'Across the stories' }), h('ul', { class: 'list' }, data.cross.issues.map((i) => h('li', { text: i })))) : null,
+    data.tagIssues?.length ? h('div', { class: 'error-box' }, h('b', { text: 'The tags' }), h('ul', { class: 'list' }, data.tagIssues.map((i) => h('li', { text: i })))) : null,
     h('div', { class: 'summary' },
       stat(heroes.length, `Umas${batches ? ` in ${batches.length} batches` : ''} · ${heroes.filter((c) => c.sister).length} sisters`),
       stat(written.length, 'stories written'),
@@ -101,6 +145,12 @@ export function storiesView(filters) {
     batches ? h('div', { class: 'filters' },
       chip(!filters.batch, 'All batches', () => filters.set({ batch: null })),
       batches.map((g) => chip(!filters.batch || filters.batch === g.batch, `${g.tier} · ${written.filter((b) => byId.get(b.bundle.hero)?.batch === g.batch).length}/${g.heroes.length}`, () => filters.set({ batch: filters.batch === g.batch ? null : g.batch }), { title: `Batch ${g.batch}: stories written of its Umas` })),
+    ) : null,
+    ways.length ? h('div', { class: 'filters' },
+      chip(!filters.way, 'All Ways', () => filters.set({ way: null })),
+      ways.map((w) => chip(!filters.way || filters.way === w.id, `${w.name} · ${heroes.filter((c) => tagsOf(c.id)?.cls?.way === w.id).length}`, () => filters.set({ way: filters.way === w.id ? null : w.id }), { title: `The Way of the ${w.name}, ${w.home}: from her story class` })),
+      filters.tag ? h('button', { class: 'chip tag on', onclick: () => filters.set({ tag: null }), title: 'Clear this tag', text: `${tagLabel}: ${filters.tag.id} ×` }) : null,
+      h('a', { class: 'chip', href: '#/tags', text: 'All tags →' }),
     ) : null,
     h('div', { class: 'filters' },
       statuses.map((st) => chip(!filters.status || filters.status === st, `${st === 'none' ? 'no bundle' : st} · ${heroes.filter((c) => statusOf(c) === st).length}`, () => filters.set({ status: filters.status === st ? null : st }))),
@@ -134,6 +184,7 @@ function storyCard(hero) {
       h('div', { class: 'card-title', text: b?.title ?? hero.name }),
       h('div', { class: 'card-hero', text: `${b?.title ? `${hero.name} · ` : ''}${hero.outfit?.title ?? ''}` }),
       hero.sister ? h('div', { class: 'card-sister small', text: `${sisterLine(hero)} · ${hero.sister.age}` }) : null,
+      tagChips(hero.id, false),
       b?.logline ? h('div', { class: 'card-log', text: b.logline }) : placeholder ? h('div', { class: 'card-log todo', text: `To write: ${(entry.toWrite ?? []).join(', ')}` }) : null,
       b?.bosses?.length ? h('div', { class: 'card-bosses' }, bossesInOrder(b).map((x) => face(who(x.id), x.chapter === 5 ? 'final' : ''))) : null,
     ),
@@ -146,13 +197,14 @@ export function storyView(heroId, tab, onReview) {
   if (!entry) return h('div', {}, h('h1', { text: hero.name }), h('p', { class: 'empty', text: 'No bundle for this hero yet.' }))
   const b = entry.bundle, t = themeOf(b), hb = b.heroBible ?? {}, placeholder = b.status === 'placeholder'
   const tabs = [['overview', 'Overview'], ['road', 'The road'], ['web', 'Relationships'], ['scenes', `Scenes · ${b.scenes?.length ?? 0}`], ['review', `Review${entry.issues.length ? ` · ${entry.issues.length} checks` : ''}`]]
-  const way = { front: 'Warrior', pace: 'Spellblade', 'pace-late': 'Mage', late: 'Healer', 'late-end': 'Summoner' }[hero.playstyle]
+  const way = tagsOf(heroId)?.way?.name
   const outlined = (b.chapters ?? []).filter((ch) => ch?.title).length
   return h('div', { vars: { '--theme': t?.color } },
     h('div', { class: 'banner' },
       h('div', { class: 'banner-art' }, art(hero)),
       h('div', { class: 'banner-text' },
-        h('div', { class: 'row' }, tierChip(hero), themeChip(t), b.tone ? h('span', { class: 'chip', text: b.tone }) : null, h('span', { class: `badge ${b.status}`, text: b.status }), way ? h('span', { class: 'chip', text: `Way of the ${way}` }) : null),
+        h('div', { class: 'row' }, tierChip(hero), themeChip(t), b.tone ? h('span', { class: 'chip', text: b.tone }) : null, h('span', { class: `badge ${b.status}`, text: b.status }), way ? h('span', { class: 'chip', title: 'From her story class (SC7)', text: `Way of the ${way}` }) : null),
+        tagChips(heroId),
         h('h1', { text: b.title ?? hero.name }),
         h('div', { class: 'muted', text: `${b.title ? hero.name : ''}${hb.epithet ? `, ${hb.epithet}` : ''}${hero.outfit?.title ? `${b.title ? ' · ' : ''}outfit “${hero.outfit.title}”` : ''}` }),
         hero.sister ? h('div', { class: 'small' }, h('a', { href: `#/c/${hero.sister.of}`, text: sisterLine(hero) }), ` · she ran her sister’s career in ${hero.sister.age}`) : null,
@@ -188,7 +240,8 @@ function placeholderTab(b, hero, entry) {
       ),
     ),
     h('div', {},
-      h('h3', { text: 'The five she faces' }),
+      tagPanel(hero.id),
+      h('h3', { class: tagsOf(hero.id) ? 'section-head' : null, text: 'The five she faces' }),
       h('div', { class: 'bosses' }, [1, 2, 3, 4, 5].map((n) => h('div', { class: `boss ${n === 5 ? 'final' : ''}` },
         h('span', { class: `face lg initials ${n === 5 ? 'final' : ''}`, text: '?' }),
         h('div', {}, h('div', { class: 'ch-num', text: `Chapter ${n} · ${CHAPTER_LEVELS(n)}${n === 5 ? ' · final boss' : ''}` }), h('div', { class: 'boss-name muted', text: 'To be decided' }))))),
@@ -220,7 +273,8 @@ function overviewTab(b, hero) {
   return h('div', { class: 'two' },
     heroSide,
     h('div', {},
-      h('h3', { text: 'The five she faces' }),
+      tagPanel(hero.id),
+      h('h3', { class: tagsOf(hero.id) ? 'section-head' : null, text: 'The five she faces' }),
       h('div', { class: 'bosses' }, bossesInOrder(b).map((x) => bossRow(x))),
       b.crossings?.length ? [h('h3', { class: 'section-head', text: 'Other heroes in her story' }), h('div', { class: 'bosses' }, b.crossings.map((x) => crossingRow(x)))] : null,
     ),
@@ -424,6 +478,57 @@ export function characterView(id) {
       ) : null,
       c.sources?.pageUrl && !p?.source ? h('p', { class: 'small' }, h('a', { href: c.sources.pageUrl, target: '_blank', rel: 'noopener noreferrer', text: `Her public page on ${host(c.sources.pageUrl)}` })) : null,
     ),
+  )
+}
+
+// ── The Tags page (Q58, SC10) ─────────────────────────────────────────────────
+// Each vocabulary with its mapping to the game, and the Umas under each tag.
+export function tagsView() {
+  const tags = D.data.tags
+  if (!tags) return h('div', {}, h('h1', { text: 'The tags' }), h('p', { class: 'empty', text: 'No content/stories/tags.json yet.' }))
+  const voc = tags.vocabularies
+  const heroes = D.data.pack.characters.filter((c) => c.role === 'hero')
+  const under = (set, id) => heroes.filter((c) => tags.umas[c.id]?.[set]?.id === id)
+  const faces = (list, set) => h('div', { class: 'row tag-umas' }, list.map((c) => h('a', { href: `#/s/${c.id}`, title: `${c.name}: ${tags.umas[c.id][set].why}` }, face(c, 'sm'))))
+  const count = (n) => h('span', { class: `tag-count ${n ? '' : 'none'}`, text: n })
+  const used = (set, list) => list.filter((x) => under(set, x.id ?? x).length).length
+  return h('div', {},
+    h('h1', { text: 'The tags' }),
+    h('p', { class: 'muted', text: 'Three tags for every Uma, chosen from her real career and her known character, each with a one-line reason (story-cast.md SC5–SC10). Her story class gives her Way; her personality maps to one of the game’s eight faces; her story type is one of the setting’s themes. Nothing is set to a quota: the counts come next (Q60). Hover a face for her reason; a tag opens her stories.' }),
+    D.data.tagIssues?.length ? h('div', { class: 'error-box' }, h('b', { text: 'The tags' }), h('ul', { class: 'list' }, D.data.tagIssues.map((i) => h('li', { text: i })))) : null,
+    h('div', { class: 'summary' },
+      stat(heroes.filter((c) => tags.umas[c.id]).length, `of ${heroes.length} Umas tagged`),
+      stat(used('class', voc.classes), `of ${voc.classes.length} story classes in use`),
+      stat(used('personality', voc.personalities), `of ${voc.personalities.length} personalities in use`),
+      stat(used('story', voc.storyTypes), `of ${voc.storyTypes.length} story types in use`),
+    ),
+    h('h2', { class: 'section-head', text: 'Story classes, by Way' }),
+    voc.ways.map((w) => {
+      const classes = voc.classes.filter((c) => c.way === w.id)
+      const n = heroes.filter((c) => D.classById.get(tags.umas[c.id]?.class?.id)?.way === w.id).length
+      return h('section', { class: 'panel tag-group' },
+        h('div', { class: 'section-head' }, h('h3', {}, h('a', { href: `#/w/${w.id}`, title: 'Her stories on this Way', text: `The Way of the ${w.name}` })), h('span', { class: 'muted small', text: `${w.home} · starts as ${w.starts.join(' or ')} · ${n} Umas` })),
+        h('table', { class: 'table' }, h('tr', {}, ['Story class', 'Starts as', 'Tier 2 branch', 'Umas', ''].map((x) => h('th', { text: x }))),
+          classes.map((c) => { const list = under('class', c.id); return h('tr', { class: list.length ? '' : 'unused' },
+            h('td', {}, tagLink('class', c.id, c.name), c.note ? h('div', { class: 'small muted', text: c.note }) : null),
+            h('td', { class: 'small', text: c.start }), h('td', { class: 'small', text: c.branch ?? '—' }),
+            h('td', {}, faces(list, 'class')), h('td', {}, count(list.length))) })))
+    }),
+    h('h2', { class: 'section-head', text: 'Personalities, by face type' }),
+    h('p', { class: 'muted small', text: 'A personality marked * is a candidate for a face set of its own, if several Umas carry it (SC8).' }),
+    voc.faces.map((f) => {
+      const list = voc.personalities.filter((p) => p.face === f)
+      const n = heroes.filter((c) => D.persById.get(tags.umas[c.id]?.personality?.id)?.face === f).length
+      return h('section', { class: 'panel tag-group' },
+        h('div', { class: 'section-head' }, h('h3', { text: `Face: ${f}` }), h('span', { class: 'muted small', text: `${n} Umas` })),
+        h('table', { class: 'table' }, list.map((p) => { const who2 = under('personality', p.id); return h('tr', { class: who2.length ? '' : 'unused' },
+          h('td', {}, tagLink('personality', p.id, `${p.id}${p.candidate ? '*' : ''}`)), h('td', {}, faces(who2, 'personality')), h('td', {}, count(who2.length))) })))
+    }),
+    h('h2', { class: 'section-head', text: 'Story types' }),
+    h('section', { class: 'panel tag-group' }, h('table', { class: 'table' }, voc.storyTypes.map((s) => {
+      const list = under('story', s), t = D.themes.get(s)
+      return h('tr', { class: list.length ? '' : 'unused' }, h('td', {}, tagLink('story', s, t?.name ?? s, { vars: { '--theme': t?.color } })), h('td', { class: 'small muted', text: t?.blurb ?? '' }), h('td', {}, faces(list, 'story')), h('td', {}, count(list.length)))
+    }))),
   )
 }
 

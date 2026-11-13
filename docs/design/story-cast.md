@@ -14,7 +14,8 @@
 > Ranker's plan, and uma-farm's story session reads the personalities (`tags.json`) and the real relationships
 > (`relationships.json`, each with an `id`) from this folder in place.
 > **Q57 is done (D71, 2026-11-12):** the sandbox holds the 100 Umas by batch from the Ranker's `ranker-2026-11-11` pack, the
-> twenty written stories and 80 placeholders (SB25–SB27). Q58 and Q59 are next.
+> twenty written stories and 80 placeholders (SB25–SB27). **Q58 is done (D72):** all 100 tagged with reasons (Ways: Healer 33,
+> Spellblade 26, Warrior 20, Mage 15, Summoner 6), her Way from her class, and the Tags page (SB28, SB29). Q59 is next.
 >
 > Builds on [story-sandbox.md](story-sandbox.md) (SB1–SB27) and the world pack (D48).
 
@@ -152,7 +153,7 @@ intrigue, redemption. The twenty written stories keep theirs.
 | Step | Packet | What | Who | Needs |
 |---|---|---|---|---|
 | SC-A | Q57 ✓ (D71) | The cast: the Ranker pull, the `ranker-<date>` pack, 80 placeholders, the batch view, the placeholder layer and its checks (SC1–SC4) | Claude | — ✓ |
-| SC-B | [Q58](../handoff/tasks/Q58-story-tags.md) | The three tag sets: the vocabularies with their mappings, 100 Umas tagged with reasons, the Ways from the classes, the Tags page (SC5–SC10) | Claude | SC-A |
+| SC-B | Q58 ✓ (D72) | The three tag sets: the vocabularies with their mappings, 100 Umas tagged with reasons, the Ways from the classes, the Tags page (SC5–SC10) | Claude | — ✓ |
 | SC-C | [Q59](../handoff/tasks/Q59-eras-circles-relationships.md) | Eras, circles and relationships, the Relationships page (SC11–SC16) | Claude | SC-A |
 | SC-D | [Q60](../handoff/tasks/Q60-cast-counts.md) | The Counts page, then your read (SC17–SC18) | Claude, then you | SC-B, SC-C |
 

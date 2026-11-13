@@ -37,8 +37,14 @@ export const HERO_BIBLE = ['epithet', 'look', 'background', 'motivation', 'goals
 const LISTS = new Set(['goals', 'objectives', 'careerEchoes'])
 /** The Ranker's batches: tiers T1–T10, one art batch each (uma-platform AP25). */
 export const BATCH_TIERS = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10']
-/** The Way each playstyle walks (uma-quest's five Ways, by region id): her chapter 1 is in her Way's first town (CM23). */
-export const WAYS = { front: 'warrior', pace: 'spellblade', 'pace-late': 'mage', late: 'healer', 'late-end': 'summoner' }
+/** The game's five Ways, by region id (spec §3). Her Way comes from her story class (SC7, Q58), not her running style. */
+export const WAY_IDS = ['warrior', 'spellblade', 'mage', 'summoner', 'healer']
+/** The game's eight starting classes (spec SP21, SP22) a story class maps to. */
+export const STARTING_CLASSES = ['Brawler', 'Arms Spellblade', 'Tome Spellblade', 'Sorcerer', 'Tome Summoner', 'Arms Summoner', 'Cleric', 'Paladin']
+/** The game's eight face types (D38) a personality maps to. */
+export const FACE_TYPES = ['cheery', 'timid', 'serious', 'proud', 'laid-back', 'fiery', 'gentle', 'mischievous']
+/** The three tag sets (SC5): each Uma has one tag in each. */
+export const TAG_SETS = ['class', 'personality', 'story']
 /** No town hosts more than this many stories' chapters, so the stories spread over the whole world (SB16). */
 export const TOWN_LIMIT = 4
 /** A story's shape (SB20): `racing` is the D36–D44 drafts, whose chapters follow the real careers race by race;
@@ -152,6 +158,64 @@ export function placeholderBundle(heroId) {
   }
 }
 
+/**
+ * Reads the tags file (Q58, SC5–SC10): the three vocabularies with their mappings (a class to a Way, a starting class
+ * and a branch; a personality to a face type; the story types, which are the setting's themes) and each Uma's tag in
+ * each set with its reason. Throws on a malformed file; returns { tags, issues } for authoring checks: every Uma of the
+ * cast tagged once per set, every tag in its vocabulary, every mapping one the game has, and a written story's type
+ * equal to its theme.
+ */
+export function parseTags(value, { pack, setting = null, bundles = [] }) {
+  if (!object(value) || value.schemaVersion !== 1 || value.kind !== 'story-tags' || !object(value.vocabularies) || !object(value.umas)) throw new Error('Not a tags file (schemaVersion 1, kind story-tags).')
+  const v = value.vocabularies, issues = []
+  for (const key of ['ways', 'classes', 'faces', 'personalities', 'storyTypes']) if (!Array.isArray(v[key])) throw new Error(`The tags file is missing its ${key}.`)
+  const ways = new Map(v.ways.map((w) => [w.id, w]))
+  for (const id of WAY_IDS) if (!ways.has(id)) issues.push(`the Way ${id} is missing from the vocabulary`)
+  const classes = new Map(), personalities = new Map()
+  for (const c of v.classes) {
+    if (!object(c) || !ID.test(c.id ?? '') || !text(c.name, 40)) { issues.push('a class entry is malformed'); continue }
+    if (classes.has(c.id)) issues.push(`class ${c.id} appears twice`)
+    classes.set(c.id, c)
+    if (!WAY_IDS.includes(c.way)) issues.push(`class ${c.id} maps to ${c.way}, not one of the five Ways`)
+    else if (!STARTING_CLASSES.includes(c.start) || !(ways.get(c.way)?.starts ?? []).includes(c.start)) issues.push(`class ${c.id}: ${c.start} is not a starting class of the ${c.way} Way`)
+  }
+  for (const f of v.faces) if (!FACE_TYPES.includes(f)) issues.push(`face ${f} is not one of the eight face types`)
+  for (const p of v.personalities) {
+    if (!object(p) || !ID.test(p.id ?? '')) { issues.push('a personality entry is malformed'); continue }
+    if (personalities.has(p.id)) issues.push(`personality ${p.id} appears twice`)
+    personalities.set(p.id, p)
+    if (!FACE_TYPES.includes(p.face)) issues.push(`personality ${p.id} maps to ${p.face}, not one of the eight face types`)
+  }
+  const themes = new Set((setting?.themes ?? []).map((t) => t.id))
+  if (setting) for (const s of v.storyTypes) if (!themes.has(s)) issues.push(`story type ${s} is not one of the setting's themes`)
+  const vocab = { class: classes, personality: personalities, story: new Set(v.storyTypes) }
+  const heroes = pack.characters.filter((c) => c.role === 'hero').map((c) => c.id)
+  for (const id of heroes) {
+    const t = value.umas[id]
+    if (!object(t)) { issues.push(`${id} has no tags`); continue }
+    for (const set of TAG_SETS) {
+      const tag = t[set]
+      if (!object(tag) || !text(tag.id, 40)) issues.push(`${id} has no ${set} tag`)
+      else if (!vocab[set].has(tag.id)) issues.push(`${id}: ${set} ${tag.id} is not in its vocabulary`)
+      else if (!text(tag.why, 400)) issues.push(`${id}: her ${set} tag needs a one-line reason`)
+    }
+  }
+  const cast = new Set(heroes)
+  for (const id of Object.keys(value.umas)) if (!cast.has(id)) issues.push(`${id} is tagged but not in the cast`)
+  // The written stories keep their theme as their story type (SC9).
+  for (const b of bundles) {
+    const t = value.umas[b?.hero]?.story?.id
+    if (b?.status !== 'placeholder' && b?.theme && t && t !== b.theme) issues.push(`${b.hero}: her story type is ${t}, but her written story's theme is ${b.theme}`)
+  }
+  return { tags: value, issues }
+}
+
+/** Her Way from her story class (SC7), or null when she has no valid class tag. */
+export function wayOf(tags, heroId) {
+  const id = tags?.umas?.[heroId]?.class?.id
+  return tags?.vocabularies?.classes?.find((c) => c.id === id)?.way ?? null
+}
+
 /** What a bundle still needs written, section by section, for the page's "to write" marks. */
 export function toWrite(b) {
   const empty = (v) => v === null || v === undefined || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length)
@@ -242,7 +306,7 @@ function stepProblems(step, where, cast) {
 }
 
 /** Reads one bundle. Throws on a malformed file; returns { bundle, issues } where issues are authoring checks. */
-export function parseBundle(value, { pack, setting, world = null }) {
+export function parseBundle(value, { pack, setting, world = null, tags = null }) {
   if (!object(value) || value.schemaVersion !== 1 || value.kind !== 'story-bundle') throw new Error('Not a story bundle (schemaVersion 1, kind story-bundle).')
   const placeholder = value.status === 'placeholder'
   if (!text(value.hero, 100)) throw new Error('A bundle needs its hero.')
@@ -296,7 +360,7 @@ export function parseBundle(value, { pack, setting, world = null }) {
     const circuit = new Map((world?.circuit ?? []).map((e) => [e.id, e]))
     for (const id of Array.isArray(ch.tourneys) ? ch.tourneys : []) if (world && !circuit.has(id)) issues.push(`chapter ${ch.n}: tourney ${id} is not in the world's circuit`)
   }
-  if (STATUSES.indexOf(value.status) >= STATUSES.indexOf('outline')) issues.push(...outlineProblems(value, { hero, setting, world }))
+  if (STATUSES.indexOf(value.status) >= STATUSES.indexOf('outline')) issues.push(...outlineProblems(value, { hero, setting, world, tags }))
   const sceneIds = new Set()
   for (const s of value.scenes ?? []) {
     if (!object(s) || !ID.test(s.id ?? '') || !Array.isArray(s.steps)) { issues.push('a scene is malformed'); continue }
@@ -309,9 +373,10 @@ export function parseBundle(value, { pack, setting, world = null }) {
   return { bundle: value, issues }
 }
 
-/** The outline layer (status outline and up): five chapters, each in a town of its band, chapter 1 in her Way's
- *  first town, each with the boss placed in it, a career beat and three to six beats; every crossing checked. */
-function outlineProblems(value, { hero, setting, world }) {
+/** The outline layer (status outline and up): five chapters, each in a town of its band, chapter 1 (on the tournament
+ *  shape) in her class's Way's first town, each with the boss placed in it, a career beat and three to six beats;
+ *  every crossing checked. */
+function outlineProblems(value, { hero, setting, world, tags }) {
   const out = []
   const chapters = Array.isArray(value.chapters) ? value.chapters : []
   const towns = new Map((setting?.cities ?? []).map((c) => [c.id, c]))
@@ -344,8 +409,10 @@ function outlineProblems(value, { hero, setting, world }) {
     const town = towns.get(ch.city)
     if (!town) continue // already named above
     if (town.band !== n) out.push(`chapter ${n} is in ${town.name}, a ${town.band ? `band-${town.band}` : 'hub'} town; it should be in band ${n}`)
-    const way = WAYS[hero?.playstyle]
-    if (n === 1 && way && town.region !== way) out.push(`chapter 1 should be in her Way's first town (the ${way} region, for a ${hero.playstyle} hero)`)
+    // Her Way comes from her story class (SC7). The racing drafts keep the roads drawn by the old running-style rule
+    // until each is rewritten on the tournament shape (SB24), so only that shape is held to it.
+    const way = tourney ? wayOf(tags, hero?.id) : null
+    if (n === 1 && way && town.region !== way) out.push(`chapter 1 should be in her Way's first town (the ${way} region, for her class ${tags.umas[hero.id].class.id})`)
   }
   for (const x of value.crossings ?? []) if (object(x) && x.checked !== true) out.push(`the crossing with ${x.hero} is not checked against its race yet`)
   return out
