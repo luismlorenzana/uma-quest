@@ -4,7 +4,7 @@
 // then reads the index back. Nothing is deleted, so a phone holding an older index still finds its files. Uses the
 // scoped gcloud (never `config set`).
 //
-//   node tools/story-sandbox/publish-game.mjs [--bucket uma-quest-content]
+//   node tools/story-delivery/publish-game.mjs [--bucket uma-quest-content]
 import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'

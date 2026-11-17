@@ -8,7 +8,7 @@
 //     session writes by hand in `game/chapters/*.json` (a hand-written file wins over a bundle's chapter of the same id).
 // Hash-named files, never overwritten; the index last. Nothing goes in git (`content/` is ignored).
 //
-//   node tools/story-sandbox/export-game.mjs [--stories content/stories] [--out content/story] [--pack <id>]
+//   node tools/story-delivery/export-game.mjs [--stories content/stories] [--out content/story] [--pack <id>]
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -16,9 +16,9 @@ import { buildIndex, castFromSandbox, chapterProblems, chaptersFromBundles, open
 
 const here = dirname(fileURLToPath(import.meta.url))
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : fallback }
-const content = resolve(process.env.UMA_QUEST_CONTENT ?? resolve(here, '../../content'))
+const content = resolve(process.env.UMA_QUEST_CONTENT ?? resolve(here, '../../../uma-story-authoring/content/quest'))
 const stories = resolve(arg('--stories', join(content, 'stories')))
-const out = resolve(arg('--out', join(content, 'story')))
+const out = resolve(arg('--out', resolve(here, '../../content/story')))
 const readJson = async (p) => JSON.parse(await readFile(p, 'utf8'))
 const maybe = async (p) => { try { return await readJson(p) } catch (e) { if (e.code === 'ENOENT') return null; throw e } }
 

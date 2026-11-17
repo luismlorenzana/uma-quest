@@ -2,7 +2,7 @@
 // Writes a placeholder bundle (SC3) for every Uma of the newest pack who has no story yet:
 //   content/stories/bundles/<heroId>.json   every section present and empty, the bosses to be decided
 // It never touches a bundle that exists, so a written story is never replaced.
-// Usage: node tools/story-sandbox/placeholders.mjs [--dry-run]   (UMA_STORY_PACK picks a pack other than the newest)
+// Usage: node tools/story-delivery/placeholders.mjs [--dry-run]   (UMA_STORY_PACK picks a pack other than the newest)
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
