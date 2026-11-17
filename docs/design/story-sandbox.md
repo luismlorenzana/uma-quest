@@ -1,5 +1,7 @@
 # uma-quest: the Story Sandbox, and how stories are authored
 
+> **Current setup.** Start the shared app with `pnpm start` in the sibling [uma-story-authoring](https://github.com/luismlorenzana/uma-story-authoring) repo. Use [this book](http://127.0.0.1:4322/quest/). Its drafts and verdicts are in that repo’s ignored `content/quest/stories/`. The design notes below describe the original standalone sandbox.
+
 > The Story Sandbox, a local web app for drafting and reviewing uma-quest's stories, and how the stories are authored:
 > each playable Uma with five bosses (one from each boss board, the last from Azur Lane), her own background, goals and
 > ties to every boss, the bosses tied to each other, Octopath-style themes, menus from a hero to each boss, images, and a
