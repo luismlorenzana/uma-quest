@@ -2,7 +2,7 @@
 // Imports a Studio tier export (the zip or its folder) as a private story pack:
 //   content/stories/packs/<tier>-<date>/pack.json   the cast, with short public profiles
 //   content/stories/packs/<tier>-<date>/images/     each character's face and art, downloaded once
-// Usage: node tools/story-sandbox/import-pack.mjs <export.zip | export-folder> [--offline] [--refresh] [--no-profiles]
+// Usage: node tools/story-delivery/import-pack.mjs <export.zip | export-folder> [--offline] [--refresh] [--no-profiles]
 import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -10,7 +10,7 @@ import { buildPack, parsePack } from './lib/model.mjs'
 import { readZip } from './lib/zip.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const content = resolve(process.env.UMA_QUEST_CONTENT ?? resolve(here, '../../content'))
+const content = resolve(process.env.UMA_QUEST_CONTENT ?? resolve(here, '../../../uma-story-authoring/content/quest'))
 const args = process.argv.slice(2)
 const flags = new Set(args.filter((a) => a.startsWith('--')))
 const input = args.find((a) => !a.startsWith('--'))

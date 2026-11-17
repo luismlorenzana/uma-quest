@@ -6,7 +6,7 @@
 // It reads uma-platform's local mirror of the Ranker (`pnpm ranker:pull` there; UMA_PLATFORM points elsewhere) and its
 // master data release for outfit titles and the face index; the bosses and their images come unchanged from the newest
 // other pack until the boss approach is decided (SC20). Re-running keeps every image already downloaded.
-// Usage: node tools/story-sandbox/import-ranker.mjs [--offline] [--refresh] [--bosses <pack id>]
+// Usage: node tools/story-delivery/import-ranker.mjs [--offline] [--refresh] [--bosses <pack id>]
 import { execFileSync } from 'node:child_process'
 import { copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url'
 import { buildRankerPack, parsePack } from './lib/model.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const content = resolve(process.env.UMA_QUEST_CONTENT ?? resolve(here, '../../content'))
+const content = resolve(process.env.UMA_QUEST_CONTENT ?? resolve(here, '../../../uma-story-authoring/content/quest'))
 const platform = resolve(process.env.UMA_PLATFORM ?? resolve(here, '../../../uma-platform'))
 const args = process.argv.slice(2)
 const offline = args.includes('--offline'), refresh = args.includes('--refresh')

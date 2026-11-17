@@ -11,16 +11,15 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
-    "test": "node --test scripts/check-size.test.mjs scripts/check-private-content.test.mjs scripts/check-hosting-site.test.mjs scripts/make-icons.test.mjs tools/story-sandbox/lib/model.test.mjs tools/story-sandbox/lib/game-pack.test.mjs tools/traveler-keys/lib.test.mjs && turbo run test",
-    "test:ci": "node --test scripts/check-size.test.mjs scripts/check-private-content.test.mjs scripts/check-hosting-site.test.mjs scripts/make-icons.test.mjs tools/story-sandbox/lib/model.test.mjs tools/story-sandbox/lib/game-pack.test.mjs tools/traveler-keys/lib.test.mjs && turbo run test --concurrency=1",
+    "test": "node --test scripts/check-size.test.mjs scripts/check-private-content.test.mjs scripts/check-hosting-site.test.mjs scripts/make-icons.test.mjs tools/story-delivery/lib/model.test.mjs tools/story-delivery/lib/game-pack.test.mjs tools/traveler-keys/lib.test.mjs && turbo run test",
+    "test:ci": "node --test scripts/check-size.test.mjs scripts/check-private-content.test.mjs scripts/check-hosting-site.test.mjs scripts/make-icons.test.mjs tools/story-delivery/lib/model.test.mjs tools/story-delivery/lib/game-pack.test.mjs tools/traveler-keys/lib.test.mjs && turbo run test --concurrency=1",
     "web": "pnpm --filter @quest/web dev",
     "api": "pnpm --filter @quest/api dev",
-    "stories": "node tools/story-sandbox/server.mjs",
-    "stories:import": "node tools/story-sandbox/import-pack.mjs",
-    "stories:import-ranker": "node tools/story-sandbox/import-ranker.mjs",
-    "stories:placeholders": "node tools/story-sandbox/placeholders.mjs",
-    "stories:export-game": "node tools/story-sandbox/export-game.mjs",
-    "stories:publish-game": "node tools/story-sandbox/publish-game.mjs"
+    "stories:import": "node tools/story-delivery/import-pack.mjs",
+    "stories:import-ranker": "node tools/story-delivery/import-ranker.mjs",
+    "stories:placeholders": "node tools/story-delivery/placeholders.mjs",
+    "stories:export-game": "node tools/story-delivery/export-game.mjs",
+    "stories:publish-game": "node tools/story-delivery/publish-game.mjs"
   },
   "devDependencies": {
     "sharp": "0.34.5",

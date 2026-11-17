@@ -36,3 +36,8 @@ classes, the shop and the smith, the synced save); foes and the story are still 
   uma-art and uma-stage.
 - **uma-rpg:** the frozen party RPG whose GCP project hosts uma-quest's cloud, and whose fight engine uma-quest copied.
 - **uma-farm:** the farm, which will send uma-quest its consumables as one-way parcels.
+
+## Local Story Sandbox
+
+Run `pnpm start` in the sibling [uma-story-authoring](https://github.com/luismlorenzana/uma-story-authoring) repo.
+Choose this game in the Story Sandbox at http://127.0.0.1:4322. Private drafts and verdicts live with the Story authoring checkout.
