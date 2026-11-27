@@ -66,8 +66,8 @@ export default defineConfig(({ mode }) => {
         // The kit's "Update ready · Restart" prompt instead of a silent reload (watchAppUpdates in main.tsx).
         registerType: 'prompt',
         injectRegister: null,
-        // The icon is generated (scripts/make-icons.mjs). iOS keeps the icon it saw at Add to Home Screen.
-        includeAssets: ['icons/icon-64.png', 'icons/apple-touch-icon.png'],
+        includeAssets: ['icons/uma-quest-v1-64.png', 'icons/uma-quest-v1-touch-180.png'],
+        includeManifestIcons: false,
         manifest: {
           name: 'Uma Quest',
           short_name: 'Uma Quest',
@@ -79,13 +79,15 @@ export default defineConfig(({ mode }) => {
           background_color: '#0f1620',
           theme_color: '#0f1620',
           icons: [
-            { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-            { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-            { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+            { src: '/icons/uma-quest-v1-192.png', sizes: '192x192', type: 'image/png' },
+            { src: '/icons/uma-quest-v1-512.png', sizes: '512x512', type: 'image/png' },
+            { src: '/icons/uma-quest-v1-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           ],
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+          // The large install icons load on demand.
+          globIgnores: ['**/node_modules/**/*', 'icons/*512.png'],
           // three.js arrives as a lazy chunk in Q4: precache it too, so the game opens offline after install.
           // Art pages over 3 MB (the forest kit's 5.4 MB atlas, Q37) stay out of the install and are cached on first use
           // instead (`quest-art` below), so an install stays light; offline before then, the field keeps its stand-in.

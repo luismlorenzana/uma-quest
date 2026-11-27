@@ -12,7 +12,8 @@ describe('the installed iOS app', () => {
   })
   it('installs as a Home Screen app with its icon', () => {
     expect(meta('apple-mobile-web-app-capable')).toBe('yes')
-    expect(html).toContain('href="/icons/apple-touch-icon.png"')
+    expect(html).toContain('sizes="180x180" href="/icons/uma-quest-v1-touch-180.png"')
+    expect(html).toContain('sizes="64x64" href="/icons/uma-quest-v1-64.png"')
   })
   it('ships the production sign-in config', () => {
     const env = readFileSync(resolve(process.cwd(), '.env.production'), 'utf8')
