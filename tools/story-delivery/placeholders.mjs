@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { parsePack, placeholderBundle } from './lib/model.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const stories = join(resolve(process.env.UMA_QUEST_CONTENT ?? resolve(here, '../../content')), 'stories')
+const stories = join(resolve(process.env.UMA_QUEST_CONTENT ?? resolve(here, '../../../uma-story-authoring/content/quest')), 'stories')
 const dry = process.argv.includes('--dry-run')
 
 const packs = []
