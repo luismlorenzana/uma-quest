@@ -30,6 +30,7 @@ export function Title() {
                 {run ? 'Continue · in a dungeon' : 'Continue'}
               </button>
             : <button type="button" className="min-h-12 rounded-xl bg-accent px-4 font-bold text-accent-ink" onClick={() => void navigate('/new')}>New game</button>}
+        <button type="button" className="min-h-12 rounded-xl bg-white/12 px-4 font-semibold" onClick={() => void navigate('/elarion')}>Elarion</button>
         <button type="button" className="min-h-12 rounded-xl bg-white/12 px-4 font-semibold" onClick={() => void navigate('/account')}>Settings</button>
       </div>
     </main>

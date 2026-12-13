@@ -21,6 +21,12 @@ form parties, clear five-floor dungeons in turn-based fights, grow, and spend wh
 | **Story** | Lands as a private story pack while the game is played (the cast, the opening today); one stand-in chapter in the Warrior town |
 | **Save** | One document on the phone first, synced to the cloud; nothing is lost offline |
 
+## Elarion
+
+Open **Elarion** from the title to play the Flintmere district. The five individual openings lead into four acts, from the academy and the castle claim to mustering two companies, defending the district and attacking the signal camp. The expedition has a separate save on the device and resumes the current scene or battle.
+
+Each Uma has a personal gift, one weapon kit and one equipped technique. The five act once per round in any order, enemies show their targets, and a Break interrupts that round’s enemy intent. Techniques use shared Focus. Some battles protect a gate or convoy for a fixed number of rounds. A lost defense can be retried or carried forward through a recovery mission. The journal replays the recorded dialogue branch. See the [Elarion rules and implementation](technical/elarion.md).
+
 ## Starting out
 
 | Beat | What happens |
