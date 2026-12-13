@@ -23,6 +23,7 @@ const TownScreen = lazy(() => {
   return import('../town/TownScreen')
 })
 const WorldMap = lazy(() => import('../map/WorldMap'))
+const Elarion = lazy(() => import('../elarion/Elarion'))
 /** A new game (Q64): the opening and Choose five, loaded on demand. */
 const NewGame = lazy(() => import('../start/NewGame'))
 
@@ -43,6 +44,7 @@ export const routes: RouteObject[] = [
       { index: true, element: <Title /> },
       // Home's account, sync and build details, until Settings (Q66).
       { path: 'account', element: <Home /> },
+      { path: 'elarion', element: <Suspense fallback={<StageLoading />}><Elarion /></Suspense> },
       { path: 'new', element: <Suspense fallback={<StageLoading />}><NewGame /></Suspense> },
       { path: 'test-room', element: <Suspense fallback={<StageLoading />}><TestRoom /></Suspense> },
       { path: 'town/:id', element: <Suspense fallback={<StageLoading />}><TownScreen /></Suspense> },

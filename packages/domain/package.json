@@ -26,6 +26,16 @@
         "types": "./src/fight.ts",
         "default": "./src/fight.ts"
       }
+    },
+    "./elarion": {
+      "require": {
+        "types": "./dist/cjs/elarion.d.ts",
+        "default": "./dist/cjs/elarion.js"
+      },
+      "default": {
+        "types": "./src/elarion.ts",
+        "default": "./src/elarion.ts"
+      }
     }
   },
   "scripts": {
