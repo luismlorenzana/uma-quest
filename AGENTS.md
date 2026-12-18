@@ -9,6 +9,9 @@ owner's iPhone as a Home Screen web app, in landscape. Read this before changing
 2. `docs/game.md`: every rule the game plays by today. Look a rule up there first; a rule change updates it in the same
    change.
 3. `docs/technical/`: how it's built. The cross-game plan is uma-platform's `docs/architecture.md`.
+4. `content/story-authoring/CANON.md` (local only): the shared story canon's calls this game's code carries. It's a
+   link to `../uma-story-authoring/content/quest/`, with the canon pages in `canon/` beside it. Never commit or copy
+   from it.
 
 ## Hard rules
 
