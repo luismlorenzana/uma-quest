@@ -1,6 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 import {
-  applyCommand, fromFlintmereV1, newCampaign, sameContent, SAVE_VERSION, type Campaign, type Command, type ContentRef, type LegacyCampaign,
+  applyCommand, fromFlintmereV1, newCampaign, resumeCampaign, sameContent, SAVE_VERSION, type Campaign, type Command, type ContentRef, type LegacyCampaign,
 } from '@quest/domain/elarion'
 import { adoptionOf, FLINTMERE, type LoadedRelease } from './pack'
 
@@ -133,9 +133,11 @@ export function adoptRelease(profile: Profile, previous: LoadedRelease, candidat
     if (decision === 'busy') throw new Error('Finish the current scene or battle before updating.')
     if (decision === 'incompatible') throw new Error('This release needs a new expedition. Your earlier save is available.')
     const revision = current.campaign.revision + 1
+    const campaign = candidate.adoptFrom?.mapping === 'append-only-v1'
+      ? resumeCampaign(candidate.input, current.campaign) : current.campaign
     await elarionDB.archives.add({ ...current, archivedRevision: current.campaign.revision })
     const result: Profile = {
-      ...current, name: candidate.input.name, ref: candidate.ref, campaign: { ...current.campaign, revision },
+      ...current, name: candidate.input.name, ref: candidate.ref, campaign: { ...campaign, revision },
       receipts: [...current.receipts, { kind: 'adoption', previous: current.ref, revision, ref: candidate.ref }],
     }
     await elarionDB.profiles.put(result)
