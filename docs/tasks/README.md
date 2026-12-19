@@ -3,7 +3,17 @@
 One packet per piece of work, self-contained, kept until the work lands; then it's deleted and its row leaves the
 [roadmap](../roadmap.md). Start a worker (Claude or ChatGPT) with uma-platform's
 [master prompt](https://github.com/luismlorenzana/uma-platform/blob/main/docs/handoff/master-prompt.md) and name the packet:
-"Take Q86". New packets are written from the roadmap ahead of their milestone; the next new id is Q90.
+"Take Q86". New packets are written from the roadmap ahead of their milestone.
+
+## Elarion rollout
+
+| Id | Packet | Gate |
+|---|---|---|
+| Q95 | [Versioned authored campaign](Q95-elarion-versioned-campaign.md) | Start here |
+| Q96 | [Sister-pair and Calendar/Adventure progression](Q96-elarion-sister-pair-and-calendar.md) | Review the Q95 release and save contract |
+| Q97 | [Accepted QS1 Story and Art cutover](Q97-elarion-authored-cutover.md) | Stage against Q95, then promote with accepted handbacks and playthrough evidence |
+
+[Shared rollout](../three-game-rollout.md) · [Session prompts](../rollout-session-prompts.md)
 
 ## M1: a new game, start to finish, ready for content
 
