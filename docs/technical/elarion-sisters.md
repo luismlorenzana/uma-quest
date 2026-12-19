@@ -24,6 +24,8 @@ The `crownwheel.venues` table declares Hub and inn locations. An inn is local to
 
 Vow at departure lights one earned perk per 25 Vow, up to the Heroine's rank. Full Vow adds one starting HP per rank. An eligible deployed fighter spends up to 25 Vow at departure. A benched Heroine keeps her Vow. The first perk adds 1 cover on a guard or cover technique. The second adds 1 damage against a Broken foe. The third adds 1 to hits. The fourth adds 2 to hitting techniques. Break timing, weakness and Focus rules stay those of Quest's fight reducer. Shared deployments receive 1 additional starting Focus from a scout post or Wardens, each. Watch provides 5 cover to the leading fighter, or 2 when tired. Riders provide 4 cover on shared hold objectives. These are the Q96 balance values.
 
+Schema-2 campaigns can also earn a date through recruitment, Friendship and an explicit courtship agreement. Authored encounter slots can admit the recruited actor while keeping the declared story roles. [Contact and formation contract](elarion-contacts.md)
+
 ## Installed fixture path and automated receipt
 
 1. From **Elarion → The Two Banks**, play Alder Ford's plan. Move supplies and accept Fern's courtship. Clear the road and claim. Build the Scout post, muster Watch and Wardens, hold with Watch and send Wardens to the outpost.

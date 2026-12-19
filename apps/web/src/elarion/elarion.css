@@ -167,3 +167,4 @@
 .e-contact-name h4 { margin: 0; }
 .e-contact-name .e-portrait { flex: none; margin: 0; }
 .e-formation-choice { display: flex; align-items: center; gap: 8px; }
+.e-contact-goal { color: #d1c2a5; padding: 4px 0; }

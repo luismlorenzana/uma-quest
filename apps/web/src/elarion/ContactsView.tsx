@@ -1,5 +1,5 @@
 import {
-  contactActor, contactScene, contactVisits, courtshipAccepted, formationOptions, friendship, recruited,
+  advancingDate, contactActor, contactGoals, contactScene, contactVisits, courtshipAccepted, formationOptions, friendship, recruited, sceneOf,
   type Campaign, type CampaignInput, type Command, type Contact,
 } from '@quest/domain/elarion'
 import { ArtView } from './ArtView'
@@ -14,6 +14,13 @@ export function ContactCard({ input, campaign, send, id, contact, openVenue }: P
   const contacts = campaign.sister?.contacts
   const record = contacts?.records[id]
   const options = contactVisits(input, campaign, id)
+  const goals = contactGoals(input, campaign, id).filter(visit => visit.id !== 'revisit' && (visit.missing.length || visit.friendshipNeeded))
+  const busy = campaign.sister && advancingDate(campaign.sister.wheel) ? 'Finish the date'
+    : campaign.scene || contacts?.active ? 'Finish the conversation' : campaign.chapter ? 'Return to the itinerary' : undefined
+  const chapterName = (key: string) => {
+    const chapter = input.chapters[key]!
+    return chapter.kind === 'scene' ? sceneOf(input, key).name : chapter.name
+  }
   const courting = courtshipAccepted(contacts, id)
   const venues = courting && input.schema === 2 ? [...new Set(Object.values(input.crownwheel.dates)
     .filter(route => 'contact' in route.consent && route.consent.contact === id).flatMap(route => route.venues))] : []
@@ -31,8 +38,12 @@ export function ContactCard({ input, campaign, send, id, contact, openVenue }: P
       onClick={() => send({ kind: 'begin-contact', contact: id, event })}>
       {event === 'recruitment' ? contact.recruitment.invitedBy === 'contact' ? 'Hear invitation' : 'Offer invitation' : scene.name}
     </button>)}
-    {!options.length && <p className="e-muted">Unavailable</p>}
-    {venues.map(id => input.schema === 2 && <button className="e-button" type="button" key={id} onClick={() => openVenue(id)}>
+    {busy ? <p className="e-muted">{busy}</p> : goals.map(goal => <div className="e-contact-goal" key={goal.id}>
+      <strong>{goal.scene.name}</strong>
+      {goal.missing.length > 0 && <p>Complete {goal.missing.map(chapterName).join(', ')}</p>}
+      {goal.friendshipNeeded > 0 && <p>{goal.friendshipNeeded} more friendship {goal.friendshipNeeded === 1 ? 'visit' : 'visits'}</p>}
+    </div>)}
+    {!busy && venues.map(id => input.schema === 2 && <button className="e-button" type="button" key={id} onClick={() => openVenue(id)}>
       Crownwheel · {input.crownwheel.venues[id]!.name}
     </button>)}
   </section>

@@ -174,7 +174,9 @@ export function adoptRelease(profile: Profile, previous: LoadedRelease, candidat
     if (current.campaign.revision !== profile.campaign.revision || !sameContent(current.ref, previous.ref)
       || !sameContent(current.ref, profile.ref)) throw new Error('Expedition changed. Reopen it to try again.')
     const decision = adoptionOf(current.campaign, previous, candidate)
-    if (decision === 'busy') throw new Error('Finish the current conversation or battle, or settle the booking before updating.')
+    if (decision === 'busy') throw new Error(current.campaign.sister?.contacts?.active
+      ? 'Finish the current conversation before updating.'
+      : 'Finish the current scene or battle, or settle the booking before updating.')
     if (decision === 'incompatible') throw new Error('This release needs a new expedition. Your earlier save is available.')
     const revision = current.campaign.revision + 1
     const campaign = candidate.adoptFrom?.mapping === 'append-only-v1'

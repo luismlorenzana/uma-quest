@@ -64,14 +64,15 @@ export function friendship(campaign: Campaign, id: string, contact: Contact): nu
   return contact.followups.filter(step => records?.[step.id]?.outcome === 'read').length
 }
 
-export function contactVisits(input: CampaignInput, campaign: Campaign, id: string) {
+export function contactGoals(input: CampaignInput, campaign: Campaign, id: string) {
   const contact = contactsOf(input)[id]
-  if (!contact || campaign.sister?.district !== contact.district || campaign.chapter || campaign.scene || campaign.battle
-    || campaign.sister.contacts?.active || advancingDate(campaign.sister.wheel)) return []
+  if (!contact || campaign.sister?.district !== contact.district) return []
   const records = campaign.sister.contacts?.records[id] ?? {}
-  const options: { id: string; scene: Visit }[] = []
-  const add = (id: string, scene: Visit | undefined) => {
-    if (scene?.requires.every(key => campaign.read.includes(key) || campaign.completed.includes(key))) options.push({ id, scene })
+  const options: { id: string; scene: Visit; missing: string[]; friendshipNeeded: number }[] = []
+  const add = (id: string, scene: Visit | undefined, friendshipNeeded = 0) => {
+    if (scene) options.push({ id, scene, friendshipNeeded,
+      missing: scene.requires.filter(key => !campaign.read.includes(key) && !campaign.completed.includes(key)),
+    })
   }
   if (!records.introduction) add('introduction', contact.introduction)
   else {
@@ -79,13 +80,18 @@ export function contactVisits(input: CampaignInput, campaign: Campaign, id: stri
     if (recruited(campaign, id)) {
       const next = contact.followups.find(step => !records[step.id])
       if (next) add(next.id, next)
-      if (!records.courtship && contact.courtship && friendship(campaign, id, contact) >= contact.courtship.friendship) {
-        add('courtship', contact.courtship)
-      }
+      if (!records.courtship && contact.courtship) add('courtship', contact.courtship,
+        Math.max(0, contact.courtship.friendship - friendship(campaign, id, contact)))
     }
     add('revisit', contact.revisit)
   }
   return options
+}
+
+export function contactVisits(input: CampaignInput, campaign: Campaign, id: string) {
+  if (!campaign.sister || campaign.chapter || campaign.scene || campaign.battle
+    || campaign.sister.contacts?.active || advancingDate(campaign.sister.wheel)) return []
+  return contactGoals(input, campaign, id).filter(visit => !visit.missing.length && !visit.friendshipNeeded)
 }
 
 export function contactJournal(input: CampaignInput, campaign: Campaign) {

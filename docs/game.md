@@ -31,6 +31,8 @@ The **Two Banks** fixture has two sister districts. Switch the active party abov
 
 **Crownwheel** opens weekly bookings on rest days at the Hub or an available inn. A finished night fills that Heroine's Vow and raises her rank up to four. Declining records the invitation with no Vow gain. Road and battle actions leave bookings and calendar time as they were. Vow helps eligible fighters who deploy and spends up to 25 per departure. Retry uses the same formation and perks from launch. [Sister district and Crownwheel rules](technical/elarion-sisters.md)
 
+In **Juniper of Alder Ford**, select a contact at her map location. Finish the introduction to begin her recruitment route. A successful invitation adds a reserve to the local roster. The **Formation** control can place that recruit in an authored encounter slot before departure. Follow-up conversations earn Friendship once each. A separate agreement to court opens the contact’s date route when the venue and rest day are available. Repeat chats and Journal playback leave Friendship, Vow and provisions as they were. [Recruitment and courtship](technical/elarion-contacts.md)
+
 ## Starting out
 
 | Beat | What happens |

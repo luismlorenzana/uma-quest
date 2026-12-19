@@ -1,7 +1,7 @@
 import { applyAction, FIGHT_VERSION, OBJECTIVE, startBattle, TECHNIQUES, WEAPONS, type Action, type Battle, type BattleInput, type Loadout } from './battle'
 import { advancingDate, applySocial, spendVow, VOW_MAX, type Bonds, type Crownwheel, type SocialCommand } from './crownwheel'
 import { stepDialogue, type DialogueCommand } from './dialogue'
-import { applyContact, districtRoster, formationOf, type ContactCommand, type ContactState } from './contacts'
+import { applyContact, courtshipAccepted, districtRoster, formationOf, type ContactCommand, type ContactState } from './contacts'
 import { sceneOf, type CampaignInput, type Company, type EncounterChapter, type Project } from './input'
 
 export const SAVE_VERSION = 2
@@ -65,7 +65,9 @@ function updateLedger(c: Campaign, district: string, patch: Partial<DistrictLedg
 
 export function socialContext(input: CampaignInput, c: Campaign) {
   if (input.schema !== 2 || !c.sister) return null
-  return { ...c.sister, seatActors: input.seats, choices: c.choices, done: [...c.read, ...c.completed] }
+  const contacts = c.sister.contacts
+  const contactCourtships = new Set(Object.keys(contacts?.records ?? {}).filter(id => courtshipAccepted(contacts, id)))
+  return { ...c.sister, seatActors: input.seats, choices: c.choices, done: [...c.read, ...c.completed], contactCourtships }
 }
 
 

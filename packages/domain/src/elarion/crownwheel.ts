@@ -1,4 +1,3 @@
-import { courtshipAccepted, type ContactState } from './contacts'
 import type { Dialogue } from './dialogue'
 
 export const VOW_MAX = 100
@@ -37,7 +36,7 @@ type SocialContext = {
   seatActors: Readonly<Record<string, { actor: string }>>
   choices: Readonly<Record<string, string>>
   done: readonly string[]
-  contacts?: ContactState
+  contactCourtships?: ReadonlySet<string>
 }
 
 export function crownDate(day: number) {
@@ -53,7 +52,7 @@ export function dateAvailable(input: CrownwheelInput, ctx: SocialContext, date: 
   return !!(route && place && route.venues.includes(venue) && !wheel.booking && crownDate(wheel.day).rest
     && !wheel.history.some(event => event.day === wheel.day)
     && route.requires.every(id => ctx.done.includes(id))
-    && ('contact' in route.consent ? courtshipAccepted(ctx.contacts, route.consent.contact)
+    && ('contact' in route.consent ? ctx.contactCourtships?.has(route.consent.contact)
       : ctx.choices[route.consent.choice] === route.consent.option)
     && (place.kind === 'hub' || (place.district === ctx.district && (!place.after || ctx.done.includes(place.after)))))
 }

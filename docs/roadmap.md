@@ -8,7 +8,7 @@
 
 The first playable district is Flintmere. It tests the whole route from a fixed five’s personal openings through four acts, including castle projects, company orders, defense and an attack on the source. The title opens both the Flintmere fixture and selected authored releases through the [versioned campaign reader](technical/elarion-release.md).
 
-The Two Banks fixture plays two independent sister districts, their shared mission, and Crownwheel dates that feed Vow into combat. The next step is the accepted QS1 content and standard Art cutover ([Q97](tasks/Q97-elarion-authored-cutover.md)). Follow with one kingdom, then the five kingdom campaigns and the First Hall. The remainder of this roadmap describes the Concord edition.
+The Two Banks fixture plays two independent sister districts, their shared mission, and Crownwheel dates that feed Vow into combat. The Juniper fixture covers [district recruitment, earned courtship, and reserve formation](technical/elarion-contacts.md). The next step is the accepted QS1 content and standard Art cutover ([Q97](tasks/Q97-elarion-authored-cutover.md)). Follow with one kingdom, then the five kingdom campaigns and the First Hall. The remainder of this roadmap describes the Concord edition.
 
 ## Where it stands
 
