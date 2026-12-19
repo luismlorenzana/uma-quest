@@ -1,0 +1,219 @@
+import { createHash } from 'node:crypto'
+import type { Bucket } from '@google-cloud/storage'
+import type { PackFile } from '@quest/domain'
+import {
+  artFiles, ELARION_POINTER, parseAuthoredRef, parseCampaignPointer, readAuthoredCampaign, sameContent, type AuthoredRef,
+} from '@quest/domain/elarion'
+
+export type Selection = { generation: string; selected: AuthoredRef | null }
+export type ObjectReader = (path: string) => Promise<Uint8Array | null>
+export interface ElarionStorage {
+  read: ObjectReader
+  readPointer(): Promise<{ generation: string; body: Uint8Array } | null>
+  write(path: string, body: Uint8Array, expectedGeneration: string): Promise<string>
+  deletePointer(expectedGeneration: string): Promise<void>
+}
+export type HostedStage = { schema: 1; candidate: AuthoredRef; previous: Selection; retained: AuthoredRef[] }
+export type SelectionChange = { schema: 1; before: Selection; after: Selection }
+
+const code = (error: unknown) => error && typeof error === 'object' && 'code' in error ? Number(error.code) : undefined
+
+function generation(value: unknown, allowEmpty = false): string {
+  if (typeof value !== 'string' || (!/^[1-9][0-9]*$/.test(value) && !(allowEmpty && value === '0'))) {
+    throw new Error('Invalid Elarion object generation')
+  }
+  return value
+}
+
+export function parseSelectionProof(value: unknown): Selection {
+  if (!value || typeof value !== 'object' || !('generation' in value) || !('selected' in value)) {
+    throw new Error('Invalid Elarion selection proof')
+  }
+  const version = generation(value.generation, true)
+  const selected = value.selected === null ? null : parseAuthoredRef(value.selected)
+  if ((version === '0') !== (selected === null)) throw new Error('Elarion selection and generation disagree')
+  return { generation: version, selected }
+}
+
+export function parseHostedStage(value: unknown): HostedStage {
+  if (!value || typeof value !== 'object' || !('schema' in value) || value.schema !== 1
+    || !('candidate' in value) || !('previous' in value) || !('retained' in value) || !Array.isArray(value.retained)) {
+    throw new Error('Invalid Elarion hosted stage')
+  }
+  return { schema: 1, candidate: parseAuthoredRef(value.candidate), previous: parseSelectionProof(value.previous),
+    retained: value.retained.map(parseAuthoredRef) }
+}
+
+export function parseSelectionChange(value: unknown): SelectionChange {
+  if (!value || typeof value !== 'object' || !('schema' in value) || value.schema !== 1 || !('before' in value) || !('after' in value)) {
+    throw new Error('Invalid Elarion selection change')
+  }
+  return { schema: 1, before: parseSelectionProof(value.before), after: parseSelectionProof(value.after) }
+}
+
+function json(bytes: Uint8Array): unknown {
+  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
+}
+
+async function verified(read: ObjectReader, file: PackFile): Promise<Uint8Array> {
+  const bytes = await read(file.path)
+  if (!bytes) throw new Error('Missing Elarion object ' + file.path)
+  if (file.bytes !== bytes.byteLength || file.sha256 !== createHash('sha256').update(bytes).digest('hex')) {
+    throw new Error('Elarion object readback mismatch ' + file.path)
+  }
+  return bytes
+}
+
+export async function readHostedSelection(store: ElarionStorage): Promise<Selection> {
+  const pointer = await store.readPointer()
+  if (!pointer) return { generation: '0', selected: null }
+  if (pointer.body.byteLength > 16_384) throw new Error('Elarion pointer exceeds its size limit')
+  return { generation: generation(pointer.generation), selected: parseCampaignPointer(json(pointer.body)) }
+}
+
+function sameSelection(a: Selection, b: Selection) {
+  return a.generation === b.generation && (a.selected && b.selected
+    ? sameContent(a.selected, b.selected) : a.selected === b.selected)
+}
+
+async function expectSelection(store: ElarionStorage, expected: Selection) {
+  const observed = await readHostedSelection(store)
+  if (!sameSelection(observed, expected)) throw new Error('Elarion selection or generation changed')
+}
+
+async function checkedClosure(ref: AuthoredRef, read: ObjectReader) {
+  const release = await readAuthoredCampaign(ref, async file => json(await verified(read, file)))
+  const media = artFiles(release.input)
+  for (const file of media) await verified(read, file)
+  return { files: [...media, release.manifest.campaign, release.ref.manifest], media,
+    campaign: release.manifest.campaign, predecessor: release.manifest.adoptFrom?.ref }
+}
+
+function uniqueRefs(refs: readonly AuthoredRef[]) {
+  return refs.filter((ref, index) => !refs.slice(0, index).some(earlier => sameContent(earlier, ref)))
+}
+
+async function retainedClosure(store: ElarionStorage, current: Selection, refs: readonly AuthoredRef[], predecessor?: AuthoredRef) {
+  const retained = uniqueRefs([...(current.selected ? [current.selected] : []), ...refs, ...(predecessor ? [predecessor] : [])])
+  for (const ref of retained) await checkedClosure(ref, path => store.read(path))
+  return retained
+}
+
+/** The only stage writes are create-if-absent objects. An interrupted stage can replay them safely. */
+export async function stageHostedRelease(
+  store: ElarionStorage, source: ObjectReader, candidate: AuthoredRef, expected: Selection, retain: readonly AuthoredRef[] = [],
+): Promise<HostedStage> {
+  await expectSelection(store, expected)
+  const closure = await checkedClosure(candidate, source)
+  const retained = await retainedClosure(store, expected, retain, closure.predecessor)
+  for (const file of closure.files) {
+    const body = await verified(source, file)
+    try {
+      await store.write(file.path, body, '0')
+    } catch (error) {
+      if (code(error) !== 412) throw error
+    }
+    await verified(path => store.read(path), file)
+  }
+  await expectSelection(store, expected)
+  return { schema: 1, candidate, previous: expected, retained }
+}
+
+async function moveSelection(store: ElarionStorage, before: Selection, selected: AuthoredRef | null): Promise<SelectionChange> {
+  let after: Selection
+  if (selected) {
+    const body = Buffer.from(JSON.stringify({ schema: 1, selected }) + '\n')
+    const next = await store.write(ELARION_POINTER, body, before.generation)
+    after = { generation: next, selected }
+  } else {
+    await store.deletePointer(before.generation)
+    after = { generation: '0', selected: null }
+  }
+  await expectSelection(store, after)
+  return { schema: 1, before, after }
+}
+
+type PromotionApprovals = { story?: unknown; art?: unknown }
+
+function matchingApproval(value: unknown, scope: 'story' | 'standard-art', candidate: AuthoredRef, campaign: PackFile) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Missing Elarion ' + scope + ' approval')
+  const receipt = value as Record<string, unknown>
+  if (receipt.schema !== 1 || receipt.scope !== scope || receipt.decision !== 'approved'
+    || typeof receipt.receipt !== 'string' || !receipt.receipt.trim()
+    || receipt.campaignSha256 !== campaign.sha256 || !sameContent(parseAuthoredRef(receipt.candidate), candidate)) {
+    throw new Error('Elarion ' + scope + ' approval does not match the candidate')
+  }
+  return { id: receipt.receipt, assets: receipt.assets }
+}
+
+export async function promoteHostedRelease(
+  store: ElarionStorage, stage: HostedStage, approvals: PromotionApprovals = {},
+) {
+  await expectSelection(store, stage.previous)
+  const closure = await checkedClosure(stage.candidate, path => store.read(path))
+  const story = matchingApproval(approvals.story, 'story', stage.candidate, closure.campaign)
+  const art = matchingApproval(approvals.art, 'standard-art', stage.candidate, closure.campaign)
+  const pins = art.assets
+  if (!pins || typeof pins !== 'object' || Array.isArray(pins)
+    || Object.keys(pins).length !== closure.media.length
+    || closure.media.some(file => (pins as Record<string, unknown>)[file.path] !== file.sha256)) {
+    throw new Error('Elarion standard-art approval does not match the pinned media')
+  }
+  await retainedClosure(store, stage.previous, stage.retained, closure.predecessor)
+  const change = await moveSelection(store, stage.previous, stage.candidate)
+  return { ...change, approvals: { story: story.id, art: art.id } }
+}
+
+/** Rollback uses the exact generation from the successful promotion receipt. Immutable files stay available. */
+export async function rollbackHostedRelease(store: ElarionStorage, promoted: SelectionChange): Promise<SelectionChange> {
+  if (!promoted.after.selected) throw new Error('Elarion rollback needs a promotion receipt')
+  await expectSelection(store, promoted.after)
+  if (promoted.before.selected) await checkedClosure(promoted.before.selected, path => store.read(path))
+  return moveSelection(store, promoted.after, promoted.before.selected)
+}
+
+function mime(path: string) {
+  if (path.endsWith('.webp')) return 'image/webp'
+  return path.endsWith('.png') ? 'image/png' : 'application/json'
+}
+
+/** Quest's content bucket. Only the CLI calls the writer, using its configured Cloud credentials. */
+export function cloudElarionStorage(bucket: Bucket): ElarionStorage {
+  async function read(path: string) {
+    try {
+      const [body] = await bucket.file(path).download({ decompress: false })
+      return body
+    } catch (error) {
+      if (code(error) === 404) return null
+      throw error
+    }
+  }
+  return {
+    read,
+    async readPointer() {
+      const pointer = bucket.file(ELARION_POINTER)
+      let before: string
+      try {
+        const [meta] = await pointer.getMetadata()
+        before = generation(meta.generation)
+      } catch (error) {
+        if (code(error) === 404) return null
+        throw error
+      }
+      // Check the live version on both sides of the read without rounding generation strings through Number.
+      const body = await read(ELARION_POINTER)
+      const [meta] = await pointer.getMetadata()
+      if (!body || before !== generation(meta.generation)) throw new Error('Elarion selection changed during read')
+      return { generation: before, body }
+    },
+    async write(path, body, expectedGeneration) {
+      const file = bucket.file(path)
+      await file.save(Buffer.from(body), { resumable: false, preconditionOpts: { ifGenerationMatch: expectedGeneration },
+        metadata: { contentType: mime(path), cacheControl: path === ELARION_POINTER ? 'private, no-cache' : 'private, max-age=31536000, immutable' } })
+      return generation(file.metadata.generation)
+    },
+    async deletePointer(expectedGeneration) {
+      await bucket.file(ELARION_POINTER, { preconditionOpts: { ifGenerationMatch: expectedGeneration } }).delete()
+    },
+  }
+}

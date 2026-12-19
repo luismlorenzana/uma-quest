@@ -1,0 +1,132 @@
+import { createHash } from 'node:crypto'
+import { compileCampaignRelease, ELARION_POINTER, TWO_BANKS_V1 } from '@quest/domain/elarion'
+import { describe, expect, it } from 'vitest'
+import {
+  promoteHostedRelease, readHostedSelection, rollbackHostedRelease, stageHostedRelease, type ElarionStorage,
+} from './publisher'
+
+const measure = (value: Uint8Array | string) => ({
+  bytes: Buffer.byteLength(value), sha256: createHash('sha256').update(value).digest('hex'),
+})
+
+function pack(release: string) {
+  const image = Buffer.from('invented bytes for ' + release)
+  const hash = measure(image)
+  const file = { path: 'elarion/art/fixture.' + hash.sha256 + '.png', ...hash }
+  const input = { ...TWO_BANKS_V1, name: release, presentation: { files: { field: file },
+    actors: { fern: { field: { kind: 'image', image: 'field' } } } } }
+  const built = compileCampaignRelease(release, input, measure)
+  const objects = new Map(built.artifacts.map(({ file, body }) => [file.path, Buffer.from(body)]))
+  objects.set(file.path, image)
+  const core = { schema: 1, decision: 'approved', candidate: built.pointer.selected, campaignSha256: built.artifacts[0]!.file.sha256 }
+  return { candidate: built.pointer.selected, file, read: async (path: string) => objects.get(path) ?? null,
+    approvals: { story: { ...core, scope: 'story', receipt: 'accepted-invented-story' },
+      art: { ...core, scope: 'standard-art', receipt: 'approved-invented-art', assets: { [file.path]: file.sha256 } } } }
+}
+
+function memoryStorage() {
+  const objects = new Map<string, { generation: string; body: Uint8Array }>()
+  let revision = 9_007_199_254_740_992n
+  const put = (path: string, body: Uint8Array) => {
+    const generation = (++revision).toString()
+    objects.set(path, { generation, body: Buffer.from(body) })
+    return generation
+  }
+  const guard = (path: string, generation: string) => {
+    if ((objects.get(path)?.generation ?? '0') !== generation) throw Object.assign(new Error('stale generation'), { code: 412 })
+  }
+  const store: ElarionStorage = {
+    read: async path => objects.get(path)?.body ?? null,
+    readPointer: async () => objects.get(ELARION_POINTER) ?? null,
+    write: async (path, bytes, expected) => { guard(path, expected); return put(path, bytes) },
+    deletePointer: async expected => { guard(ELARION_POINTER, expected); objects.delete(ELARION_POINTER) },
+  }
+  return { store, objects, put }
+}
+
+describe('hosted Elarion publisher', () => {
+  it('requires separate Story and standard Art approvals pinned to the candidate and all media', async () => {
+    const { store } = memoryStorage()
+    const release = pack('approval-target')
+    const other = pack('other-approved')
+    const empty = await readHostedSelection(store)
+    const stage = await stageHostedRelease(store, release.read, release.candidate, empty)
+    await expect(promoteHostedRelease(store, stage)).rejects.toThrow('Missing Elarion story approval')
+    await expect(promoteHostedRelease(store, stage, { story: release.approvals.story })).rejects.toThrow('Missing Elarion standard-art approval')
+    await expect(promoteHostedRelease(store, stage, other.approvals)).rejects.toThrow('story approval does not match')
+    await expect(promoteHostedRelease(store, stage, { ...release.approvals, art: other.approvals.art }))
+      .rejects.toThrow('standard-art approval does not match the candidate')
+    await expect(promoteHostedRelease(store, stage, { ...release.approvals,
+      story: { ...release.approvals.story, campaignSha256: '1'.repeat(64) },
+    })).rejects.toThrow('story approval does not match the candidate')
+    await expect(promoteHostedRelease(store, stage, { ...release.approvals, art: { ...release.approvals.art, assets: {} } }))
+      .rejects.toThrow('approval does not match the pinned media')
+    expect(await readHostedSelection(store)).toEqual(empty)
+  })
+
+  it('uploads immutable candidate media and campaign, preserves Concord, and rolls back to both prior forms', async () => {
+    const { store, objects, put } = memoryStorage()
+    put('story/index.json', Buffer.from('concord'))
+    const empty = await readHostedSelection(store)
+    const first = pack('banks-hosted-one')
+    const next = pack('banks-hosted-two')
+    const stageA = await stageHostedRelease(store, first.read, first.candidate, empty)
+    expect(await readHostedSelection(store)).toEqual(empty)
+    const firstChange = await promoteHostedRelease(store, stageA, first.approvals)
+    const stageB = await stageHostedRelease(store, next.read, next.candidate, firstChange.after)
+    expect(stageB.retained).toEqual([first.candidate])
+    expect(await readHostedSelection(store)).toEqual(firstChange.after)
+    const secondChange = await promoteHostedRelease(store, stageB, next.approvals)
+    expect((await readHostedSelection(store)).selected).toEqual(next.candidate)
+    expect(secondChange.approvals).toEqual({ story: 'accepted-invented-story', art: 'approved-invented-art' })
+    expect(objects.has(first.file.path)).toBe(true)
+    // Broken current bytes must not prevent restoring a verified predecessor.
+    objects.delete(next.file.path)
+    const rollback = await rollbackHostedRelease(store, secondChange)
+    expect(rollback.after.selected).toEqual(first.candidate)
+    await expect(rollbackHostedRelease(store, firstChange)).rejects.toThrow('generation changed')
+    const initial = memoryStorage().store
+    const firstOnEmpty = await promoteHostedRelease(initial, await stageHostedRelease(initial, first.read, first.candidate, empty), first.approvals)
+    expect((await rollbackHostedRelease(initial, firstOnEmpty)).after).toEqual(empty)
+    expect(objects.has(next.candidate.manifest.path)).toBe(true)
+    expect(Buffer.from(objects.get('story/index.json')!.body).toString()).toBe('concord')
+  })
+
+  it('rejects a stale generation even when the selected bytes are identical', async () => {
+    const { store, objects, put } = memoryStorage()
+    const first = pack('banks-one')
+    const fresh = await promoteHostedRelease(store, await stageHostedRelease(store, first.read, first.candidate, await readHostedSelection(store)), first.approvals)
+    const next = pack('banks-two')
+    const staged = await stageHostedRelease(store, next.read, next.candidate, fresh.after)
+    const pointer = objects.get(ELARION_POINTER)!.body
+    const concurrent = { ...store, async write(path: string, bytes: Uint8Array, expected: string) {
+      if (path === ELARION_POINTER) put(path, pointer)
+      return store.write(path, bytes, expected)
+    } }
+    await expect(promoteHostedRelease(concurrent, staged, next.approvals)).rejects.toMatchObject({ code: 412 })
+    await expect(promoteHostedRelease(store, staged, next.approvals)).rejects.toThrow('generation changed')
+    expect((await readHostedSelection(store)).selected).toEqual(first.candidate)
+  })
+
+  it('recovers an interrupted immutable upload and refuses missing or mismatched readback', async () => {
+    const { store, objects, put } = memoryStorage()
+    const release = pack('interrupted')
+    const expected = await readHostedSelection(store)
+    const sourceWithoutArt = (path: string) => path === release.file.path ? Promise.resolve(null) : release.read(path)
+    await expect(stageHostedRelease(store, sourceWithoutArt, release.candidate, expected)).rejects.toThrow('Missing Elarion object')
+    const interrupted = { ...store, async write(path: string, body: Uint8Array, generation: string) {
+      if (path === release.candidate.manifest.path) throw new Error('interrupted transport')
+      return store.write(path, body, generation)
+    } }
+    await expect(stageHostedRelease(interrupted, release.read, release.candidate, expected)).rejects.toThrow('interrupted transport')
+    expect(objects.has(release.file.path)).toBe(true)
+    expect(objects.has(ELARION_POINTER)).toBe(false)
+    const fileVersion = objects.get(release.file.path)!.generation
+    const stage = await stageHostedRelease(store, release.read, release.candidate, expected)
+    expect(objects.get(release.file.path)?.generation).toBe(fileVersion)
+    put(release.file.path, Buffer.from('mismatch'))
+    await expect(stageHostedRelease(store, release.read, release.candidate, expected)).rejects.toThrow('readback mismatch')
+    await expect(promoteHostedRelease(store, stage, release.approvals)).rejects.toThrow('readback mismatch')
+    expect(await readHostedSelection(store)).toEqual(expected)
+  })
+})

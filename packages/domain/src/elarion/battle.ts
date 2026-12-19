@@ -14,6 +14,8 @@ export type Objective = { kind: 'defeat' } | { kind: 'hold'; name: string; hp: n
 export type BattleInput = {
   version: typeof FIGHT_VERSION
   id: string
+  /** Immutable encounter variant. Older saves infer it from the pinned graph and orders. */
+  encounter?: string
   allies: readonly Ally[]
   foes: readonly Foe[]
   objective: Objective

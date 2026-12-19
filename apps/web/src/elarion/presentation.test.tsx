@@ -1,0 +1,102 @@
+import { applyCommand, campaignPosition, newCampaign, parseCampaignInput, TWO_BANKS_V1 } from '@quest/domain/elarion'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { artFrame } from './art'
+import { BattleView } from './BattleView'
+import { DistrictMapView } from './DistrictMapView'
+import { TWO_BANKS } from './pack'
+import { KEY_POSES } from '../sprites/keys'
+
+const noop = () => {}
+
+describe('Elarion district and battle presentation', () => {
+  const input = TWO_BANKS.input
+
+  it('opens the sister maps and accepts the pre-presentation campaign', () => {
+    const river = newCampaign(input)
+    const ridge = applyCommand(input, river, { kind: 'select-district', district: 'ridge' })
+    const render = (campaign: typeof river) => renderToStaticMarkup(<DistrictMapView input={input} campaign={campaign}
+      position={campaignPosition(input, campaign)} send={noop} openVenue={noop} />)
+    expect(render(river)).toContain('Alder Ford district map')
+    expect(render(river)).toContain('aria-label="Alder Inn"')
+    expect(render(ridge)).toContain('Stonebank district map')
+    expect(render(ridge)).toContain('aria-label="East Lock Gate"')
+    const old = parseCampaignInput(TWO_BANKS_V1)
+    expect(campaignPosition(old, newCampaign(old))).toMatchObject({ district: 'river', place: 'village' })
+  })
+
+  it('uses the actual encounter place for both the resume and combat screens', () => {
+    let campaign = newCampaign(input)
+    campaign = applyCommand(input, { ...campaign, read: ['river-plan'], choices: { 'river-plan': 'supplies' } },
+      { kind: 'chapter', id: 'river-field' })
+    campaign = applyCommand(input, campaign, { kind: 'start' })
+    const position = campaignPosition(input, campaign)
+    expect(position).toMatchObject({ place: 'mill-green', encounter: 'river-stores' })
+    expect(position.map.chapters['river-field']).toBe('lower-ford')
+    const map = renderToStaticMarkup(<DistrictMapView input={input} campaign={campaign} position={position}
+      send={noop} openVenue={noop} resumeBattle={noop} />)
+    expect(map).toContain('Fight · Mill Green')
+    expect(map).toContain('Resume battle')
+    const battle = campaign.battle!
+    const view = (data: typeof battle) => renderToStaticMarkup(<BattleView battle={data} canFallBack={false}
+      location={position.map.places[position.place]!.name} send={noop} />)
+    expect(view(battle)).toContain('1 shield')
+    expect(view({ ...battle, foes: [{ ...battle.foes[0]!, shield: 0 }] })).toContain('Broken')
+  })
+
+  it('validates connected maps, exact consumer IDs and pinned media paths', () => {
+    const presentation = input.presentation!
+    const river = presentation.maps!.river!
+    const withMap = (map: typeof river) => parseCampaignInput({ ...input, presentation: {
+      ...presentation, maps: { ...presentation.maps, river: map },
+    } })
+    expect(() => withMap({ ...river, roads: [] })).toThrow('disconnected place')
+    expect(() => withMap({ ...river, encounters: { 'ridge-lock': 'west-lock' } })).toThrow('encounter belongs to another map')
+    expect(() => parseCampaignInput({ ...input, presentation: { ...presentation,
+      encounters: { 'river-lock': { foes: { 'another-foe': 'watch' } } },
+    } })).toThrow('foe outside the encounter')
+  })
+})
+
+describe('pinned standard sprite readers', () => {
+  const sha256 = 'b'.repeat(64)
+  const manifest = { path: 'elarion/art/set.' + 'a'.repeat(64) + '.json', bytes: 1, sha256: 'a'.repeat(64) }
+  const page = { path: 'elarion/art/page.' + sha256 + '.webp', bytes: 29, sha256 }
+  const presentation = { files: { set: manifest, page } }
+  const source = (value: unknown) => async (file: typeof manifest) => {
+    expect(file).toEqual(manifest)
+    return new TextEncoder().encode(JSON.stringify(value))
+  }
+  const box = { x: 1, y: 2, w: 6, h: 8 }
+  const cell = { ...box, page: 0 }
+  const art = { set: 'set', outfit: 77, pages: ['page'] }
+
+  it('reads traveler-key poses and rejects a mismatched outfit or atlas', async () => {
+    const binding = { kind: 'traveler-keys' as const, ...art }
+    const pose = { cell, foot: { x: 2, y: 7 } }
+    const atlas = { ...page, width: 32, height: 16 }
+    const keySet = { schema: 1, outfitId: 77, pages: [atlas], poses: Object.fromEntries(
+      KEY_POSES.map(key => [key, key === 'down' ? { ...pose, cell: { ...cell, x: 17 } } : pose]),
+    ) }
+    await expect(artFrame(presentation, binding, 'down', source(keySet)))
+      .resolves.toEqual({ file: page, rect: { ...cell, x: 17, width: 32, height: 16 } })
+    await expect(artFrame(presentation, { ...binding, outfit: 78 }, 'ready', source(keySet))).rejects.toThrow('outfit does not match')
+    await expect(artFrame(presentation, binding, 'ready', source({ ...keySet, pages: [{ ...atlas, bytes: 30 }] })))
+      .rejects.toThrow('atlas does not match')
+  })
+
+  it('reads a Platform field frame with the atlas hash pinned by the set', async () => {
+    const binding = { kind: 'field' as const, ...art }
+    const atlas = { path: 'sprites/invented.' + sha256.slice(0, 16) + '.webp', width: 32, height: 16 }
+    const fieldSet = { outfitId: 77, revision: 1, profile: 'invented', cell: 16, logicalCell: 16,
+      foot: { x: 3, y: 9 }, headBox: box, faceBox: box, hit: { x: 2, y: 2 }, pages: [atlas], faces: {},
+      actions: { idle: { loop: true, events: {}, frames: [{ ...cell, dx: 0, dy: 0, headLocked: false,
+        hold: 'behind', air: false, hit: { x: 2, y: 2 }, bounds: { left: 1, top: 0, right: 6, bottom: 7, width: 6, height: 8 },
+      }] } },
+    }
+    const result = await artFrame(presentation, binding, 'ready', source(fieldSet))
+    expect(result).toMatchObject({ file: page, rect: { ...cell, width: 32, height: 16 } })
+    await expect(artFrame(presentation, binding, 'ready', source({ ...fieldSet, pages: [{ ...atlas, path: 'sprites/invented.11111111.webp' }] })))
+      .rejects.toThrow('atlas does not match')
+  })
+})
