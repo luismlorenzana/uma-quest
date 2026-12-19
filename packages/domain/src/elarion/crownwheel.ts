@@ -1,3 +1,4 @@
+import { courtshipAccepted, type ContactState } from './contacts'
 import type { Dialogue } from './dialogue'
 
 export const VOW_MAX = 100
@@ -11,7 +12,7 @@ export type DateRoute = {
   seat: string
   venues: readonly string[]
   requires: readonly string[]
-  consent: { choice: string; option: string }
+  consent: { choice: string; option: string } | { contact: string }
   visit: readonly DatePage[]
   invitation: DatePage
   night: readonly DatePage[]
@@ -36,6 +37,7 @@ type SocialContext = {
   seatActors: Readonly<Record<string, { actor: string }>>
   choices: Readonly<Record<string, string>>
   done: readonly string[]
+  contacts?: ContactState
 }
 
 export function crownDate(day: number) {
@@ -50,7 +52,9 @@ export function dateAvailable(input: CrownwheelInput, ctx: SocialContext, date: 
   const { wheel } = ctx
   return !!(route && place && route.venues.includes(venue) && !wheel.booking && crownDate(wheel.day).rest
     && !wheel.history.some(event => event.day === wheel.day)
-    && route.requires.every(id => ctx.done.includes(id)) && ctx.choices[route.consent.choice] === route.consent.option
+    && route.requires.every(id => ctx.done.includes(id))
+    && ('contact' in route.consent ? courtshipAccepted(ctx.contacts, route.consent.contact)
+      : ctx.choices[route.consent.choice] === route.consent.option)
     && (place.kind === 'hub' || (place.district === ctx.district && (!place.after || ctx.done.includes(place.after)))))
 }
 

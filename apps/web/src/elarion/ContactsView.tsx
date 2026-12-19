@@ -1,0 +1,76 @@
+import {
+  contactActor, contactScene, contactVisits, courtshipAccepted, formationOptions, friendship, recruited,
+  type Campaign, type CampaignInput, type Command, type Contact,
+} from '@quest/domain/elarion'
+import { ArtView } from './ArtView'
+import { Conversation } from './Conversation'
+
+type Panel = { input: CampaignInput; campaign: Campaign; send: (command: Command) => void }
+
+export function ContactCard({ input, campaign, send, id, contact, openVenue }: Panel & {
+  id: string; contact: Contact; openVenue: (id: string) => void
+}) {
+  const actor = contactActor(input, contact)
+  const contacts = campaign.sister?.contacts
+  const record = contacts?.records[id]
+  const options = contactVisits(input, campaign, id)
+  const courting = courtshipAccepted(contacts, id)
+  const venues = courting && input.schema === 2 ? [...new Set(Object.values(input.crownwheel.dates)
+    .filter(route => 'contact' in route.consent && route.consent.contact === id).flatMap(route => route.venues))] : []
+  return <section className="e-panel e-contact" aria-label={actor.name}>
+    <div className="e-contact-name">
+      <ArtView binding={input.presentation?.actors?.[actor.id]?.portrait} className="e-portrait" fallback />
+      <div>
+        <h4>{actor.name}</h4>
+        {recruited(campaign, id) ? <p>Recruited · Friendship {friendship(campaign, id, contact)}</p>
+          : record?.recruitment?.outcome === 'declined' ? <p>Recruitment declined</p> : null}
+        {courting ? <p>Courting</p> : record?.courtship?.outcome === 'declined' ? <p>Courtship declined</p> : null}
+      </div>
+    </div>
+    {options.map(({ id: event, scene }) => <button className="e-button" type="button" key={event}
+      onClick={() => send({ kind: 'begin-contact', contact: id, event })}>
+      {event === 'recruitment' ? contact.recruitment.invitedBy === 'contact' ? 'Hear invitation' : 'Offer invitation' : scene.name}
+    </button>)}
+    {!options.length && <p className="e-muted">Unavailable</p>}
+    {venues.map(id => input.schema === 2 && <button className="e-button" type="button" key={id} onClick={() => openVenue(id)}>
+      Crownwheel · {input.crownwheel.venues[id]!.name}
+    </button>)}
+  </section>
+}
+
+export function ContactConversation({ input, contact, campaign, send }: Panel & { contact: Contact }) {
+  const active = campaign.sister!.contacts!.active!
+  const scene = contactScene(contact, active.event)!
+  if (!active.awaitingDecision) return <Conversation input={input} scene={scene} choices={active.choices}
+    cursor={active.cursor} send={send} />
+  return <section className="e-scene" aria-label={scene.name}>
+    <h2>{scene.name}</h2>
+    <div className="e-actions">
+      <button className="e-button e-primary" type="button" onClick={() => send({ kind: 'contact-decision', accept: true })}>
+        {active.event === 'courtship' ? 'Agree to court' : contact.recruitment.invitedBy === 'contact' ? 'Accept invitation' : 'Invite to the party'}
+      </button>
+      <button className="e-button" type="button" onClick={() => send({ kind: 'contact-decision', accept: false })}>Decline</button>
+    </div>
+  </section>
+}
+
+export function FormationPicker({ input, campaign, send, chapter, district }: Panel & { chapter: string; district: string }) {
+  const options = formationOptions(input, campaign, chapter, district)
+  if (!options.length) return null
+  return <section className="e-panel" aria-label="Formation">
+    <h3>Formation</h3>
+    <div className="e-actions">
+      {[...new Set(options.map(option => option.seat))].map(seat => {
+        const choices = options.filter(option => option.seat === seat)
+        return <label key={seat} className="e-formation-choice">
+          {input.actors[input.seats[seat]!.actor]!.name}’s slot
+          <select className="e-button" value={choices.find(option => option.selected)?.contact ?? ''}
+            onChange={event => send({ kind: 'contact-formation', seat, contact: event.currentTarget.value || null })}>
+            <option value="">Keep original</option>
+            {choices.map(option => <option key={option.contact} value={option.contact}>{option.actor.name}</option>)}
+          </select>
+        </label>
+      })}
+    </div>
+  </section>
+}

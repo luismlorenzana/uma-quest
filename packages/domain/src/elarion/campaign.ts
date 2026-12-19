@@ -1,7 +1,8 @@
 import { applyAction, FIGHT_VERSION, OBJECTIVE, startBattle, TECHNIQUES, WEAPONS, type Action, type Battle, type BattleInput, type Loadout } from './battle'
 import { advancingDate, applySocial, spendVow, VOW_MAX, type Bonds, type Crownwheel, type SocialCommand } from './crownwheel'
-import { resolveDialogue } from './dialogue'
-import { partyOf, sceneOf, type CampaignInput, type Company, type EncounterChapter, type Project } from './input'
+import { stepDialogue, type DialogueCommand } from './dialogue'
+import { applyContact, districtRoster, formationOf, type ContactCommand, type ContactState } from './contacts'
+import { sceneOf, type CampaignInput, type Company, type EncounterChapter, type Project } from './input'
 
 export const SAVE_VERSION = 2
 export const SISTER_SAVE_VERSION = 3
@@ -29,6 +30,7 @@ export type SisterProgress = {
   ledgers: Record<string, DistrictLedger>
   wheel: Crownwheel
   bonds: Bonds
+  contacts?: ContactState
 }
 
 export type Campaign = CastleLedger & {
@@ -72,8 +74,8 @@ export type Command =
   | { kind: 'select-district'; district: string }
   | { kind: 'itinerary' }
   | { kind: 'opening' | 'chapter'; id: string }
-  | { kind: 'next' | 'skip' }
-  | { kind: 'choose'; id: string; option: string }
+  | DialogueCommand
+  | ContactCommand
   | { kind: 'loadout'; id: string; loadout: Loadout }
   | { kind: 'build'; project: Project }
   | { kind: 'muster'; company: Company }
@@ -152,29 +154,15 @@ export function resumeCampaign(input: CampaignInput, campaign: Campaign): Campai
   return campaign.chapter ? campaign : advance(input, campaign)
 }
 
-function play(input: CampaignInput, c: Campaign, command: Extract<Command, { kind: 'next' | 'skip' | 'choose' }>): Campaign {
+function play(input: CampaignInput, c: Campaign, command: DialogueCommand): Campaign {
   if (c.phase !== 'scene' || !c.scene) return c
   const scene = c.scene
-  const steps = sceneOf(input, scene).steps
-  const beats = resolveDialogue(steps, c.choices)
-  const beat = beats[c.cursor]
-  const finish = (next: Campaign) => {
-    const progress = { ...next, read: [...next.read, scene] }
-    return advance(input, c.sister ? updateLedger(progress, input.chapters[scene]!.district, { checkpoint: scene }) : progress)
-  }
-  if (!beat) return c
-  if ('choice' in beat) {
-    if (command.kind !== 'choose' || command.id !== beat.choice || !beat.options.some(o => o.id === command.option)) return c
-    const next = { ...c, choices: { ...c.choices, [beat.choice]: command.option }, cursor: c.cursor + 1 }
-    return resolveDialogue(steps, next.choices)[next.cursor] ? next : finish(next)
-  }
-  if (command.kind === 'choose') return c
-  let cursor = c.cursor + 1
-  if (command.kind === 'skip') {
-    const ahead = beats.findIndex((b, i) => i >= cursor && 'choice' in b)
-    cursor = ahead >= 0 ? ahead : beats.length
-  }
-  return cursor >= beats.length ? finish(c) : { ...c, cursor }
+  const next = stepDialogue(sceneOf(input, scene).steps, c, command)
+  if (!next) return c
+  const progress = { ...c, ...next.progress }
+  if (!next.finished) return progress
+  const read = { ...progress, read: [...progress.read, scene] }
+  return advance(input, c.sister ? updateLedger(read, input.chapters[scene]!.district, { checkpoint: scene }) : read)
 }
 
 export function districtOutcome(input: CampaignInput, c: Campaign, district = c.sister?.district) {
@@ -206,9 +194,7 @@ export function battleFor(input: CampaignInput, c: Campaign, id: string, chapter
   const ledger = districtLedger(c, district)
   const encounterId = encounterSelection(input, c, chapter, district)
   const spec = input.encounters[encounterId]!
-  const deployed = chapter.rule === 'shared'
-    ? chapter.departures[district]!.seats.map(seat => input.actors[input.seats[seat]!.actor]!)
-    : partyOf(input, input.districts[district]!)
+  const deployed = formationOf(input, c, chapter, district, id)
   const allies = deployed.map(a => {
     const bond = c.sister?.bonds[a.id]
     return { ...a, ...c.loadouts[a.id], maxHp: a.maxHp + (bond?.vow === VOW_MAX ? bond.rank : 0) }
@@ -252,7 +238,7 @@ export function currentEncounter(input: CampaignInput, c: Campaign): EncounterCh
 }
 
 export function canStart(input: CampaignInput, c: Campaign) {
-  if (c.phase === 'battle' || !currentEncounter(input, c) || (c.sister && advancingDate(c.sister.wheel))) return false
+  if (c.phase === 'battle' || c.sister?.contacts?.active || !currentEncounter(input, c) || (c.sister && advancingDate(c.sister.wheel))) return false
   const ledger = districtLedger(c)
   if (c.phase === 'castle') return !!(ledger.project && ledger.companies.length === 2 && ledger.defenseCompany && ledger.defenseOrder)
   if (c.phase === 'assault') return !!ledger.assaultCompany
@@ -260,7 +246,7 @@ export function canStart(input: CampaignInput, c: Campaign) {
 }
 
 export function canEditLoadouts(input: CampaignInput, c: Campaign) {
-  return c.phase !== 'battle' && c.phase !== 'complete' && (!c.sister || !advancingDate(c.sister.wheel))
+  return c.phase !== 'battle' && c.phase !== 'complete' && (!c.sister || (!c.sister.contacts?.active && !advancingDate(c.sister.wheel)))
     && c.read.some(id => {
       const chapter = input.chapters[id]
       return chapter?.kind === 'scene' && chapter.unlockLoadouts && (!c.sister || chapter.district === c.sister.district)
@@ -293,6 +279,16 @@ function resolveBattle(input: CampaignInput, c: Campaign): Campaign {
 }
 
 function transition(input: CampaignInput, c: Campaign, command: Command): Campaign {
+  if (c.sister?.contacts?.active || command.kind === 'begin-contact' || command.kind === 'contact-decision' || command.kind === 'contact-formation') {
+    if (!c.sister) return c
+    switch (command.kind) {
+      case 'begin-contact': case 'contact-decision': case 'contact-formation': case 'next': case 'skip': case 'choose': {
+        const contacts = applyContact(input, c, command)
+        return contacts ? { ...c, sister: { ...c.sister, contacts } } : c
+      }
+      default: return c
+    }
+  }
   const district = c.sister?.district ?? currentEncounter(input, c)?.district ?? ''
   const ledger = districtLedger(c, district)
   const idle = !c.scene && !c.battle
@@ -315,7 +311,7 @@ function transition(input: CampaignInput, c: Campaign, command: Command): Campai
     case 'loadout':
       if (!canEditLoadouts(input, c) || !Object.hasOwn(input.actors, command.id)
         || !WEAPONS.includes(command.loadout.weapon) || !TECHNIQUES.includes(command.loadout.technique)) return c
-      if (c.sister && !partyOf(input, input.districts[district]!).some(actor => actor.id === command.id)) return c
+      if (c.sister && !districtRoster(input, c, district).some(actor => actor.id === command.id)) return c
       return { ...c, loadouts: { ...c.loadouts, [command.id]: command.loadout } }
     case 'build': {
       const project = input.projects[command.project]

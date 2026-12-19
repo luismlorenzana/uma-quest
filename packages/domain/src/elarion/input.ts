@@ -1,4 +1,5 @@
 import type { Ally, Foe, Objective } from './battle'
+import type { ContactTable } from './contacts'
 import type { CrownwheelInput } from './crownwheel'
 import type { Presentation } from './presentation'
 import type { Dialogue } from './dialogue'
@@ -48,7 +49,7 @@ export type CampaignInput = {
   companies: Readonly<Record<Company, Copy>>
 } & (
   | { schema: typeof CAMPAIGN_SCHEMA }
-  | { schema: typeof SISTER_SCHEMA; startDistrict: string; crownwheel: CrownwheelInput }
+  | { schema: typeof SISTER_SCHEMA; startDistrict: string; crownwheel: CrownwheelInput; contacts?: ContactTable }
 )
 
 export function partyOf(input: CampaignInput, district: District): Ally[] {

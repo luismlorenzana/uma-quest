@@ -26,3 +26,21 @@ export function resolveDialogue(steps: readonly Dialogue[], choices: Choices): B
   append(steps)
   return result
 }
+
+export type DialogueCursor = { cursor: number; choices: Record<string, string> }
+export type DialogueCommand = { kind: 'next' | 'skip' } | { kind: 'choose'; id: string; option: string }
+
+export function stepDialogue(steps: readonly Dialogue[], state: DialogueCursor, command: DialogueCommand) {
+  const beats = resolveDialogue(steps, state.choices)
+  const beat = beats[state.cursor]
+  if (!beat) return null
+  if ('choice' in beat) {
+    if (command.kind !== 'choose' || command.id !== beat.choice || !beat.options.some(o => o.id === command.option)) return null
+    const progress = { cursor: state.cursor + 1, choices: { ...state.choices, [beat.choice]: command.option } }
+    return { progress, finished: !resolveDialogue(steps, progress.choices)[progress.cursor] }
+  }
+  if (command.kind === 'choose') return null
+  const nextChoice = command.kind === 'skip' ? beats.findIndex((entry, i) => i > state.cursor && 'choice' in entry) : -1
+  const cursor = command.kind === 'next' ? state.cursor + 1 : nextChoice >= 0 ? nextChoice : beats.length
+  return { progress: { cursor, choices: state.choices }, finished: cursor >= beats.length }
+}

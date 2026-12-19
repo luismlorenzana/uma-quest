@@ -1,4 +1,4 @@
-import { ELARION_ART_PATH, visitsDistrict } from './presentation'
+import { districtMap, ELARION_ART_PATH, visitsDistrict } from './presentation'
 import { OBJECTIVE, TECHNIQUES, WEAPONS } from './battle'
 import { CAMPAIGN_SCHEMA, COMPANY_IDS, PROJECT_IDS, SISTER_SCHEMA, partyOf, type CampaignInput, type EncounterChapter } from './input'
 
@@ -186,14 +186,26 @@ function checkDates(input: Extract<CampaignInput, { schema: 2 }>, choices: Reado
   for (const [key, raw] of entries(wheel.dates, 'crownwheel.dates')) {
     const date = object(raw, key, ['seat', 'venues', 'requires', 'consent', 'visit', 'invitation', 'night', 'perks'])
     const seat = link(input.seats, date.seat, key + '.seat')
-    if (!placed.has(seat)) fail(key, 'date needs a seated Heroine')
-    for (const venue of ids(date.venues, key + '.venues', 1)) link(venues, venue, key + '.venues')
-    const needs = ids(date.requires, key + '.requires', 1)
-    const consent = object(date.consent, key + '.consent', ['choice', 'option'])
-    const choice = id(consent.choice, key + '.consent.choice')
-    const option = id(consent.option, key + '.consent.option')
+    const allowedVenues = ids(date.venues, key + '.venues', 1).map(venue => link(venues, venue, key + '.venues'))
+    const consent = object(date.consent, key + '.consent')
+    const needs = ids(date.requires, key + '.requires', 'contact' in consent ? 0 : 1)
     const known = needs.map(need => choices.get(link(input.chapters, need, key + '.requires'))!.choices)
-    if (!known.some(prior => prior.get(choice)?.includes(option))) fail(key, 'date needs a consent option from a required scene')
+    if ('contact' in consent) {
+      object(consent, key + '.consent', ['contact'])
+      const contacts = input.contacts ?? {}
+      const contact = contacts[link(contacts, consent.contact, key + '.consent')]!
+      if (contact.seat !== seat || !contact.courtship) fail(key, 'date needs the same contact and a courtship')
+      for (const venueId of allowedVenues) {
+        const venue = input.crownwheel.venues[venueId]!
+        if (venue.kind === 'inn' && venue.district !== contact.district) fail(key, 'contact date needs a local inn or Hub')
+      }
+    } else {
+      if (!placed.has(seat)) fail(key, 'date needs a seated Heroine')
+      object(consent, key + '.consent', ['choice', 'option'])
+      const choice = id(consent.choice, key + '.consent.choice')
+      const option = id(consent.option, key + '.consent.option')
+      if (!known.some(prior => prior.get(choice)?.includes(option))) fail(key, 'date needs a consent option from a required scene')
+    }
     const invitation = object(date.invitation, key + '.invitation', ['speaker', 'text'])
     if (invitation.speaker !== input.seats[seat]!.actor) fail(key, 'the seated Heroine must give the night invitation')
     const pages = [...list(date.visit, key + '.visit', 1), invitation, ...list(date.night, key + '.night', 1)]
@@ -296,7 +308,52 @@ function checkGraph(input: CampaignInput) {
         }
       }
     }
-    checkDates(input, graph)
+  }
+  return graph
+}
+
+function checkContacts(input: Extract<CampaignInput, { schema: 2 }>, occupied: Set<string>) {
+  if (input.contacts === undefined) return
+  const visit = (value: unknown, at: string, fields: readonly string[] = []) => {
+    const scene = object(value, at, ['name', 'steps', 'requires', ...fields])
+    text(scene.name, at + '.name')
+    for (const need of ids(scene.requires, at + '.requires')) link(input.chapters, need, at + '.requires')
+    checkDialogue(input, scene.steps, new Map(), new Set(), at)
+    return scene
+  }
+  for (const [id, value] of entries(input.contacts, 'contacts')) {
+    const at = 'contact ' + id
+    const row = object(value, at, ['district', 'place', 'seat', 'introduction', 'recruitment', 'followups', 'courtship', 'revisit', 'formations'])
+    const district = link(input.districts, row.district, at + '.district')
+    link(districtMap(input, district).places, row.place, at + '.place')
+    const seat = link(input.seats, row.seat, at + '.seat')
+    const actor = input.seats[seat]!.actor
+    if (occupied.has(actor)) fail(at, 'contact needs a distinct reserve actor outside the fixed district seats')
+    occupied.add(actor)
+    visit(row.introduction, at + '.introduction')
+    const invitation = visit(row.recruitment, at + '.recruitment', ['invitedBy'])
+    oneOf(invitation.invitedBy, ['contact', 'player'], at + '.invitedBy')
+    const followups = list(row.followups, at + '.followups').map(raw => visit(raw, at + '.followup', ['id']))
+    for (const key of ids(followups.map(visit => visit.id), at + '.followups')) {
+      if (['introduction', 'recruitment', 'courtship', 'revisit'].includes(key)) fail(at, 'followup ID is reserved')
+    }
+    if (row.courtship !== undefined) {
+      const courtship = visit(row.courtship, at + '.courtship', ['friendship'])
+      integer(courtship.friendship, at + '.friendship', 1, followups.length)
+    }
+    if (row.revisit !== undefined) visit(row.revisit, at + '.revisit')
+    for (const [key, slot] of entries(row.formations, at + '.formations')) {
+      const chapter = input.chapters[link(input.chapters, key, at + '.formations')]!
+      if (chapter.kind !== 'encounter' || !visitsDistrict(chapter, district)) fail(at, 'formation needs a local encounter or shared departure')
+      const departure = chapter.rule === 'shared' ? chapter.departures[district] : undefined
+      const fixed = departure?.seats ?? input.districts[district]!.seats
+      const replace = link(input.seats, slot, at + '.formation slot')
+      if (!fixed.includes(replace) || (chapter.rule === 'assault' && replace === chapter.watchSeat)) fail(at, 'formation slot is fixed or outside the departure')
+      const variants = departure ? [departure.encounter]
+        : routes[chapter.rule].map(key => (chapter as unknown as Record<string, string>)[key]!)
+      const deployment = fixed.map(seat => seat === replace ? actor : input.seats[seat]!.actor)
+      for (const variant of variants) checkTargets(input, variant, deployment, at + '.formation ' + key)
+    }
   }
 }
 
@@ -401,7 +458,7 @@ export function parseCampaignInput(value: unknown): CampaignInput {
   const root = object(value, 'campaign')
   if (root.schema !== CAMPAIGN_SCHEMA && root.schema !== SISTER_SCHEMA) fail('campaign', 'unsupported schema')
   object(root, 'campaign', ['schema', 'name', 'actors', 'speakers', 'seats', 'districts', 'scenes', 'chapters', 'encounters', 'projects', 'companies', 'presentation',
-    ...(root.schema === SISTER_SCHEMA ? ['startDistrict', 'crownwheel'] : [])])
+    ...(root.schema === SISTER_SCHEMA ? ['startDistrict', 'crownwheel', 'contacts'] : [])])
   text(root.name, 'campaign.name')
   const actors = object(root.actors, 'actors')
   for (const [key, value] of entries(actors, 'actors')) {
@@ -467,7 +524,11 @@ export function parseCampaignInput(value: unknown): CampaignInput {
   for (const key of COMPANY_IDS) copy(companies[key], key)
 
   const input = value as CampaignInput
-  checkGraph(input)
+  const graph = checkGraph(input)
   if (root.presentation !== undefined) checkPresentation(input, root.presentation)
+  if (input.schema === SISTER_SCHEMA) {
+    checkContacts(input, occupied)
+    checkDates(input, graph)
+  }
   return input
 }
