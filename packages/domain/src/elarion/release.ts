@@ -1,4 +1,5 @@
 import type { PackFile } from '../story/pack'
+import { parseCampaignInput } from './validate'
 
 export const ELARION_POINTER = 'elarion/index.json'
 export const FLINTMERE_REF = { kind: 'fixture', fixture: 'flintmere-v1' } as const
@@ -55,6 +56,14 @@ export function parseCampaignManifest(value: unknown, ref: AuthoredRef): Manifes
   const prior = parseAuthoredRef(migration.ref)
   if (prior.release === ref.release) invalid('adoption predecessor')
   return { schema: 1, release: ref.release, campaign, adoptFrom: { ref: prior, mapping: migration.mapping } }
+}
+
+/** Shared by the authenticated app and local release readback. The reader verifies file bytes. */
+export async function readAuthoredCampaign(value: unknown, read: (file: PackFile) => Promise<unknown>) {
+  const ref = parseAuthoredRef(value)
+  const manifest = parseCampaignManifest(await read(ref.manifest), ref)
+  const input = parseCampaignInput(await read(manifest.campaign))
+  return { ref, manifest, input }
 }
 
 export function sameContent(a: ContentRef, b: ContentRef): boolean {

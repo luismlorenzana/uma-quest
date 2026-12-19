@@ -1,5 +1,5 @@
 import {
-  ELARION_POINTER, FLINTMERE_REF, FLINTMERE_V1, parseAuthoredRef, parseCampaignInput, parseCampaignManifest, parseCampaignPointer,
+  ELARION_POINTER, FLINTMERE_REF, FLINTMERE_V1, parseCampaignInput, parseCampaignPointer, readAuthoredCampaign,
   sameContent, TWO_BANKS_REF, TWO_BANKS_V1, type Campaign, type CampaignAdoption, type CampaignInput, type ContentRef,
 } from '@quest/domain/elarion'
 import type { PackFile } from '@quest/domain'
@@ -19,10 +19,8 @@ const json = (bytes: Uint8Array, max: number): unknown => {
 export async function readCampaignRelease(ref: ContentRef, files: ElarionFiles = CONTENT): Promise<LoadedRelease> {
   if (sameContent(ref, FLINTMERE_REF)) return FLINTMERE
   if (sameContent(ref, TWO_BANKS_REF)) return TWO_BANKS
-  const authored = parseAuthoredRef(ref)
-  const manifest = parseCampaignManifest(json(await files.pack(authored.manifest.path, authored.manifest), authored.manifest.bytes), authored)
-  const input = parseCampaignInput(json(await files.pack(manifest.campaign.path, manifest.campaign), manifest.campaign.bytes))
-  return { ref: authored, input, ...(manifest.adoptFrom && { adoptFrom: manifest.adoptFrom }) }
+  const loaded = await readAuthoredCampaign(ref, async file => json(await files.pack(file.path, file), file.bytes))
+  return { ref: loaded.ref, input: loaded.input, ...(loaded.manifest.adoptFrom && { adoptFrom: loaded.manifest.adoptFrom }) }
 }
 
 export async function readSelectedCampaign(files: ElarionFiles = CONTENT): Promise<LoadedRelease | null> {

@@ -37,6 +37,20 @@ The Quest client owns the authenticated pointer read, manifest and payload diges
 
 Capture the Story acceptance receipt and revision, Ranker pin, game commit, source roots, compiled manifest and campaign hashes and sizes, art hashes and optional fallbacks, prior pointer, adoption outcome, retained profile resume, fresh title entry, and rollback readback. Keep Concord's `story/index.json` on its own publication lane. QS1 promotion belongs to Q97 after the accepted Story and art handbacks and the Q96 playthrough evidence.
 
+## Local staging and readback
+
+Run the Q97 staging command from Quest with separate local content and output directories. The current directory is a read-only snapshot of the observed Elarion selection and its retained objects. For the fixture rehearsal it can be an empty directory.
+
+```sh
+pnpm stories:stage-elarion --fixture --release rehearsal-v1 --current content/rehearsal-current --expect none --out content/rehearsal-stage
+```
+
+Use `--campaign <file>` for a schema-validated campaign, optionally with `--source-sha256 <digest>` and `--bindings <file>` to record the original source and Story binding pins. For an existing selection, pass its expected pointer JSON file through `--expect`. An explicit `none` requires the snapshot's `elarion/index.json` to be absent. Pass each additional retained profile's pointer file with `--retain`. A declared `--adopt-from` is also read back from the current snapshot. Select its mapping with `--mapping identity-v1` or `--mapping append-only-v1`.
+
+The command canonicalizes JSON object keys and preserves array order. It validates the graph, names each object by the SHA-256 of its UTF-8 bytes, checks the expected current pin and retained releases, and reads the staged manifest and payload back before producing the receipt. Existing hash-named objects can be reused when their bytes match. A missing file, wrong digest, invalid graph or stale selection fails staging. The candidate descriptor is `candidate-selection.json`, and `readback.json` records the candidate, verified prior and retained pins. The live Elarion and Concord indexes are read or published by their own workflows. Recheck the observed selection and retention at promotion against an authenticated current snapshot.
+
+The fixture tests feed the export's exact bytes through the authenticated game reader, switch the pointer in memory and reopen the retained predecessor. Story acceptance and standard Art approvals are separate inputs to the Q97 cutover gate.
+
 ## Profile ownership and resume
 
 The Elarion Dexie database `uma-quest-elarion` owns its device saves. Version 2 and 3 campaigns live in `profiles` under `[account, id]`. The ID is stable through adoption and separate from the immutable content reference. The reserved Flintmere profile lazily imports the old v1 row from `expeditions[account]` into v2 against `{ kind: "fixture", fixture: "flintmere-v1" }`. It preserves the old revision, choices, cursor, and any frozen battle. The original row is retained.
