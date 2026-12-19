@@ -2,13 +2,14 @@
 import { useAuth } from '@luismlorenzana/uma-kit/auth'
 import { TurnedStage, type StageLayout } from '@luismlorenzana/uma-stage'
 import {
-  battleFor, canEditLoadouts, canStart, COMPANY_IDS, currentEncounter, districtOutcome, GIFT_LABEL, partyOf, PROJECT_IDS, readyChapters,
+  advancingDate, battleFor, canEditLoadouts, canStart, COMPANY_IDS, currentEncounter, districtChapters, districtLedger, districtOutcome, GIFT_LABEL, partyOf, PROJECT_IDS,
   sceneOf, TECHNIQUE_LABEL, TECHNIQUES, usesFord, WEAPON_LABEL, WEAPONS, type Campaign, type CampaignInput, type Command,
   type District as DistrictData, type EncounterChapter, type Technique, type Weapon,
 } from '@quest/domain/elarion'
 import { useRef, useState } from 'react'
 import { BattleView } from './BattleView'
 import { Conversation, ConversationReplay } from './Conversation'
+import { CrownwheelView } from './CrownwheelView'
 import { ElarionEntry, releaseLabel, type ExpeditionSession } from './Entry'
 import { saveExpeditionAction } from './save'
 import './elarion.css'
@@ -31,12 +32,14 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
-  const [page, setPage] = useState<'campaign' | 'party' | 'journal'>('campaign')
+  const [page, setPage] = useState<'campaign' | 'party' | 'journal' | 'wheel'>(
+    session.profile.campaign.sister && advancingDate(session.profile.campaign.sister.wheel) ? 'wheel' : 'campaign',
+  )
   const [replay, setReplay] = useState<string | null>(null)
   const campaign = profile.campaign
   const { input } = session.release
   const chapter = campaign.chapter && input.chapters[campaign.chapter]
-  const district = (chapter && input.districts[chapter.district]) || Object.values(input.districts)[0]!
+  const district = (campaign.sister && input.districts[campaign.sister.district]) || (chapter && input.districts[chapter.district]) || Object.values(input.districts)[0]!
   const mission = currentEncounter(input, campaign)
 
   function send(command: Command) {
@@ -58,17 +61,26 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
       {campaign.phase !== 'battle' && <nav aria-label="Expedition views">
         <button type="button" className="e-button" aria-pressed={page === 'campaign'} onClick={() => setPage('campaign')}>Campaign</button>
         <button type="button" className="e-button" aria-pressed={page === 'party'} onClick={() => setPage('party')}>Party</button>
+        {campaign.sister && campaign.phase !== 'scene' && <button type="button" className="e-button" aria-pressed={page === 'wheel'} onClick={() => setPage('wheel')}>Crownwheel</button>}
         <button type="button" className="e-button" aria-pressed={page === 'journal'} onClick={() => { setPage('journal'); setReplay(null) }}>Journal</button>
       </nav>}
     </header>
     {error && <p className="e-error" role="alert">{error}</p>}
     <fieldset className="e-content" aria-label="Expedition" disabled={busy}>
+      {campaign.sister && !campaign.scene && !campaign.battle && !advancingDate(campaign.sister.wheel) && <div className="e-actions">
+        {Object.entries(input.districts).map(([id, place]) => <button key={id} type="button" className="e-button"
+          aria-pressed={campaign.sister?.district === id} onClick={() => send({ kind: 'select-district', district: id })}>{place.name}</button>)}
+        {campaign.chapter && page === 'campaign' && <button type="button" className="e-button" onClick={() => send({ kind: 'itinerary' })}>Itinerary</button>}
+      </div>}
       {campaign.phase === 'battle' && campaign.battle ? <BattleView battle={campaign.battle} canFallBack={mission?.rule === 'defense'} send={send} />
+        : page === 'wheel' ? <CrownwheelView {...panel} />
         : page === 'party' ? <Party {...panel} district={district} />
         : page === 'journal' ? (
           replay ? <ConversationReplay key={replay} input={input} scene={sceneOf(input, replay)} choices={campaign.choices} close={() => setReplay(null)} />
             : <section><h2>Journal</h2>{!campaign.read.length ? <p>No chapters read.</p> : <div className="e-grid">
-              {campaign.read.map(id => <button type="button" className="e-button" key={id} onClick={() => setReplay(id)}>{sceneOf(input, id).name}</button>)}
+              {campaign.read.map(id => <button type="button" className="e-button e-card" key={id} onClick={() => setReplay(id)}>
+                <strong>{sceneOf(input, id).name}</strong>{campaign.sister && <span>{input.districts[input.chapters[id]!.district]!.name}</span>}
+              </button>)}
             </div>}</section>
         ) : campaign.phase === 'scene' && campaign.scene ? (
           <Conversation input={input} scene={sceneOf(input, campaign.scene)} cursor={campaign.cursor} choices={campaign.choices} send={send} />
@@ -79,7 +91,9 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
             {campaign.phase === 'castle' && mission ? <Castle {...panel} mission={mission} />
               : campaign.phase === 'assault' && mission ? <Assault {...panel} mission={mission} />
               : campaign.phase === 'complete' ? <section className="e-panel"><h2>{district.completion.name}</h2><p>{district.completion.text}</p><button type="button" className="e-button" onClick={() => setPage('journal')}>Read the journal</button></section>
-              : mission && <MissionCard mission={mission} send={send} />}
+              : mission && <MissionCard mission={mission} fighters={mission.rule === 'shared' && campaign.sister
+                ? mission.departures[campaign.sister.district]!.seats.map(seat => input.actors[input.seats[seat]!.actor]!.name) : undefined}
+                send={send} />}
           </div>
         )}
     </fieldset>
@@ -89,8 +103,16 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
 type PanelProps = { input: CampaignInput; campaign: Campaign; send: (command: Command) => void }
 
 function ChapterPicker({ input, campaign, send }: PanelProps) {
-  return <section className="e-openings"><h2>{campaign.phase === 'openings' ? 'Openings' : 'Available chapters'}</h2><div className="e-grid">
-    {readyChapters(input, campaign).map(id => {
+  const ready = districtChapters(input, campaign)
+  const district = campaign.sister?.district
+  const checkpoint = district && campaign.sister?.ledgers[district]?.checkpoint
+  const reached = checkpoint && input.chapters[checkpoint]
+  const shared = Object.entries(input.chapters).filter(([, chapter]) => chapter.kind === 'encounter' && chapter.rule === 'shared')
+  return <section className="e-openings"><h2>{district ? input.districts[district]!.name : campaign.phase === 'openings' ? 'Openings' : 'Available chapters'}</h2>
+    {reached && <p>Checkpoint · {reached.kind === 'scene' ? sceneOf(input, checkpoint!).name : reached.name}</p>}
+    {district && <p>{districtLedger(campaign).provisions} provisions</p>}
+    <div className="e-grid">
+    {ready.filter(id => !shared.some(([key]) => key === id)).map(id => {
       const chapter = input.chapters[id]!
       const name = chapter.kind === 'scene' ? sceneOf(input, id).name : chapter.name
       const seat = chapter.kind === 'scene' && chapter.opening ? input.seats[chapter.opening] : undefined
@@ -99,7 +121,15 @@ function ChapterPicker({ input, campaign, send }: PanelProps) {
         <strong>{member?.name ?? name}</strong><span>{member ? name : input.districts[chapter.district]!.name}</span>
       </button>
     })}
-  </div></section>
+    </div>
+    {campaign.sister && shared.map(([id, chapter]) => chapter.kind === 'encounter' && <section className="e-panel" key={id}>
+      <h3>{chapter.name}</h3>
+      {campaign.completed.includes(id) ? <p>Completed</p> : ready.includes(id)
+        ? <button type="button" className="e-button e-primary" onClick={() => send({ kind: 'chapter', id })}>Prepare shared mission</button>
+        : <p>Waiting for {chapter.requires.filter(need => !campaign.read.includes(need) && !campaign.completed.includes(need))
+          .map(need => input.districts[input.chapters[need]!.district]!.name).filter((name, index, names) => names.indexOf(name) === index).join(' and ')}</p>}
+    </section>)}
+  </section>
 }
 
 function Party({ input, campaign, send, district }: PanelProps & { district: DistrictData }) {
@@ -107,8 +137,12 @@ function Party({ input, campaign, send, district }: PanelProps & { district: Dis
   return <section><h2>Party</h2><div className="e-party-loadout">
     {partyOf(input, district).map(a => {
       const loadout = campaign.loadouts[a.id] ?? a
+      const bond = campaign.sister?.bonds[a.id]
+      const route = input.schema === 2 && Object.values(input.crownwheel.dates).find(entry => input.seats[entry.seat]?.actor === a.id)
       return <section key={a.id} className="e-panel">
         <h3>{a.name}</h3><p className="e-muted">{GIFT_LABEL[a.gift]}</p>
+        {campaign.sister && <p>Vow {bond?.vow ?? 0}/100{bond && ' · Rank ' + bond.rank}</p>}
+        {bond && route && <p className="e-muted">{route.perks[bond.rank - 1]}</p>}
         <label>Weapon<select className="e-button" disabled={!editable} value={loadout.weapon} onChange={event => send({ kind: 'loadout', id: a.id, loadout: { weapon: event.currentTarget.value as Weapon, technique: loadout.technique } })}>
           {WEAPONS.map(weapon => <option key={weapon} value={weapon}>{WEAPON_LABEL[weapon]}</option>)}
         </select></label>
@@ -121,44 +155,47 @@ function Party({ input, campaign, send, district }: PanelProps & { district: Dis
 }
 
 function District({ input, campaign, district }: PanelProps & { district: DistrictData }) {
-  const route = campaign.recovered ? 'Ford open' : campaign.defense === 'breached' ? 'Closed'
-    : campaign.defense === 'evacuated' ? 'Convoy safe' : campaign.defense === 'held' ? 'Bridge held' : 'Threatened'
+  const ledger = districtLedger(campaign)
+  const route = ledger.recovered ? 'Ford open' : ledger.defense === 'breached' ? 'Closed'
+    : ledger.defense === 'evacuated' ? 'Convoy safe' : ledger.defense === 'held' ? 'Bridge held' : 'Threatened'
   return <aside className="e-district e-panel" aria-label="District map">
     <h2>{district.name}</h2>
     <ol>
-      <li><strong>{district.places.village}</strong><span>{campaign.defense === 'evacuated' ? 'Evacuated' : districtOutcome(input, campaign) === 'stores' ? 'Stores saved' : 'Village'}</span></li>
+      <li><strong>{district.places.village}</strong><span>{ledger.defense === 'evacuated' ? 'Evacuated' : districtOutcome(input, campaign) === 'stores' ? 'Stores saved' : 'Village'}</span></li>
       <li><strong>{district.places.crossing}</strong><span>{route}</span></li>
-      <li><strong>{district.places.keep}</strong><span>{campaign.castle ? 'Crowned' : 'Unclaimed'}</span></li>
-      <li><strong>{district.places.neighbor}</strong><span>{campaign.sourceStopped ? 'Road open' : 'Village'}</span></li>
-      <li><strong>{district.places.source}</strong><span>{campaign.sourceStopped ? 'Threat ended' : campaign.castle ? 'Active' : 'Unmapped'}</span></li>
+      <li><strong>{district.places.keep}</strong><span>{ledger.castle ? 'Crowned' : 'Unclaimed'}</span></li>
+      <li><strong>{district.places.neighbor}</strong><span>{ledger.sourceStopped ? 'Road open' : 'Village'}</span></li>
+      <li><strong>{district.places.source}</strong><span>{ledger.sourceStopped ? 'Threat ended' : ledger.castle ? 'Active' : 'Unmapped'}</span></li>
     </ol>
   </aside>
 }
 
-function MissionCard({ mission: copy, send }: { mission: EncounterChapter; send: PanelProps['send'] }) {
-  return <section className="e-panel"><h2>{copy.name}</h2><p>{copy.text}</p>
-    <button type="button" className="e-button e-primary" onClick={() => send({ kind: 'start' })}>{copy.action}</button></section>
+function MissionCard({ mission, fighters, send }: { mission: EncounterChapter; fighters?: string[]; send: PanelProps['send'] }) {
+  return <section className="e-panel"><h2>{mission.name}</h2><p>{mission.text}</p>
+    {fighters && <p>Deploy · {fighters.join(', ')}</p>}
+    <button type="button" className="e-button e-primary" onClick={() => send({ kind: 'start' })}>{mission.action}</button></section>
 }
 
 function Castle({ input, campaign, send, mission }: PanelProps & { mission: EncounterChapter }) {
-  const reserve = campaign.companies.find(id => id !== campaign.defenseCompany)
+  const ledger = districtLedger(campaign)
+  const reserve = ledger.companies.find(id => id !== ledger.defenseCompany)
   const ready = canStart(input, campaign)
   const forecast = ready && campaign.chapter ? battleFor(input, campaign, campaign.chapter, mission).objective : null
   return <section className="e-castle">
-    <div className="e-bar"><h2>Castle ledger</h2><strong>{campaign.provisions} provisions</strong></div>
+    <div className="e-bar"><h2>Castle ledger</h2><strong>{ledger.provisions} provisions</strong></div>
     <h3>Build</h3>
     <div className="e-grid">{PROJECT_IDS.map(id => <button type="button" className="e-button e-card" key={id}
-      aria-pressed={campaign.project === id} disabled={!!campaign.project || campaign.provisions < input.projects[id].cost}
+      aria-pressed={ledger.project === id} disabled={!!ledger.project || ledger.provisions < input.projects[id].cost}
       onClick={() => send({ kind: 'build', project: id })}><strong>{input.projects[id].name} · {input.projects[id].cost}</strong><span>{input.projects[id].text}</span></button>)}</div>
     <h3>Muster</h3>
     <div className="e-grid">{COMPANY_IDS.map(id => <button type="button" className="e-button e-card" key={id}
-      aria-pressed={campaign.companies.includes(id)} disabled={campaign.companies.includes(id) || campaign.companies.length >= 2 || campaign.provisions < 2}
+      aria-pressed={ledger.companies.includes(id)} disabled={ledger.companies.includes(id) || ledger.companies.length >= 2 || ledger.provisions < 2}
       onClick={() => send({ kind: 'muster', company: id })}><strong>{input.companies[id].name} · 2</strong><span>{input.companies[id].text}</span></button>)}</div>
-    {campaign.companies.length === 2 && (
+    {ledger.companies.length === 2 && (
       <>
         <h3>Deploy</h3>
-        <div className="e-grid">{campaign.companies.flatMap(company => (['hold', 'escort'] as const).map(order => (
-          <button type="button" className="e-button" key={company + order} aria-pressed={campaign.defenseCompany === company && campaign.defenseOrder === order}
+        <div className="e-grid">{ledger.companies.flatMap(company => (['hold', 'escort'] as const).map(order => (
+          <button type="button" className="e-button" key={company + order} aria-pressed={ledger.defenseCompany === company && ledger.defenseOrder === order}
             onClick={() => send({ kind: 'defenseOrder', company, order })}>
             {input.companies[company].name} · {order === 'hold' ? 'Hold gate' : 'Escort convoy'}
           </button>
@@ -173,14 +210,15 @@ function Castle({ input, campaign, send, mission }: PanelProps & { mission: Enco
 }
 
 function Assault({ input, campaign, send, mission }: PanelProps & { mission: EncounterChapter }) {
-  const reserve = campaign.companies.find(id => id !== campaign.assaultCompany)
+  const ledger = districtLedger(campaign)
+  const reserve = ledger.companies.find(id => id !== ledger.assaultCompany)
   return <section className="e-panel e-assault">
     <h2>{mission.name}</h2>
     <p>{mission.text}</p>
     <h3>Send a company</h3>
-    <div className="e-actions">{campaign.companies.map(company => <button type="button" key={company} className="e-button"
-      aria-pressed={campaign.assaultCompany === company} onClick={() => send({ kind: 'assaultOrder', company })}>{input.companies[company].name}{campaign.spentCompany === company ? ' · Tired' : ''}</button>)}</div>
-    {campaign.assaultCompany && reserve && <p>{usesFord(input, campaign) ? 'Ford approach · bypass the sentries' : 'Main road · expect sentries'} · {input.companies[reserve].name} guards the keep.</p>}
-    <button type="button" className="e-button e-primary" disabled={!campaign.assaultCompany} onClick={() => send({ kind: 'start' })}>{mission.action}</button>
+    <div className="e-actions">{ledger.companies.map(company => <button type="button" key={company} className="e-button"
+      aria-pressed={ledger.assaultCompany === company} onClick={() => send({ kind: 'assaultOrder', company })}>{input.companies[company].name}{ledger.spentCompany === company ? ' · Tired' : ''}</button>)}</div>
+    {ledger.assaultCompany && reserve && <p>{usesFord(input, campaign) ? 'Ford approach · bypass the sentries' : 'Main road · expect sentries'} · {input.companies[reserve].name} guards the keep.</p>}
+    <button type="button" className="e-button e-primary" disabled={!ledger.assaultCompany} onClick={() => send({ kind: 'start' })}>{mission.action}</button>
   </section>
 }

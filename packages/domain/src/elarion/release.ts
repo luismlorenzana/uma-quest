@@ -2,8 +2,9 @@ import type { PackFile } from '../story/pack'
 
 export const ELARION_POINTER = 'elarion/index.json'
 export const FLINTMERE_REF = { kind: 'fixture', fixture: 'flintmere-v1' } as const
+export const TWO_BANKS_REF = { kind: 'fixture', fixture: 'two-banks-v1' } as const
 export type AuthoredRef = { kind: 'authored'; release: string; manifest: PackFile }
-export type ContentRef = typeof FLINTMERE_REF | AuthoredRef
+export type ContentRef = typeof FLINTMERE_REF | typeof TWO_BANKS_REF | AuthoredRef
 
 export type CampaignAdoption = { ref: AuthoredRef; mapping: 'identity-v1' | 'append-only-v1' }
 

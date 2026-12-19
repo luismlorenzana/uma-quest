@@ -51,6 +51,7 @@ describe('the installed title entry', () => {
     })
     expect(html).toContain('Choose an Elarion expedition')
     expect(html).toContain('Flintmere')
+    expect(html).toContain('The Two Banks')
     expect(html).toContain('Fixture · v1')
     const sha256 = 'a'.repeat(64)
     const content = parseAuthoredRef({ kind: 'authored', release: 'trails-v2',

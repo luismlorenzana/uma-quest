@@ -1,6 +1,6 @@
 # Q97 · Elarion QS1 Story and presentation cutover
 
-Prepare the first versioned authored Elarion delivery with a finishable sister-pair dependency group. Use Q95’s reader and schema and Q96’s district, date and battle outcomes. [Coordination plan](../three-game-rollout.md) · [Q95 release and save contract](../technical/elarion-release.md) · [Q96](Q96-elarion-sister-pair-and-calendar.md)
+Prepare the first versioned authored Elarion delivery with a finishable sister-pair dependency group. Use Q95’s reader and schema and Q96’s district, date and battle outcomes. [Coordination plan](../three-game-rollout.md) · [Q95 release and save contract](../technical/elarion-release.md) · [Q96 runtime and binding handoff](../technical/elarion-sisters.md)
 
 ## Build and stage
 

@@ -1,18 +1,6 @@
 # Uma Quest rollout session prompts
 
-Paste one prompt per fresh session in `uma-quest`. Q96 and Q97 build on the [Q95 release and save contract](technical/elarion-release.md). [Shared rollout](three-game-rollout.md).
-
-## Q96 · Elarion sister-pair and Calendar/Adventure progression
-
-```text
-You are the implementation owner for Q96 in uma-quest. Work from current main in an isolated worktree and follow AGENTS.md. Read docs/three-game-ledger.md, docs/three-game-rollout.md and docs/tasks/Q96-elarion-sister-pair-and-calendar.md before editing. Use the packet as your scope and acceptance criteria.
-
-Start synthetic chapter-graph scenarios now. Integrate through Q95’s reviewed campaign loader and command contract. Deliver two independent sister districts, their shared chapter, Crownwheel and weekly Calendar paths, and Vow/company effects under Quest’s own shields and Break rules. Verify normal entry, fixed encounter inputs, exact-once resolution and repeated resume/replay with an unchanged Calendar.
-
-Read the packet’s source references and coordinate shared-file work at the named interface. Continue work that your packet can verify with invented fixtures while any Story or Art handback is pending. Follow the repository’s release and review rules. Use automated checks and CI for implementation proof. Keep installed-device acceptance as an owner handoff and skip local playtesting. Use approved Story and Art receipts for private inputs, following the repository’s owner-private rules.
-
-Complete the implementation and authorized PR delivery. Report the PR, tests, preserved compatibility cases and any exact Story or Art handback still needed. For any staged release, report the candidate and retained versions, receipt, and remaining promotion gate.
-```
+Paste one prompt per fresh session in `uma-quest`. Q97 uses the [release and save contract](technical/elarion-release.md) and [sister district handoff](technical/elarion-sisters.md). [Shared rollout](three-game-rollout.md).
 
 ## Q97 · Elarion QS1 accepted Story and approved art cutover
 

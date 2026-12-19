@@ -32,4 +32,4 @@ Each loss can retry with the same mission inputs. For the defense, accepting def
 
 Run the Quest type check, tests and web build. The first route tests play all four acts and verify recorded choices, both defense plans, a setback and recovery, assault and replay equality. The save test covers atomic duplicate rejection and separate profiles.
 
-The versioned reader validates authored chapter prerequisites and encounter references. Q96 extends the second district and validates independent progress for both fives before kingdom-level orders. The present scene backdrops, route map and actors are lightweight placeholders. A walked field and staged actor art can extend this route when the district assets are available.
+The versioned reader validates authored chapter prerequisites and encounter references. The [sister district runtime](elarion-sisters.md) covers the schema-2 itinerary, dates, and Vow. The present scene backdrops, route map and actors are lightweight placeholders. A walked field and staged actor art can extend this route when the district assets are available.

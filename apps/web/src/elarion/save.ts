@@ -1,13 +1,15 @@
 import Dexie, { type Table } from 'dexie'
 import {
-  applyCommand, fromFlintmereV1, newCampaign, resumeCampaign, sameContent, SAVE_VERSION, type Campaign, type Command, type ContentRef, type LegacyCampaign,
+  applyCommand, districtLedger, fromFlintmereV1, newCampaign, resumeCampaign, sameContent, SAVE_VERSION, SISTER_SAVE_VERSION, type Campaign, type Command, type ContentRef, type LegacyCampaign,
 } from '@quest/domain/elarion'
-import { adoptionOf, FLINTMERE, type LoadedRelease } from './pack'
+import { adoptionOf, FLINTMERE, TWO_BANKS, type LoadedRelease } from './pack'
 
 type Receipt = { revision: number; ref: ContentRef } & (
   | { kind: 'choice'; choice: string; option: string }
-  | { kind: 'cost'; item: string; provisions: number }
-  | { kind: 'battle'; chapter: string; result: 'victory' | 'defeat'; provisions: number }
+  | { kind: 'cost'; item: string; provisions: number; district?: string }
+  | { kind: 'battle'; chapter: string; result: 'victory' | 'defeat'; provisions: number; awards?: Record<string, number> }
+  | { kind: 'date'; date: string; venue: string; day: number; result: 'booked' | 'completed' | 'declined' }
+  | { kind: 'departure'; chapter: string; district: string; vowSpent: Record<string, number> }
   | { kind: 'adoption'; previous: ContentRef }
 )
 
@@ -38,7 +40,7 @@ export const elarionDB = new ElarionDatabase()
 
 function checked(profile: Profile | undefined): Profile {
   if (!profile) throw new Error('Expedition save missing.')
-  if (profile.campaign.version !== SAVE_VERSION) throw new Error('This expedition needs a compatible game build.')
+  if (profile.campaign.version !== SAVE_VERSION && profile.campaign.version !== SISTER_SAVE_VERSION) throw new Error('This expedition needs a compatible game build.')
   return profile
 }
 
@@ -63,6 +65,13 @@ export function openFlintmere(account: string) {
     const legacy = await elarionDB.expeditions.get(account)
     if (legacy && legacy.version !== 1) throw new Error('This Flintmere save needs a compatible game build.')
     return newProfile(account, 'flintmere', FLINTMERE, legacy && fromFlintmereV1(legacy))
+  })
+}
+
+export function openTwoBanks(account: string) {
+  return elarionDB.transaction('rw', elarionDB.profiles, async () => {
+    const current = await elarionDB.profiles.get([account, 'two-banks'])
+    return current ? checked(current) : newProfile(account, 'two-banks', TWO_BANKS)
   })
 }
 
@@ -96,13 +105,33 @@ export function resumeArchive(account: string, id: string, revision: number, rel
 
 function receiptOf(before: Campaign, after: Campaign, command: Command, ref: ContentRef): Receipt | null {
   const marker = { revision: after.revision, ref }
-  const provisions = after.provisions - before.provisions
+  const district = before.sister?.district
+  const provisions = districtLedger(after, district).provisions - districtLedger(before, district).provisions
+  if (before.sister && after.sister) {
+    const oldWheel = before.sister.wheel
+    const wheel = after.sister.wheel
+    if (command.kind === 'book-date' && wheel.booking) {
+      const { date, venue, day } = wheel.booking
+      return { ...marker, kind: 'date', date, venue, day, result: 'booked' }
+    }
+    if (wheel.history.length > oldWheel.history.length) return { ...marker, kind: 'date', ...wheel.history.at(-1)! }
+    if (command.kind === 'start' && after.battle?.input.preparation && before.chapter) {
+      const prep = after.battle.input.preparation
+      const vowSpent = Object.fromEntries(Object.entries(prep.vows).map(([id, bond]) =>
+        [id, bond.vow - after.sister!.bonds[id]!.vow]))
+      return { ...marker, kind: 'departure', chapter: before.chapter, district: prep.district, vowSpent }
+    }
+  }
   if (command.kind === 'choose') return { ...marker, kind: 'choice', choice: command.id, option: command.option }
   if (command.kind === 'build' || command.kind === 'muster') {
-    return { ...marker, kind: 'cost', item: command.kind === 'build' ? command.project : command.company, provisions }
+    return { ...marker, kind: 'cost', item: command.kind === 'build' ? command.project : command.company, provisions, ...(district && { district }) }
   }
   if (command.kind === 'resolve' && before.battle?.result && before.chapter) {
-    return { ...marker, kind: 'battle', chapter: before.chapter, result: before.battle.result, provisions }
+    const awards = after.sister && Object.fromEntries(Object.keys(after.sister.ledgers).flatMap(key => {
+      const change = districtLedger(after, key).provisions - districtLedger(before, key).provisions
+      return change ? [[key, change]] : []
+    }))
+    return { ...marker, kind: 'battle', chapter: before.chapter, result: before.battle.result, provisions, ...(awards && { awards }) }
   }
   return null
 }
@@ -130,7 +159,7 @@ export function adoptRelease(profile: Profile, previous: LoadedRelease, candidat
     if (current.campaign.revision !== profile.campaign.revision || !sameContent(current.ref, previous.ref)
       || !sameContent(current.ref, profile.ref)) throw new Error('Expedition changed. Reopen it to try again.')
     const decision = adoptionOf(current.campaign, previous, candidate)
-    if (decision === 'busy') throw new Error('Finish the current scene or battle before updating.')
+    if (decision === 'busy') throw new Error('Finish the current scene or battle, or settle the booking before updating.')
     if (decision === 'incompatible') throw new Error('This release needs a new expedition. Your earlier save is available.')
     const revision = current.campaign.revision + 1
     const campaign = candidate.adoptFrom?.mapping === 'append-only-v1'

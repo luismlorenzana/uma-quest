@@ -1,3 +1,6 @@
+import { vowPerks, type Bond } from './crownwheel'
+import type { Company, Project } from './input'
+
 export const FIGHT_VERSION = 1
 export const WEAPONS = ['blade', 'bow', 'rite'] as const
 export const TECHNIQUES = ['lunge', 'volley', 'mend', 'ward'] as const
@@ -16,6 +19,7 @@ export type BattleInput = {
   objective: Objective
   focus: number
   cover?: { target: string; amount: number }
+  preparation?: { district: string; project: Project | null; company: Company | null; vows: Record<string, Bond> }
 }
 export type Action = { actor: string; kind: 'strike' | 'guard' | 'gift' | 'technique'; target: string }
 type Unit = { id: string; hp: number; cover: number }
@@ -93,11 +97,11 @@ export function targetsOf(battle: Battle, actor: string, kind: Action['kind']): 
   return battle.input.objective.kind === 'hold' ? [...targets, OBJECTIVE] : targets
 }
 
-function attack(next: Battle, target: string, effect: Extract<Effect, { kind: 'hit' }>) {
+function attack(next: Battle, target: string, effect: Extract<Effect, { kind: 'hit' }>, perks: number) {
   const foe = next.foes.find(f => f.id === target)!
   const spec = next.input.foes.find(f => f.id === target)!
   const weak = effect.weapon === spec.weak
-  const damage = effect.amount + (foe.shield === 0 ? 2 : 0)
+  const damage = effect.amount + (foe.shield === 0 ? 2 + (perks >= 2 ? 1 : 0) : 0)
   foe.hp = Math.max(0, foe.hp - damage)
   const before = foe.shield
   if (weak) {
@@ -165,7 +169,12 @@ export function applyAction(battle: Battle, action: Action): Battle {
   const actor = next.input.allies.find(a => a.id === action.actor)!
   if (action.kind === 'technique') next.focus -= 1
   const effect = effectOf(actor, action.kind)
-  next.event = effect.kind === 'hit' ? attack(next, action.target, effect) : support(next, action.target, effect)
+  const perks = vowPerks(battle.input.preparation?.vows[actor.id])
+  next.event = effect.kind === 'hit'
+    ? attack(next, action.target, {
+      ...effect, amount: effect.amount + (perks >= 3 ? 1 : 0) + (perks >= 4 && action.kind === 'technique' ? 2 : 0),
+    }, perks)
+    : support(next, action.target, { ...effect, amount: effect.amount + (perks >= 1 && effect.kind === 'cover' ? 1 : 0) })
   if (next.foes.every(f => f.hp === 0)) next.result = 'victory'
   else if (next.allies.every(a => a.hp === 0 || next.acted.includes(a.id))) settleRound(next)
   return next
