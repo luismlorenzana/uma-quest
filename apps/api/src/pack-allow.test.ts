@@ -5,10 +5,14 @@ const allowed = (path: string) => PACK_ALLOW.some((rule) => (typeof rule === 'st
 const h = 'a1b2c3d4e5f6a7b8'
 
 describe('the private content allowlist', () => {
-  it('serves the key pack and the story pack, hash-named, and nothing else', () => {
+  it('serves the key pack and the story pack, and the independent Elarion namespace', () => {
     for (const ok of ['traveler-keys/index.json', `traveler-keys/sets/106801.${h}.json`, 'story/index.json', `story/cast.${h}.json`, `story/opening.${h}.json`,
       `story/world.${h}.json`, `story/chapters/1068-1.${h}.json`]) expect(allowed(ok), ok).toBe(true)
-    for (const no of ['story/cast.json', `story/notes.${h}.json`, `story/chapters/../x.${h}.json`, 'stories/tags.json', `bibles/1068.${h}.json`, 'story/']) {
+    const digest = h.repeat(4)
+    for (const ok of ['elarion/index.json', `elarion/releases/orchard-v1.${digest}.json`, `elarion/files/campaign.${digest}.json`]) {
+      expect(allowed(ok), ok).toBe(true)
+    }
+    for (const no of ['elarion/campaign.json', `elarion/releases/orchard-v1.${h}.json`, `elarion/files/notes.${digest}.json`,'story/cast.json', `story/notes.${h}.json`, `story/chapters/../x.${h}.json`, 'stories/tags.json', `bibles/1068.${h}.json`, 'story/']) {
       expect(allowed(no), no).toBe(false)
     }
   })

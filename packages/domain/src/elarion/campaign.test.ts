@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { applyCommand, battleFor, newCampaign, nextMission, usesFord, type Campaign, type Command } from './campaign'
+import { applyCommand, battleFor, newCampaign, currentEncounter, usesFord, type Campaign, type Command } from './campaign'
 import { effectOf, OBJECTIVE, replayBattle, targetsOf, type Action } from './battle'
-import { OPENINGS, SCENES, type Company, type Project } from './data'
+import { FLINTMERE_V1 } from './data'
+import { sceneOf, type Company, type Project } from './input'
+import { parseCampaignInput } from './validate'
 import { resolveDialogue, type Dialogue } from './dialogue'
 
+const input = parseCampaignInput(FLINTMERE_V1)
+const OPENINGS = ['vesper', 'reed', 'ember', 'rowan', 'linden']
+
 function act(campaign: Campaign, command: Command) {
-  const next = applyCommand(campaign, command)
+  const next = applyCommand(input, campaign, command)
   expect(next.revision).toBe(campaign.revision + 1)
   return next
 }
@@ -49,20 +54,23 @@ function finishBattle(c: Campaign, abandonDefense = false): Campaign {
 }
 
 function prepare(choice: 'stores' | 'ford') {
-  let c = newCampaign()
+  let c = newCampaign(input)
   for (const id of [...OPENINGS].reverse()) c = scene(act(c, { kind: 'opening', id }))
   expect(c.scene).toBe('meet')
   c = scene(c)
-  expect(nextMission(c)).toBe('road')
+  expect(currentEncounter(input, c)?.rule).toBe('road')
   c = act(finishBattle(act(c, { kind: 'start' })), { kind: 'resolve' })
   expect(c.scene).toBe('academy')
   c = scene(c)
   expect(c.cursor).toBe(2)
-  expect(applyCommand(c, { kind: 'skip' })).toBe(c)
+  expect(applyCommand(input, c, { kind: 'skip' })).toBe(c)
   const revision = c.revision
   c = act(c, { kind: 'choose', id: 'district', option: choice })
-  expect(applyCommand(c, { kind: 'choose', id: 'district', option: 'stores' }, revision)).toBe(c)
-  expect(resolveDialogue(SCENES.academy.steps, c.choices)[c.cursor]).toEqual(SCENES.academy.steps[2].options.find(o => o.id === choice)?.then[0])
+  expect(applyCommand(input, c, { kind: 'choose', id: 'district', option: 'stores' }, revision)).toBe(c)
+  const steps = sceneOf(input, 'academy').steps
+  const prompt = steps[2]
+  if (!prompt || !('choice' in prompt)) throw new Error('missing academy choice')
+  expect(resolveDialogue(steps, c.choices)[c.cursor]).toEqual(prompt.options.find(o => o.id === choice)?.then[0])
   c = scene(c)
   expect(c.phase).toBe('district')
   c = act(c, { kind: 'loadout', id: 'ember', loadout: { weapon: 'bow', technique: 'mend' } })
@@ -78,9 +86,9 @@ function prepare(choice: 'stores' | 'ford') {
 
 function builds(c: Campaign, project: Project, a: Company, b: Company) {
   c = act(c, { kind: 'build', project })
-  expect(applyCommand(c, { kind: 'build', project })).toBe(c)
+  expect(applyCommand(input, c, { kind: 'build', project })).toBe(c)
   c = act(c, { kind: 'muster', company: a })
-  expect(applyCommand(c, { kind: 'muster', company: a })).toBe(c)
+  expect(applyCommand(input, c, { kind: 'muster', company: a })).toBe(c)
   c = act(c, { kind: 'muster', company: b })
   return c
 }
@@ -89,17 +97,17 @@ describe('Elarion campaign', () => {
   it('plays the four acts, holds the castle and closes the source with no second payout', () => {
     let c = builds(prepare('stores'), 'infirmary', 'watch', 'wardens')
     expect(c.provisions).toBe(2)
-    expect(applyCommand(c, { kind: 'start' })).toBe(c)
+    expect(applyCommand(input, c, { kind: 'start' })).toBe(c)
     c = act(c, { kind: 'defenseOrder', order: 'hold', company: 'watch' })
-    expect(battleFor(c, 'defense').objective).toEqual({ kind: 'hold', name: 'Castle gate', hp: 24, rounds: 3 })
+    expect(battleFor(input, c, 'defense', currentEncounter(input, c)!).objective).toEqual({ kind: 'hold', name: 'Castle gate', hp: 24, rounds: 3 })
     c = act(finishBattle(act(c, { kind: 'start' })), { kind: 'resolve' })
     expect(c.defense).toBe('held')
     c = act(c, { kind: 'assaultOrder', company: 'wardens' })
-    expect(battleFor(c, 'assault').focus).toBe(3)
-    expect(battleFor(c, 'assault').foes).toHaveLength(3)
+    expect(battleFor(input, c, 'assault', currentEncounter(input, c)!).focus).toBe(3)
+    expect(battleFor(input, c, 'assault', currentEncounter(input, c)!).foes).toHaveLength(3)
     c = act(finishBattle(act(c, { kind: 'start' })), { kind: 'resolve' })
     expect(c.sourceStopped).toBe(true)
-    expect(applyCommand(c, { kind: 'resolve' })).toBe(c)
+    expect(applyCommand(input, c, { kind: 'resolve' })).toBe(c)
     expect(scene(c).phase).toBe('complete')
   })
 
@@ -107,7 +115,7 @@ describe('Elarion campaign', () => {
     const built = builds(prepare('ford'), 'bridge', 'riders', 'watch')
     expect(built.provisions).toBe(0)
     const orders = act(built, { kind: 'defenseOrder', order: 'escort', company: 'riders' })
-    expect(battleFor(orders, 'defense').objective).toEqual({ kind: 'hold', name: 'Village convoy', hp: 21, rounds: 2 })
+    expect(battleFor(input, orders, 'defense', currentEncounter(input, orders)!).objective).toEqual({ kind: 'hold', name: 'Village convoy', hp: 21, rounds: 2 })
     const fresh = act(orders, { kind: 'start' })
     const defended = act(finishBattle(fresh), { kind: 'resolve' })
     expect(defended.defense).toBe('evacuated')
@@ -120,8 +128,8 @@ describe('Elarion campaign', () => {
     c = act(finishBattle(act(c, { kind: 'start' })), { kind: 'resolve' })
     expect(c.recovered).toBe(true)
     c = act(c, { kind: 'assaultOrder', company: 'riders' })
-    expect(usesFord(c)).toBe(true)
-    expect(battleFor(c, 'assault').foes).toHaveLength(2)
+    expect(usesFord(input, c)).toBe(true)
+    expect(battleFor(input, c, 'assault', currentEncounter(input, c)!).foes).toHaveLength(2)
     c = act(finishBattle(act(c, { kind: 'start' })), { kind: 'resolve' })
     expect(scene(c).phase).toBe('complete')
   })

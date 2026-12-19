@@ -1,9 +1,9 @@
-import { applyAction, FIGHT_VERSION, startBattle, TECHNIQUES, WEAPONS, type Action, type Battle, type BattleInput, type Foe, type Loadout } from './battle'
-import { COMPANIES, FIVE, OPENINGS, PROJECTS, SCENES, type Company, type Mission, type Opening, type Project, type SceneId } from './data'
+import { applyAction, FIGHT_VERSION, OBJECTIVE, startBattle, TECHNIQUES, WEAPONS, type Action, type Battle, type BattleInput, type Loadout } from './battle'
 import { resolveDialogue } from './dialogue'
+import { partyOf, sceneOf, type CampaignInput, type Company, type EncounterChapter, type Project } from './input'
 
-export const SAVE_VERSION = 1
-type Phase = 'openings' | 'scene' | 'road' | 'district' | 'claim' | 'castle' | 'battle' | 'recovery' | 'assault' | 'complete'
+export const SAVE_VERSION = 2
+type Phase = 'openings' | 'chapters' | 'scene' | 'road' | 'district' | 'claim' | 'castle' | 'battle' | 'recovery' | 'assault' | 'expedition' | 'complete'
 export type DefenseOrder = 'hold' | 'escort'
 export type DefenseResult = 'held' | 'evacuated' | 'breached'
 
@@ -11,9 +11,11 @@ export type Campaign = {
   version: typeof SAVE_VERSION
   revision: number
   phase: Phase
-  scene: SceneId | null
+  chapter: string | null
+  scene: string | null
   cursor: number
-  read: SceneId[]
+  read: string[]
+  completed: string[]
   choices: Record<string, string>
   loadouts: Record<string, Loadout>
   castle: boolean
@@ -30,8 +32,10 @@ export type Campaign = {
   battle: Battle | null
 }
 
+export type LegacyCampaign = Omit<Campaign, 'version' | 'chapter' | 'completed'> & { version: 1 }
+
 export type Command =
-  | { kind: 'opening'; id: Opening }
+  | { kind: 'opening' | 'chapter'; id: string }
   | { kind: 'next' | 'skip' }
   | { kind: 'choose'; id: string; option: string }
   | { kind: 'loadout'; id: string; loadout: Loadout }
@@ -42,155 +46,189 @@ export type Command =
   | { kind: 'start' | 'retry' | 'resolve' }
   | { kind: 'fight'; action: Action }
 
-export function newCampaign(): Campaign {
-  return {
-    version: SAVE_VERSION, revision: 0, phase: 'openings', scene: null, cursor: 0, read: [], choices: {},
+/** Translate the shipped save shape without recomputing its paused conversation or frozen battle. */
+export function fromFlintmereV1(old: LegacyCampaign): Campaign {
+  const chapter = old.scene ?? old.battle?.input.id ??
+    (old.phase === 'castle' ? 'defense' : ['road', 'district', 'claim', 'recovery', 'assault'].includes(old.phase) ? old.phase : null)
+  const completed = [
+    ...(old.read.includes('academy') || old.scene === 'academy' ? ['road'] : []),
+    ...(old.read.includes('reckon') || old.scene === 'reckon' ? ['district'] : []),
+    ...(old.castle ? ['claim'] : []),
+    ...(old.defense ? ['defense'] : []),
+    ...(old.recovered ? ['recovery'] : []),
+    ...(old.sourceStopped ? ['assault'] : []),
+  ]
+  return { ...old, version: SAVE_VERSION, chapter, completed }
+}
+
+export function newCampaign(input: CampaignInput): Campaign {
+  return advance(input, {
+    version: SAVE_VERSION, revision: 0, phase: 'openings', chapter: null, scene: null, cursor: 0, read: [], completed: [], choices: {},
     loadouts: {}, castle: false, provisions: 0, project: null, companies: [], defenseOrder: null,
     defenseCompany: null, assaultCompany: null, spentCompany: null, defense: null, recovered: false, sourceStopped: false, battle: null,
-  }
+  })
 }
 
-function openScene(campaign: Campaign, scene: SceneId): Campaign {
-  return { ...campaign, phase: 'scene', scene, cursor: 0, battle: null }
+export function readyChapters(input: CampaignInput, c: Campaign): string[] {
+  return Object.entries(input.chapters).filter(([id, chapter]) => {
+    if (c.read.includes(id) || c.completed.includes(id)) return false
+    if (chapter.kind === 'encounter') {
+      if (chapter.rule === 'recovery' && c.defense !== 'breached') return false
+      if (chapter.rule === 'assault' && c.defense === 'breached' && !c.recovered) return false
+    }
+    return chapter.requires.every(key => c.read.includes(key) || c.completed.includes(key))
+  }).map(([id]) => id)
 }
 
-function onSceneEnd(campaign: Campaign, scene: SceneId): Campaign {
-  const next: Campaign = { ...campaign, scene: null, cursor: 0, read: [...campaign.read, scene] }
-  switch (scene) {
-    case 'meet': return { ...next, phase: 'road' }
-    case 'academy': return { ...next, phase: 'district' }
-    case 'reckon': return { ...next, phase: 'claim' }
-    case 'crowned': return openScene(next, 'warning')
-    case 'warning': return { ...next, phase: 'castle' }
-    case 'returned': return { ...next, phase: 'complete' }
-    default: return OPENINGS.every(id => next.read.includes(id))
-      ? openScene(next, 'meet') : { ...next, phase: 'openings' }
-  }
+function openChapter(input: CampaignInput, c: Campaign, id: string): Campaign {
+  const chapter = input.chapters[id]!
+  if (chapter.kind === 'scene') return { ...c, phase: 'scene', chapter: id, scene: id, cursor: 0 }
+  return { ...c, phase: chapter.rule === 'defense' ? 'castle' : chapter.rule, chapter: id }
 }
 
-function play(campaign: Campaign, command: Extract<Command, { kind: 'next' | 'skip' | 'choose' }>): Campaign {
-  const scene = campaign.scene
-  if (campaign.phase !== 'scene' || !scene) return campaign
-  const steps = SCENES[scene].steps
-  const beats = resolveDialogue(steps, campaign.choices)
-  const beat = beats[campaign.cursor]
-  if (!beat) return campaign
+function advance(input: CampaignInput, c: Campaign): Campaign {
+  const ready = readyChapters(input, c)
+  const idle = { ...c, chapter: null, scene: null, cursor: 0, battle: null }
+  if (ready.length === 0) return { ...idle, phase: 'complete' }
+  if (ready.every(id => {
+    const chapter = input.chapters[id]
+    return chapter?.kind === 'scene' && chapter.opening
+  })) return { ...idle, phase: 'openings' }
+  return ready.length === 1 ? openChapter(input, idle, ready[0]!) : { ...idle, phase: 'chapters' }
+}
+
+function play(input: CampaignInput, c: Campaign, command: Extract<Command, { kind: 'next' | 'skip' | 'choose' }>): Campaign {
+  if (c.phase !== 'scene' || !c.scene) return c
+  const scene = c.scene
+  const steps = sceneOf(input, scene).steps
+  const beats = resolveDialogue(steps, c.choices)
+  const beat = beats[c.cursor]
+  const finish = (next: Campaign) => advance(input, { ...next, read: [...next.read, scene] })
+  if (!beat) return c
   if ('choice' in beat) {
-    if (command.kind !== 'choose' || command.id !== beat.choice || !beat.options.some(o => o.id === command.option)) return campaign
-    const next = { ...campaign, choices: { ...campaign.choices, [beat.choice]: command.option }, cursor: campaign.cursor + 1 }
-    return resolveDialogue(steps, next.choices)[next.cursor] ? next : onSceneEnd(next, scene)
+    if (command.kind !== 'choose' || command.id !== beat.choice || !beat.options.some(o => o.id === command.option)) return c
+    const next = { ...c, choices: { ...c.choices, [beat.choice]: command.option }, cursor: c.cursor + 1 }
+    return resolveDialogue(steps, next.choices)[next.cursor] ? next : finish(next)
   }
-  if (command.kind === 'choose') return campaign
-  let cursor = campaign.cursor + 1
+  if (command.kind === 'choose') return c
+  let cursor = c.cursor + 1
   if (command.kind === 'skip') {
     const ahead = beats.findIndex((b, i) => i >= cursor && 'choice' in b)
     cursor = ahead >= 0 ? ahead : beats.length
   }
-  return cursor >= beats.length ? onSceneEnd(campaign, scene) : { ...campaign, cursor }
+  return cursor >= beats.length ? finish(c) : { ...c, cursor }
 }
 
-const foe = (id: string, name: string, hp: number, shield: number, weak: Foe['weak'], power: number, ...targets: string[]): Foe =>
-  ({ id, name, maxHp: hp, shield, weak, power, targets })
+export function districtOutcome(input: CampaignInput, c: Campaign) {
+  const chapter = Object.values(input.chapters).find(entry => entry.kind === 'encounter' && entry.rule === 'district')
+  if (chapter?.kind !== 'encounter' || chapter.rule !== 'district') return undefined
+  return chapter.outcomes[c.choices[chapter.choice] ?? '']
+}
 
-export function battleFor(campaign: Campaign, mission: Mission): BattleInput {
-  const allies = FIVE.map(a => ({ ...a, ...campaign.loadouts[a.id] }))
-  const input: BattleInput = { version: FIGHT_VERSION, id: mission, allies, foes: [], focus: 1, objective: { kind: 'defeat' } }
-  switch (mission) {
-    case 'road': return { ...input, foes: [foe('runner', 'Road raider', 16, 2, 'bow', 5, 'linden'), foe('guard', 'Road guard', 20, 2, 'blade', 5, 'vesper')] }
-    case 'district': return { ...input, foes: campaign.choices.district === 'stores'
-      ? [foe('store-guard', 'Storehouse guard', 22, 2, 'blade', 5, 'rowan'), foe('scout', 'Hill lookout', 14, 2, 'bow', 5, 'linden')]
-      : [foe('ford-guard', 'Ford guard', 20, 2, 'bow', 6, 'reed'), foe('caller', 'Raider caller', 15, 2, 'rite', 5, 'ember')] }
-    case 'claim': return { ...input, foes: [foe('captain', 'Gate captain', 36, 3, 'rite', 6, 'rowan', 'ember'), foe('guard', 'Gate guard', 14, 2, 'blade', 5, 'reed')] }
-    case 'defense': {
-      const hold = campaign.defenseOrder === 'hold'
-      const hp = hold ? 19 : 14
-      const works = campaign.project === 'bridge' && !hold ? 7 : campaign.project === 'infirmary' && hold ? 5 : 0
-      const support = campaign.defenseCompany === 'watch' ? 5 : campaign.defenseCompany === 'riders' && !hold ? 4 : 0
-      const cover = support ? { target: 'objective', amount: support } : undefined
-      return {
-        ...input, focus: campaign.defenseCompany === 'wardens' ? 2 : 1, ...(cover && { cover }),
-        objective: { kind: 'hold', name: hold ? 'Castle gate' : 'Village convoy', hp: hp + works, rounds: hold ? 3 : 2 },
-        foes: hold
-          ? [foe('ram', 'Ram crew', 35, 2, 'rite', 9, 'objective'), foe('archers', 'Raid archers', 23, 2, 'bow', 6, 'ember', 'objective')]
-          : [foe('pursuit', 'Pursuit captain', 30, 2, 'bow', 9, 'objective'), foe('outrider', 'Raider outrider', 20, 2, 'blade', 7, 'objective', 'linden')],
-      }
-    }
-    case 'recovery': return { ...input, foes: [foe('ford', 'Ford patrol', 24, 2, 'bow', 6, 'reed', 'vesper')] }
-    case 'assault': {
-      const short = usesFord(campaign)
-      const fresh = campaign.assaultCompany !== campaign.spentCompany
-      const protectedEntry = campaign.assaultCompany === 'watch' ? { target: 'rowan', amount: fresh ? 5 : 2 } : undefined
-      return {
-        ...input, focus: campaign.assaultCompany === 'wardens' ? (fresh ? 3 : 2) : 1, ...(protectedEntry && { cover: protectedEntry }),
-        foes: [foe('caller', 'Seal caller', 41, 3, 'rite', 8, 'ember', 'linden', 'rowan'),
-          ...(short ? [] : [foe('outrider', 'Camp sentry', 15, 2, 'bow', 6, 'linden')]),
-          foe('captain', 'Camp captain', 25, 2, 'blade', 7, 'rowan', 'vesper')],
-      }
-    }
+export function usesFord(input: CampaignInput, c: Campaign) {
+  return c.recovered || c.project === 'scouts'
+    || (c.assaultCompany === 'riders' && (districtOutcome(input, c) === 'ford' || c.defense === 'evacuated'))
+}
+
+export function battleFor(input: CampaignInput, c: Campaign, id: string, chapter: EncounterChapter): BattleInput {
+  let encounterId: string
+  switch (chapter.rule) {
+    case 'district': encounterId = districtOutcome(input, c) === 'stores' ? chapter.stores : chapter.ford; break
+    case 'defense': encounterId = c.defenseOrder === 'hold' ? chapter.hold : chapter.escort; break
+    case 'assault': encounterId = usesFord(input, c) ? chapter.ford : chapter.road; break
+    default: encounterId = chapter.encounter
   }
-}
-
-export function usesFord(campaign: Campaign) {
-  return campaign.recovered || campaign.project === 'scouts'
-    || (campaign.assaultCompany === 'riders' && (campaign.choices.district === 'ford' || campaign.defense === 'evacuated'))
-}
-
-export function nextMission(campaign: Campaign): Mission | null {
-  switch (campaign.phase) {
-    case 'road': return 'road'
-    case 'district': return 'district'
-    case 'claim': return 'claim'
-    case 'recovery': return 'recovery'
-    case 'castle': return campaign.project && campaign.companies.length === 2 && campaign.defenseCompany && campaign.defenseOrder ? 'defense' : null
-    case 'assault': return campaign.assaultCompany ? 'assault' : null
-    default: return null
+  const spec = input.encounters[encounterId]!
+  const allies = partyOf(input, input.districts[chapter.district]!).map(a => ({ ...a, ...c.loadouts[a.id] }))
+  const battle: BattleInput = { version: FIGHT_VERSION, id, allies, foes: spec.foes, focus: 1, objective: spec.objective }
+  if (chapter.rule === 'defense' && battle.objective.kind === 'hold') {
+    const hold = c.defenseOrder === 'hold'
+    const works = c.project === 'bridge' && !hold ? 7 : c.project === 'infirmary' && hold ? 5 : 0
+    const support = c.defenseCompany === 'watch' ? 5 : c.defenseCompany === 'riders' && !hold ? 4 : 0
+    if (support) battle.cover = { target: OBJECTIVE, amount: support }
+    if (c.defenseCompany === 'wardens') battle.focus = 2
+    battle.objective = { ...battle.objective, hp: battle.objective.hp + works }
   }
-}
-
-function resolveBattle(campaign: Campaign): Campaign {
-  const battle = campaign.battle
-  if (campaign.phase !== 'battle' || !battle?.result) return campaign
-  const next: Campaign = { ...campaign, battle: null }
-  if (battle.result === 'defeat') return battle.input.id === 'defense'
-    ? { ...next, phase: 'recovery', defense: 'breached', spentCompany: campaign.defenseCompany } : campaign
-  switch (battle.input.id) {
-    case 'road': return openScene(next, 'academy')
-    case 'district': return openScene(next, 'reckon')
-    case 'claim': return openScene({ ...next, castle: true, provisions: campaign.choices.district === 'stores' ? 9 : 7 }, 'crowned')
-    case 'defense': return { ...next, phase: 'assault', defense: campaign.defenseOrder === 'hold' ? 'held' : 'evacuated', spentCompany: campaign.defenseCompany }
-    case 'recovery': return { ...next, phase: 'assault', recovered: true, spentCompany: null }
-    case 'assault': return openScene({ ...next, sourceStopped: true }, 'returned')
-    default: return campaign
+  if (chapter.rule === 'assault') {
+    const fresh = c.assaultCompany !== c.spentCompany
+    if (c.assaultCompany === 'watch') battle.cover = { target: input.seats[chapter.watchSeat]!.actor, amount: fresh ? 5 : 2 }
+    if (c.assaultCompany === 'wardens') battle.focus = fresh ? 3 : 2
   }
+  return battle
 }
 
-function transition(c: Campaign, command: Command): Campaign {
+export function currentEncounter(input: CampaignInput, c: Campaign): EncounterChapter | null {
+  const chapter = c.chapter && input.chapters[c.chapter]
+  return chapter && chapter.kind === 'encounter' ? chapter : null
+}
+
+export function canStart(input: CampaignInput, c: Campaign) {
+  if (c.phase === 'battle' || !currentEncounter(input, c)) return false
+  if (c.phase === 'castle') return !!(c.project && c.companies.length === 2 && c.defenseCompany && c.defenseOrder)
+  if (c.phase === 'assault') return !!c.assaultCompany
+  return true
+}
+
+export function canEditLoadouts(input: CampaignInput, c: Campaign) {
+  return c.phase !== 'battle' && c.phase !== 'complete'
+    && c.read.some(id => {
+      const chapter = input.chapters[id]
+      return chapter?.kind === 'scene' && chapter.unlockLoadouts
+    })
+}
+
+function resolveBattle(input: CampaignInput, c: Campaign): Campaign {
+  const chapter = currentEncounter(input, c)
+  if (c.phase !== 'battle' || !c.chapter || !chapter || !c.battle?.result) return c
+  if (c.battle.result === 'defeat' && chapter.rule !== 'defense') return c
+  const next: Campaign = { ...c, completed: [...c.completed, c.chapter] }
+  switch (chapter.rule) {
+    case 'claim':
+      next.castle = true
+      next.provisions = districtOutcome(input, c) === 'stores' ? 9 : 7
+      break
+    case 'defense':
+      next.defense = c.battle.result === 'defeat' ? 'breached' : c.defenseOrder === 'hold' ? 'held' : 'evacuated'
+      next.spentCompany = c.defenseCompany
+      break
+    case 'recovery':
+      next.recovered = true
+      next.spentCompany = null
+      break
+    case 'assault':
+      next.sourceStopped = true
+      break
+  }
+  return advance(input, next)
+}
+
+function transition(input: CampaignInput, c: Campaign, command: Command): Campaign {
   switch (command.kind) {
-    case 'opening':
-      return c.phase === 'openings' && OPENINGS.includes(command.id) && !c.read.includes(command.id) ? openScene(c, command.id) : c
-    case 'next': case 'skip': case 'choose': return play(c, command)
-    case 'loadout': {
-      if (!c.read.includes('academy') || c.phase === 'battle' || c.phase === 'complete' || !FIVE.some(a => a.id === command.id)
+    case 'opening': case 'chapter':
+      return (c.phase === 'openings' || c.phase === 'chapters') && readyChapters(input, c).includes(command.id)
+        ? openChapter(input, c, command.id) : c
+    case 'next': case 'skip': case 'choose': return play(input, c, command)
+    case 'loadout':
+      if (!canEditLoadouts(input, c) || !Object.hasOwn(input.actors, command.id)
         || !WEAPONS.includes(command.loadout.weapon) || !TECHNIQUES.includes(command.loadout.technique)) return c
       return { ...c, loadouts: { ...c.loadouts, [command.id]: command.loadout } }
-    }
     case 'build': {
-      const project = PROJECTS[command.project]
-      return c.phase === 'castle' && !c.project && Object.hasOwn(PROJECTS, command.project) && c.provisions >= project.cost
+      const project = input.projects[command.project]
+      return c.phase === 'castle' && !c.project && Object.hasOwn(input.projects, command.project) && c.provisions >= project.cost
         ? { ...c, project: command.project, provisions: c.provisions - project.cost } : c
     }
     case 'muster':
-      return c.phase === 'castle' && Object.hasOwn(COMPANIES, command.company) && c.companies.length < 2 && !c.companies.includes(command.company) && c.provisions >= 2
+      return c.phase === 'castle' && Object.hasOwn(input.companies, command.company) && c.companies.length < 2 && !c.companies.includes(command.company) && c.provisions >= 2
         ? { ...c, companies: [...c.companies, command.company], provisions: c.provisions - 2 } : c
     case 'defenseOrder':
       return c.phase === 'castle' && c.companies.includes(command.company) && (command.order === 'hold' || command.order === 'escort')
         ? { ...c, defenseOrder: command.order, defenseCompany: command.company } : c
     case 'assaultOrder':
-      return c.phase === 'assault' && c.companies.includes(command.company)
-        ? { ...c, assaultCompany: command.company } : c
+      return c.phase === 'assault' && c.companies.includes(command.company) ? { ...c, assaultCompany: command.company } : c
     case 'start': {
-      const mission = nextMission(c)
-      return mission ? { ...c, phase: 'battle', battle: startBattle(battleFor(c, mission)) } : c
+      const encounter = currentEncounter(input, c)
+      return c.chapter && encounter && canStart(input, c)
+        ? { ...c, phase: 'battle', battle: startBattle(battleFor(input, c, c.chapter, encounter)) } : c
     }
     case 'fight': {
       if (c.phase !== 'battle' || !c.battle) return c
@@ -200,12 +238,12 @@ function transition(c: Campaign, command: Command): Campaign {
     case 'retry':
       return c.phase === 'battle' && c.battle?.result === 'defeat'
         ? { ...c, battle: startBattle(c.battle.input) } : c
-    case 'resolve': return resolveBattle(c)
+    case 'resolve': return resolveBattle(input, c)
   }
 }
 
-export function applyCommand(campaign: Campaign, command: Command, expectedRevision = campaign.revision): Campaign {
+export function applyCommand(input: CampaignInput, campaign: Campaign, command: Command, expectedRevision = campaign.revision): Campaign {
   if (campaign.revision !== expectedRevision) return campaign
-  const next = transition(campaign, command)
+  const next = transition(input, campaign, command)
   return next === campaign ? campaign : { ...next, revision: campaign.revision + 1 }
 }

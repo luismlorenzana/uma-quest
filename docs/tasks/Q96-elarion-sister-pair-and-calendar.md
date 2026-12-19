@@ -1,6 +1,6 @@
 # Q96 · Elarion sister pair, Crownwheel and Vow
 
-Build Quest’s first complete play path across independent sister districts and their shared chapter, with a distinct social calendar and the existing Quest battle style. Use the versioned campaign contract from Q95. [Coordination plan](../three-game-rollout.md) · [Q95](Q95-elarion-versioned-campaign.md) · [Elarion roadmap](../roadmap.md#elarion-edition)
+Build Quest’s first complete play path across independent sister districts and their shared chapter, with a distinct social calendar and the existing Quest battle style. Use the versioned campaign contract from Q95. [Coordination plan](../three-game-rollout.md) · [Q95 release and save contract](../technical/elarion-release.md) · [Elarion roadmap](../roadmap.md#elarion-edition)
 
 ## Build
 
