@@ -1,9 +1,9 @@
 import { sameContent, type ContentRef } from '@quest/domain/elarion'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { FLINTMERE, readCampaignRelease, readSelectedCampaign, type LoadedRelease } from './pack'
+import { FLINTMERE, readCampaignRelease, readSelectedCampaign, TWO_BANKS, type LoadedRelease } from './pack'
 import {
-  adoptRelease, expeditionProfiles, loadProfile, openAuthored, openFlintmere, resumeArchive, type Profile,
+  adoptRelease, expeditionProfiles, loadProfile, openAuthored, openFlintmere, openTwoBanks, resumeArchive, type Profile,
 } from './save'
 
 export type ExpeditionSession = { profile: Profile; release: LoadedRelease }
@@ -75,6 +75,9 @@ export function ElarionEntry({ account, open }: { account: string; open: (sessio
       <div className="e-grid">
         <CampaignButton name="Flintmere" content={FLINTMERE.ref} enter={() => void enter(async () => ({
           profile: await openFlintmere(account), release: FLINTMERE,
+        }))} />
+        <CampaignButton name={TWO_BANKS.input.name} content={TWO_BANKS.ref} enter={() => void enter(async () => ({
+          profile: await openTwoBanks(account), release: TWO_BANKS,
         }))} />
         {candidate && !authored.some(profile => sameContent(profile.ref, candidate.ref)) &&
           <CampaignButton name={candidate.input.name} content={candidate.ref} detail="New expedition" enter={() => void enter(async () => ({

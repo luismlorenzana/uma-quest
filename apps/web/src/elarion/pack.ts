@@ -1,6 +1,6 @@
 import {
   ELARION_POINTER, FLINTMERE_REF, FLINTMERE_V1, parseAuthoredRef, parseCampaignInput, parseCampaignManifest, parseCampaignPointer,
-  sameContent, type Campaign, type CampaignAdoption, type CampaignInput, type ContentRef,
+  sameContent, TWO_BANKS_REF, TWO_BANKS_V1, type Campaign, type CampaignAdoption, type CampaignInput, type ContentRef,
 } from '@quest/domain/elarion'
 import type { PackFile } from '@quest/domain'
 import { CONTENT } from '../content/client'
@@ -9,6 +9,8 @@ export interface ElarionFiles { pack(path: string, file?: PackFile): Promise<Uin
 export type LoadedRelease = { ref: ContentRef; input: CampaignInput; adoptFrom?: CampaignAdoption }
 export const FLINTMERE: LoadedRelease = { ref: FLINTMERE_REF, input: parseCampaignInput(FLINTMERE_V1) }
 
+export const TWO_BANKS: LoadedRelease = { ref: TWO_BANKS_REF, input: parseCampaignInput(TWO_BANKS_V1) }
+
 const json = (bytes: Uint8Array, max: number): unknown => {
   if (bytes.byteLength > max) throw new Error('Elarion file exceeds its size limit')
   return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
@@ -16,6 +18,7 @@ const json = (bytes: Uint8Array, max: number): unknown => {
 
 export async function readCampaignRelease(ref: ContentRef, files: ElarionFiles = CONTENT): Promise<LoadedRelease> {
   if (sameContent(ref, FLINTMERE_REF)) return FLINTMERE
+  if (sameContent(ref, TWO_BANKS_REF)) return TWO_BANKS
   const authored = parseAuthoredRef(ref)
   const manifest = parseCampaignManifest(json(await files.pack(authored.manifest.path, authored.manifest), authored.manifest.bytes), authored)
   const input = parseCampaignInput(json(await files.pack(manifest.campaign.path, manifest.campaign), manifest.campaign.bytes))
@@ -48,11 +51,19 @@ function rulesOf({ name: _name, scenes: _scenes, ...rules }: CampaignInput) {
 
 const appendableTables = ['actors', 'speakers', 'seats', 'districts', 'chapters', 'encounters'] as const
 
+function includesTable(previous: object, candidate: Readonly<Record<string, unknown>>) {
+  return Object.entries(previous).every(([id, value]) => Object.hasOwn(candidate, id) && equal(value, candidate[id]))
+}
+
 function appendOnly(previous: CampaignInput, candidate: CampaignInput) {
-  return previous.schema === candidate.schema
-    && equal(previous.projects, candidate.projects) && equal(previous.companies, candidate.companies)
-    && appendableTables.every(table => Object.entries(previous[table]).every(([id, value]) =>
-      Object.hasOwn(candidate[table], id) && equal(value, candidate[table][id])))
+  if (previous.schema !== candidate.schema) return false
+  if (previous.schema === 2 && candidate.schema === 2 && (
+    previous.startDistrict !== candidate.startDistrict
+    || !includesTable(previous.crownwheel.venues, candidate.crownwheel.venues)
+    || !includesTable(previous.crownwheel.dates, candidate.crownwheel.dates)
+  )) return false
+  return equal(previous.projects, candidate.projects) && equal(previous.companies, candidate.companies)
+    && appendableTables.every(table => includesTable(previous[table], candidate[table]))
 }
 
 export type Adoption = 'compatible' | 'busy' | 'incompatible'
@@ -61,7 +72,7 @@ export type Adoption = 'compatible' | 'busy' | 'incompatible'
 export function adoptionOf(c: Campaign, previous: LoadedRelease, candidate: LoadedRelease): Adoption {
   if (previous.ref.kind !== 'authored' || candidate.ref.kind !== 'authored'
     || !candidate.adoptFrom || !sameContent(previous.ref, candidate.adoptFrom.ref)) return 'incompatible'
-  if (c.scene || c.battle) return 'busy'
+  if (c.scene || c.battle || c.sister?.wheel.booking) return 'busy'
   const matches = candidate.adoptFrom.mapping === 'append-only-v1'
     ? appendOnly(previous.input, candidate.input)
     : equal(rulesOf(previous.input), rulesOf(candidate.input))

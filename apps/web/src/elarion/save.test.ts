@@ -1,13 +1,12 @@
 import 'fake-indexeddb/auto'
-import { createHash } from 'node:crypto'
 import { newSave } from '@quest/domain'
 import {
   FLINTMERE_REF, ELARION_POINTER, newCampaign, readyChapters, replayBattle, resolveDialogue, sceneOf, startBattle,
   type AuthoredRef, type CampaignAdoption, type Command, type LegacyCampaign,
 } from '@quest/domain/elarion'
-import { createContentClient } from '@luismlorenzana/uma-kit/content'
 import Dexie from 'dexie'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { contentSource } from './test-content'
 import { readSaveRow, writeSaveRow } from '../save/db'
 import { adoptionOf, FLINTMERE, readCampaignRelease, readSelectedCampaign, type LoadedRelease } from './pack'
 import {
@@ -52,40 +51,6 @@ function inventedCampaign(prompt = 'Which trail?', hp = 3) {
     projects: FLINTMERE.input.projects,
     companies: FLINTMERE.input.companies,
   }
-}
-
-function contentSource() {
-  const objects = new Map<string, string>()
-  const reads: string[] = []
-  const client = createContentClient({
-    base: 'https://quest.example/api',
-    cache: null,
-    token: () => Promise.resolve('fixture-token'),
-    fetch: async (url, init) => {
-      expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer fixture-token')
-      const path = String(url).split('/content/')[1]!
-      reads.push(path)
-      const json = objects.get(path)
-      return json === undefined ? new Response(null, { status: 404 }) : new Response(json)
-    },
-  })
-  function put(stem: string, value: unknown) {
-    const data = JSON.stringify(value)
-    const sha256 = createHash('sha256').update(data).digest('hex')
-    const path = stem + '.' + sha256 + '.json'
-    objects.set(path, data)
-    return { path, sha256, bytes: Buffer.byteLength(data) }
-  }
-  function stage(release: string, value: unknown, previous?: AuthoredRef,
-    mapping: CampaignAdoption['mapping'] = 'identity-v1'): AuthoredRef {
-    const campaign = put('elarion/files/campaign', value)
-    const manifest = put('elarion/releases/' + release, {
-      schema: 1, release, campaign, ...(previous && { adoptFrom: { ref: previous, mapping } }),
-    })
-    return { kind: 'authored', release, manifest }
-  }
-  const select = (ref: AuthoredRef) => objects.set(ELARION_POINTER, JSON.stringify({ schema: 1, selected: ref }))
-  return { client, objects, reads, stage, select }
 }
 
 async function act(profile: Profile, release: LoadedRelease, command: Command) {

@@ -2,7 +2,7 @@
 
 From the installed title, open **Elarion** to select an expedition. **Flintmere · Fixture · v1** opens the built-in campaign and its existing save. The authored card identifies the selected release. Saved authored expeditions and archived checkpoints remain available from this screen if selection changes or the current pointer fails. Concord keeps its **Continue** or **New game** title action and its own account save and story pack.
 
-## Campaign input for Q96
+## Campaign input
 
 `@quest/domain/elarion` exports `CampaignInput`, `parseCampaignInput`, `applyCommand`, `readyChapters`, `currentEncounter`, `sceneOf` and `partyOf`. Read `FLINTMERE_V1` for a full four-act example and the invented Two Trails source in `apps/web/src/elarion/save.test.ts` for a two-district graph.
 
@@ -19,7 +19,7 @@ A root or newly ready solo scene opens automatically. Opening scenes are selecte
 
 Normal `road` and `expedition` nodes support a directly referenced encounter. `district` maps every option of a choice to the admitted `stores` or `ford` outcome and selects its encounter variant. `claim` settles provisions. `defense` follows the claim, admits hold and escort encounters, and on accepted defeat enables its recovery node immediately. `assault` follows defense, waits for recovery after a defeat, and selects its road or ford encounter. Those effects and prerequisites are implemented in the game. Scripts contain pages and references with no mutation commands.
 
-Q96 owns district-local progress and economies, active party selection for shared operations, the Crownwheel and Vow. The Q95 save carries one active chapter and the Flintmere castle ledger. Q96 can build on the district, seat and chapter identities when it scopes that ledger per district or introduces new rule effects. Extend the versioned contracts when changing persisted state or accepted bindings.
+Campaign schema 2 adds two independent district ledgers, shared departures, and the Crownwheel. Its version 3 save carries those records alongside the existing cursor and pinned battle. See the [sister district runtime and input contract](elarion-sisters.md).
 
 ## Wire contract and Q97 readback
 
@@ -29,7 +29,7 @@ The owner-authenticated Quest content module reads these relative paths under `/
 |---|---|
 | `elarion/index.json` | Mutable selection with `{ schema: 1, selected: AuthoredRef }`. An absent pointer leaves the authored lane empty. A broken or incomplete selected release shows an error. |
 | `elarion/releases/<release>.<sha256>.json` | Immutable manifest with `{ schema: 1, release, campaign: PackFile, adoptFrom? }`. `adoptFrom` names the exact prior authored release with `{ ref: AuthoredRef, mapping: "identity-v1" \| "append-only-v1" }`. |
-| `elarion/files/campaign.<sha256>.json` | Immutable compiled `CampaignInput` with `schema: 1`. |
+| `elarion/files/campaign.<sha256>.json` | Immutable compiled `CampaignInput` with `schema: 1` or `schema: 2`. |
 | `AuthoredRef` | `{ kind: "authored", release, manifest: PackFile }`. IDs start with a lowercase letter and have up to 64 lowercase letters, digits or hyphens. |
 | `PackFile` | `{ path, bytes, sha256 }` with the exact byte count and full lowercase SHA-256 in the filename. The reader limits the pointer and manifest to 16,384 bytes and the campaign to 2,000,000 bytes. |
 
@@ -39,13 +39,13 @@ Capture the Story acceptance receipt and revision, Ranker pin, game commit, sour
 
 ## Profile ownership and resume
 
-The Elarion Dexie database `uma-quest-elarion` owns its device saves. A version-2 campaign lives in `profiles` under `[account, id]`. The ID is stable through adoption and separate from the immutable content reference. The reserved Flintmere profile lazily imports the old v1 row from `expeditions[account]` into v2 against `{ kind: "fixture", fixture: "flintmere-v1" }`. It preserves the old revision, choices, cursor, and any frozen battle. The original row is retained.
+The Elarion Dexie database `uma-quest-elarion` owns its device saves. Version 2 and 3 campaigns live in `profiles` under `[account, id]`. The ID is stable through adoption and separate from the immutable content reference. The reserved Flintmere profile lazily imports the old v1 row from `expeditions[account]` into v2 against `{ kind: "fixture", fixture: "flintmere-v1" }`. It preserves the old revision, choices, cursor, and any frozen battle. The original row is retained.
 
 An authored profile opens against its exact saved manifest even if a different release is selected. The cursor and choice IDs replay against that pin. The battle input captures allies, loadouts, objective, opening resources and foes at launch. Retry restarts from the frozen input. The journal renders completed scene branches without dispatching commands. Missing saved content stops that expedition at entry and leaves its save available for a later retry.
 
 The app is the only writer. Each command supplies the expected profile pin and revision. The Dexie transaction applies the pure reducer and commits the campaign, cursor, costs and any choice, cost or battle receipt in one write. A stale revision on the same release returns current progress. A stale release requires reopening the expedition.
 
-**Update expedition** verifies the declared predecessor and an idle checkpoint with no open scene or battle. `identity-v1` requires identical rules and chapter topology. `append-only-v1` also permits new actors, speakers, seats, districts, chapters and encounters while keeping all existing definitions and ledger rules. Every previously read scene must match, including choice IDs, options and pages. Unread scene copy and the campaign display name can change. A completed campaign exposes its newly available itinerary, and a prepared encounter retains its selection. Adoption archives the old profile and moves the pin, itinerary and revision in one transaction. Incompatible releases can start a separate expedition. **Resume archive** opens a separate playable profile from the stored checkpoint and its original pin.
+**Update expedition** verifies the declared predecessor and an idle checkpoint with no open scene, battle or Crownwheel booking. `identity-v1` requires identical rules and chapter topology. `append-only-v1` also permits new actors, speakers, seats, districts, chapters and encounters while keeping all existing definitions and ledger rules. Schema-2 releases can append Crownwheel dates and venues while carrying forward prior bindings. Every previously read scene must match, including choice IDs, options and pages. Unread scene copy and the campaign display name can change. A completed campaign exposes its newly available itinerary, and a prepared encounter retains its selection. Adoption archives the old profile and moves the pin, itinerary and revision in one transaction. Incompatible releases can start a separate expedition. **Resume archive** opens a separate playable profile from the stored checkpoint and its original pin.
 
 ## Invented release verification
 

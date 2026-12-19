@@ -9,7 +9,6 @@ One packet per piece of work, self-contained, kept until the work lands; then it
 
 | Id | Packet | Gate |
 |---|---|---|
-| Q96 | [Sister-pair and Calendar/Adventure progression](Q96-elarion-sister-pair-and-calendar.md) | Review the Q95 release and save contract |
 | Q97 | [Accepted QS1 Story and Art cutover](Q97-elarion-authored-cutover.md) | Stage against Q95, then promote with accepted handbacks and playthrough evidence |
 
 [Shared rollout](../three-game-rollout.md) · [Session prompts](../rollout-session-prompts.md)

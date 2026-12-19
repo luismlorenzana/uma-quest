@@ -1,23 +1,15 @@
 import { applyAction, FIGHT_VERSION, OBJECTIVE, startBattle, TECHNIQUES, WEAPONS, type Action, type Battle, type BattleInput, type Loadout } from './battle'
+import { advancingDate, applySocial, spendVow, VOW_MAX, type Bonds, type Crownwheel, type SocialCommand } from './crownwheel'
 import { resolveDialogue } from './dialogue'
 import { partyOf, sceneOf, type CampaignInput, type Company, type EncounterChapter, type Project } from './input'
 
 export const SAVE_VERSION = 2
-type Phase = 'openings' | 'chapters' | 'scene' | 'road' | 'district' | 'claim' | 'castle' | 'battle' | 'recovery' | 'assault' | 'expedition' | 'complete'
+export const SISTER_SAVE_VERSION = 3
+type Phase = 'openings' | 'chapters' | 'scene' | 'road' | 'district' | 'claim' | 'castle' | 'battle' | 'recovery' | 'assault' | 'expedition' | 'shared' | 'complete'
 export type DefenseOrder = 'hold' | 'escort'
 export type DefenseResult = 'held' | 'evacuated' | 'breached'
 
-export type Campaign = {
-  version: typeof SAVE_VERSION
-  revision: number
-  phase: Phase
-  chapter: string | null
-  scene: string | null
-  cursor: number
-  read: string[]
-  completed: string[]
-  choices: Record<string, string>
-  loadouts: Record<string, Loadout>
+export type CastleLedger = {
   castle: boolean
   provisions: number
   project: Project | null
@@ -29,12 +21,56 @@ export type Campaign = {
   defense: DefenseResult | null
   recovered: boolean
   sourceStopped: boolean
-  battle: Battle | null
 }
 
-export type LegacyCampaign = Omit<Campaign, 'version' | 'chapter' | 'completed'> & { version: 1 }
+type DistrictLedger = CastleLedger & { checkpoint: string | null }
+export type SisterProgress = {
+  district: string
+  ledgers: Record<string, DistrictLedger>
+  wheel: Crownwheel
+  bonds: Bonds
+}
+
+export type Campaign = CastleLedger & {
+  revision: number
+  phase: Phase
+  chapter: string | null
+  scene: string | null
+  cursor: number
+  read: string[]
+  completed: string[]
+  choices: Record<string, string>
+  loadouts: Record<string, Loadout>
+  battle: Battle | null
+} & ({ version: typeof SAVE_VERSION; sister?: undefined } | { version: typeof SISTER_SAVE_VERSION; sister: SisterProgress })
+
+export type LegacyCampaign = Omit<Campaign, 'version' | 'chapter' | 'completed' | 'sister'> & { version: 1 }
+
+function emptyLedger(): CastleLedger {
+  return { castle: false, provisions: 0, project: null, companies: [], defenseOrder: null, defenseCompany: null,
+    assaultCompany: null, spentCompany: null, defense: null, recovered: false, sourceStopped: false }
+}
+
+export function districtLedger(c: Campaign, district = c.sister?.district): CastleLedger {
+  return (district && c.sister?.ledgers[district]) || c
+}
+
+function updateLedger(c: Campaign, district: string, patch: Partial<DistrictLedger>): Campaign {
+  if (!c.sister) return { ...c, ...patch }
+  const ledger = c.sister.ledgers[district]!
+  return { ...c, sister: { ...c.sister, ledgers: { ...c.sister.ledgers, [district]: { ...ledger, ...patch } } } }
+}
+
+export function socialContext(input: CampaignInput, c: Campaign) {
+  if (input.schema !== 2 || !c.sister) return null
+  return { ...c.sister, seatActors: input.seats, choices: c.choices, done: [...c.read, ...c.completed] }
+}
+
 
 export type Command =
+  | SocialCommand
+  | { kind: 'select-district'; district: string }
+  | { kind: 'itinerary' }
   | { kind: 'opening' | 'chapter'; id: string }
   | { kind: 'next' | 'skip' }
   | { kind: 'choose'; id: string; option: string }
@@ -63,9 +99,14 @@ export function fromFlintmereV1(old: LegacyCampaign): Campaign {
 
 export function newCampaign(input: CampaignInput): Campaign {
   return advance(input, {
-    version: SAVE_VERSION, revision: 0, phase: 'openings', chapter: null, scene: null, cursor: 0, read: [], completed: [], choices: {},
-    loadouts: {}, castle: false, provisions: 0, project: null, companies: [], defenseOrder: null,
-    defenseCompany: null, assaultCompany: null, spentCompany: null, defense: null, recovered: false, sourceStopped: false, battle: null,
+    ...(input.schema === 1 ? { version: SAVE_VERSION } : {
+      version: SISTER_SAVE_VERSION,
+      sister: { district: input.startDistrict, ledgers: Object.fromEntries(
+        Object.keys(input.districts).map(id => [id, { ...emptyLedger(), checkpoint: null }]),
+      ), wheel: { day: 1, bell: 'Dawnbell', booking: null, history: [] }, bonds: {} },
+    }),
+    revision: 0, phase: 'openings', chapter: null, scene: null, cursor: 0, read: [], completed: [], choices: {},
+    loadouts: {}, ...emptyLedger(), battle: null,
   })
 }
 
@@ -73,11 +114,19 @@ export function readyChapters(input: CampaignInput, c: Campaign): string[] {
   return Object.entries(input.chapters).filter(([id, chapter]) => {
     if (c.read.includes(id) || c.completed.includes(id)) return false
     if (chapter.kind === 'encounter') {
-      if (chapter.rule === 'recovery' && c.defense !== 'breached') return false
-      if (chapter.rule === 'assault' && c.defense === 'breached' && !c.recovered) return false
+      const ledger = districtLedger(c, chapter.district)
+      if (chapter.rule === 'recovery' && ledger.defense !== 'breached') return false
+      if (chapter.rule === 'assault' && ledger.defense === 'breached' && !ledger.recovered) return false
     }
     return chapter.requires.every(key => c.read.includes(key) || c.completed.includes(key))
   }).map(([id]) => id)
+}
+
+export function districtChapters(input: CampaignInput, c: Campaign) {
+  return readyChapters(input, c).filter(id => {
+    const chapter = input.chapters[id]!
+    return !c.sister || chapter.district === c.sister.district || (chapter.kind === 'encounter' && chapter.rule === 'shared')
+  })
 }
 
 function openChapter(input: CampaignInput, c: Campaign, id: string): Campaign {
@@ -90,6 +139,7 @@ function advance(input: CampaignInput, c: Campaign): Campaign {
   const ready = readyChapters(input, c)
   const idle = { ...c, chapter: null, scene: null, cursor: 0, battle: null }
   if (ready.length === 0) return { ...idle, phase: 'complete' }
+  if (c.sister) return { ...idle, phase: 'chapters' }
   if (ready.every(id => {
     const chapter = input.chapters[id]
     return chapter?.kind === 'scene' && chapter.opening
@@ -108,7 +158,10 @@ function play(input: CampaignInput, c: Campaign, command: Extract<Command, { kin
   const steps = sceneOf(input, scene).steps
   const beats = resolveDialogue(steps, c.choices)
   const beat = beats[c.cursor]
-  const finish = (next: Campaign) => advance(input, { ...next, read: [...next.read, scene] })
+  const finish = (next: Campaign) => {
+    const progress = { ...next, read: [...next.read, scene] }
+    return advance(input, c.sister ? updateLedger(progress, input.chapters[scene]!.district, { checkpoint: scene }) : progress)
+  }
   if (!beat) return c
   if ('choice' in beat) {
     if (command.kind !== 'choose' || command.id !== beat.choice || !beat.options.some(o => o.id === command.option)) return c
@@ -124,40 +177,67 @@ function play(input: CampaignInput, c: Campaign, command: Extract<Command, { kin
   return cursor >= beats.length ? finish(c) : { ...c, cursor }
 }
 
-export function districtOutcome(input: CampaignInput, c: Campaign) {
-  const chapter = Object.values(input.chapters).find(entry => entry.kind === 'encounter' && entry.rule === 'district')
+export function districtOutcome(input: CampaignInput, c: Campaign, district = c.sister?.district) {
+  const chapter = Object.values(input.chapters).find(entry => entry.kind === 'encounter' && entry.rule === 'district'
+    && (!c.sister || entry.district === district))
   if (chapter?.kind !== 'encounter' || chapter.rule !== 'district') return undefined
   return chapter.outcomes[c.choices[chapter.choice] ?? '']
 }
 
-export function usesFord(input: CampaignInput, c: Campaign) {
-  return c.recovered || c.project === 'scouts'
-    || (c.assaultCompany === 'riders' && (districtOutcome(input, c) === 'ford' || c.defense === 'evacuated'))
+export function usesFord(input: CampaignInput, c: Campaign, district = c.sister?.district) {
+  const ledger = districtLedger(c, district)
+  return ledger.recovered || ledger.project === 'scouts'
+    || (ledger.assaultCompany === 'riders' && (districtOutcome(input, c, district) === 'ford' || ledger.defense === 'evacuated'))
 }
 
 export function battleFor(input: CampaignInput, c: Campaign, id: string, chapter: EncounterChapter): BattleInput {
+  const district = chapter.rule === 'shared' ? c.sister!.district : chapter.district
+  const ledger = districtLedger(c, district)
   let encounterId: string
   switch (chapter.rule) {
-    case 'district': encounterId = districtOutcome(input, c) === 'stores' ? chapter.stores : chapter.ford; break
-    case 'defense': encounterId = c.defenseOrder === 'hold' ? chapter.hold : chapter.escort; break
-    case 'assault': encounterId = usesFord(input, c) ? chapter.ford : chapter.road; break
+    case 'district': encounterId = districtOutcome(input, c, district) === 'stores' ? chapter.stores : chapter.ford; break
+    case 'defense': encounterId = ledger.defenseOrder === 'hold' ? chapter.hold : chapter.escort; break
+    case 'assault': encounterId = usesFord(input, c, district) ? chapter.ford : chapter.road; break
+    case 'shared': encounterId = chapter.departures[district]!.encounter; break
     default: encounterId = chapter.encounter
   }
   const spec = input.encounters[encounterId]!
-  const allies = partyOf(input, input.districts[chapter.district]!).map(a => ({ ...a, ...c.loadouts[a.id] }))
+  const deployed = chapter.rule === 'shared'
+    ? chapter.departures[district]!.seats.map(seat => input.actors[input.seats[seat]!.actor]!)
+    : partyOf(input, input.districts[district]!)
+  const allies = deployed.map(a => {
+    const bond = c.sister?.bonds[a.id]
+    return { ...a, ...c.loadouts[a.id], maxHp: a.maxHp + (bond?.vow === VOW_MAX ? bond.rank : 0) }
+  })
   const battle: BattleInput = { version: FIGHT_VERSION, id, allies, foes: spec.foes, focus: 1, objective: spec.objective }
   if (chapter.rule === 'defense' && battle.objective.kind === 'hold') {
-    const hold = c.defenseOrder === 'hold'
-    const works = c.project === 'bridge' && !hold ? 7 : c.project === 'infirmary' && hold ? 5 : 0
-    const support = c.defenseCompany === 'watch' ? 5 : c.defenseCompany === 'riders' && !hold ? 4 : 0
+    const hold = ledger.defenseOrder === 'hold'
+    const works = ledger.project === 'bridge' && !hold ? 7 : ledger.project === 'infirmary' && hold ? 5 : 0
+    const support = ledger.defenseCompany === 'watch' ? 5 : ledger.defenseCompany === 'riders' && !hold ? 4 : 0
     if (support) battle.cover = { target: OBJECTIVE, amount: support }
-    if (c.defenseCompany === 'wardens') battle.focus = 2
+    if (ledger.defenseCompany === 'wardens') battle.focus = 2
     battle.objective = { ...battle.objective, hp: battle.objective.hp + works }
   }
   if (chapter.rule === 'assault') {
-    const fresh = c.assaultCompany !== c.spentCompany
-    if (c.assaultCompany === 'watch') battle.cover = { target: input.seats[chapter.watchSeat]!.actor, amount: fresh ? 5 : 2 }
-    if (c.assaultCompany === 'wardens') battle.focus = fresh ? 3 : 2
+    const fresh = ledger.assaultCompany !== ledger.spentCompany
+    if (ledger.assaultCompany === 'watch') battle.cover = { target: input.seats[chapter.watchSeat]!.actor, amount: fresh ? 5 : 2 }
+    if (ledger.assaultCompany === 'wardens') battle.focus = fresh ? 3 : 2
+  }
+  const sister = c.sister
+  if (sister) {
+    const company = chapter.rule === 'defense' ? ledger.defenseCompany
+      : chapter.rule === 'assault' || chapter.rule === 'shared' ? ledger.assaultCompany ?? ledger.defenseCompany : null
+    battle.preparation = { district, project: ledger.project, company, vows: Object.fromEntries(
+      allies.flatMap(a => {
+        const bond = sister.bonds[a.id]
+        return bond ? [[a.id, { ...bond }]] : []
+      }),
+    ) }
+    if (chapter.rule === 'shared') {
+      battle.focus = 1 + Number(ledger.project === 'scouts') + Number(company === 'wardens')
+      if (company === 'watch') battle.cover = { target: allies[0]!.id, amount: company === ledger.spentCompany ? 2 : 5 }
+      if (company === 'riders' && battle.objective.kind === 'hold') battle.cover = { target: OBJECTIVE, amount: 4 }
+    }
   }
   return battle
 }
@@ -168,17 +248,18 @@ export function currentEncounter(input: CampaignInput, c: Campaign): EncounterCh
 }
 
 export function canStart(input: CampaignInput, c: Campaign) {
-  if (c.phase === 'battle' || !currentEncounter(input, c)) return false
-  if (c.phase === 'castle') return !!(c.project && c.companies.length === 2 && c.defenseCompany && c.defenseOrder)
-  if (c.phase === 'assault') return !!c.assaultCompany
+  if (c.phase === 'battle' || !currentEncounter(input, c) || (c.sister && advancingDate(c.sister.wheel))) return false
+  const ledger = districtLedger(c)
+  if (c.phase === 'castle') return !!(ledger.project && ledger.companies.length === 2 && ledger.defenseCompany && ledger.defenseOrder)
+  if (c.phase === 'assault') return !!ledger.assaultCompany
   return true
 }
 
 export function canEditLoadouts(input: CampaignInput, c: Campaign) {
-  return c.phase !== 'battle' && c.phase !== 'complete'
+  return c.phase !== 'battle' && c.phase !== 'complete' && (!c.sister || !advancingDate(c.sister.wheel))
     && c.read.some(id => {
       const chapter = input.chapters[id]
-      return chapter?.kind === 'scene' && chapter.unlockLoadouts
+      return chapter?.kind === 'scene' && chapter.unlockLoadouts && (!c.sister || chapter.district === c.sister.district)
     })
 }
 
@@ -187,53 +268,73 @@ function resolveBattle(input: CampaignInput, c: Campaign): Campaign {
   if (c.phase !== 'battle' || !c.chapter || !chapter || !c.battle?.result) return c
   if (c.battle.result === 'defeat' && chapter.rule !== 'defense') return c
   const next: Campaign = { ...c, completed: [...c.completed, c.chapter] }
+  const district = chapter.district
+  const ledger = districtLedger(c, district)
+  const settle = (patch: Partial<DistrictLedger> = {}) => advance(input, updateLedger(next, district,
+    c.sister ? { ...patch, checkpoint: c.chapter } : patch))
   switch (chapter.rule) {
     case 'claim':
-      next.castle = true
-      next.provisions = districtOutcome(input, c) === 'stores' ? 9 : 7
-      break
+      return settle({ castle: true, provisions: districtOutcome(input, c, district) === 'stores' ? 9 : 7 })
     case 'defense':
-      next.defense = c.battle.result === 'defeat' ? 'breached' : c.defenseOrder === 'hold' ? 'held' : 'evacuated'
-      next.spentCompany = c.defenseCompany
-      break
-    case 'recovery':
-      next.recovered = true
-      next.spentCompany = null
-      break
-    case 'assault':
-      next.sourceStopped = true
-      break
+      return settle({ defense: c.battle.result === 'defeat' ? 'breached' : ledger.defenseOrder === 'hold' ? 'held' : 'evacuated',
+        spentCompany: ledger.defenseCompany })
+    case 'recovery': return settle({ recovered: true, spentCompany: null })
+    case 'assault': return settle({ sourceStopped: true })
+    case 'shared':
+      return advance(input, Object.entries(chapter.departures).reduce((progress, [key, departure]) =>
+        updateLedger(progress, key, { checkpoint: departure.returnChapter,
+          provisions: districtLedger(progress, key).provisions + chapter.provisions }), next))
+    default: return settle()
   }
-  return advance(input, next)
 }
 
 function transition(input: CampaignInput, c: Campaign, command: Command): Campaign {
+  const district = c.sister?.district ?? currentEncounter(input, c)?.district ?? ''
+  const ledger = districtLedger(c, district)
+  const idle = !c.scene && !c.battle
+  const socialIdle = !c.sister || !advancingDate(c.sister.wheel)
   switch (command.kind) {
+    case 'next-rest': case 'book-date': case 'attend-date': case 'date-next': case 'stay-the-night': case 'decline-date': {
+      const context = socialContext(input, c)
+      if (!idle || !c.sister || input.schema !== 2 || !context) return c
+      const next = applySocial(input.crownwheel, context, command)
+      return next ? { ...c, sister: { ...c.sister, ...next } } : c
+    }
+    case 'select-district':
+      return c.sister && idle && socialIdle && command.district !== district && Object.hasOwn(input.districts, command.district)
+        ? advance(input, { ...c, sister: { ...c.sister, district: command.district } }) : c
+    case 'itinerary': return c.sister && idle && c.chapter ? advance(input, c) : c
     case 'opening': case 'chapter':
-      return (c.phase === 'openings' || c.phase === 'chapters') && readyChapters(input, c).includes(command.id)
+      return socialIdle && (c.phase === 'openings' || c.phase === 'chapters') && districtChapters(input, c).includes(command.id)
         ? openChapter(input, c, command.id) : c
     case 'next': case 'skip': case 'choose': return play(input, c, command)
     case 'loadout':
       if (!canEditLoadouts(input, c) || !Object.hasOwn(input.actors, command.id)
         || !WEAPONS.includes(command.loadout.weapon) || !TECHNIQUES.includes(command.loadout.technique)) return c
+      if (c.sister && !partyOf(input, input.districts[district]!).some(actor => actor.id === command.id)) return c
       return { ...c, loadouts: { ...c.loadouts, [command.id]: command.loadout } }
     case 'build': {
       const project = input.projects[command.project]
-      return c.phase === 'castle' && !c.project && Object.hasOwn(input.projects, command.project) && c.provisions >= project.cost
-        ? { ...c, project: command.project, provisions: c.provisions - project.cost } : c
+      return socialIdle && c.phase === 'castle' && !ledger.project && Object.hasOwn(input.projects, command.project) && ledger.provisions >= project.cost
+        ? updateLedger(c, district, { project: command.project, provisions: ledger.provisions - project.cost }) : c
     }
     case 'muster':
-      return c.phase === 'castle' && Object.hasOwn(input.companies, command.company) && c.companies.length < 2 && !c.companies.includes(command.company) && c.provisions >= 2
-        ? { ...c, companies: [...c.companies, command.company], provisions: c.provisions - 2 } : c
+      return socialIdle && c.phase === 'castle' && Object.hasOwn(input.companies, command.company)
+        && ledger.companies.length < 2 && !ledger.companies.includes(command.company) && ledger.provisions >= 2
+        ? updateLedger(c, district, { companies: [...ledger.companies, command.company], provisions: ledger.provisions - 2 }) : c
     case 'defenseOrder':
-      return c.phase === 'castle' && c.companies.includes(command.company) && (command.order === 'hold' || command.order === 'escort')
-        ? { ...c, defenseOrder: command.order, defenseCompany: command.company } : c
+      return socialIdle && c.phase === 'castle' && ledger.companies.includes(command.company) && (command.order === 'hold' || command.order === 'escort')
+        ? updateLedger(c, district, { defenseOrder: command.order, defenseCompany: command.company }) : c
     case 'assaultOrder':
-      return c.phase === 'assault' && c.companies.includes(command.company) ? { ...c, assaultCompany: command.company } : c
+      return socialIdle && c.phase === 'assault' && ledger.companies.includes(command.company)
+        ? updateLedger(c, district, { assaultCompany: command.company }) : c
     case 'start': {
       const encounter = currentEncounter(input, c)
-      return c.chapter && encounter && canStart(input, c)
-        ? { ...c, phase: 'battle', battle: startBattle(battleFor(input, c, c.chapter, encounter)) } : c
+      if (!c.chapter || !encounter || !canStart(input, c)) return c
+      const battle = startBattle(battleFor(input, c, c.chapter, encounter))
+      return c.sister
+        ? { ...c, phase: 'battle', battle, sister: { ...c.sister, bonds: spendVow(c.sister.bonds, battle.input.allies) } }
+        : { ...c, phase: 'battle', battle }
     }
     case 'fight': {
       if (c.phase !== 'battle' || !c.battle) return c

@@ -1,4 +1,4 @@
-import { GIFT_LABEL, OBJECTIVE, targetsOf, TECHNIQUE_LABEL, WEAPON_LABEL, type Action, type Battle, type Command } from '@quest/domain/elarion'
+import { GIFT_LABEL, OBJECTIVE, targetsOf, TECHNIQUE_LABEL, vowPerks, WEAPON_LABEL, type Action, type Battle, type Command } from '@quest/domain/elarion'
 import { useState } from 'react'
 
 type Props = { battle: Battle; canFallBack: boolean; send: (command: Command) => void }
@@ -46,11 +46,12 @@ export function BattleView({ battle, canFallBack, send }: Props) {
           const hp = battle.allies[i]?.hp ?? 0
           const ready = available.some(a => a.id === ally.id)
           const targeting = !!kind && targets.includes(ally.id)
+          const perks = vowPerks(battle.input.preparation?.vows[ally.id])
           return (
             <button type="button" key={ally.id} className="e-button" aria-pressed={!kind && actor?.id === ally.id}
               data-target={targeting} disabled={kind ? !targeting : !ready || !!battle.result}
               onClick={() => { if (kind) act(ally.id); else setChosenActor(ally.id) }}>
-              <strong>{ally.name}</strong><span>{hp}/{ally.maxHp}{hp > 0 && !ready ? ' · Acted' : ''}</span>
+              <strong>{ally.name}</strong><span>{hp}/{ally.maxHp}{hp > 0 && !ready ? ' · Acted' : ''}{perks > 0 ? ' · Vow ' + perks : ''}</span>
             </button>
           )
         })}
