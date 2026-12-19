@@ -1,6 +1,6 @@
 import { PassThrough } from 'node:stream'
 import { AuthProvider } from '@luismlorenzana/uma-kit/auth'
-import { newSave, type Save } from '@quest/domain'
+import { freshSave, newSave, type Save } from '@quest/domain'
 import { parseAuthoredRef } from '@quest/domain/elarion'
 import { renderToPipeableStream, renderToString } from 'react-dom/server'
 import { createMemoryRouter, RouterProvider } from 'react-router'
@@ -30,16 +30,14 @@ function page(path: string) {
 
 describe('the installed title entry', () => {
   it('offers Elarion alongside both Concord title paths', () => {
-    const empty = newSave('title-account', '2026-01-01T00:00:00.000Z')
-    game.save = empty
+    const now = '2026-01-01T00:00:00.000Z'
+    game.save = freshSave('title-account', now)
     let html = renderToString(page('/'))
     expect(html).toMatch(/href="\/new"[^>]*>New game/)
     expect(html).toMatch(/href="\/elarion"[^>]*>Elarion/)
-    game.save = { ...empty, active: 'p1', parties: [
-      { id: 'p1', at: 'hub', leader: 1, members: [1], run: null, springs: {}, chests: {}, cleared: [] },
-    ] }
+    game.save = newSave('title-account', now)
     html = renderToString(page('/'))
-    expect(html).toMatch(/href="\/town\/hub"[^>]*>Continue/)
+    expect(html).toMatch(/href="\/town\/warrior-1"[^>]*>Continue/)
     expect(html).toMatch(/href="\/elarion"[^>]*>Elarion/)
   })
 
