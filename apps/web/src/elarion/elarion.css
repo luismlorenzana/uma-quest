@@ -161,3 +161,10 @@
 @media (max-width: 570px) {
   .e-map-layout { grid-template-columns: minmax(0,1fr); }
 }
+
+.e-contact { display: grid; gap: 4px; padding: 6px; }
+.e-contact-name { display: flex; align-items: center; gap: 6px; }
+.e-contact-name h4 { margin: 0; }
+.e-contact-name .e-portrait { flex: none; margin: 0; }
+.e-formation-choice { display: flex; align-items: center; gap: 8px; }
+.e-contact-goal { color: #d1c2a5; padding: 4px 0; }

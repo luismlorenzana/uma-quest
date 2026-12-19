@@ -2,13 +2,14 @@ import Dexie, { type Table } from 'dexie'
 import {
   applyCommand, districtLedger, fromFlintmereV1, newCampaign, resumeCampaign, sameContent, SAVE_VERSION, SISTER_SAVE_VERSION, type Campaign, type Command, type ContentRef, type LegacyCampaign,
 } from '@quest/domain/elarion'
-import { adoptionOf, FLINTMERE, TWO_BANKS, type LoadedRelease } from './pack'
+import { adoptionOf, FLINTMERE, JUNIPER_ROUTE, TWO_BANKS, type LoadedRelease } from './pack'
 
 type Receipt = { revision: number; ref: ContentRef } & (
   | { kind: 'choice'; choice: string; option: string }
   | { kind: 'cost'; item: string; provisions: number; district?: string }
   | { kind: 'battle'; chapter: string; result: 'victory' | 'defeat'; provisions: number; awards?: Record<string, number> }
   | { kind: 'date'; date: string; venue: string; day: number; result: 'booked' | 'completed' | 'declined' }
+  | { kind: 'contact'; contact: string; event: string; outcome: 'read' | 'accepted' | 'declined' }
   | { kind: 'departure'; chapter: string; district: string; vowSpent: Record<string, number> }
   | { kind: 'adoption'; previous: ContentRef }
 )
@@ -68,11 +69,19 @@ export function openFlintmere(account: string) {
   })
 }
 
-export function openTwoBanks(account: string) {
+function openBuiltIn(account: string, id: string, release: LoadedRelease) {
   return elarionDB.transaction('rw', elarionDB.profiles, async () => {
-    const current = await elarionDB.profiles.get([account, 'two-banks'])
-    return current ? checked(current) : newProfile(account, 'two-banks', TWO_BANKS)
+    const current = await elarionDB.profiles.get([account, id])
+    return current ? checked(current) : newProfile(account, id, release)
   })
+}
+
+export function openTwoBanks(account: string) {
+  return openBuiltIn(account, 'two-banks', TWO_BANKS)
+}
+
+export function openJuniperRoute(account: string) {
+  return openBuiltIn(account, 'juniper-route', JUNIPER_ROUTE)
 }
 
 export function openAuthored(account: string, release: LoadedRelease) {
@@ -122,6 +131,12 @@ function receiptOf(before: Campaign, after: Campaign, command: Command, ref: Con
       return { ...marker, kind: 'departure', chapter: before.chapter, district: prep.district, vowSpent }
     }
   }
+  const contact = before.sister?.contacts?.active
+  if (contact) {
+    const next = after.sister?.contacts
+    const recorded = next?.records[contact.contact]?.[contact.event]
+    return !next?.active && recorded ? { ...marker, kind: 'contact', contact: contact.contact, event: contact.event, outcome: recorded.outcome } : null
+  }
   if (command.kind === 'choose') return { ...marker, kind: 'choice', choice: command.id, option: command.option }
   if (command.kind === 'build' || command.kind === 'muster') {
     return { ...marker, kind: 'cost', item: command.kind === 'build' ? command.project : command.company, provisions, ...(district && { district }) }
@@ -159,7 +174,9 @@ export function adoptRelease(profile: Profile, previous: LoadedRelease, candidat
     if (current.campaign.revision !== profile.campaign.revision || !sameContent(current.ref, previous.ref)
       || !sameContent(current.ref, profile.ref)) throw new Error('Expedition changed. Reopen it to try again.')
     const decision = adoptionOf(current.campaign, previous, candidate)
-    if (decision === 'busy') throw new Error('Finish the current scene or battle, or settle the booking before updating.')
+    if (decision === 'busy') throw new Error(current.campaign.sister?.contacts?.active
+      ? 'Finish the current conversation before updating.'
+      : 'Finish the current scene or battle, or settle the booking before updating.')
     if (decision === 'incompatible') throw new Error('This release needs a new expedition. Your earlier save is available.')
     const revision = current.campaign.revision + 1
     const campaign = candidate.adoptFrom?.mapping === 'append-only-v1'

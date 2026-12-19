@@ -1,4 +1,4 @@
-import { sameContent, TWO_BANKS_REF, type SpriteArt } from '@quest/domain/elarion'
+import { JUNIPER_ROUTE_REF, sameContent, TWO_BANKS_REF, type SpriteArt } from '@quest/domain/elarion'
 import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { CONTENT } from '../content/client'
 import { artFrame, type ArtFrame } from './art'
@@ -34,7 +34,8 @@ export function ArtView({ binding, pose = 'ready', className, fallback = false }
     let objectUrl: string | undefined
     const read = (file: ArtFrame['file']) => CONTENT.pack(file.path, file)
     void artFrame(presentation, binding, pose, read).then(async ({ file, rect }) => {
-      const fixture = sameContent(scope.ref, TWO_BANKS_REF) ? fixtureArtUrl(file.path) : undefined
+      const fixture = (sameContent(scope.ref, TWO_BANKS_REF) || sameContent(scope.ref, JUNIPER_ROUTE_REF))
+        ? fixtureArtUrl(file.path) : undefined
       const bytes = fixture ? undefined : await read(file)
       if (!active) return
       if (bytes) {

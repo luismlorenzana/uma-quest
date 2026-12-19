@@ -45,7 +45,9 @@ export function Conversation({ input, scene, choices, cursor, send }: Props) {
   )
 }
 
-export function ConversationReplay({ input, scene, choices, close }: { input: CampaignInput; scene: Scene; choices: Choices; close: () => void }) {
+export function ConversationReplay({ input, scene, choices, close, outcome }: {
+  input: CampaignInput; scene: Scene; choices: Choices; close: () => void; outcome?: 'read' | 'accepted' | 'declined'
+}) {
   const [cursor, setCursor] = useState(0)
   const beats = resolveDialogue(scene.steps, choices)
   const beat = beats[cursor]
@@ -54,6 +56,7 @@ export function ConversationReplay({ input, scene, choices, close }: { input: Ca
     <section className="e-scene" aria-label="Scene replay">
       <h2>{scene.name}</h2>
       {beat && ('choice' in beat ? <Words input={input} text={answer?.label ?? beat.prompt} /> : <Words input={input} speaker={beat.speaker} text={beat.text} />)}
+      {cursor + 1 === beats.length && outcome && outcome !== 'read' && <p>{outcome === 'accepted' ? 'Accepted' : 'Declined'}</p>}
       <div className="e-actions">
         {cursor + 1 < beats.length && <button type="button" className="e-button e-primary" onClick={() => setCursor(cursor + 1)}>Next</button>}
         <button type="button" className="e-button" onClick={close}>Back to journal</button>

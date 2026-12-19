@@ -1,9 +1,9 @@
 import { sameContent, type ContentRef } from '@quest/domain/elarion'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { FLINTMERE, readCampaignRelease, readSelectedCampaign, TWO_BANKS, type LoadedRelease } from './pack'
+import { FLINTMERE, JUNIPER_ROUTE, readCampaignRelease, readSelectedCampaign, TWO_BANKS, type LoadedRelease } from './pack'
 import {
-  adoptRelease, expeditionProfiles, loadProfile, openAuthored, openFlintmere, openTwoBanks, resumeArchive, type Profile,
+  adoptRelease, expeditionProfiles, loadProfile, openAuthored, openFlintmere, openJuniperRoute, openTwoBanks, resumeArchive, type Profile,
 } from './save'
 
 export type ExpeditionSession = { profile: Profile; release: LoadedRelease }
@@ -64,7 +64,9 @@ export function ElarionEntry({ account, open }: { account: string; open: (sessio
   }
 
   const authored = entries.profiles.filter(profile => profile.ref.kind === 'authored')
-  const savedFight = (ref: ContentRef) => entries.profiles.some(p => sameContent(ref, p.ref) && p.campaign.battle)
+  const resumeLabel = (profile?: Profile) => profile?.campaign.battle ? 'Resume battle'
+    : profile?.campaign.sister?.contacts?.active ? 'Resume conversation' : undefined
+  const fixtureDetail = (ref: ContentRef) => resumeLabel(entries.profiles.find(p => sameContent(ref, p.ref)))
   return <>
     <header className="e-header">
       <Link to="/" aria-label="Back to title" className="e-button">‹ Title</Link>
@@ -74,18 +76,21 @@ export function ElarionEntry({ account, open }: { account: string; open: (sessio
       {error && <p className="e-error" role="alert">{error}</p>}
       <h2>Campaigns</h2>
       <div className="e-grid">
-        <CampaignButton name="Flintmere" content={FLINTMERE.ref} detail={savedFight(FLINTMERE.ref) ? "Resume battle" : undefined} enter={() => void enter(async () => ({
+        <CampaignButton name="Flintmere" content={FLINTMERE.ref} detail={fixtureDetail(FLINTMERE.ref)} enter={() => void enter(async () => ({
           profile: await openFlintmere(account), release: FLINTMERE,
         }))} />
-        <CampaignButton name={TWO_BANKS.input.name} content={TWO_BANKS.ref} detail={savedFight(TWO_BANKS.ref) ? "Resume battle" : undefined} enter={() => void enter(async () => ({
+        <CampaignButton name={TWO_BANKS.input.name} content={TWO_BANKS.ref} detail={fixtureDetail(TWO_BANKS.ref)} enter={() => void enter(async () => ({
           profile: await openTwoBanks(account), release: TWO_BANKS,
+        }))} />
+        <CampaignButton name={JUNIPER_ROUTE.input.name} content={JUNIPER_ROUTE.ref} detail={fixtureDetail(JUNIPER_ROUTE.ref)} enter={() => void enter(async () => ({
+          profile: await openJuniperRoute(account), release: JUNIPER_ROUTE,
         }))} />
         {candidate && !authored.some(profile => sameContent(profile.ref, candidate.ref)) &&
           <CampaignButton name={candidate.input.name} content={candidate.ref} detail="New expedition" enter={() => void enter(async () => ({
             profile: await openAuthored(account, candidate), release: candidate,
           }))} />}
         {authored.map(profile => <div className="e-actions" key={profile.id}>
-          <CampaignButton name={profile.name} content={profile.ref} detail={profile.campaign.battle ? "Resume battle" : "Continue"} enter={() => void enter(async () => {
+          <CampaignButton name={profile.name} content={profile.ref} detail={resumeLabel(profile) ?? "Continue"} enter={() => void enter(async () => {
             const current = await loadProfile(account, profile.id)
             return { profile: current, release: await readCampaignRelease(current.ref) }
           })} />

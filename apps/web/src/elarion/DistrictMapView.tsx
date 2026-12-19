@@ -1,6 +1,7 @@
-import { mapRoutes, partyOf, type Campaign, type CampaignInput, type Command, type campaignPosition } from '@quest/domain/elarion'
+import { advancingDate, contactsOf, mapRoutes, partyOf, type Campaign, type CampaignInput, type Command, type campaignPosition } from '@quest/domain/elarion'
 import { useState } from 'react'
 import { ArtView } from './ArtView'
+import { ContactCard } from './ContactsView'
 
 type Props = {
   input: CampaignInput
@@ -9,15 +10,18 @@ type Props = {
   send: (command: Command) => void
   openVenue: (venue: string) => void
   resumeBattle?: () => void
+  initialSelection?: string
+  onSelect?: (place: string) => void
 }
 
-export function DistrictMapView({ input, campaign, position, send, openVenue, resumeBattle }: Props) {
+export function DistrictMapView({ input, campaign, position, send, openVenue, resumeBattle, initialSelection, onSelect }: Props) {
   const { district, place, map } = position
-  const [selection, select] = useState(place)
+  const [selection, select] = useState(initialSelection && Object.hasOwn(map.places, initialSelection) ? initialSelection : place)
   const routes = mapRoutes(input, campaign, map)
   const locations = Object.entries(map.places)
   const current = map.places[selection]!
   const localRoutes = routes.filter(route => route.place === selection)
+  const adventureBlocked = !!campaign.battle || (campaign.sister && advancingDate(campaign.sister.wheel))
   const venues = input.schema === 2 ? input.crownwheel.venues : {}
   const localVenues = Object.entries(map.venues ?? {}).filter(([, location]) => location === selection)
   const venueOpen = (id: string) => {
@@ -45,7 +49,7 @@ export function DistrictMapView({ input, campaign, position, send, openVenue, re
         })}
         {locations.map(([id, spot]) => <button key={id} type="button" className="e-pin" aria-pressed={selection === id}
           aria-current={place === id ? 'location' : undefined} aria-label={spot.name}
-          style={{ left: spot.x + '%', top: spot.y + '%' }} onClick={() => select(id)}>
+          style={{ left: spot.x + '%', top: spot.y + '%' }} onClick={() => { select(id); onSelect?.(id) }}>
           <span aria-hidden="true">{place === id ? '●' : '◆'}</span><small>{spot.name}</small>
         </button>)}
       </div>
@@ -58,8 +62,10 @@ export function DistrictMapView({ input, campaign, position, send, openVenue, re
         {partyOf(input, input.districts[district]!).map(actor => <ArtView key={actor.id}
           binding={input.presentation?.actors?.[actor.id]?.field} className="e-map-figure" fallback />)}
       </div>
+      {!campaign.battle && Object.entries(contactsOf(input)).filter(([, contact]) => contact.district === district && contact.place === selection)
+        .map(([id, contact]) => <ContactCard key={id} {...{ input, campaign, send, id, contact, openVenue }} />)}
       {localRoutes.map(route => <button key={route.id} type="button" className="e-button e-card e-map-action"
-        disabled={route.status !== 'ready' || !!campaign.battle} onClick={() => send({ kind: 'chapter', id: route.id })}>
+        disabled={route.status !== 'ready' || adventureBlocked} onClick={() => send({ kind: 'chapter', id: route.id })}>
         <strong>{route.name}</strong>
         <span>{route.status === 'locked' ? 'Locked' : route.status === 'complete' ? 'Completed'
           : route.status === 'active' ? 'In progress' : route.shared ? 'Shared departure' : 'Available'}</span>
