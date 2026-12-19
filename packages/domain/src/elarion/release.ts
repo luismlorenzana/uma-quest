@@ -5,11 +5,13 @@ export const FLINTMERE_REF = { kind: 'fixture', fixture: 'flintmere-v1' } as con
 export type AuthoredRef = { kind: 'authored'; release: string; manifest: PackFile }
 export type ContentRef = typeof FLINTMERE_REF | AuthoredRef
 
+export type CampaignAdoption = { ref: AuthoredRef; mapping: 'identity-v1' | 'append-only-v1' }
+
 type Manifest = {
   schema: 1
   release: string
   campaign: PackFile
-  adoptFrom?: { ref: AuthoredRef; mapping: 'identity-v1' }
+  adoptFrom?: CampaignAdoption
 }
 const digest = /^[a-f0-9]{64}$/
 const releaseId = /^[a-z][a-z0-9-]{0,63}$/
@@ -48,7 +50,7 @@ export function parseCampaignManifest(value: unknown, ref: AuthoredRef): Manifes
   const campaign = file(row.campaign, 'elarion/files/campaign', 2_000_000)
   if (!Object.hasOwn(row, 'adoptFrom')) return { schema: 1, release: ref.release, campaign }
   const migration = record(row.adoptFrom, ['ref', 'mapping'], 'adoption mapping')
-  if (migration.mapping !== 'identity-v1') invalid('adoption mapping')
+  if (migration.mapping !== 'identity-v1' && migration.mapping !== 'append-only-v1') invalid('adoption mapping')
   const prior = parseAuthoredRef(migration.ref)
   if (prior.release === ref.release) invalid('adoption predecessor')
   return { schema: 1, release: ref.release, campaign, adoptFrom: { ref: prior, mapping: migration.mapping } }

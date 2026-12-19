@@ -85,7 +85,7 @@ export function ElarionEntry({ account, open }: { account: string; open: (sessio
             const current = await loadProfile(account, profile.id)
             return { profile: current, release: await readCampaignRelease(current.ref) }
           })} />
-          {candidate?.adoptFrom && sameContent(candidate.adoptFrom, profile.ref) && (
+          {candidate?.adoptFrom && sameContent(candidate.adoptFrom.ref, profile.ref) && (
             <button type="button" className="e-button" onClick={() => void enter(async () => ({
               profile: await adoptRelease(profile, await readCampaignRelease(profile.ref), candidate), release: candidate,
             }))}>Update expedition</button>

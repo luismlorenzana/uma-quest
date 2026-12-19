@@ -97,6 +97,11 @@ function advance(input: CampaignInput, c: Campaign): Campaign {
   return ready.length === 1 ? openChapter(input, idle, ready[0]!) : { ...idle, phase: 'chapters' }
 }
 
+/** Reopen the itinerary after an additive release, preserving a selected encounter. */
+export function resumeCampaign(input: CampaignInput, campaign: Campaign): Campaign {
+  return campaign.chapter ? campaign : advance(input, campaign)
+}
+
 function play(input: CampaignInput, c: Campaign, command: Extract<Command, { kind: 'next' | 'skip' | 'choose' }>): Campaign {
   if (c.phase !== 'scene' || !c.scene) return c
   const scene = c.scene

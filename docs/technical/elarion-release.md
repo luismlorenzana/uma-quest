@@ -28,7 +28,7 @@ The owner-authenticated Quest content module reads these relative paths under `/
 | Object | JSON contract |
 |---|---|
 | `elarion/index.json` | Mutable selection with `{ schema: 1, selected: AuthoredRef }`. An absent pointer leaves the authored lane empty. A broken or incomplete selected release shows an error. |
-| `elarion/releases/<release>.<sha256>.json` | Immutable manifest with `{ schema: 1, release, campaign: PackFile, adoptFrom? }`. The only admitted optional mapping is `{ ref: AuthoredRef, mapping: "identity-v1" }` for the prior authored release. |
+| `elarion/releases/<release>.<sha256>.json` | Immutable manifest with `{ schema: 1, release, campaign: PackFile, adoptFrom? }`. `adoptFrom` names the exact prior authored release with `{ ref: AuthoredRef, mapping: "identity-v1" \| "append-only-v1" }`. |
 | `elarion/files/campaign.<sha256>.json` | Immutable compiled `CampaignInput` with `schema: 1`. |
 | `AuthoredRef` | `{ kind: "authored", release, manifest: PackFile }`. IDs start with a lowercase letter and have up to 64 lowercase letters, digits or hyphens. |
 | `PackFile` | `{ path, bytes, sha256 }` with the exact byte count and full lowercase SHA-256 in the filename. The reader limits the pointer and manifest to 16,384 bytes and the campaign to 2,000,000 bytes. |
@@ -45,7 +45,7 @@ An authored profile opens against its exact saved manifest even if a different r
 
 The app is the only writer. Each command supplies the expected profile pin and revision. The Dexie transaction applies the pure reducer and commits the campaign, cursor, costs and any choice, cost or battle receipt in one write. A stale revision on the same release returns current progress. A stale release requires reopening the expedition.
 
-**Update expedition** verifies the declared predecessor and an idle checkpoint with no open scene or battle. Identity mapping requires identical rules, chapter topology, seats, actors, encounter data and ledger definitions. Every previously read scene must match, including choice IDs, options and pages. Unread scene copy and the campaign display name can change. Adoption archives the old profile and moves the pin and revision in one transaction. Incompatible releases can start a separate expedition. **Resume archive** opens a separate playable profile from the stored checkpoint and its original pin.
+**Update expedition** verifies the declared predecessor and an idle checkpoint with no open scene or battle. `identity-v1` requires identical rules and chapter topology. `append-only-v1` also permits new actors, speakers, seats, districts, chapters and encounters while keeping all existing definitions and ledger rules. Every previously read scene must match, including choice IDs, options and pages. Unread scene copy and the campaign display name can change. A completed campaign exposes its newly available itinerary, and a prepared encounter retains its selection. Adoption archives the old profile and moves the pin, itinerary and revision in one transaction. Incompatible releases can start a separate expedition. **Resume archive** opens a separate playable profile from the stored checkpoint and its original pin.
 
 ## Invented release verification
 
@@ -54,6 +54,7 @@ The app is the only writer. Each command supplies the expected profile pin and r
 | `trails-v1` | Fresh authenticated selection in the test content source. Two independent opening seats gate the shared scene. A paused choice and tactical input reopen against v1 after successor selection. |
 | `trails-v2` | Verified predecessor and compatible idle mapping. The profile ID carries forward, and the prior v1 checkpoint opens through its archive. An open choice blocks adoption. |
 | `trails-v3` | Changed foe HP requires a separate profile. The v2 checkpoint stays playable. Changing an already-read scene also blocks identity adoption. |
+| Append-only successor | A completed expedition keeps its choices, receipts and resources, opens the next chapter in the same profile, and restores the original checkpoint separately. Changes to existing chapter dependencies are refused. |
 | Rejected inputs | Missing pointer recognized, partial payload refused, altered manifest refused, and missing chapter, cycle, unknown speaker, seat and encounter links rejected. |
 | Atomic saves | Two attempts at the same reward and the same project cost settle once. The battle action log replays exactly. Concord's stored row and title destinations are independently exercised. |
 | Flintmere v1 | Full route through both defenses and recovery, plus existing castle, paused choice and battle save shapes. |

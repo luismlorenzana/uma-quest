@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { newSave } from '@quest/domain'
 import {
   FLINTMERE_REF, ELARION_POINTER, newCampaign, readyChapters, replayBattle, resolveDialogue, sceneOf, startBattle,
-  type AuthoredRef, type Command, type LegacyCampaign,
+  type AuthoredRef, type CampaignAdoption, type Command, type LegacyCampaign,
 } from '@quest/domain/elarion'
 import { createContentClient } from '@luismlorenzana/uma-kit/content'
 import Dexie from 'dexie'
@@ -76,10 +76,11 @@ function contentSource() {
     objects.set(path, data)
     return { path, sha256, bytes: Buffer.byteLength(data) }
   }
-  function stage(release: string, value: unknown, previous?: AuthoredRef): AuthoredRef {
+  function stage(release: string, value: unknown, previous?: AuthoredRef,
+    mapping: CampaignAdoption['mapping'] = 'identity-v1'): AuthoredRef {
     const campaign = put('elarion/files/campaign', value)
     const manifest = put('elarion/releases/' + release, {
-      schema: 1, release, campaign, ...(previous && { adoptFrom: { ref: previous, mapping: 'identity-v1' } }),
+      schema: 1, release, campaign, ...(previous && { adoptFrom: { ref: previous, mapping } }),
     })
     return { kind: 'authored', release, manifest }
   }
@@ -240,6 +241,63 @@ describe('Elarion release and profile contract', () => {
     expect(separate.id).not.toBe(profile.id)
     expect(separate.campaign.read).toEqual([])
     expect((await expeditionProfiles(profile.account)).profiles).toHaveLength(3)
+  })
+
+  it('continues a completed expedition into an appended chapter and preserves the prior archive', async () => {
+    const source = contentSource()
+    const v1 = source.stage('trails-v1', inventedCampaign())
+    const original = await readCampaignRelease(v1, source.client)
+    let profile = await opening(await openAuthored('series', original), original, 'first')
+    profile = await opening(profile, original, 'second')
+    profile = await act(profile, original, { kind: 'choose', id: 'trail', option: 'high' })
+    profile = await act(profile, original, { kind: 'skip' })
+    profile = await act(profile, original, { kind: 'start' })
+    profile = await act(profile, original, { kind: 'fight', action: { actor: 'nettle', kind: 'strike', target: 'sentry' } })
+    profile = await act(profile, original, { kind: 'resolve' })
+    profile = await act(profile, original, { kind: 'skip' })
+    expect(profile.campaign.phase).toBe('complete')
+
+    const input = inventedCampaign()
+    const sequel = {
+      ...input,
+      chapters: { ...input.chapters, reunion: { kind: 'scene', district: 'quarry', requires: ['returned'], scene: 'reunion' } },
+      scenes: { ...input.scenes, reunion: { name: 'Reunion', steps: [{ text: 'The quarry can open again.' }] } },
+    }
+    const strict = await readCampaignRelease(source.stage('trails-strict', sequel, v1), source.client)
+    expect(adoptionOf(profile.campaign, original, strict)).toBe('incompatible')
+    const edited = {
+      ...sequel,
+      chapters: { ...sequel.chapters, returned: { ...input.chapters.returned, requires: ['parley'] } },
+    }
+    const changed = await readCampaignRelease(source.stage('trails-edited', edited, v1, 'append-only-v1'), source.client)
+    expect(adoptionOf(profile.campaign, original, changed)).toBe('incompatible')
+    const v2 = source.stage('trails-v2', sequel, v1, 'append-only-v1')
+    source.select(v2)
+    const candidate = (await readSelectedCampaign(source.client))!
+    const [update, duplicate] = await Promise.allSettled([
+      adoptRelease(profile, original, candidate), adoptRelease(profile, original, candidate),
+    ])
+    expect(update.status).toBe('fulfilled')
+    expect(duplicate.status).toBe('rejected')
+    if (update.status !== 'fulfilled') throw update.reason
+    const updated = update.value
+    expect(updated.id).toBe(profile.id)
+    expect(updated.ref).toEqual(v2)
+    expect(updated.campaign).toMatchObject({
+      phase: 'scene', scene: 'reunion', read: profile.campaign.read,
+      choices: profile.campaign.choices, provisions: profile.campaign.provisions,
+    })
+    expect(updated.receipts.slice(0, -1)).toEqual(profile.receipts)
+    const after = await act(updated, candidate, { kind: 'skip' })
+    expect(after.campaign.read.at(-1)).toBe('reunion')
+
+    const { archives } = await expeditionProfiles(profile.account)
+    expect(archives).toHaveLength(1)
+    const archived = archives[0]!
+    const restored = await resumeArchive(profile.account, archived.id, archived.archivedRevision, original)
+    expect(restored.campaign).toEqual(profile.campaign)
+    expect(restored.receipts).toEqual(profile.receipts)
+    expect(await loadProfile(profile.account, profile.id)).toEqual(after)
   })
 
   it('migrates real v1 shapes without touching Concord and serializes two tabs paying one cost', async () => {
