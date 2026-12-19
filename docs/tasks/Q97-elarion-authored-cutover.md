@@ -8,6 +8,7 @@ Prepare the first versioned authored Elarion delivery with a finishable sister-p
 - Bind approved field and battle art, dialogue portraits, locations and optional scenes to explicit actor, chapter or venue consumers. Use Quest’s existing Platform sprite and traveler-key readers where a matching approved format exists. Keep coherent fallbacks for optional presentation. Record exact hashes, coverage and the dependency that holds any required image back.
 - Use Quest’s existing scoped story publication boundary with an Elarion-specific compiled release and pointer. Stage immutable payloads, read them back by manifest, verify the previous selection precondition and retained archives, and keep the Concord story index compatible. Use deterministic compiled inputs and the Q95 validator for rechecks.
 - While waiting on accepted QS1, prepare source, tooling, fixtures, approval inventory and readback. Live selection requires the actual accepted receipt and the passed Q95/Q96 contract checks.
+- The [local staging command](../technical/elarion-release.md#local-staging-and-readback) prepares deterministic candidates, checks the previous pointer and reads each retained release back by its immutable pin. Use the private Story handback to resolve the exact approved scope and approved standard Art receipt before the hosted cutover.
 
 ## Acceptance and rollout
 
