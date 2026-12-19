@@ -1,12 +1,12 @@
 # Elarion · Flintmere implementation
 
-This edition has its own route, save and rules. Its single district uses five invented adults and a fixture script. The title's **Elarion** option loads the edition on demand. The normal Quest title actions still use the Concord save.
+The title's **Elarion** option loads an independent edition on demand. Flintmere is its built-in district with five invented adults and a fixture script. The [campaign release and save contract](elarion-release.md) covers authored input, title selection, save migration and retention. Concord uses its own route and save.
 
 ## Campaign packet · Q92
 
 The domain owns the whole progression graph. Five selectable opening scenes gate the meeting. The road encounter leads to the academy. The choice there determines which district encounter the party plays and whether it brings extra provisions or knowledge of the ford to the castle. The party resolves its five personal beats, takes Flintmere, is crowned, and learns of the incursion. The return scene is available once the source is quiet.
 
-The initial save namespace is the account's key in the separate Elarion IndexedDB database. Each UI action is a command with an expected revision. A read/write transaction reads the latest state, applies a transition if valid and writes the resulting revision. A stale tab receives the current state. Costs, chapter completion and battle resolution are part of those transitions so reissuing a stale action cannot pay twice. Battle inputs, current results and the action log live with the campaign. Anything that crosses the chapter boundary commits in one write. This edition has device-local progress in this slice.
+Each action submits a command with the expedition's expected revision and pinned release. The save transaction commits state, cursor, costs, results and receipts together. Battle inputs and the action log live in the campaign snapshot. Elarion progress is stored on the device.
 
 ### Conversation contract
 
@@ -32,4 +32,4 @@ Each loss can retry with the same mission inputs. For the defense, accepting def
 
 Run the Quest type check, tests and web build. The first route tests play all four acts and verify recorded choices, both defense plans, a setback and recovery, assault and replay equality. The save test covers atomic duplicate rejection and separate profiles.
 
-Before the second district, add an authored-data importer, chapter prerequisite validation and encounter fixture checks. Validate a shared chapter and independent saves for both fives before introducing kingdom-level orders. The present scene backdrops, route map and actors are lightweight placeholders. A walked field and staged actor art can extend this route when the district assets are available.
+The versioned reader validates authored chapter prerequisites and encounter references. Q96 extends the second district and validates independent progress for both fives before kingdom-level orders. The present scene backdrops, route map and actors are lightweight placeholders. A walked field and staged actor art can extend this route when the district assets are available.

@@ -2,7 +2,7 @@
 // and Settings (the account, the save's sync and the build, at /account until Q66's Settings screen). Small, in the
 // main bundle; New game's screens load on demand.
 import { useAuth } from '@luismlorenzana/uma-kit/auth'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { routeOf } from '../map/where'
 import { useGame } from '../save/game'
 
@@ -26,11 +26,11 @@ export function Title() {
         {!save
           ? <p className="text-center text-white/70">Loading</p>
           : party
-            ? <button type="button" className="min-h-12 rounded-xl bg-accent px-4 font-bold text-accent-ink" onClick={() => void navigate(routeOf(save, party.id))}>
+            ? <Link className="flex min-h-12 items-center justify-center rounded-xl bg-accent px-4 font-bold text-accent-ink" to={routeOf(save, party.id)}>
                 {run ? 'Continue · in a dungeon' : 'Continue'}
-              </button>
-            : <button type="button" className="min-h-12 rounded-xl bg-accent px-4 font-bold text-accent-ink" onClick={() => void navigate('/new')}>New game</button>}
-        <button type="button" className="min-h-12 rounded-xl bg-white/12 px-4 font-semibold" onClick={() => void navigate('/elarion')}>Elarion</button>
+              </Link>
+            : <Link className="flex min-h-12 items-center justify-center rounded-xl bg-accent px-4 font-bold text-accent-ink" to="/new">New game</Link>}
+        <Link className="flex min-h-12 items-center justify-center rounded-xl bg-white/12 px-4 font-semibold" to="/elarion">Elarion</Link>
         <button type="button" className="min-h-12 rounded-xl bg-white/12 px-4 font-semibold" onClick={() => void navigate('/account')}>Settings</button>
       </div>
     </main>

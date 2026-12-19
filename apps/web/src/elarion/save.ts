@@ -1,32 +1,144 @@
 import Dexie, { type Table } from 'dexie'
-import { applyCommand, newCampaign, SAVE_VERSION, type Campaign, type Command } from '@quest/domain/elarion'
+import {
+  applyCommand, fromFlintmereV1, newCampaign, sameContent, SAVE_VERSION, type Campaign, type Command, type ContentRef, type LegacyCampaign,
+} from '@quest/domain/elarion'
+import { adoptionOf, FLINTMERE, type LoadedRelease } from './pack'
+
+type Receipt = { revision: number; ref: ContentRef } & (
+  | { kind: 'choice'; choice: string; option: string }
+  | { kind: 'cost'; item: string; provisions: number }
+  | { kind: 'battle'; chapter: string; result: 'victory' | 'defeat'; provisions: number }
+  | { kind: 'adoption'; previous: ContentRef }
+)
+
+export type Profile = {
+  account: string
+  id: string
+  name: string
+  ref: ContentRef
+  campaign: Campaign
+  receipts: Receipt[]
+  restoredFrom?: { id: string; revision: number }
+}
+export type Archive = Profile & { archivedRevision: number }
 
 class ElarionDatabase extends Dexie {
-  declare expeditions: Table<Campaign, string>
+  declare expeditions: Table<LegacyCampaign, string>
+  declare profiles: Table<Profile, [string, string]>
+  declare archives: Table<Archive, [string, string, number]>
 
   constructor() {
     super('uma-quest-elarion')
     this.version(1).stores({ expeditions: '' })
+    this.version(2).stores({ profiles: '[account+id], account', archives: '[account+id+archivedRevision], account' })
   }
-}
-
-function compatible(saved: Campaign | undefined): Campaign {
-  if (saved && saved.version !== SAVE_VERSION) throw new Error('This expedition needs a compatible game build.')
-  return saved ?? newCampaign()
 }
 
 export const elarionDB = new ElarionDatabase()
 
-export async function loadExpedition(profile: string) {
-  return compatible(await elarionDB.expeditions.get(profile))
+function checked(profile: Profile | undefined): Profile {
+  if (!profile) throw new Error('Expedition save missing.')
+  if (profile.campaign.version !== SAVE_VERSION) throw new Error('This expedition needs a compatible game build.')
+  return profile
 }
 
-/** A stale tab may read the winner's state, but it cannot apply its action to that newer state. */
-export async function saveExpeditionAction(profile: string, revision: number, command: Command) {
-  return elarionDB.transaction('rw', elarionDB.expeditions, async () => {
-    const current = compatible(await elarionDB.expeditions.get(profile))
-    const next = applyCommand(current, command, revision)
-    if (next !== current) await elarionDB.expeditions.put(next, profile)
-    return next
+async function newProfile(account: string, id: string, release: LoadedRelease, campaign = newCampaign(release.input)) {
+  const profile = { account, id, name: release.input.name, ref: release.ref, campaign, receipts: [] }
+  await elarionDB.profiles.add(profile)
+  return profile
+}
+
+export async function expeditionProfiles(account: string) {
+  const [profiles, archives] = await Promise.all([
+    elarionDB.profiles.where('account').equals(account).toArray(),
+    elarionDB.archives.where('account').equals(account).toArray(),
+  ])
+  return { profiles, archives }
+}
+
+export function openFlintmere(account: string) {
+  return elarionDB.transaction('rw', elarionDB.profiles, elarionDB.expeditions, async () => {
+    const current = await elarionDB.profiles.get([account, 'flintmere'])
+    if (current) return checked(current)
+    const legacy = await elarionDB.expeditions.get(account)
+    if (legacy && legacy.version !== 1) throw new Error('This Flintmere save needs a compatible game build.')
+    return newProfile(account, 'flintmere', FLINTMERE, legacy && fromFlintmereV1(legacy))
+  })
+}
+
+export function openAuthored(account: string, release: LoadedRelease) {
+  if (release.ref.kind !== 'authored') throw new Error('Select an authored Elarion release.')
+  return elarionDB.transaction('rw', elarionDB.profiles, async () => {
+    const current = await elarionDB.profiles.where('account').equals(account).and(p => sameContent(p.ref, release.ref)).first()
+    return current ? checked(current) : newProfile(account, crypto.randomUUID(), release)
+  })
+}
+
+export async function loadProfile(account: string, id: string) {
+  return checked(await elarionDB.profiles.get([account, id]))
+}
+
+export function resumeArchive(account: string, id: string, revision: number, release: LoadedRelease) {
+  return elarionDB.transaction('rw', elarionDB.profiles, elarionDB.archives, async () => {
+    const archive = await elarionDB.archives.get([account, id, revision])
+    const prior = checked(archive)
+    if (!sameContent(prior.ref, release.ref)) throw new Error('The archived release could not be verified.')
+    const existing = await elarionDB.profiles.where('account').equals(account)
+      .and(p => p.restoredFrom?.id === id && p.restoredFrom.revision === revision && sameContent(p.ref, release.ref)).first()
+    if (existing) return checked(existing)
+    // Continuing from an archive writes a new live profile.
+    const { archivedRevision: _, ...snapshot } = archive!
+    const profile: Profile = { ...snapshot, id: crypto.randomUUID(), restoredFrom: { id, revision } }
+    await elarionDB.profiles.add(profile)
+    return profile
+  })
+}
+
+function receiptOf(before: Campaign, after: Campaign, command: Command, ref: ContentRef): Receipt | null {
+  const marker = { revision: after.revision, ref }
+  const provisions = after.provisions - before.provisions
+  if (command.kind === 'choose') return { ...marker, kind: 'choice', choice: command.id, option: command.option }
+  if (command.kind === 'build' || command.kind === 'muster') {
+    return { ...marker, kind: 'cost', item: command.kind === 'build' ? command.project : command.company, provisions }
+  }
+  if (command.kind === 'resolve' && before.battle?.result && before.chapter) {
+    return { ...marker, kind: 'battle', chapter: before.chapter, result: before.battle.result, provisions }
+  }
+  return null
+}
+
+/** The scope, immutable pin, revision, state and settlement receipt are checked or written together. */
+export function saveExpeditionAction(profile: Profile, release: LoadedRelease, command: Command) {
+  const key: [string, string] = [profile.account, profile.id]
+  return elarionDB.transaction('rw', elarionDB.profiles, async () => {
+    const current = checked(await elarionDB.profiles.get(key))
+    if (!sameContent(profile.ref, current.ref) || !sameContent(release.ref, current.ref)) {
+      throw new Error('This expedition switched releases. Reopen it to continue.')
+    }
+    const next = applyCommand(release.input, current.campaign, command, profile.campaign.revision)
+    if (next === current.campaign) return current
+    const receipt = receiptOf(current.campaign, next, command, current.ref)
+    const updated = { ...current, campaign: next, receipts: receipt ? [...current.receipts, receipt] : current.receipts }
+    await elarionDB.profiles.put(updated)
+    return updated
+  })
+}
+
+export function adoptRelease(profile: Profile, previous: LoadedRelease, candidate: LoadedRelease) {
+  return elarionDB.transaction('rw', elarionDB.profiles, elarionDB.archives, async () => {
+    const current = checked(await elarionDB.profiles.get([profile.account, profile.id]))
+    if (current.campaign.revision !== profile.campaign.revision || !sameContent(current.ref, previous.ref)
+      || !sameContent(current.ref, profile.ref)) throw new Error('Expedition changed. Reopen it to try again.')
+    const decision = adoptionOf(current.campaign, previous, candidate)
+    if (decision === 'busy') throw new Error('Finish the current scene or battle before updating.')
+    if (decision === 'incompatible') throw new Error('This release needs a new expedition. Your earlier save is available.')
+    const revision = current.campaign.revision + 1
+    await elarionDB.archives.add({ ...current, archivedRevision: current.campaign.revision })
+    const result: Profile = {
+      ...current, name: candidate.input.name, ref: candidate.ref, campaign: { ...current.campaign, revision },
+      receipts: [...current.receipts, { kind: 'adoption', previous: current.ref, revision, ref: candidate.ref }],
+    }
+    await elarionDB.profiles.put(result)
+    return result
   })
 }

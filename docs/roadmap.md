@@ -6,7 +6,7 @@
 
 ## Elarion edition
 
-The first playable district is Flintmere. It tests the whole route from a fixed five’s personal openings through four acts, including castle projects, company orders, defense and an attack on the source. The [Elarion implementation](technical/elarion.md) gives the combat, conversation and save contracts.
+The first playable district is Flintmere. It tests the whole route from a fixed five’s personal openings through four acts, including castle projects, company orders, defense and an attack on the source. The title opens both the Flintmere fixture and selected authored releases through the [versioned campaign reader](technical/elarion-release.md).
 
 The next expansion is a sister pair with independent district state and a shared mission. Follow with one kingdom, then the five kingdom campaigns and the First Hall. The remainder of this roadmap describes the Concord edition.
 

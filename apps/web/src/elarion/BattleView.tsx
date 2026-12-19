@@ -1,9 +1,9 @@
 import { GIFT_LABEL, OBJECTIVE, targetsOf, TECHNIQUE_LABEL, WEAPON_LABEL, type Action, type Battle, type Command } from '@quest/domain/elarion'
 import { useState } from 'react'
 
-type Props = { battle: Battle; send: (command: Command) => void }
+type Props = { battle: Battle; canFallBack: boolean; send: (command: Command) => void }
 
-export function BattleView({ battle, send }: Props) {
+export function BattleView({ battle, canFallBack, send }: Props) {
   const [chosenActor, setChosenActor] = useState('')
   const [kind, setKind] = useState<Action['kind'] | null>(null)
   const available = battle.allies.filter(a => a.hp > 0 && !battle.acted.includes(a.id))
@@ -60,7 +60,7 @@ export function BattleView({ battle, send }: Props) {
           <>
             <strong>{battle.result === 'victory' ? 'Victory' : 'Defeat'}</strong>
             {battle.result === 'defeat' && <button type="button" className="e-button e-primary" onClick={() => { setKind(null); send({ kind: 'retry' }) }}>Retry</button>}
-            {(battle.result === 'victory' || battle.input.id === 'defense') &&
+            {(battle.result === 'victory' || canFallBack) &&
               <button type="button" className="e-button e-primary" onClick={() => send({ kind: 'resolve' })}>
                 {battle.result === 'victory' ? 'Continue' : 'Fall back'}
               </button>}
