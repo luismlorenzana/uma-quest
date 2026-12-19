@@ -1,6 +1,7 @@
 import { resolve } from 'node:path'
 import { AuthModule, authMode } from '@luismlorenzana/uma-server/auth'
 import { PrivatePackModule, ReleaseProxyModule } from '@luismlorenzana/uma-server/content'
+import { ELARION_ART_PATH } from '@quest/domain/elarion'
 import { Module } from '@nestjs/common'
 import { ConfigModule, ConfigService } from '@nestjs/config'
 import { HealthController } from './health.controller'
@@ -18,7 +19,7 @@ import { FarmCheckController, httpPost, metadataToken, POSTER, TOKEN_SOURCE } fr
 export const PACK_ALLOW = [
   'traveler-keys/index.json', /traveler-keys\/(sets|pages|stills)\/[a-z0-9-]+\.[a-f0-9]{16}\.(json|webp)/,
   'elarion/index.json', /elarion\/releases\/[a-z][a-z0-9-]{0,63}\.[a-f0-9]{64}\.json/,
-  /elarion\/files\/campaign\.[a-f0-9]{64}\.json/,
+  /elarion\/files\/campaign\.[a-f0-9]{64}\.json/, ELARION_ART_PATH,
   'story/index.json', /story\/(cast|opening|world|chapters\/[a-z0-9.-]{1,64})\.[a-f0-9]{16}\.json/,
 ]
 

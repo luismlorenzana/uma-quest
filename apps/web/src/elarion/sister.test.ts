@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import {
-  districtLedger, districtOutcome, parseCampaignInput, readyChapters, replayBattle, resolveDialogue, sceneOf,
+  campaignPosition, districtLedger, districtOutcome, mapRoutes, parseCampaignInput, readyChapters, replayBattle, resolveDialogue, sceneOf,
   type Campaign, type Command,
 } from '@quest/domain/elarion'
 import { describe, expect, it } from 'vitest'
@@ -52,6 +52,11 @@ describe('the Two Banks campaign through the Elarion entry', () => {
       await act({ kind: 'resolve' })
     }
 
+    const start = campaignPosition(input, profile.campaign)
+    expect(start).toMatchObject({ district: 'river', place: 'mill-green' })
+    expect(mapRoutes(input, profile.campaign, start.map)).toContainEqual(expect.objectContaining({
+      id: 'lock', place: 'west-lock', shared: true, status: 'locked',
+    }))
     await rejected({ kind: 'chapter', id: 'ridge-plan' })
     await rejected({ kind: 'chapter', id: 'lock' })
     await act({ kind: 'chapter', id: 'river-plan' })
@@ -113,6 +118,11 @@ describe('the Two Banks campaign through the Elarion entry', () => {
     await rejected({ kind: 'book-date', date: 'fern', venue: 'river-inn' })
     await act({ kind: 'select-district', district: 'river' })
     const beforeDates = expeditionOf(profile.campaign)
+    const river = campaignPosition(input, profile.campaign)
+    expect(river.map.venues?.['river-inn']).toBe('alder-inn')
+    expect(mapRoutes(input, profile.campaign, river.map)).toContainEqual(expect.objectContaining({
+      id: 'lock', place: 'west-lock', shared: true, status: 'ready',
+    }))
     const book = { kind: 'book-date', date: 'fern', venue: 'river-inn' } as const
     const bookings = await Promise.all([saveExpeditionAction(profile, selected, book), saveExpeditionAction(profile, selected, book)])
     expect(bookings[0]).toEqual(bookings[1])
@@ -153,6 +163,8 @@ describe('the Two Banks campaign through the Elarion entry', () => {
     const frozen = profile.campaign.battle!.input
     expect(frozen.allies.map(a => [a.id, a.maxHp])).toEqual([['fern', 21], ['mica', 20], ['opal', 20]])
     expect(frozen.focus).toBe(3)
+    expect(frozen.encounter).toBe('river-lock')
+    expect(campaignPosition(input, profile.campaign)).toMatchObject({ place: 'west-lock', encounter: 'river-lock' })
     expect(frozen.preparation).toEqual({ district: 'river', project: 'scouts', company: 'wardens', vows: { fern: { vow: 100, rank: 1 } } })
     expect(profile.campaign.sister?.bonds).toEqual({ fern: { vow: 75, rank: 1 }, lark: { vow: 100, rank: 1 } })
     await act({ kind: 'fight', action: { actor: 'fern', kind: 'guard', target: 'fern' } })
@@ -164,7 +176,13 @@ describe('the Two Banks campaign through the Elarion entry', () => {
     expect((await readSelectedCampaign(source.client))?.ref).toEqual(replacement)
     profile = await loadProfile(profile.account, profile.id)
     expect(profile).toEqual(suspended)
-    expect((await readCampaignRelease(profile.ref, source.client)).ref).toEqual(ref)
+    const pinned = await readCampaignRelease(profile.ref, source.client)
+    expect(pinned.ref).toEqual(ref)
+    expect(pinned.input.presentation?.encounters?.['river-lock']).toEqual({ backdrop: 'ford', foes: { patrol: 'watch' } })
+    expect(campaignPosition(pinned.input, profile.campaign)).toMatchObject({ district: 'river', place: 'west-lock', encounter: 'river-lock' })
+    const { encounter: _oldEncounterId, ...oldInput } = frozen
+    expect(campaignPosition(pinned.input, { ...profile.campaign, battle: { ...profile.campaign.battle!, input: oldInput } }))
+      .toMatchObject({ district: 'river', place: 'west-lock', encounter: 'river-lock' })
     expect(profile.campaign.battle?.input).toEqual(frozen)
     await rejected({ kind: 'next-rest' })
     for (const actor of ['mica', 'opal']) await act({ kind: 'fight', action: { actor, kind: 'guard', target: actor } })
@@ -195,16 +213,21 @@ describe('the Two Banks campaign through the Elarion entry', () => {
     expect(profile.receipts.filter(receipt => receipt.kind === 'departure' && receipt.chapter === 'lock')).toEqual([
       expect.objectContaining({ vowSpent: { fern: 25 }, ref }),
     ])
-    expect(profile.campaign.sister?.district).toBe('river')
+    expect(campaignPosition(input, profile.campaign)).toMatchObject({ district: 'river', place: 'mill-green' })
     await rejected({ kind: 'chapter', id: 'ridge-return' })
     await act({ kind: 'chapter', id: 'river-return' })
     await act({ kind: 'skip' })
     await act({ kind: 'select-district', district: 'ridge' })
+    expect(campaignPosition(input, profile.campaign)).toMatchObject({ district: 'ridge', place: 'quarry-green' })
     await act({ kind: 'chapter', id: 'ridge-return' })
     await act({ kind: 'skip' })
     expect(profile.campaign.phase).toBe('complete')
 
+    const maps = input.presentation!.maps!
     const appended = source.stage('banks-followup', { ...input,
+      presentation: { ...input.presentation, maps: { ...maps,
+        ridge: { ...maps.ridge!, chapters: { ...maps.ridge!.chapters, followup: 'quarry-green' } },
+      } },
       chapters: { ...input.chapters, followup: { kind: 'scene', district: 'ridge', scene: 'followup', requires: ['ridge-return'] } },
       scenes: { ...input.scenes, followup: { name: 'New watch', steps: [{ text: 'The morning watch walks in.' }] } },
     }, ref, 'append-only-v1')

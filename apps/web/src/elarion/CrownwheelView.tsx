@@ -1,6 +1,8 @@
 import { crownDate, dateAvailable, socialContext, type Campaign, type CampaignInput, type Command, type DatePage } from '@quest/domain/elarion'
 
-export function CrownwheelView({ input, campaign, send }: { input: CampaignInput; campaign: Campaign; send: (command: Command) => void }) {
+import { ArtView } from './ArtView'
+
+export function CrownwheelView({ input, campaign, send, venue }: { input: CampaignInput; campaign: Campaign; send: (command: Command) => void; venue?: string }) {
   const context = socialContext(input, campaign)
   if (!context || input.schema !== 2) return null
   const { wheel } = context
@@ -13,12 +15,14 @@ export function CrownwheelView({ input, campaign, send }: { input: CampaignInput
 
   function words(page: DatePage) {
     return <div className="e-words" aria-live="polite">
+      {page.speaker && <ArtView binding={input.presentation?.actors?.[page.speaker]?.portrait} className="e-portrait" fallback />}
       {page.speaker && <span>{input.actors[page.speaker]?.name ?? input.speakers[page.speaker]}</span>}
       <p>{page.text}</p>
     </div>
   }
   return <section>
-    <h2>Crownwheel</h2>
+    <h2>{venue ? crownwheel.venues[venue]?.name ?? 'Crownwheel' : 'Crownwheel'}</h2>
+    <ArtView binding={input.presentation?.venues?.[booking?.venue ?? venue ?? '']} className="e-venue-picture" />
     <p>{day.season} {day.day} · {wheel.bell}{day.rest && ' · Rest day'}</p>
     {booking && event && place ? <section className="e-panel">
       <h3>{heroine(event.seat)} · {place.name}</h3>
@@ -46,7 +50,7 @@ export function CrownwheelView({ input, campaign, send }: { input: CampaignInput
     </section> : <>
       <div className="e-actions">
         {Object.entries(crownwheel.dates).flatMap(([id, route]) => route.venues
-          .filter(venue => dateAvailable(crownwheel, context, id, venue)).map(venue =>
+          .filter(placeId => (!venue || placeId === venue) && dateAvailable(crownwheel, context, id, placeId)).map(venue =>
             <button key={id + ':' + venue} className="e-button" type="button" onClick={() => send({ kind: 'book-date', date: id, venue })}>
               {heroine(route.seat)} · {crownwheel.venues[venue]!.name}
             </button>))}

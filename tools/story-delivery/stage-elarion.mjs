@@ -37,21 +37,26 @@ function writeSame(root, path, body) {
   } catch (error) {
     if (error?.code !== 'EEXIST') throw error
     inside(root, realpathSync(dest))
-    if (readFileSync(dest, 'utf8') !== body) throw new Error('Existing stage object differs: ' + path)
+    if (!readFileSync(dest).equals(Buffer.from(body))) throw new Error('Existing stage object differs: ' + path)
   }
 }
 
-function verifiedJson(file, body) {
+function verified(file, body) {
   const actual = measure(body)
   if (actual.bytes !== file.bytes || actual.sha256 !== file.sha256) throw new Error('Elarion readback mismatch: ' + file.path)
-  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.from(body)))
+  return Buffer.from(body)
 }
 
-const readPack = root => async file => {
+const verifiedJson = (file, body) => JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(verified(file, body)))
+
+const readLocal = (root, file) => {
   const path = realpathSync(resolve(root, file.path))
   inside(root, path)
-  return verifiedJson(file, readFileSync(path))
+  return readFileSync(path)
 }
+
+const readPack = root => async file => verifiedJson(file, readLocal(root, file))
+const verifyMedia = root => async file => { verified(file, readLocal(root, file)) }
 
 async function run() {
   const { values } = parseArgs({ options: {
@@ -59,6 +64,7 @@ async function run() {
     campaign: { type: 'string' },
     fixture: { type: 'boolean' },
     bindings: { type: 'string' },
+    'art-root': { type: 'string' },
     'source-sha256': { type: 'string' },
     out: { type: 'string' },
     current: { type: 'string' },
@@ -83,19 +89,23 @@ async function run() {
   const bindings = values.bindings ? measure(readFileSync(values.bindings)) : null
   const compiled = compileCampaignRelease(values.release, JSON.parse(raw.toString('utf8')), measure, adoptFrom)
 
-  const verify = readCandidate => verifyCampaignStage({
+  if (compiled.media.length && !values['art-root']) throw new Error('Elarion art needs --art-root')
+  const artRoot = values['art-root'] ? realpathSync(values['art-root']) : null
+  const verify = (readCandidate, verifyCandidateMedia) => verifyCampaignStage({
     candidate: compiled.pointer.selected,
     observedPointer: observedPointer(current),
-    expectedPrevious, retained, readCandidate, readRetained: readPack(current),
+    expectedPrevious, retained, readCandidate, readRetained: readPack(current), verifyCandidateMedia,
+    verifyRetainedMedia: verifyMedia(current),
   })
   const byPath = new Map(compiled.artifacts.map(item => [item.file.path, item.body]))
-  await verify(async file => verifiedJson(file, byPath.get(file.path)))
+  await verify(async file => verifiedJson(file, byPath.get(file.path)), artRoot ? verifyMedia(artRoot) : undefined)
 
   mkdirSync(values.out, { recursive: true })
   const out = realpathSync(values.out)
   if (relative(current, out) === '') throw new Error('Use a stage directory separate from the current content root')
+  for (const file of compiled.media) writeSame(out, file.path, verified(file, readLocal(artRoot, file)))
   for (const { file, body } of compiled.artifacts) writeSame(out, file.path, body)
-  const readback = await verify(readPack(out))
+  const readback = await verify(readPack(out), verifyMedia(out))
   const receipt = { schema: 1, lane: values.fixture ? 'fixture' : 'private-candidate', source, bindings, ...readback }
   writeSame(out, 'readback.json', JSON.stringify(receipt, null, 2) + '\n')
   writeSame(out, 'candidate-selection.json', JSON.stringify(compiled.pointer, null, 2) + '\n')

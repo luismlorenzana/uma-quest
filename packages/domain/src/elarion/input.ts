@@ -1,5 +1,6 @@
 import type { Ally, Foe, Objective } from './battle'
 import type { CrownwheelInput } from './crownwheel'
+import type { Presentation } from './presentation'
 import type { Dialogue } from './dialogue'
 
 export const CAMPAIGN_SCHEMA = 1
@@ -35,6 +36,7 @@ export type EncounterChapter = ChapterBase & Copy & { kind: 'encounter'; action:
 export type Chapter = SceneChapter | EncounterChapter
 export type CampaignInput = {
   name: string
+  presentation?: Presentation
   actors: Readonly<Record<string, Ally>>
   speakers: Readonly<Record<string, string>>
   seats: Readonly<Record<string, Seat>>

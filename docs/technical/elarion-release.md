@@ -21,6 +21,19 @@ Normal `road` and `expedition` nodes support a directly referenced encounter. `d
 
 Campaign schema 2 adds two independent district ledgers, shared departures, and the Crownwheel. Its version 3 save carries those records alongside the existing cursor and pinned battle. See the [sister district runtime and input contract](elarion-sisters.md).
 
+## Maps and presentation
+
+An optional `presentation` in either campaign schema binds art by stable ID. Schema-2 districts use their authored map when present. Older releases use a connected itinerary from their district labels. Flintmere keeps its original campaign screen. The campaign derives its location from the active chapter, captured encounter variant or saved district checkpoint. Both departures of a shared chapter have a local map route and a local return. The map's route and venue controls dispatch the same campaign and Crownwheel commands as the other views.
+
+| Binding | Contract |
+|---|---|
+| `maps[district]` | A starting place, connected roads between named places, and an optional map backdrop. Coordinates are whole percentages, with x from 10 to 90 and y from 14 to 86. Bind each local chapter and shared departure in `chapters`, each local venue and Hub in `venues`, and any variant-specific combat locations in `encounters`. |
+| `actors[actor]` | Optional `field`, `combat`, and `portrait` bindings. Named speakers outside the party can bind a portrait. A sprite can use `{ kind: "image", image }` or an ordered atlas binding with `{ kind, set, outfit, pages }`. |
+| `encounters[encounter]`, `venues[venue]` | An encounter can bind a backdrop and an image per foe ID within that encounter. A venue can bind a location image. |
+| `files[asset]` | An exact `PackFile` in `elarion/art/<id>.<sha256>.<json\|png\|webp>`. Every rendered asset resolves through the campaign in the expedition's pin. |
+
+The `field` atlas kind uses Platform's sprite set and the `traveler-keys` kind uses Quest's combat key set. Mirror the approved set JSON and the selected pages into Elarion's immutable asset namespace. The page IDs follow the set's page indices. The reader checks the outfit, page pin, and decoded page dimensions. Optional missing or unreadable visuals fall back to the standard silhouettes, map styling and battle labels. Shield counts, Broken state and victory or defeat come from the saved battle. Retry keeps the same encounter and formation. Older active saves derive their encounter from the pinned chapter and recorded preparation and choices.
+
 ## Wire contract and Q97 readback
 
 The owner-authenticated Quest content module reads these relative paths under `/api/content/`. Production uses the existing Quest content bucket. Local staging uses the ignored `content/` directory or `CONTENT_DIR`.
@@ -47,9 +60,33 @@ pnpm stories:stage-elarion --fixture --release rehearsal-v1 --current content/re
 
 Use `--campaign <file>` for a schema-validated campaign, optionally with `--source-sha256 <digest>` and `--bindings <file>` to record the original source and Story binding pins. For an existing selection, pass its expected pointer JSON file through `--expect`. An explicit `none` requires the snapshot's `elarion/index.json` to be absent. Pass each additional retained profile's pointer file with `--retain`. A declared `--adopt-from` is also read back from the current snapshot. Select its mapping with `--mapping identity-v1` or `--mapping append-only-v1`.
 
+When the campaign declares art, pass `--art-root` with the files under the exact `elarion/art/` paths. The current snapshot includes any media named by its retained releases.
+
 The command canonicalizes JSON object keys and preserves array order. It validates the graph, names each object by the SHA-256 of its UTF-8 bytes, checks the expected current pin and retained releases, and reads the staged manifest and payload back before producing the receipt. Existing hash-named objects can be reused when their bytes match. A missing file, wrong digest, invalid graph or stale selection fails staging. The candidate descriptor is `candidate-selection.json`, and `readback.json` records the candidate, verified prior and retained pins. The live Elarion and Concord indexes are read or published by their own workflows. Recheck the observed selection and retention at promotion against an authenticated current snapshot.
 
 The fixture tests feed the export's exact bytes through the authenticated game reader, switch the pointer in memory and reopen the retained predecessor. Story acceptance and standard Art approvals are separate inputs to the Q97 cutover gate.
+
+## Hosted publication
+
+Use the publisher with Quest content storage credentials. Its default bucket is `uma-quest-content`. Pass `--bucket` explicitly for an authorized review bucket. Keep the candidate and receipts in private local storage. Build the publisher and inspect the existing pointer before staging.
+
+```sh
+pnpm --filter @quest/domain build
+pnpm --filter @quest/api build
+node tools/story-delivery/publish-elarion.mjs inspect > content/expected.json
+node tools/story-delivery/publish-elarion.mjs stage --directory content/candidate --expect content/expected.json > content/staged.json
+```
+
+The expected selection includes the exact generation string and selected manifest pin. Stage verifies the local payload and media, reads back the current and retained releases, and uploads immutable objects conditionally with generation zero. A replay reuses existing objects whose bytes match. Stage checks the selection again and returns a receipt containing the candidate, predecessor, and any additional `--retain <pointer.json>` pins. Use the authenticated runtime reader to record candidate and predecessor readback before promotion. [Cloud Storage request preconditions](https://docs.cloud.google.com/storage/docs/request-preconditions)
+
+Promotion requires two separate private approval records from their authorized handbacks. Both carry `schema: 1`, `decision: "approved"`, an authority's `receipt` ID, the exact staged `candidate` AuthoredRef, and the compiled `campaignSha256`. The Story record has `scope: "story"`. The Art record has `scope: "standard-art"` and an `assets` object mapping each candidate media path to its full SHA-256. Approvals describe the exact compiled pack after binding. Stage receipts report storage verification. Keep the source receipt and any approved fallback decisions alongside the approval records.
+
+```sh
+node tools/story-delivery/publish-elarion.mjs promote --receipt content/staged.json --story-approval content/story-approved.json --art-approval content/art-approved.json > content/promoted.json
+node tools/story-delivery/publish-elarion.mjs rollback --receipt content/promoted.json > content/rollback.json
+```
+
+Promotion rechecks the candidate and retained files, verifies both approvals and changes only `elarion/index.json` through the expected generation. Its receipt records both approval IDs and reads back the selected manifest pin and new generation. Rollback requires that exact promoted selection and generation and verifies the prior manifest, campaign, and media before restoring them. A first-publish rollback restores the absent pointer. Immutable objects remain available for pinned saves and Concord keeps its separate content pointer. Reopen the new and retained pins through the authenticated normal entry to complete the live cutover receipt.
 
 ## Profile ownership and resume
 

@@ -1,9 +1,11 @@
-import { GIFT_LABEL, OBJECTIVE, targetsOf, TECHNIQUE_LABEL, vowPerks, WEAPON_LABEL, type Action, type Battle, type Command } from '@quest/domain/elarion'
+import { GIFT_LABEL, OBJECTIVE, targetsOf, TECHNIQUE_LABEL, vowPerks, WEAPON_LABEL, type Action, type Battle, type Command, type Presentation } from '@quest/domain/elarion'
 import { useState } from 'react'
+import { ArtView } from './ArtView'
 
-type Props = { battle: Battle; canFallBack: boolean; send: (command: Command) => void }
+type Props = { battle: Battle; location: string; canFallBack: boolean; send: (command: Command) => void;
+  presentation?: Presentation; art?: NonNullable<Presentation['encounters']>[string] }
 
-export function BattleView({ battle, canFallBack, send }: Props) {
+export function BattleView({ battle, location, presentation, art, canFallBack, send }: Props) {
   const [chosenActor, setChosenActor] = useState('')
   const [kind, setKind] = useState<Action['kind'] | null>(null)
   const available = battle.allies.filter(a => a.hp > 0 && !battle.acted.includes(a.id))
@@ -21,18 +23,20 @@ export function BattleView({ battle, canFallBack, send }: Props) {
   return (
     <section className="e-battle" aria-label="Battle">
       <div className="e-battle-status">
-        <strong>Round {battle.round}</strong>
+        <strong>{location} · Round {battle.round}</strong>
         {objective.kind === 'hold' && <span>{objective.name} · {battle.objectiveHp}/{objective.hp} · Hold {objective.rounds} rounds</span>}
         <span>Focus {battle.focus}/3</span>
       </div>
       <div className="e-foes" aria-label="Enemies">
+        <ArtView binding={art?.backdrop} className="e-combat-backdrop" />
         {battle.input.foes.map((foe, i) => {
           const hp = battle.foes[i]?.hp ?? 0
           const shield = battle.foes[i]?.shield ?? 0
           const intent = battle.intents.find(x => x.foe === foe.id)
           return (
             <button type="button" className="e-enemy e-button" key={foe.id} disabled={!targets.includes(foe.id)} onClick={() => act(foe.id)}
-              aria-label={foe.name + ', ' + hp + ' health'}>
+              data-broken={hp > 0 && shield === 0} aria-label={foe.name + ', ' + hp + ' health'}>
+              <ArtView binding={art?.foes?.[foe.id]} className="e-combat-figure" fallback />
               <strong>{foe.name}</strong>
               <meter aria-label={foe.name + ' health'} min={0} max={foe.maxHp} value={hp} />
               <span>{hp === 0 ? 'Down' : (shield === 0 ? 'Broken' : shield + ' shield · ' + WEAPON_LABEL[foe.weak])}</span>
@@ -51,6 +55,8 @@ export function BattleView({ battle, canFallBack, send }: Props) {
             <button type="button" key={ally.id} className="e-button" aria-pressed={!kind && actor?.id === ally.id}
               data-target={targeting} disabled={kind ? !targeting : !ready || !!battle.result}
               onClick={() => { if (kind) act(ally.id); else setChosenActor(ally.id) }}>
+              <ArtView binding={presentation?.actors?.[ally.id]?.combat} pose={hp === 0 ? 'down' : battle.result === 'victory' ? 'victory' : 'ready'}
+                className="e-combat-figure" fallback />
               <strong>{ally.name}</strong><span>{hp}/{ally.maxHp}{hp > 0 && !ready ? ' · Acted' : ''}{perks > 0 ? ' · Vow ' + perks : ''}</span>
             </button>
           )

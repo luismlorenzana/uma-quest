@@ -2,11 +2,13 @@
 import { useAuth } from '@luismlorenzana/uma-kit/auth'
 import { TurnedStage, type StageLayout } from '@luismlorenzana/uma-stage'
 import {
-  advancingDate, battleFor, canEditLoadouts, canStart, COMPANY_IDS, currentEncounter, districtChapters, districtLedger, districtOutcome, GIFT_LABEL, partyOf, PROJECT_IDS,
+  advancingDate, battleFor, campaignPosition, canEditLoadouts, canStart, COMPANY_IDS, currentEncounter, districtChapters, districtLedger, districtOutcome, GIFT_LABEL, partyOf, PROJECT_IDS,
   sceneOf, TECHNIQUE_LABEL, TECHNIQUES, usesFord, WEAPON_LABEL, WEAPONS, type Campaign, type CampaignInput, type Command,
   type District as DistrictData, type EncounterChapter, type Technique, type Weapon,
 } from '@quest/domain/elarion'
 import { useRef, useState } from 'react'
+import { ArtView, ElarionPresentation } from './ArtView'
+import { DistrictMapView } from './DistrictMapView'
 import { BattleView } from './BattleView'
 import { Conversation, ConversationReplay } from './Conversation'
 import { CrownwheelView } from './CrownwheelView'
@@ -23,7 +25,7 @@ function ElarionScreen({ account, layout }: { account: string; layout: StageLayo
   const [session, setSession] = useState<ExpeditionSession | null>(null)
   const insets = layout.insets
   return <main className="e-shell" style={{ paddingTop: insets.top, paddingRight: insets.right, paddingBottom: insets.bottom, paddingLeft: insets.left }}>
-    {session ? <Expedition session={session} close={() => setSession(null)} /> : <ElarionEntry account={account} open={setSession} />}
+    {session ? <ElarionPresentation release={session.release}><Expedition session={session} close={() => setSession(null)} /></ElarionPresentation> : <ElarionEntry account={account} open={setSession} />}
   </main>
 }
 
@@ -32,14 +34,15 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
-  const [page, setPage] = useState<'campaign' | 'party' | 'journal' | 'wheel'>(
+  const [page, setPage] = useState<'campaign' | 'party' | 'journal' | 'wheel' | 'map'>(
     session.profile.campaign.sister && advancingDate(session.profile.campaign.sister.wheel) ? 'wheel' : 'campaign',
   )
+  const [venue, setVenue] = useState<string>()
   const [replay, setReplay] = useState<string | null>(null)
   const campaign = profile.campaign
   const { input } = session.release
-  const chapter = campaign.chapter && input.chapters[campaign.chapter]
-  const district = (campaign.sister && input.districts[campaign.sister.district]) || (chapter && input.districts[chapter.district]) || Object.values(input.districts)[0]!
+  const position = campaignPosition(input, campaign)
+  const district = input.districts[position.district]!
   const mission = currentEncounter(input, campaign)
 
   function send(command: Command) {
@@ -54,14 +57,21 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
   }
 
   const panel = { input, campaign, send }
+  const map = (resumeBattle?: () => void) => <DistrictMapView key={position.district + ':' + position.place} {...panel} position={position}
+    openVenue={id => { setVenue(id); setPage('wheel') }} resumeBattle={resumeBattle} />
+  const battleArt = position.encounter ? input.presentation?.encounters?.[position.encounter] : undefined
   return <>
     <header className="e-header">
       <button type="button" className="e-button" onClick={close} disabled={busy}>‹ Campaigns</button>
       <div><h1>{input.name}</h1><span>{releaseLabel(profile.ref)}</span></div>
-      {campaign.phase !== 'battle' && <nav aria-label="Expedition views">
+      {campaign.battle ? <nav aria-label="Battle views">
+        <button type="button" className="e-button" onClick={() => setPage(page === 'map' ? 'campaign' : 'map')}>
+          {page === 'map' ? 'Resume battle' : 'District map'}
+        </button>
+      </nav> : <nav aria-label="Expedition views">
         <button type="button" className="e-button" aria-pressed={page === 'campaign'} onClick={() => setPage('campaign')}>Campaign</button>
         <button type="button" className="e-button" aria-pressed={page === 'party'} onClick={() => setPage('party')}>Party</button>
-        {campaign.sister && campaign.phase !== 'scene' && <button type="button" className="e-button" aria-pressed={page === 'wheel'} onClick={() => setPage('wheel')}>Crownwheel</button>}
+        {campaign.sister && campaign.phase !== 'scene' && <button type="button" className="e-button" aria-pressed={page === 'wheel'} onClick={() => { setVenue(undefined); setPage('wheel') }}>Crownwheel</button>}
         <button type="button" className="e-button" aria-pressed={page === 'journal'} onClick={() => { setPage('journal'); setReplay(null) }}>Journal</button>
       </nav>}
     </header>
@@ -72,8 +82,10 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
           aria-pressed={campaign.sister?.district === id} onClick={() => send({ kind: 'select-district', district: id })}>{place.name}</button>)}
         {campaign.chapter && page === 'campaign' && <button type="button" className="e-button" onClick={() => send({ kind: 'itinerary' })}>Itinerary</button>}
       </div>}
-      {campaign.phase === 'battle' && campaign.battle ? <BattleView battle={campaign.battle} canFallBack={mission?.rule === 'defense'} send={send} />
-        : page === 'wheel' ? <CrownwheelView {...panel} />
+      {campaign.phase === 'battle' && campaign.battle ? (page === 'map' ? map(() => setPage('campaign'))
+        : <BattleView battle={campaign.battle} canFallBack={mission?.rule === 'defense'} send={send}
+          location={position.map.places[position.place]!.name} presentation={input.presentation} art={battleArt} />)
+        : page === 'wheel' ? <CrownwheelView {...panel} venue={venue} />
         : page === 'party' ? <Party {...panel} district={district} />
         : page === 'journal' ? (
           replay ? <ConversationReplay key={replay} input={input} scene={sceneOf(input, replay)} choices={campaign.choices} close={() => setReplay(null)} />
@@ -84,7 +96,10 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
             </div>}</section>
         ) : campaign.phase === 'scene' && campaign.scene ? (
           <Conversation input={input} scene={sceneOf(input, campaign.scene)} cursor={campaign.cursor} choices={campaign.choices} send={send} />
-        ) : campaign.phase === 'openings' || campaign.phase === 'chapters' ? <ChapterPicker {...panel} />
+        ) : campaign.sister && (campaign.phase === 'chapters' || campaign.phase === 'complete') ? <>
+          {map()}
+          {campaign.phase === 'complete' && <p className="e-place-tag">{district.completion.name}</p>}
+        </> : campaign.phase === 'openings' || campaign.phase === 'chapters' ? <ChapterPicker {...panel} />
         : (
           <div className="e-district-layout">
             <District {...panel} district={district} />
@@ -140,6 +155,7 @@ function Party({ input, campaign, send, district }: PanelProps & { district: Dis
       const bond = campaign.sister?.bonds[a.id]
       const route = input.schema === 2 && Object.values(input.crownwheel.dates).find(entry => input.seats[entry.seat]?.actor === a.id)
       return <section key={a.id} className="e-panel">
+        <ArtView binding={input.presentation?.actors?.[a.id]?.portrait} className="e-portrait" fallback />
         <h3>{a.name}</h3><p className="e-muted">{GIFT_LABEL[a.gift]}</p>
         {campaign.sister && <p>Vow {bond?.vow ?? 0}/100{bond && ' · Rank ' + bond.rank}</p>}
         {bond && route && <p className="e-muted">{route.perks[bond.rank - 1]}</p>}

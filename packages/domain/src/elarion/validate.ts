@@ -1,3 +1,4 @@
+import { ELARION_ART_PATH, visitsDistrict } from './presentation'
 import { OBJECTIVE, TECHNIQUES, WEAPONS } from './battle'
 import { CAMPAIGN_SCHEMA, COMPANY_IDS, PROJECT_IDS, SISTER_SCHEMA, partyOf, type CampaignInput, type EncounterChapter } from './input'
 
@@ -299,10 +300,107 @@ function checkGraph(input: CampaignInput) {
   }
 }
 
+function checkPresentation(input: CampaignInput, value: unknown) {
+  const spec = object(value, 'presentation', ['maps', 'files', 'actors', 'encounters', 'venues'])
+  const files = spec.files === undefined ? {} : object(spec.files, 'presentation.files')
+  const paths = new Set<string>()
+  for (const [key, raw] of entries(files, 'presentation.files', 0)) {
+    const file = object(raw, key, ['path', 'bytes', 'sha256'])
+    if (typeof file.path !== 'string' || !ELARION_ART_PATH.test(file.path) || typeof file.sha256 !== 'string'
+      || file.path.split('.').at(-2) !== file.sha256) fail(key, 'expected a hash-named Elarion art file')
+    integer(file.bytes, key + '.bytes', 1, 16_000_000)
+    if (paths.has(file.path)) fail(key, 'duplicate art file path')
+    paths.add(file.path)
+  }
+  const pathOf = (asset: unknown, at: string) => (files[link(files, asset, at)] as { path: string }).path
+  const image = (asset: unknown, at: string) => {
+    if (pathOf(asset, at).endsWith('.json')) fail(at, 'expected an image asset')
+  }
+  const sprite = (value: unknown, at: string, format: 'field' | 'traveler-keys') => {
+    const row = object(value, at, ['kind', 'image', 'set', 'outfit', 'pages'])
+    if (oneOf(row.kind, ['image', format], at + '.kind') === 'image') {
+      object(row, at, ['kind', 'image'])
+      return image(row.image, at)
+    }
+    object(row, at, ['kind', 'set', 'outfit', 'pages'])
+    integer(row.outfit, at + '.outfit', 1, Number.MAX_SAFE_INTEGER)
+    if (!pathOf(row.set, at).endsWith('.json')) fail(at, 'expected a sprite set')
+    for (const asset of ids(row.pages, at + '.pages', 1, 32)) image(asset, at)
+  }
+  const optionalEntries = (value: unknown, at: string) => value === undefined ? [] : entries(value, at, 0)
+  for (const [actor, value] of optionalEntries(spec.actors, 'actor art')) {
+    const at = 'art for ' + actor
+    const row = object(value, at, ['field', 'combat', 'portrait'])
+    if (!Object.hasOwn(input.actors, actor)) {
+      link(input.speakers, actor, at)
+      object(row, at, ['portrait'])
+    }
+    if (row.field !== undefined) sprite(row.field, at + '.field', 'field')
+    if (row.combat !== undefined) sprite(row.combat, at + '.combat', 'traveler-keys')
+    if (row.portrait !== undefined) image(row.portrait, at + '.portrait')
+  }
+  for (const [key, value] of optionalEntries(spec.encounters, 'encounter art')) {
+    const encounter = input.encounters[link(input.encounters, key, 'encounter art')]!
+    const row = object(value, key, ['backdrop', 'foes'])
+    if (row.backdrop !== undefined) image(row.backdrop, key + '.backdrop')
+    for (const [foe, asset] of optionalEntries(row.foes, key + '.foes')) {
+      if (!encounter.foes.some(enemy => enemy.id === foe)) fail(key, 'art names a foe outside the encounter')
+      image(asset, key + '.' + foe)
+    }
+  }
+  const venues = input.schema === SISTER_SCHEMA ? input.crownwheel.venues : {}
+  for (const [venue, art] of optionalEntries(spec.venues, 'venue art')) {
+    link(venues, venue, 'venue art')
+    image(art, venue + '.backdrop')
+  }
+  for (const [district, value] of optionalEntries(spec.maps, 'district maps')) {
+    const at = 'map ' + link(input.districts, district, 'district maps')
+    const map = object(value, at, ['places', 'start', 'roads', 'chapters', 'encounters', 'venues', 'backdrop'])
+    const places = object(map.places, at + '.places')
+    for (const [place, spot] of entries(places, at + '.places')) {
+      const point = object(spot, place, ['name', 'x', 'y'])
+      text(point.name, place)
+      integer(point.x, place + '.x', 10, 90)
+      integer(point.y, place + '.y', 14, 86)
+    }
+    const start = link(places, map.start, at + '.start')
+    const roads = list(map.roads, at + '.roads', 0, 256).map(raw => {
+      const road = ids(raw, at + '.road', 2, 2)
+      return road.map(place => link(places, place, at + '.road'))
+    })
+    const seen = new Set([start])
+    for (const _place of Object.keys(places)) {
+      for (const [from, to] of roads) if (seen.has(from!) || seen.has(to!)) { seen.add(from!); seen.add(to!) }
+    }
+    if (seen.size !== Object.keys(places).length) fail(at, 'disconnected place')
+    const local = Object.entries(input.chapters).filter(([, chapter]) => visitsDistrict(chapter, district))
+    const chapters = object(map.chapters, at + '.chapters', local.map(([id]) => id))
+    const variants = new Set<string>()
+    for (const [id, chapter] of local) {
+      link(places, chapters[id], at + '.' + id)
+      if (chapter.kind === 'encounter') {
+        if (chapter.rule === 'shared') variants.add(chapter.departures[district]!.encounter)
+        else {
+          const row = chapter as unknown as Record<string, string>
+          for (const field of routes[chapter.rule]) variants.add(row[field]!)
+        }
+      }
+    }
+    for (const [encounter, place] of optionalEntries(map.encounters, at + '.encounters')) {
+      if (!variants.has(encounter)) fail(at, 'encounter belongs to another map')
+      link(places, place, at + '.' + encounter)
+    }
+    const localVenues = Object.entries(venues).filter(([, venue]) => venue.kind === 'hub' || venue.district === district)
+    const placedVenues = map.venues === undefined ? {} : object(map.venues, at + '.venues', localVenues.map(([id]) => id))
+    for (const [venue] of localVenues) link(places, placedVenues[venue], at + '.' + venue)
+    if (map.backdrop !== undefined) image(map.backdrop, at + '.backdrop')
+  }
+}
+
 export function parseCampaignInput(value: unknown): CampaignInput {
   const root = object(value, 'campaign')
   if (root.schema !== CAMPAIGN_SCHEMA && root.schema !== SISTER_SCHEMA) fail('campaign', 'unsupported schema')
-  object(root, 'campaign', ['schema', 'name', 'actors', 'speakers', 'seats', 'districts', 'scenes', 'chapters', 'encounters', 'projects', 'companies',
+  object(root, 'campaign', ['schema', 'name', 'actors', 'speakers', 'seats', 'districts', 'scenes', 'chapters', 'encounters', 'projects', 'companies', 'presentation',
     ...(root.schema === SISTER_SCHEMA ? ['startDistrict', 'crownwheel'] : [])])
   text(root.name, 'campaign.name')
   const actors = object(root.actors, 'actors')
@@ -370,5 +468,6 @@ export function parseCampaignInput(value: unknown): CampaignInput {
 
   const input = value as CampaignInput
   checkGraph(input)
+  if (root.presentation !== undefined) checkPresentation(input, root.presentation)
   return input
 }

@@ -190,17 +190,21 @@ export function usesFord(input: CampaignInput, c: Campaign, district = c.sister?
     || (ledger.assaultCompany === 'riders' && (districtOutcome(input, c, district) === 'ford' || ledger.defense === 'evacuated'))
 }
 
+export function encounterSelection(input: CampaignInput, c: Campaign, chapter: EncounterChapter, district: string): string {
+  const ledger = districtLedger(c, district)
+  switch (chapter.rule) {
+    case 'district': return districtOutcome(input, c, district) === 'stores' ? chapter.stores : chapter.ford
+    case 'defense': return ledger.defenseOrder === 'hold' ? chapter.hold : chapter.escort
+    case 'assault': return usesFord(input, c, district) ? chapter.ford : chapter.road
+    case 'shared': return chapter.departures[district]!.encounter
+    default: return chapter.encounter
+  }
+}
+
 export function battleFor(input: CampaignInput, c: Campaign, id: string, chapter: EncounterChapter): BattleInput {
   const district = chapter.rule === 'shared' ? c.sister!.district : chapter.district
   const ledger = districtLedger(c, district)
-  let encounterId: string
-  switch (chapter.rule) {
-    case 'district': encounterId = districtOutcome(input, c, district) === 'stores' ? chapter.stores : chapter.ford; break
-    case 'defense': encounterId = ledger.defenseOrder === 'hold' ? chapter.hold : chapter.escort; break
-    case 'assault': encounterId = usesFord(input, c, district) ? chapter.ford : chapter.road; break
-    case 'shared': encounterId = chapter.departures[district]!.encounter; break
-    default: encounterId = chapter.encounter
-  }
+  const encounterId = encounterSelection(input, c, chapter, district)
   const spec = input.encounters[encounterId]!
   const deployed = chapter.rule === 'shared'
     ? chapter.departures[district]!.seats.map(seat => input.actors[input.seats[seat]!.actor]!)
@@ -209,7 +213,7 @@ export function battleFor(input: CampaignInput, c: Campaign, id: string, chapter
     const bond = c.sister?.bonds[a.id]
     return { ...a, ...c.loadouts[a.id], maxHp: a.maxHp + (bond?.vow === VOW_MAX ? bond.rank : 0) }
   })
-  const battle: BattleInput = { version: FIGHT_VERSION, id, allies, foes: spec.foes, focus: 1, objective: spec.objective }
+  const battle: BattleInput = { version: FIGHT_VERSION, id, encounter: encounterId, allies, foes: spec.foes, focus: 1, objective: spec.objective }
   if (chapter.rule === 'defense' && battle.objective.kind === 'hold') {
     const hold = ledger.defenseOrder === 'hold'
     const works = ledger.project === 'bridge' && !hold ? 7 : ledger.project === 'infirmary' && hold ? 5 : 0

@@ -4,12 +4,13 @@ import {
 } from '@quest/domain/elarion'
 import type { PackFile } from '@quest/domain'
 import { CONTENT } from '../content/client'
+import { TWO_BANKS_PRESENTATION } from './fixture-art'
 
 export interface ElarionFiles { pack(path: string, file?: PackFile): Promise<Uint8Array> }
 export type LoadedRelease = { ref: ContentRef; input: CampaignInput; adoptFrom?: CampaignAdoption }
 export const FLINTMERE: LoadedRelease = { ref: FLINTMERE_REF, input: parseCampaignInput(FLINTMERE_V1) }
 
-export const TWO_BANKS: LoadedRelease = { ref: TWO_BANKS_REF, input: parseCampaignInput(TWO_BANKS_V1) }
+export const TWO_BANKS: LoadedRelease = { ref: TWO_BANKS_REF, input: parseCampaignInput({ ...TWO_BANKS_V1, presentation: TWO_BANKS_PRESENTATION }) }
 
 const json = (bytes: Uint8Array, max: number): unknown => {
   if (bytes.byteLength > max) throw new Error('Elarion file exceeds its size limit')
@@ -43,7 +44,7 @@ function equal(a: unknown, b: unknown): boolean {
     && left.every(([key, value]) => Object.hasOwn(right, key) && equal(value, right[key]))
 }
 
-function rulesOf({ name: _name, scenes: _scenes, ...rules }: CampaignInput) {
+function rulesOf({ name: _name, scenes: _scenes, presentation: _presentation, ...rules }: CampaignInput) {
   return rules
 }
 

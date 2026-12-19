@@ -1,5 +1,6 @@
 import { resolveDialogue, type CampaignInput, type Choices, type Command, type Scene } from '@quest/domain/elarion'
 import { useState } from 'react'
+import { ArtView } from './ArtView'
 
 type Props = {
   input: CampaignInput
@@ -11,7 +12,10 @@ type Props = {
 
 function Words({ input, speaker, text }: { input: CampaignInput; speaker?: string; text: string }) {
   const name = speaker && (input.actors[speaker]?.name ?? input.speakers[speaker])
-  return <div className="e-words" aria-live="polite">{name && <span>{name}</span>}<p>{text}</p></div>
+  return <div className="e-words" aria-live="polite">
+    {speaker && <ArtView binding={input.presentation?.actors?.[speaker]?.portrait} className="e-portrait" fallback />}
+    {name && <span>{name}</span>}<p>{text}</p>
+  </div>
 }
 
 export function Conversation({ input, scene, choices, cursor, send }: Props) {
