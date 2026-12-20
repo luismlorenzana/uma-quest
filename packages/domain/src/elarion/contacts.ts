@@ -1,7 +1,7 @@
 import type { Campaign } from './campaign'
 import { advancingDate } from './crownwheel'
 import { stepDialogue, type DialogueCommand, type DialogueCursor } from './dialogue'
-import { availableDistricts, partyOf, type CampaignInput, type EncounterChapter, type Scene } from './input'
+import { availableDistricts, fighterAt, partyOf, type CampaignInput, type EncounterChapter, type Scene } from './input'
 
 type Visit = Scene & { requires: readonly string[] }
 export type Contact = {
@@ -38,7 +38,7 @@ export function contactsOf(input: CampaignInput): ContactTable {
 }
 
 export function contactActor(input: CampaignInput, contact: Contact) {
-  return input.actors[input.seats[contact.seat]!.actor]!
+  return fighterAt(input, contact.seat)
 }
 
 export function contactScene(contact: Contact, event: string): Visit | undefined {
@@ -132,7 +132,7 @@ export function formationOptions(input: CampaignInput, campaign: Campaign, chapt
 export function formationOf(input: CampaignInput, campaign: Campaign, chapter: EncounterChapter, district: string, id: string) {
   const seats = chapter.rule === 'shared' ? chapter.departures[district]!.seats : input.districts[district]!.seats
   const picks = formationOptions(input, campaign, id, district)
-  return seats.map(seat => picks.find(option => option.seat === seat && option.selected)?.actor ?? input.actors[input.seats[seat]!.actor]!)
+  return seats.map(seat => picks.find(option => option.seat === seat && option.selected)?.actor ?? fighterAt(input, seat))
 }
 
 export function applyContact(input: CampaignInput, campaign: Campaign, command: ContactCommand | DialogueCommand): ContactState | null {

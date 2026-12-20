@@ -559,6 +559,15 @@ function checkPresentation(input: CampaignInput, value: unknown) {
   }
 }
 
+const BATTLE_FIELDS = ['maxHp', 'weapon', 'gift', 'technique'] as const
+
+function checkFighter(value: Record<string, unknown>, at: string) {
+  integer(value.maxHp, at + '.maxHp')
+  oneOf(value.weapon, WEAPONS, at)
+  oneOf(value.gift, gifts, at)
+  oneOf(value.technique, TECHNIQUES, at)
+}
+
 export function parseCampaignInput(value: unknown): CampaignInput {
   const root = object(value, 'campaign')
   if (root.schema !== CAMPAIGN_SCHEMA && root.schema !== SISTER_SCHEMA) fail('campaign', 'unsupported schema')
@@ -567,20 +576,21 @@ export function parseCampaignInput(value: unknown): CampaignInput {
   text(root.name, 'campaign.name')
   const actors = object(root.actors, 'actors')
   for (const [key, value] of entries(actors, 'actors')) {
-    const actor = object(value, key, ['id', 'name', 'maxHp', 'weapon', 'gift', 'technique'])
+    const actor = object(value, key, ['id', 'name', ...BATTLE_FIELDS])
     if (actor.id !== key || key === OBJECTIVE) fail(key, 'actor ID must match its record key and cannot be objective')
     text(actor.name, key + '.name')
-    integer(actor.maxHp, key + '.maxHp')
-    oneOf(actor.weapon, WEAPONS, key)
-    oneOf(actor.gift, gifts, key)
-    oneOf(actor.technique, TECHNIQUES, key)
+    checkFighter(actor, key)
   }
   for (const [key, name] of entries(root.speakers, 'speakers', 0)) {
     if (Object.hasOwn(actors, key)) fail(key, 'speaker ID is already an actor')
     text(name, key)
   }
   const seats = object(root.seats, 'seats')
-  for (const [key, value] of entries(seats, 'seats')) link(actors, object(value, key, ['actor']).actor, key + '.actor')
+  for (const [key, value] of entries(seats, 'seats')) {
+    const seat = object(value, key, ['actor', 'battle'])
+    link(actors, seat.actor, key + '.actor')
+    if (seat.battle !== undefined) checkFighter(object(seat.battle, key + '.battle', BATTLE_FIELDS), key + '.battle')
+  }
   const districts = object(root.districts, 'districts')
   const occupied = new Set<string>()
   if (root.schema === SISTER_SCHEMA) {

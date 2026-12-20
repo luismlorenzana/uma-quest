@@ -21,7 +21,7 @@ export type District = {
   places: { village: string; crossing: string; keep: string; neighbor: string; source: string }
   completion: Copy
 }
-export type Seat = { actor: string }
+export type Seat = { actor: string; battle?: Omit<Ally, 'id' | 'name'> }
 export type CampaignWave = { districts: readonly [string, string]; after: readonly string[] }
 export type Encounter = { foes: readonly Foe[]; objective: Objective }
 type ChapterBase = { district: string; requires: readonly string[] }
@@ -63,8 +63,14 @@ export function availableDistricts(input: CampaignInput, progress: { read: reado
   return districts
 }
 
+export function fighterAt(input: CampaignInput, id: string): Ally {
+  const seat = input.seats[id]!
+  const actor = input.actors[seat.actor]!
+  return seat.battle ? { ...actor, ...seat.battle } : actor
+}
+
 export function partyOf(input: CampaignInput, district: District): Ally[] {
-  return district.seats.map(seat => input.actors[input.seats[seat]!.actor]!)
+  return district.seats.map(seat => fighterAt(input, seat))
 }
 
 export function sceneOf(input: CampaignInput, chapter: string): Scene {

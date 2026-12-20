@@ -42,7 +42,9 @@ function kingdom() {
   }
   const homeSeat = 'wave2-ginger'
   // The home role uses the same actor. The old host place remains the generic map's neighbor.
-  candidate.seats[homeSeat] = { actor: 'juniper' }
+  Object.assign(candidate.seats, { [homeSeat]: {
+    actor: 'juniper', battle: { maxHp: 25, weapon: 'blade', gift: 'shelter', technique: 'ward' },
+  } })
   const host = { ...candidate.contacts!.juniper!, place: 'neighbor', homeSeat }
   const { contacts: _contacts, ...built } = candidate
   return { ...built, contacts: { juniper: host } }
@@ -69,7 +71,7 @@ describe('authored kingdom runway', () => {
     expect(Object.keys(carried.sister!.ledgers)).toHaveLength(8)
     expect(availableDistricts(next, carried)).toEqual(['river', 'ridge'])
     expect(applyCommand(next, carried, { kind: 'select-district', district: 'wave2-ridge' })).toBe(carried)
-    expect(districtRoster(next, carried, 'river').filter(actor => actor.id === 'juniper')).toHaveLength(1)
+    expect(districtRoster(next, carried, 'river').find(actor => actor.id === 'juniper')).toMatchObject({ maxHp: 20, technique: 'lunge' })
     expect(formationOptions(next, carried, 'lock', 'river')).toMatchObject([{ selected: true }])
 
     const oneReturn = { ...carried, read: ['river-return'] }
@@ -77,7 +79,8 @@ describe('authored kingdom runway', () => {
     const both = { ...oneReturn, read: ['river-return', 'ridge-return'] }
     const home = applyCommand(next, both, { kind: 'select-district', district: 'wave2-ridge' })
     expect(home.sister?.district).toBe('wave2-ridge')
-    expect(districtRoster(next, home, 'wave2-ridge').filter(actor => actor.id === 'juniper')).toHaveLength(1)
+    const fixed = districtRoster(next, home, 'wave2-ridge').filter(actor => actor.id === 'juniper')
+    expect(fixed).toMatchObject([{ maxHp: 25, technique: 'ward' }])
     expect(districtRoster(next, home, 'river').some(actor => actor.id === 'juniper')).toBe(false)
     expect(formationOptions(next, home, 'lock', 'river')).toEqual([])
     expect(home.sister?.bonds).toEqual(campaign.sister.bonds)
@@ -87,6 +90,10 @@ describe('authored kingdom runway', () => {
     expect(districtChapters(next, beforeLock)).toContain('wave2-lock')
     expect(districtChapters(next, beforeLock)).not.toContain('lock')
     expect(applyCommand(next, beforeLock, { kind: 'select-district', district: 'wave4-river' })).toBe(beforeLock)
+    const third = { ...home, read: [...home.read, 'wave2-river-return', 'wave2-ridge-return'] }
+    expect(availableDistricts(next, third)).toHaveLength(6)
+    const fourth = { ...third, read: [...third.read, 'wave3-river-return', 'wave3-ridge-return'] }
+    expect(availableDistricts(next, fourth)).toHaveLength(8)
   })
 
   it('rejects a compiled kingdom volume above the campaign byte cap', () => {
