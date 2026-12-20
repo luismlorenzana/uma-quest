@@ -108,6 +108,11 @@ describe('pinned standard sprite readers', () => {
     const frame = await artFrame({ files }, binding, 'guard', read(weapons))
     expect(frame.layers?.map(layer => layer.file)).toEqual([page, page, weapon, page])
     expect(frame.layers?.[2]).toMatchObject({ at: grip, turn: { angle: 0.5, grip } })
+    const bow = await artFrame({ files }, binding, 'guard', file => {
+      if (file === armSet) throw new Error('The mismatched weapon atlas must not be requested')
+      return read(weapons)(file)
+    }, 'bow')
+    expect(bow.layers?.map(layer => layer.file)).toEqual([page, page])
     await expect(artFrame({ files }, binding, 'guard', read({ ...weapons, pages: [atlas] })))
       .rejects.toThrow('atlas does not match')
   })

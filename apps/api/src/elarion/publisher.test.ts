@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { compileCampaignRelease, ELARION_POINTER, TWO_BANKS_V1 } from '@quest/domain/elarion'
+import { compileCampaignRelease, ELARION_POINTER, parseCampaignInput, presentationReview, TWO_BANKS_V1 } from '@quest/domain/elarion'
 import { describe, expect, it } from 'vitest'
 import {
   promoteHostedRelease, readHostedSelection, rollbackHostedRelease, stageHostedRelease, type ElarionStorage,
@@ -9,20 +9,32 @@ const measure = (value: Uint8Array | string) => ({
   bytes: Buffer.byteLength(value), sha256: createHash('sha256').update(value).digest('hex'),
 })
 
-function pack(release: string, kingdom?: string) {
+function pack(release: string, kingdom?: string, missingPortrait = false) {
   const image = Buffer.from('invented bytes for ' + release)
   const hash = measure(image)
   const file = { path: 'elarion/art/fixture.' + hash.sha256 + '.png', ...hash }
+  const portraits = Object.keys(TWO_BANKS_V1.actors).filter(actor => !missingPortrait || actor !== 'fern').map(actor => {
+    const bytes = Buffer.from('invented portrait bytes for ' + actor)
+    const pin = measure(bytes)
+    return { actor, bytes, pin: { path: 'elarion/art/portrait-' + actor + '.' + pin.sha256 + '.png', ...pin } }
+  })
   const input = { ...TWO_BANKS_V1, name: release,
-    ...(kingdom && { waves: [{ districts: ['river', 'ridge'], after: [] }], kingdom: { id: kingdom, routes: {} } }), presentation: { files: { field: file },
-    actors: { fern: { field: { kind: 'image', image: 'field' } } } } }
+    ...(kingdom && { waves: [{ districts: ['river', 'ridge'], after: [] }], kingdom: { id: kingdom, routes: {} } }), presentation: {
+      files: { field: file, ...Object.fromEntries(portraits.map(({ actor, pin }) => ['portrait-' + actor, pin])) },
+      actors: Object.fromEntries(portraits.map(({ actor }) => [actor, { portrait: 'portrait-' + actor,
+        ...(actor === 'fern' && { field: { kind: 'image', image: 'field' } }) }])),
+    } }
   const built = compileCampaignRelease(release, input, measure)
   const objects = new Map(built.artifacts.map(({ file, body }) => [file.path, Buffer.from(body)]))
   objects.set(file.path, image)
+  for (const row of portraits) objects.set(row.pin.path, row.bytes)
+  const report = presentationReview(parseCampaignInput(input))
+  const presentation = { ...report, portraits: Object.fromEntries(report.portraits.map(row => [row.actor,
+    { actorId: row.actorId, sha256: row.media?.sha256 }])) }
   const core = { schema: 1, decision: 'approved', candidate: built.pointer.selected, campaignSha256: built.artifacts[0]!.file.sha256 }
   return { candidate: built.pointer.selected, file, read: async (path: string) => objects.get(path) ?? null,
     approvals: { story: { ...core, scope: 'story', receipt: 'accepted-invented-story' },
-      art: { ...core, scope: 'standard-art', receipt: 'approved-invented-art', assets: { [file.path]: file.sha256 } } } }
+      art: { ...core, scope: 'standard-art', receipt: 'approved-invented-art', assets: Object.fromEntries(built.media.map(pin => [pin.path, pin.sha256])), presentation } } }
 }
 
 function memoryStorage() {
@@ -117,6 +129,25 @@ describe('hosted Elarion publisher', () => {
     })).rejects.toThrow('story approval does not match the candidate')
     await expect(promoteHostedRelease(store, stage, { ...release.approvals, art: { ...release.approvals.art, assets: {} } }))
       .rejects.toThrow('approval does not match the pinned media')
+    const { presentation } = release.approvals.art
+    await expect(promoteHostedRelease(store, stage, { ...release.approvals,
+      art: { ...release.approvals.art, presentation: { ...presentation, noImage: [] } },
+    })).rejects.toThrow('noImage fallback consumers')
+    const first = Object.keys(presentation.portraits)[0]!
+    await expect(promoteHostedRelease(store, stage, { ...release.approvals,
+      art: { ...release.approvals.art, presentation: { ...presentation,
+        portraits: { ...presentation.portraits, [first]: { actorId: 'another-actor', sha256: presentation.portraits[first]?.sha256 } },
+      } },
+    })).rejects.toThrow('active-cast portraits')
+    expect(await readHostedSelection(store)).toEqual(empty)
+  })
+
+  it('blocks a missing active-cast portrait even when both receipt scopes match', async () => {
+    const { store } = memoryStorage()
+    const release = pack('missing-active-portrait', undefined, true)
+    const empty = await readHostedSelection(store)
+    const stage = await stageHostedRelease(store, release.read, release.candidate, empty)
+    await expect(promoteHostedRelease(store, stage, release.approvals)).rejects.toThrow('active-cast portraits missing: fern')
     expect(await readHostedSelection(store)).toEqual(empty)
   })
 

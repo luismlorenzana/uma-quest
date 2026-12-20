@@ -4,7 +4,7 @@ import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 import domain from '../../packages/domain/dist/cjs/elarion.js'
 
-const { compileCampaignRelease, ELARION_POINTER, parseCampaignPointer, parseCampaignSelection, TWO_BANKS_V1, verifyCampaignStage } = domain
+const { compileCampaignRelease, ELARION_POINTER, parseCampaignPointer, parseCampaignSelection, presentationReview, TWO_BANKS_V1, verifyCampaignStage } = domain
 const measure = value => {
   const bytes = Buffer.from(value)
   return { bytes: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex') }
@@ -123,6 +123,7 @@ async function run() {
   for (const { file, body } of compiled.artifacts) writeSame(out, file.path, body)
   const readback = await verify(readPack(out), verifyMedia(out))
   const receipt = { schema: 1, lane: values.fixture ? 'fixture' : 'private-candidate', source, bindings, ...(presentation && { presentation }), ...readback }
+  writeSame(out, 'presentation-review.json', JSON.stringify(presentationReview(input), null, 2) + '\n')
   writeSame(out, 'readback.json', JSON.stringify(receipt, null, 2) + '\n')
   writeSame(out, 'candidate-selection.json', JSON.stringify(compiled.pointer, null, 2) + '\n')
   console.log(JSON.stringify(receipt, null, 2))

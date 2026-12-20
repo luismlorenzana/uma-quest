@@ -5,6 +5,8 @@ import { ArtView } from './ArtView'
 type Props = { battle: Battle; location: string; canFallBack: boolean; send: (command: Command) => void;
   presentation?: Presentation; art?: NonNullable<Presentation['encounters']>[string] }
 
+const weaponMark = { blade: '⚔', bow: '➶', rite: '✦' } as const
+
 export function BattleView({ battle, location, presentation, art, canFallBack, send }: Props) {
   const [chosenActor, setChosenActor] = useState('')
   const [kind, setKind] = useState<Action['kind'] | null>(null)
@@ -57,9 +59,11 @@ export function BattleView({ battle, location, presentation, art, canFallBack, s
               data-target={targeting} disabled={kind ? !targeting : !ready || !!battle.result}
               onClick={() => { if (kind) act(ally.id); else setChosenActor(ally.id) }}>
               <ArtView binding={look.combat} pose={hp === 0 ? 'down' : battle.result === 'victory' ? 'victory' : 'ready'}
-                className="e-combat-figure" fallback={!look.portrait} />
-              <ArtView binding={look.portrait} backup={look.portraitBackup} className="e-battle-portrait" fallback={!look.combat && !!look.portrait} />
-              <strong>{ally.name}</strong><span>{hp}/{ally.maxHp}{hp > 0 && !ready ? ' · Acted' : ''}{perks > 0 ? ' · Vow ' + perks : ''}</span>
+                className="e-combat-figure" armedWith={ally.weapon} fallback />
+              <ArtView binding={look.portrait} backup={look.portraitBackup} className="e-battle-portrait" />
+              <strong>{ally.name}</strong>
+              <span><span aria-hidden="true">{weaponMark[ally.weapon]} </span>{WEAPON_LABEL[ally.weapon]}</span>
+              <span>{hp}/{ally.maxHp}{hp > 0 && !ready ? ' · Acted' : ''}{perks > 0 ? ' · Vow ' + perks : ''}</span>
             </button>
           )
         })}
