@@ -93,6 +93,8 @@ Promotion requires two separate private approval records from their authorized h
 
 Inspect `presentation-review.json` from local staging. It lists actual active-cast portrait consumers, plus the exact consumer IDs for `noImage` scenery and `silhouettes` field and combat fallbacks. The `standard-art` receipt includes `presentation: { schema: 1, portraits, noImage, silhouettes }`. Each `portraits[actor]` row binds the exact published `actorId` and portrait `sha256` from the selected release. An approved native portrait or pinned Neutral qualifies. A missing portrait or an unreviewed outfit plate does not satisfy active-cast coverage. The fallback lists must match the reviewed release. A missing backdrop uses the board or map styling without an asset request. Map places, links, returns and battle rules still pass the normal campaign validator. The publisher verifies every declared media file by size and SHA-256.
 
+`tools/story-delivery/lib/quest-neutral.mjs` can prepare a literal Neutral from an exact owner-approved Quest Spring PNG. Resolve the stable actor and slot against the selected standard catalog first. The receipt records the source approval pin, dimensions, crop rectangle, output bytes and decoded pixel hash. Attach it to the scoped Art review. The crop leaves expression variants and their approvals separate.
+
 ```sh
 node tools/story-delivery/publish-elarion.mjs promote --receipt content/staged.json --story-approval content/story-approved.json --art-approval content/art-approved.json > content/promoted.json
 node tools/story-delivery/publish-elarion.mjs rollback --receipt content/promoted.json > content/rollback.json
