@@ -168,3 +168,6 @@
 .e-contact-name .e-portrait { flex: none; margin: 0; }
 .e-formation-choice { display: flex; align-items: center; gap: 8px; }
 .e-contact-goal { color: #d1c2a5; padding: 4px 0; }
+
+.e-scene-splash { display: block; width: 100%; height: clamp(64px, 25dvh, 128px); object-fit: cover; border-radius: 6px; }
+.e-battle-portrait { width: 32px; height: 32px; object-fit: cover; object-position: top; border-radius: 4px; }

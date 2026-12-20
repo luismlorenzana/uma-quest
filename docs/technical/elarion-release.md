@@ -34,6 +34,8 @@ An optional `presentation` in either campaign schema binds art by stable ID. Sch
 
 The `field` atlas kind uses Platform's sprite set and the `traveler-keys` kind uses Quest's combat key set. Mirror the approved set JSON and the selected pages into Elarion's immutable asset namespace. The page IDs follow the set's page indices. The reader checks the outfit, page pin, and decoded page dimensions. Optional missing or unreadable visuals fall back to the standard silhouettes, map styling and battle labels. Shield counts, Broken state and victory or defeat come from the saved battle. Retry keeps the same encounter and formation. Older active saves derive their encounter from the pinned chapter and recorded preparation and choices.
 
+Approved seasonal, date and Knight wardrobe pins can target the party, dialogue, Crownwheel and specific encounter variants. The [Quest standard art contract](quest-standard-art.md#elarion) lists the scene and archived fallback bindings.
+
 ## Wire contract and Q97 readback
 
 The owner-authenticated Quest content module reads these relative paths under `/api/content/`. Production uses the existing Quest content bucket. Local staging uses the ignored `content/` directory or `CONTENT_DIR`.

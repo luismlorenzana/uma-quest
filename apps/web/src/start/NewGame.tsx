@@ -70,7 +70,7 @@ function Opening({ layout, onDone, preview }: { layout: StageLayout; onDone: () 
     setInfo(null)
     if (speaker === NARRATOR) return
     let live = true
-    void castInfo(speaker).then((x) => { if (live) setInfo(x) })
+    void castInfo(speaker, 'introduction').then((x) => { if (live) setInfo(x) })
     return () => { live = false }
   }, [speaker])
   const next = () => setI((n) => n + 1)
@@ -193,7 +193,7 @@ function ChooseFive({ layout, preview }: { layout: StageLayout; preview: boolean
             return (
               <button key={e.outfitId} type="button" onClick={() => { setFocus(e.outfitId); setNote(null) }} aria-pressed={picked} aria-label={name(e.outfitId)}
                 className={`relative flex flex-col items-center gap-1 rounded-md bg-panel px-1 pb-1.5 pt-2 text-center ${focused?.outfitId === e.outfitId ? 'ring-2 ring-accent' : ''}`}>
-                <Bust id={e.outfitId} way={e.way} size={50} initial={name(e.outfitId).slice(0, 1)} />
+                <Bust use="introduction" id={e.outfitId} way={e.way} size={50} initial={name(e.outfitId).slice(0, 1)} />
                 <span className="w-full truncate text-xs font-semibold">{name(e.outfitId)}</span>
                 <span className="h-1 w-3/4 rounded-full" style={{ background: WAY_COLOR[e.way] }} />
                 <span className="text-[10px] text-ink-soft">{WAY_NAME[e.way]}</span>
@@ -207,7 +207,7 @@ function ChooseFive({ layout, preview }: { layout: StageLayout; preview: boolean
         {focused && (
           <aside className="flex w-[17.5rem] shrink-0 flex-col gap-2 overflow-y-auto rounded-lg bg-panel p-3" data-testid="detail">
             <div className="flex items-center gap-3">
-              <Bust key={focused.outfitId} id={focused.outfitId} way={focused.way} size={72} initial={name(focused.outfitId).slice(0, 1)} />
+              <Bust use="introduction" key={focused.outfitId} id={focused.outfitId} way={focused.way} size={72} initial={name(focused.outfitId).slice(0, 1)} />
               <div className="flex min-w-0 flex-col">
                 <span className="truncate font-display text-base font-bold">{name(focused.outfitId)}</span>
                 <span className="text-xs text-ink-soft">{WAY_NAME[focused.way]} · starts as {CLASS_NAME[startClassOf(focused)]}</span>
@@ -244,7 +244,7 @@ function ChooseFive({ layout, preview }: { layout: StageLayout; preview: boolean
             ? <div key={slot} className={`relative flex h-14 w-[6.4rem] shrink-0 items-center gap-1.5 rounded-md bg-panel px-1.5 ${swapping ? 'ring-2 ring-accent' : ''}`}>
                 <button type="button" className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={() => (swapping && focused ? swap(slot, focused.outfitId) : setFocus(e.outfitId))}
                   aria-label={swapping ? `Swap into place ${slot + 1}` : name(e.outfitId)}>
-                  <Bust id={e.outfitId} way={e.way} size={30} initial={name(e.outfitId).slice(0, 1)} />
+                  <Bust use="introduction" id={e.outfitId} way={e.way} size={30} initial={name(e.outfitId).slice(0, 1)} />
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-[11px] font-semibold">{name(e.outfitId)}</span>
                     <span className="text-[10px] text-ink-soft">{WAY_NAME[e.way]}</span>

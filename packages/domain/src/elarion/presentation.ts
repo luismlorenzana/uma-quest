@@ -1,4 +1,6 @@
+import type { QuestOutfit } from '../quest-art'
 import type { PackFile } from '../story/pack'
+import { crownDate } from './crownwheel'
 import type { Campaign } from './campaign'
 import { encounterSelection, districtChapters } from './campaign'
 import type { CampaignInput, Chapter } from './input'
@@ -20,12 +22,53 @@ export type SpriteArt =
   | { kind: 'image'; image: string }
   | { kind: 'field' | 'traveler-keys'; set: string; outfit: number; pages: readonly string[] }
 
+export type OutfitAppearance = { outfit: QuestOutfit; expression?: string }
+export type ArtCue = { actors?: Readonly<Record<string, OutfitAppearance>>; splash?: string }
+export type WardrobeLook = { base: string; expressions?: Readonly<Record<string, string>>; field?: SpriteArt; combat?: SpriteArt }
+export type WardrobeActor = { actorId: string; roster?: QuestOutfit; looks: Readonly<Partial<Record<QuestOutfit, WardrobeLook>>> }
+
 export type Presentation = {
   maps?: Readonly<Record<string, DistrictMap>>
   files?: Readonly<Record<string, PackFile>>
   actors?: Readonly<Record<string, { field?: SpriteArt; combat?: SpriteArt; portrait?: string }>>
-  encounters?: Readonly<Record<string, { backdrop?: string; foes?: Readonly<Record<string, string>> }>>
+  wardrobe?: Readonly<Record<string, WardrobeActor>>
+  scenes?: Readonly<Record<string, ArtCue>>
+  contacts?: Readonly<Record<string, Readonly<Record<string, ArtCue>>>>
+  dates?: Readonly<Record<string, Readonly<Partial<Record<'visit' | 'invitation' | 'night', ArtCue>>>>>
+  encounters?: Readonly<Record<string, {
+    backdrop?: string; foes?: Readonly<Record<string, string>>; allies?: Readonly<Record<string, OutfitAppearance>>
+  }>>
   venues?: Readonly<Record<string, string>>
+}
+
+export function wardrobeLook(presentation: Presentation | undefined, actor: string, appearance?: OutfitAppearance, season?: QuestOutfit) {
+  const wardrobe = presentation?.wardrobe?.[actor]
+  const key = appearance?.outfit ?? (season && wardrobe?.looks[season] ? season : wardrobe?.roster)
+  const look = key ? wardrobe?.looks[key] : undefined
+  const expression = appearance?.expression ?? 'neutral'
+  const legacyPortrait = presentation?.actors?.[actor]?.portrait
+  const portrait = look?.expressions?.[expression] ?? look?.expressions?.neutral ?? look?.base ?? legacyPortrait
+  const backup = look?.base !== portrait ? look?.base : legacyPortrait
+  return { portrait, portraitBackup: backup !== portrait ? backup : undefined,
+    field: look?.field ?? presentation?.actors?.[actor]?.field,
+    combat: look?.combat ?? presentation?.actors?.[actor]?.combat }
+}
+
+const wardrobeSeasons = { Greenwake: 'spring', Highsun: 'summer', Goldfall: 'fall', Deepfrost: 'winter' } as const
+
+export function rosterSeason(campaign: Campaign): QuestOutfit | undefined {
+  return campaign.sister ? wardrobeSeasons[crownDate(campaign.sister.wheel.day).season] : undefined
+}
+
+export function battleWardrobe(presentation: Presentation | undefined, actor: string, appearance?: OutfitAppearance) {
+  const selected = appearance ?? (presentation?.wardrobe?.[actor]?.looks['knight-armor'] ? { outfit: 'knight-armor' as const } : undefined)
+  const look = wardrobeLook(presentation, actor, selected)
+  return { combat: look.combat, portrait: selected ? look.portrait : undefined, portraitBackup: selected ? look.portraitBackup : undefined }
+}
+
+export function sceneArt(input: CampaignInput, chapter: string) {
+  const step = input.chapters[chapter]
+  return step?.kind === 'scene' ? input.presentation?.scenes?.[step.scene] : undefined
 }
 
 export function artFiles(input: CampaignInput): readonly PackFile[] {

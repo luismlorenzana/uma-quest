@@ -36,6 +36,16 @@
         "types": "./src/elarion.ts",
         "default": "./src/elarion.ts"
       }
+    },
+    "./quest-art": {
+      "require": {
+        "types": "./dist/cjs/quest-art.d.ts",
+        "default": "./dist/cjs/quest-art.js"
+      },
+      "default": {
+        "types": "./src/quest-art.ts",
+        "default": "./src/quest-art.ts"
+      }
     }
   },
   "scripts": {

@@ -101,7 +101,7 @@ export function contactJournal(input: CampaignInput, campaign: Campaign) {
     if (!contact) return []
     return Object.entries(visits).flatMap(([event, record]) => {
       const scene = contactScene(contact, event)
-      return scene ? [{ id: id + ':' + event, scene, record, actor: contactActor(input, contact).name }] : []
+      return scene ? [{ id: id + ':' + event, contact: id, event, scene, record, actor: contactActor(input, contact).name }] : []
     })
   })
 }

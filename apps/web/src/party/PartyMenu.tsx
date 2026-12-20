@@ -37,8 +37,8 @@ export function PartyMenu({ save, roster, at, insets, onClose, onPlay, onTravele
   const [note, setNote] = useState<string | null>(null)
   const ids = roster.map((e) => e.outfitId)
   const names = useNames(ids)
-  const pics = usePortraits(ids)
   const party = save.parties.find((p) => p.id === chosen) ?? save.parties[0]!
+  const pics = usePortraits([...party.members, ...roster.filter(entry => entry.way === tab).map(entry => entry.outfitId)])
   const wayOf = (id: number) => roster.find((e) => e.outfitId === id)?.way
   const name = (id: number) => nameOr(names, roster, id)
   const cls = (id: number) => { const c = classOf(save, roster, id); return c ? CLASS_NAME[c] : '' }

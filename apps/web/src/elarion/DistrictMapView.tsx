@@ -1,4 +1,4 @@
-import { advancingDate, contactsOf, mapRoutes, partyOf, type Campaign, type CampaignInput, type Command, type campaignPosition } from '@quest/domain/elarion'
+import { advancingDate, contactsOf, mapRoutes, partyOf, rosterSeason, wardrobeLook, type Campaign, type CampaignInput, type Command, type campaignPosition } from '@quest/domain/elarion'
 import { useState } from 'react'
 import { ArtView } from './ArtView'
 import { ContactCard } from './ContactsView'
@@ -60,7 +60,7 @@ export function DistrictMapView({ input, campaign, position, send, openVenue, re
       {resumeBattle && selection === place && <button className="e-button e-primary" type="button" onClick={resumeBattle}>Resume battle</button>}
       <div className="e-map-party" aria-label="District party">
         {partyOf(input, input.districts[district]!).map(actor => <ArtView key={actor.id}
-          binding={input.presentation?.actors?.[actor.id]?.field} className="e-map-figure" fallback />)}
+          binding={wardrobeLook(input.presentation, actor.id, undefined, rosterSeason(campaign)).field} className="e-map-figure" fallback />)}
       </div>
       {!campaign.battle && Object.entries(contactsOf(input)).filter(([, contact]) => contact.district === district && contact.place === selection)
         .map(([id, contact]) => <ContactCard key={id} {...{ input, campaign, send, id, contact, openVenue }} />)}

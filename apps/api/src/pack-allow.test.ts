@@ -9,11 +9,11 @@ describe('the private content allowlist', () => {
     for (const ok of ['traveler-keys/index.json', `traveler-keys/sets/106801.${h}.json`, 'story/index.json', `story/cast.${h}.json`, `story/opening.${h}.json`,
       `story/world.${h}.json`, `story/chapters/1068-1.${h}.json`]) expect(allowed(ok), ok).toBe(true)
     const digest = h.repeat(4)
-    for (const ok of ['elarion/index.json', `elarion/releases/orchard-v1.${digest}.json`, `elarion/files/campaign.${digest}.json`,
+    for (const ok of ['concord-art/index.json', `concord-art/files/${digest}.webp`, 'elarion/index.json', `elarion/releases/orchard-v1.${digest}.json`, `elarion/files/campaign.${digest}.json`,
       `elarion/art/field-set.${digest}.json`, `elarion/art/field-page.${digest}.webp`]) {
       expect(allowed(ok), ok).toBe(true)
     }
-    for (const no of ['elarion/campaign.json', `elarion/art/field-page.${h}.webp`, `elarion/art/field-page.${digest}.svg`, `elarion/releases/orchard-v1.${h}.json`, `elarion/files/notes.${digest}.json`,'story/cast.json', `story/notes.${h}.json`, `story/chapters/../x.${h}.json`, 'stories/tags.json', `bibles/1068.${h}.json`, 'story/']) {
+    for (const no of ['concord-art/private/index.json', `concord-art/files/${h}.png`, 'art/universes/high-fantasy/index.json', 'elarion/campaign.json', `elarion/art/field-page.${h}.webp`, `elarion/art/field-page.${digest}.svg`, `elarion/releases/orchard-v1.${h}.json`, `elarion/files/notes.${digest}.json`,'story/cast.json', `story/notes.${h}.json`, `story/chapters/../x.${h}.json`, 'stories/tags.json', `bibles/1068.${h}.json`, 'story/']) {
       expect(allowed(no), no).toBe(false)
     }
   })
