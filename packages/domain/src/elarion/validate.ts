@@ -1,3 +1,4 @@
+import { chapterNeeds, QUEEN_OUTCOMES } from './kingdom'
 import { QUEST_OUTFITS, questCombatOutfit } from '../quest-art'
 import { contactScene } from './contacts'
 import { districtMap, ELARION_ART_PATH, visitsDistrict } from './presentation'
@@ -237,7 +238,7 @@ function checkGraph(input: CampaignInput) {
     const at = 'chapter ' + key
     const choices: KnownChoices = new Map()
     const ancestors = new Set<string>()
-    for (const need of chapter.requires) {
+    for (const need of chapterNeeds(input, key)) {
       const previous = visit(link(input.chapters, need, at + '.requires'))
       ancestors.add(need)
       for (const ancestor of previous.ancestors) ancestors.add(ancestor)
@@ -303,7 +304,7 @@ function checkGraph(input: CampaignInput) {
       for (const [district, departure] of Object.entries(chapter.departures)) {
         const claim = uniqueRules.get(scope(district, 'claim'))
         if (!claim || !graph.get(key)!.ancestors.has(claim)) fail(key, 'shared chapter needs both district claims')
-        const prerequisites = input.chapters[departure.returnChapter]!.requires
+        const prerequisites = chapterNeeds(input, departure.returnChapter)
         if (!prerequisites.includes(key)) fail(key, 'return chapter needs this shared result')
         if (prerequisites.some(need => need !== key && !graph.get(key)!.ancestors.has(need))) {
           fail(key, 'return chapter needs a prerequisite outside this deployment')
@@ -338,9 +339,131 @@ function checkWaves(input: Extract<CampaignInput, { schema: 2 }>) {
   }
   if (districtWaves.size !== Object.keys(input.districts).length) fail('waves', 'every district needs a wave')
   for (const [key, chapter] of Object.entries(input.chapters)) {
-    if (chapter.requires.some(id => districtWaves.get(input.chapters[id]?.district ?? '')! > districtWaves.get(chapter.district)!)) {
+    if ((input.kingdom?.routes[key]?.act ?? 1) === 1
+      && chapterNeeds(input, key).some(id => districtWaves.get(input.chapters[id]?.district ?? '')! > districtWaves.get(chapter.district)!)) {
       fail(key, 'chapter cannot require a later wave')
     }
+  }
+}
+
+function checkRestorationLedger(value: unknown) {
+  const full = object(value, 'restoration ledger')
+  const entriesByKingdom = Object.entries(full)
+  if (!entriesByKingdom.length || entriesByKingdom.length > 5) fail('restoration ledger', 'expected one to five kingdoms')
+  const known = new Set<number>()
+  for (const [kingdom, data] of entriesByKingdom) {
+    const at = 'restoration ledger ' + id(kingdom, 'restoration ledger')
+    const row = object(data, at, ['crownedStones', 'strongholdStones', 'formerQueens'])
+    const stones = [...list(row.crownedStones, at + '.crownedStones', 1, 8),
+      ...list(row.strongholdStones, at + '.strongholdStones', 1, 2)]
+      .map(stone => integer(stone, at + '.stone', 1, 50))
+    for (const stone of stones) {
+      if (known.has(stone)) fail(at, 'stone is assigned twice')
+      known.add(stone)
+    }
+    const keys = ids(row.formerQueens, at + '.formerQueens', 1, 50)
+    const expected = stones.flatMap(stone => [1, 2, 3, 4, 5].map(share => 'former-queen-' + stone + '-' + share))
+    if (keys.length !== expected.length || expected.some(key => !keys.includes(key))) {
+      fail(at, 'ledger must name all five Queen shares for each stone')
+    }
+  }
+}
+
+function checkKingdom(input: Extract<CampaignInput, { schema: 2 }>) {
+  const realm = object(input.kingdom, 'kingdom', ['id', 'routes', 'crowns', 'strongholds', 'rescues', 'approach', 'finale'])
+  if (!input.waves) fail('kingdom', 'a kingdom needs ordered district waves')
+  const kingdom = id(realm.id, 'kingdom.id')
+  for (const [key, value] of entries(realm.routes, 'kingdom.routes', 0, 512)) {
+    const at = 'kingdom route ' + link(input.chapters, key, 'kingdom.routes')
+    const route = object(value, at, ['act', 'location', 'after'])
+    integer(route.act, at + '.act', 1, 4)
+    if (route.location !== undefined) text(route.location, at + '.location')
+    if (route.after !== undefined) for (const need of ids(route.after, at + '.after')) link(input.chapters, need, at)
+  }
+  const scene = (value: unknown, at: string) => {
+    const chapter = link(input.chapters, value, at)
+    if (input.chapters[chapter]!.kind !== 'scene') fail(at, 'milestone needs a scene')
+    return chapter
+  }
+  const entriesOf = (value: unknown, at: string) => value === undefined ? [] : entries(value, at, 0)
+  const stones = new Set<number>()
+  const uniqueStone = (value: unknown, at: string) => {
+    const stone = integer(value, at + '.stone', 1, 50)
+    if (stones.has(stone)) fail(at, 'duplicate crown stone')
+    stones.add(stone)
+  }
+  for (const [district, value] of entriesOf(realm.crowns, 'kingdom.crowns')) {
+    const at = 'crown ' + link(input.districts, district, 'kingdom.crowns')
+    const crown = object(value, at, ['chapter', 'stone'])
+    const chapter = scene(crown.chapter, at)
+    uniqueStone(crown.stone, at)
+    if (input.chapters[chapter]!.district !== district) fail(at, 'crown needs its own district')
+  }
+  const seals = new Set<string>()
+  for (const [key, value] of entriesOf(realm.strongholds, 'kingdom.strongholds')) {
+    const at = 'stronghold ' + key
+    const stronghold = object(value, at, ['name', 'chapter', 'choice', 'stone'])
+    uniqueStone(stronghold.stone, at)
+    text(stronghold.name, at + '.name')
+    const chapter = scene(stronghold.chapter, at + '.chapter')
+    if (seals.has(chapter)) fail(at, 'duplicate stronghold verdict')
+    seals.add(chapter)
+    id(stronghold.choice, at + '.choice')
+  }
+  const returns = new Set<string>()
+  const encounters = new Set<string>()
+  const credited = new Set<string>()
+  for (const [key, value] of entriesOf(realm.rescues, 'kingdom.rescues')) {
+    const at = 'rescue ' + key
+    const rescue = object(value, at, ['chapter', 'encounter', 'keys'])
+    const chapter = scene(rescue.chapter, at + '.chapter')
+    const encounter = link(input.chapters, rescue.encounter, at + '.encounter')
+    const fight = input.chapters[encounter]!
+    if (fight.kind !== 'encounter' || fight.rule === 'defense') fail(at, 'bound encounter must require victory')
+    if (returns.has(chapter) || encounters.has(encounter)) fail(at, 'duplicate rescue milestone')
+    returns.add(chapter)
+    encounters.add(encounter)
+    const keys = ids(rescue.keys, at + '.keys', 5, 5)
+    const first = keys[0]!.match(/^former-queen-([1-9][0-9]?)-[1-5]$/)
+    if (!first || !stones.has(Number(first[1])) || keys.some(key => !key.startsWith('former-queen-' + first[1] + '-')
+      || !/^former-queen-[1-9][0-9]?-[1-5]$/.test(key) || credited.has(key))) fail(at, 'rescue needs five original shares of one declared stone')
+    for (const key of keys) credited.add(key)
+  }
+  if (realm.approach !== undefined) scene(realm.approach, 'kingdom.approach')
+  if (realm.finale !== undefined) {
+    const at = 'kingdom.finale'
+    const finale = object(realm.finale, at, ['rite', 'ending', 'ledger'])
+    scene(finale.rite, at + '.rite')
+    scene(finale.ending, at + '.ending')
+    checkRestorationLedger(finale.ledger)
+    const row = input.kingdom!.finale!.ledger[kingdom]
+    if (!realm.approach || !row) fail(at, 'finale needs this kingdom approach')
+    if (Object.values(input.kingdom!.crowns ?? {}).some(crown => !row.crownedStones.includes(crown.stone))
+      || Object.values(input.kingdom!.strongholds ?? {}).some(seal => !row.strongholdStones.includes(seal.stone))
+      || [...credited].some(key => !row.formerQueens.includes(key))) fail(at, 'local credits do not belong to this kingdom')
+  }
+}
+
+function checkKingdomGraph(
+  input: Extract<CampaignInput, { schema: 2 }>,
+  graph: ReturnType<typeof checkGraph>,
+) {
+  const kingdom = input.kingdom!
+  for (const [key, verdict] of Object.entries(kingdom.strongholds ?? {})) {
+    const options = graph.get(verdict.chapter)!.choices.get(verdict.choice)
+    if (!options || options.length !== QUEEN_OUTCOMES.length || QUEEN_OUTCOMES.some(outcome => !options.includes(outcome))) {
+      fail('stronghold ' + key, 'verdict needs both authored Queen outcomes')
+    }
+    const priorChoice = chapterNeeds(input, verdict.chapter).some(chapter => graph.get(chapter)!.choices.has(verdict.choice))
+    if (priorChoice) fail('stronghold ' + key, 'verdict choice must be in the verdict scene')
+  }
+  for (const [key, rescue] of Object.entries(kingdom.rescues ?? {})) {
+    if (!graph.get(rescue.chapter)!.ancestors.has(rescue.encounter)) fail('rescue ' + key, 'restoration needs its bound encounter')
+  }
+  const finale = kingdom.finale
+  if (finale && (!graph.get(finale.rite)!.ancestors.has(kingdom.approach!)
+    || !graph.get(finale.ending)!.ancestors.has(finale.rite))) {
+    fail('kingdom.finale', 'ending needs the rite and the rite needs this approach')
   }
 }
 
@@ -572,7 +695,7 @@ export function parseCampaignInput(value: unknown): CampaignInput {
   const root = object(value, 'campaign')
   if (root.schema !== CAMPAIGN_SCHEMA && root.schema !== SISTER_SCHEMA) fail('campaign', 'unsupported schema')
   object(root, 'campaign', ['schema', 'name', 'actors', 'speakers', 'seats', 'districts', 'scenes', 'chapters', 'encounters', 'projects', 'companies', 'presentation',
-    ...(root.schema === SISTER_SCHEMA ? ['startDistrict', 'crownwheel', 'contacts', 'waves'] : [])])
+    ...(root.schema === SISTER_SCHEMA ? ['startDistrict', 'crownwheel', 'contacts', 'waves', 'kingdom'] : [])])
   text(root.name, 'campaign.name')
   const actors = object(root.actors, 'actors')
   for (const [key, value] of entries(actors, 'actors')) {
@@ -639,12 +762,16 @@ export function parseCampaignInput(value: unknown): CampaignInput {
   for (const key of COMPANY_IDS) copy(companies[key], key)
 
   const input = value as CampaignInput
-  if (input.schema === SISTER_SCHEMA && input.waves !== undefined) checkWaves(input)
+  if (input.schema === SISTER_SCHEMA) {
+    if (input.kingdom !== undefined) checkKingdom(input)
+    if (input.waves !== undefined) checkWaves(input)
+  }
   const graph = checkGraph(input)
   if (root.presentation !== undefined) checkPresentation(input, root.presentation)
   if (input.schema === SISTER_SCHEMA) {
     checkContacts(input, occupied)
     checkDates(input, graph)
+    if (input.kingdom) checkKingdomGraph(input, graph)
   }
   return input
 }

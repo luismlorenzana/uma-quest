@@ -1,5 +1,5 @@
 import {
-  ELARION_POINTER, FLINTMERE_REF, FLINTMERE_V1, JUNIPER_ROUTE_REF, parseCampaignInput, parseCampaignPointer, readAuthoredCampaign,
+  ELARION_POINTER, FLINTMERE_REF, kingdomOf, FLINTMERE_V1, JUNIPER_ROUTE_REF, parseCampaignInput, parseCampaignPointer, readAuthoredCampaign,
   sameContent, TWO_BANKS_REF, TWO_BANKS_V1, type Campaign, type CampaignAdoption, type CampaignInput, type CampaignWave, type ContentRef,
 } from '@quest/domain/elarion'
 import type { PackFile } from '@quest/domain'
@@ -62,6 +62,27 @@ function wavesFor(input: Extract<CampaignInput, { schema: 2 }>): readonly Campai
   return input.waves ?? [{ districts: [input.startDistrict, Object.keys(input.districts).find(id => id !== input.startDistrict)!], after: [] }]
 }
 
+function compatibleKingdom(previous: CampaignInput, candidate: CampaignInput) {
+  const before = kingdomOf(previous)
+  const after = kingdomOf(candidate)
+  if (before && (!after || before.id !== after.id
+    || !includesTable(before.routes, after.routes)
+    || !includesTable(before.crowns ?? {}, after.crowns ?? {})
+    || !includesTable(before.strongholds ?? {}, after.strongholds ?? {})
+    || !includesTable(before.rescues ?? {}, after.rescues ?? {})
+    || (before.approach && before.approach !== after.approach)
+    || (before.finale && !equal(before.finale, after.finale)))) return false
+
+  // New personal openings can precede an earlier plan without rewriting its receipt or pages.
+  return Object.entries(after?.routes ?? {}).every(([id, route]) => {
+    const first = previous.chapters[id]
+    return !first || !!before?.routes[id] || (route.after ?? []).every(key => {
+      const opening = candidate.chapters[key]
+      return !Object.hasOwn(previous.chapters, key) && opening?.kind === 'scene' && !!opening.opening && opening.district === first.district
+    })
+  })
+}
+
 function appendOnly(previous: CampaignInput, candidate: CampaignInput) {
   if (previous.schema !== candidate.schema) return false
   if (previous.schema === 2 && candidate.schema === 2 && (
@@ -78,7 +99,7 @@ function appendOnly(previous: CampaignInput, candidate: CampaignInput) {
       return equal(old, next) || (!old.homeSeat && !!next.homeSeat && equal({ ...old, homeSeat: next.homeSeat }, next))
     })
   )) return false
-  return equal(previous.projects, candidate.projects) && equal(previous.companies, candidate.companies)
+  return compatibleKingdom(previous, candidate) && equal(previous.projects, candidate.projects) && equal(previous.companies, candidate.companies)
     && appendableTables.every(table => includesTable(previous[table], candidate[table]))
 }
 

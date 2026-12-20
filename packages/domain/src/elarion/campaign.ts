@@ -1,3 +1,4 @@
+import { chapterGateOpen, chapterNeeds, type WorldEvidence } from './kingdom'
 import { applyAction, FIGHT_VERSION, OBJECTIVE, startBattle, TECHNIQUES, WEAPONS, type Action, type Battle, type BattleInput, type Loadout } from './battle'
 import { advancingDate, applySocial, spendVow, VOW_MAX, type Bonds, type Crownwheel, type SocialCommand } from './crownwheel'
 import { stepDialogue, type DialogueCommand } from './dialogue'
@@ -114,7 +115,7 @@ export function newCampaign(input: CampaignInput): Campaign {
   })
 }
 
-export function readyChapters(input: CampaignInput, c: Campaign): string[] {
+function chapterCandidates(input: CampaignInput, c: Campaign): string[] {
   const districts = new Set(availableDistricts(input, c))
   return Object.entries(input.chapters).filter(([id, chapter]) => {
     if (!districts.has(chapter.district) || c.read.includes(id) || c.completed.includes(id)) return false
@@ -123,12 +124,16 @@ export function readyChapters(input: CampaignInput, c: Campaign): string[] {
       if (chapter.rule === 'recovery' && ledger.defense !== 'breached') return false
       if (chapter.rule === 'assault' && ledger.defense === 'breached' && !ledger.recovered) return false
     }
-    return chapter.requires.every(key => c.read.includes(key) || c.completed.includes(key))
+    return chapterNeeds(input, id).every(key => c.read.includes(key) || c.completed.includes(key))
   }).map(([id]) => id)
 }
 
-export function districtChapters(input: CampaignInput, c: Campaign) {
-  return readyChapters(input, c).filter(id => {
+export function readyChapters(input: CampaignInput, c: Campaign, evidence?: WorldEvidence): string[] {
+  return chapterCandidates(input, c).filter(chapter => chapterGateOpen(input, c, chapter, evidence))
+}
+
+export function districtChapters(input: CampaignInput, c: Campaign, evidence?: WorldEvidence) {
+  return readyChapters(input, c, evidence).filter(id => {
     const chapter = input.chapters[id]!
     return !c.sister || chapter.district === c.sister.district || (chapter.kind === 'encounter' && chapter.rule === 'shared' && Object.hasOwn(chapter.departures, c.sister.district))
   })
@@ -141,7 +146,7 @@ function openChapter(input: CampaignInput, c: Campaign, id: string): Campaign {
 }
 
 function advance(input: CampaignInput, c: Campaign): Campaign {
-  const ready = readyChapters(input, c)
+  const ready = chapterCandidates(input, c)
   const idle = { ...c, chapter: null, scene: null, cursor: 0, battle: null }
   if (ready.length === 0) return { ...idle, phase: 'complete' }
   if (c.sister) return { ...idle, phase: 'chapters' }
@@ -290,7 +295,7 @@ function resolveBattle(input: CampaignInput, c: Campaign): Campaign {
   }
 }
 
-function transition(input: CampaignInput, c: Campaign, command: Command): Campaign {
+function transition(input: CampaignInput, c: Campaign, command: Command, evidence?: WorldEvidence): Campaign {
   if (c.sister?.contacts?.active || command.kind === 'begin-contact' || command.kind === 'contact-decision' || command.kind === 'contact-formation') {
     if (!c.sister) return c
     switch (command.kind) {
@@ -317,7 +322,7 @@ function transition(input: CampaignInput, c: Campaign, command: Command): Campai
         ? advance(input, { ...c, sister: { ...c.sister, district: command.district } }) : c
     case 'itinerary': return c.sister && idle && c.chapter ? advance(input, c) : c
     case 'opening': case 'chapter':
-      return socialIdle && (c.phase === 'openings' || c.phase === 'chapters') && districtChapters(input, c).includes(command.id)
+      return socialIdle && (c.phase === 'openings' || c.phase === 'chapters') && districtChapters(input, c, evidence).includes(command.id)
         ? openChapter(input, c, command.id) : c
     case 'next': case 'skip': case 'choose': return play(input, c, command)
     case 'loadout':
@@ -360,8 +365,10 @@ function transition(input: CampaignInput, c: Campaign, command: Command): Campai
   }
 }
 
-export function applyCommand(input: CampaignInput, campaign: Campaign, command: Command, expectedRevision = campaign.revision): Campaign {
+export function applyCommand(
+  input: CampaignInput, campaign: Campaign, command: Command, expectedRevision = campaign.revision, evidence?: WorldEvidence,
+): Campaign {
   if (campaign.revision !== expectedRevision) return campaign
-  const next = transition(input, campaign, command)
+  const next = transition(input, campaign, command, evidence)
   return next === campaign ? campaign : { ...next, revision: campaign.revision + 1 }
 }

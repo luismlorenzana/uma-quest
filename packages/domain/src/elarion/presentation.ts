@@ -1,3 +1,4 @@
+import { kingdomOf, type WorldEvidence } from './kingdom'
 import type { QuestOutfit } from '../quest-art'
 import type { PackFile } from '../story/pack'
 import { crownDate } from './crownwheel'
@@ -123,11 +124,12 @@ export function campaignPosition(input: CampaignInput, campaign: Campaign) {
   const encounter = campaign.battle?.input.encounter
     ?? (chapter?.kind === 'encounter' ? encounterSelection(input, campaign, chapter, district) : undefined)
   const place = (encounter && map.encounters?.[encounter]) || (id && map.chapters[id]) || map.start
-  return { district, map, place, encounter }
+  const location = (id && kingdomOf(input)?.routes[id]?.location) || map.places[place]!.name
+  return { district, map, place, encounter, location }
 }
 
-export function mapRoutes(input: CampaignInput, campaign: Campaign, map: DistrictMap) {
-  const ready = new Set(districtChapters(input, campaign))
+export function mapRoutes(input: CampaignInput, campaign: Campaign, map: DistrictMap, evidence?: WorldEvidence) {
+  const ready = new Set(districtChapters(input, campaign, evidence))
   return Object.entries(map.chapters).map(([id, place]) => {
     const chapter = input.chapters[id]!
     const name = chapter.kind === 'scene' ? input.scenes[chapter.scene]!.name : chapter.name
