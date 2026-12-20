@@ -1,6 +1,6 @@
 # Elarion kingdom itineraries and the First Hall
 
-A schema-2 kingdom uses the regular Elarion title entry, immutable manifests and the same district and battle saves. Its ordered pairs still open after both preceding returns. The kingdom itinerary shows a route's authored location and the district whose party owns it. The capital academy issues one board visit for each district. The authored graph joins all board visits before the capital contest and graduation. Graduation opens the paired Herald contests and their local crowning scenes. Crownings are recorded from completed scenes. Queen verdicts use the recorded choice from their own stronghold scene.
+The Elarion title entry offers a start for each selected kingdom. The [release catalog](elarion-release.md#selection-catalog) admits kingdoms independently. Each kingdom uses immutable manifests and the same district and battle saves. Its ordered pairs still open after both preceding returns. The kingdom itinerary shows a route's authored location and the district whose party owns it. The capital academy issues one board visit for each district. The authored graph joins all board visits before the capital contest and graduation. Graduation opens the paired Herald contests and their local crowning scenes. Crownings are recorded from completed scenes. Queen verdicts use the recorded choice from their own stronghold scene.
 
 ## Kingdom bindings
 

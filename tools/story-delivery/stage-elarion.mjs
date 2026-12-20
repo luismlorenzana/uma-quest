@@ -4,7 +4,7 @@ import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 import domain from '../../packages/domain/dist/cjs/elarion.js'
 
-const { compileCampaignRelease, ELARION_POINTER, parseCampaignPointer, TWO_BANKS_V1, verifyCampaignStage } = domain
+const { compileCampaignRelease, ELARION_POINTER, parseCampaignPointer, parseCampaignSelection, TWO_BANKS_V1, verifyCampaignStage } = domain
 const measure = value => {
   const bytes = Buffer.from(value)
   return { bytes: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex') }
@@ -81,7 +81,7 @@ async function run() {
   if (values.presentation && !values.campaign) throw new Error('--presentation needs --campaign')
 
   const current = realpathSync(values.current)
-  const expectedPrevious = values.expect === 'none' ? null : readPointer(values.expect)
+  const expectedPrevious = values.expect === 'none' ? null : parseCampaignSelection(readJson(values.expect))
   const retained = (values.retain ?? []).map(readPointer)
   const adoptFrom = values['adopt-from']
     ? { ref: readPointer(values['adopt-from']), mapping: values.mapping ?? 'identity-v1' } : undefined

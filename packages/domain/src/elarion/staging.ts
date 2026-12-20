@@ -1,7 +1,7 @@
 import type { PackFile } from '../story/pack'
 import {
-  parseAuthoredRef, parseCampaignManifest, parseCampaignPointer, readAuthoredCampaign, sameContent,
-  type AuthoredRef, type CampaignAdoption,
+  campaignSelectionRefs, parseAuthoredRef, parseCampaignManifest, parseCampaignSelection, readAuthoredCampaign, sameCampaignSelection, sameContent,
+  type AuthoredRef, type CampaignAdoption, type CampaignSelection,
 } from './release'
 import { artFiles } from './presentation'
 import { parseCampaignInput } from './validate'
@@ -38,7 +38,7 @@ type ReadArtifact = (file: PackFile) => Promise<unknown>
 type Readback = {
   candidate: AuthoredRef
   observedPointer: unknown
-  expectedPrevious: AuthoredRef | null
+  expectedPrevious: CampaignSelection | null
   retained: readonly AuthoredRef[]
   readCandidate: ReadArtifact
   readRetained: ReadArtifact
@@ -48,8 +48,8 @@ type Readback = {
 
 /** Callers supply readers that verify the bytes in every PackFile before decoding it. */
 export async function verifyCampaignStage(stage: Readback) {
-  const previous = stage.observedPointer === undefined ? null : parseCampaignPointer(stage.observedPointer)
-  if (previous ? !stage.expectedPrevious || !sameContent(previous, stage.expectedPrevious) : stage.expectedPrevious !== null) {
+  const previous = stage.observedPointer === undefined ? null : parseCampaignSelection(stage.observedPointer)
+  if (!sameCampaignSelection(previous, stage.expectedPrevious)) {
     throw new Error('Elarion previous selection changed')
   }
   const candidate = await readAuthoredCampaign(stage.candidate, stage.readCandidate)
@@ -61,7 +61,7 @@ export async function verifyCampaignStage(stage: Readback) {
   }
   await verifyMedia(candidate.input, stage.verifyCandidateMedia)
   const references = [
-    ...(previous ? [previous] : []), ...stage.retained, ...(candidate.manifest.adoptFrom ? [candidate.manifest.adoptFrom.ref] : []),
+    ...campaignSelectionRefs(previous), ...stage.retained, ...(candidate.manifest.adoptFrom ? [candidate.manifest.adoptFrom.ref] : []),
   ]
   const retained = []
   for (const [index, ref] of references.entries()) {

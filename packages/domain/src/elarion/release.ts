@@ -2,11 +2,19 @@ import type { PackFile } from '../story/pack'
 import { parseCampaignInput } from './validate'
 
 export const ELARION_POINTER = 'elarion/index.json'
+export const MAX_CAMPAIGN_SELECTION_BYTES = 16_384
 export const FLINTMERE_REF = { kind: 'fixture', fixture: 'flintmere-v1' } as const
 export const TWO_BANKS_REF = { kind: 'fixture', fixture: 'two-banks-v1' } as const
 export const JUNIPER_ROUTE_REF = { kind: 'fixture', fixture: 'juniper-route-v1' } as const
 export type AuthoredRef = { kind: 'authored'; release: string; manifest: PackFile }
 export type ContentRef = typeof FLINTMERE_REF | typeof TWO_BANKS_REF | typeof JUNIPER_ROUTE_REF | AuthoredRef
+
+export type CampaignCatalog = {
+  schema: 2
+  kingdoms: { kingdom: string; ref: AuthoredRef }[]
+  legacy?: AuthoredRef
+}
+export type CampaignSelection = AuthoredRef | CampaignCatalog
 
 export type CampaignAdoption = { ref: AuthoredRef; mapping: 'identity-v1' | 'append-only-v1' }
 
@@ -45,6 +53,41 @@ export function parseCampaignPointer(value: unknown): AuthoredRef {
   const row = record(value, ['schema', 'selected'], 'selection')
   if (row.schema !== 1) invalid('selection schema')
   return parseAuthoredRef(row.selected)
+}
+
+export function parseCampaignSelection(value: unknown): CampaignSelection {
+  if (!value || typeof value !== 'object' || !('schema' in value) || value.schema !== 2) return parseCampaignPointer(value)
+  const row = record(value, ['schema', 'kingdoms', 'legacy'], 'catalog')
+  if (!Array.isArray(row.kingdoms) || row.kingdoms.length > 32) invalid('catalog kingdoms')
+  const legacy = Object.hasOwn(row, 'legacy') ? parseAuthoredRef(row.legacy) : undefined
+  const ids = new Set<string>()
+  const releases = new Set(legacy ? [legacy.release] : [])
+  const kingdoms = row.kingdoms.map(value => {
+    const entry = record(value, ['kingdom', 'ref'], 'catalog kingdom')
+    if (typeof entry.kingdom !== 'string' || !releaseId.test(entry.kingdom) || Object.hasOwn(Object.prototype, entry.kingdom)
+      || ids.has(entry.kingdom)) invalid('catalog kingdom')
+    const ref = parseAuthoredRef(entry.ref)
+    if (releases.has(ref.release)) invalid('catalog release')
+    ids.add(entry.kingdom)
+    releases.add(ref.release)
+    return { kingdom: entry.kingdom, ref }
+  })
+  if (!kingdoms.length && !legacy) invalid('empty catalog')
+  return { schema: 2, kingdoms, ...(legacy && { legacy }) }
+}
+
+export function campaignSelectionRefs(selection: CampaignSelection | null): AuthoredRef[] {
+  if (!selection) return []
+  return 'kind' in selection ? [selection] : [
+    ...(selection.legacy ? [selection.legacy] : []), ...selection.kingdoms.map(entry => entry.ref),
+  ]
+}
+
+export function sameCampaignSelection(a: CampaignSelection | null, b: CampaignSelection | null): boolean {
+  if (!a || !b) return a === b
+  if ('kind' in a || 'kind' in b) return 'kind' in a && 'kind' in b && sameContent(a, b)
+  return sameCampaignSelection(a.legacy ?? null, b.legacy ?? null) && a.kingdoms.length === b.kingdoms.length
+    && a.kingdoms.every((entry, i) => entry.kingdom === b.kingdoms[i]!.kingdom && sameContent(entry.ref, b.kingdoms[i]!.ref))
 }
 
 export function parseCampaignManifest(value: unknown, ref: AuthoredRef): Manifest {

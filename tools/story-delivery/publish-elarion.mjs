@@ -57,7 +57,8 @@ async function run() {
       story: values['story-approval'] && await json(values['story-approval']),
       art: values['art-approval'] && await json(values['art-approval']),
     })
-    : await rollbackHostedRelease(store, parseSelectionChange(receipt.change))
+    : await rollbackHostedRelease(store, parseSelectionChange(receipt.change),
+      values.expect ? parseSelectionProof(await json(values.expect)) : undefined)
   return { bucket, change }
 }
 

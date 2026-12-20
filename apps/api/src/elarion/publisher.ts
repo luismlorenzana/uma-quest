@@ -2,10 +2,12 @@ import { createHash } from 'node:crypto'
 import type { Bucket } from '@google-cloud/storage'
 import type { PackFile } from '@quest/domain'
 import {
-  artFiles, ELARION_POINTER, parseAuthoredRef, parseCampaignPointer, readAuthoredCampaign, sameContent, type AuthoredRef,
+  artFiles, campaignSelectionRefs, ELARION_POINTER, kingdomOf, MAX_CAMPAIGN_SELECTION_BYTES, parseAuthoredRef,
+  parseCampaignSelection, readAuthoredCampaign, sameCampaignSelection, sameContent,
+  type AuthoredRef, type CampaignCatalog, type CampaignSelection,
 } from '@quest/domain/elarion'
 
-export type Selection = { generation: string; selected: AuthoredRef | null }
+export type Selection = { generation: string; selected: CampaignSelection | null }
 export type ObjectReader = (path: string) => Promise<Uint8Array | null>
 export interface ElarionStorage {
   read: ObjectReader
@@ -30,7 +32,8 @@ export function parseSelectionProof(value: unknown): Selection {
     throw new Error('Invalid Elarion selection proof')
   }
   const version = generation(value.generation, true)
-  const selected = value.selected === null ? null : parseAuthoredRef(value.selected)
+  const selected = value.selected === null ? null : value.selected && typeof value.selected === 'object' && 'schema' in value.selected
+    ? parseCampaignSelection(value.selected) : parseAuthoredRef(value.selected)
   if ((version === '0') !== (selected === null)) throw new Error('Elarion selection and generation disagree')
   return { generation: version, selected }
 }
@@ -67,13 +70,12 @@ async function verified(read: ObjectReader, file: PackFile): Promise<Uint8Array>
 export async function readHostedSelection(store: ElarionStorage): Promise<Selection> {
   const pointer = await store.readPointer()
   if (!pointer) return { generation: '0', selected: null }
-  if (pointer.body.byteLength > 16_384) throw new Error('Elarion pointer exceeds its size limit')
-  return { generation: generation(pointer.generation), selected: parseCampaignPointer(json(pointer.body)) }
+  if (pointer.body.byteLength > MAX_CAMPAIGN_SELECTION_BYTES) throw new Error('Elarion pointer exceeds its size limit')
+  return { generation: generation(pointer.generation), selected: parseCampaignSelection(json(pointer.body)) }
 }
 
 function sameSelection(a: Selection, b: Selection) {
-  return a.generation === b.generation && (a.selected && b.selected
-    ? sameContent(a.selected, b.selected) : a.selected === b.selected)
+  return a.generation === b.generation && sameCampaignSelection(a.selected, b.selected)
 }
 
 async function expectSelection(store: ElarionStorage, expected: Selection) {
@@ -81,12 +83,16 @@ async function expectSelection(store: ElarionStorage, expected: Selection) {
   if (!sameSelection(observed, expected)) throw new Error('Elarion selection or generation changed')
 }
 
+function readRelease(ref: AuthoredRef, read: ObjectReader) {
+  return readAuthoredCampaign(ref, async file => json(await verified(read, file)))
+}
+
 async function checkedClosure(ref: AuthoredRef, read: ObjectReader) {
-  const release = await readAuthoredCampaign(ref, async file => json(await verified(read, file)))
+  const release = await readRelease(ref, read)
   const media = artFiles(release.input)
   for (const file of media) await verified(read, file)
   return { files: [...media, release.manifest.campaign, release.ref.manifest], media,
-    campaign: release.manifest.campaign, predecessor: release.manifest.adoptFrom?.ref }
+    campaign: release.manifest.campaign, predecessor: release.manifest.adoptFrom?.ref, kingdom: kingdomOf(release.input)?.id }
 }
 
 function uniqueRefs(refs: readonly AuthoredRef[]) {
@@ -94,8 +100,15 @@ function uniqueRefs(refs: readonly AuthoredRef[]) {
 }
 
 async function retainedClosure(store: ElarionStorage, current: Selection, refs: readonly AuthoredRef[], predecessor?: AuthoredRef) {
-  const retained = uniqueRefs([...(current.selected ? [current.selected] : []), ...refs, ...(predecessor ? [predecessor] : [])])
-  for (const ref of retained) await checkedClosure(ref, path => store.read(path))
+  const retained = uniqueRefs([...campaignSelectionRefs(current.selected), ...refs, ...(predecessor ? [predecessor] : [])])
+  const catalog = current.selected && 'schema' in current.selected ? current.selected : undefined
+  for (const ref of retained) {
+    const closure = await checkedClosure(ref, path => store.read(path))
+    const entry = catalog?.kingdoms.find(entry => sameContent(entry.ref, ref))
+    if ((entry && entry.kingdom !== closure.kingdom) || (catalog?.legacy && sameContent(catalog.legacy, ref) && closure.kingdom)) {
+      throw new Error('Elarion catalog kingdom does not match the campaign')
+    }
+  }
   return retained
 }
 
@@ -119,10 +132,33 @@ export async function stageHostedRelease(
   return { schema: 1, candidate, previous: expected, retained }
 }
 
-async function moveSelection(store: ElarionStorage, before: Selection, selected: AuthoredRef | null): Promise<SelectionChange> {
+async function catalogOf(store: ElarionStorage, selected: CampaignSelection | null): Promise<CampaignCatalog> {
+  if (!selected) return { schema: 2, kingdoms: [] }
+  if ('schema' in selected) return selected
+  const kingdom = kingdomOf((await readRelease(selected, path => store.read(path))).input)?.id
+  return kingdom ? { schema: 2, kingdoms: [{ kingdom, ref: selected }] } : { schema: 2, kingdoms: [], legacy: selected }
+}
+
+function slot(catalog: CampaignCatalog, kingdom: string | undefined) {
+  return kingdom ? catalog.kingdoms.find(entry => entry.kingdom === kingdom)?.ref : catalog.legacy
+}
+
+function replaceSlot(catalog: CampaignCatalog, kingdom: string | undefined, ref?: AuthoredRef): CampaignSelection | null {
+  let { kingdoms, legacy } = catalog
+  if (kingdom) {
+    kingdoms = kingdoms.filter(entry => entry.kingdom !== kingdom)
+    if (ref) kingdoms.push({ kingdom, ref })
+    kingdoms.sort((a, b) => a.kingdom < b.kingdom ? -1 : a.kingdom > b.kingdom ? 1 : 0)
+  } else {
+    legacy = ref
+  }
+  return kingdoms.length || legacy ? parseCampaignSelection({ schema: 2, kingdoms, ...(legacy && { legacy }) }) : null
+}
+
+async function moveSelection(store: ElarionStorage, before: Selection, selected: CampaignSelection | null): Promise<SelectionChange> {
   let after: Selection
   if (selected) {
-    const body = Buffer.from(JSON.stringify({ schema: 1, selected }) + '\n')
+    const body = Buffer.from(JSON.stringify('schema' in selected ? selected : { schema: 1, selected }) + '\n')
     const next = await store.write(ELARION_POINTER, body, before.generation)
     after = { generation: next, selected }
   } else {
@@ -160,16 +196,39 @@ export async function promoteHostedRelease(
     throw new Error('Elarion standard-art approval does not match the pinned media')
   }
   await retainedClosure(store, stage.previous, stage.retained, closure.predecessor)
-  const change = await moveSelection(store, stage.previous, stage.candidate)
+  const previous = stage.previous.selected
+  const catalog = await catalogOf(store, previous)
+  const selectCatalog = closure.kingdom || catalog.kingdoms.length || (previous && 'schema' in previous)
+  const selected = selectCatalog ? replaceSlot(catalog, closure.kingdom, stage.candidate) : stage.candidate
+  if (sameCampaignSelection(previous, selected)) throw new Error('Elarion release is already selected')
+  const change = await moveSelection(store, stage.previous, selected)
   return { ...change, approvals: { story: story.id, art: art.id } }
 }
 
-/** Rollback uses the exact generation from the successful promotion receipt. Immutable files stay available. */
-export async function rollbackHostedRelease(store: ElarionStorage, promoted: SelectionChange): Promise<SelectionChange> {
-  if (!promoted.after.selected) throw new Error('Elarion rollback needs a promotion receipt')
-  await expectSelection(store, promoted.after)
-  if (promoted.before.selected) await checkedClosure(promoted.before.selected, path => store.read(path))
-  return moveSelection(store, promoted.after, promoted.before.selected)
+/** A catalog rollback changes only the promoted slot, using a checked current generation. */
+export async function rollbackHostedRelease(
+  store: ElarionStorage, promoted: SelectionChange, expected: Selection = promoted.after,
+): Promise<SelectionChange> {
+  const after = promoted.after.selected
+  if (!after) throw new Error('Elarion rollback needs a promotion receipt')
+  if ('kind' in after) {
+    await expectSelection(store, promoted.after)
+    await retainedClosure(store, promoted.before, [])
+    return moveSelection(store, promoted.after, promoted.before.selected)
+  }
+  await expectSelection(store, expected)
+  if (!expected.selected || 'kind' in expected.selected) throw new Error('Elarion rollback needs the current catalog')
+  const before = await catalogOf(store, promoted.before.selected)
+  const slots = new Set([undefined, ...before.kingdoms.map(entry => entry.kingdom), ...after.kingdoms.map(entry => entry.kingdom)])
+  const changed = [...slots].filter(key => !sameCampaignSelection(slot(before, key) ?? null, slot(after, key) ?? null))
+  const key = changed[0]
+  const admitted = slot(after, key)
+  if (changed.length !== 1 || !admitted) throw new Error('Elarion rollback requires one promoted catalog entry')
+  const current = slot(expected.selected, key)
+  if (!current || !sameContent(current, admitted)) throw new Error('Elarion catalog entry changed')
+  const selected = replaceSlot(expected.selected, key, slot(before, key))
+  await retainedClosure(store, { ...expected, selected }, [])
+  return moveSelection(store, expected, selected)
 }
 
 function mime(path: string) {

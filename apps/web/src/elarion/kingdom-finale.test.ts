@@ -1,12 +1,15 @@
 import 'fake-indexeddb/auto'
 import {
-  applyCommand, completedKingdom, finaleProgress, newCampaign, parseCampaignInput, PRISM_SIDES, TWO_BANKS_V1,
+  applyCommand, completedKingdom, districtChapters, ELARION_POINTER, finaleProgress, newCampaign, parseCampaignInput, PRISM_SIDES, TWO_BANKS_V1,
   type Campaign, type WorldEvidence,
 } from '@quest/domain/elarion'
-import { describe, expect, it } from 'vitest'
-import { adoptionOf, readCampaignRelease } from './pack'
-import { elarionDB, saveExpeditionAction } from './save'
+import { describe, expect, it, vi } from 'vitest'
+import { adoptionOf, readCampaignMenu, readCampaignRelease, type ElarionFiles } from './pack'
+import { elarionDB, loadProfile, openAuthored, readWorldEvidence, resumeArchive, saveExpeditionAction } from './save'
 import { contentSource } from './test-content'
+
+const menuFiles = vi.hoisted(() => ({ current: undefined as ElarionFiles | undefined }))
+vi.mock('../content/client', () => ({ CONTENT: { pack: (...args: Parameters<ElarionFiles['pack']>) => menuFiles.current!.pack(...args) } }))
 
 if (TWO_BANKS_V1.schema !== 2) throw new Error('Expected sister districts')
 const base = TWO_BANKS_V1
@@ -58,6 +61,83 @@ function checkpoint(withVerdict = true): Campaign {
 }
 
 describe('kingdom finale gates', () => {
+  it('starts five admitted campaigns, reopens their recorded pins and counts their archive copies once', async () => {
+    if (input.schema !== 2 || !input.kingdom?.finale) throw new Error('Expected finale fixture')
+    const baseKingdom = input.kingdom
+    const ids = ['little-isle', 'heather-bank', 'round-cape', 'fen-reach', 'sand-bay']
+    const ledger = Object.fromEntries(ids.map((id, i) => [id, {
+      crownedStones: [2 * i + 1], strongholdStones: [2 * i + 2], formerQueens: [...shares(2 * i + 1), ...shares(2 * i + 2)],
+    }]))
+    const source = contentSource()
+    menuFiles.current = source.client
+    const kingdoms = ids.map((kingdom, i) => ({ kingdom, ref: source.stage(kingdom + '-v1', {
+      ...input, name: kingdom, kingdom: {
+        ...baseKingdom, id: kingdom, crowns: { river: { chapter: 'crown', stone: 2 * i + 1 } },
+        strongholds: { old: { name: 'Old keep', chapter: 'verdict', choice: 'queen-terms', stone: 2 * i + 2 } },
+        rescues: {
+          old: { chapter: 'restored', encounter: 'river-field', keys: shares(2 * i + 2) },
+          other: { chapter: 'recovered', encounter: 'ridge-field', keys: shares(2 * i + 1) },
+        },
+        finale: { ...baseKingdom.finale, ledger },
+      },
+    }) }))
+    const legacy = source.stage('older-pair', TWO_BANKS_V1)
+    source.select(legacy)
+    expect((await readCampaignMenu()).releases.map(release => release.ref)).toEqual([legacy])
+    const select = (items: typeof kingdoms) => source.objects.set(ELARION_POINTER, JSON.stringify({ schema: 2, kingdoms: items }))
+    select(kingdoms)
+    const selection = await readCampaignMenu()
+    expect(selection.unavailable).toBe(false)
+    expect(selection.releases.map(release => release.ref)).toEqual(kingdoms.map(entry => entry.ref))
+
+    const account = 'five-invented-kingdoms'
+    const profiles = await Promise.all(selection.releases.map(async release => {
+      const fresh = await openAuthored(account, release)
+      const opening = districtChapters(release.input, fresh.campaign)[0]!
+      const active = await saveExpeditionAction(fresh, release, { kind: 'chapter', id: opening })
+      expect(active.campaign.scene).toBeTruthy()
+      expect((await openAuthored(account, release)).id).toBe(active.id)
+      return active
+    }))
+    expect(new Set(profiles.map(profile => profile.id)).size).toBe(5)
+
+    const wrong = [...kingdoms]
+    wrong[0] = { ...wrong[0]!, kingdom: 'wrong-kingdom' }
+    select(wrong)
+    const partial = await readCampaignMenu()
+    expect(partial.unavailable).toBe(true)
+    expect(partial.releases.map(release => release.ref)).toEqual(kingdoms.slice(1).map(entry => entry.ref))
+    select([kingdoms[0]!, kingdoms[0]!])
+    await expect(readCampaignMenu()).rejects.toThrow('Invalid Elarion catalog kingdom')
+    select(kingdoms.slice(1))
+
+    for (const profile of profiles) {
+      const current = await loadProfile(account, profile.id)
+      const release = await readCampaignRelease(current.ref)
+      expect(release.ref).toEqual(profile.ref)
+      expect(current.campaign.scene).toBe(profile.campaign.scene)
+      const settled = { ...current, campaign: checkpoint() }
+      await elarionDB.profiles.put(settled)
+      await elarionDB.archives.add({ ...settled, archivedRevision: settled.campaign.revision })
+      const resumed = await resumeArchive(account, settled.id, settled.campaign.revision, release)
+      expect(resumed.ref).toEqual(settled.ref)
+    }
+    const release = selection.releases[0]!
+    const current = await loadProfile(account, profiles[0]!.id)
+    const evidence = await readWorldEvidence(account, release, current.id)
+    expect(evidence.kingdoms).toHaveLength(15)
+    expect(finaleProgress(release.input, current.campaign, evidence)).toMatchObject({
+      approaches: 5, crownedFives: 5, strongholdCrowns: 5, restoredQueens: 50, riteReady: true, endingReady: false,
+    })
+    const peer = await loadProfile(account, profiles[1]!.id)
+    const claims = await Promise.allSettled([
+      saveExpeditionAction(current, release, { kind: 'chapter', id: 'rite' }, evidence),
+      saveExpeditionAction(peer, selection.releases[1]!, { kind: 'chapter', id: 'rite' }, evidence),
+    ])
+    expect(claims.filter(claim => claim.status === 'fulfilled')).toHaveLength(1)
+    expect((await elarionDB.profiles.where('account').equals(account).toArray()).filter(row => row.finaleClaim)).toHaveLength(1)
+  })
+
   it('records the actual Queen decision and counts one coherent contribution per kingdom', () => {
     const launch = checkpoint(false)
     const debating = applyCommand(input, launch, { kind: 'chapter', id: 'verdict' })

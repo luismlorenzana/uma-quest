@@ -9,11 +9,12 @@ const measure = (value: Uint8Array | string) => ({
   bytes: Buffer.byteLength(value), sha256: createHash('sha256').update(value).digest('hex'),
 })
 
-function pack(release: string) {
+function pack(release: string, kingdom?: string) {
   const image = Buffer.from('invented bytes for ' + release)
   const hash = measure(image)
   const file = { path: 'elarion/art/fixture.' + hash.sha256 + '.png', ...hash }
-  const input = { ...TWO_BANKS_V1, name: release, presentation: { files: { field: file },
+  const input = { ...TWO_BANKS_V1, name: release,
+    ...(kingdom && { waves: [{ districts: ['river', 'ridge'], after: [] }], kingdom: { id: kingdom, routes: {} } }), presentation: { files: { field: file },
     actors: { fern: { field: { kind: 'image', image: 'field' } } } } }
   const built = compileCampaignRelease(release, input, measure)
   const objects = new Map(built.artifacts.map(({ file, body }) => [file.path, Buffer.from(body)]))
@@ -45,6 +46,61 @@ function memoryStorage() {
 }
 
 describe('hosted Elarion publisher', () => {
+  it('migrates the previous standalone selection and admits five approved kingdoms without replacing their peers', async () => {
+    const { store, put, objects } = memoryStorage()
+    const legacy = pack('old-pair')
+    const blank = await readHostedSelection(store)
+    const stagedLegacy = await stageHostedRelease(store, legacy.read, legacy.candidate, blank)
+    const legacyChange = await promoteHostedRelease(store, stagedLegacy, legacy.approvals)
+    const entries = ['brook', 'bramble', 'cairn', 'mere', 'willow'].map(kingdom => ({ kingdom, release: pack(kingdom + '-v1', kingdom) }))
+    let observed = legacyChange.after
+    for (const { release } of entries) {
+      const staged = await stageHostedRelease(store, release.read, release.candidate, observed)
+      expect(await readHostedSelection(store)).toEqual(observed)
+      await expect(promoteHostedRelease(store, staged, { story: release.approvals.story })).rejects.toThrow('standard-art')
+      expect(await readHostedSelection(store)).toEqual(observed)
+      observed = (await promoteHostedRelease(store, staged, release.approvals)).after
+    }
+    const published = await readHostedSelection(store)
+    expect(published.selected).toEqual({ schema: 2, legacy: legacy.candidate,
+      kingdoms: entries.map(({ kingdom, release }) => ({ kingdom, ref: release.candidate })).sort((a, b) => a.kingdom.localeCompare(b.kingdom)) })
+    const update = pack('brook-v2', 'brook')
+    const peer = pack('willow-v2', 'willow')
+    const updateChange = await promoteHostedRelease(store, await stageHostedRelease(store, update.read, update.candidate, published), update.approvals)
+    const peerChange = await promoteHostedRelease(store, await stageHostedRelease(store, peer.read, peer.candidate, updateChange.after), peer.approvals)
+    await expect(rollbackHostedRelease(store, updateChange)).rejects.toThrow('generation changed')
+    await expect(rollbackHostedRelease(store, updateChange, published)).rejects.toThrow('generation changed')
+    // A broken outgoing release does not prevent restoring the verified prior version.
+    objects.delete(update.file.path)
+    const rollback = await rollbackHostedRelease(store, updateChange, peerChange.after)
+    expect(rollback.after.selected).toEqual({ schema: 2, legacy: legacy.candidate,
+      kingdoms: entries.map(({ kingdom, release }) => ({ kingdom, ref: kingdom === 'willow' ? peer.candidate : release.candidate }))
+        .sort((a, b) => a.kingdom.localeCompare(b.kingdom)) })
+    await expect(rollbackHostedRelease(store, updateChange, rollback.after)).rejects.toThrow('catalog entry changed')
+    const copied = objects.get(ELARION_POINTER)!.body
+    put(ELARION_POINTER, copied)
+    await expect(rollbackHostedRelease(store, peerChange, rollback.after)).rejects.toThrow('generation changed')
+    expect(objects.has(update.candidate.manifest.path)).toBe(true)
+  })
+
+  it('preserves a schema-1 kingdom when promoting another slot, and rolls back a first admission independently', async () => {
+    const { store, put } = memoryStorage()
+    const old = pack('old-kingdom', 'lake')
+    const empty = await readHostedSelection(store)
+    await stageHostedRelease(store, old.read, old.candidate, empty)
+    put(ELARION_POINTER, Buffer.from(JSON.stringify({ schema: 1, selected: old.candidate })))
+    const legacy = await readHostedSelection(store)
+    const standalone = pack('separate-pair')
+    const staged = await stageHostedRelease(store, standalone.read, standalone.candidate, legacy)
+    const change = await promoteHostedRelease(store, staged, standalone.approvals)
+    expect(change.after.selected).toEqual({ schema: 2, legacy: standalone.candidate, kingdoms: [{ kingdom: 'lake', ref: old.candidate }] })
+    const result = await rollbackHostedRelease(store, change)
+    expect(result.after.selected).toEqual({ schema: 2, kingdoms: [{ kingdom: 'lake', ref: old.candidate }] })
+    const clean = memoryStorage().store
+    const first = await promoteHostedRelease(clean, await stageHostedRelease(clean, old.read, old.candidate, empty), old.approvals)
+    expect((await rollbackHostedRelease(clean, first)).after).toEqual(empty)
+  })
+
   it('requires separate Story and standard Art approvals pinned to the candidate and all media', async () => {
     const { store } = memoryStorage()
     const release = pack('approval-target')
