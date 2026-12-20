@@ -55,10 +55,10 @@ function ids(value: unknown, at: string, min = 0, max = 128) {
   return result
 }
 
-function entries(value: unknown, at: string, min = 1) {
+function entries(value: unknown, at: string, min = 1, max = 128) {
   const result = Object.entries(object(value, at))
   for (const [key] of result) id(key, at)
-  if (result.length < min || result.length > 128) fail(at, `expected ${min}–128 records`)
+  if (result.length < min || result.length > max) fail(at, `expected ${min}–${max} records`)
   return result
 }
 
@@ -154,7 +154,7 @@ function checkEncounterRoutes(input: CampaignInput, chapter: EncounterChapter, a
   const district = input.districts[chapter.district]!
   if (chapter.rule === 'shared') {
     if (input.schema !== SISTER_SCHEMA) fail(at, 'shared encounter needs the sister schema')
-    const districts = Object.keys(input.districts)
+    const districts = input.waves?.find(wave => wave.districts.includes(chapter.district))?.districts ?? Object.keys(input.districts)
     const departures = object(chapter.departures, at + '.departures', districts)
     for (const key of districts) {
       const departure = object(departures[key], at + '.' + key, ['seats', 'encounter', 'returnChapter'])
@@ -185,7 +185,7 @@ function checkDates(input: Extract<CampaignInput, { schema: 2 }>, choices: Reado
     } else object(venue, key, ['name', 'kind'])
   }
   const placed = new Set(Object.values(input.districts).flatMap(district => [...district.seats]))
-  for (const [key, raw] of entries(wheel.dates, 'crownwheel.dates')) {
+  for (const [key, raw] of entries(wheel.dates, 'crownwheel.dates', 1, 256)) {
     const date = object(raw, key, ['seat', 'venues', 'requires', 'consent', 'visit', 'invitation', 'night', 'perks'])
     const seat = link(input.seats, date.seat, key + '.seat')
     const allowedVenues = ids(date.venues, key + '.venues', 1).map(venue => link(venues, venue, key + '.venues'))
@@ -314,6 +314,36 @@ function checkGraph(input: CampaignInput) {
   return graph
 }
 
+function checkWaves(input: Extract<CampaignInput, { schema: 2 }>) {
+  const districtWaves = new Map<string, number>()
+  const waves = list(input.waves, 'waves', 1, 4)
+  let previous: string[] = []
+  for (const [index, raw] of waves.entries()) {
+    const at = 'wave ' + (index + 1)
+    const wave = object(raw, at, ['districts', 'after'])
+    const districts = ids(wave.districts, at + '.districts', 2, 2)
+    for (const district of districts) {
+      link(input.districts, district, at)
+      if (districtWaves.has(district)) fail(at, 'district is already in a wave')
+      districtWaves.set(district, index)
+    }
+    const after = ids(wave.after, at + '.after', index ? 2 : 0, index ? 2 : 0)
+    if (!index && !districts.includes(input.startDistrict)) fail(at, 'first wave needs the starting district')
+    if (index && !Object.values(input.chapters).some(chapter => chapter.kind === 'encounter' && chapter.rule === 'shared'
+      && chapter.departures && previous.includes(chapter.district)
+      && previous.every(district => after.includes(chapter.departures[district]?.returnChapter ?? '')))) {
+      fail(at, 'wave needs both return chapters of the preceding pair')
+    }
+    previous = districts
+  }
+  if (districtWaves.size !== Object.keys(input.districts).length) fail('waves', 'every district needs a wave')
+  for (const [key, chapter] of Object.entries(input.chapters)) {
+    if (chapter.requires.some(id => districtWaves.get(input.chapters[id]?.district ?? '')! > districtWaves.get(chapter.district)!)) {
+      fail(key, 'chapter cannot require a later wave')
+    }
+  }
+}
+
 function checkContacts(input: Extract<CampaignInput, { schema: 2 }>, occupied: Set<string>) {
   if (input.contacts === undefined) return
   const visit = (value: unknown, at: string, fields: readonly string[] = []) => {
@@ -323,15 +353,27 @@ function checkContacts(input: Extract<CampaignInput, { schema: 2 }>, occupied: S
     checkDialogue(input, scene.steps, new Map(), new Set(), at)
     return scene
   }
+  const guests = new Set<string>()
   for (const [id, value] of entries(input.contacts, 'contacts')) {
     const at = 'contact ' + id
-    const row = object(value, at, ['district', 'place', 'seat', 'introduction', 'recruitment', 'followups', 'courtship', 'revisit', 'formations'])
+    const row = object(value, at, ['district', 'place', 'seat', 'homeSeat', 'introduction', 'recruitment', 'followups', 'courtship', 'revisit', 'formations'])
     const district = link(input.districts, row.district, at + '.district')
     link(districtMap(input, district).places, row.place, at + '.place')
     const seat = link(input.seats, row.seat, at + '.seat')
     const actor = input.seats[seat]!.actor
-    if (occupied.has(actor)) fail(at, 'contact needs a distinct reserve actor outside the fixed district seats')
-    occupied.add(actor)
+    if (guests.has(actor)) fail(at, 'contact needs a distinct actor')
+    guests.add(actor)
+    if (row.homeSeat === undefined) {
+      if (occupied.has(actor)) fail(at, 'contact needs a distinct reserve actor outside the fixed district seats')
+    } else {
+      const home = link(input.seats, row.homeSeat, at + '.homeSeat')
+      const homeDistrict = Object.keys(input.districts).find(id => input.districts[id]!.seats.includes(home))
+      const hostWave = input.waves?.findIndex(wave => wave.districts.includes(district)) ?? -1
+      const homeWave = input.waves?.findIndex(wave => wave.districts.includes(homeDistrict ?? '')) ?? -1
+      if (home === seat || !homeDistrict || input.seats[home]!.actor !== actor || hostWave < 0 || homeWave <= hostWave) {
+        fail(at, 'home seat needs the same actor in a later wave')
+      }
+    }
     visit(row.introduction, at + '.introduction')
     const invitation = visit(row.recruitment, at + '.recruitment', ['invitedBy'])
     oneOf(invitation.invitedBy, ['contact', 'player'], at + '.invitedBy')
@@ -363,7 +405,7 @@ function checkPresentation(input: CampaignInput, value: unknown) {
   const spec = object(value, 'presentation', ['maps', 'files', 'actors', 'encounters', 'venues', 'wardrobe', 'scenes', 'contacts', 'dates'])
   const files = spec.files === undefined ? {} : object(spec.files, 'presentation.files')
   const paths = new Set<string>()
-  for (const [key, raw] of entries(files, 'presentation.files', 0)) {
+  for (const [key, raw] of entries(files, 'presentation.files', 0, 8192)) {
     const file = object(raw, key, ['path', 'bytes', 'sha256'])
     if (typeof file.path !== 'string' || !ELARION_ART_PATH.test(file.path) || typeof file.sha256 !== 'string'
       || file.path.split('.').at(-2) !== file.sha256) fail(key, 'expected a hash-named Elarion art file')
@@ -521,7 +563,7 @@ export function parseCampaignInput(value: unknown): CampaignInput {
   const root = object(value, 'campaign')
   if (root.schema !== CAMPAIGN_SCHEMA && root.schema !== SISTER_SCHEMA) fail('campaign', 'unsupported schema')
   object(root, 'campaign', ['schema', 'name', 'actors', 'speakers', 'seats', 'districts', 'scenes', 'chapters', 'encounters', 'projects', 'companies', 'presentation',
-    ...(root.schema === SISTER_SCHEMA ? ['startDistrict', 'crownwheel', 'contacts'] : [])])
+    ...(root.schema === SISTER_SCHEMA ? ['startDistrict', 'crownwheel', 'contacts', 'waves'] : [])])
   text(root.name, 'campaign.name')
   const actors = object(root.actors, 'actors')
   for (const [key, value] of entries(actors, 'actors')) {
@@ -542,7 +584,7 @@ export function parseCampaignInput(value: unknown): CampaignInput {
   const districts = object(root.districts, 'districts')
   const occupied = new Set<string>()
   if (root.schema === SISTER_SCHEMA) {
-    if (Object.keys(districts).length !== 2) fail('districts', 'the sister schema needs two districts')
+    if (root.waves === undefined && Object.keys(districts).length !== 2) fail('districts', 'the sister schema needs two districts')
     link(districts, root.startDistrict, 'startDistrict')
   }
   for (const [key, value] of entries(districts, 'districts')) {
@@ -560,9 +602,9 @@ export function parseCampaignInput(value: unknown): CampaignInput {
     for (const place of places) text(map[place], key + '.' + place)
     copy(district.completion, key + '.completion')
   }
-  for (const [key, value] of entries(root.scenes, 'scenes', 0)) text(object(value, key, ['name', 'steps']).name, key + '.name')
-  for (const [key, value] of entries(root.encounters, 'encounters', 0)) checkEncounter(value, key)
-  for (const [key, value] of entries(root.chapters, 'chapters')) {
+  for (const [key, value] of entries(root.scenes, 'scenes', 0, 512)) text(object(value, key, ['name', 'steps']).name, key + '.name')
+  for (const [key, value] of entries(root.encounters, 'encounters', 0, 512)) checkEncounter(value, key)
+  for (const [key, value] of entries(root.chapters, 'chapters', 1, 512)) {
     const chapter = object(value, key)
     link(districts, chapter.district, key + '.district')
     ids(chapter.requires, key + '.requires')
@@ -587,6 +629,7 @@ export function parseCampaignInput(value: unknown): CampaignInput {
   for (const key of COMPANY_IDS) copy(companies[key], key)
 
   const input = value as CampaignInput
+  if (input.schema === SISTER_SCHEMA && input.waves !== undefined) checkWaves(input)
   const graph = checkGraph(input)
   if (root.presentation !== undefined) checkPresentation(input, root.presentation)
   if (input.schema === SISTER_SCHEMA) {

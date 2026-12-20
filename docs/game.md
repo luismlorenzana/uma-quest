@@ -33,6 +33,8 @@ The **Two Banks** fixture has two sister districts. Switch the active party abov
 
 In **Juniper of Alder Ford**, select a contact at her map location. Finish the introduction to begin her recruitment route. A successful invitation adds a reserve to the local roster. The **Formation** control can place that recruit in an authored encounter slot before departure. Follow-up conversations earn Friendship once each. A separate agreement to court opens the contact’s date route when the venue and rest day are available. Repeat chats and Journal playback leave Friendship, Vow and provisions as they were. [Recruitment and courtship](technical/elarion-contacts.md)
 
+A kingdom expedition can open up to four pairs in order. Both returns from a pair open the next pair. Earlier district routes and ledgers stay available. A guest with a fixed seat in a later pair takes that seat when her pair opens. Her journal, courtship decisions, rank and Vow follow her, and she leaves the host party’s reserve and formation options.
+
 Approved Quest wardrobes can appear in character cards, conversations, dates and battle portraits. Elarion loads these looks with the expedition's saved release. Concord uses its own standard portrait selection. [Quest standard Base Art](technical/quest-standard-art.md)
 
 ## Starting out

@@ -2,7 +2,7 @@ import { applyAction, FIGHT_VERSION, OBJECTIVE, startBattle, TECHNIQUES, WEAPONS
 import { advancingDate, applySocial, spendVow, VOW_MAX, type Bonds, type Crownwheel, type SocialCommand } from './crownwheel'
 import { stepDialogue, type DialogueCommand } from './dialogue'
 import { applyContact, courtshipAccepted, districtRoster, formationOf, type ContactCommand, type ContactState } from './contacts'
-import { sceneOf, type CampaignInput, type Company, type EncounterChapter, type Project } from './input'
+import { availableDistricts, sceneOf, type CampaignInput, type Company, type EncounterChapter, type Project } from './input'
 
 export const SAVE_VERSION = 2
 export const SISTER_SAVE_VERSION = 3
@@ -115,8 +115,9 @@ export function newCampaign(input: CampaignInput): Campaign {
 }
 
 export function readyChapters(input: CampaignInput, c: Campaign): string[] {
+  const districts = new Set(availableDistricts(input, c))
   return Object.entries(input.chapters).filter(([id, chapter]) => {
-    if (c.read.includes(id) || c.completed.includes(id)) return false
+    if (!districts.has(chapter.district) || c.read.includes(id) || c.completed.includes(id)) return false
     if (chapter.kind === 'encounter') {
       const ledger = districtLedger(c, chapter.district)
       if (chapter.rule === 'recovery' && ledger.defense !== 'breached') return false
@@ -129,7 +130,7 @@ export function readyChapters(input: CampaignInput, c: Campaign): string[] {
 export function districtChapters(input: CampaignInput, c: Campaign) {
   return readyChapters(input, c).filter(id => {
     const chapter = input.chapters[id]!
-    return !c.sister || chapter.district === c.sister.district || (chapter.kind === 'encounter' && chapter.rule === 'shared')
+    return !c.sister || chapter.district === c.sister.district || (chapter.kind === 'encounter' && chapter.rule === 'shared' && Object.hasOwn(chapter.departures, c.sister.district))
   })
 }
 
@@ -153,7 +154,16 @@ function advance(input: CampaignInput, c: Campaign): Campaign {
 
 /** Reopen the itinerary after an additive release, preserving a selected encounter. */
 export function resumeCampaign(input: CampaignInput, campaign: Campaign): Campaign {
-  return campaign.chapter ? campaign : advance(input, campaign)
+  let restored = campaign
+  if (campaign.sister) {
+    const added = Object.keys(input.districts).filter(id => !Object.hasOwn(campaign.sister!.ledgers, id))
+    if (added.length) {
+      const ledgers = { ...campaign.sister.ledgers }
+      for (const id of added) ledgers[id] = { ...emptyLedger(), checkpoint: null }
+      restored = { ...campaign, sister: { ...campaign.sister, ledgers } }
+    }
+  }
+  return restored.chapter ? restored : advance(input, restored)
 }
 
 function play(input: CampaignInput, c: Campaign, command: DialogueCommand): Campaign {
@@ -303,7 +313,7 @@ function transition(input: CampaignInput, c: Campaign, command: Command): Campai
       return next ? { ...c, sister: { ...c.sister, ...next } } : c
     }
     case 'select-district':
-      return c.sister && idle && socialIdle && command.district !== district && Object.hasOwn(input.districts, command.district)
+      return c.sister && idle && socialIdle && command.district !== district && availableDistricts(input, c).includes(command.district)
         ? advance(input, { ...c, sister: { ...c.sister, district: command.district } }) : c
     case 'itinerary': return c.sister && idle && c.chapter ? advance(input, c) : c
     case 'opening': case 'chapter':
