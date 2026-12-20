@@ -1,7 +1,7 @@
 import { sameContent, type ContentRef } from '@quest/domain/elarion'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { FLINTMERE, JUNIPER_ROUTE, readCampaignRelease, readSelectedCampaign, TWO_BANKS, type LoadedRelease } from './pack'
+import { FLINTMERE, JUNIPER_ROUTE, readCampaignMenu, readCampaignRelease, TWO_BANKS, type LoadedRelease } from './pack'
 import {
   adoptRelease, expeditionProfiles, loadProfile, openAuthored, openFlintmere, openJuniperRoute, openTwoBanks, resumeArchive, type Profile,
 } from './save'
@@ -21,7 +21,7 @@ export function CampaignButton({ name, content, detail, enter }: { name: string;
 
 export function ElarionEntry({ account, open }: { account: string; open: (session: ExpeditionSession) => void }) {
   const [entries, setEntries] = useState<Entries>({ profiles: [], archives: [] })
-  const [candidate, setCandidate] = useState<LoadedRelease | null>(null)
+  const [candidates, setCandidates] = useState<LoadedRelease[]>([])
   const [status, setStatus] = useState<'checking' | 'missing' | 'invalid' | 'ready'>('checking')
   const [attempt, setAttempt] = useState(0)
   const [error, setError] = useState('')
@@ -37,14 +37,14 @@ export function ElarionEntry({ account, open }: { account: string; open: (sessio
 
   useEffect(() => {
     let active = true
-    void readSelectedCampaign().then(release => {
+    void readCampaignMenu().then(({ releases, unavailable }) => {
       if (active) {
-        setCandidate(release)
-        setStatus(release ? 'ready' : 'missing')
+        setCandidates(releases)
+        setStatus(unavailable ? 'invalid' : releases.length ? 'ready' : 'missing')
       }
     }, () => {
       if (active) {
-        setCandidate(null)
+        setCandidates([])
         setStatus('invalid')
       }
     })
@@ -85,26 +85,27 @@ export function ElarionEntry({ account, open }: { account: string; open: (sessio
         <CampaignButton name={JUNIPER_ROUTE.input.name} content={JUNIPER_ROUTE.ref} detail={fixtureDetail(JUNIPER_ROUTE.ref)} enter={() => void enter(async () => ({
           profile: await openJuniperRoute(account), release: JUNIPER_ROUTE,
         }))} />
-        {candidate && !authored.some(profile => sameContent(profile.ref, candidate.ref)) &&
-          <CampaignButton name={candidate.input.name} content={candidate.ref} detail="New expedition" enter={() => void enter(async () => ({
-            profile: await openAuthored(account, candidate), release: candidate,
-          }))} />}
+        {candidates.filter(candidate => !authored.some(profile => sameContent(profile.ref, candidate.ref))).map(candidate =>
+          <CampaignButton key={candidate.ref.kind === 'authored' ? candidate.ref.manifest.path : candidate.ref.fixture}
+            name={candidate.input.name} content={candidate.ref} detail="New expedition" enter={() => void enter(async () => ({
+              profile: await openAuthored(account, candidate), release: candidate,
+            }))} />)}
         {authored.map(profile => <div className="e-actions" key={profile.id}>
           <CampaignButton name={profile.name} content={profile.ref} detail={resumeLabel(profile) ?? "Continue"} enter={() => void enter(async () => {
             const current = await loadProfile(account, profile.id)
             return { profile: current, release: await readCampaignRelease(current.ref) }
           })} />
-          {candidate?.adoptFrom && sameContent(candidate.adoptFrom.ref, profile.ref) && (
-            <button type="button" className="e-button" onClick={() => void enter(async () => ({
+          {candidates.flatMap(candidate => candidate.adoptFrom && sameContent(candidate.adoptFrom.ref, profile.ref) ? [
+            <button key={releaseLabel(candidate.ref)} type="button" className="e-button" onClick={() => void enter(async () => ({
               profile: await adoptRelease(profile, await readCampaignRelease(profile.ref), candidate), release: candidate,
-            }))}>Update expedition</button>
-          )}
+            }))}>Update to {candidate.input.name}</button>,
+          ] : [])}
         </div>)}
       </div>
       {status === 'checking' && <p role="status">Checking for authored content…</p>}
       {(status === 'missing' || status === 'invalid') && <div className="e-actions">
         <p role={status === 'invalid' ? 'alert' : 'status'}>{status === 'invalid'
-          ? 'The selected authored release is unavailable or invalid.' : 'No authored release selected.'}</p>
+          ? 'Some authored content is unavailable.' : 'No authored release selected.'}</p>
         <button type="button" className="e-button" onClick={() => { setStatus('checking'); setAttempt(n => n + 1) }}>Check again</button>
       </div>}
       {entries.archives.length > 0 && <section>

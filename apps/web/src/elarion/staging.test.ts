@@ -50,6 +50,18 @@ describe('Elarion candidate staging', () => {
     expect((await readCampaignRelease(previous.pointer.selected, source.client)).input).toEqual(TWO_BANKS_V1)
   })
 
+  it('verifies every selected catalog entry before staging a single release', async () => {
+    const { source, options, previous, archive } = rehearsal()
+    const catalog = { schema: 2 as const, kingdoms: [{ kingdom: 'ridge', ref: archive.pointer.selected }],
+      legacy: previous.pointer.selected }
+    const stage = { ...options, observedPointer: catalog, expectedPrevious: catalog, retained: [] }
+    const checked = await verifyCampaignStage(stage)
+    expect(checked.previous).toEqual(catalog)
+    expect(checked.retained.map(item => item.ref)).toEqual([previous.pointer.selected, archive.pointer.selected])
+    source.objects.delete(archive.pointer.selected.manifest.path)
+    await expect(verifyCampaignStage(stage)).rejects.toMatchObject({ status: 404 })
+  })
+
   it('stops at a stale pointer, including when an expected empty selection has moved', async () => {
     const { source, options, archive } = rehearsal()
     await expect(verifyCampaignStage({ ...options, observedPointer: archive.pointer })).rejects.toThrow('previous selection changed')

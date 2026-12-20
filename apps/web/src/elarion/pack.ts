@@ -1,5 +1,6 @@
 import {
-  ELARION_POINTER, FLINTMERE_REF, kingdomOf, FLINTMERE_V1, JUNIPER_ROUTE_REF, parseCampaignInput, parseCampaignPointer, readAuthoredCampaign,
+  ELARION_POINTER, FLINTMERE_REF, kingdomOf, FLINTMERE_V1, JUNIPER_ROUTE_REF, MAX_CAMPAIGN_SELECTION_BYTES, parseCampaignInput,
+  parseCampaignSelection, readAuthoredCampaign,
   sameContent, TWO_BANKS_REF, TWO_BANKS_V1, type Campaign, type CampaignAdoption, type CampaignInput, type CampaignWave, type ContentRef,
 } from '@quest/domain/elarion'
 import type { PackFile } from '@quest/domain'
@@ -28,7 +29,7 @@ export async function readCampaignRelease(ref: ContentRef, files: ElarionFiles =
   return { ref: loaded.ref, input: loaded.input, ...(loaded.manifest.adoptFrom && { adoptFrom: loaded.manifest.adoptFrom }) }
 }
 
-export async function readSelectedCampaign(files: ElarionFiles = CONTENT): Promise<LoadedRelease | null> {
+async function readSelection(files: ElarionFiles) {
   let bytes: Uint8Array
   try {
     bytes = await files.pack(ELARION_POINTER)
@@ -36,7 +37,29 @@ export async function readSelectedCampaign(files: ElarionFiles = CONTENT): Promi
     if (error && typeof error === 'object' && 'status' in error && error.status === 404) return null
     throw error
   }
-  return readCampaignRelease(parseCampaignPointer(json(bytes, 16_384)), files)
+  return parseCampaignSelection(json(bytes, MAX_CAMPAIGN_SELECTION_BYTES))
+}
+
+export async function readSelectedCampaign(files: ElarionFiles = CONTENT): Promise<LoadedRelease | null> {
+  const selected = await readSelection(files)
+  if (!selected) return null
+  if ('schema' in selected) throw new Error('Elarion selection contains a catalog')
+  return readCampaignRelease(selected, files)
+}
+
+/** A damaged entry is retriable without preventing starts from the rest of the catalog. */
+export async function readCampaignMenu(files: ElarionFiles = CONTENT) {
+  const selected = await readSelection(files)
+  if (!selected) return { releases: [], unavailable: false }
+  if ('kind' in selected) return { releases: [await readCampaignRelease(selected, files)], unavailable: false }
+  const entries = selected.legacy ? [{ kingdom: undefined, ref: selected.legacy }, ...selected.kingdoms] : selected.kingdoms
+  const verified = await Promise.allSettled(entries.map(async ({ kingdom, ref }) => {
+    const release = await readCampaignRelease(ref, files)
+    if (kingdomOf(release.input)?.id !== kingdom) throw new Error('Elarion catalog kingdom does not match the campaign')
+    return release
+  }))
+  const releases = verified.flatMap(result => result.status === 'fulfilled' ? [result.value] : [])
+  return { releases, unavailable: releases.length < entries.length }
 }
 
 function equal(a: unknown, b: unknown): boolean {

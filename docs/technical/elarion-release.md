@@ -1,6 +1,6 @@
 # Elarion campaign releases and saves
 
-From the installed title, open **Elarion** to select an expedition. **Flintmere · Fixture · v1** opens the built-in campaign and its existing save. The authored card identifies the selected release. Saved authored expeditions and archived checkpoints remain available from this screen if selection changes or the current pointer fails. Concord keeps its **Continue** or **New game** title action and its own account save and story pack.
+From the installed title, open **Elarion** to select an expedition. **Flintmere · Fixture · v1** opens the built-in campaign and its existing save. Each admitted kingdom has a start card for its current release. An approved standalone campaign can appear alongside those cards. Saved authored expeditions and archived checkpoints remain available from this screen if selection changes or the current pointer fails. Concord keeps its **Continue** or **New game** title action and its own account save and story pack.
 
 ## Campaign input
 
@@ -60,7 +60,7 @@ Run the Q97 staging command from Quest with separate local content and output di
 pnpm stories:stage-elarion --fixture --release rehearsal-v1 --current content/rehearsal-current --expect none --out content/rehearsal-stage
 ```
 
-Use `--campaign <file>` for a schema-validated campaign, optionally with `--source-sha256 <digest>` and `--bindings <file>` to record the original source and Story binding pins. For an existing selection, pass its expected pointer JSON file through `--expect`. An explicit `none` requires the snapshot's `elarion/index.json` to be absent. Pass each additional retained profile's pointer file with `--retain`. A declared `--adopt-from` is also read back from the current snapshot. Select its mapping with `--mapping identity-v1` or `--mapping append-only-v1`.
+Use `--campaign <file>` for a schema-validated campaign, optionally with `--source-sha256 <digest>` and `--bindings <file>` to record the original source and Story binding pins. For an existing selection, pass its expected pointer JSON file through `--expect`. An explicit `none` requires the snapshot's `elarion/index.json` to be absent. A schema-2 snapshot includes the whole catalog. Pass each additional retained profile's single-release pointer file with `--retain`. A declared `--adopt-from` is also read back from the current snapshot. Select its mapping with `--mapping identity-v1` or `--mapping append-only-v1`.
 
 Use `--presentation <file>` to bind Art to an authored campaign while retaining the original Story bytes. The overlay has exactly four keys, `schema: 1`, `release`, `sourceSha256` (the raw campaign SHA-256), and `presentation` (the normal Elarion presentation object). The release and raw source must match, and the campaign must have no embedded presentation. The staging receipt records the overlay SHA-256 and byte count separately from the Story source and bindings. The compiled release still pins the graph and all presentation together.
 
@@ -69,6 +69,12 @@ When the compiled campaign declares art, pass `--art-root` with the files under 
 The command canonicalizes JSON object keys and preserves array order. It validates the graph, names each object by the SHA-256 of its UTF-8 bytes, checks the expected current pin and retained releases, and reads the staged manifest and payload back before producing the receipt. Existing hash-named objects can be reused when their bytes match. A missing file, wrong digest, invalid graph or stale selection fails staging. The candidate descriptor is `candidate-selection.json`, and `readback.json` records the candidate, verified prior and retained pins. The live Elarion and Concord indexes are read or published by their own workflows. Recheck the observed selection and retention at promotion against an authenticated current snapshot.
 
 The fixture tests feed the export's exact bytes through the authenticated game reader, switch the pointer in memory and reopen the retained predecessor. Story acceptance and standard Art approvals are separate inputs to the Q97 cutover gate.
+
+## Selection catalog
+
+`elarion/index.json` admits new expeditions. Schema 1 remains `{ "schema": 1, "selected": AuthoredRef }`. Schema 2 is `{ "schema": 2, "kingdoms": [{ "kingdom": "stable-id", "ref": AuthoredRef }], "legacy"?: AuthoredRef }`. A kingdom ID must match its verified campaign. Each ID has one current release. The optional legacy slot holds an approved campaign without a kingdom. When migrating schema 1, the publisher places the already-selected release in its authored kingdom or the legacy slot. Missing or invalid catalog entries can be retried independently of other valid starts and saved expeditions.
+
+The candidate descriptor `candidate-selection.json` stays schema 1 and names exactly one immutable release. Manifests, saved profile pins, and archive records keep their existing format. Each kingdom can be admitted as soon as its own exact Story and standard Art approvals qualify.
 
 ## Hosted publication
 
@@ -81,7 +87,7 @@ node tools/story-delivery/publish-elarion.mjs inspect > content/expected.json
 node tools/story-delivery/publish-elarion.mjs stage --directory content/candidate --expect content/expected.json > content/staged.json
 ```
 
-The expected selection includes the exact generation string and selected manifest pin. Stage verifies the local payload and media, reads back the current and retained releases, and uploads immutable objects conditionally with generation zero. A replay reuses existing objects whose bytes match. Stage checks the selection again and returns a receipt containing the candidate, predecessor, and any additional `--retain <pointer.json>` pins. Use the authenticated runtime reader to record candidate and predecessor readback before promotion. [Cloud Storage request preconditions](https://docs.cloud.google.com/storage/docs/request-preconditions)
+The expected selection includes the exact generation string and the complete selected value from `inspect`. Stage verifies the local payload and media, reads back the current and retained releases, and uploads immutable objects conditionally with generation zero. A replay reuses existing objects whose bytes match. Stage checks the selection again and returns a receipt containing the candidate, predecessor, and any additional `--retain <pointer.json>` pins. Use the authenticated runtime reader to record candidate and predecessor readback before promotion. [Cloud Storage request preconditions](https://docs.cloud.google.com/storage/docs/request-preconditions)
 
 Promotion requires two separate private approval records from their authorized handbacks. Both carry `schema: 1`, `decision: "approved"`, an authority's `receipt` ID, the exact staged `candidate` AuthoredRef, and the compiled `campaignSha256`. The Story record has `scope: "story"`. The Art record has `scope: "standard-art"` and an `assets` object mapping each candidate media path to its full SHA-256. Approvals describe the exact compiled pack after binding. Stage receipts report storage verification. Keep the source receipt and any approved fallback decisions alongside the approval records.
 
@@ -90,7 +96,9 @@ node tools/story-delivery/publish-elarion.mjs promote --receipt content/staged.j
 node tools/story-delivery/publish-elarion.mjs rollback --receipt content/promoted.json > content/rollback.json
 ```
 
-Promotion rechecks the candidate and retained files, verifies both approvals and changes only `elarion/index.json` through the expected generation. Its receipt records both approval IDs and reads back the selected manifest pin and new generation. Rollback requires that exact promoted selection and generation and verifies the prior manifest, campaign, and media before restoring them. A first-publish rollback restores the absent pointer. Immutable objects remain available for pinned saves and Concord keeps its separate content pointer. Reopen the new and retained pins through the authenticated normal entry to complete the live cutover receipt.
+Promotion rechecks the candidate and retained files, verifies both approvals and writes `elarion/index.json` against the expected generation. The publisher derives the target slot from the verified campaign and preserves all other entries. The receipt records both approval IDs, the prior and new full selections, and their generations.
+
+Rollback of a catalog promotion changes that entry alone. Use `rollback --receipt <promotion.json>` at the promotion's generation, or add `--expect <current-inspect.json>` after an unrelated update. The current target must still be the exact promoted manifest. The rollback verifies the manifests, campaigns, and media that will remain selected. Removing the last entry restores the absent pointer. Schema-1 rollback still uses the exact promotion generation. Immutable objects remain available for pinned saves and Concord keeps its separate content pointer. Reopen the selected and retained pins through the authenticated normal entry to complete the live cutover receipt.
 
 ## Profile ownership and resume
 
@@ -111,6 +119,7 @@ The app is the only writer. Each command supplies the expected profile pin and r
 | `trails-v3` | Changed foe HP requires a separate profile. The v2 checkpoint stays playable. Changing an already-read scene also blocks identity adoption. |
 | Append-only successor | A completed expedition keeps its choices, receipts and resources, opens the next chapter in the same profile, and restores the original checkpoint separately. Changes to existing chapter dependencies are refused. |
 | Rejected inputs | Missing pointer recognized, partial payload refused, altered manifest refused, and missing chapter, cycle, unknown speaker, seat and encounter links rejected. |
+| Kingdom catalog | Five independently approved starts, schema-1 migration, peer-preserving rollback, exact archived resume and one First Hall claim. |
 | Atomic saves | Two attempts at the same reward and the same project cost settle once. The battle action log replays exactly. Concord's stored row and title destinations are independently exercised. |
 | Flintmere v1 | Full route through both defenses and recovery, plus existing castle, paused choice and battle save shapes. |
 
