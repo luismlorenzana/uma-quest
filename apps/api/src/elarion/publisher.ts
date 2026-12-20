@@ -3,7 +3,7 @@ import type { Bucket } from '@google-cloud/storage'
 import type { PackFile } from '@quest/domain'
 import {
   artFiles, campaignSelectionRefs, ELARION_POINTER, kingdomOf, MAX_CAMPAIGN_SELECTION_BYTES, parseAuthoredRef,
-  parseCampaignSelection, readAuthoredCampaign, sameCampaignSelection, sameContent,
+  parseCampaignSelection, readAuthoredCampaign, sameCampaignSelection, sameContent, verifyPresentationApproval,
   type AuthoredRef, type CampaignCatalog, type CampaignSelection,
 } from '@quest/domain/elarion'
 
@@ -92,7 +92,8 @@ async function checkedClosure(ref: AuthoredRef, read: ObjectReader) {
   const media = artFiles(release.input)
   for (const file of media) await verified(read, file)
   return { files: [...media, release.manifest.campaign, release.ref.manifest], media,
-    campaign: release.manifest.campaign, predecessor: release.manifest.adoptFrom?.ref, kingdom: kingdomOf(release.input)?.id }
+    campaign: release.manifest.campaign, predecessor: release.manifest.adoptFrom?.ref, kingdom: kingdomOf(release.input)?.id,
+    input: release.input }
 }
 
 function uniqueRefs(refs: readonly AuthoredRef[]) {
@@ -179,7 +180,7 @@ function matchingApproval(value: unknown, scope: 'story' | 'standard-art', candi
     || receipt.campaignSha256 !== campaign.sha256 || !sameContent(parseAuthoredRef(receipt.candidate), candidate)) {
     throw new Error('Elarion ' + scope + ' approval does not match the candidate')
   }
-  return { id: receipt.receipt, assets: receipt.assets }
+  return { id: receipt.receipt, assets: receipt.assets, presentation: receipt.presentation }
 }
 
 export async function promoteHostedRelease(
@@ -195,6 +196,7 @@ export async function promoteHostedRelease(
     || closure.media.some(file => (pins as Record<string, unknown>)[file.path] !== file.sha256)) {
     throw new Error('Elarion standard-art approval does not match the pinned media')
   }
+  verifyPresentationApproval(closure.input, art.presentation)
   await retainedClosure(store, stage.previous, stage.retained, closure.predecessor)
   const previous = stage.previous.selected
   const catalog = await catalogOf(store, previous)

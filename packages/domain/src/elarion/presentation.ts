@@ -50,8 +50,9 @@ export function wardrobeLook(presentation: Presentation | undefined, actor: stri
   const look = key ? wardrobe?.looks[key] : undefined
   const expression = appearance?.expression ?? 'neutral'
   const legacyPortrait = presentation?.actors?.[actor]?.portrait
-  const portrait = look?.expressions?.[expression] ?? look?.expressions?.neutral ?? look?.base ?? legacyPortrait
-  const backup = look?.base !== portrait ? look?.base : legacyPortrait
+  const outfitPortrait = appearance || season ? look?.base : undefined
+  const portrait = look?.expressions?.[expression] ?? look?.expressions?.neutral ?? outfitPortrait ?? legacyPortrait ?? look?.base
+  const backup = legacyPortrait !== portrait ? legacyPortrait ?? look?.base : look?.base
   return { portrait, portraitBackup: backup !== portrait ? backup : undefined,
     field: look?.field ?? presentation?.actors?.[actor]?.field,
     combat: look?.combat ?? presentation?.actors?.[actor]?.combat }
@@ -66,7 +67,8 @@ export function rosterSeason(campaign: Campaign): QuestOutfit | undefined {
 export function battleWardrobe(presentation: Presentation | undefined, actor: string, appearance?: OutfitAppearance) {
   const selected = appearance ?? (presentation?.wardrobe?.[actor]?.looks['knight-armor'] ? { outfit: 'knight-armor' as const } : undefined)
   const look = wardrobeLook(presentation, actor, selected)
-  return { combat: look.combat, portrait: selected ? look.portrait : undefined, portraitBackup: selected ? look.portraitBackup : undefined }
+  return { combat: look.combat, portrait: selected ? look.portrait : presentation?.actors?.[actor]?.portrait,
+    portraitBackup: selected ? look.portraitBackup : undefined }
 }
 
 export function sceneArt(input: CampaignInput, chapter: string) {

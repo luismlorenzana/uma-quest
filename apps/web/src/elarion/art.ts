@@ -1,8 +1,8 @@
 import { parseSpriteSet } from '@luismlorenzana/uma-data'
 import type { PackFile } from '@quest/domain'
-import type { Presentation, SpriteArt } from '@quest/domain/elarion'
+import type { Presentation, SpriteArt, Weapon } from '@quest/domain/elarion'
 import { keyExpression } from '../fight/keyMotion'
-import { parseKeySet, parseKeyWeapons, type KeyPage, type KeyPoint, type KeyRect } from '../sprites/keys'
+import { keyWeaponKind, parseKeySet, parseKeyWeapons, type KeyPage, type KeyPoint, type KeyRect } from '../sprites/keys'
 
 type Bounds = { x: number; y: number; w: number; h: number }
 type AtlasRect = Bounds & { width: number; height: number }
@@ -10,7 +10,7 @@ type ArtLayer = { file: PackFile; rect: AtlasRect; at: KeyPoint; turn?: { angle:
 export type ArtFrame = { file: PackFile; rect?: AtlasRect; layers?: readonly ArtLayer[] }
 export type ArtReader = (file: PackFile) => Promise<Uint8Array>
 
-export async function artFrame(presentation: Presentation, binding: SpriteArt | string, pose: string, read: ArtReader): Promise<ArtFrame> {
+export async function artFrame(presentation: Presentation, binding: SpriteArt | string, pose: string, read: ArtReader, armedWith?: Weapon): Promise<ArtFrame> {
   const asset = (id: string) => {
     const file = presentation.files?.[id]
     if (!file) throw new Error('Missing presentation asset ' + id)
@@ -45,7 +45,10 @@ export async function artFrame(presentation: Presentation, binding: SpriteArt | 
     const expression = key.locked ? keyExpression(action, set.archetype) : 'default'
     const face = key.faces?.cells[expression]
     if (face && key.faces) layers.push(layer(face, key.faces.at, set.pages, binding.pages))
-    if (binding.weapons && key.weapon && key.weapon.state !== 'hidden') {
+    const weaponKind = keyWeaponKind(set.weapon)
+    const matchesWeapon = !armedWith || (armedWith === 'blade' && (weaponKind === 'greatsword' || weaponKind === 'katana'))
+      || (armedWith === 'rite' && weaponKind === 'tome')
+    if (matchesWeapon && binding.weapons && key.weapon && key.weapon.state !== 'hidden') {
       const { grip, angle } = key.weapon
       const weapons = parseKeyWeapons(await readSet(binding.weapons.set))
       const weapon = Object.hasOwn(weapons.weapons, set.weapon) ? weapons.weapons[set.weapon] : undefined
@@ -116,10 +119,10 @@ export async function renderArtLayers(layers: readonly ArtLayer[], read: ArtRead
 
 export async function openPresentationArt<T>(
   presentation: Presentation, binding: SpriteArt | string, backup: string | undefined, pose: string, read: ArtReader,
-  open: (frame: ArtFrame) => Promise<T>,
+  open: (frame: ArtFrame) => Promise<T>, armedWith?: Weapon,
 ): Promise<T> {
   try {
-    return await open(await artFrame(presentation, binding, pose, read))
+    return await open(await artFrame(presentation, binding, pose, read, armedWith))
   } catch (error) {
     if (!backup || binding === backup) throw error
     return open(await artFrame(presentation, backup, pose, read))

@@ -37,7 +37,7 @@ A kingdom expedition can open up to four pairs in order. Both returns from a pai
 
 The kingdom itinerary follows the academy board visits, the capital contest, each pair’s Herald and both local crownings. Each stronghold Queen records a verdict. A defeated bound encounter and its return scene restore the five named queens of its stone. The shared First Hall rite checks the approaches, crowns and restored Queens from the account’s pinned expeditions. The true ending requires the six Prism sides after the Veil closes. [Kingdom itinerary and finale rules](technical/elarion-kingdom.md)
 
-Approved Quest wardrobes can appear in character cards, conversations, dates and battle portraits. Elarion loads these looks with the expedition's saved release. Concord uses its own standard portrait selection. [Quest standard Base Art](technical/quest-standard-art.md)
+Approved Quest wardrobes can appear in character cards, conversations, dates and battle portraits. Elarion loads these looks with the expedition's saved release. Locations without backdrops keep the map or battle board. Battle cards identify each ally’s equipped weapon even when a matching figure is unavailable. Concord uses its own standard portrait selection. [Quest standard Base Art](technical/quest-standard-art.md)
 
 ## Starting out
 
