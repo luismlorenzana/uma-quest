@@ -1,13 +1,14 @@
 import type { Campaign } from './campaign'
 import { advancingDate } from './crownwheel'
 import { stepDialogue, type DialogueCommand, type DialogueCursor } from './dialogue'
-import { partyOf, type CampaignInput, type EncounterChapter, type Scene } from './input'
+import { availableDistricts, fighterAt, partyOf, type CampaignInput, type EncounterChapter, type Scene } from './input'
 
 type Visit = Scene & { requires: readonly string[] }
 export type Contact = {
   district: string
   place: string
   seat: string
+  homeSeat?: string
   introduction: Visit
   recruitment: Visit & { invitedBy: 'contact' | 'player' }
   followups: readonly (Visit & { id: string })[]
@@ -37,7 +38,7 @@ export function contactsOf(input: CampaignInput): ContactTable {
 }
 
 export function contactActor(input: CampaignInput, contact: Contact) {
-  return input.actors[input.seats[contact.seat]!.actor]!
+  return fighterAt(input, contact.seat)
 }
 
 export function contactScene(contact: Contact, event: string): Visit | undefined {
@@ -64,9 +65,14 @@ export function friendship(campaign: Campaign, id: string, contact: Contact): nu
   return contact.followups.filter(step => records?.[step.id]?.outcome === 'read').length
 }
 
+export function contactAtHost(input: CampaignInput, campaign: Campaign, contact: Contact): boolean {
+  const home = contact.homeSeat
+  return !home || !availableDistricts(input, campaign).some(district => input.districts[district]!.seats.includes(home))
+}
+
 export function contactGoals(input: CampaignInput, campaign: Campaign, id: string) {
   const contact = contactsOf(input)[id]
-  if (!contact || campaign.sister?.district !== contact.district) return []
+  if (!contact || campaign.sister?.district !== contact.district || !contactAtHost(input, campaign, contact)) return []
   const records = campaign.sister.contacts?.records[id] ?? {}
   const options: { id: string; scene: Visit; missing: string[]; friendshipNeeded: number }[] = []
   const add = (id: string, scene: Visit | undefined, friendshipNeeded = 0) => {
@@ -107,7 +113,7 @@ export function contactJournal(input: CampaignInput, campaign: Campaign) {
 }
 
 function recruitsIn(input: CampaignInput, campaign: Campaign, district: string) {
-  return Object.entries(contactsOf(input)).filter(([id, contact]) => contact.district === district && recruited(campaign, id))
+  return Object.entries(contactsOf(input)).filter(([id, contact]) => contact.district === district && recruited(campaign, id) && contactAtHost(input, campaign, contact))
 }
 
 export function districtRoster(input: CampaignInput, campaign: Campaign, district: string) {
@@ -126,7 +132,7 @@ export function formationOptions(input: CampaignInput, campaign: Campaign, chapt
 export function formationOf(input: CampaignInput, campaign: Campaign, chapter: EncounterChapter, district: string, id: string) {
   const seats = chapter.rule === 'shared' ? chapter.departures[district]!.seats : input.districts[district]!.seats
   const picks = formationOptions(input, campaign, id, district)
-  return seats.map(seat => picks.find(option => option.seat === seat && option.selected)?.actor ?? input.actors[input.seats[seat]!.actor]!)
+  return seats.map(seat => picks.find(option => option.seat === seat && option.selected)?.actor ?? fighterAt(input, seat))
 }
 
 export function applyContact(input: CampaignInput, campaign: Campaign, command: ContactCommand | DialogueCommand): ContactState | null {

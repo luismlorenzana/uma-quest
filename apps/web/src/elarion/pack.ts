@@ -1,6 +1,6 @@
 import {
   ELARION_POINTER, FLINTMERE_REF, FLINTMERE_V1, JUNIPER_ROUTE_REF, parseCampaignInput, parseCampaignPointer, readAuthoredCampaign,
-  sameContent, TWO_BANKS_REF, TWO_BANKS_V1, type Campaign, type CampaignAdoption, type CampaignInput, type ContentRef,
+  sameContent, TWO_BANKS_REF, TWO_BANKS_V1, type Campaign, type CampaignAdoption, type CampaignInput, type CampaignWave, type ContentRef,
 } from '@quest/domain/elarion'
 import type { PackFile } from '@quest/domain'
 import { CONTENT } from '../content/client'
@@ -58,13 +58,25 @@ function includesTable(previous: object, candidate: Readonly<Record<string, unkn
   return Object.entries(previous).every(([id, value]) => Object.hasOwn(candidate, id) && equal(value, candidate[id]))
 }
 
+function wavesFor(input: Extract<CampaignInput, { schema: 2 }>): readonly CampaignWave[] {
+  return input.waves ?? [{ districts: [input.startDistrict, Object.keys(input.districts).find(id => id !== input.startDistrict)!], after: [] }]
+}
+
 function appendOnly(previous: CampaignInput, candidate: CampaignInput) {
   if (previous.schema !== candidate.schema) return false
   if (previous.schema === 2 && candidate.schema === 2 && (
     previous.startDistrict !== candidate.startDistrict
     || !includesTable(previous.crownwheel.venues, candidate.crownwheel.venues)
     || !includesTable(previous.crownwheel.dates, candidate.crownwheel.dates)
-    || !includesTable(previous.contacts ?? {}, candidate.contacts ?? {})
+    || !wavesFor(previous).every((wave, i) => {
+      const next = wavesFor(candidate)[i]
+      return next && equal(wave.after, next.after) && wave.districts.every(id => next.districts.includes(id))
+    })
+    || !Object.entries(previous.contacts ?? {}).every(([id, old]) => {
+      const next = candidate.contacts?.[id]
+      if (!next) return false
+      return equal(old, next) || (!old.homeSeat && !!next.homeSeat && equal({ ...old, homeSeat: next.homeSeat }, next))
+    })
   )) return false
   return equal(previous.projects, candidate.projects) && equal(previous.companies, candidate.companies)
     && appendableTables.every(table => includesTable(previous[table], candidate[table]))

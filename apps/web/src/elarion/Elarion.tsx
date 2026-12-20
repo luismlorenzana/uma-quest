@@ -2,7 +2,7 @@
 import { useAuth } from '@luismlorenzana/uma-kit/auth'
 import { TurnedStage, type StageLayout } from '@luismlorenzana/uma-stage'
 import {
-  advancingDate, battleFor, campaignPosition, canEditLoadouts, canStart, COMPANY_IDS, currentEncounter, contactJournal, contactsOf, districtChapters, districtLedger, districtOutcome, districtRoster, formationOf, GIFT_LABEL, PROJECT_IDS,
+  advancingDate, availableDistricts, battleFor, campaignPosition, canEditLoadouts, canStart, COMPANY_IDS, currentEncounter, contactJournal, contactsOf, districtChapters, districtLedger, districtOutcome, districtRoster, formationOf, GIFT_LABEL, PROJECT_IDS,
   rosterSeason, sceneArt, sceneOf, TECHNIQUE_LABEL, TECHNIQUES, usesFord, wardrobeLook, WEAPON_LABEL, WEAPONS, type Campaign, type CampaignInput, type Command,
   type District as DistrictData, type EncounterChapter, type Technique, type Weapon,
 } from '@quest/domain/elarion'
@@ -72,6 +72,8 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
     openVenue={id => { setVenue(id); setPage('wheel') }} resumeBattle={resumeBattle}
     initialSelection={resumeBattle ? undefined : mapFocus} onSelect={setMapFocus} />
   const battleArt = position.encounter ? input.presentation?.encounters?.[position.encounter] : undefined
+  const districts = input.schema === 2 && input.waves ? input.waves.flatMap(wave => wave.districts) : Object.keys(input.districts)
+  const unlocked = new Set(availableDistricts(input, campaign))
   return <>
     <header className="e-header">
       <button type="button" className="e-button" onClick={close} disabled={busy}>‹ Campaigns</button>
@@ -90,8 +92,8 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
     {error && <p className="e-error" role="alert">{error}</p>}
     <fieldset className="e-content" aria-label="Expedition" disabled={busy}>
       {campaign.sister && !activeContact && !campaign.scene && !campaign.battle && !advancingDate(campaign.sister.wheel) && <div className="e-actions">
-        {Object.entries(input.districts).map(([id, place]) => <button key={id} type="button" className="e-button"
-          aria-pressed={campaign.sister?.district === id} onClick={() => send({ kind: 'select-district', district: id })}>{place.name}</button>)}
+        {districts.map(id => <button key={id} type="button" className="e-button"
+          aria-pressed={campaign.sister?.district === id} disabled={!unlocked.has(id)} onClick={() => send({ kind: 'select-district', district: id })}>{input.districts[id]!.name}</button>)}
         {campaign.chapter && page === 'campaign' && <button type="button" className="e-button" onClick={() => send({ kind: 'itinerary' })}>Itinerary</button>}
       </div>}
       {activeContact ? <ContactConversation {...panel} contact={contactsOf(input)[activeContact.contact]!} />

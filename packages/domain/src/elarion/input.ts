@@ -21,7 +21,8 @@ export type District = {
   places: { village: string; crossing: string; keep: string; neighbor: string; source: string }
   completion: Copy
 }
-export type Seat = { actor: string }
+export type Seat = { actor: string; battle?: Omit<Ally, 'id' | 'name'> }
+export type CampaignWave = { districts: readonly [string, string]; after: readonly string[] }
 export type Encounter = { foes: readonly Foe[]; objective: Objective }
 type ChapterBase = { district: string; requires: readonly string[] }
 export type SceneChapter = ChapterBase & { kind: 'scene'; scene: string; opening?: string; unlockLoadouts?: true }
@@ -49,11 +50,27 @@ export type CampaignInput = {
   companies: Readonly<Record<Company, Copy>>
 } & (
   | { schema: typeof CAMPAIGN_SCHEMA }
-  | { schema: typeof SISTER_SCHEMA; startDistrict: string; crownwheel: CrownwheelInput; contacts?: ContactTable }
+  | { schema: typeof SISTER_SCHEMA; startDistrict: string; crownwheel: CrownwheelInput; contacts?: ContactTable; waves?: readonly CampaignWave[] }
 )
 
+export function availableDistricts(input: CampaignInput, progress: { read: readonly string[] }): readonly string[] {
+  if (input.schema !== SISTER_SCHEMA || !input.waves) return Object.keys(input.districts)
+  const districts: string[] = []
+  for (const wave of input.waves) {
+    if (!wave.after.every(id => progress.read.includes(id))) break
+    districts.push(...wave.districts)
+  }
+  return districts
+}
+
+export function fighterAt(input: CampaignInput, id: string): Ally {
+  const seat = input.seats[id]!
+  const actor = input.actors[seat.actor]!
+  return seat.battle ? { ...actor, ...seat.battle } : actor
+}
+
 export function partyOf(input: CampaignInput, district: District): Ally[] {
-  return district.seats.map(seat => input.actors[input.seats[seat]!.actor]!)
+  return district.seats.map(seat => fighterAt(input, seat))
 }
 
 export function sceneOf(input: CampaignInput, chapter: string): Scene {
