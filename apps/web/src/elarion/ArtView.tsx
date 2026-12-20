@@ -1,7 +1,7 @@
 import { JUNIPER_ROUTE_REF, sameContent, TWO_BANKS_REF, type SpriteArt } from '@quest/domain/elarion'
 import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { CONTENT } from '../content/client'
-import { openPresentationArt, type ArtFrame } from './art'
+import { openPresentationArt, renderArtLayers, type ArtFrame } from './art'
 import { fixtureArtUrl } from './fixture-art'
 import type { LoadedRelease } from './pack'
 
@@ -33,9 +33,16 @@ export function ArtView({ binding, backup, pose = 'ready', className, fallback =
     let active = true
     let objectUrl: string | undefined
     const read = (file: ArtFrame['file']) => active ? CONTENT.pack(file.path, file) : Promise.reject(new Error('Art view closed'))
-    void openPresentationArt(presentation, binding, backup, pose, read, async ({ file, rect }) => {
+    void openPresentationArt(presentation, binding, backup, pose, read, async ({ file, rect, layers }) => {
       if (!active) return
       if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = undefined }
+      if (layers) {
+        const rendered = await renderArtLayers(layers, read)
+        if (!active) return
+        objectUrl = URL.createObjectURL(rendered)
+        setFrame({ scope, binding, backup, pose, url: objectUrl, rect: undefined })
+        return
+      }
       const fixture = (sameContent(scope.ref, TWO_BANKS_REF) || sameContent(scope.ref, JUNIPER_ROUTE_REF))
         ? fixtureArtUrl(file.path) : undefined
       const bytes = fixture ? undefined : await read(file)

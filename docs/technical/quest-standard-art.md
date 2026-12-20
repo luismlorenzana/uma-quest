@@ -54,3 +54,5 @@ An archived expedition loads the exact original release. If a portrait file is u
 ## Retirement
 
 Quest's current consumers read Platform master data, the Quest traveler-key pack, and the artwork explicitly pinned by Concord or Elarion. Platform's direct old media or crop endpoints and the shared authoring publisher are separate readers. Follow the [retirement packet](../tasks/Q98-quest-standard-art-retirement.md) and the ignored metadata inventory before retiring any standard object.
+
+A campaign presentation can pin an image to an individual district map place in `maps[district].places[place].image`. The selected place displays that image. Scene, venue and battle assets still use their own consumer bindings. Traveler-key bindings may also pin `weapons: { set, pages }` from the same approved pack. The Elarion battle renderer uses the exact pose, expression patch and weapon grip from those pins. Bind weapon pages only when the approved pose set and authored loadout fit the encounter. See the [release staging contract](elarion-release.md#local-staging-and-readback) for source-bound overlays.

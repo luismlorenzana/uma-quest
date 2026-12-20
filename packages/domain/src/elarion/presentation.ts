@@ -7,7 +7,7 @@ import type { CampaignInput, Chapter } from './input'
 
 export const ELARION_ART_PATH = /^elarion\/art\/[a-z][a-z0-9-]{0,63}\.[a-f0-9]{64}\.(?:json|png|webp)$/
 
-export type MapPlace = { name: string; x: number; y: number }
+export type MapPlace = { name: string; x: number; y: number; image?: string }
 export type DistrictMap = {
   start: string
   places: Readonly<Record<string, MapPlace>>
@@ -20,7 +20,9 @@ export type DistrictMap = {
 
 export type SpriteArt =
   | { kind: 'image'; image: string }
-  | { kind: 'field' | 'traveler-keys'; set: string; outfit: number; pages: readonly string[] }
+  | { kind: 'field'; set: string; outfit: number; pages: readonly string[] }
+  | { kind: 'traveler-keys'; set: string; outfit: number; pages: readonly string[];
+    weapons?: { set: string; pages: readonly string[] } }
 
 export type OutfitAppearance = { outfit: QuestOutfit; expression?: string }
 export type ArtCue = { actors?: Readonly<Record<string, OutfitAppearance>>; splash?: string }
