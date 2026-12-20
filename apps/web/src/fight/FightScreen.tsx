@@ -8,6 +8,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { WebGLRenderer } from 'three'
 import { type ActorSource, type StageLayout } from '@luismlorenzana/uma-stage'
+import { usePortraits } from '../roster/names'
 import { KEY_SETS } from '../sprites/keySets'
 import type { KeySource } from './keyActor'
 import { applyShown, groupCues, shownFrom, type Shown } from './playback'
@@ -87,6 +88,7 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
   const [paused, setPaused] = useState(false)
   const popupKey = useRef(0)
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const battlePortraits = usePortraits(input.allies.map(ally => Number(ally.id)), 'battle')
   const keys = usePartyKeys(useMemo(() => input.allies.map((a) => a.id), [input]))
 
   // The stage borrows the field's renderer for the fight, once the adult keys have arrived (or haven't, in time).
@@ -249,7 +251,11 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
           const u = state.current.units.find((x) => x.id === a.id)
           return (
             <div key={a.id} className={`w-[76px] rounded-md p-1.5 text-[11px] text-white ${actor?.id === a.id && phase === 'choose' ? 'bg-accent/50' : 'bg-black/50'} ${s.down ? 'opacity-50' : ''}`}>
-              <div className="font-semibold">{CALLING[a.id]}</div>
+              <div className="flex items-center gap-1 font-semibold">
+                {battlePortraits[Number(a.id)] && <img src={battlePortraits[Number(a.id)]} alt=""
+                  className="size-6 shrink-0 rounded-sm object-cover object-top" />}
+                <span className="truncate">{CALLING[a.id]}</span>
+              </div>
               <div className="mt-0.5 h-1.5 rounded bg-black/50"><div className="h-full rounded bg-success" style={{ width: `${(s.hp / s.maxHp) * 100}%` }} /></div>
               <div className="mt-0.5 flex justify-between"><span>{s.hp}</span><span className="text-info">{s.mp} MP</span></div>
               <div className="mt-0.5 h-1 rounded bg-black/50"><div className="h-full rounded bg-accent" style={{ width: `${((u?.limit ?? 0) / BATTLE_LIMIT_MAX) * 100}%` }} /></div>

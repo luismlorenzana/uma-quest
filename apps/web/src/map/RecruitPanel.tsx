@@ -27,7 +27,7 @@ function RecruitLine({ steps, inset, onDone }: { steps: Extract<Step, { kind: 'l
     setInfo(null)
     if (speaker === NARRATOR) return
     let live = true
-    void castInfo(speaker).then((x) => { if (live) setInfo(x) })
+    void castInfo(speaker, 'recruitment').then((x) => { if (live) setInfo(x) })
     return () => { live = false }
   }, [speaker])
   if (!step) return null
@@ -102,7 +102,7 @@ export function RecruitPanel({ save, cast, focus, insets, onClose }: {
             return (
               <div key={e.outfitId} className={`flex items-center gap-2 rounded-md bg-panel px-2 py-1 ${card?.outfitId === e.outfitId ? 'ring-2 ring-accent' : ''}`}>
                 <button type="button" className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left" onClick={() => { setPicked(e.outfitId); setNote(null) }} aria-label={name(e)}>
-                  <Bust id={e.outfitId} way={e.way} size={34} initial={name(e).slice(0, 1)} />
+                  <Bust use="recruitment" id={e.outfitId} way={e.way} size={34} initial={name(e).slice(0, 1)} />
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-sm font-semibold">{name(e)}</span>
                     <span className="truncate text-xs text-ink-soft">{WAY_NAME[e.way]} · {CLASS_NAME[startClassOf(e)]} · waits in {placeName(waitsAt(e))}</span>
@@ -116,7 +116,7 @@ export function RecruitPanel({ save, cast, focus, insets, onClose }: {
         {card && (
           <aside className="flex w-[17.5rem] shrink-0 flex-col gap-2 overflow-y-auto rounded-lg bg-panel p-3" data-testid="recruit-card">
             <div className="flex items-center gap-3">
-              <Bust key={card.outfitId} id={card.outfitId} way={card.way} size={72} initial={name(card).slice(0, 1)} />
+              <Bust use="recruitment" key={card.outfitId} id={card.outfitId} way={card.way} size={72} initial={name(card).slice(0, 1)} />
               <div className="flex min-w-0 flex-col">
                 <span className="truncate font-display text-base font-bold">{name(card)}</span>
                 <span className="text-xs text-ink-soft">{WAY_NAME[card.way]} · starts as {CLASS_NAME[startClassOf(card)]}</span>

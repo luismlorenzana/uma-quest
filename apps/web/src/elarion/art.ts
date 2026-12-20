@@ -42,3 +42,15 @@ export async function artFrame(presentation: Presentation, binding: SpriteArt | 
   if (!page || !pageHash || !file.sha256.startsWith(pageHash)) throw new Error('Field atlas does not match the pinned page')
   return { file, rect: { ...frame, width: page.width, height: page.height } }
 }
+
+export async function openPresentationArt<T>(
+  presentation: Presentation, binding: SpriteArt | string, backup: string | undefined, pose: string, read: ArtReader,
+  open: (frame: ArtFrame) => Promise<T>,
+): Promise<T> {
+  try {
+    return await open(await artFrame(presentation, binding, pose, read))
+  } catch (error) {
+    if (!backup || binding === backup) throw error
+    return open(await artFrame(presentation, backup, pose, read))
+  }
+}

@@ -1,5 +1,5 @@
 import {
-  advancingDate, contactActor, contactGoals, contactScene, contactVisits, courtshipAccepted, formationOptions, friendship, recruited, sceneOf,
+  advancingDate, contactActor, contactGoals, contactScene, contactVisits, courtshipAccepted, formationOptions, friendship, recruited, rosterSeason, sceneOf, wardrobeLook,
   type Campaign, type CampaignInput, type Command, type Contact,
 } from '@quest/domain/elarion'
 import { ArtView } from './ArtView'
@@ -26,7 +26,7 @@ export function ContactCard({ input, campaign, send, id, contact, openVenue }: P
     .filter(route => 'contact' in route.consent && route.consent.contact === id).flatMap(route => route.venues))] : []
   return <section className="e-panel e-contact" aria-label={actor.name}>
     <div className="e-contact-name">
-      <ArtView binding={input.presentation?.actors?.[actor.id]?.portrait} className="e-portrait" fallback />
+      <ArtView binding={wardrobeLook(input.presentation, actor.id, undefined, rosterSeason(campaign)).portrait} className="e-portrait" fallback />
       <div>
         <h4>{actor.name}</h4>
         {recruited(campaign, id) ? <p>Recruited · Friendship {friendship(campaign, id, contact)}</p>
@@ -52,10 +52,12 @@ export function ContactCard({ input, campaign, send, id, contact, openVenue }: P
 export function ContactConversation({ input, contact, campaign, send }: Panel & { contact: Contact }) {
   const active = campaign.sister!.contacts!.active!
   const scene = contactScene(contact, active.event)!
-  if (!active.awaitingDecision) return <Conversation input={input} scene={scene} choices={active.choices}
+  const art = input.presentation?.contacts?.[active.contact]?.[active.event]
+  if (!active.awaitingDecision) return <Conversation input={input} art={art} scene={scene} choices={active.choices}
     cursor={active.cursor} send={send} />
   return <section className="e-scene" aria-label={scene.name}>
     <h2>{scene.name}</h2>
+    <ArtView binding={art?.splash} className="e-scene-splash" />
     <div className="e-actions">
       <button className="e-button e-primary" type="button" onClick={() => send({ kind: 'contact-decision', accept: true })}>
         {active.event === 'courtship' ? 'Agree to court' : contact.recruitment.invitedBy === 'contact' ? 'Accept invitation' : 'Invite to the party'}

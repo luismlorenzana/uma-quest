@@ -1,4 +1,4 @@
-import { crownDate, dateAvailable, socialContext, type Campaign, type CampaignInput, type Command, type DatePage } from '@quest/domain/elarion'
+import { crownDate, dateAvailable, socialContext, wardrobeLook, type Campaign, type CampaignInput, type Command, type DatePage } from '@quest/domain/elarion'
 
 import { ArtView } from './ArtView'
 
@@ -10,19 +10,24 @@ export function CrownwheelView({ input, campaign, send, venue }: { input: Campai
   const day = crownDate(wheel.day)
   const booking = wheel.booking
   const event = booking && crownwheel.dates[booking.date]!
+  const cue = booking && booking.phase !== 'booked' ? input.presentation?.dates?.[booking.date]?.[booking.phase] : undefined
   const place = booking && crownwheel.venues[booking.venue]!
   const heroine = (seat: string) => input.actors[input.seats[seat]!.actor]!.name
 
   function words(page: DatePage) {
+    const speaker = page.speaker
+    const sleepwear = speaker && booking?.phase === 'night' && input.presentation?.wardrobe?.[speaker]?.looks.sleepwear
+      ? { outfit: 'sleepwear' as const } : undefined
+    const portrait = speaker ? wardrobeLook(input.presentation, speaker, cue?.actors?.[speaker] ?? sleepwear) : undefined
     return <div className="e-words" aria-live="polite">
-      {page.speaker && <ArtView binding={input.presentation?.actors?.[page.speaker]?.portrait} className="e-portrait" fallback />}
+      {page.speaker && <ArtView binding={portrait?.portrait} backup={portrait?.portraitBackup} className="e-portrait" fallback />}
       {page.speaker && <span>{input.actors[page.speaker]?.name ?? input.speakers[page.speaker]}</span>}
       <p>{page.text}</p>
     </div>
   }
   return <section>
     <h2>{venue ? crownwheel.venues[venue]?.name ?? 'Crownwheel' : 'Crownwheel'}</h2>
-    <ArtView binding={input.presentation?.venues?.[booking?.venue ?? venue ?? '']} className="e-venue-picture" />
+    <ArtView binding={cue?.splash ?? input.presentation?.venues?.[booking?.venue ?? venue ?? '']} className="e-venue-picture" />
     <p>{day.season} {day.day} · {wheel.bell}{day.rest && ' · Rest day'}</p>
     {booking && event && place ? <section className="e-panel">
       <h3>{heroine(event.seat)} · {place.name}</h3>

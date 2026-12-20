@@ -1,3 +1,5 @@
+import { QUEST_OUTFITS, questCombatOutfit } from '../quest-art'
+import { contactScene } from './contacts'
 import { districtMap, ELARION_ART_PATH, visitsDistrict } from './presentation'
 import { OBJECTIVE, TECHNIQUES, WEAPONS } from './battle'
 import { CAMPAIGN_SCHEMA, COMPANY_IDS, PROJECT_IDS, SISTER_SCHEMA, partyOf, type CampaignInput, type EncounterChapter } from './input'
@@ -358,7 +360,7 @@ function checkContacts(input: Extract<CampaignInput, { schema: 2 }>, occupied: S
 }
 
 function checkPresentation(input: CampaignInput, value: unknown) {
-  const spec = object(value, 'presentation', ['maps', 'files', 'actors', 'encounters', 'venues'])
+  const spec = object(value, 'presentation', ['maps', 'files', 'actors', 'encounters', 'venues', 'wardrobe', 'scenes', 'contacts', 'dates'])
   const files = spec.files === undefined ? {} : object(spec.files, 'presentation.files')
   const paths = new Set<string>()
   for (const [key, raw] of entries(files, 'presentation.files', 0)) {
@@ -396,9 +398,64 @@ function checkPresentation(input: CampaignInput, value: unknown) {
     if (row.combat !== undefined) sprite(row.combat, at + '.combat', 'traveler-keys')
     if (row.portrait !== undefined) image(row.portrait, at + '.portrait')
   }
+  const wardrobe = spec.wardrobe === undefined ? {} : object(spec.wardrobe, 'wardrobe')
+  const identities = new Set<string>()
+  for (const [actor, value] of entries(wardrobe, 'wardrobe', 0)) {
+    const at = 'wardrobe ' + actor
+    const playable = Object.hasOwn(input.actors, actor)
+    if (!playable) link(input.speakers, actor, at)
+    const item = object(value, at, ['actorId', 'roster', 'looks'])
+    const actorId = text(item.actorId, at + '.actorId')
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(actorId) || identities.has(actorId)) fail(at, 'expected a distinct published actor ID')
+    identities.add(actorId)
+    const looks = object(item.looks, at + '.looks')
+    for (const [key, value] of entries(looks, at + '.looks')) {
+      const outfit = oneOf(key, QUEST_OUTFITS, at + '.outfit')
+      const look = object(value, at, playable ? ['base', 'expressions', 'field', 'combat'] : ['base', 'expressions'])
+      image(look.base, at + '.' + outfit)
+      for (const [expression, asset] of optionalEntries(look.expressions, at + '.expressions')) image(asset, at + '.' + expression)
+      if (look.field !== undefined) sprite(look.field, at + '.field', 'field')
+      if (look.combat !== undefined) {
+        if (!questCombatOutfit(outfit)) fail(at, 'combat art needs a Knight outfit')
+        sprite(look.combat, at + '.combat', 'traveler-keys')
+      }
+    }
+    if (item.roster !== undefined) link(looks, item.roster, at + '.roster')
+  }
+  const appearance = (actor: string, value: unknown, at: string, combat = false) => {
+    const row = object(value, at, ['outfit', 'expression'])
+    const outfit = oneOf(row.outfit, QUEST_OUTFITS, at + '.outfit')
+    const looks = input.presentation?.wardrobe?.[actor]?.looks
+    const look = looks?.[outfit]
+    if (!look || (combat && !questCombatOutfit(outfit))) fail(at, 'outfit needs an eligible actor wardrobe entry')
+    if (row.expression !== undefined) link(look.expressions ?? {}, row.expression, at + '.expression')
+  }
+  const cue = (value: unknown, at: string) => {
+    const row = object(value, at, ['actors', 'splash'])
+    if (row.splash !== undefined) image(row.splash, at + '.splash')
+    for (const [actor, entry] of optionalEntries(row.actors, at + '.actors')) appearance(actor, entry, at + '.' + actor)
+  }
+  for (const [scene, value] of optionalEntries(spec.scenes, 'scene art')) cue(value, link(input.scenes, scene, 'scene art'))
+  const dates = input.schema === SISTER_SCHEMA ? input.crownwheel.dates : {}
+  for (const [date, value] of optionalEntries(spec.dates, 'date art')) {
+    const at = 'date art ' + link(dates, date, 'date art')
+    for (const [phase, entry] of Object.entries(object(value, at, ['visit', 'invitation', 'night']))) cue(entry, at + '.' + phase)
+  }
+  const contacts = input.schema === SISTER_SCHEMA ? input.contacts ?? {} : {}
+  for (const [contact, value] of optionalEntries(spec.contacts, 'contact art')) {
+    const at = 'contact art ' + link(contacts, contact, 'contact art')
+    for (const [event, entry] of entries(value, at)) {
+      if (!contactScene(contacts[contact]!, event)) fail(at, 'unknown contact conversation')
+      cue(entry, at + '.' + event)
+    }
+  }
   for (const [key, value] of optionalEntries(spec.encounters, 'encounter art')) {
     const encounter = input.encounters[link(input.encounters, key, 'encounter art')]!
-    const row = object(value, key, ['backdrop', 'foes'])
+    const row = object(value, key, ['backdrop', 'foes', 'allies'])
+    for (const [actor, entry] of optionalEntries(row.allies, key + '.allies')) {
+      link(input.actors, actor, key + '.allies')
+      appearance(actor, entry, key + '.' + actor, true)
+    }
     if (row.backdrop !== undefined) image(row.backdrop, key + '.backdrop')
     for (const [foe, asset] of optionalEntries(row.foes, key + '.foes')) {
       if (!encounter.foes.some(enemy => enemy.id === foe)) fail(key, 'art names a foe outside the encounter')

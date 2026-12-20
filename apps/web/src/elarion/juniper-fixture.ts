@@ -6,7 +6,29 @@ if (TWO_BANKS_V1.schema !== 2) throw new Error('Expected the sister district fix
 export const JUNIPER_ROUTE_V1: CampaignInput = {
   ...TWO_BANKS_V1,
   name: 'Juniper of Alder Ford',
-  presentation: TWO_BANKS_PRESENTATION,
+  presentation: {
+    ...TWO_BANKS_PRESENTATION,
+    wardrobe: {
+      juniper: { actorId: 'fixture-juniper', roster: 'spring', looks: {
+        spring: { base: 'wayfarer', expressions: { neutral: 'portrait' } },
+        summer: { base: 'wayfarer' }, fall: { base: 'wayfarer' }, winter: { base: 'wayfarer' },
+        sleepwear: { base: 'portrait' }, swimwear: { base: 'wayfarer' },
+        'work-outfit': { base: 'wayfarer', expressions: { neutral: 'portrait' } }, 'night-ball': { base: 'portrait' },
+        'knight-armor': { base: 'portrait' }, 'knight-armor-arcane-wings': { base: 'portrait' },
+      } },
+    },
+    contacts: { juniper: {
+      introduction: { actors: { juniper: { outfit: 'spring', expression: 'neutral' } } },
+      recruitment: { actors: { juniper: { outfit: 'work-outfit', expression: 'neutral' } } },
+    } },
+    dates: { juniper: {
+      visit: { actors: { juniper: { outfit: 'night-ball' } } },
+      night: { actors: { juniper: { outfit: 'sleepwear' } } },
+    } },
+    encounters: { ...TWO_BANKS_PRESENTATION.encounters, 'river-lock': {
+      ...TWO_BANKS_PRESENTATION.encounters?.['river-lock'], allies: { juniper: { outfit: 'knight-armor-arcane-wings' } },
+    } },
+  },
   actors: { ...TWO_BANKS_V1.actors, juniper: { id: 'juniper', name: 'Juniper', maxHp: 20, weapon: 'blade', gift: 'shelter', technique: 'lunge' } },
   seats: { ...TWO_BANKS_V1.seats, juniper: { actor: 'juniper' } },
   contacts: {

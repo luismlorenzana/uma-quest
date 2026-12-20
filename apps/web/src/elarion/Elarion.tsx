@@ -3,7 +3,7 @@ import { useAuth } from '@luismlorenzana/uma-kit/auth'
 import { TurnedStage, type StageLayout } from '@luismlorenzana/uma-stage'
 import {
   advancingDate, battleFor, campaignPosition, canEditLoadouts, canStart, COMPANY_IDS, currentEncounter, contactJournal, contactsOf, districtChapters, districtLedger, districtOutcome, districtRoster, formationOf, GIFT_LABEL, PROJECT_IDS,
-  sceneOf, TECHNIQUE_LABEL, TECHNIQUES, usesFord, WEAPON_LABEL, WEAPONS, type Campaign, type CampaignInput, type Command,
+  rosterSeason, sceneArt, sceneOf, TECHNIQUE_LABEL, TECHNIQUES, usesFord, wardrobeLook, WEAPON_LABEL, WEAPONS, type Campaign, type CampaignInput, type Command,
   type District as DistrictData, type EncounterChapter, type Technique, type Weapon,
 } from '@quest/domain/elarion'
 import { useRef, useState } from 'react'
@@ -102,8 +102,9 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
         : page === 'party' ? <Party {...panel} district={position.district} />
         : page === 'journal' ? (
           contactReplay ? <ConversationReplay key={contactReplay.id} input={input} scene={contactReplay.scene}
+            art={input.presentation?.contacts?.[contactReplay.contact]?.[contactReplay.event]}
             choices={contactReplay.record.choices} outcome={contactReplay.record.outcome} close={() => setReplay(null)} />
-            : replay ? <ConversationReplay key={replay} input={input} scene={sceneOf(input, replay)} choices={campaign.choices} close={() => setReplay(null)} />
+            : replay ? <ConversationReplay key={replay} input={input} scene={sceneOf(input, replay)} art={sceneArt(input, replay)} choices={campaign.choices} close={() => setReplay(null)} />
             : <section><h2>Journal</h2>{!campaign.read.length && !journal.length ? <p>No conversations yet.</p> : <div className="e-grid">
               {campaign.read.map(id => <button type="button" className="e-button e-card" key={id} onClick={() => setReplay(id)}>
                 <strong>{sceneOf(input, id).name}</strong>{campaign.sister && <span>{input.districts[input.chapters[id]!.district]!.name}</span>}
@@ -113,7 +114,7 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
               </button>)}
             </div>}</section>
         ) : campaign.phase === 'scene' && campaign.scene ? (
-          <Conversation input={input} scene={sceneOf(input, campaign.scene)} cursor={campaign.cursor} choices={campaign.choices} send={send} />
+          <Conversation input={input} scene={sceneOf(input, campaign.scene)} art={sceneArt(input, campaign.scene)} cursor={campaign.cursor} choices={campaign.choices} send={send} />
         ) : campaign.sister && (campaign.phase === 'chapters' || campaign.phase === 'complete') ? <>
           {map()}
           {campaign.phase === 'complete' && <p className="e-place-tag">{district.completion.name}</p>}
@@ -174,7 +175,7 @@ function Party({ input, campaign, send, district }: PanelProps & { district: str
       const bond = campaign.sister?.bonds[a.id]
       const route = input.schema === 2 && Object.values(input.crownwheel.dates).find(entry => input.seats[entry.seat]?.actor === a.id)
       return <section key={a.id} className="e-panel">
-        <ArtView binding={input.presentation?.actors?.[a.id]?.portrait} className="e-portrait" fallback />
+        <ArtView binding={wardrobeLook(input.presentation, a.id, undefined, rosterSeason(campaign)).portrait} className="e-portrait" fallback />
         <h3>{a.name}</h3><p className="e-muted">{GIFT_LABEL[a.gift]}</p>
         {campaign.sister && <p>Vow {bond?.vow ?? 0}/100{bond && ' · Rank ' + bond.rank}</p>}
         {bond && route && <p className="e-muted">{route.perks[bond.rank - 1]}</p>}

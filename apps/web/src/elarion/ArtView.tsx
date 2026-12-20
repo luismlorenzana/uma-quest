@@ -1,7 +1,7 @@
 import { JUNIPER_ROUTE_REF, sameContent, TWO_BANKS_REF, type SpriteArt } from '@quest/domain/elarion'
 import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { CONTENT } from '../content/client'
-import { artFrame, type ArtFrame } from './art'
+import { openPresentationArt, type ArtFrame } from './art'
 import { fixtureArtUrl } from './fixture-art'
 import type { LoadedRelease } from './pack'
 
@@ -22,18 +22,20 @@ function frameStyle(url: string, box: ArtFrame['rect']): CSSProperties {
   }
 }
 
-export function ArtView({ binding, pose = 'ready', className, fallback = false }: {
-  binding?: SpriteArt | string; pose?: string; className: string; fallback?: boolean
+export function ArtView({ binding, backup, pose = 'ready', className, fallback = false }: {
+  binding?: SpriteArt | string; backup?: string; pose?: string; className: string; fallback?: boolean
 }) {
   const scope = useContext(Scope)
-  const [frame, setFrame] = useState<{ scope: LoadedRelease; binding: SpriteArt | string; pose: string; url: string; rect: ArtFrame['rect'] }>()
+  const [frame, setFrame] = useState<{ scope: LoadedRelease; binding: SpriteArt | string; backup?: string; pose: string; url: string; rect: ArtFrame['rect'] }>()
   useEffect(() => {
     const presentation = scope?.input.presentation
     if (!scope || !presentation || !binding) return
     let active = true
     let objectUrl: string | undefined
-    const read = (file: ArtFrame['file']) => CONTENT.pack(file.path, file)
-    void artFrame(presentation, binding, pose, read).then(async ({ file, rect }) => {
+    const read = (file: ArtFrame['file']) => active ? CONTENT.pack(file.path, file) : Promise.reject(new Error('Art view closed'))
+    void openPresentationArt(presentation, binding, backup, pose, read, async ({ file, rect }) => {
+      if (!active) return
+      if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = undefined }
       const fixture = (sameContent(scope.ref, TWO_BANKS_REF) || sameContent(scope.ref, JUNIPER_ROUTE_REF))
         ? fixtureArtUrl(file.path) : undefined
       const bytes = fixture ? undefined : await read(file)
@@ -50,15 +52,15 @@ export function ArtView({ binding, pose = 'ready', className, fallback = false }
       if (rect && (image.naturalWidth !== rect.width || image.naturalHeight !== rect.height)) {
         throw new Error('Elarion atlas dimensions do not match the pinned set')
       }
-      if (active) setFrame({ scope, binding, pose, url, rect })
+      if (active) setFrame({ scope, binding, backup, pose, url, rect })
     }).catch(() => { if (active) setFrame(undefined) })
     return () => {
       active = false
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [scope, binding, pose])
+  }, [scope, binding, backup, pose])
 
-  const current = frame?.scope === scope && frame?.binding === binding && frame?.pose === pose ? frame : undefined
+  const current = frame?.scope === scope && frame?.binding === binding && frame?.backup === backup && frame?.pose === pose ? frame : undefined
   if (!current) return fallback ? <span className={className + ' e-art-fallback'} aria-hidden="true" /> : null
   return current.rect
     ? <span className={className + ' e-atlas'} style={frameStyle(current.url, current.rect)} aria-hidden="true" />

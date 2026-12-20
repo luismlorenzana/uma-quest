@@ -22,3 +22,5 @@ The game has no album screen of its own, so two albums never drift (`apps/web/sr
 | **The source-art archives** of the approved adult sets | `gs://uma-platform-master-data/source-art/adult-travelers/` (batch 1 archived by `tools/traveler-keys/archive.py`) | The pack is rebuilt from them; nothing approved lives only on this Mac |
 
 Where every kind of art lives is in [infrastructure.md](infrastructure.md#where-the-static-resources-live).
+
+Quest's standard Base Art consumer bindings, exact Concord outfit ownership checks, and pinned Elarion wardrobe are documented in [Quest standard Base Art](quest-standard-art.md).

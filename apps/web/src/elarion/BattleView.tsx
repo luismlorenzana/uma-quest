@@ -1,4 +1,4 @@
-import { GIFT_LABEL, OBJECTIVE, targetsOf, TECHNIQUE_LABEL, vowPerks, WEAPON_LABEL, type Action, type Battle, type Command, type Presentation } from '@quest/domain/elarion'
+import { battleWardrobe, GIFT_LABEL, OBJECTIVE, targetsOf, TECHNIQUE_LABEL, vowPerks, WEAPON_LABEL, type Action, type Battle, type Command, type Presentation } from '@quest/domain/elarion'
 import { useState } from 'react'
 import { ArtView } from './ArtView'
 
@@ -50,13 +50,15 @@ export function BattleView({ battle, location, presentation, art, canFallBack, s
           const hp = battle.allies[i]?.hp ?? 0
           const ready = available.some(a => a.id === ally.id)
           const targeting = !!kind && targets.includes(ally.id)
+          const look = battleWardrobe(presentation, ally.id, art?.allies?.[ally.id])
           const perks = vowPerks(battle.input.preparation?.vows[ally.id])
           return (
             <button type="button" key={ally.id} className="e-button" aria-pressed={!kind && actor?.id === ally.id}
               data-target={targeting} disabled={kind ? !targeting : !ready || !!battle.result}
               onClick={() => { if (kind) act(ally.id); else setChosenActor(ally.id) }}>
-              <ArtView binding={presentation?.actors?.[ally.id]?.combat} pose={hp === 0 ? 'down' : battle.result === 'victory' ? 'victory' : 'ready'}
-                className="e-combat-figure" fallback />
+              <ArtView binding={look.combat} pose={hp === 0 ? 'down' : battle.result === 'victory' ? 'victory' : 'ready'}
+                className="e-combat-figure" fallback={!look.portrait} />
+              <ArtView binding={look.portrait} backup={look.portraitBackup} className="e-battle-portrait" fallback={!look.combat && !!look.portrait} />
               <strong>{ally.name}</strong><span>{hp}/{ally.maxHp}{hp > 0 && !ready ? ' · Acted' : ''}{perks > 0 ? ' · Vow ' + perks : ''}</span>
             </button>
           )

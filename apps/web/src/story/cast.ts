@@ -1,7 +1,9 @@
 // Who speaks (Q12, CM16, SL5): a speaker's name and portrait come from master data at run time, never from git. The name
 // is her character's English name; the portrait her outfit's bust (`outfit-busts`), decoded once into an object URL.
 // Either can be missing (offline, a release without it): the text box then shows the fallback it's given.
+import type { PortraitUse } from '@quest/domain/quest-art'
 import { CONTENT } from '../content/client'
+import { standardPortrait } from '../roster/standardArt'
 
 export interface CastInfo { name: string | null; portrait: string | null }
 
@@ -43,10 +45,13 @@ export async function castName(outfitId: number): Promise<string | null> {
 }
 
 /** An outfit's bust as an object URL, as far as master data has it. */
-export const castPortrait = (outfitId: number): Promise<string | null> => portrait(outfitId)
+export async function castPortrait(outfitId: number, use: PortraitUse = 'roster'): Promise<string | null> {
+  const approved = await standardPortrait(outfitId, use)
+  return approved ?? (use === 'battle' ? null : portrait(outfitId))
+}
 
 /** A speaker's name and portrait, as far as master data has them. */
-export async function castInfo(outfitId: number): Promise<CastInfo> {
-  const [n, pic] = await Promise.all([allNames(), portrait(outfitId)])
+export async function castInfo(outfitId: number, use: PortraitUse = 'dialogue'): Promise<CastInfo> {
+  const [n, pic] = await Promise.all([allNames(), castPortrait(outfitId, use)])
   return { name: n.get(outfitId) ?? null, portrait: pic }
 }
