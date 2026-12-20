@@ -1,7 +1,7 @@
 // Who speaks (Q12, CM16, SL5): a speaker's name and portrait come from master data at run time, never from git. The name
 // is her character's English name; the portrait her outfit's bust (`outfit-busts`), decoded once into an object URL.
 // Either can be missing (offline, a release without it): the text box then shows the fallback it's given.
-import type { PortraitUse } from '@quest/domain/quest-art'
+import { isOfficialConcordBust, type PortraitUse } from '@quest/domain/quest-art'
 import { CONTENT } from '../content/client'
 import { standardPortrait } from '../roster/standardArt'
 
@@ -30,7 +30,7 @@ function portrait(outfitId: number): Promise<string | null> {
       const manifest = await CONTENT.manifest()
       const art = await client.art(manifest)
       const bust = art?.images['outfit-busts']?.[String(outfitId)]
-      if (!bust) return null
+      if (!bust || !isOfficialConcordBust(outfitId, bust.path)) return null
       const bytes = await client.file(manifest, bust.path)
       return URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'image/webp' }))
     })().catch(() => { portraits.delete(outfitId); return null })

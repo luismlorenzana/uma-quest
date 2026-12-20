@@ -28,7 +28,7 @@ The authenticated Quest content store can serve `concord-art/index.json` indepen
 | `dialogue` | Concord field-story speakers |
 | `battle` | Party HUD portrait from an explicitly selected Knight look |
 
-The portrait reader prefers the published neutral expression for the exact look and otherwise uses its Base Art. Menu and dialogue consumers fall back to the official bust for the saved master-data outfit ID. The battle party strip adds a portrait when its Knight binding resolves. The field sprite and traveler-key renderers keep using their native atlas and pose formats. Concord currently has no date or night presentation lane.
+The portrait reader prefers the published expression for the exact look. If that file is unavailable, it tries the same pinned Base Art before the official outfit bust. An interrupted index read can retry on the next portrait request. Menu and dialogue consumers fall back to the official bust for the saved master-data outfit ID. The battle party strip adds a portrait when its Knight binding resolves. The field sprite and traveler-key renderers keep using their native atlas and pose formats. Concord currently has no date or night presentation lane.
 
 ### Concord stage and readback
 
@@ -53,6 +53,6 @@ An archived expedition loads the exact original release. If a portrait file is u
 
 ## Retirement
 
-Quest's current consumers read Platform master data, the Quest traveler-key pack, and the artwork explicitly pinned by Concord or Elarion. Platform's direct old media or crop endpoints and the shared authoring publisher are separate readers. Follow the [retirement packet](../tasks/Q98-quest-standard-art-retirement.md) and the ignored metadata inventory before retiring any standard object.
+Quest's current consumers read Platform master data, the Quest traveler-key pack, and the artwork explicitly pinned by Concord or Elarion. The retired High Fantasy archive index and its old image keys are outside the Quest reader. An official `art/outfit-busts` pin in the current master release remains eligible for its exact Concord outfit. A portrait from another Ranker form needs an authoritative native outfit binding. Platform cleanup is coordinated separately. Follow the [retirement packet](../tasks/Q98-quest-standard-art-retirement.md) and the ignored metadata inventory before retiring any standard object.
 
 A campaign presentation can pin an image to an individual district map place in `maps[district].places[place].image`. The selected place displays that image. Scene, venue and battle assets still use their own consumer bindings. Traveler-key bindings may also pin `weapons: { set, pages }` from the same approved pack. The Elarion battle renderer uses the exact pose, expression patch and weapon grip from those pins. Bind weapon pages only when the approved pose set and authored loadout fit the encounter. See the [release staging contract](elarion-release.md#local-staging-and-readback) for source-bound overlays.
