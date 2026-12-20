@@ -56,6 +56,7 @@ export function DistrictMapView({ input, campaign, position, send, openVenue, re
     </div>
     <section className="e-panel e-map-details" aria-label={current.name}>
       <h3>{current.name}</h3>
+      <ArtView binding={current.image} className="e-venue-picture" />
       {selection === place && <p aria-live="polite">{campaign.battle ? 'Fight in progress' : 'Current checkpoint'}</p>}
       {resumeBattle && selection === place && <button className="e-button e-primary" type="button" onClick={resumeBattle}>Resume battle</button>}
       <div className="e-map-party" aria-label="District party">

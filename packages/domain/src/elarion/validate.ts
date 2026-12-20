@@ -376,15 +376,20 @@ function checkPresentation(input: CampaignInput, value: unknown) {
     if (pathOf(asset, at).endsWith('.json')) fail(at, 'expected an image asset')
   }
   const sprite = (value: unknown, at: string, format: 'field' | 'traveler-keys') => {
-    const row = object(value, at, ['kind', 'image', 'set', 'outfit', 'pages'])
+    const row = object(value, at, ['kind', 'image', 'set', 'outfit', 'pages', 'weapons'])
     if (oneOf(row.kind, ['image', format], at + '.kind') === 'image') {
       object(row, at, ['kind', 'image'])
       return image(row.image, at)
     }
-    object(row, at, ['kind', 'set', 'outfit', 'pages'])
+    object(row, at, ['kind', 'set', 'outfit', 'pages', ...(format === 'traveler-keys' ? ['weapons'] : [])])
     integer(row.outfit, at + '.outfit', 1, Number.MAX_SAFE_INTEGER)
     if (!pathOf(row.set, at).endsWith('.json')) fail(at, 'expected a sprite set')
     for (const asset of ids(row.pages, at + '.pages', 1, 32)) image(asset, at)
+    if (row.weapons !== undefined) {
+      const weapons = object(row.weapons, at + '.weapons', ['set', 'pages'])
+      if (!pathOf(weapons.set, at).endsWith('.json')) fail(at, 'expected a weapon set')
+      for (const asset of ids(weapons.pages, at + '.weapons.pages', 1, 32)) image(asset, at)
+    }
   }
   const optionalEntries = (value: unknown, at: string) => value === undefined ? [] : entries(value, at, 0)
   for (const [actor, value] of optionalEntries(spec.actors, 'actor art')) {
@@ -472,7 +477,8 @@ function checkPresentation(input: CampaignInput, value: unknown) {
     const map = object(value, at, ['places', 'start', 'roads', 'chapters', 'encounters', 'venues', 'backdrop'])
     const places = object(map.places, at + '.places')
     for (const [place, spot] of entries(places, at + '.places')) {
-      const point = object(spot, place, ['name', 'x', 'y'])
+      const point = object(spot, place, ['name', 'x', 'y', 'image'])
+      if (point.image !== undefined) image(point.image, place + '.image')
       text(point.name, place)
       integer(point.x, place + '.x', 10, 90)
       integer(point.y, place + '.y', 14, 86)

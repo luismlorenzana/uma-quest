@@ -51,6 +51,12 @@ describe('Elarion district and battle presentation', () => {
       ...presentation, maps: { ...presentation.maps, river: map },
     } })
     expect(() => withMap({ ...river, roads: [] })).toThrow('disconnected place')
+    const point = river.places[river.start]!
+    const placeArt = { ...river, places: { ...river.places, [river.start]: { ...point, image: 'watch' } } }
+    expect(withMap(placeArt).presentation!.maps!.river!.places[river.start]!.image).toBe('watch')
+    expect(() => withMap({ ...placeArt, places: {
+      ...placeArt.places, [river.start]: { ...point, image: 'unregistered-place' },
+    } })).toThrow('unregistered-place')
     expect(() => withMap({ ...river, encounters: { 'ridge-lock': 'west-lock' } })).toThrow('encounter belongs to another map')
     expect(() => parseCampaignInput({ ...input, presentation: { ...presentation,
       encounters: { 'river-lock': { foes: { 'another-foe': 'watch' } } },
@@ -82,6 +88,27 @@ describe('pinned standard sprite readers', () => {
       .resolves.toEqual({ file: page, rect: { ...cell, x: 17, width: 32, height: 16 } })
     await expect(artFrame(presentation, { ...binding, outfit: 78 }, 'ready', source(keySet))).rejects.toThrow('outfit does not match')
     await expect(artFrame(presentation, binding, 'ready', source({ ...keySet, pages: [{ ...atlas, bytes: 30 }] })))
+      .rejects.toThrow('atlas does not match')
+  })
+
+  it('orders the pinned weapon, face and hand for an exact traveler pose', async () => {
+    const weapon = { ...page, path: 'elarion/art/weapon.' + 'c'.repeat(64) + '.webp', sha256: 'c'.repeat(64) }
+    const armSet = { ...manifest, path: 'elarion/art/weapon-set.' + 'd'.repeat(64) + '.json' }
+    const files = { ...presentation.files, weapon, armSet }
+    const atlas = { ...page, width: 32, height: 16 }
+    const grip = { x: 2, y: 7 }
+    const pose = { cell, foot: grip, locked: true, hold: 'before', weapon: { state: 'shown', grip, angle: 0.5 },
+      hand: { cell, at: grip }, faces: { at: { x: 3, y: 1 }, cells: { focus: cell } } }
+    const keySet = { schema: 1, outfitId: 77, archetype: 'serious', weapon: 'katana', pages: [atlas],
+      poses: Object.fromEntries(KEY_POSES.map(key => [key, pose])) }
+    const weapons = { schema: 1, pages: [{ ...atlas, ...weapon }], weapons: { katana: { cell, grip } } }
+    const read = (arms: unknown) => async (file: typeof manifest) =>
+      new TextEncoder().encode(JSON.stringify(file === armSet ? arms : keySet))
+    const binding = { kind: 'traveler-keys' as const, ...art, weapons: { set: 'armSet', pages: ['weapon'] } }
+    const frame = await artFrame({ files }, binding, 'guard', read(weapons))
+    expect(frame.layers?.map(layer => layer.file)).toEqual([page, page, weapon, page])
+    expect(frame.layers?.[2]).toMatchObject({ at: grip, turn: { angle: 0.5, grip } })
+    await expect(artFrame({ files }, binding, 'guard', read({ ...weapons, pages: [atlas] })))
       .rejects.toThrow('atlas does not match')
   })
 

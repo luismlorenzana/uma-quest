@@ -65,6 +65,7 @@ async function run() {
     fixture: { type: 'boolean' },
     bindings: { type: 'string' },
     'art-root': { type: 'string' },
+    presentation: { type: 'string' },
     'source-sha256': { type: 'string' },
     out: { type: 'string' },
     current: { type: 'string' },
@@ -77,6 +78,7 @@ async function run() {
     throw new Error('Use --release, --out, --current, --expect, and one of --campaign or --fixture')
   }
   if (values.mapping && !values['adopt-from']) throw new Error('--mapping needs --adopt-from')
+  if (values.presentation && !values.campaign) throw new Error('--presentation needs --campaign')
 
   const current = realpathSync(values.current)
   const expectedPrevious = values.expect === 'none' ? null : readPointer(values.expect)
@@ -87,7 +89,21 @@ async function run() {
   const source = measure(raw)
   if (values['source-sha256'] && source.sha256 !== values['source-sha256']) throw new Error('Campaign source SHA-256 changed')
   const bindings = values.bindings ? measure(readFileSync(values.bindings)) : null
-  const compiled = compileCampaignRelease(values.release, JSON.parse(raw.toString('utf8')), measure, adoptFrom)
+  const input = JSON.parse(raw.toString('utf8'))
+  let presentation
+  if (values.presentation) {
+    const bytes = readFileSync(values.presentation)
+    const overlay = JSON.parse(bytes.toString('utf8'))
+    if (overlay?.schema !== 1 || overlay.release !== values.release || overlay.sourceSha256 !== source.sha256
+      || !overlay.presentation || typeof overlay.presentation !== 'object' || Array.isArray(overlay.presentation)
+      || Object.keys(overlay).length !== 4) {
+      throw new Error('Presentation overlay does not match the campaign source and release')
+    }
+    if (Object.hasOwn(input, 'presentation')) throw new Error('Campaign source already declares presentation')
+    input.presentation = overlay.presentation
+    presentation = measure(bytes)
+  }
+  const compiled = compileCampaignRelease(values.release, input, measure, adoptFrom)
 
   if (compiled.media.length && !values['art-root']) throw new Error('Elarion art needs --art-root')
   const artRoot = values['art-root'] ? realpathSync(values['art-root']) : null
@@ -106,7 +122,7 @@ async function run() {
   for (const file of compiled.media) writeSame(out, file.path, verified(file, readLocal(artRoot, file)))
   for (const { file, body } of compiled.artifacts) writeSame(out, file.path, body)
   const readback = await verify(readPack(out), verifyMedia(out))
-  const receipt = { schema: 1, lane: values.fixture ? 'fixture' : 'private-candidate', source, bindings, ...readback }
+  const receipt = { schema: 1, lane: values.fixture ? 'fixture' : 'private-candidate', source, bindings, ...(presentation && { presentation }), ...readback }
   writeSame(out, 'readback.json', JSON.stringify(receipt, null, 2) + '\n')
   writeSame(out, 'candidate-selection.json', JSON.stringify(compiled.pointer, null, 2) + '\n')
   console.log(JSON.stringify(receipt, null, 2))

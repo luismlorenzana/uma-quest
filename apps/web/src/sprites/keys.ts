@@ -77,6 +77,18 @@ export function parseKeySet(value: unknown): KeySet {
   return s
 }
 
+export function parseKeyWeapons(value: unknown): KeyWeapons {
+  const set = value as KeyWeapons
+  if (set?.schema !== 1 || !Array.isArray(set.pages) || !set.weapons) throw new Error('Not a weapon set')
+  for (const { cell, grip } of Object.values(set.weapons)) {
+    const page = cell && set.pages[cell.page]
+    if (!page || ![cell.x, cell.y, cell.w, cell.h, grip?.x, grip?.y].every(Number.isFinite)
+      || cell.x < 0 || cell.y < 0 || cell.w <= 0 || cell.h <= 0
+      || cell.x + cell.w > page.width || cell.y + cell.h > page.height) throw new Error('Weapon is off its page')
+  }
+  return set
+}
+
 /** The weapon art a held kind draws with: the review greatsword for blades of its size, the katana, the tome. */
 export function keyWeaponKind(kind: string | null | undefined): string | null {
   if (!kind) return null
@@ -113,7 +125,7 @@ export async function loadKeySet<Img>(files: KeyFiles, outfitId: number, decode:
   if (index.weapons) {
     const w = index.weapons
     weaponsPromise ??= files.pack(w.path, w).then(async (b) => {
-      const ws = json(b) as KeyWeapons
+      const ws = parseKeyWeapons(json(b))
       return { set: ws, pages: await Promise.all(ws.pages.map(async (p) => decode(await files.pack(p.path, p), 'image/webp'))) }
     })
     weaponsPromise.catch(() => { weaponsPromise = null })
