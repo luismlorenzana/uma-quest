@@ -1,12 +1,14 @@
 import 'fake-indexeddb/auto'
+import { createHash } from 'node:crypto'
 import { newSave } from '@quest/domain'
 import {
-  FLINTMERE_REF, ELARION_POINTER, newCampaign, readyChapters, replayBattle, resolveDialogue, sceneOf, startBattle,
+  FLINTMERE_REF, ELARION_POINTER, newCampaign, readyChapters, replayBattle, resolveDialogue, sceneOf, startBattle, wardrobeLook,
   type AuthoredRef, type CampaignAdoption, type Command, type LegacyCampaign,
 } from '@quest/domain/elarion'
 import Dexie from 'dexie'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { contentSource } from './test-content'
+import { openPresentationArt } from './art'
 import { readSaveRow, writeSaveRow } from '../save/db'
 import { adoptionOf, FLINTMERE, readCampaignRelease, readSelectedCampaign, type LoadedRelease } from './pack'
 import {
@@ -120,7 +122,18 @@ describe('Elarion release and profile contract', () => {
 
   it('resumes the old choice and frozen tactical input after selection changes, then settles once', async () => {
     const source = contentSource()
-    const v1 = source.stage('trails-v1', inventedCampaign())
+    const pinImage = (key: string, text: string) => {
+      const sha256 = createHash('sha256').update(text).digest('hex')
+      const path = 'elarion/art/' + key + '.' + sha256 + '.png'
+      source.objects.set(path, text)
+      return { path, bytes: Buffer.byteLength(text), sha256 }
+    }
+    const old = pinImage('old-portrait', 'retired portrait')
+    const base = pinImage('approved-base', 'same actor approved plate')
+    const v1 = source.stage('trails-v1', { ...inventedCampaign(), presentation: {
+      files: { old, base }, wardrobe: { nettle: { actorId: 'invented-nettle', roster: 'spring',
+        looks: { spring: { base: 'base', expressions: { neutral: 'old' } } } } },
+    } })
     source.select(v1)
     const release = (await readSelectedCampaign(source.client))!
     const starts = await Promise.all([openAuthored('pinned', release), openAuthored('pinned', release)])
@@ -148,9 +161,17 @@ describe('Elarion release and profile contract', () => {
     const frozen = profile.campaign.battle!
     const v3 = source.stage('trails-v3', inventedCampaign('Which new trail?', 13), v2)
     source.select(v3)
+    source.objects.delete(old.path)
     expect((await readSelectedCampaign(source.client))?.ref).toEqual(v3)
     profile = await loadProfile(profile.account, profile.id)
-    expect((await readCampaignRelease(profile.ref, source.client)).ref).toEqual(v1)
+    const resumed = await readCampaignRelease(profile.ref, source.client)
+    expect(resumed.ref).toEqual(v1)
+    const look = wardrobeLook(resumed.input.presentation, 'nettle')
+    const read = (file: typeof base) => source.client.pack(file.path, file)
+    await expect(openPresentationArt(resumed.input.presentation!, look.portrait!, look.portraitBackup,
+      'ready', read, async ({ file }) => new TextDecoder().decode(await read(file))))
+      .resolves.toBe('same actor approved plate')
+    expect(profile.campaign.choices.trail).toBe('high')
     expect(profile.campaign.battle).toEqual(frozen)
     expect(frozen.input.foes[0]?.maxHp).toBe(3)
     profile = await act(profile, pinned, { kind: 'fight', action: { actor: 'nettle', kind: 'strike', target: 'sentry' } })

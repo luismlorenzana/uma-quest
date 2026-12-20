@@ -1,4 +1,4 @@
-import { concordArtFile, concordLook, CONCORD_ART_INDEX, parseConcordArt, QUEST_OUTFITS, type QuestOutfit } from '@quest/domain/quest-art'
+import { concordArtFile, concordLook, CONCORD_ART_INDEX, isOfficialConcordBust, parseConcordArt, QUEST_OUTFITS, type QuestOutfit } from '@quest/domain/quest-art'
 import { describe, expect, it, vi } from 'vitest'
 import { createConcordPortraits } from './standardArt'
 
@@ -50,6 +50,38 @@ describe('Concord standard Quest art', () => {
     const duplicate = sample()
     duplicate.actors.push({ ...duplicate.actors[0]!, actorId: 'other-actor' })
     expect(() => parseConcordArt(duplicate)).toThrow('Invalid Concord')
+  })
+
+  it('recovers a missing expression with the same approved look and never changes form', async () => {
+    const portrait = concordArtFile(asset(20, 'expressions'))
+    const plate = concordArtFile(asset(1))
+    const read = vi.fn(async (path: string) => {
+      if (path === CONCORD_ART_INDEX) return new TextEncoder().encode(JSON.stringify(sample()))
+      if (path === portrait.path) throw new Error('Retired expression unavailable')
+      if (path === plate.path) return new Uint8Array(plate.bytes)
+      throw new Error('Unexpected image path ' + path)
+    })
+    const portraits = createConcordPortraits(read, async () => 'blob:exact-spring-plate')
+    expect(await portraits(81001, 'roster')).toBe('blob:exact-spring-plate')
+    expect(await portraits(81002, 'roster')).toBeNull()
+    expect(read.mock.calls).toEqual([[CONCORD_ART_INDEX], [portrait.path, portrait], [plate.path, plate]])
+  })
+
+  it('retries the current index after an interrupted read', async () => {
+    const read = vi.fn(async (path: string) => path === CONCORD_ART_INDEX
+      ? new TextEncoder().encode(JSON.stringify(sample())) : new Uint8Array(8))
+    read.mockRejectedValueOnce(new Error('Content temporarily unavailable'))
+    const portraits = createConcordPortraits(read, async () => 'blob:current-look')
+    expect(await portraits(81001, 'roster')).toBeNull()
+    expect(await portraits(81001, 'roster')).toBe('blob:current-look')
+    expect(read.mock.calls.filter(([path]) => path === CONCORD_ART_INDEX)).toHaveLength(2)
+  })
+
+  it('admits the current official bust only for the saved native outfit', () => {
+    const digest = 'b'.repeat(16)
+    expect(isOfficialConcordBust(81001, 'art/outfit-busts/81001.' + digest + '.webp')).toBe(true)
+    expect(isOfficialConcordBust(81001, 'art/outfit-busts/81002.' + digest + '.webp')).toBe(false)
+    expect(isOfficialConcordBust(81001, 'art/universes/high-fantasy/images/81001.' + digest + '.webp')).toBe(false)
   })
 
   it('keeps the menu fallback available without making old artwork or art aliases eligible', async () => {

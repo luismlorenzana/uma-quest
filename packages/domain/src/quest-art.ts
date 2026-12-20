@@ -100,10 +100,16 @@ export function parseConcordArt(value: unknown): ConcordArt {
   return { schema: 1, kind: row.kind, rankerRevision: row.rankerRevision, actors: entries }
 }
 
-export function concordLook(actor: ConcordActor | undefined, lane: PortraitUse, expression = 'neutral') {
+export function concordLook(actor: ConcordActor | undefined, lane: PortraitUse, expression: string | null = 'neutral') {
   const key = actor?.slots[lane] ?? (lane === 'battle' ? undefined : actor?.slots.roster)
   const look = key ? actor?.looks[key] : undefined
-  return look?.expressions?.[expression] ?? look?.base
+  return (expression === null ? undefined : look?.expressions?.[expression]) ?? look?.base
+}
+
+/** The official fallback uses the same master-data outfit as the saved traveler. */
+export function isOfficialConcordBust(outfitId: number, path: string): boolean {
+  const matched = /^art\/outfit-busts\/(\d+)\.[a-f0-9]{16}\.webp$/.exec(path)
+  return !!matched && matched[1] === String(outfitId)
 }
 
 export function concordArtFile(asset: StandardArt): PackFile {
