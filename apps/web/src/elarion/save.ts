@@ -1,8 +1,8 @@
 import Dexie, { type Table } from 'dexie'
 import {
-  applyCommand, districtLedger, fromFlintmereV1, newCampaign, resumeCampaign, sameContent, SAVE_VERSION, SISTER_SAVE_VERSION, type Campaign, type Command, type ContentRef, type LegacyCampaign,
+  applyCommand, completedKingdom, districtLedger, fromFlintmereV1, kingdomOf, newCampaign, resumeCampaign, sameContent, SAVE_VERSION, SISTER_SAVE_VERSION, type Campaign, type Command, type ContentRef, type LegacyCampaign, type WorldEvidence,
 } from '@quest/domain/elarion'
-import { adoptionOf, FLINTMERE, JUNIPER_ROUTE, TWO_BANKS, type LoadedRelease } from './pack'
+import { adoptionOf, FLINTMERE, JUNIPER_ROUTE, readCampaignRelease, TWO_BANKS, type LoadedRelease } from './pack'
 
 type Receipt = { revision: number; ref: ContentRef } & (
   | { kind: 'choice'; choice: string; option: string }
@@ -22,6 +22,7 @@ export type Profile = {
   campaign: Campaign
   receipts: Receipt[]
   restoredFrom?: { id: string; revision: number }
+  finaleClaim?: { rite: string; ending: string }
 }
 export type Archive = Profile & { archivedRevision: number }
 
@@ -105,7 +106,7 @@ export function resumeArchive(account: string, id: string, revision: number, rel
       .and(p => p.restoredFrom?.id === id && p.restoredFrom.revision === revision && sameContent(p.ref, release.ref)).first()
     if (existing) return checked(existing)
     // Continuing from an archive writes a new live profile.
-    const { archivedRevision: _, ...snapshot } = archive!
+    const { archivedRevision: _, finaleClaim: _claim, ...snapshot } = archive!
     const profile: Profile = { ...snapshot, id: crypto.randomUUID(), restoredFrom: { id, revision } }
     await elarionDB.profiles.add(profile)
     return profile
@@ -151,18 +152,61 @@ function receiptOf(before: Campaign, after: Campaign, command: Command, ref: Con
   return null
 }
 
+/** Only this account's exact saved and archived releases can witness its kingdom progress. */
+export async function readWorldEvidence(account: string, opened: LoadedRelease, profile: string): Promise<WorldEvidence> {
+  const { profiles, archives } = await expeditionProfiles(account)
+  const cache = new Map<string, Promise<LoadedRelease>>()
+  const read = (ref: Extract<ContentRef, { kind: 'authored' }>) => {
+    if (sameContent(ref, opened.ref)) return Promise.resolve(opened)
+    const key = ref.manifest.path
+    let pending = cache.get(key)
+    if (!pending) {
+      pending = readCampaignRelease(ref)
+      cache.set(key, pending)
+    }
+    return pending
+  }
+  const kingdoms: WorldEvidence['kingdoms'][number][] = []
+  const finale = kingdomOf(opened.input)?.finale
+  const finaleElsewhere = finale ? profiles.some(row => row.id !== profile
+    && row.finaleClaim?.rite === finale.rite && row.finaleClaim.ending === finale.ending) : false
+  for (const row of [...profiles, ...archives]) {
+    if (row.ref.kind !== 'authored') continue
+    try {
+      const release = await read(row.ref)
+      if (!sameContent(release.ref, row.ref)) continue
+      const progress = completedKingdom(release.input, row.campaign)
+      if (progress) kingdoms.push(progress)
+    } catch {
+      // An unavailable pin may be retried. It contributes no progress while it is unverified.
+    }
+  }
+  return { kingdoms, finaleElsewhere }
+}
+
 /** The scope, immutable pin, revision, state and settlement receipt are checked or written together. */
-export function saveExpeditionAction(profile: Profile, release: LoadedRelease, command: Command) {
+export function saveExpeditionAction(profile: Profile, release: LoadedRelease, command: Command, evidence?: WorldEvidence) {
   const key: [string, string] = [profile.account, profile.id]
   return elarionDB.transaction('rw', elarionDB.profiles, async () => {
     const current = checked(await elarionDB.profiles.get(key))
     if (!sameContent(profile.ref, current.ref) || !sameContent(release.ref, current.ref)) {
       throw new Error('This expedition switched releases. Reopen it to continue.')
     }
-    const next = applyCommand(release.input, current.campaign, command, profile.campaign.revision)
+    const finale = kingdomOf(release.input)?.finale
+    const checksFinale = finale && command.kind === 'chapter' && (command.id === finale.rite || command.id === finale.ending)
+    if (checksFinale) {
+      const other = await elarionDB.profiles.where('account').equals(current.account)
+        .and(row => row.id !== current.id && row.finaleClaim?.rite === finale.rite
+          && row.finaleClaim.ending === finale.ending).first()
+      if (other) throw new Error('Continue the expedition that opened the First Hall.')
+    }
+    const next = applyCommand(release.input, current.campaign, command, profile.campaign.revision, evidence)
     if (next === current.campaign) return current
     const receipt = receiptOf(current.campaign, next, command, current.ref)
-    const updated = { ...current, campaign: next, receipts: receipt ? [...current.receipts, receipt] : current.receipts }
+    const claim = checksFinale && command.id === finale.rite && next.scene === finale.rite
+      ? { rite: finale.rite, ending: finale.ending } : current.finaleClaim
+    const updated = { ...current, campaign: next, receipts: receipt ? [...current.receipts, receipt] : current.receipts,
+      ...(claim && { finaleClaim: claim }) }
     await elarionDB.profiles.put(updated)
     return updated
   })

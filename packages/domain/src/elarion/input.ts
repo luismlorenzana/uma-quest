@@ -1,6 +1,7 @@
 import type { Ally, Foe, Objective } from './battle'
 import type { ContactTable } from './contacts'
 import type { CrownwheelInput } from './crownwheel'
+import type { Kingdom } from './kingdom'
 import type { Presentation } from './presentation'
 import type { Dialogue } from './dialogue'
 
@@ -50,7 +51,7 @@ export type CampaignInput = {
   companies: Readonly<Record<Company, Copy>>
 } & (
   | { schema: typeof CAMPAIGN_SCHEMA }
-  | { schema: typeof SISTER_SCHEMA; startDistrict: string; crownwheel: CrownwheelInput; contacts?: ContactTable; waves?: readonly CampaignWave[] }
+  | { schema: typeof SISTER_SCHEMA; startDistrict: string; crownwheel: CrownwheelInput; contacts?: ContactTable; waves?: readonly CampaignWave[]; kingdom?: Kingdom }
 )
 
 export function availableDistricts(input: CampaignInput, progress: { read: readonly string[] }): readonly string[] {

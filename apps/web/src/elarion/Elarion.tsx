@@ -2,11 +2,11 @@
 import { useAuth } from '@luismlorenzana/uma-kit/auth'
 import { TurnedStage, type StageLayout } from '@luismlorenzana/uma-stage'
 import {
-  advancingDate, availableDistricts, battleFor, campaignPosition, canEditLoadouts, canStart, COMPANY_IDS, currentEncounter, contactJournal, contactsOf, districtChapters, districtLedger, districtOutcome, districtRoster, formationOf, GIFT_LABEL, PROJECT_IDS,
+  advancingDate, availableDistricts, kingdomOf, battleFor, campaignPosition, canEditLoadouts, canStart, COMPANY_IDS, currentEncounter, contactJournal, contactsOf, districtChapters, districtLedger, districtOutcome, districtRoster, formationOf, GIFT_LABEL, PROJECT_IDS,
   rosterSeason, sceneArt, sceneOf, TECHNIQUE_LABEL, TECHNIQUES, usesFord, wardrobeLook, WEAPON_LABEL, WEAPONS, type Campaign, type CampaignInput, type Command,
-  type District as DistrictData, type EncounterChapter, type Technique, type Weapon,
+  type District as DistrictData, type EncounterChapter, type Technique, type Weapon, type WorldEvidence,
 } from '@quest/domain/elarion'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArtView, ElarionPresentation } from './ArtView'
 import { DistrictMapView } from './DistrictMapView'
 import { BattleView } from './BattleView'
@@ -14,7 +14,8 @@ import { Conversation, ConversationReplay } from './Conversation'
 import { CrownwheelView } from './CrownwheelView'
 import { ContactConversation, FormationPicker } from './ContactsView'
 import { ElarionEntry, releaseLabel, type ExpeditionSession } from './Entry'
-import { saveExpeditionAction } from './save'
+import { readWorldEvidence, saveExpeditionAction } from './save'
+import { KingdomView } from './KingdomView'
 import './elarion.css'
 
 export default function Elarion() {
@@ -35,7 +36,7 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
-  const [page, setPage] = useState<'campaign' | 'party' | 'journal' | 'wheel' | 'map'>(
+  const [page, setPage] = useState<'campaign' | 'party' | 'journal' | 'wheel' | 'map' | 'kingdom'>(
     session.profile.campaign.sister && advancingDate(session.profile.campaign.sister.wheel) ? 'wheel' : 'campaign',
   )
   const [venue, setVenue] = useState<string>()
@@ -46,6 +47,23 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
   })
   const campaign = profile.campaign
   const { input } = session.release
+  const kingdom = kingdomOf(input)
+  const [evidence, setEvidence] = useState<WorldEvidence>()
+  const [evidenceRound, refreshEvidence] = useState(0)
+  const [refreshing, setRefreshing] = useState(false)
+  useEffect(() => {
+    if (!kingdom?.finale) return
+    let current = true
+    setRefreshing(true)
+    void readWorldEvidence(session.profile.account, session.release, session.profile.id).then(result => {
+      if (current) setEvidence(result)
+    }, () => {
+      if (current) setError('Could not check realm progress.')
+    }).finally(() => {
+      if (current) setRefreshing(false)
+    })
+    return () => { current = false }
+  }, [evidenceRound, kingdom?.finale, session.profile.account, session.profile.id, session.release])
   const position = campaignPosition(input, campaign)
   const district = input.districts[position.district]!
   const mission = currentEncounter(input, campaign)
@@ -61,14 +79,14 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
     if (command.kind === 'select-district' || command.kind === 'chapter' || command.kind === 'itinerary' || command.kind === 'resolve') {
       setMapFocus(undefined)
     }
-    void saveExpeditionAction(profile, session.release, command).then(
+    void saveExpeditionAction(profile, session.release, command, evidence).then(
       setProfile,
       cause => setError(cause instanceof Error ? cause.message : 'Could not save. Try the action again.'),
     ).finally(() => { pending.current = false; setBusy(false) })
   }
 
   const panel = { input, campaign, send }
-  const map = (resumeBattle?: () => void) => <DistrictMapView key={position.district + ':' + position.place} {...panel} position={position}
+  const map = (resumeBattle?: () => void) => <DistrictMapView key={position.district + ':' + position.place} {...panel} position={position} evidence={evidence}
     openVenue={id => { setVenue(id); setPage('wheel') }} resumeBattle={resumeBattle}
     initialSelection={resumeBattle ? undefined : mapFocus} onSelect={setMapFocus} />
   const battleArt = position.encounter ? input.presentation?.encounters?.[position.encounter] : undefined
@@ -84,6 +102,7 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
         </button>
       </nav> : <nav aria-label="Expedition views">
         <button type="button" className="e-button" aria-pressed={page === 'campaign'} onClick={() => setPage('campaign')}>Campaign</button>
+        {kingdom && !campaign.scene && <button type="button" className="e-button" aria-pressed={page === 'kingdom'} onClick={() => setPage('kingdom')}>Kingdom</button>}
         <button type="button" className="e-button" aria-pressed={page === 'party'} onClick={() => setPage('party')}>Party</button>
         {campaign.sister && campaign.phase !== 'scene' && <button type="button" className="e-button" aria-pressed={page === 'wheel'} onClick={() => { setVenue(undefined); setPage('wheel') }}>Crownwheel</button>}
         <button type="button" className="e-button" aria-pressed={page === 'journal'} onClick={() => { setPage('journal'); setReplay(null) }}>Journal</button>
@@ -99,7 +118,10 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
       {activeContact ? <ContactConversation {...panel} contact={contactsOf(input)[activeContact.contact]!} />
         : campaign.phase === 'battle' && campaign.battle ? (page === 'map' ? map(() => setPage('campaign'))
         : <BattleView battle={campaign.battle} canFallBack={mission?.rule === 'defense'} send={send}
-          location={position.map.places[position.place]!.name} presentation={input.presentation} art={battleArt} />)
+          location={position.location} presentation={input.presentation} art={battleArt} />)
+        : page === 'kingdom' && kingdom && !advancingDate(campaign.sister!.wheel) ? <KingdomView {...panel} evidence={evidence}
+          open={id => { setPage('campaign'); send({ kind: 'chapter', id }) }}
+          refresh={() => refreshEvidence(n => n + 1)} refreshing={refreshing} />
         : page === 'wheel' ? <CrownwheelView {...panel} venue={venue} />
         : page === 'party' ? <Party {...panel} district={position.district} />
         : page === 'journal' ? (
@@ -109,7 +131,7 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
             : replay ? <ConversationReplay key={replay} input={input} scene={sceneOf(input, replay)} art={sceneArt(input, replay)} choices={campaign.choices} close={() => setReplay(null)} />
             : <section><h2>Journal</h2>{!campaign.read.length && !journal.length ? <p>No conversations yet.</p> : <div className="e-grid">
               {campaign.read.map(id => <button type="button" className="e-button e-card" key={id} onClick={() => setReplay(id)}>
-                <strong>{sceneOf(input, id).name}</strong>{campaign.sister && <span>{input.districts[input.chapters[id]!.district]!.name}</span>}
+                <strong>{sceneOf(input, id).name}</strong>{campaign.sister && <span>{kingdom?.routes[id]?.location ?? input.districts[input.chapters[id]!.district]!.name}</span>}
               </button>)}
               {journal.map(entry => <button type="button" className="e-button e-card" key={entry.id} onClick={() => setReplay(entry.id)}>
                 <strong>{entry.scene.name}</strong><span>{entry.actor}</span>

@@ -1,4 +1,4 @@
-import { advancingDate, contactAtHost, contactsOf, mapRoutes, partyOf, rosterSeason, wardrobeLook, type Campaign, type CampaignInput, type Command, type campaignPosition } from '@quest/domain/elarion'
+import { advancingDate, contactAtHost, contactsOf, kingdomOf, mapRoutes, partyOf, rosterSeason, wardrobeLook, type Campaign, type CampaignInput, type Command, type WorldEvidence, type campaignPosition } from '@quest/domain/elarion'
 import { useState } from 'react'
 import { ArtView } from './ArtView'
 import { ContactCard } from './ContactsView'
@@ -7,6 +7,7 @@ type Props = {
   input: CampaignInput
   campaign: Campaign
   position: ReturnType<typeof campaignPosition>
+  evidence?: WorldEvidence
   send: (command: Command) => void
   openVenue: (venue: string) => void
   resumeBattle?: () => void
@@ -14,10 +15,10 @@ type Props = {
   onSelect?: (place: string) => void
 }
 
-export function DistrictMapView({ input, campaign, position, send, openVenue, resumeBattle, initialSelection, onSelect }: Props) {
+export function DistrictMapView({ input, campaign, position, evidence, send, openVenue, resumeBattle, initialSelection, onSelect }: Props) {
   const { district, place, map } = position
   const [selection, select] = useState(initialSelection && Object.hasOwn(map.places, initialSelection) ? initialSelection : place)
-  const routes = mapRoutes(input, campaign, map)
+  const routes = mapRoutes(input, campaign, map, evidence)
   const locations = Object.entries(map.places)
   const current = map.places[selection]!
   const localRoutes = routes.filter(route => route.place === selection)
@@ -33,7 +34,7 @@ export function DistrictMapView({ input, campaign, position, send, openVenue, re
   return <section className="e-map-layout" aria-label={title + ' district map'}>
     <div>
       <div className="e-bar e-map-heading"><h2>{title}</h2>
-        {campaign.battle && <span className="e-place-tag">Fight · {map.places[place]!.name}</span>}
+        {campaign.battle && <span className="e-place-tag">Fight · {position.location}</span>}
       </div>
       <div className="e-map-board">
         <ArtView binding={map.backdrop} className="e-map-backdrop" />
@@ -68,6 +69,7 @@ export function DistrictMapView({ input, campaign, position, send, openVenue, re
       {localRoutes.map(route => <button key={route.id} type="button" className="e-button e-card e-map-action"
         disabled={route.status !== 'ready' || adventureBlocked} onClick={() => send({ kind: 'chapter', id: route.id })}>
         <strong>{route.name}</strong>
+        {kingdomOf(input)?.routes[route.id]?.location && <span>{kingdomOf(input)?.routes[route.id]?.location}</span>}
         <span>{route.status === 'locked' ? 'Locked' : route.status === 'complete' ? 'Completed'
           : route.status === 'active' ? 'In progress' : route.shared ? 'Shared departure' : 'Available'}</span>
       </button>)}
