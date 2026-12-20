@@ -418,7 +418,8 @@ function checkKingdom(input: Extract<CampaignInput, { schema: 2 }>) {
     const rescue = object(value, at, ['chapter', 'encounter', 'keys'])
     const chapter = scene(rescue.chapter, at + '.chapter')
     const encounter = link(input.chapters, rescue.encounter, at + '.encounter')
-    if (input.chapters[encounter]!.kind !== 'encounter') fail(at, 'rescue needs a bound encounter')
+    const fight = input.chapters[encounter]!
+    if (fight.kind !== 'encounter' || fight.rule === 'defense') fail(at, 'bound encounter must require victory')
     if (returns.has(chapter) || encounters.has(encounter)) fail(at, 'duplicate rescue milestone')
     returns.add(chapter)
     encounters.add(encounter)

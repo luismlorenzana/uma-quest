@@ -74,6 +74,11 @@ describe('kingdom finale gates', () => {
     })
     const unreadVictory = { ...checkpoint(), completed: ['river-field'] }
     expect(completedKingdom(input, unreadVictory)?.restoredKeys).toEqual(shares(2))
+    if (input.schema !== 2 || !input.kingdom) throw new Error('Expected the kingdom fixture')
+    const rescue = input.kingdom.rescues!.old!
+    expect(() => parseCampaignInput({ ...input, kingdom: { ...input.kingdom, rescues: {
+      old: { ...rescue, encounter: 'river-defense' },
+    } } })).toThrow('bound encounter must require victory')
   })
 
   it('blocks the rite and the six-sided ending until their distinct evidence is present', () => {
