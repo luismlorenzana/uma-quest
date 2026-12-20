@@ -1,5 +1,5 @@
 import type { PackFile } from '@quest/domain'
-import { concordArtFile, concordLook, CONCORD_ART_INDEX, parseConcordArt, type ConcordArt, type PortraitUse, type StandardArt } from '@quest/domain/quest-art'
+import { concordArtFile, concordLook, CONCORD_ART_INDEX, isRetiredQuestArt, parseConcordArt, type ConcordArt, type PortraitUse, type StandardArt } from '@quest/domain/quest-art'
 import { CONTENT } from '../content/client'
 
 type Read = (path: string, file?: PackFile) => Promise<Uint8Array>
@@ -9,6 +9,7 @@ export function createConcordPortraits(read: Read, decode: Decode) {
   let index: Promise<ReadonlyMap<number, ConcordArt['actors'][number]>> | undefined
   const files = new Map<string, Promise<string | null>>()
   const load = (asset: StandardArt) => {
+    if (isRetiredQuestArt(asset.sha256)) return Promise.resolve(null)
     const file = concordArtFile(asset)
     let promise = files.get(file.path)
     if (!promise) {

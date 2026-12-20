@@ -197,9 +197,10 @@ function Party({ input, campaign, send, district }: PanelProps & { district: str
     {districtRoster(input, campaign, district).map(a => {
       const loadout = campaign.loadouts[a.id] ?? a
       const bond = campaign.sister?.bonds[a.id]
+      const look = wardrobeLook(input.presentation, a.id, undefined, rosterSeason(campaign))
       const route = input.schema === 2 && Object.values(input.crownwheel.dates).find(entry => input.seats[entry.seat]?.actor === a.id)
       return <section key={a.id} className="e-panel">
-        <ArtView binding={wardrobeLook(input.presentation, a.id, undefined, rosterSeason(campaign)).portrait} className="e-portrait" fallback />
+        <ArtView binding={look.portrait} backup={look.portraitBackup} className="e-portrait" fallback />
         <h3>{a.name}</h3><p className="e-muted">{GIFT_LABEL[a.gift]}</p>
         {campaign.sister && <p>Vow {bond?.vow ?? 0}/100{bond && ' · Rank ' + bond.rank}</p>}
         {bond && route && <p className="e-muted">{route.perks[bond.rank - 1]}</p>}

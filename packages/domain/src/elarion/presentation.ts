@@ -1,5 +1,5 @@
 import { kingdomOf, type WorldEvidence } from './kingdom'
-import type { QuestOutfit } from '../quest-art'
+import { isRetiredQuestArt, type QuestOutfit } from '../quest-art'
 import type { PackFile } from '../story/pack'
 import { crownDate } from './crownwheel'
 import type { Campaign } from './campaign'
@@ -50,10 +50,12 @@ export function wardrobeLook(presentation: Presentation | undefined, actor: stri
   const look = key ? wardrobe?.looks[key] : undefined
   const expression = appearance?.expression ?? 'neutral'
   const legacyPortrait = presentation?.actors?.[actor]?.portrait
-  const outfitPortrait = appearance || season ? look?.base : undefined
-  const portrait = look?.expressions?.[expression] ?? look?.expressions?.neutral ?? outfitPortrait ?? legacyPortrait ?? look?.base
-  const backup = legacyPortrait !== portrait ? legacyPortrait ?? look?.base : look?.base
-  return { portrait, portraitBackup: backup !== portrait ? backup : undefined,
+  // Explicit outfit cues recover within that outfit. A default line can use its named actor portrait.
+  const pinned = [look?.expressions?.[expression], look?.expressions?.neutral,
+    !appearance && !season ? legacyPortrait : undefined, look?.base, !look ? legacyPortrait : undefined]
+  const [portrait, portraitBackup] = [...new Set(pinned)].filter(id =>
+    id !== undefined && !isRetiredQuestArt(presentation?.files?.[id]?.sha256))
+  return { portrait, portraitBackup,
     field: look?.field ?? presentation?.actors?.[actor]?.field,
     combat: look?.combat ?? presentation?.actors?.[actor]?.combat }
 }
@@ -78,6 +80,14 @@ export function sceneArt(input: CampaignInput, chapter: string) {
 
 export function artFiles(input: CampaignInput): readonly PackFile[] {
   return Object.values(input.presentation?.files ?? {})
+}
+
+/** A new candidate cannot make a withdrawn presentation asset part of its release closure. */
+export function publishableArtFiles(input: CampaignInput): readonly PackFile[] {
+  const files = artFiles(input)
+  const retired = files.find(file => isRetiredQuestArt(file.sha256))
+  if (retired) throw new Error('Elarion candidate pins retired Quest art: ' + retired.path)
+  return files
 }
 
 export function visitsDistrict(chapter: Chapter, district: string) {

@@ -1,5 +1,6 @@
 import { parseSpriteSet } from '@luismlorenzana/uma-data'
 import type { PackFile } from '@quest/domain'
+import { isRetiredQuestArt } from '@quest/domain/quest-art'
 import type { Presentation, SpriteArt, Weapon } from '@quest/domain/elarion'
 import { keyExpression } from '../fight/keyMotion'
 import { keyWeaponKind, parseKeySet, parseKeyWeapons, type KeyPage, type KeyPoint, type KeyRect } from '../sprites/keys'
@@ -14,6 +15,7 @@ export async function artFrame(presentation: Presentation, binding: SpriteArt | 
   const asset = (id: string) => {
     const file = presentation.files?.[id]
     if (!file) throw new Error('Missing presentation asset ' + id)
+    if (isRetiredQuestArt(file.sha256)) throw new Error('Retired Elarion presentation asset ' + id)
     return file
   }
   if (typeof binding === 'string' || binding.kind === 'image') {

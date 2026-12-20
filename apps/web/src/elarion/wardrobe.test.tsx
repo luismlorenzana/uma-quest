@@ -64,7 +64,10 @@ describe('Elarion release wardrobe', () => {
   it('reopens an older archive with absent art and uses only its own pinned approved backup', async () => {
     const source = contentSource()
     const previous = JUNIPER_ROUTE.input
-    const oldExpression = file('old-expression', 'older portrait')
+    const retiredDigest = 'c0e0f09d3ad09f1ddc6e7fd9b7206ecb1e9538da819d4940f92e881cbc4bb06a'
+    const oldExpression = {
+      path: 'elarion/art/old-expression.' + retiredDigest + '.png', sha256: retiredDigest, bytes: 15,
+    }
     const backup = file('canonical-base', 'canonical portrait')
     const newBase = file('new-base', 'later release portrait')
     const previousPresentation = previous.presentation!
@@ -79,7 +82,6 @@ describe('Elarion release wardrobe', () => {
     })
     const beforeRef = source.stage('wardrobe-v1', withLook('canonical'))
     const afterRef = source.stage('wardrobe-v2', withLook('newer'), beforeRef, 'identity-v1')
-    source.objects.set(oldExpression.path, 'older portrait')
     source.objects.set(backup.path, 'canonical portrait')
     source.objects.set(newBase.path, 'later release portrait')
     const pin = await readCampaignRelease(beforeRef, source.client)
@@ -91,7 +93,6 @@ describe('Elarion release wardrobe', () => {
     source.select(afterRef)
     const selected = (await readSelectedCampaign(source.client))!
     await adoptRelease(progress, pin, selected)
-    source.objects.delete(oldExpression.path)
     const pinnedAgain = await readCampaignRelease(beforeRef, source.client)
     const archive = await resumeArchive(progress.account, progress.id, progress.campaign.revision, pinnedAgain)
     expect(archive.ref).toEqual(beforeRef)
@@ -104,6 +105,9 @@ describe('Elarion release wardrobe', () => {
     await expect(openPresentationArt(pinnedAgain.input.presentation!, appearance.portrait!, appearance.portraitBackup,
       'ready', read, open)).resolves.toBe('canonical portrait')
     expect(source.reads).not.toContain(newBase.path)
-    expect(source.reads).toContain(oldExpression.path)
+    expect(source.reads).not.toContain(oldExpression.path)
+    await expect(openPresentationArt(pinnedAgain.input.presentation!, 'old', 'canonical', 'ready', read, open))
+      .resolves.toBe('canonical portrait')
+    expect(source.reads).not.toContain(oldExpression.path)
   })
 })

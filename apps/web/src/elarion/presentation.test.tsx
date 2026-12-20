@@ -117,6 +117,14 @@ describe('pinned standard sprite readers', () => {
       .rejects.toThrow('atlas does not match')
   })
 
+  it('blocks a retired field descriptor before reading any of its bytes', async () => {
+    const digest = '3dc5526a4630da7e7b6fc2a1b872e981640583066970274155bdc3772f9c0c63'
+    const set = { ...manifest, path: 'elarion/art/old-field.' + digest + '.json', sha256: digest }
+    const read = async () => { throw new Error('A blocked descriptor must never be requested') }
+    await expect(artFrame({ files: { page, set } }, { kind: 'field', ...art }, 'idle', read))
+      .rejects.toThrow('Retired Elarion presentation asset')
+  })
+
   it('reads a Platform field frame with the atlas hash pinned by the set', async () => {
     const binding = { kind: 'field' as const, ...art }
     const atlas = { path: 'sprites/invented.' + sha256.slice(0, 16) + '.webp', width: 32, height: 16 }

@@ -3,7 +3,8 @@ import {
   campaignSelectionRefs, parseAuthoredRef, parseCampaignManifest, parseCampaignSelection, readAuthoredCampaign, sameCampaignSelection, sameContent,
   type AuthoredRef, type CampaignAdoption, type CampaignSelection,
 } from './release'
-import { artFiles } from './presentation'
+import { isRetiredQuestArt } from '../quest-art'
+import { artFiles, publishableArtFiles } from './presentation'
 import { parseCampaignInput } from './validate'
 
 type Measure = (body: string) => Pick<PackFile, 'bytes' | 'sha256'>
@@ -53,13 +54,13 @@ export async function verifyCampaignStage(stage: Readback) {
     throw new Error('Elarion previous selection changed')
   }
   const candidate = await readAuthoredCampaign(stage.candidate, stage.readCandidate)
-  const verifyMedia = async (input: typeof candidate.input, verify: Readback['verifyCandidateMedia']) => {
-    for (const file of artFiles(input)) {
+  const verifyMedia = async (files: readonly PackFile[], verify: Readback['verifyCandidateMedia']) => {
+    for (const file of files) {
       if (!verify) throw new Error('Elarion art needs readback: ' + file.path)
       await verify(file)
     }
   }
-  await verifyMedia(candidate.input, stage.verifyCandidateMedia)
+  await verifyMedia(publishableArtFiles(candidate.input), stage.verifyCandidateMedia)
   const references = [
     ...campaignSelectionRefs(previous), ...stage.retained, ...(candidate.manifest.adoptFrom ? [candidate.manifest.adoptFrom.ref] : []),
   ]
@@ -67,7 +68,7 @@ export async function verifyCampaignStage(stage: Readback) {
   for (const [index, ref] of references.entries()) {
     if (references.slice(0, index).some(other => sameContent(ref, other))) continue
     const release = await readAuthoredCampaign(ref, stage.readRetained)
-    await verifyMedia(release.input, stage.verifyRetainedMedia)
+    await verifyMedia(artFiles(release.input).filter(file => !isRetiredQuestArt(file.sha256)), stage.verifyRetainedMedia)
     retained.push({ ref: release.ref, campaign: release.manifest.campaign })
   }
   return { candidate: { ref: candidate.ref, campaign: candidate.manifest.campaign }, previous, retained }

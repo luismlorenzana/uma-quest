@@ -1,5 +1,7 @@
 import type { PackFile } from './story/pack'
 
+export { isRetiredQuestArt } from './quest-art-retirement'
+
 export const QUEST_OUTFITS = [
   'spring', 'summer', 'fall', 'winter',
   'sleepwear', 'swimwear', 'work-outfit', 'night-ball',
