@@ -8,8 +8,7 @@
 
 ## The short answer
 
-- **Batch 1 is the default party:** the Warrior 106801 leads, then 106701, 112901, 111501 and 113401, loaded from master
-  data's `outfit-sprites` (release `4757517816a0` and later). Any party walks the same way, its leader in front.
+- **Batch 1 is the default party:** the Warrior leads and the other travelers follow. The field can load an exact current Master outfit set. The retired descriptor and atlas digests use the native stand-ins in town, in a dungeon, and when a battle starts without dedicated traveler keys.
 - **Each set is one WebP page** (about 1.3–1.7 MB, about 14 MB of GPU memory while she's on screen), checked by its hash,
   cached by the phone after the first download.
 - **She plays her own actions** for every facing (nothing is mirrored), **blinks** in the battle facing, and the others
@@ -68,5 +67,4 @@ They start in a line behind her, toward the camera.
 
 ## In the test room
 
-All five load and replace their stand-ins in a few seconds; the room then draws in **28 calls** with tilt-shift and bloom
-on. `/test-room?debug` shows the party's outfit ids and the leader's action.
+The room shows the same field stand-ins and current outfit sets as Concord. `/test-room?debug` shows the party's outfit IDs and the leader's action. Dedicated traveler keys and their weapons keep their separate pack.

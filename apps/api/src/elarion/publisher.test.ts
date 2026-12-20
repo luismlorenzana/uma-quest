@@ -9,9 +9,9 @@ const measure = (value: Uint8Array | string) => ({
   bytes: Buffer.byteLength(value), sha256: createHash('sha256').update(value).digest('hex'),
 })
 
-function pack(release: string, kingdom?: string, missingPortrait = false) {
+function pack(release: string, kingdom?: string, missingPortrait = false, artHash?: string) {
   const image = Buffer.from('invented bytes for ' + release)
-  const hash = measure(image)
+  const hash = { ...measure(image), ...(artHash && { sha256: artHash }) }
   const file = { path: 'elarion/art/fixture.' + hash.sha256 + '.png', ...hash }
   const portraits = Object.keys(TWO_BANKS_V1.actors).filter(actor => !missingPortrait || actor !== 'fern').map(actor => {
     const bytes = Buffer.from('invented portrait bytes for ' + actor)
@@ -111,6 +111,30 @@ describe('hosted Elarion publisher', () => {
     const clean = memoryStorage().store
     const first = await promoteHostedRelease(clean, await stageHostedRelease(clean, old.read, old.candidate, empty), old.approvals)
     expect((await rollbackHostedRelease(clean, first)).after).toEqual(empty)
+  })
+
+  it('blocks withdrawn art in a new candidate and can retain an older release after its media is withdrawn', async () => {
+    const { store, put, objects } = memoryStorage()
+    const digest = 'c0e0f09d3ad09f1ddc6e7fd9b7206ecb1e9538da819d4940f92e881cbc4bb06a'
+    const archived = pack('older-pair', undefined, false, digest)
+    const empty = await readHostedSelection(store)
+    await expect(stageHostedRelease(store, archived.read, archived.candidate, empty)).rejects.toThrow('pins retired Quest art')
+    expect(objects.size).toBe(0)
+
+    const oldPaths = [archived.candidate.manifest.path, ...Object.keys(archived.approvals.art.assets)
+      .filter(path => path !== archived.file.path)]
+    const manifest = JSON.parse(Buffer.from((await archived.read(archived.candidate.manifest.path))!).toString())
+    for (const path of [...oldPaths, manifest.campaign.path]) put(path, (await archived.read(path))!)
+    put(ELARION_POINTER, Buffer.from(JSON.stringify({ schema: 1, selected: archived.candidate })))
+    const previous = await readHostedSelection(store)
+    await expect(promoteHostedRelease(store, { schema: 1, candidate: archived.candidate, retained: [], previous }))
+      .rejects.toThrow('pins retired Quest art')
+
+    const next = pack('pair-restaged')
+    const stage = await stageHostedRelease(store, next.read, next.candidate, previous)
+    expect(stage.retained).toEqual([archived.candidate])
+    const promoted = await promoteHostedRelease(store, stage, next.approvals)
+    expect((await rollbackHostedRelease(store, promoted)).after.selected).toEqual(archived.candidate)
   })
 
   it('requires separate Story and standard Art approvals pinned to the candidate and all media', async () => {

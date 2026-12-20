@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto'
 import type { Bucket } from '@google-cloud/storage'
 import type { PackFile } from '@quest/domain'
+import { isRetiredQuestArt } from '@quest/domain/quest-art'
 import {
   artFiles, campaignSelectionRefs, ELARION_POINTER, kingdomOf, MAX_CAMPAIGN_SELECTION_BYTES, parseAuthoredRef,
-  parseCampaignSelection, readAuthoredCampaign, sameCampaignSelection, sameContent, verifyPresentationApproval,
+  parseCampaignSelection, publishableArtFiles, readAuthoredCampaign, sameCampaignSelection, sameContent, verifyPresentationApproval,
   type AuthoredRef, type CampaignCatalog, type CampaignSelection,
 } from '@quest/domain/elarion'
 
@@ -87,9 +88,9 @@ function readRelease(ref: AuthoredRef, read: ObjectReader) {
   return readAuthoredCampaign(ref, async file => json(await verified(read, file)))
 }
 
-async function checkedClosure(ref: AuthoredRef, read: ObjectReader) {
+async function checkedClosure(ref: AuthoredRef, read: ObjectReader, candidate: boolean) {
   const release = await readRelease(ref, read)
-  const media = artFiles(release.input)
+  const media = candidate ? publishableArtFiles(release.input) : artFiles(release.input).filter(file => !isRetiredQuestArt(file.sha256))
   for (const file of media) await verified(read, file)
   return { files: [...media, release.manifest.campaign, release.ref.manifest], media,
     campaign: release.manifest.campaign, predecessor: release.manifest.adoptFrom?.ref, kingdom: kingdomOf(release.input)?.id,
@@ -104,7 +105,7 @@ async function retainedClosure(store: ElarionStorage, current: Selection, refs: 
   const retained = uniqueRefs([...campaignSelectionRefs(current.selected), ...refs, ...(predecessor ? [predecessor] : [])])
   const catalog = current.selected && 'schema' in current.selected ? current.selected : undefined
   for (const ref of retained) {
-    const closure = await checkedClosure(ref, path => store.read(path))
+    const closure = await checkedClosure(ref, path => store.read(path), false)
     const entry = catalog?.kingdoms.find(entry => sameContent(entry.ref, ref))
     if ((entry && entry.kingdom !== closure.kingdom) || (catalog?.legacy && sameContent(catalog.legacy, ref) && closure.kingdom)) {
       throw new Error('Elarion catalog kingdom does not match the campaign')
@@ -118,7 +119,7 @@ export async function stageHostedRelease(
   store: ElarionStorage, source: ObjectReader, candidate: AuthoredRef, expected: Selection, retain: readonly AuthoredRef[] = [],
 ): Promise<HostedStage> {
   await expectSelection(store, expected)
-  const closure = await checkedClosure(candidate, source)
+  const closure = await checkedClosure(candidate, source, true)
   const retained = await retainedClosure(store, expected, retain, closure.predecessor)
   for (const file of closure.files) {
     const body = await verified(source, file)
@@ -187,7 +188,7 @@ export async function promoteHostedRelease(
   store: ElarionStorage, stage: HostedStage, approvals: PromotionApprovals = {},
 ) {
   await expectSelection(store, stage.previous)
-  const closure = await checkedClosure(stage.candidate, path => store.read(path))
+  const closure = await checkedClosure(stage.candidate, path => store.read(path), true)
   const story = matchingApproval(approvals.story, 'story', stage.candidate, closure.campaign)
   const art = matchingApproval(approvals.art, 'standard-art', stage.candidate, closure.campaign)
   const pins = art.assets

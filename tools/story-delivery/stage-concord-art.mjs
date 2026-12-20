@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util'
 import sharp from 'sharp'
 import questArt from '../../packages/domain/dist/cjs/quest-art.js'
 
-const { CONCORD_ART_INDEX, QUEST_OUTFITS, concordArtFile, parseConcordArt } = questArt
+const { CONCORD_ART_INDEX, QUEST_OUTFITS, concordArtFile, isRetiredQuestArt, parseConcordArt } = questArt
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 const parse = bytes => JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
 
@@ -72,6 +72,7 @@ async function run() {
     slots[outfit]++
     const rows = [['base-art', look.base], ...Object.values(look.expressions ?? {}).map(asset => ['expressions', asset])]
     for (const [category, asset] of rows) {
+      if (isRetiredQuestArt(asset.sha256)) throw new Error('Concord binding uses retired Quest art')
       for (const isBoard of [false, true]) {
         const candidates = (await catalog(category, isBoard)).filter(row => row.path === asset.path)
         const match = candidates[0]

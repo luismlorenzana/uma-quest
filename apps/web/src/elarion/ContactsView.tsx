@@ -11,6 +11,7 @@ export function ContactCard({ input, campaign, send, id, contact, openVenue }: P
   id: string; contact: Contact; openVenue: (id: string) => void
 }) {
   const actor = contactActor(input, contact)
+  const look = wardrobeLook(input.presentation, actor.id, undefined, rosterSeason(campaign))
   const contacts = campaign.sister?.contacts
   const record = contacts?.records[id]
   const options = contactVisits(input, campaign, id)
@@ -26,7 +27,7 @@ export function ContactCard({ input, campaign, send, id, contact, openVenue }: P
     .filter(route => 'contact' in route.consent && route.consent.contact === id).flatMap(route => route.venues))] : []
   return <section className="e-panel e-contact" aria-label={actor.name}>
     <div className="e-contact-name">
-      <ArtView binding={wardrobeLook(input.presentation, actor.id, undefined, rosterSeason(campaign)).portrait} className="e-portrait" fallback />
+      <ArtView binding={look.portrait} backup={look.portraitBackup} className="e-portrait" fallback />
       <div>
         <h4>{actor.name}</h4>
         {recruited(campaign, id) ? <p>Recruited · Friendship {friendship(campaign, id, contact)}</p>
