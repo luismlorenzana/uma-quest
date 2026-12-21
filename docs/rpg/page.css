@@ -1,5 +1,6 @@
 :root { --page: #edf1f6; --panel: #fff; --sunken: #e2e9f1; --ink: #131a26; --ink-soft: #4c5a70; --line: rgb(16 26 36 / .1); --line-strong: rgb(16 26 36 / .2); --gold: #d39a2b; --red: #a8324a; --green: #2f7a4f; --blue: #2f6fc0; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root { --page: #10151f; --panel: #1a2230; --sunken: #0b1018; --ink: #eaeef5; --ink-soft: #aab6c6; --line: rgb(255 255 255 / .1); --line-strong: rgb(255 255 255 / .22); --gold: #dba942; --red: #e0697f; --green: #57b981; --blue: #6ea6ee; color-scheme: dark; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page: #10151f; --panel: #1a2230; --sunken: #0b1018; --ink: #eaeef5; --ink-soft: #aab6c6; --line: rgb(255 255 255 / .1); --line-strong: rgb(255 255 255 / .22); --gold: #dba942; --red: #e0697f; --green: #57b981; --blue: #6ea6ee; color-scheme: dark; } }
+:root[data-theme="dark"] { --page: #10151f; --panel: #1a2230; --sunken: #0b1018; --ink: #eaeef5; --ink-soft: #aab6c6; --line: rgb(255 255 255 / .1); --line-strong: rgb(255 255 255 / .22); --gold: #dba942; --red: #e0697f; --green: #57b981; --blue: #6ea6ee; color-scheme: dark; }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 16px; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, sans-serif; display: grid; grid-template-columns: 230px minmax(0, 1fr); }

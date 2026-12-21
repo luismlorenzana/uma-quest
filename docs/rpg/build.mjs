@@ -6,7 +6,7 @@ const read = p => readFileSync(new URL(p, import.meta.url), 'utf8')
 const esc = s => s.replace(/&(?!\w+;)/g, '&amp;').replace(/</g, '&lt;')
 const inline = s => esc(s)
   .replace(/`([^`]+)`/g, '<code>$1</code>')
-  .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, h) => `<a href="${h.replace(/^definition\.html#/, '#')}">${t}</a>`)
+  .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, h) => `<a href="${h.replace(/^definition\.html(#.*)?$/, (_, id) => id ?? '#the-short-answer')}">${t}</a>`)
   .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*/g, '$1<em>$2</em>')
 const slug = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim().replace(/ +/g, '-')
 const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => inline(c.trim()))
@@ -40,6 +40,7 @@ writeFileSync(new URL('definition.html', import.meta.url), `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Uma Quest's RPG · the definition</title>
+<meta name="claude:search" content="The game design document for a fantasy travelers RPG in the style of Octopath Traveler, with a playable turn-based battle sketch: a first fight against an orc with a door for a shield, and a boss fight. It explains the roads, towns, castles, shields and Breaks, Focus, jobs, bonds, sounds and the decisions made.">
 <!-- Built by docs/rpg/build.mjs from definition.md. Edit that, then build. -->
 <style>
 ${read('page.css')}${read('sketch/sketch.css')}</style>

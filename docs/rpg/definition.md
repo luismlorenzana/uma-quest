@@ -5,6 +5,8 @@
 > with a battle you can play, is [definition.html](definition.html). Every number is a starting point. Calls are QR1–QR34,
 > at the end.
 
+<!-- visual: play -->
+
 ## The short answer
 
 - **It's an Octopath-style game about a very bad idea: five women, one Crown, and fifty castles full of monster girls who
