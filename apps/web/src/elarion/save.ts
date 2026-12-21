@@ -204,7 +204,10 @@ function receiptOf(before: Campaign, after: Campaign, command: Command, ref: Con
     const recorded = next?.records[contact.contact]?.[contact.event]
     return !next?.active && recorded ? { ...marker, kind: 'contact', contact: contact.contact, event: contact.event, outcome: recorded.outcome } : null
   }
-  if (command.kind === 'choose') return { ...marker, kind: 'choice', choice: command.id, option: command.option }
+  if (command.kind === 'choose') {
+    if (before.scene && before.read.includes(before.scene) && before.choices[command.id] === command.option) return null
+    return { ...marker, kind: 'choice', choice: command.id, option: command.option }
+  }
   if (command.kind === 'build' || command.kind === 'muster') {
     return { ...marker, kind: 'cost', item: command.kind === 'build' ? command.project : command.company, provisions, ...(district && { district }) }
   }

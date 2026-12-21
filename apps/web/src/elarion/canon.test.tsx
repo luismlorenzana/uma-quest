@@ -17,7 +17,7 @@ import { HeroinesView } from './HeroinesView'
 import { KingdomView } from './KingdomView'
 import { openFlintmere } from './fixture-releases'
 import { readCampaignRelease, readCanonCampaign } from './pack'
-import { adoptRelease, editCrownbearer, loadCanonProfile, loadProfile, saveExpeditionAction, startCanonProfile } from './save'
+import { adoptRelease, editCrownbearer, loadCanonProfile, loadProfile, restoreCanonCloud, saveExpeditionAction, snapshotOf, startCanonProfile } from './save'
 import { contentSource } from './test-content'
 
 if (TWO_BANKS_V1.schema !== 2) throw new Error('An invented sister pair is required')
@@ -49,6 +49,99 @@ const identity = crownbearerIdentity(' Rowan ', 'she')
 const pointer = (selected: unknown) => JSON.stringify({ schema: 1, selected })
 
 describe('the canon player family', () => {
+  it('reopens only a historical fixed-seat invitation while preserving its original chapter and Crownwheel', async () => {
+    const plan = base.scenes['river-plan']!
+    const notice = 'river-ferry-notice'
+    const authored = {
+      ...input, scenes: {
+        ...input.scenes, 'river-plan': { ...plan, steps: plan.steps.slice(0, 2) },
+        [notice]: { name: 'Ferry notice', steps: [{ text: 'The ferry is clear.' }] },
+      },
+      chapters: {
+        ...input.chapters, [notice]: { kind: 'scene', scene: notice, district: 'river', requires: ['river-plan'] },
+      },
+      presentation: { maps: { ...input.presentation.maps, river: { ...input.presentation.maps.river,
+        chapters: { ...input.presentation.maps.river.chapters, [notice]: 'village' } } } },
+      crownwheel: { ...input.crownwheel, dates: { fern: base.crownwheel.dates.fern! } },
+    } satisfies CampaignInput
+    const source = contentSource()
+    const pin = source.stage('fixed-ferry-invitation', authored)
+    source.objects.set(ELARION_CANON_POINTER, pointer(pin))
+    let { profile, release } = await startCanonProfile('fixed-defer-first', pin, identity, source.client)
+    const act = async (command: Command, allowed = true) => {
+      const revision = profile.campaign.revision
+      profile = await saveExpeditionAction(profile, release, command)
+      expect(profile.campaign.revision, command.kind).toBe(revision + Number(allowed))
+    }
+    const retry = { kind: 'revisit-courtship', id: 'river-plan' } as const
+    const date = { kind: 'start-date', date: 'fern', venue: 'hub' } as const
+
+    await act({ kind: 'next' })
+    await act({ kind: 'choose', id: 'cup', option: 'wait' })
+    await act({ kind: 'next' })
+    await act({ kind: 'select-district', district: 'river' })
+    await act(retry, false)
+    await act({ kind: 'chapter', id: 'river-plan' })
+    await act({ kind: 'choose', id: 'river-plan', option: 'supplies' })
+    await act({ kind: 'next' })
+    await act({ kind: 'choose', id: 'fern-court', option: 'later' })
+    await act({ kind: 'next' })
+    await act({ kind: 'chapter', id: notice })
+    await act({ kind: 'next' })
+    await act({ kind: 'next-rest' })
+    await act(date, false)
+
+    const historical = JSON.parse(JSON.stringify(snapshotOf(profile)))
+    profile = (await restoreCanonCloud('fixed-defer-restored', { revision: 4, snapshot: historical }, null, source.client))!
+    expect(profile.ref).toEqual(pin)
+    const before = profile
+    expect(before.campaign.sister?.ledgers.river?.checkpoint).toBe(notice)
+    const locked = renderToStaticMarkup(<HeroinesView input={release.input} campaign={profile.campaign}
+      district="river" selected="fern" select={() => {}} send={() => {}} openChapter={() => {}} openDates={() => {}} />)
+    expect(locked).toContain('Revisit courtship')
+    await act({ kind: 'select-district', district: 'ridge' })
+    await act(retry, false)
+    await act({ kind: 'select-district', district: 'river' })
+    await act({ kind: 'chapter', id: 'river-field' })
+    await act(retry, false)
+    await act({ kind: 'itinerary' })
+    await act({ kind: 'chapter', id: 'river-plan' }, false)
+
+    await act(retry)
+    profile = (await loadCanonProfile(profile.account))!
+    const invitation = resolveDialogue(sceneOf(release.input, 'river-plan').steps, profile.campaign.choices)[profile.campaign.cursor]
+    expect(invitation).toMatchObject({ choice: 'fern-court' })
+    expect(profile.campaign.choices).toMatchObject({ 'river-plan': 'supplies', 'fern-court': 'later' })
+    await act({ kind: 'choose', id: 'river-plan', option: 'crossing' }, false)
+    await act({ kind: 'next' }, false)
+    await act(date, false)
+    await act({ kind: 'choose', id: 'fern-court', option: 'later' })
+    await act({ kind: 'next' })
+    expect(profile.receipts).toEqual(before.receipts)
+    expect(profile.campaign.read).toEqual(before.campaign.read)
+    expect(profile.campaign.sister).toEqual(before.campaign.sister)
+
+    await act(retry)
+    const saved = profile
+    const accept = { kind: 'choose', id: 'fern-court', option: 'yes' } as const
+    const writes = await Promise.all([saveExpeditionAction(saved, release, accept), saveExpeditionAction(saved, release, accept)])
+    expect(writes[0]).toEqual(writes[1])
+    profile = (await loadCanonProfile(profile.account))!
+    expect(profile.campaign.choices['fern-court']).toBe('yes')
+    await act({ kind: 'next' })
+    await act(retry, false)
+    expect(profile.campaign.read).toEqual(before.campaign.read)
+    expect(profile.campaign.completed).toEqual(before.campaign.completed)
+    expect(profile.campaign.sister).toEqual(before.campaign.sister)
+    expect(profile.receipts.slice(0, before.receipts.length)).toEqual(before.receipts)
+    expect(profile.receipts.slice(before.receipts.length)).toEqual([
+      expect.objectContaining({ kind: 'choice', choice: 'fern-court', option: 'yes', ref: pin }),
+    ])
+    await act(date)
+  })
+
+
+
   it('offers a ready first introduction and reveals her dates only after meeting her', () => {
     const authored = { ...input, kingdom: { id: 'sister-kingdom', routes: { 'river-plan': { act: 1 as const } } } }
     let campaign = newCampaign(authored)

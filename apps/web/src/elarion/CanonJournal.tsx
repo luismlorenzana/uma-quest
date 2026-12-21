@@ -18,8 +18,13 @@ export function CanonJournal({ profile, release }: ExpeditionSession) {
     .filter(({ outcome }) => outcome.attended !== false)
   const close = () => setMemory(undefined)
   if (memory?.kind === 'chapter') {
-    const pinned = receipts.find(row => (row.kind === 'relationship' || row.kind === 'chapter') && row.chapter === memory.id)?.ref ?? release.ref
-    return <ChapterReplay current={release} pinned={pinned} chapter={memory.id} choices={campaign.choices} close={close} />
+    const completion = receipts.find(row => (row.kind === 'relationship' || row.kind === 'chapter') && row.chapter === memory.id)
+    const choices = { ...campaign.choices }
+    if (completion) for (const row of receipts) {
+      if (row.revision > completion.revision) break
+      if (row.kind === 'choice') choices[row.choice] = row.option
+    }
+    return <ChapterReplay current={release} pinned={completion?.ref ?? release.ref} chapter={memory.id} choices={choices} close={close} />
   }
   if (memory?.kind === 'date') {
     const entry = dates.find(row => row.index === memory.index)

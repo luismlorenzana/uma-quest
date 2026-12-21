@@ -1,5 +1,5 @@
 import {
-  canEditLoadouts, contactActor, contactAtHost, contactVisits, contactsOf, districtChapters, districtRoster, discoveredHeroines,
+  canEditLoadouts, contactActor, contactAtHost, contactVisits, contactsOf, deferredCourtship, districtChapters, districtRoster, discoveredHeroines,
   GIFT_LABEL, relationshipOf, rosterSeason, sceneOf, TECHNIQUE_LABEL, TECHNIQUES, wardrobeLook, WEAPON_LABEL, WEAPONS,
   type Campaign, type CampaignInput, type Command, type Technique, type Weapon,
 } from '@quest/domain/elarion'
@@ -65,6 +65,7 @@ export function HeroinesView({ input, campaign, district, send, selected, select
   const editable = canEditLoadouts(input, campaign)
   const routes = input.schema === 2 ? Object.values(input.crownwheel.dates)
     .filter(route => input.seats[route.seat]?.actor === actor.id) : []
+  const invitation = Object.keys(input.chapters).find(id => deferredCourtship(input, campaign, id)?.actor === actor.id)
   const availableContact = contacts.find(([, contact]) => contactActor(input, contact).id === actor.id
     && contactAtHost(input, campaign, contact))
   return <section className="e-panel e-heroine-profile" aria-label={actor.name}>
@@ -73,6 +74,8 @@ export function HeroinesView({ input, campaign, district, send, selected, select
     <h2>{actor.name}</h2><p className="e-muted">{GIFT_LABEL[actor.gift]}</p>
     {campaign.sister && <p>Vow {bond?.vow ?? 0}/100{bond && ' · Rank ' + bond.rank}</p>}
     {bond && routes[0] && <p className="e-muted">{routes[0].perks[bond.rank - 1]}</p>}
+    {invitation && <button type="button" className="e-button"
+      onClick={() => send({ kind: 'revisit-courtship', id: invitation })}>Revisit courtship</button>}
     {routes.length > 0 && <button type="button" className="e-button" onClick={() => openDates(actor.id)}>Dates</button>}
     {chapters.filter(id => relationshipOf(input, id)?.actor === actor.id).map(id =>
       <button type="button" className="e-button" key={id} onClick={() => openChapter(id)}>{sceneOf(input, id).name}</button>)}
