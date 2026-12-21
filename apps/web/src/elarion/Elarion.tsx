@@ -2,21 +2,21 @@
 import { useAuth } from '@luismlorenzana/uma-kit/auth'
 import { TurnedStage, type StageLayout } from '@luismlorenzana/uma-stage'
 import {
-  advancingDate, availableDistricts, kingdomOf, battleFor, campaignPosition, canEditLoadouts, canStart, COMPANY_IDS, currentEncounter, contactJournal, contactsOf, districtChapters, districtLedger, districtMap, districtOutcome, districtRoster, formationOf, GIFT_LABEL, PROJECT_IDS,
+  advancingDate, availableDistricts, kingdomOf, battleFor, campaignPosition, canEditLoadouts, canStart, COMPANY_IDS, currentEncounter, contactsOf, districtChapters, districtLedger, districtMap, districtOutcome, districtRoster, formationOf, GIFT_LABEL, PROJECT_IDS,
   rosterSeason, sceneArt, sceneOf, TECHNIQUE_LABEL, TECHNIQUES, usesFord, wardrobeLook, WEAPON_LABEL, WEAPONS, type Campaign, type CampaignInput, type Command,
   type District as DistrictData, type EncounterChapter, type Technique, type Weapon, type WorldEvidence,
 } from '@quest/domain/elarion'
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
 import { ArtView, ElarionPresentation } from './ArtView'
 import { DistrictMapView } from './DistrictMapView'
 import { BattleView } from './BattleView'
-import { ChapterReplay, Conversation, ConversationReplay } from './Conversation'
+import { Conversation } from './Conversation'
 import { CrownwheelView } from './CrownwheelView'
 import { ContactCard, ContactConversation, FormationPicker } from './ContactsView'
 import { CanonEntry, type ExpeditionSession } from './CanonEntry'
+import { CanonMenu } from './CanonMenu'
+import { useCanonSaveSync } from './CanonSettings'
 import { Crownbearer } from './Crownbearer'
-import { syncCanonProfile } from './canon-cloud'
 import { adoptRelease, readWorldEvidence, saveExpeditionAction } from './save'
 import { isCanonRelease, readCampaignRelease, readCanonCampaign } from './pack'
 import { KingdomView } from './KingdomView'
@@ -31,28 +31,32 @@ function ElarionScreen({ account, layout }: { account: string; layout: StageLayo
   const [session, setSession] = useState<ExpeditionSession | null>(null)
   const insets = layout.insets
   return <main className="e-shell" style={{ paddingTop: insets.top, paddingRight: insets.right, paddingBottom: insets.bottom, paddingLeft: insets.left }}>
-    {session ? <Crownbearer identity={session.profile.crownbearer}>
+    {session ?
       <ElarionPresentation release={session.release}>
         <Expedition key={session.release.ref.kind === 'authored' ? session.release.ref.manifest.sha256 : session.profile.id}
           session={session} update={setSession} />
       </ElarionPresentation>
-    </Crownbearer> : <CanonEntry account={account} open={setSession} />}
+    : <CanonEntry account={account} open={setSession} />}
   </main>
 }
 
 export function Expedition({ session, update }: { session: ExpeditionSession; update: (session: ExpeditionSession) => void }) {
   const [profile, setProfile] = useState(session.profile)
   const [error, setError] = useState('')
+  const sync = useCanonSaveSync(profile)
+  const [menu, setMenu] = useState<'Menu' | 'Journal'>()
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const returnFocus = useRef(false)
   useEffect(() => {
-    const sync = () => { void syncCanonProfile(profile.account).catch(() => undefined) }
-    sync()
-    window.addEventListener('online', sync)
-    return () => window.removeEventListener('online', sync)
-  }, [profile.account, profile.campaign.revision])
+    if (!menu && returnFocus.current) {
+      menuButton.current?.focus()
+      returnFocus.current = false
+    }
+  }, [menu])
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
-  const [page, setPage] = useState<'hub' | 'campaign' | 'party' | 'journal' | 'wheel' | 'map' | 'kingdom'>(() => {
+  const [page, setPage] = useState<'hub' | 'campaign' | 'party' | 'wheel' | 'map' | 'kingdom'>(() => {
     const state = session.profile.campaign
     if (state.sister && advancingDate(state.sister.wheel)) return 'wheel'
     if (state.chapter || state.scene || state.battle || state.sister?.contacts?.active) return 'campaign'
@@ -60,7 +64,6 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
   })
   const [venue, setVenue] = useState<string>()
   const [dateActor, setDateActor] = useState<string>()
-  const [replay, setReplay] = useState<string | null>(null)
   const [mapFocus, setMapFocus] = useState(() => {
     const active = session.profile.campaign.sister?.contacts?.active
     return active ? contactsOf(session.release.input)[active.contact]?.place : undefined
@@ -94,9 +97,6 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
   const district = input.districts[position.district]!
   const mission = currentEncounter(input, campaign)
   const activeContact = campaign.sister?.contacts?.active
-  const journal = contactJournal(input, campaign)
-  const contactReplay = journal.find(entry => entry.id === replay)
-  const replayRef = profile.receipts.find(receipt => (receipt.kind === 'relationship' || receipt.kind === 'chapter') && receipt.chapter === replay)?.ref ?? session.release.ref
 
   async function checkChapters() {
     if (pending.current) return
@@ -172,9 +172,11 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
   const battleArt = position.encounter ? input.presentation?.encounters?.[position.encounter] : undefined
   const districts = input.schema === 2 && input.waves ? input.waves.flatMap(wave => wave.districts) : Object.keys(input.districts)
   const unlocked = new Set(availableDistricts(input, campaign))
-  return <>
+  return <Crownbearer identity={profile.crownbearer}>
+    <div className="e-play" inert={!!menu}>
     <header className="e-header">
-      <Link to="/" className="e-button">‹ Title</Link>
+      <button ref={menuButton} type="button" className="e-button" aria-haspopup="dialog" aria-expanded={!!menu}
+        onClick={() => setMenu('Menu')} disabled={busy}>Menu</button>
       <div><h1>{page === 'hub' && hubPlace && input.schema === 2 ? input.crownwheel.venues[canon!.hub.venue]?.name ?? input.name : input.name}</h1>
         {profile.crownbearer && <span>{profile.crownbearer.name} · Crownbearer</span>}</div>
       {activeContact || campaign.scene ? null : campaign.battle ? <nav aria-label="Battle views">
@@ -215,7 +217,6 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
                   {campaign.chapter ? 'Continue chapter' : lead ? 'Set out for ' + districtMap(input, lead.district).places[lead.place]!.name : 'Take the road'}
                 </button>
               </div>}
-            <button type="button" className="e-button" onClick={() => { setReplay(null); setPage('journal') }}>Journal</button>
             {!campaign.chapter && <button type="button" className="e-button" onClick={() => void checkChapters()}>Check for chapters</button>}
           </div>
         </section> : (page === 'wheel' || !!campaign.sister && advancingDate(campaign.sister.wheel)) ? <CrownwheelView {...panel} venue={venue} actor={dateActor} from={mapFocus}
@@ -235,21 +236,7 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
           {Object.entries(contactsOf(input)).filter(([, contact]) => contact.district === position.district).map(([id, contact]) =>
             <ContactCard key={id} {...panel} id={id} contact={contact} openDates={openCalendar} />)}
         </>
-        : page === 'journal' ? (
-          contactReplay ? <ConversationReplay key={contactReplay.id} input={input} scene={contactReplay.scene}
-            art={input.presentation?.contacts?.[contactReplay.contact]?.[contactReplay.event]}
-            choices={contactReplay.record.choices} outcome={contactReplay.record.outcome} close={() => setReplay(null)} />
-            : replay ? <ChapterReplay key={replay} current={session.release} pinned={replayRef} chapter={replay}
-              choices={campaign.choices} close={() => setReplay(null)} />
-            : <section><h2>Journal</h2>{!campaign.read.length && !journal.length ? <p>No conversations yet.</p> : <div className="e-grid">
-              {campaign.read.map(id => <button type="button" className="e-button e-card" key={id} onClick={() => setReplay(id)}>
-                <strong>{sceneOf(input, id).name}</strong>{campaign.sister && <span>{kingdom?.routes[id]?.location ?? input.districts[input.chapters[id]!.district]!.name}</span>}
-              </button>)}
-              {journal.map(entry => <button type="button" className="e-button e-card" key={entry.id} onClick={() => setReplay(entry.id)}>
-                <strong>{entry.scene.name}</strong><span>{entry.actor}</span>
-              </button>)}
-            </div>}</section>
-        ) : campaign.sister && (campaign.phase === 'chapters' || campaign.phase === 'complete') ? <>
+        : campaign.sister && (campaign.phase === 'chapters' || campaign.phase === 'complete') ? <>
           {map()}
           {campaign.phase === 'complete' && <p className="e-place-tag">{district.completion.name}</p>}
         </> : campaign.phase === 'openings' || campaign.phase === 'chapters' ? <ChapterPicker {...panel} />
@@ -259,14 +246,17 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
             <District {...panel} district={district} />
             {campaign.phase === 'castle' && mission ? <Castle {...panel} mission={mission} />
               : campaign.phase === 'assault' && mission ? <Assault {...panel} mission={mission} />
-              : campaign.phase === 'complete' ? <section className="e-panel"><h2>{district.completion.name}</h2><p>{district.completion.text}</p><button type="button" className="e-button" onClick={() => setPage('journal')}>Read the journal</button></section>
+              : campaign.phase === 'complete' ? <section className="e-panel"><h2>{district.completion.name}</h2><p>{district.completion.text}</p><button type="button" className="e-button" onClick={() => setMenu('Journal')}>Read the journal</button></section>
               : mission && <MissionCard mission={mission} fighters={mission.rule === 'shared' && campaign.chapter
                 ? formationOf(input, campaign, mission, position.district, campaign.chapter).map(actor => actor.name) : undefined}
                 send={send} />}
           </div>
         </>)}
     </fieldset>
-  </>
+    </div>
+    {menu && <CanonMenu session={{ profile, release: session.release }} initial={menu} sync={sync} update={setProfile}
+      close={() => { returnFocus.current = true; setMenu(undefined) }} />}
+  </Crownbearer>
 }
 
 type PanelProps = { input: CampaignInput; campaign: Campaign; send: (command: Command) => void }

@@ -1,4 +1,5 @@
 .e-shell {
+  position: relative;
   color: #f4eddb;
   background: radial-gradient(ellipse at 72% -10%, #615138 0, transparent 50%), linear-gradient(165deg, #273631, #131b1c 74%);
   height: 100%;
@@ -7,6 +8,32 @@
   flex-direction: column;
   font-size: 14px;
 }
+.e-play {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.e-menu-layer {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #101713a6;
+}
+.e-menu-sheet {
+  width: min(100%, 560px);
+  max-height: 100%;
+  min-height: 0;
+  overflow: auto;
+  background: #18231f;
+}
+.e-menu-sheet > * + * { margin-top: 8px; }
+.e-menu-sheet .e-bar h2 { margin-right: auto; }
+.e-menu-sheet[data-wardrobes="true"] { height: 100%; width: min(100%, 680px); display: flex; flex-direction: column; }
+.e-menu-entries { display: grid; gap: 6px; }
 .e-shell :where(h1, h2, h3, p) { margin: 0; }
 .e-canon-entry { display: grid; gap: 8px; max-width: 32rem; margin-inline: auto; }
 .e-canon-entry label { display: flex; align-items: center; gap: 8px; }

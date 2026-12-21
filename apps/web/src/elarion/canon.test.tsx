@@ -12,7 +12,7 @@ import { BattleView } from './BattleView'
 import { Expedition } from './Elarion'
 import { openFlintmere } from './fixture-releases'
 import { readCampaignRelease, readCanonCampaign } from './pack'
-import { adoptRelease, loadCanonProfile, loadProfile, saveExpeditionAction, startCanonProfile } from './save'
+import { adoptRelease, editCrownbearer, loadCanonProfile, loadProfile, saveExpeditionAction, startCanonProfile } from './save'
 import { contentSource } from './test-content'
 
 if (TWO_BANKS_V1.schema !== 2) throw new Error('An invented sister pair is required')
@@ -198,5 +198,38 @@ describe('the canon player family', () => {
     expect(crownbearerWords('{name} {unknown}', crownbearerIdentity('{they}', 'he'))).toBe('{they} {unknown}')
     expect(() => crownbearerIdentity('   ', 'they')).toThrow()
     expect(() => crownbearerIdentity('Name', 'other')).toThrow()
+  })
+
+  it('edits only the current canon identity while protecting an interrupted scene and other accounts', async () => {
+    const source = contentSource()
+    const ref = source.stage('market-edit', input)
+    source.objects.set(ELARION_CANON_POINTER, pointer(ref))
+    const active = await startCanonProfile('menu-active', ref, identity, source.client)
+    const other = await startCanonProfile('menu-other', ref, { name: 'Sam', pronouns: 'they' }, source.client)
+    const advanced = await saveExpeditionAction(active.profile, active.release, { kind: 'next' })
+    await expect(editCrownbearer(active.profile, { name: 'River', pronouns: 'he' })).rejects.toThrow('save changed')
+    const edited = await editCrownbearer(advanced, { name: ' River ', pronouns: 'he' })
+    expect(edited.crownbearer).toEqual({ name: 'River', pronouns: 'he' })
+    expect(edited.campaign).toEqual({ ...advanced.campaign, revision: advanced.campaign.revision + 1 })
+    expect(edited.receipts).toEqual(advanced.receipts)
+    expect(edited.ref).toEqual(ref)
+    expect(await loadCanonProfile(other.profile.account)).toEqual(other.profile)
+    expect(await editCrownbearer(edited, edited.crownbearer!)).toEqual(edited)
+    const offline: CanonCloud = {
+      load: async () => ({ revision: 0, snapshot: null }),
+      put: async () => { throw new Error('offline') },
+    }
+    expect(await syncCanonProfile(edited.account, offline)).toBe('offline')
+    const connected: CanonCloud = {
+      ...offline,
+      async put(base, snapshot) {
+        expect(base).toBe(0)
+        expect(snapshot.crownbearer).toEqual(edited.crownbearer)
+        expect(snapshot.campaign).toEqual(edited.campaign)
+        return { revision: 1, snapshot }
+      },
+    }
+    expect(await syncCanonProfile(edited.account, connected)).toBe('saved')
+    expect(await loadCanonProfile(edited.account)).toMatchObject({ campaign: { scene: opening, cursor: 1 }, cloud: { revision: 1 } })
   })
 })

@@ -1,5 +1,7 @@
 import { canonEnvelope, type CanonSaveEnvelope, type CanonSnapshot } from '@quest/domain/elarion'
+import { loadAuth } from '@luismlorenzana/uma-kit/auth'
 import { ApiError, request } from '../api/client'
+import { FIREBASE, signInEnabled } from '../app/firebase-config'
 import { acknowledgeCanonCloud, loadCanonProfile, restoreCanonCloud, snapshotOf, type Profile } from './save'
 import type { ElarionFiles } from './pack'
 
@@ -10,14 +12,25 @@ export interface CanonCloud {
   put(baseRevision: number, snapshot: CanonSnapshot): Promise<CanonSaveEnvelope>
 }
 
-const cloud: CanonCloud = {
-  load: async () => canonEnvelope(await request(PATH, { cache: 'no-store', signal: AbortSignal.timeout(4000) })),
-  put: async (baseRevision, snapshot) => canonEnvelope(await request(PATH, {
-    method: 'PUT', body: JSON.stringify({ baseRevision, snapshot }), signal: AbortSignal.timeout(12000),
-  })),
+function cloudFor(account: string): CanonCloud {
+  async function headers(): Promise<Record<string, string>> {
+    if (!signInEnabled) return {}
+    const auth = await loadAuth(FIREBASE)
+    const user = auth.currentUser
+    if (user?.uid !== account) throw new Error('The Quest account changed.')
+    const token = await user.getIdToken()
+    if (auth.currentUser !== user) throw new Error('The Quest account changed.')
+    return { Authorization: 'Bearer ' + token }
+  }
+  return {
+    load: async () => canonEnvelope(await request(PATH, { headers: await headers(), cache: 'no-store', signal: AbortSignal.timeout(4000) })),
+    put: async (baseRevision, snapshot) => canonEnvelope(await request(PATH, {
+      headers: await headers(), method: 'PUT', body: JSON.stringify({ baseRevision, snapshot }), signal: AbortSignal.timeout(12000),
+    })),
+  }
 }
 
-export async function recoverCanonProfile(account: string, remote: CanonCloud = cloud, files?: ElarionFiles): Promise<Profile | null> {
+export async function recoverCanonProfile(account: string, remote: CanonCloud = cloudFor(account), files?: ElarionFiles): Promise<Profile | null> {
   const local = await loadCanonProfile(account)
   if (account === 'local') return local
   try {
@@ -57,7 +70,7 @@ async function flush(account: string, remote: CanonCloud): Promise<CanonSync> {
 
 const syncing = new Map<string, Promise<CanonSync>>()
 
-export function syncCanonProfile(account: string, remote: CanonCloud = cloud) {
+export function syncCanonProfile(account: string, remote: CanonCloud = cloudFor(account)) {
   const inFlight = syncing.get(account)
   if (inFlight) return inFlight
   const pending = flush(account, remote).finally(() => syncing.delete(account))
