@@ -109,9 +109,8 @@ async function checkedClosure(ref: AuthoredRef, read: ObjectReader, candidate: b
   const release = await readVerifiedCampaign(ref, read)
   const media = candidate ? publishableArtFiles(release.input) : artFiles(release.input).filter(file => !isRetiredQuestArt(file.sha256))
   for (const file of media) await verified(read, file)
-  return { files: [...media, release.manifest.campaign, release.ref.manifest], media,
-    campaign: release.manifest.campaign, predecessor: release.manifest.adoptFrom?.ref, kingdom: kingdomOf(release.input)?.id,
-    input: release.input }
+  return { files: [...media, ...release.files], media, story: release.story, presentationFile: release.presentationFile,
+    predecessor: release.manifest.adoptFrom?.ref, kingdom: kingdomOf(release.input)?.id, input: release.input }
 }
 
 function uniqueRefs(refs: readonly AuthoredRef[]) {
@@ -202,15 +201,32 @@ async function moveSelection(store: ElarionStorage, before: Selection, selected:
 
 type PromotionApprovals = { story?: unknown; art?: unknown }
 
-function matchingApproval(value: unknown, scope: 'story' | 'standard-art', candidate: AuthoredRef, campaign: PackFile) {
+type ApprovalScope = 'story' | 'standard-art'
+
+function approvedReceipt(value: unknown, scope: ApprovalScope) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Missing Elarion ' + scope + ' approval')
   const receipt = value as Record<string, unknown>
   if (receipt.schema !== 1 || receipt.scope !== scope || receipt.decision !== 'approved'
-    || typeof receipt.receipt !== 'string' || !receipt.receipt.trim()
-    || receipt.campaignSha256 !== campaign.sha256 || !sameContent(parseAuthoredRef(receipt.candidate), candidate)) {
+    || typeof receipt.receipt !== 'string' || !receipt.receipt.trim()) {
     throw new Error('Elarion ' + scope + ' approval does not match the candidate')
   }
-  return { id: receipt.receipt, assets: receipt.assets, presentation: receipt.presentation }
+  return { data: receipt, id: receipt.receipt }
+}
+
+function matchingApproval(value: unknown, scope: ApprovalScope, candidate: AuthoredRef, campaign: PackFile) {
+  const receipt = approvedReceipt(value, scope)
+  if (receipt.data.campaignSha256 !== campaign.sha256 || !sameContent(parseAuthoredRef(receipt.data.candidate), candidate)) {
+    throw new Error('Elarion ' + scope + ' approval does not match the candidate')
+  }
+  return receipt
+}
+
+function matchingArtApproval(value: unknown, presentation: PackFile) {
+  const receipt = approvedReceipt(value, 'standard-art')
+  if (receipt.data.presentationSha256 !== presentation.sha256) {
+    throw new Error('Elarion standard-art approval does not match the presentation')
+  }
+  return receipt
 }
 
 export async function promoteHostedRelease(
@@ -220,15 +236,17 @@ export async function promoteHostedRelease(
   await expectSelection(store, stage.previous)
   const closure = await checkedClosure(stage.candidate, path => store.read(path), true)
   expectReleaseFamily(store, closure, stage.previous)
-  const story = matchingApproval(approvals.story, 'story', stage.candidate, closure.campaign)
-  const art = matchingApproval(approvals.art, 'standard-art', stage.candidate, closure.campaign)
-  const pins = art.assets
+  const story = matchingApproval(approvals.story, 'story', closure.story.ref, closure.story.campaign)
+  const art = closure.presentationFile
+    ? matchingArtApproval(approvals.art, closure.presentationFile)
+    : matchingApproval(approvals.art, 'standard-art', stage.candidate, closure.story.campaign)
+  const pins = art.data.assets
   if (!pins || typeof pins !== 'object' || Array.isArray(pins)
     || Object.keys(pins).length !== closure.media.length
     || closure.media.some(file => (pins as Record<string, unknown>)[file.path] !== file.sha256)) {
     throw new Error('Elarion standard-art approval does not match the pinned media')
   }
-  verifyPresentationApproval(closure.input, art.presentation)
+  verifyPresentationApproval(closure.input, art.data.presentation)
   await retainedClosure(store, stage.previous, stage.retained, closure.predecessor)
   const previous = stage.previous.selected
   if (isCanon(store)) {
