@@ -8,7 +8,7 @@ import domain from '../../packages/domain/dist/cjs/elarion.js'
 const { Storage } = createRequire(new URL('../../apps/api/package.json', import.meta.url))('@google-cloud/storage')
 const { cloudElarionStorage, parseHostedStage, parseSelectionChange, parseSelectionProof, promoteHostedRelease,
   readHostedSelection, rollbackHostedRelease, stageHostedRelease } = publisher
-const { parseCampaignPointer } = domain
+const { ELARION_CANON_POINTER, parseCampaignPointer } = domain
 
 async function json(path) {
   if (!path) throw new Error('A JSON proof file is required')
@@ -17,7 +17,7 @@ async function json(path) {
 
 async function run() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-    bucket: { type: 'string' }, directory: { type: 'string' }, expect: { type: 'string' },
+    canon: { type: 'boolean' }, bucket: { type: 'string' }, directory: { type: 'string' }, expect: { type: 'string' },
     retain: { type: 'string', multiple: true }, receipt: { type: 'string' },
     'story-approval': { type: 'string' }, 'art-approval': { type: 'string' },
   } })
@@ -26,7 +26,7 @@ async function run() {
     throw new Error('Use inspect, stage, promote, or rollback')
   }
   const bucket = values.bucket ?? process.env.CONTENT_BUCKET ?? 'uma-quest-content'
-  const store = cloudElarionStorage(new Storage().bucket(bucket))
+  const store = cloudElarionStorage(new Storage().bucket(bucket), values.canon ? ELARION_CANON_POINTER : undefined)
   if (action === 'inspect') return readHostedSelection(store)
   if (action === 'stage') {
     if (!values.directory) throw new Error('Stage needs --directory from stories:stage-elarion')

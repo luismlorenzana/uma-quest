@@ -1,15 +1,17 @@
 import {
-  crownDate, dateArtAt, dateLockedReason, sceneOf, socialContext,
+  canonTextOnlySpeaker, crownDate, dateArtAt, dateLockedReason, sceneOf, socialContext,
   type Booking, type Campaign, type CampaignInput, type Command, type DateOutcome, type DatePage,
 } from '@quest/domain/elarion'
 import { useState } from 'react'
 import { ArtView, ElarionPresentation, useArtPreload } from './ArtView'
 import { ElarionDialogue } from './ElarionDialogue'
+import { useCrownbearerWords } from './Crownbearer'
 import type { LoadedRelease } from './pack'
 
 type DateFrame = { phase: Exclude<Booking['phase'], 'booked'>; cursor: number; line: DatePage }
 
 function DateBeat({ input, date, venue, frame }: { input: Extract<CampaignInput, { schema: 2 }>; date: string; venue: string; frame: DateFrame }) {
+  const words = useCrownbearerWords()
   const cue = dateArtAt(input.presentation, date, venue, frame.phase)
   useArtPreload(cue?.beats?.[String(frame.cursor + 1)])
   const venueArt = input.presentation?.venues?.[venue]
@@ -19,11 +21,11 @@ function DateBeat({ input, date, venue, frame }: { input: Extract<CampaignInput,
   return <>
     <ArtView binding={cue?.beats?.[String(frame.cursor)] ?? cue?.splash ?? venueArt} backup={venueArt} className="e-venue-picture" />
     <div className="e-words" aria-live="polite">
-      {speaker && <ElarionDialogue actor={speaker} label={input.actors[speaker]?.name ?? input.speakers[speaker] ?? speaker}
+      {speaker && !canonTextOnlySpeaker(input, speaker) && <ElarionDialogue actor={speaker} label={input.actors[speaker]?.name ?? input.speakers[speaker] ?? speaker}
         appearance={cue?.actors?.[speaker] ?? sleepwear} presentation={input.presentation} expression={frame.line.expression}
         identity={date + ':' + venue + ':' + frame.phase + ':' + frame.cursor} consumer="crownwheel" />}
       {speaker && <span>{input.actors[speaker]?.name ?? input.speakers[speaker]}</span>}
-      <p>{frame.line.text}</p>
+      <p>{words(frame.line.text)}</p>
     </div>
   </>
 }
@@ -76,8 +78,10 @@ export function CrownwheelView({ input, campaign, send, venue, actor, from, load
     .sort((a, b) => Number(b.placeId === venue) - Number(a.placeId === venue))
 
   return <section>
-    <h2>{venue ? crownwheel.venues[venue]?.name ?? 'Dates' : 'Dates'}</h2>
+    <h2>{input.canon ? 'Crownwheel' : venue ? crownwheel.venues[venue]?.name ?? 'Dates' : 'Dates'}</h2>
     <p>{day.season} {day.day} · {wheel.bell}{day.rest && ' · Rest day'}</p>
+    {input.canon && !booking && <button type="button" className="e-button" disabled={!!context.busy}
+      onClick={() => send({ kind: 'next-rest' })}>Next rest day</button>}
     {booking && event && place ? <section className="e-panel">
       <h3>{event.name ?? heroine(event.seat)} · {place.name}</h3>
       {context.busy && <p>{context.busy}</p>}

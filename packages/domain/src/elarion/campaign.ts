@@ -29,6 +29,7 @@ export type CastleLedger = {
 type DistrictLedger = CastleLedger & { checkpoint: string | null }
 export type SisterProgress = {
   district: string
+  hubPlace?: string
   ledgers: Record<string, DistrictLedger>
   wheel: Crownwheel
   bonds: Bonds
@@ -72,7 +73,7 @@ export function socialContext(input: CampaignInput, c: Campaign) {
   const position = campaignPosition(input, c)
   return { ...c.sister, seatActors: input.seats, choices: c.choices, done: [...c.read, ...c.completed], contactCourtships,
     districts: availableDistricts(input, c), location: { place: position.place, places: Object.keys(position.map.places) },
-    revision: c.revision, busy: c.battle ? 'Resume the battle' : c.scene || contacts?.active ? 'Finish the conversation'
+    revision: c.revision, restDaysOnly: !!input.canon, busy: c.battle ? 'Resume the battle' : c.scene || contacts?.active ? 'Finish the conversation'
       : c.chapter ? 'Return to the itinerary' : undefined }
 }
 
@@ -80,6 +81,7 @@ export function socialContext(input: CampaignInput, c: Campaign) {
 export type Command =
   | SocialCommand
   | { kind: 'select-district'; district: string }
+  | { kind: 'visit-hub'; place: string }
   | { kind: 'itinerary' }
   | { kind: 'opening' | 'chapter'; id: string }
   | DialogueCommand
@@ -108,16 +110,17 @@ export function fromFlintmereV1(old: LegacyCampaign): Campaign {
 }
 
 export function newCampaign(input: CampaignInput): Campaign {
-  return advance(input, {
+  const fresh = advance(input, {
     ...(input.schema === 1 ? { version: SAVE_VERSION } : {
       version: SISTER_SAVE_VERSION,
-      sister: { district: input.startDistrict, ledgers: Object.fromEntries(
+      sister: { district: input.startDistrict, ...(input.canon && { hubPlace: input.canon.hub.place }), ledgers: Object.fromEntries(
         Object.keys(input.districts).map(id => [id, { ...emptyLedger(), checkpoint: null }]),
       ), wheel: { day: 1, bell: 'Dawnbell', booking: null, history: [] }, bonds: {} },
     }),
     revision: 0, phase: 'openings', chapter: null, scene: null, cursor: 0, read: [], completed: [], choices: {},
     loadouts: {}, ...emptyLedger(), battle: null,
   })
+  return input.schema === 2 && input.canon ? openChapter(input, fresh, input.canon.opening) : fresh
 }
 
 function chapterCandidates(input: CampaignInput, c: Campaign): string[] {
@@ -332,6 +335,8 @@ function resolveBattle(input: CampaignInput, c: Campaign): Campaign {
 }
 
 function transition(input: CampaignInput, c: Campaign, command: Command, evidence?: WorldEvidence): Campaign {
+  if (input.schema === 2 && input.canon && !c.read.includes(input.canon.opening)
+    && command.kind !== 'next' && command.kind !== 'choose' && command.kind !== 'skip') return c
   if (c.sister?.contacts?.active || command.kind === 'begin-contact' || command.kind === 'contact-decision' || command.kind === 'contact-formation') {
     if (!c.sister) return c
     switch (command.kind) {
@@ -352,6 +357,12 @@ function transition(input: CampaignInput, c: Campaign, command: Command, evidenc
       if (!idle || !c.sister || input.schema !== 2 || !context) return c
       const next = applySocial(input.crownwheel, context, command)
       return next ? { ...c, sister: { ...c.sister, ...next } } : c
+    }
+    case 'visit-hub': {
+      if (!c.sister || !idle || !socialIdle || input.schema !== 2 || !input.canon) return c
+      const places = input.presentation?.maps?.[input.canon.hub.district]?.places
+      if (!places || !Object.hasOwn(places, command.place) || c.sister.hubPlace === command.place) return c
+      return { ...c, sister: { ...c.sister, hubPlace: command.place } }
     }
     case 'select-district':
       return c.sister && idle && socialIdle && command.district !== district && availableDistricts(input, c).includes(command.district)

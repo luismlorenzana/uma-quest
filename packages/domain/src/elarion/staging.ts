@@ -1,6 +1,6 @@
 import type { PackFile } from '../story/pack'
 import {
-  campaignSelectionRefs, parseAuthoredRef, parseCampaignManifest, parseCampaignSelection, readAuthoredCampaign, sameCampaignSelection, sameContent,
+  bindCampaignPresentation, campaignSelectionRefs, parseAuthoredRef, parseCampaignManifest, parseCampaignSelection, readAuthoredCampaign, sameCampaignSelection, sameContent,
   type AuthoredRef, type CampaignAdoption, type CampaignSelection,
 } from './release'
 import { isRetiredQuestArt } from '../quest-art'
@@ -33,6 +33,21 @@ export function compileCampaignRelease(
   const selected = parseAuthoredRef({ kind: 'authored', release, manifest: manifest.file })
   parseCampaignManifest(envelope, selected)
   return { pointer: { schema: 1, selected }, artifacts: [campaign, manifest], media: artFiles(input) }
+}
+
+/** Attach Art without recompiling either of the accepted Story objects. */
+export function compileCampaignPresentationRelease(
+  release: string, story: Awaited<ReturnType<typeof readAuthoredCampaign>>, presentation: unknown,
+  measure: Measure, adoptFrom?: CampaignAdoption,
+) {
+  if (story.manifest.schema !== 1) throw new Error('Use the independently accepted Elarion Story release')
+  const input = bindCampaignPresentation(story.input, presentation)
+  const art = artifact('elarion/files/presentation', input.presentation, measure)
+  const envelope = { schema: 2, release, story: story.ref, presentation: art.file, ...(adoptFrom && { adoptFrom }) }
+  const manifest = artifact('elarion/releases/' + release, envelope, measure)
+  const selected = parseAuthoredRef({ kind: 'authored', release, manifest: manifest.file })
+  parseCampaignManifest(envelope, selected)
+  return { pointer: { schema: 1, selected }, artifacts: [art, manifest], media: artFiles(input), input, presentationFile: art.file }
 }
 
 type ReadArtifact = (file: PackFile) => Promise<unknown>
@@ -69,7 +84,8 @@ export async function verifyCampaignStage(stage: Readback) {
     if (references.slice(0, index).some(other => sameContent(ref, other))) continue
     const release = await readAuthoredCampaign(ref, stage.readRetained)
     await verifyMedia(artFiles(release.input).filter(file => !isRetiredQuestArt(file.sha256)), stage.verifyRetainedMedia)
-    retained.push({ ref: release.ref, campaign: release.manifest.campaign })
+    retained.push({ ref: release.ref, campaign: release.story.campaign })
   }
-  return { candidate: { ref: candidate.ref, campaign: candidate.manifest.campaign }, previous, retained }
+  return { candidate: { ref: candidate.ref, campaign: candidate.story.campaign,
+    ...(candidate.presentationFile && { story: candidate.story.ref, presentation: candidate.presentationFile }) }, previous, retained }
 }

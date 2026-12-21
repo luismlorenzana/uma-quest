@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto'
-import { compileCampaignRelease, ELARION_POINTER, parseCampaignInput, presentationReview, TWO_BANKS_V1,
+import { compileCampaignPresentationRelease, compileCampaignRelease, ELARION_CANON_POINTER, ELARION_POINTER, parseCampaignInput, presentationReview, TWO_BANKS_V1,
   type CampaignInput } from '@quest/domain/elarion'
 import { describe, expect, it } from 'vitest'
 import {
-  promoteHostedRelease, readHostedSelection, rollbackHostedRelease, stageHostedRelease, type ElarionStorage,
+  promoteHostedRelease, readHostedSelection, readVerifiedCampaign, rollbackHostedRelease, stageHostedRelease, type ElarionStorage,
 } from './publisher'
 
 const measure = (value: Uint8Array | string) => ({
@@ -35,12 +35,12 @@ function pack(release: string, kingdom?: string, missingPortrait = false, artHas
   const presentation = { ...report, portraits: Object.fromEntries(report.portraits.map(row => [row.actor,
     { actorId: row.actorId, sha256: row.media?.sha256 }])) }
   const core = { schema: 1, decision: 'approved', candidate: built.pointer.selected, campaignSha256: built.artifacts[0]!.file.sha256 }
-  return { candidate: built.pointer.selected, file, read: async (path: string) => objects.get(path) ?? null,
+  return { candidate: built.pointer.selected, input, file, read: async (path: string) => objects.get(path) ?? null,
     approvals: { story: { ...core, scope: 'story', receipt: 'accepted-invented-story' },
       art: { ...core, scope: 'standard-art', receipt: 'approved-invented-art', assets: Object.fromEntries(built.media.map(pin => [pin.path, pin.sha256])), presentation } } }
 }
 
-function memoryStorage() {
+function memoryStorage(selector: ElarionStorage['selector'] = ELARION_POINTER) {
   const objects = new Map<string, { generation: string; body: Uint8Array }>()
   let revision = 9_007_199_254_740_992n
   const put = (path: string, body: Uint8Array) => {
@@ -52,15 +52,148 @@ function memoryStorage() {
     if ((objects.get(path)?.generation ?? '0') !== generation) throw Object.assign(new Error('stale generation'), { code: 412 })
   }
   const store: ElarionStorage = {
+    selector,
     read: async path => objects.get(path)?.body ?? null,
-    readPointer: async () => objects.get(ELARION_POINTER) ?? null,
+    readPointer: async () => objects.get(selector) ?? null,
     write: async (path, bytes, expected) => { guard(path, expected); return put(path, bytes) },
-    deletePointer: async expected => { guard(ELARION_POINTER, expected); objects.delete(ELARION_POINTER) },
+    deletePointer: async expected => { guard(selector, expected); objects.delete(selector) },
   }
   return { store, objects, put }
 }
 
+function canonEntry(input: CampaignInput): CampaignInput {
+  if (input.schema !== 2) throw new Error('Expected sister-pair fixture')
+  const hall = 'hall'
+  const opener = 'at-the-hall'
+  return {
+    ...input, startDistrict: hall, canon: { opening: opener, hub: { district: hall, place: hall, venue: 'hub' } },
+    speakers: { ...input.speakers, keeper: 'Hall Keeper' },
+    districts: { ...input.districts, [hall]: { ...input.districts.river!, name: 'Hall', seats: [] } },
+    chapters: { ...input.chapters, [opener]: { kind: 'scene', scene: opener, district: hall, requires: [] },
+      'road-report': { kind: 'scene', scene: 'road-report', district: hall, requires: [opener] } },
+    scenes: { ...input.scenes, [opener]: { name: 'At the hall', steps: [{ speaker: 'keeper', text: 'The hall opens.' }] },
+      'road-report': { name: 'Road report', steps: [{ speaker: 'keeper', text: 'The post is open.' }] } },
+    presentation: { ...input.presentation, maps: { [hall]: {
+      backdrop: 'field', start: hall, chapters: { [opener]: hall, 'road-report': hall }, places: { [hall]: { name: 'Hall', x: 50, y: 50 } },
+      roads: [], venues: { hub: hall },
+    } } },
+  }
+}
+
 describe('hosted Elarion publisher', () => {
+  it('binds canon publication to its own selector, exact hub media and separate approvals', async () => {
+    const { store, objects, put } = memoryStorage(ELARION_CANON_POINTER)
+    const prior = pack('old-story')
+    const legacy = Buffer.from(JSON.stringify({ schema: 1, selected: prior.candidate }))
+    put(ELARION_POINTER, legacy)
+    const release = pack('invented-canon', undefined, false, undefined, canonEntry)
+    const empty = await readHostedSelection(store)
+    await expect(stageHostedRelease(store, prior.read, prior.candidate, empty)).rejects.toThrow('another selector')
+    const oldStore = memoryStorage().store
+    await expect(stageHostedRelease(oldStore, release.read, release.candidate, empty)).rejects.toThrow('another selector')
+    const staged = await stageHostedRelease(store, release.read, release.candidate, empty)
+    expect(staged.family).toBe('canon')
+    const { art } = release.approvals
+    const { presentation } = art
+    expect(presentation.portraits).toHaveProperty('fern')
+    expect(presentation.portraits).not.toHaveProperty('keeper')
+    const keeper = { actorId: 'keeper', mode: 'text-only', consumers: ['scene/at-the-hall', 'scene/road-report'] }
+    expect(presentation.textOnlySpeakers).toEqual({ keeper })
+    expect(presentation.textOnlyFoes).toContain('foe/river-stores/patrol')
+    expect(presentation.silhouettes).not.toContain('foe/river-stores/patrol')
+    const wrongTextOnly = [undefined, {}, { keeper: { ...keeper, consumers: ['scene/at-the-hall'] } },
+      { keeper: { ...keeper, actorId: 'fern' } }, { keeper: { ...keeper, portrait: 'field' } }]
+    for (const value of wrongTextOnly) {
+      await expect(promoteHostedRelease(store, staged, { ...release.approvals, art: {
+        ...art, presentation: { ...presentation, textOnlySpeakers: value },
+      } })).rejects.toThrow('text-only speaker approval')
+    }
+    await expect(promoteHostedRelease(store, staged, { ...release.approvals, art: {
+      ...art, presentation: { ...presentation, textOnlyFoes: [] },
+    } })).rejects.toThrow('text-only opponent approval')
+    await expect(promoteHostedRelease(store, staged, { ...release.approvals, art: {
+      ...art, presentation: { ...presentation, labelledSpeakers: { keeper: { ...keeper, fallback: 'labelled-silhouette' } } },
+    } })).rejects.toThrow('Canon NPCs use text-only presentation')
+    const manifest = JSON.parse(Buffer.from((await release.read(release.candidate.manifest.path))!).toString())
+    const authored = JSON.parse(Buffer.from((await release.read(manifest.campaign.path))!).toString())
+    expect(() => parseCampaignInput({ ...authored, presentation: {
+      ...authored.presentation, actors: { ...authored.presentation.actors, keeper: { portrait: 'field' } },
+    } })).toThrow('canon NPC dialogue is text-only')
+    expect(() => parseCampaignInput({ ...authored, presentation: {
+      ...authored.presentation, encounters: { 'river-stores': { foes: { patrol: 'field' } } },
+    } })).toThrow('canon opponents use text-only combat cards')
+    expect(await readHostedSelection(store)).toEqual(empty)
+    await expect(promoteHostedRelease(oldStore, staged, release.approvals)).rejects.toThrow('another selector')
+    await expect(promoteHostedRelease(store, staged, { story: release.approvals.story })).rejects.toThrow('standard-art')
+    objects.delete(release.file.path)
+    await expect(promoteHostedRelease(store, staged, release.approvals)).rejects.toThrow('Missing Elarion object')
+    await stageHostedRelease(store, release.read, release.candidate, empty)
+    const change = await promoteHostedRelease(store, staged, release.approvals)
+    expect(change.after.selected).toEqual(release.candidate)
+    expect(objects.get(ELARION_POINTER)?.body).toEqual(legacy)
+    expect((await rollbackHostedRelease(store, change)).after).toEqual(empty)
+    expect(objects.get(ELARION_POINTER)?.body).toEqual(legacy)
+  })
+
+  it('publishes an Art-only update with the same exact Story receipt and retains the prior release', async () => {
+    const { store } = memoryStorage(ELARION_CANON_POINTER)
+    const firstArt = pack('first-art', undefined, false, undefined, canonEntry)
+    const nextArt = pack('next-art', undefined, false, undefined, canonEntry)
+    const { backdrop: _image, ...hall } = firstArt.input.presentation!.maps!.hall!
+    const storyInput = { ...firstArt.input, presentation: { maps: { hall } } }
+    const buildStory = async (release: string, input: CampaignInput) => {
+      const built = compileCampaignRelease(release, input, measure)
+      const objects = new Map(built.artifacts.map(({ file, body }) => [file.path, Buffer.from(body)]))
+      const verified = await readVerifiedCampaign(built.pointer.selected, async path => objects.get(path) ?? null)
+      return { verified, objects, approval: {
+        schema: 1, scope: 'story', decision: 'approved', receipt: 'accepted-story-only',
+        candidate: verified.story.ref, campaignSha256: verified.story.campaign.sha256,
+      } }
+    }
+    const original = await buildStory('approved-story', storyInput)
+    const bind = (release: string, story: typeof original, art: typeof firstArt, predecessor?: typeof firstArt.candidate) => {
+      const compiled = compileCampaignPresentationRelease(release, story.verified, art.input.presentation, measure,
+        predecessor && { ref: predecessor, mapping: 'identity-v1' })
+      const objects = new Map(compiled.artifacts.map(({ file, body }) => [file.path, Buffer.from(body)]))
+      const approval = { schema: 1, decision: 'approved', scope: 'standard-art', receipt: 'approved-art',
+        presentationSha256: compiled.presentationFile.sha256, assets: art.approvals.art.assets, presentation: art.approvals.art.presentation }
+      return { compiled, ref: compiled.pointer.selected, approval,
+        read: async (path: string) => objects.get(path) ?? story.objects.get(path) ?? art.read(path) }
+    }
+    expect(() => compileCampaignPresentationRelease('moved-hall', original.verified, { ...nextArt.input.presentation,
+      maps: { hall: { ...nextArt.input.presentation!.maps!.hall!, places: { hall: { name: 'Another hall', x: 50, y: 50 } } } },
+    }, measure)).toThrow('presentation changes Story map routes')
+
+    const first = bind('canon-first-art', original, firstArt)
+    const empty = await readHostedSelection(store)
+    const staged = await stageHostedRelease(store, first.read, first.ref, empty)
+    await expect(promoteHostedRelease(store, staged, { story: original.approval, art: firstArt.approvals.art }))
+      .rejects.toThrow('standard-art approval does not match the presentation')
+    const selected = await promoteHostedRelease(store, staged, { story: original.approval, art: first.approval })
+
+    const refresh = bind('canon-refresh-art', original, nextArt, first.ref)
+    expect(refresh.compiled.presentationFile.sha256).not.toBe(first.compiled.presentationFile.sha256)
+    const next = await stageHostedRelease(store, refresh.read, refresh.ref, selected.after)
+    await expect(promoteHostedRelease(store, next, { story: original.approval, art: first.approval }))
+      .rejects.toThrow('standard-art approval does not match the presentation')
+    const refreshed = await promoteHostedRelease(store, next, { story: original.approval, art: refresh.approval })
+    const earlier = await readVerifiedCampaign(first.ref, store.read)
+    const latest = await readVerifiedCampaign(refresh.ref, store.read)
+    expect(latest.story).toEqual(earlier.story)
+    expect(latest.input.presentation?.files?.field?.sha256).toBe(nextArt.file.sha256)
+    expect(earlier.input.presentation?.files?.field?.sha256).toBe(firstArt.file.sha256)
+    expect(earlier.input.scenes).toEqual(latest.input.scenes)
+
+    const revised = await buildStory('changed-story', { ...storyInput, name: 'An amended Story' })
+    const changed = bind('canon-revised-story', revised, nextArt, refresh.ref)
+    const stagedStory = await stageHostedRelease(store, changed.read, changed.ref, refreshed.after)
+    await expect(promoteHostedRelease(store, stagedStory, { story: original.approval, art: refresh.approval }))
+      .rejects.toThrow('story approval does not match the candidate')
+    expect((await readHostedSelection(store)).selected).toEqual(refresh.ref)
+    expect((await promoteHostedRelease(store, stagedStory, { story: revised.approval, art: refresh.approval })).after.selected)
+      .toEqual(changed.ref)
+  })
+
   it('migrates the previous standalone selection and admits five approved kingdoms without replacing their peers', async () => {
     const { store, put, objects } = memoryStorage()
     const legacy = pack('old-pair')

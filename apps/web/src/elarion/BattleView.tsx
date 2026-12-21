@@ -2,12 +2,12 @@ import { battleWardrobe, GIFT_LABEL, OBJECTIVE, targetsOf, TECHNIQUE_LABEL, vowP
 import { useState } from 'react'
 import { ArtView } from './ArtView'
 
-type Props = { battle: Battle; location: string; canFallBack: boolean; send: (command: Command) => void;
+type Props = { battle: Battle; location: string; canFallBack: boolean; send: (command: Command) => void; textOnlyFoes?: boolean;
   presentation?: Presentation; art?: NonNullable<Presentation['encounters']>[string] }
 
 const weaponMark = { blade: '⚔', bow: '➶', rite: '✦' } as const
 
-export function BattleView({ battle, location, presentation, art, canFallBack, send }: Props) {
+export function BattleView({ battle, location, presentation, art, canFallBack, send, textOnlyFoes }: Props) {
   const [chosenActor, setChosenActor] = useState('')
   const [kind, setKind] = useState<Action['kind'] | null>(null)
   const available = battle.allies.filter(a => a.hp > 0 && !battle.acted.includes(a.id))
@@ -38,7 +38,7 @@ export function BattleView({ battle, location, presentation, art, canFallBack, s
           return (
             <button type="button" className="e-enemy e-button" key={foe.id} disabled={!targets.includes(foe.id)} onClick={() => act(foe.id)}
               data-broken={hp > 0 && shield === 0} aria-label={foe.name + ', ' + hp + ' health'}>
-              <ArtView binding={art?.foes?.[foe.id]} className="e-combat-figure" fallback />
+              {!textOnlyFoes && <ArtView binding={art?.foes?.[foe.id]} className="e-combat-figure" fallback />}
               <strong>{foe.name}</strong>
               <meter aria-label={foe.name + ' health'} min={0} max={foe.maxHp} value={hp} />
               <span>{hp === 0 ? 'Down' : (shield === 0 ? 'Broken' : shield + ' shield · ' + WEAPON_LABEL[foe.weak])}</span>

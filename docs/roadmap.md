@@ -6,7 +6,9 @@
 
 ## Elarion edition
 
-The first playable district is Flintmere. It tests the whole route from a fixed five’s personal openings through four acts, including castle projects, company orders, defense and an attack on the source. The title opens both the Flintmere fixture and selected authored releases through the [versioned campaign reader](technical/elarion-release.md).
+The canon cutover starts at Mirrorgate with a new Crownbearer save and Aldenmark’s Two Banks chapter lineage. [Q99](tasks/Q99-elarion-canon-cutover.md) tracks the independent opening, media, save, and hosted gates.
+
+The previous Elarion development route began in Flintmere. It tests the whole route from a fixed five’s personal openings through four acts, including castle projects, company orders, defense and an attack on the source. The title opens both the Flintmere fixture and selected authored releases through the [versioned campaign reader](technical/elarion-release.md).
 
 The Two Banks fixture plays two independent sister districts, their shared mission, and Crownwheel dates that feed Vow into combat. The Juniper fixture covers [district recruitment, earned courtship, and reserve formation](technical/elarion-contacts.md). The next step is the accepted QS1 content and standard Art cutover ([Q97](tasks/Q97-elarion-authored-cutover.md)). The [Quest standard art cutover and retirement](tasks/Q98-quest-standard-art-retirement.md) coordinates the shared art handoff separately. Follow with one kingdom, then the five kingdom campaigns and the First Hall. The remainder of this roadmap describes the Concord edition.
 

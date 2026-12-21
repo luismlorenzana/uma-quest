@@ -1,9 +1,10 @@
 import { sameContent, type ContentRef } from '@quest/domain/elarion'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { FLINTMERE, JUNIPER_ROUTE, readCampaignMenu, readCampaignRelease, TWO_BANKS, type LoadedRelease } from './pack'
+import { readCampaignMenu, readCampaignRelease, type LoadedRelease } from './pack'
+import { FLINTMERE, JUNIPER_ROUTE, TWO_BANKS, openFlintmere, openJuniperRoute, openTwoBanks, readFixtureOrAuthored } from './fixture-releases'
 import {
-  adoptRelease, expeditionProfiles, loadProfile, openAuthored, openFlintmere, openJuniperRoute, openTwoBanks, resumeArchive, type Profile,
+  adoptRelease, expeditionProfiles, loadProfile, openAuthored, resumeArchive, type Profile,
 } from './save'
 
 export type ExpeditionSession = { profile: Profile; release: LoadedRelease }
@@ -112,7 +113,7 @@ export function ElarionEntry({ account, open }: { account: string; open: (sessio
         <h3>Archived expeditions</h3>
         <div className="e-grid">{entries.archives.map(archive =>
           <CampaignButton key={archive.id + ':' + archive.archivedRevision} name={archive.name} content={archive.ref} detail="Resume archive" enter={() => void enter(async () => {
-            const release = await readCampaignRelease(archive.ref)
+            const release = await readFixtureOrAuthored(archive.ref)
             return { release, profile: await resumeArchive(account, archive.id, archive.archivedRevision, release) }
           })} />)}</div>
       </section>}

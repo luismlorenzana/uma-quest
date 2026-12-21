@@ -44,6 +44,7 @@ type SocialContext = {
   districts?: readonly string[]
   location?: { place: string; places: readonly string[] }
   busy?: string
+  restDaysOnly?: boolean
   revision?: number
 }
 
@@ -54,6 +55,7 @@ export function crownDate(day: number) {
 }
 
 export function dateAvailable(input: CrownwheelInput, ctx: SocialContext, date: string, venue: string) {
+  if (ctx.restDaysOnly) return !dateLockedReason(input, ctx, date, venue)
   const route = Object.hasOwn(input.dates, date) && input.dates[date]
   const place = Object.hasOwn(input.venues, venue) && input.venues[venue]
   const { wheel } = ctx
@@ -71,7 +73,14 @@ export function dateLockedReason(input: CrownwheelInput, ctx: SocialContext, dat
   if (!route || !place || !route.venues.includes(venue)) return 'Venue unavailable'
   if (ctx.busy) return ctx.busy
   if (ctx.wheel.booking) return 'Resume the open date'
-  if (place.kind === 'inn' && (!ctx.districts?.includes(place.district) || (place.after && !ctx.done.includes(place.after)))) return 'Inn locked'
+  if (ctx.restDaysOnly) {
+    if (!crownDate(ctx.wheel.day).rest) return 'Available on rest days'
+    if (ctx.wheel.history.some(outcome => outcome.day === ctx.wheel.day && outcome.attended !== false)) return 'This rest day is booked'
+  }
+  if (place.kind === 'inn') {
+    if (!ctx.districts?.includes(place.district) || (place.after && !ctx.done.includes(place.after))) return 'Inn locked'
+    if (ctx.restDaysOnly && place.district !== ctx.district) return 'Meet at this inn'
+  }
   if (route.requires.some(id => !ctx.done.includes(id))) return 'Complete the required chapters'
   if ('contact' in route.consent ? !ctx.contactCourtships?.has(route.consent.contact)
     : ctx.choices[route.consent.choice] !== route.consent.option) return 'Courtship agreement required'
@@ -104,11 +113,13 @@ export function applySocial(input: CrownwheelInput, ctx: SocialContext, command:
     return { wheel: { ...wheel, booking: { date: command.date, venue: command.venue, day: wheel.day,
       phase: 'visit' as const, cursor: 0, instance: ctx.revision + 1, origin: { district: ctx.district, place } } }, bonds }
   }
-  if (command.kind === 'next-rest' && !booking) {
+  if (command.kind === 'next-rest' && !booking && (!ctx.restDaysOnly || !ctx.busy)) {
     return { wheel: { ...wheel, day: wheel.day + DAYS_PER_WEEK - wheel.day % DAYS_PER_WEEK, bell: 'Dawnbell' as const }, bonds }
   }
   if (command.kind === 'book-date' && dateAvailable(input, ctx, command.date, command.venue)) {
-    return { wheel: { ...wheel, booking: { date: command.date, venue: command.venue, day: wheel.day, phase: 'booked' as const, cursor: 0 } }, bonds }
+    if (ctx.restDaysOnly && (!ctx.location || ctx.revision === undefined)) return null
+    const pin = ctx.restDaysOnly ? { instance: ctx.revision! + 1, origin: { district: ctx.district, place: ctx.location!.place } } : undefined
+    return { wheel: { ...wheel, booking: { date: command.date, venue: command.venue, day: wheel.day, phase: 'booked' as const, cursor: 0, ...pin } }, bonds }
   }
   if (!booking) return null
   const route = input.dates[booking.date]!

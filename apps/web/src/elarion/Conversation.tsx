@@ -1,7 +1,8 @@
-import { resolveDialogue, sameContent, sceneArt, sceneOf, wardrobeLook, type ArtCue, type CampaignInput, type Choices, type Command, type ContentRef, type Scene } from '@quest/domain/elarion'
+import { canonTextOnlySpeaker, resolveDialogue, sameContent, sceneArt, sceneOf, wardrobeLook, type ArtCue, type CampaignInput, type Choices, type Command, type ContentRef, type Scene } from '@quest/domain/elarion'
 import { useEffect, useState } from 'react'
 import { ArtView, ElarionPresentation, useArtPreload } from './ArtView'
 import { ElarionDialogue } from './ElarionDialogue'
+import { useCrownbearerWords } from './Crownbearer'
 import { readCampaignRelease, type LoadedRelease } from './pack'
 
 type Props = {
@@ -17,20 +18,22 @@ type Props = {
 function Words({ input, art, speaker, expression, text, identity = '', consumer = 'dialogue' }: {
   input: CampaignInput; art?: ArtCue; speaker?: string; expression?: string; text: string; identity?: string; consumer?: string
 }) {
+  const words = useCrownbearerWords()
   const name = speaker && (input.actors[speaker]?.name ?? input.speakers[speaker])
   return <div className="e-words" aria-live="polite">
-    {speaker && <ElarionDialogue actor={speaker} label={name ?? speaker} appearance={art?.actors?.[speaker]}
+    {speaker && !canonTextOnlySpeaker(input, speaker) && <ElarionDialogue actor={speaker} label={name ?? speaker} appearance={art?.actors?.[speaker]}
       presentation={input.presentation} expression={expression} identity={identity} consumer={consumer} />}
-    {name && <span>{name}</span>}<p>{text}</p>
+    {name && <span>{name}</span>}<p>{words(text)}</p>
   </div>
 }
 
 export function Conversation({ input, art, scene, choices, cursor, send, consumer }: Props) {
+  const words = useCrownbearerWords()
   const beats = resolveDialogue(scene.steps, choices)
   const beat = beats[cursor]
   const following = beats[cursor + 1]
   const next = following && 'text' in following ? following : undefined
-  useArtPreload(next?.speaker ? wardrobeLook(input.presentation, next.speaker, art?.actors?.[next.speaker], undefined, next.expression).portrait : undefined)
+  useArtPreload(next?.speaker && !canonTextOnlySpeaker(input, next.speaker) ? wardrobeLook(input.presentation, next.speaker, art?.actors?.[next.speaker], undefined, next.expression).portrait : undefined)
   if (!beat) return null
   return (
     <section className="e-scene" aria-label={scene.name}>
@@ -41,7 +44,7 @@ export function Conversation({ input, art, scene, choices, cursor, send, consume
           <Words input={input} art={art} text={beat.prompt} />
           <div className="e-actions">{beat.options.map(option => (
             <button type="button" className="e-button" key={option.id}
-              onClick={() => send({ kind: 'choose', id: beat.choice, option: option.id })}>{option.label}</button>
+              onClick={() => send({ kind: 'choose', id: beat.choice, option: option.id })}>{words(option.label)}</button>
           ))}</div>
         </>
       ) : (

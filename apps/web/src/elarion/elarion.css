@@ -8,6 +8,10 @@
   font-size: 14px;
 }
 .e-shell :where(h1, h2, h3, p) { margin: 0; }
+.e-canon-entry { display: grid; gap: 8px; max-width: 32rem; margin-inline: auto; }
+.e-canon-entry label { display: flex; align-items: center; gap: 8px; }
+.e-canon-entry input[autocomplete] { text-align: left; }
+.e-chapter-door { padding-top: 8px; }
 .e-header {
   display: flex;
   align-items: center;
@@ -124,6 +128,7 @@
   image-rendering: pixelated;
 }
 .e-map-backdrop { opacity: .62; }
+.e-map-board[data-illustrated="true"] .e-map-backdrop { opacity: 1; image-rendering: auto; object-fit: contain; }
 .e-road { position: absolute; display: block; height: 0; border-top: 2px solid #e9c792; transform-origin: left; opacity: .85; }
 .e-road[data-locked="true"] { border-top-style: dashed; opacity: .5; }
 .e-pin {

@@ -24,6 +24,12 @@ export type District = {
 }
 export type Seat = { actor: string; battle?: Omit<Ally, 'id' | 'name'> }
 export type CampaignWave = { districts: readonly [string, string]; after: readonly string[] }
+export type ChapterLead = { district: string; place: string; objective?: string }
+export type CanonEntry = {
+  opening: string
+  hub: { district: string; place: string; venue: string; road?: string }
+  recommendation?: { choice: string; destinations: Readonly<Record<string, ChapterLead>> }
+}
 export type Encounter = { foes: readonly Foe[]; objective: Objective }
 type ChapterBase = { district: string; requires: readonly string[] }
 export type RelationshipAccess =
@@ -62,12 +68,12 @@ export type CampaignInput = {
   companies: Readonly<Record<Company, Copy>>
 } & (
   | { schema: typeof CAMPAIGN_SCHEMA }
-  | { schema: typeof SISTER_SCHEMA; startDistrict: string; crownwheel: CrownwheelInput; contacts?: ContactTable; waves?: readonly CampaignWave[]; kingdom?: Kingdom }
+  | { schema: typeof SISTER_SCHEMA; startDistrict: string; crownwheel: CrownwheelInput; contacts?: ContactTable; waves?: readonly CampaignWave[]; kingdom?: Kingdom; canon?: CanonEntry }
 )
 
 export function availableDistricts(input: CampaignInput, progress: { read: readonly string[] }): readonly string[] {
   if (input.schema !== SISTER_SCHEMA || !input.waves) return Object.keys(input.districts)
-  const districts: string[] = []
+  const districts: string[] = input.canon ? [input.canon.hub.district] : []
   for (const wave of input.waves) {
     if (!wave.after.every(id => progress.read.includes(id))) break
     districts.push(...wave.districts)

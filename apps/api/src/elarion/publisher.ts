@@ -3,21 +3,37 @@ import type { Bucket } from '@google-cloud/storage'
 import type { PackFile } from '@quest/domain'
 import { isRetiredQuestArt } from '@quest/domain/quest-art'
 import {
-  artFiles, campaignSelectionRefs, ELARION_POINTER, kingdomOf, MAX_CAMPAIGN_SELECTION_BYTES, parseAuthoredRef,
-  parseCampaignSelection, publishableArtFiles, readAuthoredCampaign, sameCampaignSelection, sameContent, verifyPresentationApproval,
+  artFiles, campaignSelectionRefs, ELARION_CANON_POINTER, ELARION_POINTER, kingdomOf, MAX_CAMPAIGN_SELECTION_BYTES, parseAuthoredRef,
+  parseCampaignPointer, parseCampaignSelection, publishableArtFiles, readAuthoredCampaign, sameCampaignSelection, sameContent, verifyPresentationApproval,
   type AuthoredRef, type CampaignCatalog, type CampaignSelection,
 } from '@quest/domain/elarion'
 
 export type Selection = { generation: string; selected: CampaignSelection | null }
 export type ObjectReader = (path: string) => Promise<Uint8Array | null>
+type Selector = typeof ELARION_POINTER | typeof ELARION_CANON_POINTER
+
 export interface ElarionStorage {
+  selector?: Selector
   read: ObjectReader
   readPointer(): Promise<{ generation: string; body: Uint8Array } | null>
   write(path: string, body: Uint8Array, expectedGeneration: string): Promise<string>
   deletePointer(expectedGeneration: string): Promise<void>
 }
-export type HostedStage = { schema: 1; candidate: AuthoredRef; previous: Selection; retained: AuthoredRef[] }
-export type SelectionChange = { schema: 1; before: Selection; after: Selection }
+export type HostedStage = { schema: 1; family?: 'canon'; candidate: AuthoredRef; previous: Selection; retained: AuthoredRef[] }
+export type SelectionChange = { schema: 1; family?: 'canon'; before: Selection; after: Selection }
+
+const isCanon = (store: ElarionStorage) => store.selector === ELARION_CANON_POINTER
+const selectorFamily = (store: ElarionStorage) => isCanon(store) ? { family: 'canon' as const } : {}
+
+function proofFamily(value: object) {
+  if (!('family' in value)) return {}
+  if (value.family !== 'canon') throw new Error('Invalid Elarion selector family')
+  return { family: 'canon' as const }
+}
+
+function expectFamily(store: ElarionStorage, proof: { family?: 'canon' }) {
+  if ((proof.family === 'canon') !== isCanon(store)) throw new Error('Elarion receipt belongs to another selector')
+}
 
 const code = (error: unknown) => error && typeof error === 'object' && 'code' in error ? Number(error.code) : undefined
 
@@ -44,7 +60,7 @@ export function parseHostedStage(value: unknown): HostedStage {
     || !('candidate' in value) || !('previous' in value) || !('retained' in value) || !Array.isArray(value.retained)) {
     throw new Error('Invalid Elarion hosted stage')
   }
-  return { schema: 1, candidate: parseAuthoredRef(value.candidate), previous: parseSelectionProof(value.previous),
+  return { schema: 1, ...proofFamily(value), candidate: parseAuthoredRef(value.candidate), previous: parseSelectionProof(value.previous),
     retained: value.retained.map(parseAuthoredRef) }
 }
 
@@ -52,7 +68,7 @@ export function parseSelectionChange(value: unknown): SelectionChange {
   if (!value || typeof value !== 'object' || !('schema' in value) || value.schema !== 1 || !('before' in value) || !('after' in value)) {
     throw new Error('Invalid Elarion selection change')
   }
-  return { schema: 1, before: parseSelectionProof(value.before), after: parseSelectionProof(value.after) }
+  return { schema: 1, ...proofFamily(value), before: parseSelectionProof(value.before), after: parseSelectionProof(value.after) }
 }
 
 function json(bytes: Uint8Array): unknown {
@@ -72,7 +88,8 @@ export async function readHostedSelection(store: ElarionStorage): Promise<Select
   const pointer = await store.readPointer()
   if (!pointer) return { generation: '0', selected: null }
   if (pointer.body.byteLength > MAX_CAMPAIGN_SELECTION_BYTES) throw new Error('Elarion pointer exceeds its size limit')
-  return { generation: generation(pointer.generation), selected: parseCampaignSelection(json(pointer.body)) }
+  const parse = isCanon(store) ? parseCampaignPointer : parseCampaignSelection
+  return { generation: generation(pointer.generation), selected: parse(json(pointer.body)) }
 }
 
 function sameSelection(a: Selection, b: Selection) {
@@ -84,17 +101,16 @@ async function expectSelection(store: ElarionStorage, expected: Selection) {
   if (!sameSelection(observed, expected)) throw new Error('Elarion selection or generation changed')
 }
 
-function readRelease(ref: AuthoredRef, read: ObjectReader) {
+export function readVerifiedCampaign(ref: AuthoredRef, read: ObjectReader) {
   return readAuthoredCampaign(ref, async file => json(await verified(read, file)))
 }
 
 async function checkedClosure(ref: AuthoredRef, read: ObjectReader, candidate: boolean) {
-  const release = await readRelease(ref, read)
+  const release = await readVerifiedCampaign(ref, read)
   const media = candidate ? publishableArtFiles(release.input) : artFiles(release.input).filter(file => !isRetiredQuestArt(file.sha256))
   for (const file of media) await verified(read, file)
-  return { files: [...media, release.manifest.campaign, release.ref.manifest], media,
-    campaign: release.manifest.campaign, predecessor: release.manifest.adoptFrom?.ref, kingdom: kingdomOf(release.input)?.id,
-    input: release.input }
+  return { files: [...media, ...release.files], media, story: release.story, presentationFile: release.presentationFile,
+    predecessor: release.manifest.adoptFrom?.ref, kingdom: kingdomOf(release.input)?.id, input: release.input }
 }
 
 function uniqueRefs(refs: readonly AuthoredRef[]) {
@@ -106,6 +122,9 @@ async function retainedClosure(store: ElarionStorage, current: Selection, refs: 
   const catalog = current.selected && 'schema' in current.selected ? current.selected : undefined
   for (const ref of retained) {
     const closure = await checkedClosure(ref, path => store.read(path), false)
+    if (isCanon(store) && !(closure.input.schema === 2 && closure.input.canon)) {
+      throw new Error('The retained release is outside the canon family')
+    }
     const entry = catalog?.kingdoms.find(entry => sameContent(entry.ref, ref))
     if ((entry && entry.kingdom !== closure.kingdom) || (catalog?.legacy && sameContent(catalog.legacy, ref) && closure.kingdom)) {
       throw new Error('Elarion catalog kingdom does not match the campaign')
@@ -114,12 +133,21 @@ async function retainedClosure(store: ElarionStorage, current: Selection, refs: 
   return retained
 }
 
+function expectReleaseFamily(store: ElarionStorage, closure: Awaited<ReturnType<typeof checkedClosure>>, previous: Selection) {
+  const canon = closure.input.schema === 2 && !!closure.input.canon
+  if (canon !== isCanon(store)) throw new Error('Elarion candidate belongs to another selector')
+  if (canon && !sameCampaignSelection(previous.selected, closure.predecessor ?? null)) {
+    throw new Error('The canon candidate must retain the exact selected predecessor')
+  }
+}
+
 /** The only stage writes are create-if-absent objects. An interrupted stage can replay them safely. */
 export async function stageHostedRelease(
   store: ElarionStorage, source: ObjectReader, candidate: AuthoredRef, expected: Selection, retain: readonly AuthoredRef[] = [],
 ): Promise<HostedStage> {
   await expectSelection(store, expected)
   const closure = await checkedClosure(candidate, source, true)
+  expectReleaseFamily(store, closure, expected)
   const retained = await retainedClosure(store, expected, retain, closure.predecessor)
   for (const file of closure.files) {
     const body = await verified(source, file)
@@ -131,13 +159,13 @@ export async function stageHostedRelease(
     await verified(path => store.read(path), file)
   }
   await expectSelection(store, expected)
-  return { schema: 1, candidate, previous: expected, retained }
+  return { schema: 1, ...selectorFamily(store), candidate, previous: expected, retained }
 }
 
 async function catalogOf(store: ElarionStorage, selected: CampaignSelection | null): Promise<CampaignCatalog> {
   if (!selected) return { schema: 2, kingdoms: [] }
   if ('schema' in selected) return selected
-  const kingdom = kingdomOf((await readRelease(selected, path => store.read(path))).input)?.id
+  const kingdom = kingdomOf((await readVerifiedCampaign(selected, path => store.read(path))).input)?.id
   return kingdom ? { schema: 2, kingdoms: [{ kingdom, ref: selected }] } : { schema: 2, kingdoms: [], legacy: selected }
 }
 
@@ -161,45 +189,70 @@ async function moveSelection(store: ElarionStorage, before: Selection, selected:
   let after: Selection
   if (selected) {
     const body = Buffer.from(JSON.stringify('schema' in selected ? selected : { schema: 1, selected }) + '\n')
-    const next = await store.write(ELARION_POINTER, body, before.generation)
+    const next = await store.write(store.selector ?? ELARION_POINTER, body, before.generation)
     after = { generation: next, selected }
   } else {
     await store.deletePointer(before.generation)
     after = { generation: '0', selected: null }
   }
   await expectSelection(store, after)
-  return { schema: 1, before, after }
+  return { schema: 1, ...selectorFamily(store), before, after }
 }
 
 type PromotionApprovals = { story?: unknown; art?: unknown }
 
-function matchingApproval(value: unknown, scope: 'story' | 'standard-art', candidate: AuthoredRef, campaign: PackFile) {
+type ApprovalScope = 'story' | 'standard-art'
+
+function approvedReceipt(value: unknown, scope: ApprovalScope) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Missing Elarion ' + scope + ' approval')
   const receipt = value as Record<string, unknown>
   if (receipt.schema !== 1 || receipt.scope !== scope || receipt.decision !== 'approved'
-    || typeof receipt.receipt !== 'string' || !receipt.receipt.trim()
-    || receipt.campaignSha256 !== campaign.sha256 || !sameContent(parseAuthoredRef(receipt.candidate), candidate)) {
+    || typeof receipt.receipt !== 'string' || !receipt.receipt.trim()) {
     throw new Error('Elarion ' + scope + ' approval does not match the candidate')
   }
-  return { id: receipt.receipt, assets: receipt.assets, presentation: receipt.presentation }
+  return { data: receipt, id: receipt.receipt }
+}
+
+function matchingApproval(value: unknown, scope: ApprovalScope, candidate: AuthoredRef, campaign: PackFile) {
+  const receipt = approvedReceipt(value, scope)
+  if (receipt.data.campaignSha256 !== campaign.sha256 || !sameContent(parseAuthoredRef(receipt.data.candidate), candidate)) {
+    throw new Error('Elarion ' + scope + ' approval does not match the candidate')
+  }
+  return receipt
+}
+
+function matchingArtApproval(value: unknown, presentation: PackFile) {
+  const receipt = approvedReceipt(value, 'standard-art')
+  if (receipt.data.presentationSha256 !== presentation.sha256) {
+    throw new Error('Elarion standard-art approval does not match the presentation')
+  }
+  return receipt
 }
 
 export async function promoteHostedRelease(
   store: ElarionStorage, stage: HostedStage, approvals: PromotionApprovals = {},
 ) {
+  expectFamily(store, stage)
   await expectSelection(store, stage.previous)
   const closure = await checkedClosure(stage.candidate, path => store.read(path), true)
-  const story = matchingApproval(approvals.story, 'story', stage.candidate, closure.campaign)
-  const art = matchingApproval(approvals.art, 'standard-art', stage.candidate, closure.campaign)
-  const pins = art.assets
+  expectReleaseFamily(store, closure, stage.previous)
+  const story = matchingApproval(approvals.story, 'story', closure.story.ref, closure.story.campaign)
+  const art = closure.presentationFile
+    ? matchingArtApproval(approvals.art, closure.presentationFile)
+    : matchingApproval(approvals.art, 'standard-art', stage.candidate, closure.story.campaign)
+  const pins = art.data.assets
   if (!pins || typeof pins !== 'object' || Array.isArray(pins)
     || Object.keys(pins).length !== closure.media.length
     || closure.media.some(file => (pins as Record<string, unknown>)[file.path] !== file.sha256)) {
     throw new Error('Elarion standard-art approval does not match the pinned media')
   }
-  verifyPresentationApproval(closure.input, art.presentation)
+  verifyPresentationApproval(closure.input, art.data.presentation)
   await retainedClosure(store, stage.previous, stage.retained, closure.predecessor)
   const previous = stage.previous.selected
+  if (isCanon(store)) {
+    const change = await moveSelection(store, stage.previous, stage.candidate)
+    return { ...change, approvals: { story: story.id, art: art.id } }
+  }
   const catalog = await catalogOf(store, previous)
   const selectCatalog = closure.kingdom || catalog.kingdoms.length || (previous && 'schema' in previous)
   const selected = selectCatalog ? replaceSlot(catalog, closure.kingdom, stage.candidate) : stage.candidate
@@ -212,6 +265,7 @@ export async function promoteHostedRelease(
 export async function rollbackHostedRelease(
   store: ElarionStorage, promoted: SelectionChange, expected: Selection = promoted.after,
 ): Promise<SelectionChange> {
+  expectFamily(store, promoted)
   const after = promoted.after.selected
   if (!after) throw new Error('Elarion rollback needs a promotion receipt')
   if ('kind' in after) {
@@ -240,7 +294,7 @@ function mime(path: string) {
 }
 
 /** Quest's content bucket. Only the CLI calls the writer, using its configured Cloud credentials. */
-export function cloudElarionStorage(bucket: Bucket): ElarionStorage {
+export function cloudElarionStorage(bucket: Bucket, selector: Selector = ELARION_POINTER): ElarionStorage {
   async function read(path: string) {
     try {
       const [body] = await bucket.file(path).download({ decompress: false })
@@ -251,9 +305,10 @@ export function cloudElarionStorage(bucket: Bucket): ElarionStorage {
     }
   }
   return {
+    selector,
     read,
     async readPointer() {
-      const pointer = bucket.file(ELARION_POINTER)
+      const pointer = bucket.file(selector)
       let before: string
       try {
         const [meta] = await pointer.getMetadata()
@@ -263,7 +318,7 @@ export function cloudElarionStorage(bucket: Bucket): ElarionStorage {
         throw error
       }
       // Check the live version on both sides of the read without rounding generation strings through Number.
-      const body = await read(ELARION_POINTER)
+      const body = await read(selector)
       const [meta] = await pointer.getMetadata()
       if (!body || before !== generation(meta.generation)) throw new Error('Elarion selection changed during read')
       return { generation: before, body }
@@ -271,11 +326,11 @@ export function cloudElarionStorage(bucket: Bucket): ElarionStorage {
     async write(path, body, expectedGeneration) {
       const file = bucket.file(path)
       await file.save(Buffer.from(body), { resumable: false, preconditionOpts: { ifGenerationMatch: expectedGeneration },
-        metadata: { contentType: mime(path), cacheControl: path === ELARION_POINTER ? 'private, no-cache' : 'private, max-age=31536000, immutable' } })
+        metadata: { contentType: mime(path), cacheControl: path === selector ? 'private, no-cache' : 'private, max-age=31536000, immutable' } })
       return generation(file.metadata.generation)
     },
     async deletePointer(expectedGeneration) {
-      await bucket.file(ELARION_POINTER, { preconditionOpts: { ifGenerationMatch: expectedGeneration } }).delete()
+      await bucket.file(selector, { preconditionOpts: { ifGenerationMatch: expectedGeneration } }).delete()
     },
   }
 }

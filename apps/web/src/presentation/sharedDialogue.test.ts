@@ -2,7 +2,8 @@ import { createDialoguePortraitResolver } from '@luismlorenzana/uma-stage-dialog
 import { parseConcordArt } from '@quest/domain/quest-art'
 import { describe, expect, it } from 'vitest'
 import { elarionDialogueInput } from '../elarion/ElarionDialogue'
-import { TWO_BANKS, type LoadedRelease } from '../elarion/pack'
+import { TWO_BANKS } from '../elarion/fixture-releases'
+import type { LoadedRelease } from '../elarion/pack'
 import { concordDialogueInput } from './ConcordDialogue'
 
 const pin = (name: string, letter: string, width = 64) => ({
@@ -37,6 +38,7 @@ describe('Stage dialogue export with Quest adapters', () => {
         looks: { spring: { base: 'actor', expressions: { neutral: 'neutral', warm: 'warm', different: 'different' } } } } },
     } } }
     const data = elarionDialogueInput(input, 'fern', 'crownwheel', undefined, 'warm')
+    if (!data.request) throw new Error('Expected a heroine portrait request')
     const resolve = createDialoguePortraitResolver(data.rows)
     expect(data.request.release).toBe('two-banks-v1')
     expect(resolve(data.request).map(choice => choice.kind)).toEqual(['expression', 'outfit-neutral', 'default-neutral'])
