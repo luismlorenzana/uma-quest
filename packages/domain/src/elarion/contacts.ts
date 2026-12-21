@@ -116,6 +116,35 @@ function recruitsIn(input: CampaignInput, campaign: Campaign, district: string) 
   return Object.entries(contactsOf(input)).filter(([id, contact]) => contact.district === district && recruited(campaign, id) && contactAtHost(input, campaign, contact))
 }
 
+/** Story introductions and attended visits reveal the same person across guest and fixed seats. */
+export function discoveredHeroines(input: CampaignInput, campaign: Campaign) {
+  const known = new Set<string>()
+  const hasOpening = new Set<string>()
+  const read = new Set(campaign.read)
+  for (const [id, chapter] of Object.entries(input.chapters)) {
+    if (chapter.kind !== 'scene' || !chapter.opening) continue
+    const actor = input.seats[chapter.opening]!.actor
+    hasOpening.add(actor)
+    if (read.has(id)) known.add(actor)
+  }
+  for (const [id, contact] of Object.entries(contactsOf(input))) {
+    if (campaign.sister?.contacts?.records[id]?.introduction?.outcome === 'read') {
+      known.add(contactActor(input, contact).id)
+    }
+  }
+  for (const outcome of campaign.sister?.wheel.history ?? []) {
+    const route = input.schema === 2 ? input.crownwheel.dates[outcome.date] : undefined
+    if (route && outcome.attended !== false) known.add(input.seats[route.seat]!.actor)
+  }
+  const district = campaign.sister?.district
+  if (district) {
+    for (const actor of partyOf(input, input.districts[district]!)) {
+      if (!hasOpening.has(actor.id)) known.add(actor.id)
+    }
+  }
+  return known
+}
+
 export function districtRoster(input: CampaignInput, campaign: Campaign, district: string) {
   return [...partyOf(input, input.districts[district]!), ...recruitsIn(input, campaign, district).map(([, contact]) => contactActor(input, contact))]
 }

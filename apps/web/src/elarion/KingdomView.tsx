@@ -1,24 +1,25 @@
 import {
-  completedKingdom, districtChapters, finaleProgress, kingdomOf, relationshipOf, sceneOf, type Campaign, type CampaignInput, type WorldEvidence,
+  completedKingdom, districtChapters, finaleProgress, kingdomOf, sceneOf, type Campaign, type CampaignInput, type WorldEvidence,
 } from '@quest/domain/elarion'
 
-export function KingdomView({ input, campaign, evidence, refresh, refreshing, open }: {
+export function KingdomView({ input, campaign, evidence, refresh, refreshing, open, openMap }: {
   input: CampaignInput
   campaign: Campaign
   evidence?: WorldEvidence
   refresh: () => void
   refreshing: boolean
   open: (chapter: string) => void
+  openMap?: () => void
 }) {
   const kingdom = kingdomOf(input)!
   const progress = completedKingdom(input, campaign)!
   const route = districtChapters(input, campaign, evidence)
     .map(id => ({ id, chapter: input.chapters[id]!, site: kingdom.routes[id] }))
-    .filter(({ id, site }) => (site?.act ?? 0) > 1 || relationshipOf(input, id))
   const finale = kingdom.finale
   const realm = finaleProgress(input, campaign, evidence)
   return <section className="e-panel" aria-label="Kingdom itinerary">
     <h2>Kingdom itinerary</h2>
+    {openMap && <button type="button" className="e-button" onClick={openMap}>District map</button>}
     <div className="e-actions" aria-label="Kingdom progress">
       <span className="e-place-tag">Crowned fives {progress.crownedFives}/{Object.keys(kingdom.crowns ?? {}).length}</span>
       <span className="e-place-tag">Stronghold crowns {progress.strongholdCrowns}/{Object.keys(kingdom.strongholds ?? {}).length}</span>

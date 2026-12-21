@@ -1,5 +1,5 @@
 import {
-  canonTextOnlySpeaker, crownDate, dateArtAt, dateLockedReason, sceneOf, socialContext,
+  canonTextOnlySpeaker, crownDate, dateArtAt, dateLockedReason, discoveredHeroines, sceneOf, socialContext,
   type Booking, type Campaign, type CampaignInput, type Command, type DateOutcome, type DatePage,
 } from '@quest/domain/elarion'
 import { useState } from 'react'
@@ -55,8 +55,9 @@ export function DateReplay({ release, outcome, close, back = 'Back to Dates' }: 
   </section></ElarionPresentation>
 }
 
-export function CrownwheelView({ input, campaign, send, venue, actor, from, loadReplay }: {
+export function CrownwheelView({ input, campaign, send, venue, actor, from, loadReplay, backToHeroine }: {
   input: CampaignInput; campaign: Campaign; send: (command: Command) => void; venue?: string; actor?: string; from?: string
+  backToHeroine?: () => void
   loadReplay?: (outcome: DateOutcome, historyIndex: number) => Promise<LoadedRelease>
 }) {
   const [replay, setReplay] = useState<{ release: LoadedRelease; outcome: DateOutcome }>()
@@ -75,12 +76,17 @@ export function CrownwheelView({ input, campaign, send, venue, actor, from, load
     phase: booking.phase, cursor: booking.cursor, line: booking.phase === 'invitation' ? event.invitation
       : (booking.phase === 'visit' ? event.visit : booking.phase === 'night' ? event.night : event.farewell ?? [])[booking.cursor]!,
   } : undefined
-  const choices = Object.entries(crownwheel.dates).filter(([, route]) => !actor || input.seats[route.seat]?.actor === actor)
+  const known = input.canon ? discoveredHeroines(input, campaign) : undefined
+  const choices = Object.entries(crownwheel.dates).filter(([, route]) => {
+    const partner = input.seats[route.seat]!.actor
+    return (!actor || partner === actor) && (!known || known.has(partner))
+  })
     .flatMap(([id, route]) => route.venues.map(placeId => ({ id, route, placeId })))
     .sort((a, b) => Number(b.placeId === venue) - Number(a.placeId === venue))
 
   return <section>
     <h2>{input.canon ? 'Crownwheel' : venue ? crownwheel.venues[venue]?.name ?? 'Dates' : 'Dates'}</h2>
+    {backToHeroine && !booking && <button type="button" className="e-button" onClick={backToHeroine}>Back to heroine</button>}
     <p>{day.season} {day.day} · {wheel.bell}{day.rest && ' · Rest day'}</p>
     {input.canon && !booking && <button type="button" className="e-button" disabled={!!context.busy}
       onClick={() => send({ kind: 'next-rest' })}>Next rest day</button>}
