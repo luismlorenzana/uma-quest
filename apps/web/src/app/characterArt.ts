@@ -1,6 +1,4 @@
-// The Album moved to the Uma Platform app as Character Art (Q56, D55; uma-platform's CA1, P135): one album for every
-// game, laid out by the owner's ranking, from the same master data and this game's key pack. Home's button and the
-// `/album` route send the owner there, with the same sign-in; a deep link to an outfit keeps its outfit.
+// The Platform Album includes all its existing art families. Quest keeps the old outfit bookmarks deep-linked there.
 
 export const CHARACTER_ART_URL = 'https://uma-platform.web.app/art'
 

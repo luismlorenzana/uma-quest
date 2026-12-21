@@ -39,6 +39,8 @@ The kingdom itinerary follows the academy board visits, the capital contest, eac
 
 Approved Quest wardrobes can appear in character cards, conversations, dates and battle portraits. Elarion loads these looks with the expedition's saved release. Locations without backdrops keep the map or battle board. Battle cards identify each ally’s equipped weapon even when a matching figure is unavailable. Concord uses its own standard portrait selection. [Quest standard Base Art](technical/quest-standard-art.md)
 
+**Settings → Character Art** opens the approved Wardrobes gallery. Find an actor by name or franchise and choose one of the ten looks. Browsing leaves all expeditions, recruits and outfits used in play as they were.
+
 ## Starting out
 
 | Beat | What happens |

@@ -6,7 +6,6 @@ import { Button, Panel, Sheet } from '@luismlorenzana/uma-kit/ui'
 import { useEffect, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { APP_BUILD_ID } from '../app/build'
-import { CHARACTER_ART_URL } from '../app/characterArt'
 import { loadMaster, useMaster } from '../master/master'
 import { activeParty, placeName } from '@quest/domain'
 import { routeOf } from '../map/where'
@@ -83,7 +82,7 @@ export function Home() {
           </Button>
           <Button variant="secondary" onClick={() => void navigate('/map')}>World map</Button>
           <Button variant="secondary" onClick={() => void navigate('/new?preview')}>New game preview</Button>
-          <Button variant="secondary" onClick={() => window.location.assign(CHARACTER_ART_URL)}>Character Art</Button>
+          <Button variant="secondary" onClick={() => void navigate('/album')}>Character Art</Button>
           <Button variant="secondary" onClick={() => void navigate('/test-room')}>Test room</Button>
         </div>
       </main>

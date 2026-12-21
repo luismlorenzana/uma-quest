@@ -37,6 +37,16 @@
         "default": "./src/elarion.ts"
       }
     },
+    "./quest-wardrobe": {
+      "require": {
+        "types": "./dist/cjs/quest-wardrobe.d.ts",
+        "default": "./dist/cjs/quest-wardrobe.js"
+      },
+      "default": {
+        "types": "./src/quest-wardrobe.ts",
+        "default": "./src/quest-wardrobe.ts"
+      }
+    },
     "./quest-art": {
       "require": {
         "types": "./dist/cjs/quest-art.d.ts",

@@ -16,6 +16,19 @@ The authoring order names a shared family. Quest binds the published stable acto
 
 Quest has no standard Wedding or Pilot Suit slot. Regular Date 01 belongs to Base Art. Standalone pajama and anniversary categories stay outside this reader. Display titles and array order are for galleries. The board defines franchise membership and the role catalog supplies the asset. The role named `uma` can also hold a projected non-UMA franchise actor, so the role alone cannot establish a Concord actor's identity.
 
+## Installed Wardrobes
+
+**Settings → Character Art** opens the read-only Wardrobes gallery. Quest serves `wardrobe/index.json` through its existing owner-authenticated content path. The index pins the standard role and franchise selection by stable actor, explicit Quest slot and exact full digest. Images reuse the verified copies under `concord-art/files/`. The Concord pointer still holds its own native outfit bindings, and Elarion uses its pinned campaign presentation.
+
+Stage the catalog using the normal signed standard-media handoff, including Quest copy generations and the mirrored Platform role and board index bytes. Read the exact signed generations before supplying the metadata to the stager.
+
+```sh
+pnpm --filter @quest/domain build
+node tools/story-delivery/stage-quest-wardrobe.mjs --proof content/wardrobe-media-readback.json --platform-root content/platform --out content/wardrobe-stage
+```
+
+Verify the current Quest copies by their signed generation and digest, then publish `wardrobe/index.json` with the observed generation precondition and read it back. Keep the stage receipt with the selected index. This gallery requires no Story selection.
+
 ## Concord
 
 The authenticated Quest content store can serve `concord-art/index.json` independently of `story/index.json` and Elarion. Its `quest-standard-base-art` schema 1 index records the Ranker revision and one row per stable actor ID. Bind each exact native master-data outfit ID in `outfitIds`. The `looks` dictionary maps native Quest keys to a published Base Art source and optional exact expression outputs. Each source has its canonical `path`, full `sha256`, byte count and dimensions. `slots` names the chosen key per consumer.
