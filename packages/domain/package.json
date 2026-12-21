@@ -27,6 +27,16 @@
         "default": "./src/fight.ts"
       }
     },
+    "./battle": {
+      "require": {
+        "types": "./dist/cjs/battle/index.d.ts",
+        "default": "./dist/cjs/battle/index.js"
+      },
+      "default": {
+        "types": "./src/battle/index.ts",
+        "default": "./src/battle/index.ts"
+      }
+    },
     "./elarion": {
       "require": {
         "types": "./dist/cjs/elarion.d.ts",

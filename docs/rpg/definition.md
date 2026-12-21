@@ -665,6 +665,10 @@ three weapon kinds. If the owner agrees with this page, the main session updates
 
 ## Milestone 2: the slice
 
+> **Built so far, 21 December 2026:** the first fight, whole, on the HD-2D stage, with real rules (`packages/domain/src/battle`)
+> and a screen (`apps/web/src/rpg`). To play it: start `quest-web` and open http://localhost:5184/src/rpg/dev/. It moves to
+> `/next/rpg` when the engine session opens that route here. The road, the town and the boss come next.
+
 About twenty-five minutes at `/next/rpg`, on stand-in art, with the first released party's five. Names load from the private
 pack and never go in git.
 

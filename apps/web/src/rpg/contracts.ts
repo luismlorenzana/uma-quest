@@ -1,0 +1,25 @@
+// How this track plugs into /next, copied from uma-engine's `Extension` (uma-platform docs/ecosystem/contracts.md, "How your track
+// plugs in"). When the engine session adds that package here, `Extension` comes from it and `Host` is filled from `useNext()`.
+import { createContext, useContext, type ComponentType } from 'react'
+import type { BattleReport, HeroineId } from '@quest/domain/battle'
+
+type Load<P = object> = () => Promise<{ default: ComponentType<P> }>
+export interface NextScreen { path: string; title: string; load: Load; menu?: boolean; home?: true; ownFrame?: true }
+export interface Extension {
+  id: string
+  screens?: NextScreen[]
+  heroineTabs?: { id: string; title: string; load: Load<{ heroine: HeroineId }> }[]
+}
+
+/** What the RPG's screens ask of whoever is showing them. */
+export interface Host {
+  /** Her name, from the packs: never in this repo. */
+  name(id: HeroineId): string
+  report(report: BattleReport): void
+}
+const STAND_IN_NAMES: Readonly<Record<string, string>> = {
+  'stand-in-warrior': 'The Warrior', 'stand-in-spellblade': 'The Spellblade', 'stand-in-mage': 'The Mage', 'stand-in-summoner': 'The Summoner', 'stand-in-healer': 'The Healer',
+}
+const HostContext = createContext<Host>({ name: (id) => STAND_IN_NAMES[id] ?? 'She', report: () => {} })
+export const HostProvider = HostContext.Provider
+export const useHost = (): Host => useContext(HostContext)
