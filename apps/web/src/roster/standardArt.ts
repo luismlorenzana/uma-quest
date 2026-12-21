@@ -1,6 +1,18 @@
+import { sha256Hex } from '@luismlorenzana/uma-data'
 import type { PackFile } from '@quest/domain'
 import { concordArtFile, concordLook, CONCORD_ART_INDEX, isRetiredQuestArt, parseConcordArt, type ConcordArt, type PortraitUse, type StandardArt } from '@quest/domain/quest-art'
 import { CONTENT } from '../content/client'
+
+let catalogue: Promise<{ index: ConcordArt; digest: string } | null> | undefined
+
+export function approvedConcordArt() {
+  return catalogue ??= CONTENT.pack(CONCORD_ART_INDEX).then(async bytes => {
+    if (bytes.length > 4_000_000) throw new Error('Concord standard art index too large')
+    const index = parseConcordArt(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)))
+    const sha = await sha256Hex(bytes)
+    return { index, digest: sha }
+  }).catch(() => { catalogue = undefined; return null })
+}
 
 type Read = (path: string, file?: PackFile) => Promise<Uint8Array>
 type Decode = (bytes: Uint8Array, mime: string, frame: StandardArt) => Promise<string>
