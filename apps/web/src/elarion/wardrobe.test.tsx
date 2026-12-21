@@ -15,6 +15,7 @@ import { contentSource } from './test-content'
 
 vi.mock('./ArtView', () => ({
   useArtPreload: () => undefined,
+  usePresentationRelease: () => null,
   ArtView: ({ binding }: { binding?: string }) => binding ? <span data-fixture-art={typeof binding === 'string' ? binding : 'sprite'} /> : null,
 }))
 const send = () => {}

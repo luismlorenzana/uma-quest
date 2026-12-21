@@ -53,7 +53,7 @@ export function ContactConversation({ input, contact, campaign, send }: Panel & 
   const scene = contactScene(contact, active.event)!
   const art = input.presentation?.contacts?.[active.contact]?.[active.event]
   if (!active.awaitingDecision) return <Conversation input={input} art={art} scene={scene} choices={active.choices}
-    cursor={active.cursor} send={send} />
+    cursor={active.cursor} send={send} consumer="recruitment" />
   return <section className="e-scene" aria-label={scene.name}>
     <h2>{scene.name}</h2>
     <ArtView binding={art?.splash} className="e-scene-splash" />

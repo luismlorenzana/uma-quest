@@ -21,6 +21,8 @@ export function useArtPreload(id?: string) {
   }, [file])
 }
 
+export function usePresentationRelease() { return useContext(Scope) }
+
 function frameStyle(url: string, box: ArtFrame['rect']): CSSProperties {
   if (!box) return {}
   const x = box.width === box.w ? 0 : 100 * box.x / (box.width - box.w)

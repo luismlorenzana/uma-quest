@@ -1,10 +1,10 @@
 import {
-  crownDate, dateLockedReason, sceneOf, socialContext, wardrobeLook,
+  crownDate, dateLockedReason, sceneOf, socialContext,
   type Booking, type Campaign, type CampaignInput, type Command, type DateOutcome, type DatePage,
 } from '@quest/domain/elarion'
 import { useState } from 'react'
 import { ArtView, ElarionPresentation, useArtPreload } from './ArtView'
-import { DialoguePortrait } from '../presentation/DialoguePortrait'
+import { ElarionDialogue } from './ElarionDialogue'
 import type { LoadedRelease } from './pack'
 
 type DateFrame = { phase: Exclude<Booking['phase'], 'booked'>; cursor: number; line: DatePage }
@@ -17,13 +17,12 @@ function DateBeat({ input, date, venue, frame }: { input: Extract<CampaignInput,
   const speaker = frame.line.speaker
   const sleepwear = speaker && frame.phase === 'night' && input.presentation?.wardrobe?.[speaker]?.looks.sleepwear
     ? { outfit: 'sleepwear' as const } : undefined
-  const portrait = speaker ? wardrobeLook(input.presentation, speaker, cue?.actors?.[speaker] ?? sleepwear, undefined, frame.line.expression) : undefined
   return <>
     <ArtView binding={cue?.beats?.[String(frame.cursor)] ?? cue?.splash ?? venueArt} backup={venueArt} className="e-venue-picture" />
     <div className="e-words" aria-live="polite">
-      {speaker && <DialoguePortrait label={input.actors[speaker]?.name ?? input.speakers[speaker] ?? speaker}>
-        <ArtView binding={portrait?.portrait} backup={portrait?.portraitAlternates} className="q-portrait-image" />
-      </DialoguePortrait>}
+      {speaker && <ElarionDialogue actor={speaker} label={input.actors[speaker]?.name ?? input.speakers[speaker] ?? speaker}
+        appearance={cue?.actors?.[speaker] ?? sleepwear} presentation={input.presentation} expression={frame.line.expression}
+        identity={date + ':' + venue + ':' + frame.phase + ':' + frame.cursor} consumer="crownwheel" />}
       {speaker && <span>{input.actors[speaker]?.name ?? input.speakers[speaker]}</span>}
       <p>{frame.line.text}</p>
     </div>

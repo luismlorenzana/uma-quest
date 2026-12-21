@@ -16,6 +16,7 @@ import { nameOr, useNames } from '../roster/names'
 import { changeSave, useGame } from '../save/game'
 import { Bust } from '../roster/Bust'
 import { castInfo, type CastInfo } from '../story/cast'
+import { ConcordDialogue } from '../presentation/ConcordDialogue'
 import { castOf, loadStoryPack, openingOf, useStoryPack } from '../story/pack'
 import { NARRATOR } from '../story/runner'
 import { WAY_COLOR } from './ways'
@@ -52,7 +53,8 @@ function Opening({ layout, onDone, preview }: { layout: StageLayout; onDone: () 
   const [steps, setSteps] = useState<Step[] | null>(null)
   useEffect(() => { if (pack.status === 'ready' && !steps) setSteps(openingOf(pack).scenes.flatMap((s) => s.steps)) }, [pack, steps])
   const [i, setI] = useState(0)
-  const [info, setInfo] = useState<CastInfo | null>(null)
+  const [frame, setFrame] = useState<{ index: number; info: CastInfo }>()
+  const info = frame?.index === i ? frame.info : undefined
   const done = useRef(false)
   const finish = () => { if (done.current) return; done.current = true; flag(OPENING_DONE); onDone() }
   // Flags apply as they're reached; steps the opening can't stage (walks, camera beats, emotes) pass by.
@@ -67,12 +69,12 @@ function Opening({ layout, onDone, preview }: { layout: StageLayout; onDone: () 
   const step = steps?.[i]
   const speaker = step && step.kind === 'line' ? step.speaker : NARRATOR
   useEffect(() => {
-    setInfo(null)
     if (speaker === NARRATOR) return
     let live = true
-    void castInfo(speaker, 'introduction').then((x) => { if (live) setInfo(x) })
+    void castInfo(speaker, 'introduction', step?.kind === 'line' ? step.expression : undefined)
+      .then(info => { if (live) setFrame({ index: i, info }) })
     return () => { live = false }
-  }, [speaker])
+  }, [speaker, i, step])
   const next = () => setI((n) => n + 1)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); next() } if (e.key === 'Escape') finish() }
@@ -91,9 +93,8 @@ function Opening({ layout, onDone, preview }: { layout: StageLayout; onDone: () 
         <div className="absolute flex items-start gap-3 rounded-lg bg-black/75 p-3 text-white shadow-2" role="dialog" aria-label="Line" data-testid="line"
           style={{ left: inset.left + 16, right: inset.right + 16, bottom: inset.bottom + 14, minHeight: 96 }}>
           {speaker !== NARRATOR && (
-            <div className="size-[76px] shrink-0 overflow-hidden rounded-md bg-white/10">
-              {info?.portrait && <img src={info.portrait} alt="" className="size-full object-cover object-top" />}
-            </div>
+            <ConcordDialogue nativeOutfit={speaker} consumer="introduction" identity={String(i)} src={info?.portrait ?? undefined}
+              expression={step.kind === 'line' ? step.expression : undefined} label={info?.name ?? 'Traveler'} />
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {speaker !== NARRATOR && <span className="text-sm font-bold text-accent">{info?.name ?? ''}</span>}

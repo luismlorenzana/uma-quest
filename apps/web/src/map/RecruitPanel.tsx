@@ -13,7 +13,7 @@ import { useNames } from '../roster/names'
 import { changeSave, useGame } from '../save/game'
 import { castInfo, type CastInfo } from '../story/cast'
 import { NARRATOR } from '../story/runner'
-import { DialoguePortrait } from '../presentation/DialoguePortrait'
+import { ConcordDialogue } from '../presentation/ConcordDialogue'
 
 type Tab = 'all' | Way
 
@@ -38,7 +38,8 @@ function RecruitLine({ steps, inset, onDone }: { steps: Extract<Step, { kind: 'l
       <div className="absolute flex items-start gap-3 rounded-lg bg-black/80 p-3 text-white shadow-2" role="dialog" aria-label="Line"
         style={{ left: inset.left + 16, right: inset.right + 16, bottom: inset.bottom + 14, minHeight: 96 }}>
         {speaker !== NARRATOR && (
-          <DialoguePortrait src={info?.portrait ?? undefined} label={info?.name ?? 'Traveler'} />
+          <ConcordDialogue nativeOutfit={speaker} consumer="recruitment" identity={String(i)} src={info?.portrait ?? undefined}
+            expression={step.kind === 'line' ? step.expression : undefined} label={info?.name ?? 'Traveler'} />
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           {speaker !== NARRATOR && <span className="text-sm font-bold text-accent">{info?.name ?? ''}</span>}

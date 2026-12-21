@@ -5,7 +5,8 @@ import type { Bubble, Scene } from '@quest/domain'
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { type StageEngine, type StageLayout } from '@luismlorenzana/uma-stage'
 import { BUBBLE_ATLAS, bubbleFrame } from './bubbles'
-import { DialoguePortrait, resolvePortraitResponse } from '../presentation/DialoguePortrait'
+import { resolvePortraitResponse } from '../presentation/DialoguePortrait'
+import { ConcordDialogue } from '../presentation/ConcordDialogue'
 import { castInfo, castPortrait, type CastInfo } from './cast'
 import { NARRATOR, playScene, type SceneUi } from './runner'
 
@@ -13,7 +14,7 @@ import { NARRATOR, playScene, type SceneUi } from './runner'
 const BUBBLE_SHOW_MS = 1400
 
 export function useScenes(engine: RefObject<StageEngine | null>, layout: StageLayout, fallbackName: (outfitId: number) => string) {
-  const [line, setLine] = useState<{ id: number; speaker: number; text: string; info: CastInfo | null } | null>(null)
+  const [line, setLine] = useState<{ id: number; speaker: number; text: string; expression?: string; info: CastInfo | null } | null>(null)
   const [bubbles, setBubbles] = useState<{ key: number; actor: number; bubble: Bubble }[]>([])
   const [playing, setPlaying] = useState(false)
   const [, tick] = useState(0)
@@ -32,7 +33,7 @@ export function useScenes(engine: RefObject<StageEngine | null>, layout: StageLa
     const ui: SceneUi = {
       line: (speaker, text, expression, preload) => new Promise<void>((done) => {
         const id = ++key.current
-        setLine({ id, speaker, text, info: null })
+        setLine({ id, speaker, text, expression, info: null })
         if (speaker !== NARRATOR) void castInfo(speaker, 'dialogue', expression).then(info => setLine(current => resolvePortraitResponse(current, id, info)))
         if (preload) void castPortrait(preload.speaker, 'dialogue', preload.expression)
         next.current = () => { setLine(null); done() }
@@ -90,7 +91,8 @@ export function useScenes(engine: RefObject<StageEngine | null>, layout: StageLa
         <div className="absolute flex items-start gap-3 rounded-lg bg-black/75 p-3 text-white shadow-2" role="dialog" aria-label="Line" data-testid="line"
           style={{ left: inset.left + 16, right: inset.right + 16, bottom: inset.bottom + 14, minHeight: 96 }}>
           {line.speaker !== NARRATOR && (
-            <DialoguePortrait label={line.info?.name ?? fallbackName(line.speaker)} src={line.info?.portrait ?? undefined} />
+            <ConcordDialogue nativeOutfit={line.speaker} consumer="dialogue" identity={String(line.id)} expression={line.expression}
+              label={line.info?.name ?? fallbackName(line.speaker)} src={line.info?.portrait ?? undefined} />
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {line.speaker !== NARRATOR && <span className="text-sm font-bold text-accent" data-testid="speaker">{line.info?.name ?? fallbackName(line.speaker)}</span>}
