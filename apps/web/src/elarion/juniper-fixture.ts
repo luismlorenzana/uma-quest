@@ -21,7 +21,7 @@ export const JUNIPER_ROUTE_V1: CampaignInput = {
       introduction: { actors: { juniper: { outfit: 'spring', expression: 'neutral' } } },
       recruitment: { actors: { juniper: { outfit: 'work-outfit', expression: 'neutral' } } },
     } },
-    dates: { juniper: {
+    dates: { 'commons-tea': { visit: { venue: 'hub', beats: { '0': 'ford' } } }, juniper: {
       visit: { actors: { juniper: { outfit: 'night-ball' } } },
       night: { actors: { juniper: { outfit: 'sleepwear' } } },
     } },
@@ -59,7 +59,7 @@ export const JUNIPER_ROUTE_V1: CampaignInput = {
       ],
       courtship: {
         name: 'Talk about courtship', friendship: 2, requires: [],
-        steps: [{ speaker: 'juniper', text: 'Would you like to court me? I’d like that. If you feel the same, let’s meet at Alder Inn on a rest day.' }],
+        steps: [{ speaker: 'juniper', text: 'Would you like to court me? I’d like that. If you feel the same, let’s meet at Alder Inn.' }],
       },
       revisit: {
         name: 'Stop to chat', requires: [],
@@ -72,8 +72,16 @@ export const JUNIPER_ROUTE_V1: CampaignInput = {
     ...TWO_BANKS_V1.crownwheel,
     dates: {
       ...TWO_BANKS_V1.crownwheel.dates,
+      'commons-tea': {
+        name: 'Lanterns at the commons', seat: 'juniper', venues: ['hub'], requires: ['river-claim'], consent: { contact: 'juniper' },
+        visit: [{ speaker: 'juniper', text: 'The last lantern is still lit.' }],
+        invitation: { speaker: 'juniper', text: 'Would you stay a little longer?' },
+        night: [{ text: 'The lantern went out as they went inside.' }, { speaker: 'juniper', text: 'The kettle is already on.' }],
+        farewell: [{ speaker: 'juniper', text: 'Take the lane with the lanterns. I’ll see you tomorrow.' }],
+        perks: ['I’ll keep you covered.', 'I can see an opening.', 'Follow my lead.', 'Let’s finish this together.'],
+      },
       juniper: {
-        seat: 'juniper', venues: ['river-inn'], requires: ['river-claim'], consent: { contact: 'juniper' },
+        name: 'Tea at Alder Inn', seat: 'juniper', venues: ['river-inn'], requires: ['river-claim'], consent: { contact: 'juniper' },
         visit: [{ speaker: 'juniper', text: 'I left the trail maps at home today. I wanted this evening just for us.' }],
         invitation: { speaker: 'juniper', text: 'Would you like to stay the night with me?' },
         night: [

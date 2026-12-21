@@ -45,13 +45,13 @@ export async function castName(outfitId: number): Promise<string | null> {
 }
 
 /** An outfit's bust as an object URL, as far as master data has it. */
-export async function castPortrait(outfitId: number, use: PortraitUse = 'roster'): Promise<string | null> {
-  const approved = await standardPortrait(outfitId, use)
+export async function castPortrait(outfitId: number, use: PortraitUse = 'roster', expression?: string): Promise<string | null> {
+  const approved = await standardPortrait(outfitId, use, expression)
   return approved ?? (use === 'battle' ? null : portrait(outfitId))
 }
 
 /** A speaker's name and portrait, as far as master data has them. */
-export async function castInfo(outfitId: number, use: PortraitUse = 'dialogue'): Promise<CastInfo> {
-  const [n, pic] = await Promise.all([allNames(), castPortrait(outfitId, use)])
+export async function castInfo(outfitId: number, use: PortraitUse = 'dialogue', expression?: string): Promise<CastInfo> {
+  const [n, pic] = await Promise.all([allNames(), castPortrait(outfitId, use, expression)])
   return { name: n.get(outfitId) ?? null, portrait: pic }
 }

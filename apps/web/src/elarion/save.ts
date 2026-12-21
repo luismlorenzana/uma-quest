@@ -8,7 +8,7 @@ type Receipt = { revision: number; ref: ContentRef } & (
   | { kind: 'choice'; choice: string; option: string }
   | { kind: 'cost'; item: string; provisions: number; district?: string }
   | { kind: 'battle'; chapter: string; result: 'victory' | 'defeat'; provisions: number; awards?: Record<string, number> }
-  | { kind: 'date'; date: string; venue: string; day: number; result: 'booked' | 'completed' | 'declined' }
+  | { kind: 'date'; date: string; venue: string; day: number; instance?: number; result: 'booked' | 'completed' | 'declined' }
   | { kind: 'contact'; contact: string; event: string; outcome: 'read' | 'accepted' | 'declined' }
   | { kind: 'departure'; chapter: string; district: string; vowSpent: Record<string, number> }
   | { kind: 'adoption'; previous: ContentRef }

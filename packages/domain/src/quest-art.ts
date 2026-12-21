@@ -10,6 +10,7 @@ export const QUEST_OUTFITS = [
 export type QuestOutfit = typeof QUEST_OUTFITS[number]
 export const CONCORD_ART_INDEX = 'concord-art/index.json'
 export const CONCORD_ART_FILE = /^concord-art\/files\/[a-f0-9]{64}\.(?:png|webp)$/
+export const CONCORD_WALKING_FILE = /^concord-art\/walking\/[a-f0-9]{64}\.(?:json|png|webp)$/
 export const PORTRAIT_USES = ['roster', 'introduction', 'recruitment', 'dialogue', 'battle'] as const
 export type PortraitUse = typeof PORTRAIT_USES[number]
 const COMBAT = ['knight-armor', 'knight-armor-arcane-wings'] as const
@@ -19,8 +20,11 @@ const digest = /^[a-f0-9]{64}$/
 type SourceCategory = 'base-art' | 'expressions'
 export type StandardArt = PackFile & { width: number; height: number }
 type ConcordLook = { base: StandardArt; expressions?: Readonly<Record<string, StandardArt>> }
+export type ConcordWalking = { scenes: Readonly<Record<string, string>>;
+  looks: Readonly<Record<string, { outfit: number; set: PackFile; pages: readonly StandardArt[] }>> }
 type ConcordActor = {
   actorId: string
+  walking?: ConcordWalking
   outfitIds: readonly number[]
   slots: Readonly<Partial<Record<PortraitUse, QuestOutfit>>>
   looks: Readonly<Partial<Record<QuestOutfit, ConcordLook>>>
@@ -66,7 +70,7 @@ export function parseConcordArt(value: unknown): ConcordArt {
   const actors = new Set<string>()
   const files = new Map<string, { actor: string; outfit: string }>()
   const entries = row.actors.map(raw => {
-    const row = object(raw, ['actorId', 'outfitIds', 'slots', 'looks'])
+    const row = object(raw, ['actorId', 'outfitIds', 'slots', 'looks', 'walking'])
     const { actorId, outfitIds } = row
     if (typeof actorId !== 'string' || !stableId.test(actorId) || actors.has(actorId)
       || !Array.isArray(outfitIds) || !outfitIds.length || outfitIds.length > 64) return invalid()
@@ -97,15 +101,49 @@ export function parseConcordArt(value: unknown): ConcordArt {
     for (const [lane, outfit] of Object.entries(slots)) {
       if (!questOutfit(outfit) || !looks[outfit] || (lane === 'battle' && !questCombatOutfit(outfit))) return invalid()
     }
-    return { actorId, outfitIds: outfitIds as number[], looks, slots: slots as ConcordActor['slots'] }
+    const walking = row.walking === undefined ? undefined : parseConcordWalking(row.walking, outfitIds as number[])
+    return { actorId, outfitIds: outfitIds as number[], looks, slots: slots as ConcordActor['slots'], ...(walking && { walking }) }
   })
   return { schema: 1, kind: row.kind, rankerRevision: row.rankerRevision, actors: entries }
+}
+
+function parseConcordWalking(value: unknown, outfits: readonly number[]): ConcordWalking {
+  const row = object(value, ['looks', 'scenes'])
+  const rawLooks = Object.entries(object(row.looks))
+  if (!rawLooks.length || rawLooks.length > 5) return invalid()
+  const asset = (raw: unknown, page: boolean): StandardArt => {
+    const row = object(raw, page ? ['path', 'sha256', 'bytes', 'width', 'height'] : ['path', 'sha256', 'bytes'])
+    const { path, sha256, bytes, width, height } = row
+    if (typeof path !== 'string' || typeof sha256 !== 'string' || !digest.test(sha256) || !count(bytes, 24_000_000)
+      || !path.startsWith('concord-art/walking/' + sha256 + '.')) return invalid()
+    if (page ? !/\.(png|webp)$/.test(path) || !count(width, 8192) || !count(height, 8192) : path !== 'concord-art/walking/' + sha256 + '.json') return invalid()
+    return { path, sha256, bytes, width: page ? width as number : 0, height: page ? height as number : 0 }
+  }
+  const looks = Object.fromEntries(rawLooks.map(([key, val]) => {
+    const look = object(val, ['outfit', 'set', 'pages'])
+    const { outfit, pages } = look
+    if (!stableId.test(key) || !count(outfit) || !outfits.includes(outfit)
+      || !Array.isArray(pages) || !pages.length || pages.length > 32) return invalid()
+    const { path, sha256, bytes } = asset(look.set, false)
+    return [key, { outfit, set: { path, sha256, bytes }, pages: pages.map(page => asset(page, true)) }]
+  }))
+  const scenes = Object.fromEntries(Object.entries(object(row.scenes)).map(([scene, look]) => {
+    if (!stableId.test(scene) || typeof look !== 'string' || !Object.hasOwn(looks, look)) return invalid()
+    return [scene, look]
+  }))
+  return { looks, scenes }
+}
+
+export function samePortraitFrame(candidate?: { width?: number; height?: number }, neutral?: { width?: number; height?: number }) {
+  return !!candidate?.width && !!candidate.height && candidate.width === neutral?.width && candidate.height === neutral.height
 }
 
 export function concordLook(actor: ConcordActor | undefined, lane: PortraitUse, expression: string | null = 'neutral') {
   const key = actor?.slots[lane] ?? (lane === 'battle' ? undefined : actor?.slots.roster)
   const look = key ? actor?.looks[key] : undefined
-  return (expression === null ? undefined : look?.expressions?.[expression]) ?? look?.base
+  const neutral = look?.expressions?.neutral
+  const requested = expression ? look?.expressions?.[expression] : undefined
+  return (expression === null ? undefined : samePortraitFrame(requested, neutral) ? requested : neutral) ?? look?.base
 }
 
 /** The official fallback uses the same master-data outfit as the saved traveler. */

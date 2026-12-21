@@ -3,7 +3,7 @@ import { concordArtFile, concordLook, CONCORD_ART_INDEX, isRetiredQuestArt, pars
 import { CONTENT } from '../content/client'
 
 type Read = (path: string, file?: PackFile) => Promise<Uint8Array>
-type Decode = (bytes: Uint8Array, mime: string) => Promise<string>
+type Decode = (bytes: Uint8Array, mime: string, frame: StandardArt) => Promise<string>
 
 export function createConcordPortraits(read: Read, decode: Decode) {
   let index: Promise<ReadonlyMap<number, ConcordArt['actors'][number]>> | undefined
@@ -13,7 +13,7 @@ export function createConcordPortraits(read: Read, decode: Decode) {
     const file = concordArtFile(asset)
     let promise = files.get(file.path)
     if (!promise) {
-      promise = read(file.path, file).then(bytes => decode(bytes, file.path.endsWith('.webp') ? 'image/webp' : 'image/png'))
+      promise = read(file.path, file).then(bytes => decode(bytes, file.path.endsWith('.webp') ? 'image/webp' : 'image/png', asset))
         .catch(() => { files.delete(file.path); return null })
       files.set(file.path, promise)
     }
@@ -34,17 +34,23 @@ export function createConcordPortraits(read: Read, decode: Decode) {
     if (!preferred) return null
     const image = await load(preferred)
     if (image) return image
-    const base = concordLook(actor, use, null)
-    return base && concordArtFile(base).path !== concordArtFile(preferred).path ? load(base) : null
+    for (const alternate of [concordLook(actor, use), concordLook(actor, use, null)]) {
+      if (alternate && alternate.sha256 !== preferred.sha256) {
+        const fallback = await load(alternate)
+        if (fallback) return fallback
+      }
+    }
+    return null
   }
 }
 
-export const standardPortrait = createConcordPortraits((path, file) => CONTENT.pack(path, file), async (bytes, type) => {
+export const standardPortrait = createConcordPortraits((path, file) => CONTENT.pack(path, file), async (bytes, type, frame) => {
   const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type }))
   try {
     const image = new Image()
     image.src = url
     await image.decode()
+    if (image.naturalWidth !== frame.width || image.naturalHeight !== frame.height) throw new Error('Portrait dimensions differ')
     return url
   } catch (error) {
     URL.revokeObjectURL(url)

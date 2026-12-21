@@ -25,6 +25,15 @@ describe('Elarion district and battle presentation', () => {
     expect(campaignPosition(old, newCampaign(old))).toMatchObject({ district: 'river', place: 'village' })
   })
 
+  it('opens the native walking entry at a district start and its separate inn', () => {
+    const current = { ...newCampaign(input), read: ['river-plan'], completed: ['river-claim'] }
+    const view = (initialSelection: string) => renderToStaticMarkup(<DistrictMapView input={input} campaign={current}
+      position={campaignPosition(input, current)} send={noop} openVenue={noop} initialSelection={initialSelection} />)
+    expect(view('mill-green')).toContain('Walk Mill Green')
+    expect(view('alder-inn')).toContain('Walk Alder Inn')
+    expect(view('lower-ford')).not.toContain('Walk Lower Ford')
+  })
+
   it('uses the actual encounter place for both the resume and combat screens', () => {
     let campaign = newCampaign(input)
     campaign = applyCommand(input, { ...campaign, read: ['river-plan'], choices: { 'river-plan': 'supplies' } },

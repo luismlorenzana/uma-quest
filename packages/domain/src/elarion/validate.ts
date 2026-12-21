@@ -108,7 +108,11 @@ function checkDialogue(
       checkDialogue(input, step.then, current, declared, here + '.then', depth + 1)
       if (Object.hasOwn(step, 'else')) checkDialogue(input, step.else, current, declared, here + '.else', depth + 1)
     } else {
-      object(step, here, ['text', 'speaker'])
+      object(step, here, ['text', 'speaker', 'expression'])
+      if (step.expression !== undefined) {
+        if (step.speaker === undefined) fail(here, 'expression needs a speaker')
+        id(step.expression, here + '.expression')
+      }
       text(step.text, here + '.text')
       if ('speaker' in step) {
         const speaker = id(step.speaker, here + '.speaker')
@@ -187,7 +191,8 @@ function checkDates(input: Extract<CampaignInput, { schema: 2 }>, choices: Reado
   }
   const placed = new Set(Object.values(input.districts).flatMap(district => [...district.seats]))
   for (const [key, raw] of entries(wheel.dates, 'crownwheel.dates', 1, 256)) {
-    const date = object(raw, key, ['seat', 'venues', 'requires', 'consent', 'visit', 'invitation', 'night', 'perks'])
+    const date = object(raw, key, ['seat', 'name', 'venues', 'requires', 'consent', 'visit', 'invitation', 'night', 'farewell', 'perks'])
+    if (date.name !== undefined) text(date.name, key + '.name')
     const seat = link(input.seats, date.seat, key + '.seat')
     const allowedVenues = ids(date.venues, key + '.venues', 1).map(venue => link(venues, venue, key + '.venues'))
     const consent = object(date.consent, key + '.consent')
@@ -209,11 +214,11 @@ function checkDates(input: Extract<CampaignInput, { schema: 2 }>, choices: Reado
       const option = id(consent.option, key + '.consent.option')
       if (!known.some(prior => prior.get(choice)?.includes(option))) fail(key, 'date needs a consent option from a required scene')
     }
-    const invitation = object(date.invitation, key + '.invitation', ['speaker', 'text'])
+    const invitation = object(date.invitation, key + '.invitation', ['speaker', 'text', 'expression'])
     if (invitation.speaker !== input.seats[seat]!.actor) fail(key, 'the seated Heroine must give the night invitation')
-    const pages = [...list(date.visit, key + '.visit', 1), invitation, ...list(date.night, key + '.night', 1)]
+    const pages = [...list(date.visit, key + '.visit', 1), invitation, ...list(date.night, key + '.night', 1), ...(date.farewell === undefined ? [] : list(date.farewell, key + '.farewell', 1))]
     for (const page of pages) {
-      object(page, key, ['speaker', 'text'])
+      object(page, key, ['speaker', 'text', 'expression'])
       checkDialogue(input, [page], new Map(), new Set(), key)
     }
     for (const perk of list(date.perks, key + '.perks', 4, 4)) text(perk, key + '.perk')
@@ -525,11 +530,15 @@ function checkContacts(input: Extract<CampaignInput, { schema: 2 }>, occupied: S
 }
 
 function checkPresentation(input: CampaignInput, value: unknown) {
-  const spec = object(value, 'presentation', ['maps', 'files', 'actors', 'encounters', 'venues', 'wardrobe', 'scenes', 'contacts', 'dates'])
+  const spec = object(value, 'presentation', ['maps', 'files', 'actors', 'encounters', 'venues', 'wardrobe', 'scenes', 'contacts', 'dates', 'walking'])
   const files = spec.files === undefined ? {} : object(spec.files, 'presentation.files')
   const paths = new Set<string>()
   for (const [key, raw] of entries(files, 'presentation.files', 0, 8192)) {
-    const file = object(raw, key, ['path', 'bytes', 'sha256'])
+    const file = object(raw, key, ['path', 'bytes', 'sha256', 'width', 'height'])
+    if (file.width !== undefined || file.height !== undefined) {
+      integer(file.width, key + '.width', 1, 8192)
+      integer(file.height, key + '.height', 1, 8192)
+    }
     if (typeof file.path !== 'string' || !ELARION_ART_PATH.test(file.path) || typeof file.sha256 !== 'string'
       || file.path.split('.').at(-2) !== file.sha256) fail(key, 'expected a hash-named Elarion art file')
     integer(file.bytes, key + '.bytes', 1, 16_000_000)
@@ -568,6 +577,25 @@ function checkPresentation(input: CampaignInput, value: unknown) {
     if (row.combat !== undefined) sprite(row.combat, at + '.combat', 'traveler-keys')
     if (row.portrait !== undefined) image(row.portrait, at + '.portrait')
   }
+  for (const [actor, value] of optionalEntries(spec.walking, 'walking art')) {
+    link(input.actors, actor, 'walking actor')
+    const row = object(value, actor, ['looks', 'scenes'])
+    const looks = object(row.looks, actor + '.looks')
+    for (const [key, binding] of entries(looks, actor + '.looks', 1, 5)) {
+      if (object(binding, key).kind !== 'field') fail(key, 'walking needs an atlas')
+      sprite(binding, actor + '.' + key, 'field')
+      for (const ref of (binding as { pages: string[] }).pages) {
+        const page = object(files[ref], ref)
+        if (page.width === undefined || page.height === undefined) fail(ref, 'walking atlas needs dimensions')
+      }
+    }
+    for (const [scene, look] of Object.entries(object(row.scenes, actor + '.scenes'))) {
+      const [district, place, extra] = scene.split('/')
+      if (!district || !place || extra || !Object.hasOwn(input.districts, district)
+        || !Object.hasOwn(districtMap(input, district).places, place)) fail(scene, 'unknown walking scene')
+      link(looks, look, actor + '.' + scene)
+    }
+  }
   const wardrobe = spec.wardrobe === undefined ? {} : object(spec.wardrobe, 'wardrobe')
   const identities = new Set<string>()
   for (const [actor, value] of entries(wardrobe, 'wardrobe', 0)) {
@@ -600,8 +628,16 @@ function checkPresentation(input: CampaignInput, value: unknown) {
     if (!look || (combat && !questCombatOutfit(outfit))) fail(at, 'outfit needs an eligible actor wardrobe entry')
     if (row.expression !== undefined) link(look.expressions ?? {}, row.expression, at + '.expression')
   }
-  const cue = (value: unknown, at: string) => {
-    const row = object(value, at, ['actors', 'splash'])
+  const cue = (value: unknown, at: string, date?: { venues: readonly string[]; pages: number }) => {
+    const row = object(value, at, ['actors', 'splash', ...(date ? ['venue', 'beats'] : [])])
+    if (date && row.venue !== undefined && !date.venues.includes(id(row.venue, at + '.venue'))) fail(at, 'date art venue is outside the route')
+    if (date && row.beats !== undefined) {
+      for (const [beat, asset] of Object.entries(object(row.beats, at + '.beats'))) {
+        if (!/^(0|[1-9][0-9]*)$/.test(beat)) fail(at, 'invalid date beat')
+        integer(Number(beat), at + '.beats', 0, date.pages - 1)
+        image(asset, at + '.' + beat)
+      }
+    }
     if (row.splash !== undefined) image(row.splash, at + '.splash')
     for (const [actor, entry] of optionalEntries(row.actors, at + '.actors')) appearance(actor, entry, at + '.' + actor)
   }
@@ -609,7 +645,13 @@ function checkPresentation(input: CampaignInput, value: unknown) {
   const dates = input.schema === SISTER_SCHEMA ? input.crownwheel.dates : {}
   for (const [date, value] of optionalEntries(spec.dates, 'date art')) {
     const at = 'date art ' + link(dates, date, 'date art')
-    for (const [phase, entry] of Object.entries(object(value, at, ['visit', 'invitation', 'night']))) cue(entry, at + '.' + phase)
+    const route = dates[date]!
+    const counts = { visit: route.visit.length, invitation: 1, night: route.night.length, farewell: route.farewell?.length ?? 0 }
+    for (const [phase, entry] of Object.entries(object(value, at, ['visit', 'invitation', 'night', 'farewell']))) {
+      const pages = counts[phase as keyof typeof counts]
+      if (!pages) fail(at, 'art has no authored date phase')
+      cue(entry, at + '.' + phase, { venues: route.venues, pages })
+    }
   }
   const contacts = input.schema === SISTER_SCHEMA ? input.contacts ?? {} : {}
   for (const [contact, value] of optionalEntries(spec.contacts, 'contact art')) {

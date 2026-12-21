@@ -18,7 +18,7 @@ export interface SceneStage {
 /** What a scene needs of the screen. */
 export interface SceneUi {
   /** Shows a line by the speaker's portrait and name; resolves when the player taps on. */
-  line(speaker: number, text: string): Promise<void>
+  line(speaker: number, text: string, expression?: string, preload?: { speaker: number; expression?: string }): Promise<void>
   bubble(actor: number, bubble: Bubble): void
   flag(flag: string, set: boolean): void
   wait(ms: number): Promise<void>
@@ -37,11 +37,14 @@ export async function playScene(scene: Scene, stage: SceneStage, ui: SceneUi, op
       if (c.at) stage.placeActor(c.outfitId, c.at, c.facing)
       else if (c.facing) stage.faceActor(c.outfitId, c.facing)
     }
-    for (const step of scene.steps) {
+    for (const [i, step] of scene.steps.entries()) {
       const skip = options.skipping()
       switch (step.kind) {
         case 'line':
-          if (!skip) await ui.line(step.speaker, step.text)
+          if (!skip) {
+            const upcoming = scene.steps[i + 1]
+            await ui.line(step.speaker, step.text, step.expression, upcoming?.kind === 'line' ? upcoming : undefined)
+          }
           break
         case 'narrate':
           if (!skip) await ui.line(NARRATOR, step.text)

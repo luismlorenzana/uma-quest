@@ -12,6 +12,15 @@ describe('the script format (CM17)', () => {
   it('parses the stand-in chapter as written', () => {
     expect(parseChapter(JSON.parse(JSON.stringify(STAND_IN_CHAPTER)))).toEqual(STAND_IN_CHAPTER)
   })
+  it('accepts an exact expression on a line and keeps expression-free chapters readable', () => {
+    const chapter = clone()
+    const line = chapter.scenes[0]!.steps.find(step => step.kind === 'line')!
+    if (line.kind !== 'line') throw new Error('expected line')
+    line.expression = 'quiet-smile'
+    expect(parseChapter(chapter)).toEqual(chapter)
+    line.expression = 'Quiet Smile'
+    expect(() => parseChapter(chapter)).toThrow('invalid expression ID')
+  })
   it('uses every step kind, emotes with their bubbles, and stays generic', () => {
     const steps = STAND_IN_CHAPTER.scenes.flatMap((s) => s.steps)
     expect(new Set(steps.map((s) => s.kind))).toEqual(new Set(['line', 'emote', 'walk', 'camera', 'flag']))

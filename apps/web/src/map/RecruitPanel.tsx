@@ -13,32 +13,32 @@ import { useNames } from '../roster/names'
 import { changeSave, useGame } from '../save/game'
 import { castInfo, type CastInfo } from '../story/cast'
 import { NARRATOR } from '../story/runner'
+import { DialoguePortrait } from '../presentation/DialoguePortrait'
 
 type Tab = 'all' | Way
 
 /** Her recruit line in the text box, step by step; a tap goes on. */
 function RecruitLine({ steps, inset, onDone }: { steps: Extract<Step, { kind: 'line' | 'narrate' }>[]; inset: { left: number; right: number; bottom: number }; onDone: () => void }) {
   const [i, setI] = useState(0)
-  const [info, setInfo] = useState<CastInfo | null>(null)
+  const [frame, setFrame] = useState<{ index: number; info: CastInfo }>()
+  const info = frame?.index === i ? frame.info : undefined
   const step = steps[i]
   const speaker = step?.kind === 'line' ? step.speaker : NARRATOR
   useEffect(() => { if (!step) onDone() }, [step, onDone])
   useEffect(() => {
-    setInfo(null)
     if (speaker === NARRATOR) return
     let live = true
-    void castInfo(speaker, 'recruitment').then((x) => { if (live) setInfo(x) })
+    void castInfo(speaker, 'recruitment', step?.kind === 'line' ? step.expression : undefined)
+      .then(info => { if (live) setFrame({ index: i, info }) })
     return () => { live = false }
-  }, [speaker])
+  }, [speaker, step, i])
   if (!step) return null
   return (
     <div className="absolute inset-0 z-50" onClick={() => setI((n) => n + 1)} data-testid="recruit-line">
       <div className="absolute flex items-start gap-3 rounded-lg bg-black/80 p-3 text-white shadow-2" role="dialog" aria-label="Line"
         style={{ left: inset.left + 16, right: inset.right + 16, bottom: inset.bottom + 14, minHeight: 96 }}>
         {speaker !== NARRATOR && (
-          <div className="size-[76px] shrink-0 overflow-hidden rounded-md bg-white/10">
-            {info?.portrait && <img src={info.portrait} alt="" className="size-full object-cover object-top" />}
-          </div>
+          <DialoguePortrait src={info?.portrait ?? undefined} label={info?.name ?? 'Traveler'} />
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           {speaker !== NARRATOR && <span className="text-sm font-bold text-accent">{info?.name ?? ''}</span>}

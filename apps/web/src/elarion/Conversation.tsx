@@ -1,6 +1,7 @@
 import { resolveDialogue, wardrobeLook, type ArtCue, type CampaignInput, type Choices, type Command, type Scene } from '@quest/domain/elarion'
 import { useState } from 'react'
-import { ArtView } from './ArtView'
+import { ArtView, useArtPreload } from './ArtView'
+import { DialoguePortrait } from '../presentation/DialoguePortrait'
 
 type Props = {
   input: CampaignInput
@@ -11,17 +12,21 @@ type Props = {
   send: (command: Command) => void
 }
 
-function Words({ input, art, speaker, text }: { input: CampaignInput; art?: ArtCue; speaker?: string; text: string }) {
-  const portrait = speaker ? wardrobeLook(input.presentation, speaker, art?.actors?.[speaker]) : undefined
+function Words({ input, art, speaker, expression, text }: { input: CampaignInput; art?: ArtCue; speaker?: string; expression?: string; text: string }) {
+  const portrait = speaker ? wardrobeLook(input.presentation, speaker, art?.actors?.[speaker], undefined, expression) : undefined
   const name = speaker && (input.actors[speaker]?.name ?? input.speakers[speaker])
   return <div className="e-words" aria-live="polite">
-    {speaker && <ArtView binding={portrait?.portrait} backup={portrait?.portraitBackup} className="e-portrait" fallback />}
+    {speaker && <DialoguePortrait label={name ?? speaker}><ArtView binding={portrait?.portrait} backup={portrait?.portraitAlternates} className="q-portrait-image" /></DialoguePortrait>}
     {name && <span>{name}</span>}<p>{text}</p>
   </div>
 }
 
 export function Conversation({ input, art, scene, choices, cursor, send }: Props) {
-  const beat = resolveDialogue(scene.steps, choices)[cursor]
+  const beats = resolveDialogue(scene.steps, choices)
+  const beat = beats[cursor]
+  const following = beats[cursor + 1]
+  const next = following && 'text' in following ? following : undefined
+  useArtPreload(next?.speaker ? wardrobeLook(input.presentation, next.speaker, art?.actors?.[next.speaker], undefined, next.expression).portrait : undefined)
   if (!beat) return null
   return (
     <section className="e-scene" aria-label={scene.name}>
@@ -37,7 +42,7 @@ export function Conversation({ input, art, scene, choices, cursor, send }: Props
         </>
       ) : (
         <>
-          <Words input={input} art={art} speaker={beat.speaker} text={beat.text} />
+          <Words input={input} art={art} speaker={beat.speaker} expression={beat.expression} text={beat.text} />
           <div className="e-actions">
             <button type="button" className="e-button e-primary" onClick={() => send({ kind: 'next' })}>Next</button>
             <button type="button" className="e-button" onClick={() => send({ kind: 'skip' })}>Skip</button>
@@ -59,7 +64,7 @@ export function ConversationReplay({ input, scene, choices, close, outcome, art 
     <section className="e-scene" aria-label="Scene replay">
       <h2>{scene.name}</h2>
       <ArtView binding={art?.splash} className="e-scene-splash" />
-      {beat && ('choice' in beat ? <Words input={input} art={art} text={answer?.label ?? beat.prompt} /> : <Words input={input} art={art} speaker={beat.speaker} text={beat.text} />)}
+      {beat && ('choice' in beat ? <Words input={input} art={art} text={answer?.label ?? beat.prompt} /> : <Words input={input} art={art} speaker={beat.speaker} expression={beat.expression} text={beat.text} />)}
       {cursor + 1 === beats.length && outcome && outcome !== 'read' && <p>{outcome === 'accepted' ? 'Accepted' : 'Declined'}</p>}
       <div className="e-actions">
         {cursor + 1 < beats.length && <button type="button" className="e-button e-primary" onClick={() => setCursor(cursor + 1)}>Next</button>}
