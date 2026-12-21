@@ -1,7 +1,7 @@
 import {
   ELARION_CANON_POINTER, ELARION_POINTER, kingdomOf, MAX_CAMPAIGN_SELECTION_BYTES,
   parseCampaignPointer, parseCampaignSelection, readAuthoredCampaign,
-  sameContent, type AuthoredRef, type Campaign, type CampaignAdoption, type CampaignInput, type CampaignWave, type ContentRef,
+  sameContent, sceneArt, type AuthoredRef, type Campaign, type CampaignAdoption, type CampaignInput, type CampaignWave, type ContentRef,
 } from '@quest/domain/elarion'
 import type { PackFile } from '@quest/domain'
 import { CONTENT } from '../content/client'
@@ -33,7 +33,8 @@ export async function readCanonCampaign(files: ElarionFiles = CONTENT) {
   const { input } = release
   const { district, place, venue } = input.canon.hub
   const map = input.presentation?.maps?.[district]
-  const art = new Set([map?.backdrop, map?.places[place]?.image, input.presentation?.venues?.[venue]])
+  const art = new Set([map?.backdrop, map?.places[place]?.image, input.presentation?.venues?.[venue],
+    sceneArt(input, input.canon.opening)?.splash])
   await Promise.all([...art].flatMap(id => {
     const file = id ? input.presentation?.files?.[id] : undefined
     return file ? [files.pack(file.path, file)] : []

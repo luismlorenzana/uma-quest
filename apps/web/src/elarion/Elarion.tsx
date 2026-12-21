@@ -18,6 +18,7 @@ import { CanonEntry, type ExpeditionSession } from './CanonEntry'
 import { CanonMenu } from './CanonMenu'
 import { useCanonSaveSync } from './CanonSettings'
 import { Crownbearer } from './Crownbearer'
+import { retireDeviceProgress } from './device-retirement'
 import { adoptRelease, readWorldEvidence, saveExpeditionAction } from './save'
 import { isCanonRelease, readCampaignRelease, readCanonCampaign } from './pack'
 import { KingdomView } from './KingdomView'
@@ -31,8 +32,23 @@ export default function Elarion() {
 
 function ElarionScreen({ account, layout }: { account: string; layout: StageLayout }) {
   const [session, setSession] = useState<ExpeditionSession | null>(null)
+  const [blocked, setBlocked] = useState(false)
+  const [retirementAttempt, retryRetirement] = useState(0)
+  const opened = session !== null
+  useEffect(() => {
+    if (!opened) return
+    let active = true
+    void retireDeviceProgress().then(result => {
+      if (active) setBlocked(!!result?.some(database => database.status === 'blocked'))
+    })
+    return () => { active = false }
+  }, [opened, retirementAttempt])
   const insets = layout.insets
   return <main className="e-shell" style={{ paddingTop: insets.top, paddingRight: insets.right, paddingBottom: insets.bottom, paddingLeft: insets.left }}>
+    {blocked && <div className="e-actions">
+      <p role="status">Close older Quest tabs to clear retired progress.</p>
+      <button type="button" className="e-button" onClick={() => retryRetirement(attempt => attempt + 1)}>Retry cleanup</button>
+    </div>}
     {session ?
       <ElarionPresentation release={session.release}>
         <Expedition key={session.release.ref.kind === 'authored' ? session.release.ref.manifest.sha256 : session.profile.id}

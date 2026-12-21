@@ -18,11 +18,24 @@ The device database `uma-quest-canon` holds the identity, active checkpoint and 
 
 Idle additive adoption retains the earlier device snapshot and scene, date, and encounter release references. Active conversation, date or battle state keeps its original pin. The legacy `/api/save` route rejects uploads in this cutover build. Hosted device evidence and deployment sequencing are tracked in Q99.
 
+### Retired device progress
+
+Ship the device cleanup after the first canon selection is live, hosted Canon save and resume pass, and the deployed API rejects stale Concord writes. An opened Canon session rechecks the current selection, immutable campaign and bound opening media through the normal signed reader before touching retired progress. An offline Continue can still use its saved pin. Cleanup retries on a later verified entry.
+
+| IndexedDB within the app origin | Retired stores |
+| --- | --- |
+| `uma-quest` | `save`, `safety` |
+| `uma-quest-elarion` | `expeditions`, `profiles`, `archives` |
+
+Each known schema upgrades atomically to IndexedDB version 30. It drops only the listed stores and leaves a higher-version database in place so retired clients cannot recreate them. The Concord `measurements` outbox stays intact when present. Unknown versions or store layouts are left for inspection. A blocked upgrade aborts when the old tab releases its connection. Close the old Quest tabs and use **Retry cleanup** to recheck the current selection. Each device and app origin runs independently. Reports return only per-store counts and status.
+
+Canon profiles and archives stay in `uma-quest-canon`. They keep their immutable chapter, date and encounter pins. The device cleanup has no access to Firebase Auth, Platform stores, bucket objects or the retired Cloud documents. Cloud retirement is a separate operator step after hosted save and stale-writer readback, limited to the verified Quest database roots `saves`, `saveBackups` and `saveRescues`.
+
 ## Release tools
 
 Use the existing Elarion local stage and hosted publisher with `--canon`. The hosted stage reads the expected selector generation, accepts only a canon campaign and verifies every immutable object. Canon’s named NPCs use their authored names and dialogue without a character image. Combat opponents use names, health and shield information. The release report lists these uses under `textOnlySpeakers` and `textOnlyFoes`, and the exact Standard Art receipt lists the same consumers. `portraits` still requires exact playable heroine bindings. Environments keep their own approved artwork. The canon publisher refuses NPC illustrations and legacy silhouette approvals. A successor names the exact previous canon reference. The first release starts a fresh family. Promotion requires independently matching Story and Standard Art receipts and verified retained references. The publisher rereads the selection after a guarded write. Stage and rollback proofs are bound to the canon selector. The legacy selector and its retained objects have their own namespace. Settings opens the official Wardrobes gallery. It reads `wardrobe/index.json` and its exact approved media pins independently of the Concord gameplay and art selectors.
 
-Keep canon selection empty until the accepted opening, native route and required Standard Art join the same verified campaign. A local compiler proof or a draft map master can be reviewed privately.
+Select a successor after the exact Story and Standard Art approvals have passed the hosted publisher. A storage stage can privately verify the immutable files and supply the presentation audit before either approval is issued.
 
 ## Separate Story and Art publication
 

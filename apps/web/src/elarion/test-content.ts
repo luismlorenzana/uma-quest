@@ -33,6 +33,12 @@ export function contentSource() {
     })
     return { kind: 'authored', release, manifest }
   }
+  function stageDetached(release: string, story: AuthoredRef, value: unknown) {
+    const presentation = put('elarion/files/presentation', value)
+    const manifest = put('elarion/releases/' + release, { schema: 2, release, story, presentation })
+    const ref: AuthoredRef = { kind: 'authored', release, manifest }
+    return { ref, presentation }
+  }
   const select = (ref: AuthoredRef) => objects.set(ELARION_POINTER, JSON.stringify({ schema: 1, selected: ref }))
-  return { client, objects, reads, stage, select }
+  return { client, objects, reads, stage, stageDetached, select }
 }
