@@ -4,7 +4,8 @@ import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 import domain from '../../packages/domain/dist/cjs/elarion.js'
 
-const { compileCampaignRelease, ELARION_CANON_POINTER, ELARION_POINTER, parseCampaignPointer, parseCampaignSelection, presentationReview, TWO_BANKS_V1, verifyCampaignStage } = domain
+const { compileCampaignPresentationRelease, compileCampaignRelease, ELARION_CANON_POINTER, ELARION_POINTER,
+  parseCampaignPointer, parseCampaignSelection, presentationReview, readAuthoredCampaign, TWO_BANKS_V1, verifyCampaignStage } = domain
 const measure = value => {
   const bytes = Buffer.from(value)
   return { bytes: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex') }
@@ -58,40 +59,25 @@ const readLocal = (root, file) => {
 const readPack = root => async file => verifiedJson(file, readLocal(root, file))
 const verifyMedia = root => async file => { verified(file, readLocal(root, file)) }
 
-async function run() {
-  const { values } = parseArgs({ options: {
-    canon: { type: 'boolean' },
-    release: { type: 'string' },
-    campaign: { type: 'string' },
-    fixture: { type: 'boolean' },
-    bindings: { type: 'string' },
-    'art-root': { type: 'string' },
-    presentation: { type: 'string' },
-    'source-sha256': { type: 'string' },
-    out: { type: 'string' },
-    current: { type: 'string' },
-    expect: { type: 'string' },
-    retain: { type: 'string', multiple: true },
-    'adopt-from': { type: 'string' },
-    mapping: { type: 'string' },
-  } })
-  if (!values.release || !values.out || !values.current || !values.expect || !!values.campaign === !!values.fixture) {
-    throw new Error('Use --release, --out, --current, --expect, and one of --campaign or --fixture')
-  }
-  if (values.mapping && !values['adopt-from']) throw new Error('--mapping needs --adopt-from')
-  if (values.presentation && !values.campaign) throw new Error('--presentation needs --campaign')
+function checkSource(source, expected) {
+  if (expected && expected !== source.sha256) throw new Error('Campaign source SHA-256 changed')
+}
 
-  const current = realpathSync(values.current)
-  const expectedPrevious = values.expect === 'none' ? null : parseCampaignSelection(readJson(values.expect))
-  const retained = (values.retain ?? []).map(readPointer)
-  const adoptFrom = values['adopt-from']
-    ? { ref: readPointer(values['adopt-from']), mapping: values.mapping ?? 'identity-v1' } : undefined
+async function compileCandidate(values, adoptFrom) {
+  if (values['story-stage']) {
+    const root = realpathSync(values['story-stage'])
+    const story = await readAuthoredCampaign(readPointer(resolve(root, 'candidate-selection.json')), readPack(root))
+    const source = measure(verified(story.story.campaign, readLocal(root, story.story.campaign)))
+    checkSource(source, values['source-sha256'])
+    const bound = compileCampaignPresentationRelease(values.release, story, readJson(values.presentation), measure, adoptFrom)
+    const storyArtifacts = story.files.map(file => ({ file, body: verified(file, readLocal(root, file)) }))
+    return { ...bound, artifacts: [...storyArtifacts, ...bound.artifacts], source, presentation: bound.presentationFile }
+  }
+
   const raw = values.campaign ? readFileSync(values.campaign) : Buffer.from(JSON.stringify(TWO_BANKS_V1))
   const source = measure(raw)
-  if (values['source-sha256'] && source.sha256 !== values['source-sha256']) throw new Error('Campaign source SHA-256 changed')
-  const bindings = values.bindings ? measure(readFileSync(values.bindings)) : null
+  checkSource(source, values['source-sha256'])
   const input = JSON.parse(raw.toString('utf8'))
-  const selector = values.canon ? ELARION_CANON_POINTER : ELARION_POINTER
   if (!!input?.canon !== !!values.canon) throw new Error('Campaign belongs to another selector')
   let presentation
   if (values.presentation) {
@@ -106,7 +92,51 @@ async function run() {
     input.presentation = overlay.presentation
     presentation = measure(bytes)
   }
-  const compiled = compileCampaignRelease(values.release, input, measure, adoptFrom)
+  return { ...compileCampaignRelease(values.release, input, measure, adoptFrom), source, input, presentation }
+}
+
+async function run() {
+  const { values } = parseArgs({ options: {
+    canon: { type: 'boolean' },
+    release: { type: 'string' },
+    campaign: { type: 'string' },
+    'story-stage': { type: 'string' },
+    fixture: { type: 'boolean' },
+    bindings: { type: 'string' },
+    'art-root': { type: 'string' },
+    presentation: { type: 'string' },
+    'source-sha256': { type: 'string' },
+    out: { type: 'string' },
+    current: { type: 'string' },
+    expect: { type: 'string' },
+    retain: { type: 'string', multiple: true },
+    'adopt-from': { type: 'string' },
+    mapping: { type: 'string' },
+  } })
+  const modes = [values.campaign, values.fixture, values['story-stage']].filter(Boolean)
+  if (!values.release || !values.out || !values.current || !values.expect || modes.length !== 1) {
+    throw new Error('Use --release, --out, --current, --expect, and one of --campaign, --fixture, or --story-stage')
+  }
+  if (values.mapping && !values['adopt-from']) throw new Error('--mapping needs --adopt-from')
+  if (values['story-stage'] && (!values.canon || !values.presentation)) {
+    throw new Error('--story-stage needs --canon and an independent --presentation JSON file')
+  }
+  if (values.canon && values.presentation && !values['story-stage']) {
+    throw new Error('Canon Art must be attached with --story-stage')
+  }
+  if (values.presentation && !values.campaign && !values['story-stage']) {
+    throw new Error('--presentation needs --campaign or --story-stage')
+  }
+
+  const current = realpathSync(values.current)
+  const expectedPrevious = values.expect === 'none' ? null : parseCampaignSelection(readJson(values.expect))
+  const retained = (values.retain ?? []).map(readPointer)
+  const adoptFrom = values['adopt-from']
+    ? { ref: readPointer(values['adopt-from']), mapping: values.mapping ?? 'identity-v1' } : undefined
+  const bindings = values.bindings ? measure(readFileSync(values.bindings)) : null
+  const selector = values.canon ? ELARION_CANON_POINTER : ELARION_POINTER
+  const compiled = await compileCandidate(values, adoptFrom)
+  const { source, input, presentation } = compiled
 
   if (compiled.media.length && !values['art-root']) throw new Error('Elarion art needs --art-root')
   const artRoot = values['art-root'] ? realpathSync(values['art-root']) : null

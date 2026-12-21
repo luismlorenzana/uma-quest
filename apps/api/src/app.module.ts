@@ -23,7 +23,7 @@ export const PACK_ALLOW = [
   'traveler-keys/index.json', /traveler-keys\/(sets|pages|stills)\/[a-z0-9-]+\.[a-f0-9]{16}\.(json|webp)/,
   CONCORD_ART_INDEX, CONCORD_ART_FILE, CONCORD_WALKING_FILE, QUEST_WARDROBE_INDEX,
   ELARION_CANON_POINTER, 'elarion/index.json', /elarion\/releases\/[a-z][a-z0-9-]{0,63}\.[a-f0-9]{64}\.json/,
-  /elarion\/files\/campaign\.[a-f0-9]{64}\.json/, ELARION_ART_PATH,
+  /elarion\/files\/(?:campaign|presentation)\.[a-f0-9]{64}\.json/, ELARION_ART_PATH,
   'story/index.json', /story\/(cast|opening|world|chapters\/[a-z0-9.-]{1,64})\.[a-f0-9]{16}\.json/,
 ]
 

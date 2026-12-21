@@ -1,4 +1,6 @@
 import type { PackFile } from '../story/pack'
+import type { CampaignInput } from './input'
+import type { DistrictMap } from './presentation'
 import { parseCampaignInput } from './validate'
 
 export const ELARION_POINTER = 'elarion/index.json'
@@ -19,12 +21,10 @@ export type CampaignSelection = AuthoredRef | CampaignCatalog
 
 export type CampaignAdoption = { ref: AuthoredRef; mapping: 'identity-v1' | 'append-only-v1' }
 
-type Manifest = {
-  schema: 1
-  release: string
-  campaign: PackFile
-  adoptFrom?: CampaignAdoption
-}
+type Manifest = { release: string; adoptFrom?: CampaignAdoption } & (
+  | { schema: 1; campaign: PackFile }
+  | { schema: 2; story: AuthoredRef; presentation: PackFile }
+)
 const digest = /^[a-f0-9]{64}$/
 const releaseId = /^[a-z][a-z0-9-]{0,63}$/
 
@@ -91,24 +91,71 @@ export function sameCampaignSelection(a: CampaignSelection | null, b: CampaignSe
     && a.kingdoms.every((entry, i) => entry.kingdom === b.kingdoms[i]!.kingdom && sameContent(entry.ref, b.kingdoms[i]!.ref))
 }
 
-export function parseCampaignManifest(value: unknown, ref: AuthoredRef): Manifest {
-  const row = record(value, ['schema', 'release', 'campaign', 'adoptFrom'], 'manifest')
-  if (row.schema !== 1 || row.release !== ref.release) invalid('manifest identity')
-  const campaign = file(row.campaign, 'elarion/files/campaign', 2_000_000)
-  if (!Object.hasOwn(row, 'adoptFrom')) return { schema: 1, release: ref.release, campaign }
-  const migration = record(row.adoptFrom, ['ref', 'mapping'], 'adoption mapping')
+function parseAdoption(value: unknown, release: string): CampaignAdoption {
+  const migration = record(value, ['ref', 'mapping'], 'adoption mapping')
   if (migration.mapping !== 'identity-v1' && migration.mapping !== 'append-only-v1') invalid('adoption mapping')
   const prior = parseAuthoredRef(migration.ref)
-  if (prior.release === ref.release) invalid('adoption predecessor')
-  return { schema: 1, release: ref.release, campaign, adoptFrom: { ref: prior, mapping: migration.mapping } }
+  if (prior.release === release) invalid('adoption predecessor')
+  return { ref: prior, mapping: migration.mapping }
+}
+
+export function parseCampaignManifest(value: unknown, ref: AuthoredRef): Manifest {
+  const row = record(value, ['schema', 'release', 'campaign', 'story', 'presentation', 'adoptFrom'], 'manifest')
+  if (row.release !== ref.release) invalid('manifest identity')
+  const adoptFrom = Object.hasOwn(row, 'adoptFrom') ? { adoptFrom: parseAdoption(row.adoptFrom, ref.release) } : {}
+  if (row.schema === 1 && !Object.hasOwn(row, 'story') && !Object.hasOwn(row, 'presentation')) {
+    return { schema: 1, release: ref.release, campaign: file(row.campaign, 'elarion/files/campaign', 2_000_000), ...adoptFrom }
+  }
+  if (row.schema !== 2 || Object.hasOwn(row, 'campaign')) invalid('manifest identity')
+  const story = parseAuthoredRef(row.story)
+  if (story.release === ref.release) invalid('Story release reference')
+  return { schema: 2, release: ref.release, story, presentation: file(row.presentation, 'elarion/files/presentation', 2_000_000), ...adoptFrom }
+}
+
+function sameLinks(before: Readonly<Record<string, string>> = {}, after: Readonly<Record<string, string>> = {}) {
+  return Object.keys(before).length === Object.keys(after).length
+    && Object.entries(before).every(([key, place]) => Object.hasOwn(after, key) && after[key] === place)
+}
+
+function keepsStoryMap(before: DistrictMap, after: DistrictMap | undefined) {
+  return after && before.start === after.start
+    && before.roads.length === after.roads.length
+    && before.roads.every(([a, b], i) => after.roads[i]?.[0] === a && after.roads[i]?.[1] === b)
+    && sameLinks(before.chapters, after.chapters) && sameLinks(before.encounters, after.encounters) && sameLinks(before.venues, after.venues)
+    && sameLinks(Object.fromEntries(Object.entries(before.places).map(([id, place]) => [id, place.name])),
+      Object.fromEntries(Object.entries(after.places).map(([id, place]) => [id, place.name])))
+}
+
+/** Art may place art and adjust coordinates without replacing routes declared by the accepted Story. */
+export function bindCampaignPresentation(story: CampaignInput, presentation: unknown) {
+  if (story.schema !== 2 || !story.canon || !presentation || typeof presentation !== 'object' || Array.isArray(presentation)) {
+    invalid('canon presentation')
+  }
+  const input = parseCampaignInput({ ...story, presentation })
+  for (const [district, map] of Object.entries(story.presentation?.maps ?? {})) {
+    if (!keepsStoryMap(map, input.presentation?.maps?.[district])) invalid('presentation changes Story map routes')
+  }
+  return input
 }
 
 /** Shared by the authenticated app and local release readback. The reader verifies file bytes. */
 export async function readAuthoredCampaign(value: unknown, read: (file: PackFile) => Promise<unknown>) {
   const ref = parseAuthoredRef(value)
   const manifest = parseCampaignManifest(await read(ref.manifest), ref)
-  const input = parseCampaignInput(await read(manifest.campaign))
-  return { ref, manifest, input }
+  if (manifest.schema === 1) {
+    const input = parseCampaignInput(await read(manifest.campaign))
+    const story = { ref, campaign: manifest.campaign }
+    return { ref, manifest, input, story, presentationFile: undefined, files: [ref.manifest, story.campaign] }
+  }
+
+  const storyRef = manifest.story
+  const storyManifest = parseCampaignManifest(await read(storyRef.manifest), storyRef)
+  if (storyManifest.schema !== 1) invalid('nested Story release')
+  const story = { ref: storyRef, campaign: storyManifest.campaign }
+  const source = parseCampaignInput(await read(story.campaign))
+  const input = bindCampaignPresentation(source, await read(manifest.presentation))
+  return { ref, manifest, input, story, presentationFile: manifest.presentation,
+    files: [ref.manifest, story.ref.manifest, story.campaign, manifest.presentation] }
 }
 
 export function sameContent(a: ContentRef, b: ContentRef): boolean {
