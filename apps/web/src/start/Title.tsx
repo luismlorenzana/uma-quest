@@ -20,7 +20,7 @@ export function Title() {
         <Link className="flex min-h-12 items-center justify-center rounded-xl bg-accent px-4 font-bold text-accent-ink" to="/elarion">
           {saved ? 'Continue' : 'Play'}
         </Link>
-        <Link className="flex min-h-12 items-center justify-center rounded-xl bg-white/12 px-4 font-semibold" to="/account">Profile and Settings</Link>
+        <Link className="flex min-h-12 items-center justify-center rounded-xl bg-white/12 px-4 font-semibold" to="/account">Settings</Link>
       </div>
     </main>
   )

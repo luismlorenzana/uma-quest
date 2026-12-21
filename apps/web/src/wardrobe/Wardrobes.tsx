@@ -68,7 +68,7 @@ export function WardrobeGallery({ catalog }: { catalog: WardrobeIndex }) {
   </div>
 }
 
-export default function Wardrobes() {
+export function WardrobeContent() {
   const [attempt, retry] = useState(0)
   const [catalog, setCatalog] = useState<WardrobeIndex>()
   const [failed, setFailed] = useState(false)
@@ -77,6 +77,13 @@ export default function Wardrobes() {
     void readWardrobes().then(index => { if (active) setCatalog(index) }, () => { if (active) setFailed(true) })
     return () => { active = false }
   }, [attempt])
+  return catalog ? <WardrobeGallery catalog={catalog} /> : failed ? <div className="flex items-center gap-3">
+    <p role="status">Wardrobes unavailable</p>
+    <button type="button" className={control} onClick={() => { setFailed(false); retry(attempt + 1) }}>Retry</button>
+  </div> : <p role="status">Loading wardrobes</p>
+}
+
+export default function Wardrobes() {
   return <TurnedStage>{({ insets }) =>
     <main className="flex h-full flex-col gap-2 overflow-hidden bg-page text-ink"
       style={{ paddingTop: Math.max(8, insets.top), paddingBottom: Math.max(8, insets.bottom),
@@ -86,10 +93,7 @@ export default function Wardrobes() {
       <h1 className="font-display text-xl font-semibold">Wardrobes</h1>
       <a className={control + ' ml-auto flex items-center'} href={CHARACTER_ART_URL}>Platform Album</a>
     </header>
-    {catalog ? <WardrobeGallery catalog={catalog} /> : failed ? <div className="flex items-center gap-3">
-      <p role="status">Wardrobes unavailable</p>
-      <button type="button" className={control} onClick={() => { setFailed(false); retry(attempt + 1) }}>Retry</button>
-    </div> : <p role="status">Loading wardrobes</p>}
+    <WardrobeContent />
     </main>
   }</TurnedStage>
 }

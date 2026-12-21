@@ -1,13 +1,12 @@
-import { crownbearerIdentity, PLAYER_PRONOUNS, type CrownbearerIdentity } from '@quest/domain/elarion'
+import { crownbearerIdentity, type CrownbearerIdentity } from '@quest/domain/elarion'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { isCanonRelease, readCampaignRelease, readCanonCampaign, type LoadedRelease } from './pack'
 import { recoverCanonProfile } from './canon-cloud'
 import { startCanonProfile, type Profile } from './save'
+import { CrownbearerFields } from './CrownbearerFields'
 
 export type ExpeditionSession = { profile: Profile; release: LoadedRelease }
-
-const pronounLabels = { they: 'They / them', she: 'She / her', he: 'He / him' }
 
 export function CanonEntry({ account, open }: { account: string; open: (session: ExpeditionSession) => void }) {
   const [candidate, setCandidate] = useState<LoadedRelease>()
@@ -63,15 +62,7 @@ export function CanonEntry({ account, open }: { account: string; open: (session:
       {error && <p role="alert" className="e-error">{error}</p>}
       {candidate ? <form className="e-panel e-canon-entry" onSubmit={event => void start(event)}>
         <h2>The Crownbearer</h2>
-        <label htmlFor="crownbearer-name">Name</label>
-        <input id="crownbearer-name" className="e-button" value={name} onChange={event => setName(event.currentTarget.value)}
-          autoComplete="off" required disabled={busy} />
-        <fieldset className="e-actions" disabled={busy}><legend>Pronouns</legend>
-          {PLAYER_PRONOUNS.map(value => <label className="e-button" key={value}>
-            <input type="radio" name="pronouns" value={value} checked={value === pronouns} onChange={() => setPronouns(value)} />
-            {pronounLabels[value]}
-          </label>)}
-        </fieldset>
+        <CrownbearerFields {...{ name, pronouns, setName, setPronouns, busy }} />
         <button className="e-button e-primary" type="submit" disabled={busy || !name.trim()}>Begin</button>
         {error && <button className="e-button" type="button" onClick={() => { setCandidate(undefined); setError(''); retry(n => n + 1) }}>Check story again</button>}
       </form> : error ? <button type="button" className="e-button" onClick={() => { setError(''); retry(n => n + 1) }}>Try again</button>

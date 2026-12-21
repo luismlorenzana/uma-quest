@@ -1,5 +1,5 @@
 import { canonTextOnlySpeaker, resolveDialogue, sameContent, sceneArt, sceneOf, wardrobeLook, type ArtCue, type CampaignInput, type Choices, type Command, type ContentRef, type Scene } from '@quest/domain/elarion'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { ArtView, ElarionPresentation, useArtPreload } from './ArtView'
 import { ElarionDialogue } from './ElarionDialogue'
 import { useCrownbearerWords } from './Crownbearer'
@@ -84,6 +84,15 @@ export function ConversationReplay({ input, scene, choices, close, outcome, art 
 export function ChapterReplay({ current, pinned, chapter, choices, close }: {
   current: LoadedRelease; pinned: ContentRef; chapter: string; choices: Choices; close: () => void
 }) {
+  return <SavedReplay current={current} pinned={pinned} close={close}>{release =>
+    <ConversationReplay input={release.input} scene={sceneOf(release.input, chapter)}
+      art={sceneArt(release.input, chapter)} choices={choices} close={close} />
+  }</SavedReplay>
+}
+
+export function SavedReplay({ current, pinned, close, children }: {
+  current: LoadedRelease; pinned: ContentRef; close: () => void; children: (release: LoadedRelease) => ReactNode
+}) {
   const [saved, setSaved] = useState<LoadedRelease>()
   const [failed, setFailed] = useState(false)
   const release = sameContent(current.ref, pinned) ? current : saved && sameContent(saved.ref, pinned) ? saved : undefined
@@ -97,6 +106,5 @@ export function ChapterReplay({ current, pinned, chapter, choices, close }: {
     <p role="status">{failed ? 'Saved episode unavailable' : 'Opening saved episode…'}</p>
     <button className="e-button" type="button" onClick={close}>Back to journal</button>
   </section>
-  return <ElarionPresentation release={release}><ConversationReplay input={release.input} scene={sceneOf(release.input, chapter)}
-    art={sceneArt(release.input, chapter)} choices={choices} close={close} /></ElarionPresentation>
+  return <ElarionPresentation release={release}>{children(release)}</ElarionPresentation>
 }

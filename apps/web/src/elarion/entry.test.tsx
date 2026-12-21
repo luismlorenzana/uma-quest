@@ -34,7 +34,7 @@ describe('the installed Quest entry', () => {
   it('has one story and sends former player and debug URLs to the title', () => {
     const html = renderToString(page('/'))
     expect(html).toMatch(/href="\/elarion"[^>]*>Play/)
-    expect(html).toContain('Profile and Settings')
+    expect(html).toMatch(/href="\/account"[^>]*>Settings/)
     expect(html).not.toMatch(/Flintmere|Concord|Test room|href="\/new"/)
     expect(routes[0]!.children!.map(row => row.path)).toEqual([undefined, 'elarion', 'account', 'album', '*'])
   })

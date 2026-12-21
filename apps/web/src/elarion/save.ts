@@ -88,6 +88,21 @@ export async function loadCanonProfile(account: string) {
   return profile
 }
 
+export function editCrownbearer(profile: Profile, identity: CrownbearerIdentity) {
+  const crownbearer = crownbearerIdentity(identity.name, identity.pronouns)
+  return canonDB.transaction('rw', canonDB.profiles, async () => {
+    const saved = await loadCanonProfile(profile.account)
+    if (!profile.crownbearer || !saved || !sameContent(saved.ref, profile.ref)
+      || saved.campaign.revision !== profile.campaign.revision) {
+      throw new Error('The save changed. Use Continue from Title to reload.')
+    }
+    if (saved.crownbearer?.name === crownbearer.name && saved.crownbearer.pronouns === crownbearer.pronouns) return saved
+    const updated = { ...saved, crownbearer, campaign: { ...saved.campaign, revision: saved.campaign.revision + 1 } }
+    await canonDB.profiles.put(updated)
+    return updated
+  })
+}
+
 export function snapshotOf(profile: Profile) {
   return canonSnapshot({
     schema: CANON_SAVE_SCHEMA, family: CANON_SAVE_FAMILY, crownbearer: profile.crownbearer,
