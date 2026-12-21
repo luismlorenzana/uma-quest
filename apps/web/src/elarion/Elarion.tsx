@@ -3,7 +3,7 @@ import { useAuth } from '@luismlorenzana/uma-kit/auth'
 import { TurnedStage, type StageLayout } from '@luismlorenzana/uma-stage'
 import {
   advancingDate, availableDistricts, kingdomOf, battleFor, campaignPosition, canEditLoadouts, canStart, COMPANY_IDS, currentEncounter, contactsOf, districtChapters, districtLedger, districtMap, districtOutcome, districtRoster, formationOf, GIFT_LABEL, PROJECT_IDS,
-  rosterSeason, sceneArt, sceneOf, TECHNIQUE_LABEL, TECHNIQUES, usesFord, wardrobeLook, WEAPON_LABEL, WEAPONS, type Campaign, type CampaignInput, type Command,
+  rosterSeason, sameContent, sceneArt, sceneOf, TECHNIQUE_LABEL, TECHNIQUES, usesFord, wardrobeLook, WEAPON_LABEL, WEAPONS, type Campaign, type CampaignInput, type Command,
   type District as DistrictData, type EncounterChapter, type Technique, type Weapon, type WorldEvidence,
 } from '@quest/domain/elarion'
 import { useEffect, useRef, useState } from 'react'
@@ -12,6 +12,7 @@ import { DistrictMapView } from './DistrictMapView'
 import { BattleView } from './BattleView'
 import { Conversation } from './Conversation'
 import { CrownwheelView } from './CrownwheelView'
+import { dateMemoryRef } from './date-memory'
 import { ContactCard, ContactConversation, FormationPicker } from './ContactsView'
 import { CanonEntry, type ExpeditionSession } from './CanonEntry'
 import { CanonMenu } from './CanonMenu'
@@ -60,13 +61,16 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
     const state = session.profile.campaign
     if (state.sister && advancingDate(state.sister.wheel)) return 'wheel'
     if (state.chapter || state.scene || state.battle || state.sister?.contacts?.active) return 'campaign'
+    if (state.sister?.wheel.booking) return 'wheel'
+    const origin = lastDateReturn(session)
+    if (origin && session.release.input.schema === 2 && origin.district !== session.release.input.canon?.hub.district) return 'map'
     return 'hub'
   })
   const [venue, setVenue] = useState<string>()
   const [dateActor, setDateActor] = useState<string>()
   const [mapFocus, setMapFocus] = useState(() => {
     const active = session.profile.campaign.sister?.contacts?.active
-    return active ? contactsOf(session.release.input)[active.contact]?.place : undefined
+    return active ? contactsOf(session.release.input)[active.contact]?.place : lastDateReturn(session)?.place
   })
   const campaign = profile.campaign
   const { input } = session.release
@@ -153,9 +157,10 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
     void saveExpeditionAction(profile, session.release, command, evidence).then(
       updated => {
         const prior = campaign.sister?.wheel.booking
-        if (prior?.origin && !updated.campaign.sister?.wheel.booking) {
+        if (prior?.origin && prior.phase !== 'booked' && !updated.campaign.sister?.wheel.booking
+          && updated.campaign.sister?.district === prior.origin.district) {
           setMapFocus(prior.origin.place)
-          setPage('hub')
+          setPage(prior.origin.district === canon?.hub.district ? 'hub' : 'map')
         }
         if (campaign.scene === canon?.opening && updated.campaign.read.includes(campaign.scene!)) setPage('hub')
         setProfile(updated)
@@ -221,11 +226,8 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
           </div>
         </section> : (page === 'wheel' || !!campaign.sister && advancingDate(campaign.sister.wheel)) ? <CrownwheelView {...panel} venue={venue} actor={dateActor} from={mapFocus}
           loadReplay={async (outcome, i) => {
-            const entries = profile.receipts.filter(receipt => receipt.kind === 'date' && receipt.result !== 'booked')
-            const exact = outcome.instance === undefined ? entries[i] : entries.find(receipt => receipt.kind === 'date' && receipt.instance === outcome.instance)
-            if (exact) return readCampaignRelease(exact.ref)
-            if (profile.receipts.some(receipt => receipt.kind === 'adoption')) throw new Error('Original date release unavailable')
-            return session.release
+            const ref = dateMemoryRef(profile, outcome, i)
+            return sameContent(ref, session.release.ref) ? session.release : readCampaignRelease(ref)
           }} />
         : page === 'kingdom' && kingdom ? <KingdomView {...panel} evidence={evidence}
           open={id => { setPage('campaign'); send({ kind: 'chapter', id }) }}
@@ -257,6 +259,14 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
     {menu && <CanonMenu session={{ profile, release: session.release }} initial={menu} sync={sync} update={setProfile}
       close={() => { returnFocus.current = true; setMenu(undefined) }} />}
   </Crownbearer>
+}
+
+function lastDateReturn({ profile }: ExpeditionSession) {
+  const receipt = profile.receipts.at(-1)
+  const outcome = profile.campaign.sister?.wheel.history.at(-1)
+  if (receipt?.kind === 'date' && receipt.result !== 'booked' && receipt.revision === profile.campaign.revision
+    && outcome?.origin && outcome.attended !== false && outcome.instance === receipt.instance
+    && outcome.origin.district === profile.campaign.sister?.district) return outcome.origin
 }
 
 type PanelProps = { input: CampaignInput; campaign: Campaign; send: (command: Command) => void }

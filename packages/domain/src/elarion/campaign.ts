@@ -1,7 +1,7 @@
 import { chapterGateOpen, chapterNeeds, type WorldEvidence } from './kingdom'
 import { applyAction, FIGHT_VERSION, OBJECTIVE, startBattle, TECHNIQUES, WEAPONS, type Action, type Battle, type BattleInput, type Loadout } from './battle'
 import { advancingDate, applySocial, spendVow, VOW_MAX, type Bonds, type Crownwheel, type SocialCommand } from './crownwheel'
-import { campaignPosition } from './presentation'
+import { campaignPosition, districtMap } from './presentation'
 import { stepDialogue, type DialogueCommand } from './dialogue'
 import { applyContact, contactAtHost, courtshipAccepted, districtRoster, formationOf, type ContactCommand, type ContactState } from './contacts'
 import { availableDistricts, relationshipOf, sceneOf, type CampaignInput, type Company, type EncounterChapter, type Project, type RelationshipAccess } from './input'
@@ -71,8 +71,9 @@ export function socialContext(input: CampaignInput, c: Campaign) {
   const contacts = c.sister.contacts
   const contactCourtships = new Set(Object.keys(contacts?.records ?? {}).filter(id => courtshipAccepted(contacts, id)))
   const position = campaignPosition(input, c)
+  const hubPlace = position.district === input.canon?.hub.district && c.sister.hubPlace
   return { ...c.sister, seatActors: input.seats, choices: c.choices, done: [...c.read, ...c.completed], contactCourtships,
-    districts: availableDistricts(input, c), location: { place: position.place, places: Object.keys(position.map.places) },
+    districts: availableDistricts(input, c), location: { place: hubPlace || position.place, places: Object.keys(position.map.places) },
     revision: c.revision, restDaysOnly: !!input.canon, busy: c.battle ? 'Resume the battle' : c.scene || contacts?.active ? 'Finish the conversation'
       : c.chapter ? 'Return to the itinerary' : undefined }
 }
@@ -356,7 +357,15 @@ function transition(input: CampaignInput, c: Campaign, command: Command, evidenc
       const context = socialContext(input, c)
       if (!idle || !c.sister || input.schema !== 2 || !context) return c
       const next = applySocial(input.crownwheel, context, command)
-      return next ? { ...c, sister: { ...c.sister, ...next } } : c
+      if (!next) return c
+      const booking = c.sister.wheel.booking
+      const origin = input.canon && booking?.phase !== 'booked' && !next.wheel.booking ? booking?.origin : undefined
+      const returnTo = origin && context.districts.includes(origin.district)
+        && Object.hasOwn(districtMap(input, origin.district).places, origin.place) ? origin : undefined
+      return { ...c, sister: { ...c.sister, ...next, ...(returnTo && {
+        district: returnTo.district,
+        ...(returnTo.district === input.canon?.hub.district && { hubPlace: returnTo.place }),
+      }) } }
     }
     case 'visit-hub': {
       if (!c.sister || !idle || !socialIdle || input.schema !== 2 || !input.canon) return c
