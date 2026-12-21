@@ -101,12 +101,12 @@ async function expectSelection(store: ElarionStorage, expected: Selection) {
   if (!sameSelection(observed, expected)) throw new Error('Elarion selection or generation changed')
 }
 
-function readRelease(ref: AuthoredRef, read: ObjectReader) {
+export function readVerifiedCampaign(ref: AuthoredRef, read: ObjectReader) {
   return readAuthoredCampaign(ref, async file => json(await verified(read, file)))
 }
 
 async function checkedClosure(ref: AuthoredRef, read: ObjectReader, candidate: boolean) {
-  const release = await readRelease(ref, read)
+  const release = await readVerifiedCampaign(ref, read)
   const media = candidate ? publishableArtFiles(release.input) : artFiles(release.input).filter(file => !isRetiredQuestArt(file.sha256))
   for (const file of media) await verified(read, file)
   return { files: [...media, release.manifest.campaign, release.ref.manifest], media,
@@ -166,7 +166,7 @@ export async function stageHostedRelease(
 async function catalogOf(store: ElarionStorage, selected: CampaignSelection | null): Promise<CampaignCatalog> {
   if (!selected) return { schema: 2, kingdoms: [] }
   if ('schema' in selected) return selected
-  const kingdom = kingdomOf((await readRelease(selected, path => store.read(path))).input)?.id
+  const kingdom = kingdomOf((await readVerifiedCampaign(selected, path => store.read(path))).input)?.id
   return kingdom ? { schema: 2, kingdoms: [{ kingdom, ref: selected }] } : { schema: 2, kingdoms: [], legacy: selected }
 }
 

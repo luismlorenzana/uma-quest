@@ -7,7 +7,7 @@ export function Title() {
   const [saved, setSaved] = useState(false)
   useEffect(() => {
     let current = true
-    void import('../elarion/save').then(({ loadCanonProfile }) => loadCanonProfile(account)).then(profile => {
+    void import('../elarion/canon-cloud').then(({ recoverCanonProfile }) => recoverCanonProfile(account)).then(profile => {
       if (current) setSaved(!!profile)
     }, () => { if (current) setSaved(false) })
     return () => { current = false }

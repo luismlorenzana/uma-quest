@@ -1,7 +1,7 @@
 import { contactsOf } from './contacts'
 import type { Dialogue } from './dialogue'
 import type { CampaignInput } from './input'
-import { dateArtAt, districtMap } from './presentation'
+import { dateArtAt, districtMap, sceneArt } from './presentation'
 
 function speakers(steps: readonly Dialogue[]): string[] {
   return steps.flatMap(step => 'choice' in step ? step.options.flatMap(option => speakers(option.then))
@@ -28,10 +28,11 @@ export function presentationReview(input: CampaignInput) {
     if (!presentation?.actors?.[actor]?.field && !looks.some(look => look.field)) silhouettes.push('field/' + actor)
     if (!presentation?.actors?.[actor]?.combat && !looks.some(look => look.combat)) silhouettes.push('battle/' + actor)
   }
-  const sceneIds = new Set(Object.values(input.chapters).flatMap(chapter => chapter.kind === 'scene' ? [chapter.scene] : []))
-  for (const id of sceneIds) {
+  for (const [chapterId, chapter] of Object.entries(input.chapters)) {
+    if (chapter.kind !== 'scene') continue
+    const id = chapter.scene
     for (const actor of speakers(input.scenes[id]!.steps)) requirePortrait(actor, 'scene/' + id)
-    background('scene/' + id, presentation?.scenes?.[id]?.splash)
+    background('scene/' + id, sceneArt(input, chapterId)?.splash)
   }
   for (const [id, contact] of Object.entries(contactsOf(input))) {
     const events = { introduction: contact.introduction, recruitment: contact.recruitment,

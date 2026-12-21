@@ -128,6 +128,7 @@
   image-rendering: pixelated;
 }
 .e-map-backdrop { opacity: .62; }
+.e-map-board[data-illustrated="true"] .e-map-backdrop { opacity: 1; image-rendering: auto; object-fit: contain; }
 .e-road { position: absolute; display: block; height: 0; border-top: 2px solid #e9c792; transform-origin: left; opacity: .85; }
 .e-road[data-locked="true"] { border-top-style: dashed; opacity: .5; }
 .e-pin {

@@ -9,7 +9,7 @@ describe('the private content allowlist', () => {
     for (const ok of ['traveler-keys/index.json', `traveler-keys/sets/106801.${h}.json`, 'story/index.json', `story/cast.${h}.json`, `story/opening.${h}.json`,
       `story/world.${h}.json`, `story/chapters/1068-1.${h}.json`]) expect(allowed(ok), ok).toBe(true)
     const digest = h.repeat(4)
-    for (const ok of ['wardrobe/index.json', 'concord-art/index.json', `concord-art/files/${digest}.webp`, 'elarion/index.json', `elarion/releases/orchard-v1.${digest}.json`, `elarion/files/campaign.${digest}.json`,
+    for (const ok of ['wardrobe/index.json', 'concord-art/index.json', `concord-art/files/${digest}.webp`, 'elarion/index.json', 'elarion/canon/index.json', `elarion/releases/orchard-v1.${digest}.json`, `elarion/files/campaign.${digest}.json`,
       `elarion/art/field-set.${digest}.json`, `elarion/art/field-page.${digest}.webp`]) {
       expect(allowed(ok), ok).toBe(true)
     }

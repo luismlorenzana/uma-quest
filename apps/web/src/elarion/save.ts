@@ -1,20 +1,10 @@
 import Dexie, { type Table } from 'dexie'
 import {
-  applyCommand, completedKingdom, crownbearerIdentity, districtLedger, kingdomOf, newCampaign, relationshipOf, resumeCampaign, sameContent, SAVE_VERSION, SISTER_SAVE_VERSION, type Campaign, type Command, type ContentRef, type CrownbearerIdentity, type LegacyCampaign, type RelationshipScene, type WorldEvidence,
+  applyCommand, CANON_SAVE_FAMILY, CANON_SAVE_SCHEMA, canonSnapshot, checkCanonCheckpoint, completedKingdom, crownbearerIdentity, districtLedger, kingdomOf, newCampaign, relationshipOf, resumeCampaign, sameContent, SAVE_VERSION, SISTER_SAVE_VERSION, type Campaign, type CampaignReceipt, type CanonSaveEnvelope, type CanonSnapshot, type Command, type ContentRef, type CrownbearerIdentity, type LegacyCampaign, type WorldEvidence,
 } from '@quest/domain/elarion'
 import { adoptionOf, isCanonRelease, readCampaignRelease, readCanonCampaign, type ElarionFiles, type LoadedRelease } from './pack'
 
-type Receipt = { revision: number; ref: ContentRef } & (
-  | { kind: 'choice'; choice: string; option: string }
-  | { kind: 'cost'; item: string; provisions: number; district?: string }
-  | { kind: 'battle'; chapter: string; result: 'victory' | 'defeat'; provisions: number; awards?: Record<string, number> }
-  | { kind: 'date'; date: string; venue: string; day: number; instance?: number; result: 'booked' | 'completed' | 'declined' }
-  | { kind: 'contact'; contact: string; event: string; outcome: 'read' | 'accepted' | 'declined' }
-  | { kind: 'chapter'; chapter: string }
-  | { kind: 'relationship'; chapter: string; actor: string; episode: RelationshipScene['kind'] }
-  | { kind: 'departure'; chapter: string; district: string; vowSpent: Record<string, number> }
-  | { kind: 'adoption'; previous: ContentRef }
-)
+type Receipt = CampaignReceipt
 
 export type Profile = {
   account: string
@@ -24,6 +14,7 @@ export type Profile = {
   campaign: Campaign
   receipts: Receipt[]
   crownbearer?: CrownbearerIdentity
+  cloud?: { revision: number; campaignRevision: number }
   restoredFrom?: { id: string; revision: number }
   finaleClaim?: { rite: string; ending: string }
 }
@@ -95,6 +86,44 @@ export async function loadCanonProfile(account: string) {
   if (!profile.crownbearer) throw new Error('This Crownbearer save is unavailable.')
   crownbearerIdentity(profile.crownbearer.name, profile.crownbearer.pronouns)
   return profile
+}
+
+export function snapshotOf(profile: Profile) {
+  return canonSnapshot({
+    schema: CANON_SAVE_SCHEMA, family: CANON_SAVE_FAMILY, crownbearer: profile.crownbearer,
+    ref: profile.ref, campaign: profile.campaign, receipts: profile.receipts,
+  })
+}
+
+export async function restoreCanonCloud(account: string, envelope: CanonSaveEnvelope, observed: Profile | null, files?: ElarionFiles) {
+  const snapshot = envelope.snapshot
+  if (!snapshot) return observed
+  const release = await readCampaignRelease(snapshot.ref, files)
+  if (!isCanonRelease(release)) throw new Error('The saved canon release is unavailable.')
+  checkCanonCheckpoint(snapshot, release.input)
+  return canonDB.transaction('rw', canonDB.profiles, async () => {
+    const existing = await loadCanonProfile(account)
+    if (!sameProfileRevision(existing, observed)) return existing
+    if (existing && existing.cloud?.campaignRevision !== existing.campaign.revision) return existing
+    const restored: Profile = { account, id: CANON_PROFILE, name: release.input.name, ref: snapshot.ref,
+      campaign: snapshot.campaign, receipts: snapshot.receipts, crownbearer: snapshot.crownbearer,
+      cloud: { revision: envelope.revision, campaignRevision: snapshot.campaign.revision } }
+    await canonDB.profiles.put(restored)
+    return restored
+  })
+}
+
+function sameProfileRevision(a: Profile | null, b: Profile | null) {
+  if (!a || !b) return a === b
+  return a.campaign.revision === b.campaign.revision && a.cloud?.revision === b.cloud?.revision && sameContent(a.ref, b.ref)
+}
+
+export async function acknowledgeCanonCloud(account: string, base: number, acknowledged: number, snapshot: CanonSnapshot) {
+  return canonDB.transaction('rw', canonDB.profiles, async () => {
+    const current = await loadCanonProfile(account)
+    if (!current || (current.cloud?.revision ?? 0) !== base || current.campaign.revision < snapshot.campaign.revision) return
+    await canonDB.profiles.put({ ...current, cloud: { revision: acknowledged, campaignRevision: snapshot.campaign.revision } })
+  })
 }
 
 export async function startCanonProfile(account: string, expected: ContentRef, identity: CrownbearerIdentity, files?: ElarionFiles) {

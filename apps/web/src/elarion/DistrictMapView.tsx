@@ -21,6 +21,8 @@ const episodeNames = { ending: 'Personal ending', friendship: 'Friendship', foll
 
 export function DistrictMapView({ input, campaign, position, evidence, send, openVenue, openDates, resumeBattle, initialSelection, onSelect }: Props) {
   const { district, place, map } = position
+  const backdrop = map.backdrop && input.presentation?.files?.[map.backdrop]
+  const ratio = backdrop && backdrop.width && backdrop.height ? backdrop.width / backdrop.height : 2
   const [selection, select] = useState(initialSelection && Object.hasOwn(map.places, initialSelection) ? initialSelection : place)
   const routes = mapRoutes(input, campaign, map, evidence)
   const locations = Object.entries(map.places)
@@ -54,13 +56,13 @@ export function DistrictMapView({ input, campaign, position, evidence, send, ope
       <div className="e-bar e-map-heading"><h2>{title}</h2>
         {campaign.battle && <span className="e-place-tag">Fight · {position.location}</span>}
       </div>
-      <div className="e-map-board">
+      <div className="e-map-board" data-illustrated={!!backdrop} style={{ aspectRatio: ratio }}>
         <ArtView binding={map.backdrop} className="e-map-backdrop" />
         {map.roads.map(([from, to]) => {
           const a = map.places[from]!
           const b = map.places[to]!
           const x = b.x - a.x
-          const y = (b.y - a.y) / 2
+          const y = (b.y - a.y) / ratio
           const near = routes.filter(route => route.place === from || route.place === to)
           const closed = near.length > 0 && near.every(route => route.status === 'locked')
           return <span aria-hidden="true" key={from + ':' + to} className="e-road" data-locked={closed}
@@ -81,8 +83,11 @@ export function DistrictMapView({ input, campaign, position, evidence, send, ope
       {selection === place && <p aria-live="polite">{campaign.battle ? 'Fight in progress' : 'Current checkpoint'}</p>}
       {resumeBattle && selection === place && <button className="e-button e-primary" type="button" onClick={resumeBattle}>Resume battle</button>}
       <div className="e-map-party" aria-label="District party">
-        {partyOf(input, input.districts[district]!).map(actor => <ArtView key={actor.id}
-          binding={wardrobeLook(input.presentation, actor.id, undefined, rosterSeason(campaign)).field} className="e-map-figure" fallback />)}
+        {partyOf(input, input.districts[district]!).map(actor => {
+          const look = wardrobeLook(input.presentation, actor.id, undefined, rosterSeason(campaign))
+          return <ArtView key={actor.id} binding={look.field ?? look.portrait} backup={look.portraitAlternates}
+            className="e-map-figure" fallback />
+        })}
       </div>
       {!campaign.battle && Object.entries(contactsOf(input)).filter(([id, contact]) => (!focusedContact || id === focusedContact) && contact.district === district && contact.place === selection && contactAtHost(input, campaign, contact))
         .map(([id, contact]) => <ContactCard key={id} {...{ input, campaign, send, id, contact, openDates }} />)}

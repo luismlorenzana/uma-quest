@@ -2,9 +2,11 @@ import 'fake-indexeddb/auto'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { applyCommand, crownbearerIdentity, crownbearerWords, districtMap, ELARION_CANON_POINTER, newCampaign,
-  parseCampaignInput, readyChapters, resolveDialogue, sceneOf, TWO_BANKS_V1, type CampaignInput, type Command } from '@quest/domain/elarion'
+  parseCampaignInput, readyChapters, resolveDialogue, sceneOf, TWO_BANKS_V1, type CampaignInput, type CanonSaveEnvelope, type Command } from '@quest/domain/elarion'
 import { describe, expect, it } from 'vitest'
 import { Crownbearer } from './Crownbearer'
+import { ApiError } from '../api/client'
+import { recoverCanonProfile, syncCanonProfile, type CanonCloud } from './canon-cloud'
 import { Conversation } from './Conversation'
 import { Expedition } from './Elarion'
 import { openFlintmere } from './fixture-releases'
@@ -139,6 +141,36 @@ describe('the canon player family', () => {
     act({ kind: 'start' })
     expect(state.sister!.wheel).toEqual(settled)
     expect(state.battle?.input.preparation?.vows.fern).toEqual({ rank: 1, vow: 100 })
+  })
+
+  it('restores a connected device to the exact pinned line and retains a conflicting local copy', async () => {
+    const source = contentSource()
+    const ref = source.stage('market-cloud', input)
+    source.objects.set(ELARION_CANON_POINTER, pointer(ref))
+    let envelope: CanonSaveEnvelope = { revision: 0, snapshot: null }
+    const remote: CanonCloud = {
+      load: async () => envelope,
+      async put(base, snapshot) {
+        if (base !== envelope.revision) throw new ApiError('/api/elarion/save', 409, { current: envelope })
+        envelope = { revision: base + 1, snapshot }
+        return envelope
+      },
+    }
+    const started = await startCanonProfile('canon-cloud-original', ref, identity, source.client)
+    await saveExpeditionAction(started.profile, started.release, { kind: 'next' })
+    expect(await syncCanonProfile('canon-cloud-original', remote)).toBe('saved')
+    const second = (await recoverCanonProfile('canon-cloud-second', remote, source.client))!
+    expect(second.ref).toEqual(ref)
+    expect(second.campaign).toMatchObject({ scene: opening, cursor: 1 })
+    expect(second.crownbearer).toEqual(identity)
+    const choice = await saveExpeditionAction(second, started.release, { kind: 'choose', id: 'cup', option: 'wait' })
+    expect(await syncCanonProfile('canon-cloud-second', remote)).toBe('saved')
+    const original = (await loadCanonProfile('canon-cloud-original'))!
+    const diverted = await saveExpeditionAction(original, started.release, { kind: 'choose', id: 'cup', option: 'hold' })
+    expect(await syncCanonProfile('canon-cloud-original', remote)).toBe('conflict')
+    const retained = await recoverCanonProfile('canon-cloud-original', remote, source.client)
+    expect(retained?.campaign).toEqual(diverted.campaign)
+    expect(envelope.snapshot?.campaign).toEqual(choice.campaign)
   })
 
   it('substitutes the approved token forms without expanding tokens inside a player name', () => {

@@ -2,7 +2,8 @@ import { crownbearerIdentity, PLAYER_PRONOUNS, type CrownbearerIdentity } from '
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { isCanonRelease, readCampaignRelease, readCanonCampaign, type LoadedRelease } from './pack'
-import { loadCanonProfile, startCanonProfile, type Profile } from './save'
+import { recoverCanonProfile } from './canon-cloud'
+import { startCanonProfile, type Profile } from './save'
 
 export type ExpeditionSession = { profile: Profile; release: LoadedRelease }
 
@@ -20,7 +21,7 @@ export function CanonEntry({ account, open }: { account: string; open: (session:
   useEffect(() => {
     let active = true
     async function check() {
-      const saved = await loadCanonProfile(account)
+      const saved = await recoverCanonProfile(account)
       if (!saved) {
         const release = await readCanonCampaign()
         if (active) setCandidate(release)

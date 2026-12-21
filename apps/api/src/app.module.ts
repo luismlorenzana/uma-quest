@@ -7,6 +7,7 @@ import { QUEST_WARDROBE_INDEX } from '@quest/domain/quest-wardrobe'
 import { Module } from '@nestjs/common'
 import { ConfigModule, ConfigService } from '@nestjs/config'
 import { HealthController } from './health.controller'
+import { CanonSaveModule } from './elarion/canon-save.module'
 import { MeasurementsModule } from './measurements/measurements.module'
 import { SaveModule } from './save/save.module'
 import { FarmCheckController, httpPost, metadataToken, POSTER, TOKEN_SOURCE } from './farm-check.controller'
@@ -45,6 +46,7 @@ export const PACK_ALLOW = [
       allow: PACK_ALLOW,
     }),
     SaveModule,
+    CanonSaveModule,
     MeasurementsModule,
   ],
   controllers: [HealthController, FarmCheckController],

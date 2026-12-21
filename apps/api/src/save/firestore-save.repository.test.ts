@@ -2,6 +2,8 @@
 // the save stored as JSON text, a backup before a newer version replaces a stored one, and the rescue. Invented data only.
 import { newSave, SAVE_VERSION, touched, type Save } from '@quest/domain'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { CANON_SAVE_FAMILY, CANON_SAVE_SCHEMA, canonSnapshot, newCampaign, TWO_BANKS_V1 } from '@quest/domain/elarion'
+import { CanonSaveConflict, FirestoreCanonSaveRepository } from '../elarion/canon-save.repository'
 import { FirestoreSaveRepository } from './firestore-save.repository'
 import { RevisionConflict } from './save.repository'
 
@@ -27,6 +29,35 @@ vi.mock('firebase-admin/firestore', () => {
     getFirestore: (_app: unknown, database: string) => { databases.push(database); return db },
     FieldValue: { serverTimestamp: () => SERVER_TIME },
   }
+})
+
+describe('the canon Firestore namespace', () => {
+  it('keeps canon uploads transactional and outside the retired saves collection', async () => {
+    store.clear()
+    databases.length = 0
+    const retired = { revision: 12, save: '{ "retired": true }' }
+    store.set('saves/u', retired)
+    if (TWO_BANKS_V1.schema !== 2) throw new Error('Expected the invented sister pair')
+    const sha256 = 'f'.repeat(64)
+    const snapshot = canonSnapshot({
+      schema: CANON_SAVE_SCHEMA, family: CANON_SAVE_FAMILY, crownbearer: { name: 'Aven', pronouns: 'they' },
+      ref: { kind: 'authored', release: 'fixture-canon', manifest: { path: 'elarion/releases/fixture-canon.' + sha256 + '.json', sha256, bytes: 10 } },
+      campaign: newCampaign({ ...TWO_BANKS_V1, canon: { opening: 'river-plan', hub: { district: 'river', place: 'village', venue: 'hub' } } }),
+      receipts: [],
+    })
+    const first = new FirestoreCanonSaveRepository('quest')
+    expect(await first.load('u')).toEqual({ revision: 0, snapshot: null })
+    expect(await first.put('u', 0, snapshot)).toEqual({ revision: 1, snapshot })
+    const second = new FirestoreCanonSaveRepository('quest')
+    expect(await second.load('u')).toEqual({ revision: 1, snapshot })
+    expect(await second.load('v')).toEqual({ revision: 0, snapshot: null })
+    const advanced = { ...snapshot, campaign: { ...snapshot.campaign, revision: 1 } }
+    await expect(second.put('u', 0, advanced)).rejects.toBeInstanceOf(CanonSaveConflict)
+    expect(await second.put('u', 1, advanced)).toEqual({ revision: 2, snapshot: advanced })
+    expect(store.get('saves/u')).toEqual(retired)
+    expect([...store.keys()].sort()).toEqual(['canonSaves/u', 'saves/u'])
+    expect(databases).toEqual(['quest', 'quest'])
+  })
 })
 
 const T0 = '2026-11-08T12:00:00.000Z'

@@ -16,6 +16,7 @@ import { CrownwheelView } from './CrownwheelView'
 import { ContactCard, ContactConversation, FormationPicker } from './ContactsView'
 import { CanonEntry, type ExpeditionSession } from './CanonEntry'
 import { Crownbearer } from './Crownbearer'
+import { syncCanonProfile } from './canon-cloud'
 import { adoptRelease, readWorldEvidence, saveExpeditionAction } from './save'
 import { isCanonRelease, readCampaignRelease, readCanonCampaign } from './pack'
 import { KingdomView } from './KingdomView'
@@ -42,6 +43,12 @@ function ElarionScreen({ account, layout }: { account: string; layout: StageLayo
 export function Expedition({ session, update }: { session: ExpeditionSession; update: (session: ExpeditionSession) => void }) {
   const [profile, setProfile] = useState(session.profile)
   const [error, setError] = useState('')
+  useEffect(() => {
+    const sync = () => { void syncCanonProfile(profile.account).catch(() => undefined) }
+    sync()
+    window.addEventListener('online', sync)
+    return () => window.removeEventListener('online', sync)
+  }, [profile.account, profile.campaign.revision])
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
@@ -202,9 +209,12 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
             openVenue={id => { openCalendar(); setVenue(id) }} openDates={openCalendar} />
           <div className="e-actions e-chapter-door">
             {(campaign.chapter || !canon.hub.road || hubAnchor === canon.hub.road) &&
-              <button type="button" className="e-button e-primary" onClick={() => campaign.chapter ? setPage('campaign') : openChapters(true)}>
-                {campaign.chapter ? 'Continue chapter' : lead ? districtMap(input, lead.district).places[lead.place]!.name : 'Take the road'}
-              </button>}
+              <div>
+                {lead?.objective && !campaign.chapter && <p>{lead.objective}</p>}
+                <button type="button" className="e-button e-primary" onClick={() => campaign.chapter ? setPage('campaign') : openChapters(true)}>
+                  {campaign.chapter ? 'Continue chapter' : lead ? 'Set out for ' + districtMap(input, lead.district).places[lead.place]!.name : 'Take the road'}
+                </button>
+              </div>}
             <button type="button" className="e-button" onClick={() => { setReplay(null); setPage('journal') }}>Journal</button>
             {!campaign.chapter && <button type="button" className="e-button" onClick={() => void checkChapters()}>Check for chapters</button>}
           </div>
@@ -294,6 +304,7 @@ function ChapterPicker({ input, campaign, send }: PanelProps) {
 function Party({ input, campaign, send, district }: PanelProps & { district: string }) {
   const editable = canEditLoadouts(input, campaign)
   return <section><h2>Heroines</h2><div className="e-party-loadout">
+    {!districtRoster(input, campaign, district).length && <p>Meet the fives on the road.</p>}
     {districtRoster(input, campaign, district).map(a => {
       const loadout = campaign.loadouts[a.id] ?? a
       const bond = campaign.sister?.bonds[a.id]

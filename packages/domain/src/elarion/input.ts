@@ -24,7 +24,7 @@ export type District = {
 }
 export type Seat = { actor: string; battle?: Omit<Ally, 'id' | 'name'> }
 export type CampaignWave = { districts: readonly [string, string]; after: readonly string[] }
-export type ChapterLead = { district: string; place: string }
+export type ChapterLead = { district: string; place: string; objective?: string }
 export type CanonEntry = {
   opening: string
   hub: { district: string; place: string; venue: string; road?: string }

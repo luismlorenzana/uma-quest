@@ -842,7 +842,8 @@ function checkCanonEntry(input: Extract<CampaignInput, { schema: 2 }>, graph: Re
     if (!choice) fail(path + '.choice', 'expected a choice in the prologue')
     for (const [option, value] of entries(recommendation.destinations, path + '.destinations', 1, 12)) {
       oneOf(option, choice, path + '.option')
-      const target = object(value, path + '.destination', ['district', 'place'])
+      const target = object(value, path + '.destination', ['district', 'place', 'objective'])
+      if (target.objective !== undefined) text(target.objective, path + '.objective')
       const destination = link(input.districts, target.district, path + '.district')
       if (destination === district || !availableDistricts(input, { read: [id] }).includes(destination)) {
         fail(path, 'the recommended district must be open after the prologue')

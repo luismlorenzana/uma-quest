@@ -86,7 +86,12 @@ export function battleWardrobe(presentation: Presentation | undefined, actor: st
 
 export function sceneArt(input: CampaignInput, chapter: string) {
   const step = input.chapters[chapter]
-  return step?.kind === 'scene' ? input.presentation?.scenes?.[step.scene] : undefined
+  const cue = step?.kind === 'scene' ? input.presentation?.scenes?.[step.scene] : undefined
+  const canon = input.schema === 2 ? input.canon : undefined
+  if (cue?.splash || !canon || chapter !== canon.opening) return cue
+  const { district, place } = canon.hub
+  const splash = input.presentation?.maps?.[district]?.places[place]?.image
+  return splash ? { ...cue, splash } : cue
 }
 
 export function artFiles(input: CampaignInput): readonly PackFile[] {
