@@ -33,6 +33,8 @@ The **Two Banks** fixture has two sister districts. Switch the active party abov
 
 In **Juniper of Alder Ford**, select a contact at her map location. Finish the introduction to begin her recruitment route. A successful invitation adds a reserve to the local roster. The **Formation** control can place that recruit in an authored encounter slot before departure. Follow-up conversations earn Friendship once each. A separate agreement to court opens the contact’s date routes at their unlocked venues. Repeat chats and Journal playback leave Friendship, Vow and provisions as they were. [Recruitment and courtship](technical/elarion-contacts.md)
 
+In Canon, choosing **Later** at a fixed-seat heroine’s courtship invitation leaves the chapter complete. Back in her district, **Heroines → Revisit courtship** opens the invitation on its own. Asking again leaves Crownwheel, rank, Vow and chapter rewards intact. An affirmative answer opens the normal date eligibility checks.
+
 When a release includes rank scenes or personal endings, the district map and kingdom itinerary open them after the heroine reaches the authored rank and meets any required date, choice, or chapter conditions. Personal endings stay available after the expedition’s campaign closes. The Journal replays them on their recorded release. [Relationship scenes and ending conditions](technical/elarion-contacts.md#rank-scenes-and-personal-endings)
 
 A kingdom expedition can open up to four pairs in order. Both returns from a pair open the next pair. Earlier district routes and ledgers stay available. A guest with a fixed seat in a later pair takes that seat when her pair opens. Her journal, courtship decisions, rank and Vow follow her, and she leaves the host party’s reserve and formation options.

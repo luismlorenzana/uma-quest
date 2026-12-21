@@ -2,7 +2,7 @@ import { chapterGateOpen, chapterNeeds, type WorldEvidence } from './kingdom'
 import { applyAction, FIGHT_VERSION, OBJECTIVE, startBattle, TECHNIQUES, WEAPONS, type Action, type Battle, type BattleInput, type Loadout } from './battle'
 import { advancingDate, applySocial, spendVow, VOW_MAX, type Bonds, type Crownwheel, type SocialCommand } from './crownwheel'
 import { campaignPosition, districtMap } from './presentation'
-import { stepDialogue, type DialogueCommand } from './dialogue'
+import { resolveDialogue, stepDialogue, type DialogueCommand } from './dialogue'
 import { applyContact, contactAtHost, courtshipAccepted, districtRoster, formationOf, type ContactCommand, type ContactState } from './contacts'
 import { availableDistricts, relationshipOf, sceneOf, type CampaignInput, type Company, type EncounterChapter, type Project, type RelationshipAccess } from './input'
 
@@ -84,7 +84,7 @@ export type Command =
   | { kind: 'select-district'; district: string }
   | { kind: 'visit-hub'; place: string }
   | { kind: 'itinerary' }
-  | { kind: 'opening' | 'chapter'; id: string }
+  | { kind: 'opening' | 'chapter' | 'revisit-courtship'; id: string }
   | DialogueCommand
   | ContactCommand
   | { kind: 'loadout'; id: string; loadout: Loadout }
@@ -178,6 +178,32 @@ export function districtChapters(input: CampaignInput, c: Campaign, evidence?: W
   })
 }
 
+/** A read chapter can reopen only its terminal, explicitly deferred date-consent choice. */
+export function deferredCourtship(input: CampaignInput, campaign: Campaign, id: string) {
+  if (input.schema !== 2 || !input.canon || !campaign.sister || !campaign.read.includes(id)
+    || campaign.chapter || campaign.scene || campaign.battle || campaign.sister.contacts?.active
+    || advancingDate(campaign.sister.wheel)) return
+  const chapter = input.chapters[id]
+  if (chapter?.kind !== 'scene' || chapter.district !== campaign.sister.district
+    || !availableDistricts(input, campaign).includes(chapter.district)
+    || !chapterNeeds(input, id).every(need => campaign.read.includes(need) || campaign.completed.includes(need))) return
+  const steps = sceneOf(input, id).steps
+  const invitation = steps.at(-1)
+  if (!invitation || !('choice' in invitation) || campaign.choices[invitation.choice] !== 'later'
+    || !invitation.options.some(option => option.id === 'later')
+    || !invitation.options.every(option => option.then.every(page => 'text' in page))) return
+  const fixed = input.districts[chapter.district]!.seats
+  const partners = new Set(Object.values(input.crownwheel.dates)
+    .filter(({ seat, consent, requires }) => fixed.includes(seat) && requires.includes(id)
+      && 'choice' in consent && consent.choice === invitation.choice && consent.option !== 'later'
+      && invitation.options.some(option => option.id === consent.option))
+    .map(route => input.seats[route.seat]!.actor))
+  const actor = partners.values().next().value
+  if (!actor || partners.size !== 1) return
+  const cursor = resolveDialogue(steps, campaign.choices).findIndex(beat => 'choice' in beat && beat.choice === invitation.choice)
+  if (cursor >= 0) return { actor, cursor }
+}
+
 function openChapter(input: CampaignInput, c: Campaign, id: string): Campaign {
   const chapter = input.chapters[id]!
   if (chapter.kind === 'scene') return { ...c, phase: 'scene', chapter: id, scene: id, cursor: 0 }
@@ -217,6 +243,7 @@ function play(input: CampaignInput, c: Campaign, command: DialogueCommand): Camp
   if (!next) return c
   const progress = { ...c, ...next.progress }
   if (!next.finished) return progress
+  if (c.read.includes(scene)) return advance(input, progress)
   const read = { ...progress, read: [...progress.read, scene] }
   return advance(input, c.sister && !relationshipOf(input, scene)
     ? updateLedger(read, input.chapters[scene]!.district, { checkpoint: scene }) : read)
@@ -377,6 +404,10 @@ function transition(input: CampaignInput, c: Campaign, command: Command, evidenc
       return c.sister && idle && socialIdle && command.district !== district && availableDistricts(input, c).includes(command.district)
         ? advance(input, { ...c, sister: { ...c.sister, district: command.district } }) : c
     case 'itinerary': return c.sister && idle && c.chapter ? advance(input, c) : c
+    case 'revisit-courtship': {
+      const invitation = deferredCourtship(input, c, command.id)
+      return invitation ? { ...openChapter(input, c, command.id), cursor: invitation.cursor } : c
+    }
     case 'opening': case 'chapter':
       return socialIdle && (c.phase === 'openings' || c.phase === 'chapters' || (c.phase === 'complete' && relationshipOf(input, command.id)))
         && districtChapters(input, c, evidence).includes(command.id)

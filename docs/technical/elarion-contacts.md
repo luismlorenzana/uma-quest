@@ -11,6 +11,12 @@ Open **Title → Elarion → Juniper of Alder Ford · Fixture · v1**. The fixtu
 
 Use **‹ Campaigns** during a conversation or fight and reopen the same expedition to resume. The Journal replays the recorded conversation branch and final decision. Replay and routine visits grant no additional progress.
 
+## Canon fixed-seat courtship
+
+A finished district chapter can leave a fixed heroine’s invitation open for another visit. The chapter’s final choice carries the authored Later reply and the consent option used by her date route. After choosing Later, return to her district and open **Heroines → Revisit courtship**. The reader starts at that choice and plays the selected reply. The original chapter stays complete. Earlier choices and the district checkpoint stay as recorded.
+
+A return visit leaves party and contact records, battle results, rank, Vow and Crownwheel unchanged. The native date requirements still apply after an affirmative reply. The Journal preserves the branch recorded at the original chapter completion.
+
 ## Campaign input
 
 Schema 2 can include a `contacts` table keyed by stable contact ID. Omit it in releases without recruitment. Dialogue uses the existing page, choice, reply and condition format. Within a contact conversation, conditions reference earlier guaranteed choices in that conversation. Chapter prerequisites reference existing chapter IDs and check the completed and read sets.
