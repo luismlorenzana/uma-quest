@@ -215,6 +215,56 @@ describe('authored fixed-seat relationship routes', () => {
     ])
   })
 
+  it('honors a settled Later from before trust milestones were introduced', async () => {
+    const unbound = { ...authored, heroineRoutes: undefined }
+    const historical = await slot('two-banks-deferred-adoption', authored, unbound)
+    const { act, at } = historical
+    await act(open(lark.opening))
+    await act(next)
+    await act(open(lark.courtship.chapter))
+    await act(choose(lark.courtship.choice, 'later'))
+    await act(next)
+    const predecessor = at()
+
+    await historical.adopt(authored)
+    await historical.reload()
+    const adopted = at()
+    expect(adopted.campaign.read).not.toContain(lark.trusted.chapter)
+    expect(heroineTier(adopted.campaign, lark)).toBe('Trusted')
+    expect(adopted.receipts.slice(0, -1)).toEqual(predecessor.receipts)
+    expect(adopted.receipts.at(-1)).toMatchObject({ kind: 'adoption', previous: predecessor.ref })
+    expect(renderToStaticMarkup(<HeroinesView input={authored} campaign={adopted.campaign}
+      district="river" selected="lark" select={noAction} send={noAction} openChapter={noAction} openDates={noAction} />)).toContain('Revisit courtship')
+    await act(open(lark.courtship.chapter), false)
+    await act(start(lark.dailyDates[0]!), false)
+    await act(select('ridge'))
+    await act(revisit, false)
+    await act(select('river'))
+
+    await act(revisit)
+    await act(choose(lark.courtship.choice, 'later'))
+    await historical.reload()
+    expect(at().campaign.scene).toBe(lark.courtship.chapter)
+    expect(at().campaign.choices[lark.courtship.choice]).toBe('later')
+    await act(next)
+    expect(at().receipts).toEqual(adopted.receipts)
+    expect(heroineTier(at().campaign, lark)).toBe('Trusted')
+
+    await act(revisit)
+    await act(choose(lark.courtship.choice, lark.courtship.option))
+    await historical.reload()
+    expect(at().campaign.scene).toBe(lark.courtship.chapter)
+    await act(next)
+    await act(revisit, false)
+    expect(heroineTier(at().campaign, lark)).toBe('Dating')
+    expect(at().campaign.read).toEqual(adopted.campaign.read)
+    expect(at().campaign.sister).toEqual(adopted.campaign.sister)
+    expect(at().receipts.slice(adopted.receipts.length)).toEqual([
+      expect.objectContaining({ kind: 'choice', choice: lark.courtship.choice, option: 'yes', ref: adopted.ref }),
+    ])
+    await act(start(lark.dailyDates[0]!))
+  })
+
   it('carries a prior affirmative choice without changing legacy days, parties, or holds', async () => {
     const path = await slot('two-banks-adoption', authored, prior)
     const { act, at } = path

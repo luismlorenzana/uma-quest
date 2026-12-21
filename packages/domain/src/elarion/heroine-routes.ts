@@ -29,6 +29,7 @@ function agreed(campaign: Campaign, route: HeroineRoute) {
 export function heroineTier(campaign: Campaign, route: HeroineRoute): RelationshipTier | undefined {
   if (campaign.read.includes(route.ending)) return 'True Love'
   if (agreed(campaign, route)) return settled(campaign, route.commitment) ? 'True Love' : 'Dating'
+  if ([route.courtship, route.priorCourtship].some(offer => offer && settled(campaign, { ...offer, option: 'later' }))) return 'Trusted'
   if (settled(campaign, route.friend)) return settled(campaign, route.trusted) ? 'Trusted' : 'Friend'
   if (campaign.read.includes(route.opening)) return 'Met'
 }
