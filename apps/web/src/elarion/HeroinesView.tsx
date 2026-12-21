@@ -1,6 +1,6 @@
 import {
   canEditLoadouts, contactActor, contactAtHost, contactVisits, contactsOf, deferredCourtship, districtChapters, districtRoster, discoveredHeroines,
-  chapterNeeds, GIFT_LABEL, heroineRouteFor, heroineTier, relationshipOf, rosterSeason, sceneOf, TECHNIQUE_LABEL, TECHNIQUES, wardrobeLook, WEAPON_LABEL, WEAPONS,
+  chapterNeeds, GIFT_LABEL, heroineOpeningSeat, heroineRouteFor, heroineTier, relationshipOf, rosterSeason, sceneOf, TECHNIQUE_LABEL, TECHNIQUES, wardrobeLook, WEAPON_LABEL, WEAPONS,
   type Campaign, type CampaignInput, type Command, type Technique, type Weapon,
 } from '@quest/domain/elarion'
 import { useState } from 'react'
@@ -41,8 +41,10 @@ export function HeroinesView({ input, campaign, district, send, selected, select
           {local.some(fighter => fighter.id === candidate.id) && <span>{input.districts[district]!.name}</span>}
         </button>)}
         {!search && chapters.flatMap(id => {
-          const chapter = input.chapters[id]!
-          const face = chapter.kind === 'scene' && chapter.opening ? input.actors[input.seats[chapter.opening]!.actor] : undefined
+          const seat = heroineOpeningSeat(input, id)
+          const face = seat ? input.actors[input.seats[seat]!.actor] : undefined
+          const route = face && heroineRouteFor(input, face.id)
+          if (route && route.opening !== id) return []
           return face && !known.has(face.id)
             ? [<button key={id} type="button" className="e-button e-card" onClick={() => {
               if (heroineRouteFor(input, face.id)?.opening === id) select(face.id)

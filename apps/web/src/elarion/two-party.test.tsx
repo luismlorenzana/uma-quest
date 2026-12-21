@@ -10,7 +10,7 @@ import { CrownwheelView } from './CrownwheelView'
 import { HeroinesView } from './HeroinesView'
 import { PartyChapters } from './PartyChapters'
 import { dateMemoryRef } from './date-memory'
-import { readCampaignRelease } from './pack'
+import { readCampaignRelease, type LoadedRelease } from './pack'
 import { adoptRelease, loadCanonProfile, saveExpeditionAction, startCanonProfile } from './save'
 import { contentSource } from './test-content'
 
@@ -44,7 +44,7 @@ function withRoute(actor: string, district: string, earlier: string): HeroineRou
   }
   const line = (text: string) => [{ speaker: actor, text }]
   const town = add('signal', 'Town report', line('The signal is safe.'))
-  const opening = add('opening', 'Guard the signal', line('Please warn the watch before the bridge falls.'), { opening: actor })
+  const opening = add('opening', 'Guard the signal', line('Please warn the watch before the bridge falls.'))
   const friend = add('friend', 'Share the work', [{ choice: chapter('lend'), prompt: 'Hand me the lantern?', options: [
     { id: 'help', label: 'Hand it over', then: line('Thank you for standing here with me.') },
     { id: 'pass', label: 'Leave it there', then: line('I can carry it alone today.') },
@@ -63,14 +63,19 @@ function withRoute(actor: string, district: string, earlier: string): HeroineRou
   Object.assign(authored.crownwheel.dates, { [daily]: date })
   const commitment = add('promise', 'A promise at dawn', line('I want to keep making a home with you.'),
     { relationship: { kind: 'followup', actor, afterDate: { date: daily, venue: 'hub' } } })
+  const earlierChoice = { chapter: earlier, choice: actor + '-court', option: 'yes' }
+  const rank = add('rank', 'A remembered visit', line('I remember tea at the desk.'), {
+    relationship: { kind: 'rank', actor, rank: 1, afterDate: { date: actor, venue: 'hub' }, anyOf: [earlierChoice] },
+  })
   const ending = add('end', 'Our own lamps', line('The lantern stays lit for us.'), {
-    requires: [town], relationship: { kind: 'ending', actor, rank: 1, afterDate: { date: daily } },
+    requires: [town], relationship: { kind: 'ending', actor, rank: 1, afterDate: { date: actor }, anyOf: [earlierChoice] },
   })
   return {
     opening, friend: { chapter: friend, choice: chapter('lend'), option: 'help' }, trusted: { chapter: trusted },
     courtship: { chapter: courtship, choice: chapter('ask'), option: 'yes' },
-    priorCourtship: { chapter: earlier, choice: actor + '-court', option: 'yes' },
+    priorCourtship: earlierChoice,
     commitment: { chapter: commitment }, ending, dailyDates: [daily],
+    progressDate: { date: daily, venue: 'hub', chapters: [rank, ending] },
   }
 }
 
@@ -93,7 +98,7 @@ async function slot(account: string, content: SisterInput, predecessor?: SisterI
   source.objects.set(ELARION_CANON_POINTER, JSON.stringify({ schema: 1, selected: initial }))
   const { profile, release } = await startCanonProfile(account, initial, identity, source.client)
   let saved = profile
-  let reader = release
+  let reader: LoadedRelease = release
   async function act(command: Command, valid = true) {
     const revision = saved.campaign.revision
     saved = await saveExpeditionAction(saved, reader, command)
@@ -173,6 +178,7 @@ describe('authored fixed-seat relationship routes', () => {
     await act({ kind: 'date-next' })
     expect(wheel().history).toMatchObject([{ date, result: 'declined', day }])
     expect(campaign().sister!.bonds.lark).toBeUndefined()
+    await act(open('lark-rank'), false)
     await act(start(date))
     await act({ kind: 'date-next' })
     await act({ kind: 'stay-the-night' })
@@ -188,6 +194,9 @@ describe('authored fixed-seat relationship routes', () => {
     expect(campaign().completed).toEqual(campaignProgress.complete)
     expect(campaign().sister!.ledgers).toEqual(campaignProgress.ledgers)
     expect(dateMemoryRef(at(), wheel().history[1]!, 1)).toEqual(at().ref)
+    expect(campaign().choices['lark-court']).toBeUndefined()
+    await act(open('lark-rank'))
+    await act(next)
     await act(open(lark.ending), false)
     await act(open(lark.commitment.chapter))
     await act(next)
@@ -302,6 +311,9 @@ describe('authored fixed-seat relationship routes', () => {
     const wrongVenue = { ...authored, crownwheel: { ...authored.crownwheel, dates: {
       ...authored.crownwheel.dates, [date]: { ...authored.crownwheel.dates[date]!, venues: ['river-inn'] },
     } } }
-    expect(() => parseCampaignInput(wrongVenue)).toThrow('Hub date')
+    expect(() => parseCampaignInput(wrongVenue)).toThrow()
+    expect(() => parseCampaignInput({ ...authored, heroineRoutes: {
+      lark: { ...lark, progressDate: { ...lark.progressDate!, chapters: [clover.ending] } },
+    } })).toThrow('this seat')
   })
 })

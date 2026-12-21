@@ -40,6 +40,7 @@ export type HeroineRoute = {
   commitment: HeroineMilestone
   ending: string
   dailyDates: readonly string[]
+  progressDate?: { date: string; venue: string; chapters: readonly string[] }
 }
 export type Encounter = { foes: readonly Foe[]; objective: Objective }
 type ChapterBase = { district: string; requires: readonly string[] }

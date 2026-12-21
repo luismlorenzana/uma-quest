@@ -1,5 +1,5 @@
 import type { Campaign } from './campaign'
-import { relationshipOf, type CampaignInput, type HeroineMilestone, type HeroineRoute } from './input'
+import type { CampaignInput, HeroineMilestone, HeroineRoute } from './input'
 
 export type RelationshipTier = 'Met' | 'Friend' | 'Trusted' | 'Dating' | 'True Love'
 
@@ -7,6 +7,13 @@ export function heroineRouteFor(input: CampaignInput, actor: string): HeroineRou
   if (input.schema !== 2) return
   const entry = Object.entries(input.heroineRoutes ?? {}).find(([seat]) => input.seats[seat]?.actor === actor)
   return entry?.[1]
+}
+
+export function heroineOpeningSeat(input: CampaignInput, chapter: string) {
+  const bound = input.schema === 2 && Object.entries(input.heroineRoutes ?? {}).find(([, route]) => route.opening === chapter)
+  if (bound) return bound[0]
+  const original = input.chapters[chapter]
+  return original?.kind === 'scene' ? original.opening : undefined
 }
 
 function settled(campaign: Campaign, milestone: HeroineMilestone) {
@@ -31,10 +38,17 @@ export function heroineChapterReady(input: CampaignInput, campaign: Campaign, ch
   return Object.values(input.heroineRoutes).every(route => {
     if (chapter === route.friend.chapter && chapter !== route.opening) return campaign.read.includes(route.opening) || agreed(campaign, route)
     if (chapter === route.trusted.chapter) return settled(campaign, route.friend) || agreed(campaign, route)
-    if (chapter === route.courtship.chapter && relationshipOf(input, chapter)) return settled(campaign, route.trusted) || agreed(campaign, route)
+    if (chapter === route.courtship.chapter) return settled(campaign, route.trusted) || agreed(campaign, route)
     if (chapter === route.commitment.chapter) return agreed(campaign, route)
     return true
   })
+}
+
+export function heroineDateProgress(campaign: Campaign, route: HeroineRoute, chapter: string) {
+  const date = route.progressDate
+  return !!date && date.chapters.includes(chapter) && agreed(campaign, route)
+    && !!campaign.sister?.wheel.history.some(outcome => outcome.result === 'completed' && outcome.attended !== false
+      && outcome.date === date.date && outcome.venue === date.venue)
 }
 
 export function dailyDateConsent(input: CampaignInput, campaign: Campaign) {

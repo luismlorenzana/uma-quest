@@ -1,6 +1,7 @@
 import { chapterNeeds, QUEEN_OUTCOMES } from './kingdom'
 import { QUEST_OUTFITS, questCombatOutfit } from '../quest-art'
 import { contactScene } from './contacts'
+import type { Dialogue } from './dialogue'
 import { canonTextOnlySpeaker, districtMap, ELARION_ART_PATH, visitsDistrict } from './presentation'
 import { OBJECTIVE, TECHNIQUES, WEAPONS } from './battle'
 import { availableDistricts, CAMPAIGN_SCHEMA, COMPANY_IDS, PROJECT_IDS, SISTER_SCHEMA, partyOf, relationshipOf, type CampaignInput, type EncounterChapter } from './input'
@@ -546,7 +547,7 @@ function checkRelationshipScenes(input: Extract<CampaignInput, { schema: 2 }>, g
   for (const route of Object.values(input.heroineRoutes ?? {})) {
     if (route.friend.chapter !== route.opening) milestoneNeeds.set(route.friend.chapter, route.opening)
     milestoneNeeds.set(route.trusted.chapter, route.friend.chapter)
-    if (relationshipOf(input, route.courtship.chapter)) milestoneNeeds.set(route.courtship.chapter, route.trusted.chapter)
+    milestoneNeeds.set(route.courtship.chapter, route.trusted.chapter)
     milestoneNeeds.set(route.commitment.chapter, route.courtship.chapter)
     milestoneNeeds.set(route.ending, route.commitment.chapter)
   }
@@ -559,6 +560,11 @@ function checkRelationshipScenes(input: Extract<CampaignInput, { schema: 2 }>, g
     for (const need of [...chapterNeeds(input, key), ...(dated.get(key) ?? [])]) visit(need)
     const milestone = milestoneNeeds.get(key)
     if (milestone) visit(milestone)
+    for (const route of Object.values(input.heroineRoutes ?? {})) {
+      if (route.progressDate?.chapters.includes(key)) {
+        for (const need of input.crownwheel.dates[route.progressDate.date]!.requires) visit(need)
+      }
+    }
     active.delete(key)
     seen.add(key)
   }
@@ -873,15 +879,21 @@ function checkCanonEntry(input: Extract<CampaignInput, { schema: 2 }>, graph: Re
   }
 }
 
+function sceneSpeaks(steps: readonly Dialogue[], actor: string): boolean {
+  return steps.some(step => 'choice' in step ? step.options.some(option => sceneSpeaks(option.then, actor))
+    : 'when' in step ? sceneSpeaks(step.then, actor) || sceneSpeaks(step.else ?? [], actor) : step.speaker === actor)
+}
+
 function checkHeroineRoutes(input: Extract<CampaignInput, { schema: 2 }>, graph: ReturnType<typeof checkGraph>) {
   if (input.heroineRoutes === undefined) return
   if (!input.canon) fail('heroineRoutes', 'heroine routes need the canon entry')
+  const openings = new Set<string>()
   for (const [seat, value] of entries(input.heroineRoutes, 'heroineRoutes', 1, 250)) {
     const at = 'heroine route ' + link(input.seats, seat, 'heroineRoutes')
     const district = Object.keys(input.districts).find(id => input.districts[id]!.seats.includes(seat))
     if (!district) fail(at, 'heroine routes need a fixed district seat')
     const actor = input.seats[seat]!.actor
-    const row = object(value, at, ['opening', 'friend', 'trusted', 'courtship', 'priorCourtship', 'commitment', 'ending', 'dailyDates'])
+    const row = object(value, at, ['opening', 'friend', 'trusted', 'courtship', 'priorCourtship', 'commitment', 'ending', 'dailyDates', 'progressDate'])
     const scene = (value: unknown, field: string) => {
       const key = link(input.chapters, value, at + '.' + field)
       const chapter = input.chapters[key]!
@@ -891,7 +903,11 @@ function checkHeroineRoutes(input: Extract<CampaignInput, { schema: 2 }>, graph:
       return { key, chapter }
     }
     const opening = scene(row.opening, 'opening')
-    if (opening.chapter.opening !== seat) fail(at + '.opening', 'opening must belong to the same fixed seat')
+    if (openings.has(opening.key) || (opening.chapter.opening && opening.chapter.opening !== seat)
+      || !sceneSpeaks(input.scenes[opening.chapter.scene]!.steps, actor)) {
+      fail(at + '.opening', 'opening must belong to the same fixed seat')
+    }
+    openings.add(opening.key)
     const ending = scene(row.ending, 'ending')
     if (ending.chapter.relationship?.kind !== 'ending') fail(at + '.ending', 'expected the native personal ending')
     const milestones = new Set<string>()
@@ -924,6 +940,20 @@ function checkHeroineRoutes(input: Extract<CampaignInput, { schema: 2 }>, graph:
     if (pool.some(date => date.seat !== seat || !('choice' in date.consent) || date.consent.choice !== courtship.choice
       || date.consent.option !== courtship.option || !date.requires.includes(courtship.chapter))) {
       fail(at + '.dailyDates', 'daily dates need this seat and its exact courtship receipt')
+    }
+    if (row.progressDate !== undefined) {
+      const field = at + '.progressDate'
+      const progress = object(row.progressDate, field, ['date', 'venue', 'chapters'])
+      const date = input.crownwheel.dates[oneOf(progress.date, ids(row.dailyDates, at + '.dailyDates', 1), field + '.date')]!
+      oneOf(progress.venue, date.venues, field + '.venue')
+      if (!priorCourtship) fail(field, 'date progress needs an earlier agreement')
+      for (const id of ids(progress.chapters, field + '.chapters', 1)) {
+        const { chapter } = scene(id, 'progressDate')
+        const rule = chapter.relationship
+        if (!rule?.afterDate || (rule.kind !== 'rank' && rule.kind !== 'ending')) {
+          fail(field, 'date progress needs a dated rank or ending scene for this seat')
+        }
+      }
     }
     if (!pool.some(date => date.venues.some(venue => input.crownwheel.venues[venue]!.kind === 'hub')
       && date.requires.every(key => key === courtship.chapter || consentChapters.has(key) && (!priorChapters || priorChapters.has(key))))) {

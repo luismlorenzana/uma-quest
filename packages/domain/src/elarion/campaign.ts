@@ -2,7 +2,7 @@ import { chapterGateOpen, chapterNeeds, type WorldEvidence } from './kingdom'
 import { applyAction, FIGHT_VERSION, OBJECTIVE, startBattle, TECHNIQUES, WEAPONS, type Action, type Battle, type BattleInput, type Loadout } from './battle'
 import { advancingDate, applySocial, spendVow, VOW_MAX, type Bonds, type Crownwheel, type SocialCommand } from './crownwheel'
 import { campaignPosition, districtMap } from './presentation'
-import { dailyDateConsent, heroineChapterReady, heroineRouteFor, heroineTier } from './heroine-routes'
+import { dailyDateConsent, heroineChapterReady, heroineDateProgress, heroineRouteFor, heroineTier } from './heroine-routes'
 import { resolveDialogue, stepDialogue, type DialogueCommand } from './dialogue'
 import { applyContact, contactAtHost, courtshipAccepted, districtRoster, formationOf, type ContactCommand, type ContactState } from './contacts'
 import { availableDistricts, relationshipOf, sceneOf, type CampaignInput, type Company, type EncounterChapter, type Project, type RelationshipAccess } from './input'
@@ -152,11 +152,12 @@ function relationshipReady(input: CampaignInput, c: Campaign, chapter: string) {
   if (!scene) return true
   const sister = c.sister
   if (!sister || input.schema !== 2 || (sister.bonds[scene.actor]?.rank ?? 0) < (scene.rank ?? 0)) return false
-  if (scene.kind === 'ending') {
-    const route = heroineRouteFor(input, scene.actor)
-    if (route?.ending === chapter && heroineTier(c, route) !== 'True Love') return false
-  }
-  if (scene.anyOf && !scene.anyOf.some(gate => relationshipAccess(c, gate))) return false
+  const route = heroineRouteFor(input, scene.actor)
+  if (scene.kind === 'ending' && route?.ending === chapter && heroineTier(c, route) !== 'True Love') return false
+  const dateProgress = !!route && heroineDateProgress(c, route, chapter)
+  const earlier = route?.priorCourtship
+  if (scene.anyOf && !scene.anyOf.some(gate => relationshipAccess(c, gate) || (dateProgress && earlier && 'choice' in gate
+    && gate.choice === earlier.choice && gate.option === earlier.option && (!gate.chapter || gate.chapter === earlier.chapter)))) return false
   const district = input.chapters[chapter]!.district
   const inParty = districtRoster(input, c, district).some(actor => actor.id === scene.actor)
   const atHost = scene.kind === 'friendship' && Object.values(input.contacts ?? {}).some(contact =>
@@ -164,7 +165,7 @@ function relationshipReady(input: CampaignInput, c: Campaign, chapter: string) {
   if (!inParty && !atHost) return false
   const required = scene.afterDate
   const dates = Array.isArray(required) ? required : required ? [required] : []
-  if (dates.length && !sister.wheel.history.some(record => record.result === 'completed'
+  if (dates.length && !dateProgress && !sister.wheel.history.some(record => record.result === 'completed'
     && dates.some(date => record.date === date.date && (!date.venue || record.venue === date.venue)))) return false
   return (scene.kind !== 'ending' && scene.kind !== 'friendship') || !c.read.some(id => {
     const read = relationshipOf(input, id)
