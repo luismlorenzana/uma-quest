@@ -58,7 +58,7 @@
     miss: ['It bounced off the door. She had another idea, though. She always has another idea.'],
     plank: [n => n === 1 ? 'One plank left. You could see her thinking about it.' : `A plank came off the door. ${['', '', 'Two', 'Three'][n]} to go.`],
     arrive: ['And *that’s* when you came round the corner, holding the Crown. It rang. She stood up straighter.'],
-    lift: ['She picked up the water trough. With the water in. She’d need two rounds, she said, politely.'],
+    lift: ['She picked up the water trough, water and all. It lands in two rounds.'],
     pose: ['She held it up there and waited to be admired. It lands *next* round.'],
     trough: ['The trough came down.'],
     shove: ['“’Scuse me, love.” She was very strong and very nice about it.'],
@@ -75,11 +75,11 @@
   const lesson = async key => { if (fight !== 'first' || taught.has(key)) return; taught.add(key); await new Promise(done => setTimeout(done, 1500)) }
   const line = (k, arg) => { const l = SAY[k]; if (!l) return null; said[k] = ((said[k] ?? -1) + 1) % l.length; return typeof l[said[k]] === 'function' ? l[said[k]](arg) : l[said[k]] }
 
-  let fight = 'first', hero = 'warrior', losses = 0, state, view, busy = false, focus = 0, aim = null, menu = null, speed = 1, sound = false, audio = null
+  let fight = 'first', hero = 'warrior', losses = 0, full = false, turned = false, scale = 1, state, view, busy = false, focus = 0, aim = null, menu = null, speed = 1, sound = false, audio = null
 
   root.innerHTML = `<div class="sk-bar"><span class="sk-tools"><button data-fight="first" aria-pressed="true">1 · The first fight</button><button data-fight="boss" aria-pressed="false">2 · The boss</button><span class="sk-who"></span></span><span class="sk-tools"><button data-size aria-pressed="false">667 × 375</button><button data-speed aria-pressed="false">2× speed</button><button data-sound aria-pressed="false">Sound</button><button data-again>Start again</button></span></div>
   <div class="sk-fit"><div class="sk-phone" data-w="844"><div class="sk-sky"></div><div class="sk-hills"></div><div class="sk-river"></div><div class="sk-bridge"></div><div class="sk-field"></div><div class="sk-near"></div>
-  <div class="sk-ribbon" aria-label="Turn order"></div><p class="sk-say" role="status"></p><div class="sk-cards"></div><div class="sk-cmd"></div><div class="sk-over" hidden></div><div class="sk-flash"></div></div></div>`
+  <div class="sk-ribbon" aria-label="Turn order"></div><p class="sk-say" role="status"></p><div class="sk-cards"></div><div class="sk-cmd"></div><div class="sk-over" hidden></div><div class="sk-flash"></div><button class="sk-close" aria-label="Close the fight">✕</button></div><button class="sk-cover" data-play>Tap to play</button></div>`
   const phone = $('.sk-phone'), field = $('.sk-field')
 
   const wait = ms => new Promise(done => setTimeout(done, ms / speed))
@@ -91,7 +91,23 @@
     g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000)
     o.connect(g).connect(audio.destination); o.start(t); o.stop(t + ms / 1000)
   }
-  const fit = () => { const w = +phone.dataset.w, h = w === 844 ? 390 : 375, k = Math.min(1, $('.sk-fit').clientWidth / w); phone.style.width = `${w}px`; phone.style.height = `${h}px`; phone.style.transform = `scale(${k})`; $('.sk-fit').style.height = `${h * k}px` }
+  // Full screen fills a phone held either way: held upright, the fight turns on its side.
+  function fitFull() {
+    const W = innerWidth, H = innerHeight
+    turned = H > W
+    const long = turned ? H : W, short = turned ? W : H, w = long < 760 ? 667 : 844
+    const k = Math.min(1.7, long / w, short / 340), h = Math.min(430, short / k)
+    phone.dataset.w = w; phone.style.width = `${w}px`; phone.style.height = `${h}px`; scale = k
+    phone.style.transform = turned ? `translate(${(W + h * k) / 2}px, ${(H - w * k) / 2}px) rotate(90deg) scale(${k})` : `translate(${(W - w * k) / 2}px, ${(H - h * k) / 2}px) scale(${k})`
+  }
+  function setFull(on) {
+    full = on
+    $('.sk-fit').classList.toggle('full', on); document.documentElement.classList.toggle('sk-lock', on)
+    if (on) { if (matchMedia('(pointer: coarse)').matches) document.documentElement.requestFullscreen?.().catch(() => {}) }
+    else { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); phone.dataset.w = root.querySelector('[data-size]').getAttribute('aria-pressed') === 'true' ? 667 : 844 }
+    fit()
+  }
+  const fit = () => { if (full) { $('.sk-fit').style.height = ''; return fitFull() } turned = false; const w = +phone.dataset.w, h = w === 844 ? 390 : 375, k = Math.min(1, $('.sk-fit').clientWidth / w); phone.style.width = `${w}px`; phone.style.height = `${h}px`; phone.style.transform = `scale(${k})`; $('.sk-fit').style.height = `${h * k}px`; scale = k }
   addEventListener('resize', fit)
 
   const SPOTS = { bruiser: [30, 68], champion: [27, 63], clerk: [11, 58], warrior: [58, 66], spellblade: [66, 58], mage: [75, 66], summoner: [83, 57], healer: [91, 66] }
@@ -141,15 +157,18 @@
   }
 
   // A tap does it; a slide up adds Focus for every 26 px, and letting go does it.
+  // A phone sends no click after a slide, so letting go of one acts by itself and swallows the click a mouse still sends.
+  const upward = e => (turned ? -e.clientX : e.clientY) / scale
   function slide(b, boosts, act) {
-    let y = null, set = false
-    b.addEventListener('pointerdown', e => { y = e.clientY; set = false; b.setPointerCapture(e.pointerId) })
+    let y = null, set = false, done = 0
+    b.addEventListener('pointerdown', e => { y = upward(e); set = false; b.setPointerCapture(e.pointerId) })
+    b.addEventListener('pointerup', () => { if (y !== null && set && !busy) { done = Date.now(); act() } y = null })
     b.addEventListener('pointermove', e => {
       if (y === null || !boosts) return
-      const n = Math.max(0, Math.min(3, S.actor(state)?.focus ?? 0, Math.floor((y - e.clientY) / 26)))
+      const n = Math.max(0, Math.min(3, S.actor(state)?.focus ?? 0, Math.floor((y - upward(e)) / 26)))
       if ((n > 0 || set) && n !== focus) { focus = n; set = true; tone(330 * 1.25 ** n, 120, 'triangle'); $('[data-focus]').textContent = `Focus ${n ? '+' + n : '0'}`; b.dataset.boost = n }
     })
-    b.addEventListener('click', () => { y = null; if (!busy) act() })
+    b.addEventListener('click', () => { y = null; if (!busy && Date.now() - done > 400) act() })
     b.addEventListener('pointercancel', () => { y = null })
   }
 
@@ -255,6 +274,16 @@
   toggle('[data-speed]', on => { speed = on ? 2 : 1 })
   toggle('[data-sound]', on => { sound = on; if (on) tone(660, 200, 'triangle') })
   toggle('[data-size]', on => { phone.dataset.w = on ? 667 : 844; fit() })
+  // The page's first picture is the first fight, and any play button opens it full screen.
+  const poster = document.getElementById('poster')
+  if (poster) poster.insertAdjacentHTML('afterbegin', `<div class="sk-sky"></div><div class="sk-hills"></div><div class="sk-bridge"></div><div class="po-orc">${bruiser(4, true)}</div><div class="po-her">${heroine('warrior')}</div>`)
+  document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); if (!b.closest('#sketch') && !busy) choose('first'); setFull(true) }))
+  $('.sk-close').addEventListener('click', () => setFull(false))
+  addEventListener('keydown', e => { if (e.key === 'Escape' && full) setFull(false) })
+  // A new version of the page reloads it for whoever has it open: the fight goes on where it was.
+  const hot = globalThis.claude?.hot
   fit(); choose('first')
+  hot?.snapshot(() => ({ fight, hero, losses, full, state }))
+  hot?.ready?.(d => { if (!d?.state || busy) return; hero = d.hero; choose(d.fight); losses = d.losses; state = view = d.state; build(); draw(); if (state.over) end(); if (d.full) setFull(true) })
   globalThis.sketchDebug = { get state() { return state }, get busy() { return busy }, go }
 })()
