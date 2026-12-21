@@ -24,6 +24,9 @@ export const LAZY_MODULES = [
   'src/map/WorldMap.tsx',
   'src/story/useScenes.tsx',
   'packages/domain/src/rpg/battle/engine.ts',
+  // The new edition loads only at /next.
+  'uma-engine/dist/esm/react/NextApp.js',
+  'src/next/NextGame.tsx',
 ]
 
 export function entrySrc(html) {

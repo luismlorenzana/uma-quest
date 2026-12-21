@@ -1,6 +1,7 @@
 import { resolve } from 'node:path'
 import { AuthModule, authMode } from '@luismlorenzana/uma-server/auth'
 import { PrivatePackModule, ReleaseProxyModule } from '@luismlorenzana/uma-server/content'
+import { NextModule } from '@luismlorenzana/uma-server/next'
 import { ELARION_ART_PATH, ELARION_CANON_POINTER } from '@quest/domain/elarion'
 import { CONCORD_ART_FILE, CONCORD_ART_INDEX, CONCORD_WALKING_FILE } from '@quest/domain/quest-art'
 import { QUEST_WARDROBE_INDEX } from '@quest/domain/quest-wardrobe'
@@ -44,6 +45,14 @@ export const PACK_ALLOW = [
       bucket: process.env.CONTENT_BUCKET,
       dir: resolve(process.cwd(), process.env.CONTENT_DIR ?? '../../content'),
       allow: PACK_ALLOW,
+    }),
+    // The new edition's own saves and content at /api/next/… (uma-platform P263), apart from every live route: its packs are
+    // under `next/` in the game's private bucket, or in the ignored `content/next/` folder locally.
+    NextModule.forRoot({
+      game: 'quest',
+      content: { bucket: process.env.CONTENT_BUCKET, dir: resolve(process.cwd(), process.env.NEXT_DIR ?? '../../content/next') },
+      saves: process.env.PERSISTENCE === 'firestore' ? { database: process.env.FIRESTORE_DATABASE }
+        : { file: resolve(process.cwd(), `${process.env.LOCAL_SAVE_FILE ?? '.data/save.json'}.next`) },
     }),
     SaveModule,
     CanonSaveModule,

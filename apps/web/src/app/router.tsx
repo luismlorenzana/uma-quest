@@ -7,6 +7,8 @@ import { characterArtUrl } from './characterArt'
 const Elarion = lazy(() => import('../elarion/Elarion'))
 const CanonAccount = lazy(() => import('../elarion/CanonAccount'))
 const Wardrobes = lazy(() => import('../wardrobe/Wardrobes'))
+// The new edition, on its own (uma-platform P260): not linked from here, loaded only at its own address.
+const NextGame = lazy(() => import('../next/NextGame'))
 
 function StoryLoading() {
   return <div role="status" className="fixed inset-0 flex items-center justify-center bg-page text-ink-soft">Opening Elarion…</div>
@@ -29,6 +31,6 @@ export const routes: RouteObject[] = [{
     { path: 'album', element: <CharacterArt /> },
     { path: '*', element: <Navigate to="/" replace /> },
   ],
-}]
+}, { path: 'next/*', element: <Suspense fallback={null}><NextGame /></Suspense> }]
 
 export const router = createBrowserRouter(routes)
