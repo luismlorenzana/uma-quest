@@ -33,8 +33,9 @@ const invented: Extract<CampaignInput, { schema: 2 }> = {
   },
   chapters: {
     'at-the-ferry': { kind: 'scene', district: 'river', scene: 'at-the-ferry', requires: [] },
-    'fern-rank-one': { kind: 'scene', district: 'river', scene: 'fern-rank-one', requires: ['at-the-ferry'],
-      relationship: { kind: 'rank', actor: 'fern', rank: 1, afterDate: { date: 'first-ferry' } } },
+    'fern-rank-one': { kind: 'scene', district: 'river', scene: 'fern-rank-one', requires: [],
+      relationship: { kind: 'rank', actor: 'fern', rank: 1, afterDate: { date: 'first-ferry' },
+        anyOf: [{ choice: 'ferry-invitation', option: 'yes', chapter: 'at-the-ferry' }] } },
     'ferry-return': { kind: 'scene', district: 'river', scene: 'ferry-return', requires: ['at-the-ferry'] },
     'fern-last-light': { kind: 'scene', district: 'river', scene: 'fern-last-light', requires: ['ferry-return'],
       relationship: { kind: 'ending', actor: 'fern', rank: 2, afterDate: { date: 'second-ferry', venue: 'river-inn' },
@@ -47,7 +48,7 @@ const invented: Extract<CampaignInput, { schema: 2 }> = {
   },
   crownwheel: {
     venues: { hub: base.crownwheel.venues.hub!, 'river-inn': { kind: 'inn', district: 'river', name: 'Ferry Inn' } },
-    dates: { 'first-ferry': firstDate, 'second-ferry': { ...firstDate, requires: ['fern-rank-one'],
+    dates: { 'first-ferry': firstDate, 'second-ferry': { ...firstDate, requires: ['at-the-ferry', 'fern-rank-one'],
       farewell: [{ speaker: 'fern', text: 'Take the lit road home.' }] } },
   },
 }
@@ -160,6 +161,8 @@ describe('relationship scenes from the Elarion chapter picker', () => {
     expect(() => patch({ ...chapter.relationship, actor: 'mica' })).toThrow('date must belong to the same actor')
     expect(() => patch({ ...chapter.relationship, afterDate: { date: 'second-ferry', venue: 'ridge-inn' } })).toThrow('afterDate.venue')
     expect(() => patch({ ...chapter.relationship, anyOf: [{ choice: 'return-promise', option: 'missing' }] })).toThrow('guaranteed prerequisite')
+    expect(() => patch({ ...chapter.relationship, anyOf: [{ choice: 'return-promise', option: 'keep', chapter: key }] }))
+      .toThrow('independent scene')
     expect(() => parseCampaignInput({ ...invented, crownwheel: { ...invented.crownwheel, dates: {
       ...invented.crownwheel.dates, 'second-ferry': { ...invented.crownwheel.dates['second-ferry'], requires: [key] },
     } } })).toThrow('relationship date dependency cycle')

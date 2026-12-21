@@ -134,7 +134,7 @@ function chapterCandidates(input: CampaignInput, c: Campaign): string[] {
 }
 
 function relationshipAccess(c: Campaign, gate: RelationshipAccess) {
-  if ('choice' in gate) return c.choices[gate.choice] === gate.option
+  if ('choice' in gate) return (!gate.chapter || c.read.includes(gate.chapter)) && c.choices[gate.choice] === gate.option
   const contacts = c.sister?.contacts
   if (gate.outcome === 'courting') return courtshipAccepted(contacts, gate.contact)
   const record = contacts?.records[gate.contact]

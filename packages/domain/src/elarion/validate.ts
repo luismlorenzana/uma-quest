@@ -498,10 +498,16 @@ function checkRelationshipScenes(input: Extract<CampaignInput, { schema: 2 }>, g
       for (const item of list(raw.anyOf, at + '.anyOf', 1, 8)) {
         const access = object(item, at + '.anyOf')
         if ('choice' in access) {
-          object(item, at + '.anyOf', ['choice', 'option'])
+          object(item, at + '.anyOf', ['choice', 'option', 'chapter'])
           const needed = id(access.choice, at + '.choice')
           const option = id(access.option, at + '.option')
-          if (!chapterNeeds(input, key).some(need => graph.get(need)!.choices.get(needed)?.includes(option))) {
+          const source = access.chapter === undefined ? undefined : link(input.chapters, access.chapter, at + '.choice.chapter')
+          if (source && (source === key || graph.get(source)!.ancestors.has(key) || input.chapters[source]!.kind !== 'scene'
+            || chapterNeeds(input, source).some(need => graph.get(need)!.choices.has(needed)))) {
+            fail(at, 'choice source must be an independent scene that owns the choice')
+          }
+          const candidates = source ? [source] : chapterNeeds(input, key)
+          if (!candidates.some(need => graph.get(need)!.choices.get(needed)?.includes(option))) {
             fail(at, 'choice needs a guaranteed prerequisite option')
           }
         } else {

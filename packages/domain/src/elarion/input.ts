@@ -27,7 +27,7 @@ export type CampaignWave = { districts: readonly [string, string]; after: readon
 export type Encounter = { foes: readonly Foe[]; objective: Objective }
 type ChapterBase = { district: string; requires: readonly string[] }
 export type RelationshipAccess =
-  | { choice: string; option: string }
+  | { choice: string; option: string; chapter?: string }
   | { contact: string; outcome: 'courting' | 'recruitment-declined' | 'courtship-declined' }
 export type RelationshipScene = {
   kind: 'rank' | 'ending' | 'friendship' | 'followup'
