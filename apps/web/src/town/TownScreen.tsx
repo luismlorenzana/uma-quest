@@ -89,6 +89,8 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
   const save = useGame((g) => g.save)!
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<StageEngine | null>(null)
+  const loadVisible = useRef<(id: number) => void>(() => undefined)
+  const walkingSources = useRef(new Map<number, import('@luismlorenzana/uma-stage').ActorSource>())
   const marks = useRef<string[]>([])
   const [menu, setMenu] = useState<null | 'pause' | 'inn' | 'shop' | 'lodge' | 'register' | 'parties' | 'bag'>(null)
   const roster = useRoster(save.travelers)
@@ -125,6 +127,7 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
     const startedAt = new Date().toISOString(), t0 = performance.now()
     const e = new StageEngine(canvas.current, { saver: initialSaver() })
     engine.current = e
+    walkingSources.current.clear()
     const order = orderOf(current)
     for (const id of order) held.current.add(id)
     e.setPartyOrder(order)
@@ -165,29 +168,40 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
     let live = true
     const bytes: Record<string, number> = {}
     BATCH_SETS.sweep(performance.now())
-    void Promise.all(order.map(async id => {
-      const source = await loadTownLook(TOWN.id, id)
-      return source ? { ...source, bytes: {} } : BATCH_SETS.hold(id).catch(() => null)
-    })).then((sets) => {
+    void Promise.all(order.map(id => BATCH_SETS.hold(id).catch(() => null))).then((sets) => {
       if (!live) return
-      e.setParty(sets.map((s) => (s ? { set: s.set, pages: s.pages } : null)))
+      e.setParty(sets.map((s, i) => (walkingSources.current.get(order[i]!) ?? (s ? { set: s.set, pages: s.pages } : null))))
       for (const s of sets) Object.assign(bytes, s?.bytes ?? {})
     })
     for (const id of [...FOLK_IDS, ...visitors.map(row => row.outfitId)]) {
-      void loadTownLook(TOWN.id, id).then(async source => {
-        const current = source ?? await BATCH_SETS.hold(id)
-        if (live && current) {
+      void BATCH_SETS.hold(id).then(current => {
+        if (live && current && !walkingSources.current.has(id)) {
           const display = { set: current.set, pages: current.pages }
           folkSources.set(id, display)
           if (townBuilt) e.setFolkSource(id, display)
         }
       }).catch(() => undefined)
     }
+    const requested = new Set<number>()
+    loadVisible.current = id => {
+      if (requested.has(id)) return
+      requested.add(id)
+      void loadTownLook(TOWN.id, id).then(source => {
+        const current = useGame.getState().save
+        if (!live || !source || !current) return
+        walkingSources.current.set(id, source)
+        const currentOrder = orderOf(current)
+        if (currentOrder.includes(id)) e.setParty(e.partySourcesFor(currentOrder).map((previous, slot) =>
+          currentOrder[slot] === id ? source : previous))
+        else if (townBuilt) e.setFolkSource(id, source)
+      })
+    }
     // A scene the chapter plays on arrival (the closing, R16).
     const arrival = dueScene(CHAPTER, current.story, { place: TOWN.id, trigger: { kind: 'arrive' } })
     const timer = arrival ? window.setTimeout(() => void play(arrival), 500) : 0
     return () => {
       live = false
+      loadVisible.current = () => undefined
       window.clearTimeout(timer)
       // The visit, for the measurements (R17): minutes in town and the chapter's scenes played here.
       const ms = performance.now() - t0
@@ -231,9 +245,9 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
     e.setPartyOrder(order)
     for (const id of order) held.current.add(id)
     let live = true
-    void Promise.all(order.map(async id => await loadTownLook(TOWN.id, id) ?? await BATCH_SETS.hold(id).catch(() => null))).then((sets) => {
+    void Promise.all(order.map(id => BATCH_SETS.hold(id).catch(() => null))).then((sets) => {
       if (!live || engine.current !== e) return
-      e.setParty(Array.from({ length: 5 }, (_, i) => { const s = sets[i]; return s ? { set: s.set, pages: s.pages } : standInSet(i) }))
+      e.setParty(Array.from({ length: 5 }, (_, i) => { const s = sets[i]; return walkingSources.current.get(order[i]!) ?? (s ? { set: s.set, pages: s.pages } : standInSet(i)) }))
     })
     return () => { live = false }
   }, [partyKey])
@@ -325,7 +339,7 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
       <canvas ref={canvas} data-testid="stage-canvas" className="absolute inset-0 block size-full" />
       <div className="absolute inset-0" data-testid="stage-input" {...input.handlers} />
       {input.stickView}
-      <StagePeople engine={engine} enabled={!busy} people={[
+      <StagePeople engine={engine} enabled={!busy} onVisible={id => loadVisible.current(id)} people={[
         ...[...new Set([...FOLK_IDS, ...waiting.map(row => row.outfitId)])].map(id => ({ id, label: names[id] ?? 'Townsperson',
           select: () => interact({ kind: 'folk', outfitId: id }) })),
         ...orderOf(save).filter(id => !FOLK_IDS.includes(id)).map(id => ({ id, label: names[id] ?? CALLING[id] ?? 'Traveler',

@@ -39,6 +39,7 @@ export function CalendarRoom({ input, campaign, district, place, name, indoors, 
 }) {
   const canvas = useRef<HTMLCanvasElement>(null), field = useRef<HTMLDivElement>(null)
   const engine = useRef<StageEngine | null>(null)
+  const loadVisible = useRef<(id: number) => void>(() => undefined)
   const [offline, setOffline] = useState(false)
   const people = useMemo(() => roomPeople(input, campaign, district, place), [input, campaign, district, place])
   const sceneId = district + '/' + place
@@ -54,12 +55,17 @@ export function CalendarRoom({ input, campaign, district, place, name, indoors, 
     })))
     let live = true
     const sources: ActorSource[] = party.map((_, i) => standInSet(i))
-    for (const row of people) {
+    const requested = new Set<number>()
+    loadVisible.current = id => {
+      if (requested.has(id)) return
+      requested.add(id)
+      const row = people[id - 1]
+      if (!row) return
       const data = input.presentation?.walking?.[row.actor.id]
       const look = data?.scenes[sceneId], binding = look ? data?.looks[look] : undefined
       const pins = input.presentation?.files
       const set = binding && pins?.[binding.set], pages = binding?.pages.map(id => pins?.[id])
-      if (!binding || !set || !pages?.every(page => page !== undefined)) continue
+      if (!binding || !set || !pages?.every(page => page !== undefined)) return
       void load({ outfit: binding.outfit, set, pages }).then(source => {
         if (!live || !source) return
         if (row.renderId <= party.length) { sources[row.renderId - 1] = source; own.setParty(sources) }
@@ -73,7 +79,7 @@ export function CalendarRoom({ input, campaign, district, place, name, indoors, 
     resize()
     visible()
     document.addEventListener('visibilitychange', visible)
-    return () => { live = false; observer.disconnect(); document.removeEventListener('visibilitychange', visible); own.dispose(); engine.current = null }
+    return () => { live = false; loadVisible.current = () => undefined; observer.disconnect(); document.removeEventListener('visibilitychange', visible); own.dispose(); engine.current = null }
   }, [people, input, sceneId, indoors])
 
   const actions = people.map(row => ({ id: row.renderId, label: row.actor.name,
@@ -86,7 +92,7 @@ export function CalendarRoom({ input, campaign, district, place, name, indoors, 
     <div className="e-calendar-room" ref={field}>
       <canvas ref={canvas} className="e-calendar-field" aria-label="Walking area" />
       {offline ? <div className="e-actions">{actions.map(actor => <button className="e-button" key={actor.id} onClick={actor.select}>{actor.label}</button>)}</div>
-        : <StagePeople engine={engine} people={actions} />}
+        : <StagePeople engine={engine} people={actions} onVisible={id => loadVisible.current(id)} />}
       {!offline && <div className="e-walk-controls" aria-label="Move">
         {([[0, -1, 'Up', '↑'], [-1, 0, 'Left', '←'], [0, 1, 'Down', '↓'], [1, 0, 'Right', '→']] as const)
           .map(([x, y, label, arrow]) => <button className="e-button" key={label} aria-label={label}

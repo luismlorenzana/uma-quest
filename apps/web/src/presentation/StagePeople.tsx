@@ -4,9 +4,11 @@ import { useEffect, useRef, type RefObject } from 'react'
 export type StagePerson = { id: number; label: string; select: () => void }
 
 /** Draw the tap target using the stage's own camera projection. The same action is in People. */
-export function StagePeople({ engine, people, enabled = true }: {
-  engine: RefObject<StageEngine | null>; people: readonly StagePerson[]; enabled?: boolean
+export function StagePeople({ engine, people, enabled = true, onVisible }: {
+  engine: RefObject<StageEngine | null>; people: readonly StagePerson[]; enabled?: boolean; onVisible?: (id: number) => void
 }) {
+  const visibleActor = useRef(onVisible)
+  visibleActor.current = onVisible
   const targets = useRef(new Map<number, HTMLButtonElement>())
   useEffect(() => {
     if (!enabled) return
@@ -18,6 +20,7 @@ export function StagePeople({ engine, people, enabled = true }: {
         const visible = !!point && !!region && point.x >= 0 && point.y >= 0 && point.x < region.clientWidth && point.y < region.clientHeight
         button.hidden = !visible
         if (point && visible) {
+          visibleActor.current?.(id)
           button.style.transform = 'translate(' + (point.x - 22) + 'px,' + Math.max(0, point.y - 6) + 'px)'
           button.style.zIndex = String(Math.floor(point.y))
         }
