@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { openPresentationArt } from './art'
 import { ContactConversation } from './ContactsView'
+import { Conversation } from './Conversation'
 import { CrownwheelView } from './CrownwheelView'
 import { JUNIPER_ROUTE, readCampaignRelease, readSelectedCampaign, TWO_BANKS } from './pack'
 import { adoptRelease, openAuthored, resumeArchive, saveExpeditionAction } from './save'
@@ -25,6 +26,15 @@ const file = (id: string, bytes: string): PackFile => {
 }
 
 describe('Elarion release wardrobe', () => {
+  it('shows the named scene speaker over the native silhouette when a portrait is absent', () => {
+    const input = { ...TWO_BANKS.input, speakers: { ...TWO_BANKS.input.speakers, 'lock-keeper': 'Lock keeper' } }
+    const page = renderToStaticMarkup(<Conversation input={input} scene={{ name: 'At the gate',
+      steps: [{ text: 'The lock is open.', speaker: 'lock-keeper' }] }} choices={{}} cursor={0} send={send} />)
+    expect(page).toContain('role="img" aria-label="Lock keeper" class="q-portrait-frame"></span>')
+    expect(page).toContain('<span>Lock keeper</span><p>The lock is open.</p>')
+    expect(page).not.toContain('<img')
+  })
+
   it('selects exact quest roles on the installed Juniper and Two Banks fixtures', () => {
     const input = JUNIPER_ROUTE.input
     const campaign = newCampaign(input)

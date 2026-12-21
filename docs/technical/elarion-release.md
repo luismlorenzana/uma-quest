@@ -95,6 +95,8 @@ Inspect `presentation-review.json` from local staging. It lists active-cast port
 
 `tools/story-delivery/lib/quest-neutral.mjs` can prepare a literal Neutral from an exact owner-approved Quest Spring PNG. Resolve the stable actor and slot against the selected standard catalog first. The receipt records the source approval pin, dimensions, crop rectangle, output bytes and decoded pixel hash. Attach it to the scoped Art review. The crop leaves expression variants and their approvals separate.
 
+An exact standard Art receipt can authorize a labelled silhouette for a named scene speaker who has no playable actor record. Record each authorization under `presentation.labelledSpeakers[actor]` with the exact `actorId`, `fallback: "labelled-silhouette"`, and complete list of approved `scene/<id>` consumers. Keep the authority's scoped decision with the private receipt. The approved rows replace the corresponding portrait entries for this candidate. Any other missing portrait, added consumer or mismatched release still stops promotion. The scene uses its native silhouette and speaker label.
+
 ```sh
 node tools/story-delivery/publish-elarion.mjs promote --receipt content/staged.json --story-approval content/story-approved.json --art-approval content/art-approved.json > content/promoted.json
 node tools/story-delivery/publish-elarion.mjs rollback --receipt content/promoted.json > content/rollback.json
