@@ -41,6 +41,7 @@ export default function CanonAccount() {
       </section>
       <section className="e-panel">
         <p>{auth.user?.email ?? auth.user?.name ?? 'Local account'}</p>
+        <Link className="e-button" to="/album">Wardrobes</Link>
         {auth.authRequired && <button type="button" className="e-button" onClick={() => void auth.signOut()}>Sign out</button>}
       </section>
     </div>

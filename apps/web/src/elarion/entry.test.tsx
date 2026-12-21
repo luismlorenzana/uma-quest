@@ -20,24 +20,35 @@ function page(path: string) {
   return <AuthProvider config={null}><RouterProvider router={router} /></AuthProvider>
 }
 
+function renderPage(path: string) {
+  return new Promise<string>((resolve, reject) => {
+    const out = new PassThrough()
+    let body = ''
+    out.setEncoding('utf8').on('data', chunk => { body += chunk })
+    out.on('end', () => resolve(body)).on('error', reject)
+    const stream = renderToPipeableStream(page(path), { onAllReady: () => stream.pipe(out), onError: reject })
+  })
+}
+
 describe('the installed Quest entry', () => {
   it('has one story and sends former player and debug URLs to the title', () => {
     const html = renderToString(page('/'))
     expect(html).toMatch(/href="\/elarion"[^>]*>Play/)
     expect(html).toContain('Profile and Settings')
     expect(html).not.toMatch(/Flintmere|Concord|Test room|href="\/new"/)
-    expect(routes[0]!.children!.map(row => row.path)).toEqual([undefined, 'elarion', 'account', '*'])
+    expect(routes[0]!.children!.map(row => row.path)).toEqual([undefined, 'elarion', 'account', 'album', '*'])
   })
 
   it('reaches the canon content check through the lazy story entry', async () => {
-    const html = await new Promise<string>((resolve, reject) => {
-      const out = new PassThrough()
-      let body = ''
-      out.setEncoding('utf8').on('data', chunk => { body += chunk })
-      out.on('end', () => resolve(body)).on('error', reject)
-      const stream = renderToPipeableStream(page('/elarion'), { onAllReady: () => stream.pipe(out), onError: reject })
-    })
+    const html = await renderPage('/elarion')
     expect(html).toContain('Opening Elarion')
     expect(html).not.toMatch(/Flintmere|Juniper|Fixture|Choose an Elarion expedition/)
+  }, 15_000)
+
+  it('opens the official wardrobe gallery independently from canon settings', async () => {
+    expect(await renderPage('/account')).toMatch(/href="\/album"[^>]*>Wardrobes/)
+    const html = await renderPage('/album')
+    expect(html).toContain('Loading wardrobes')
+    expect(html).toMatch(/href="\/account"[^>]*>‹ Settings/)
   }, 15_000)
 })
