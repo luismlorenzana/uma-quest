@@ -1,20 +1,12 @@
 import {
-  ELARION_POINTER, FLINTMERE_REF, kingdomOf, FLINTMERE_V1, JUNIPER_ROUTE_REF, MAX_CAMPAIGN_SELECTION_BYTES, parseCampaignInput,
-  parseCampaignSelection, readAuthoredCampaign,
-  sameContent, TWO_BANKS_REF, TWO_BANKS_V1, type Campaign, type CampaignAdoption, type CampaignInput, type CampaignWave, type ContentRef,
+  ELARION_CANON_POINTER, ELARION_POINTER, kingdomOf, MAX_CAMPAIGN_SELECTION_BYTES,
+  parseCampaignPointer, parseCampaignSelection, readAuthoredCampaign,
+  sameContent, type AuthoredRef, type Campaign, type CampaignAdoption, type CampaignInput, type CampaignWave, type ContentRef,
 } from '@quest/domain/elarion'
 import type { PackFile } from '@quest/domain'
 import { CONTENT } from '../content/client'
-import { TWO_BANKS_PRESENTATION } from './fixture-art'
-import { JUNIPER_ROUTE_V1 } from './juniper-fixture'
-
 export interface ElarionFiles { pack(path: string, file?: PackFile): Promise<Uint8Array> }
 export type LoadedRelease = { ref: ContentRef; input: CampaignInput; adoptFrom?: CampaignAdoption }
-export const FLINTMERE: LoadedRelease = { ref: FLINTMERE_REF, input: parseCampaignInput(FLINTMERE_V1) }
-
-export const TWO_BANKS: LoadedRelease = { ref: TWO_BANKS_REF, input: parseCampaignInput({ ...TWO_BANKS_V1, presentation: TWO_BANKS_PRESENTATION }) }
-
-export const JUNIPER_ROUTE: LoadedRelease = { ref: JUNIPER_ROUTE_REF, input: parseCampaignInput(JUNIPER_ROUTE_V1) }
 
 const json = (bytes: Uint8Array, max: number): unknown => {
   if (bytes.byteLength > max) throw new Error('Elarion file exceeds its size limit')
@@ -22,11 +14,32 @@ const json = (bytes: Uint8Array, max: number): unknown => {
 }
 
 export async function readCampaignRelease(ref: ContentRef, files: ElarionFiles = CONTENT): Promise<LoadedRelease> {
-  if (sameContent(ref, FLINTMERE_REF)) return FLINTMERE
-  if (sameContent(ref, TWO_BANKS_REF)) return TWO_BANKS
-  if (sameContent(ref, JUNIPER_ROUTE_REF)) return JUNIPER_ROUTE
+  if (ref.kind !== 'authored') throw new Error('This is not an authored story release.')
   const loaded = await readAuthoredCampaign(ref, async file => json(await files.pack(file.path, file), file.bytes))
   return { ref: loaded.ref, input: loaded.input, ...(loaded.manifest.adoptFrom && { adoptFrom: loaded.manifest.adoptFrom }) }
+}
+
+export function isCanonRelease(release: LoadedRelease): release is LoadedRelease & {
+  ref: AuthoredRef; input: Extract<CampaignInput, { schema: 2 }> & { canon: NonNullable<Extract<CampaignInput, { schema: 2 }>['canon']> }
+} {
+  return release.ref.kind === 'authored' && release.input.schema === 2 && !!release.input.canon
+}
+
+export async function readCanonCampaign(files: ElarionFiles = CONTENT) {
+  const pointer = async () => parseCampaignPointer(json(await files.pack(ELARION_CANON_POINTER), MAX_CAMPAIGN_SELECTION_BYTES))
+  const ref = await pointer()
+  const release = await readCampaignRelease(ref, files)
+  if (!isCanonRelease(release)) throw new Error('This release is missing its canon opening.')
+  const { input } = release
+  const { district, place, venue } = input.canon.hub
+  const map = input.presentation?.maps?.[district]
+  const art = new Set([map?.backdrop, map?.places[place]?.image, input.presentation?.venues?.[venue]])
+  await Promise.all([...art].flatMap(id => {
+    const file = id ? input.presentation?.files?.[id] : undefined
+    return file ? [files.pack(file.path, file)] : []
+  }))
+  if (!sameContent(ref, await pointer())) throw new Error('The story release changed. Try again.')
+  return release
 }
 
 async function readSelection(files: ElarionFiles) {
@@ -82,7 +95,10 @@ function includesTable(previous: object, candidate: Readonly<Record<string, unkn
 }
 
 function wavesFor(input: Extract<CampaignInput, { schema: 2 }>): readonly CampaignWave[] {
-  return input.waves ?? [{ districts: [input.startDistrict, Object.keys(input.districts).find(id => id !== input.startDistrict)!], after: [] }]
+  if (input.waves) return input.waves
+  const districts = Object.keys(input.districts).filter(id => id !== input.canon?.hub.district)
+  const start = input.canon ? districts[0]! : input.startDistrict
+  return [{ districts: [start, districts.find(id => id !== start)!], after: [] }]
 }
 
 function compatibleKingdom(previous: CampaignInput, candidate: CampaignInput) {
@@ -108,6 +124,7 @@ function compatibleKingdom(previous: CampaignInput, candidate: CampaignInput) {
 
 function appendOnly(previous: CampaignInput, candidate: CampaignInput) {
   if (previous.schema !== candidate.schema) return false
+  if (previous.schema === 2 && candidate.schema === 2 && !equal(previous.canon, candidate.canon)) return false
   if (previous.schema === 2 && candidate.schema === 2 && (
     previous.startDistrict !== candidate.startDistrict
     || !includesTable(previous.crownwheel.venues, candidate.crownwheel.venues)

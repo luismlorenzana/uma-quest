@@ -1,9 +1,8 @@
 import { isRetiredQuestArt } from '@quest/domain/quest-art'
-import { JUNIPER_ROUTE_REF, sameContent, TWO_BANKS_REF, type SpriteArt, type Weapon } from '@quest/domain/elarion'
+import type { SpriteArt, Weapon } from '@quest/domain/elarion'
 import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { CONTENT } from '../content/client'
 import { openPresentationArt, renderArtLayers, type ArtFrame } from './art'
-import { fixtureArtUrl } from './fixture-art'
 import type { LoadedRelease } from './pack'
 
 const Scope = createContext<LoadedRelease | null>(null)
@@ -16,8 +15,9 @@ export function useArtPreload(id?: string) {
   const release = useContext(Scope)
   const file = id ? release?.input.presentation?.files?.[id] : undefined
   useEffect(() => {
-    if (file && !isRetiredQuestArt(file.sha256) && /\.(png|webp)$/.test(file.path)
-      && !fixtureArtUrl(file.path)) void CONTENT.pack(file.path, file).catch(() => undefined)
+    if (file && !isRetiredQuestArt(file.sha256) && /\.(png|webp)$/.test(file.path)) {
+      void CONTENT.pack(file.path, file).catch(() => undefined)
+    }
   }, [file])
 }
 
@@ -56,16 +56,11 @@ export function ArtView({ binding, backup, pose = 'ready', className, fallback =
         setFrame({ scope, binding, backupKey, pose, armedWith, url: objectUrl, rect: undefined })
         return
       }
-      const fixture = (sameContent(scope.ref, TWO_BANKS_REF) || sameContent(scope.ref, JUNIPER_ROUTE_REF))
-        ? fixtureArtUrl(file.path) : undefined
-      const bytes = fixture ? undefined : await read(file)
+      const bytes = await read(file)
       if (!active) return
-      if (bytes) {
-        const type = file.path.endsWith('.webp') ? 'image/webp' : 'image/png'
-        objectUrl = URL.createObjectURL(new Blob([bytes as Uint8Array<ArrayBuffer>], { type }))
-      }
-      const url = fixture ?? objectUrl
-      if (!url) return
+      const type = file.path.endsWith('.webp') ? 'image/webp' : 'image/png'
+      const url = URL.createObjectURL(new Blob([bytes as Uint8Array<ArrayBuffer>], { type }))
+      objectUrl = url
       const image = new Image()
       image.src = url
       await image.decode()

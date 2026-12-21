@@ -2,6 +2,7 @@ import type { PackFile } from '../story/pack'
 import { parseCampaignInput } from './validate'
 
 export const ELARION_POINTER = 'elarion/index.json'
+export const ELARION_CANON_POINTER = 'elarion/canon/index.json'
 export const MAX_CAMPAIGN_SELECTION_BYTES = 16_384
 export const FLINTMERE_REF = { kind: 'fixture', fixture: 'flintmere-v1' } as const
 export const TWO_BANKS_REF = { kind: 'fixture', fixture: 'two-banks-v1' } as const

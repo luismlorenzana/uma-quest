@@ -4,8 +4,9 @@ import {
   type Campaign, type Command,
 } from '@quest/domain/elarion'
 import { describe, expect, it } from 'vitest'
-import { readCampaignRelease, readSelectedCampaign, TWO_BANKS } from './pack'
-import { adoptRelease, expeditionProfiles, loadProfile, openAuthored, openTwoBanks, resumeArchive, saveExpeditionAction } from './save'
+import { readCampaignRelease, readSelectedCampaign } from './pack'
+import { TWO_BANKS, openTwoBanks } from './fixture-releases'
+import { adoptRelease, expeditionProfiles, loadProfile, openAuthored, resumeArchive, saveExpeditionAction } from './save'
 import { contentSource } from './test-content'
 
 function expeditionOf(c: Campaign) {

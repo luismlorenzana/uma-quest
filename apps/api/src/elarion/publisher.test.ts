@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { compileCampaignRelease, ELARION_POINTER, parseCampaignInput, presentationReview, TWO_BANKS_V1,
+import { compileCampaignRelease, ELARION_CANON_POINTER, ELARION_POINTER, parseCampaignInput, presentationReview, TWO_BANKS_V1,
   type CampaignInput } from '@quest/domain/elarion'
 import { describe, expect, it } from 'vitest'
 import {
@@ -40,7 +40,7 @@ function pack(release: string, kingdom?: string, missingPortrait = false, artHas
       art: { ...core, scope: 'standard-art', receipt: 'approved-invented-art', assets: Object.fromEntries(built.media.map(pin => [pin.path, pin.sha256])), presentation } } }
 }
 
-function memoryStorage() {
+function memoryStorage(selector: ElarionStorage['selector'] = ELARION_POINTER) {
   const objects = new Map<string, { generation: string; body: Uint8Array }>()
   let revision = 9_007_199_254_740_992n
   const put = (path: string, body: Uint8Array) => {
@@ -52,15 +52,55 @@ function memoryStorage() {
     if ((objects.get(path)?.generation ?? '0') !== generation) throw Object.assign(new Error('stale generation'), { code: 412 })
   }
   const store: ElarionStorage = {
+    selector,
     read: async path => objects.get(path)?.body ?? null,
-    readPointer: async () => objects.get(ELARION_POINTER) ?? null,
+    readPointer: async () => objects.get(selector) ?? null,
     write: async (path, bytes, expected) => { guard(path, expected); return put(path, bytes) },
-    deletePointer: async expected => { guard(ELARION_POINTER, expected); objects.delete(ELARION_POINTER) },
+    deletePointer: async expected => { guard(selector, expected); objects.delete(selector) },
   }
   return { store, objects, put }
 }
 
 describe('hosted Elarion publisher', () => {
+  it('binds canon publication to its own selector, exact hub media and separate approvals', async () => {
+    const { store, objects, put } = memoryStorage(ELARION_CANON_POINTER)
+    const prior = pack('old-story')
+    const legacy = Buffer.from(JSON.stringify({ schema: 1, selected: prior.candidate }))
+    put(ELARION_POINTER, legacy)
+    const release = pack('invented-canon', undefined, false, undefined, input => {
+      if (input.schema !== 2) throw new Error('Expected sister-pair fixture')
+      const hall = 'hall'
+      const opener = 'at-the-hall'
+      return {
+        ...input, startDistrict: hall, canon: { opening: opener, hub: { district: hall, place: hall, venue: 'hub' } },
+        districts: { ...input.districts, [hall]: { ...input.districts.river!, name: 'Hall', seats: [] } },
+        chapters: { ...input.chapters, [opener]: { kind: 'scene', scene: opener, district: hall, requires: [] } },
+        scenes: { ...input.scenes, [opener]: { name: 'At the hall', steps: [{ text: 'The hall opens.' }] } },
+        presentation: { ...input.presentation, maps: { [hall]: {
+          backdrop: 'field', start: hall, chapters: { [opener]: hall }, places: { [hall]: { name: 'Hall', x: 50, y: 50 } },
+          roads: [], venues: { hub: hall },
+        } } },
+      }
+    })
+    const empty = await readHostedSelection(store)
+    await expect(stageHostedRelease(store, prior.read, prior.candidate, empty)).rejects.toThrow('another selector')
+    const oldStore = memoryStorage().store
+    await expect(stageHostedRelease(oldStore, release.read, release.candidate, empty)).rejects.toThrow('another selector')
+    const staged = await stageHostedRelease(store, release.read, release.candidate, empty)
+    expect(staged.family).toBe('canon')
+    expect(await readHostedSelection(store)).toEqual(empty)
+    await expect(promoteHostedRelease(oldStore, staged, release.approvals)).rejects.toThrow('another selector')
+    await expect(promoteHostedRelease(store, staged, { story: release.approvals.story })).rejects.toThrow('standard-art')
+    objects.delete(release.file.path)
+    await expect(promoteHostedRelease(store, staged, release.approvals)).rejects.toThrow('Missing Elarion object')
+    await stageHostedRelease(store, release.read, release.candidate, empty)
+    const change = await promoteHostedRelease(store, staged, release.approvals)
+    expect(change.after.selected).toEqual(release.candidate)
+    expect(objects.get(ELARION_POINTER)?.body).toEqual(legacy)
+    expect((await rollbackHostedRelease(store, change)).after).toEqual(empty)
+    expect(objects.get(ELARION_POINTER)?.body).toEqual(legacy)
+  })
+
   it('migrates the previous standalone selection and admits five approved kingdoms without replacing their peers', async () => {
     const { store, put, objects } = memoryStorage()
     const legacy = pack('old-pair')

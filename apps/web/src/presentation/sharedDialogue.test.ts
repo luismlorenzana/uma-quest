@@ -2,7 +2,8 @@ import { createDialoguePortraitResolver } from '@luismlorenzana/uma-stage-dialog
 import { parseConcordArt } from '@quest/domain/quest-art'
 import { describe, expect, it } from 'vitest'
 import { elarionDialogueInput } from '../elarion/ElarionDialogue'
-import { TWO_BANKS, type LoadedRelease } from '../elarion/pack'
+import { TWO_BANKS } from '../elarion/fixture-releases'
+import type { LoadedRelease } from '../elarion/pack'
 import { concordDialogueInput } from './ConcordDialogue'
 
 const pin = (name: string, letter: string, width = 64) => ({

@@ -10,9 +10,10 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { contentSource } from './test-content'
 import { openPresentationArt } from './art'
 import { readSaveRow, writeSaveRow } from '../save/db'
-import { adoptionOf, FLINTMERE, readCampaignRelease, readSelectedCampaign, type LoadedRelease } from './pack'
+import { FLINTMERE, openFlintmere } from './fixture-releases'
+import { adoptionOf, readCampaignRelease, readSelectedCampaign, type LoadedRelease } from './pack'
 import {
-  adoptRelease, elarionDB, expeditionProfiles, loadProfile, openAuthored, openFlintmere, resumeArchive, saveExpeditionAction, type Profile,
+  adoptRelease, elarionDB, expeditionProfiles, loadProfile, openAuthored, resumeArchive, saveExpeditionAction, type Profile,
 } from './save'
 
 function inventedCampaign(prompt = 'Which trail?', hp = 3) {

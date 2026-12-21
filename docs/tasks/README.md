@@ -9,6 +9,7 @@ One packet per piece of work, self-contained, kept until the work lands; then it
 
 | Id | Packet | Gate |
 |---|---|---|
+| Q99 | [Elarion canon cutover](Q99-elarion-canon-cutover.md) | Exact opening, Standard Art, retained save and hosted cutover verification |
 | Q98 | [Quest standard Base Art cutover and legacy retirement](Q98-quest-standard-art-retirement.md) | Current approved bindings and replacement readback before coordinator retirement |
 | Q97 | [Accepted QS1 Story and Art cutover](Q97-elarion-authored-cutover.md) | Stage against Q95, then promote with accepted handbacks and playthrough evidence |
 

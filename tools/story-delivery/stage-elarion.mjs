@@ -4,7 +4,7 @@ import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 import domain from '../../packages/domain/dist/cjs/elarion.js'
 
-const { compileCampaignRelease, ELARION_POINTER, parseCampaignPointer, parseCampaignSelection, presentationReview, TWO_BANKS_V1, verifyCampaignStage } = domain
+const { compileCampaignRelease, ELARION_CANON_POINTER, ELARION_POINTER, parseCampaignPointer, parseCampaignSelection, presentationReview, TWO_BANKS_V1, verifyCampaignStage } = domain
 const measure = value => {
   const bytes = Buffer.from(value)
   return { bytes: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex') }
@@ -13,9 +13,9 @@ const measure = value => {
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'))
 const readPointer = path => parseCampaignPointer(readJson(path))
 
-function observedPointer(root) {
+function observedPointer(root, selector) {
   try {
-    return readJson(resolve(root, ELARION_POINTER))
+    return readJson(resolve(root, selector))
   } catch (error) {
     if (error?.code !== 'ENOENT') throw error
     return undefined
@@ -60,6 +60,7 @@ const verifyMedia = root => async file => { verified(file, readLocal(root, file)
 
 async function run() {
   const { values } = parseArgs({ options: {
+    canon: { type: 'boolean' },
     release: { type: 'string' },
     campaign: { type: 'string' },
     fixture: { type: 'boolean' },
@@ -90,6 +91,8 @@ async function run() {
   if (values['source-sha256'] && source.sha256 !== values['source-sha256']) throw new Error('Campaign source SHA-256 changed')
   const bindings = values.bindings ? measure(readFileSync(values.bindings)) : null
   const input = JSON.parse(raw.toString('utf8'))
+  const selector = values.canon ? ELARION_CANON_POINTER : ELARION_POINTER
+  if (!!input?.canon !== !!values.canon) throw new Error('Campaign belongs to another selector')
   let presentation
   if (values.presentation) {
     const bytes = readFileSync(values.presentation)
@@ -109,7 +112,7 @@ async function run() {
   const artRoot = values['art-root'] ? realpathSync(values['art-root']) : null
   const verify = (readCandidate, verifyCandidateMedia) => verifyCampaignStage({
     candidate: compiled.pointer.selected,
-    observedPointer: observedPointer(current),
+    observedPointer: observedPointer(current, selector),
     expectedPrevious, retained, readCandidate, readRetained: readPack(current), verifyCandidateMedia,
     verifyRetainedMedia: verifyMedia(current),
   })

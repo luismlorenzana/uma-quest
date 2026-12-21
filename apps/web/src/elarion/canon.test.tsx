@@ -1,0 +1,152 @@
+import 'fake-indexeddb/auto'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router'
+import { applyCommand, crownbearerIdentity, crownbearerWords, districtMap, ELARION_CANON_POINTER, newCampaign,
+  parseCampaignInput, readyChapters, resolveDialogue, sceneOf, TWO_BANKS_V1, type CampaignInput, type Command } from '@quest/domain/elarion'
+import { describe, expect, it } from 'vitest'
+import { Crownbearer } from './Crownbearer'
+import { Conversation } from './Conversation'
+import { Expedition } from './Elarion'
+import { openFlintmere } from './fixture-releases'
+import { readCampaignRelease, readCanonCampaign } from './pack'
+import { adoptRelease, loadCanonProfile, loadProfile, saveExpeditionAction, startCanonProfile } from './save'
+import { contentSource } from './test-content'
+
+if (TWO_BANKS_V1.schema !== 2) throw new Error('An invented sister pair is required')
+const base = TWO_BANKS_V1
+const opening = 'market-door'
+const district = 'test-hub'
+const input = {
+  ...base, name: 'The Market Door', startDistrict: district,
+  canon: { opening, hub: { district, place: 'hall', venue: 'hub', road: 'road' } },
+  districts: { ...base.districts, [district]: {
+    ...base.districts.river!, name: 'Market Square', seats: [],
+  } },
+  chapters: { ...base.chapters, [opening]: { kind: 'scene', scene: opening, district, requires: [] } },
+  scenes: { ...base.scenes, [opening]: { name: 'At the door', steps: [
+    { text: 'The porter waves to {name}. They leave room for {them}.' },
+    { choice: 'cup', prompt: 'Hold the door?', options: [
+      { id: 'hold', label: 'Hold the door', then: [{ speaker: 'fern', text: 'I saved {their} cup.' }] },
+      { id: 'wait', label: 'Wait by the door', then: [{ text: 'The latch clicks.' }] },
+    ] },
+  ] } },
+  presentation: { maps: { [district]: {
+    start: 'hall', roads: [['hall', 'inn'], ['hall', 'road']], chapters: { [opening]: 'hall' }, venues: { hub: 'inn' },
+    places: { hall: { name: 'Market Hall', x: 24, y: 30 }, inn: { name: 'Market Inn', x: 68, y: 71 },
+      road: { name: 'Market Road', x: 75, y: 40 } },
+  }, river: districtMap(base, 'river') } },
+} satisfies CampaignInput
+const identity = crownbearerIdentity(' Rowan ', 'she')
+const pointer = (selected: unknown) => JSON.stringify({ schema: 1, selected })
+
+describe('the canon player family', () => {
+  it('requires the exact current authored opening and persists a single fresh identity before entering it', async () => {
+    const source = contentSource()
+    const old = await openFlintmere('canon-start')
+    const legacyRef = source.stage('other-story', base)
+    const ref = source.stage('market-door-first', input)
+    source.select(legacyRef)
+    await expect(startCanonProfile('canon-start', ref, identity, source.client)).rejects.toThrow()
+    source.objects.set(ELARION_CANON_POINTER, pointer(legacyRef))
+    await expect(startCanonProfile('canon-start', ref, identity, source.client)).rejects.toThrow('missing its canon opening')
+    expect(await loadCanonProfile('canon-start')).toBeNull()
+    const badMap = source.stage('market-door-bad-map', {
+      ...input, canon: { ...input.canon, hub: { ...input.canon.hub, place: 'unmapped' } },
+    })
+    source.objects.set(ELARION_CANON_POINTER, pointer(badMap))
+    await expect(startCanonProfile('canon-start', badMap, identity, source.client)).rejects.toThrow('missing reference')
+    source.objects.set(ELARION_CANON_POINTER, pointer(ref))
+    await expect(startCanonProfile('canon-start', badMap, identity, source.client)).rejects.toThrow('release changed')
+    const results = await Promise.all([
+      startCanonProfile('canon-start', ref, identity, source.client),
+      startCanonProfile('canon-start', ref, identity, source.client),
+    ])
+    expect(results[0]!.profile).toEqual(results[1]!.profile)
+    let { profile, release } = results[0]!
+    expect(profile.campaign).toMatchObject({ scene: opening, cursor: 0, sister: { district } })
+    expect(profile.crownbearer).toEqual({ name: 'Rowan', pronouns: 'she' })
+    expect(await loadProfile('canon-start', old.id)).toEqual(old)
+    const html = renderToStaticMarkup(<Crownbearer identity={identity}><Conversation input={release.input}
+      scene={sceneOf(release.input, opening)} cursor={0} choices={{}} send={() => {}} /></Crownbearer>)
+    expect(html).toContain('waves to Rowan')
+    expect(html).toContain('for her')
+    profile = await saveExpeditionAction(profile, release, { kind: 'next' })
+    source.objects.delete(ELARION_CANON_POINTER)
+    const saved = (await loadCanonProfile('canon-start'))!
+    expect(saved.campaign).toMatchObject({ scene: opening, cursor: 1 })
+    expect((await readCampaignRelease(saved.ref, source.client)).ref).toEqual(ref)
+    profile = await saveExpeditionAction(saved, release, { kind: 'choose', id: 'cup', option: 'hold' })
+    profile = await saveExpeditionAction(profile, release, { kind: 'next' })
+    expect(profile.receipts).toContainEqual(expect.objectContaining({ kind: 'chapter', chapter: opening, ref }))
+    const hub = renderToStaticMarkup(<MemoryRouter><Expedition session={{ profile, release }} update={() => {}} /></MemoryRouter>)
+    for (const label of ['Market Hall', 'Market Road', 'Calendar', 'Heroines', 'Chapters']) expect(hub).toContain(label)
+    const moved = await saveExpeditionAction(profile, release, { kind: 'visit-hub', place: 'road' })
+    expect(moved.campaign.sister?.hubPlace).toBe('road')
+    expect(moved.campaign.sister?.wheel).toEqual(profile.campaign.sister?.wheel)
+    const later = source.stage('market-door-next', { ...input, name: 'The Market Opens' }, ref, 'append-only-v1')
+    source.objects.set(ELARION_CANON_POINTER, pointer(later))
+    const adopted = await adoptRelease(moved, release, await readCanonCampaign(source.client))
+    expect(adopted.campaign.read).toEqual([opening])
+    expect(adopted.campaign.sister?.hubPlace).toBe('road')
+    expect(adopted.receipts.find(entry => entry.kind === 'chapter')?.ref).toEqual(ref)
+  })
+
+  it('uses an exact rest-day slot and holds Crownwheel across ordinary chapters and combat', () => {
+    const campaign = parseCampaignInput(input)
+    let state = newCampaign(campaign)
+    const act = (command: Command, shouldAdvance = true) => {
+      const next = applyCommand(campaign, state, command, state.revision)
+      expect(next.revision, command.kind).toBe(state.revision + Number(shouldAdvance))
+      state = next
+    }
+    const date = { kind: 'start-date', date: 'fern', venue: 'hub' } as const
+    act({ kind: 'select-district', district: 'river' }, false)
+    act({ kind: 'next' })
+    act({ kind: 'choose', id: 'cup', option: 'hold' })
+    act({ kind: 'next' })
+    const before = state.sister!.wheel
+    act({ kind: 'select-district', district: 'river' })
+    expect(readyChapters(campaign, state)).toContain('river-plan')
+    act({ kind: 'chapter', id: 'river-plan' })
+    while (state.scene) {
+      const beat = resolveDialogue(sceneOf(campaign, state.scene).steps, state.choices)[state.cursor]!
+      if ('choice' in beat) act({ kind: 'choose', id: beat.choice, option: beat.options[0]!.id })
+      else act({ kind: 'next' })
+    }
+    expect(state.sister!.wheel).toEqual(before)
+    act(date, false)
+    const book = { ...date, kind: 'book-date' } as const
+    act(book, false)
+    act({ kind: 'next-rest' })
+    expect(state.sister!.wheel.day).toBe(6)
+    act(book)
+    act({ kind: 'decline-date' })
+    expect(state.sister!.wheel.day).toBe(6)
+    expect(state.sister!.wheel.history.at(-1)?.attended).toBe(false)
+    expect(state.sister!.bonds.fern).toBeUndefined()
+    act({ kind: 'start-date', date: 'fern', venue: 'ridge-inn' }, false)
+    act(date)
+    act(date, false)
+    act({ kind: 'date-next' })
+    act({ kind: 'stay-the-night' })
+    act({ kind: 'date-next' })
+    expect(state.sister!.wheel.day).toBe(7)
+    expect(state.sister!.bonds.fern).toEqual({ rank: 1, vow: 100 })
+    act({ kind: 'date-next' }, false)
+    act(date, false)
+    const settled = state.sister!.wheel
+    act({ kind: 'chapter', id: 'river-field' })
+    act({ kind: 'start' })
+    expect(state.sister!.wheel).toEqual(settled)
+    expect(state.battle?.input.preparation?.vows.fern).toEqual({ rank: 1, vow: 100 })
+  })
+
+  it('substitutes the approved token forms without expanding tokens inside a player name', () => {
+    for (const [value, expected] of [['they', 'they them their'], ['she', 'she her her'], ['he', 'he him his']]) {
+      expect(crownbearerWords('{they} {them} {their}', crownbearerIdentity('Rowan', value!))).toBe(expected)
+    }
+    expect(crownbearerWords('{name} {unknown}', crownbearerIdentity('{they}', 'he'))).toBe('{they} {unknown}')
+    expect(() => crownbearerIdentity('   ', 'they')).toThrow()
+    expect(() => crownbearerIdentity('Name', 'other')).toThrow()
+  })
+})

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { artFrame } from './art'
 import { BattleView } from './BattleView'
 import { DistrictMapView } from './DistrictMapView'
-import { TWO_BANKS } from './pack'
+import { TWO_BANKS } from './fixture-releases'
 import { KEY_POSES } from '../sprites/keys'
 
 const noop = () => {}

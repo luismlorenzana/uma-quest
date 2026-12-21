@@ -8,6 +8,10 @@
   font-size: 14px;
 }
 .e-shell :where(h1, h2, h3, p) { margin: 0; }
+.e-canon-entry { display: grid; gap: 8px; max-width: 32rem; margin-inline: auto; }
+.e-canon-entry label { display: flex; align-items: center; gap: 8px; }
+.e-canon-entry input[autocomplete] { text-align: left; }
+.e-chapter-door { padding-top: 8px; }
 .e-header {
   display: flex;
   align-items: center;

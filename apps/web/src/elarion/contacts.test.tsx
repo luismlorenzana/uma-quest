@@ -9,8 +9,9 @@ import { ContactCard, ContactConversation, FormationPicker } from './ContactsVie
 import { ConversationReplay } from './Conversation'
 import { CrownwheelView } from './CrownwheelView'
 import { DistrictMapView } from './DistrictMapView'
-import { JUNIPER_ROUTE, readCampaignRelease, readSelectedCampaign } from './pack'
-import { adoptRelease, loadProfile, openAuthored, openFlintmere, openJuniperRoute, openTwoBanks, resumeArchive, saveExpeditionAction } from './save'
+import { readFixtureOrAuthored as readCampaignRelease, JUNIPER_ROUTE, openFlintmere, openJuniperRoute, openTwoBanks } from './fixture-releases'
+import { readSelectedCampaign } from './pack'
+import { adoptRelease, loadProfile, openAuthored, resumeArchive, saveExpeditionAction } from './save'
 import { contentSource } from './test-content'
 
 const input = JUNIPER_ROUTE.input

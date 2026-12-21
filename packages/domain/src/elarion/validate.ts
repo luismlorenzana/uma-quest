@@ -3,7 +3,7 @@ import { QUEST_OUTFITS, questCombatOutfit } from '../quest-art'
 import { contactScene } from './contacts'
 import { districtMap, ELARION_ART_PATH, visitsDistrict } from './presentation'
 import { OBJECTIVE, TECHNIQUES, WEAPONS } from './battle'
-import { CAMPAIGN_SCHEMA, COMPANY_IDS, PROJECT_IDS, SISTER_SCHEMA, partyOf, relationshipOf, type CampaignInput, type EncounterChapter } from './input'
+import { availableDistricts, CAMPAIGN_SCHEMA, COMPANY_IDS, PROJECT_IDS, SISTER_SCHEMA, partyOf, relationshipOf, type CampaignInput, type EncounterChapter } from './input'
 
 const ID = /^[a-z][a-z0-9-]{0,63}$/
 const gifts = ['sweep', 'pin', 'light', 'shelter', 'aid'] as const
@@ -159,7 +159,8 @@ function checkEncounterRoutes(input: CampaignInput, chapter: EncounterChapter, a
   const district = input.districts[chapter.district]!
   if (chapter.rule === 'shared') {
     if (input.schema !== SISTER_SCHEMA) fail(at, 'shared encounter needs the sister schema')
-    const districts = input.waves?.find(wave => wave.districts.includes(chapter.district))?.districts ?? Object.keys(input.districts)
+    const districts = input.waves?.find(wave => wave.districts.includes(chapter.district))?.districts
+      ?? Object.keys(input.districts).filter(id => !input.canon || id !== input.startDistrict)
     const departures = object(chapter.departures, at + '.departures', districts)
     for (const key of districts) {
       const departure = object(departures[key], at + '.' + key, ['seats', 'encounter', 'returnChapter'])
@@ -324,6 +325,7 @@ function checkGraph(input: CampaignInput) {
 
 function checkWaves(input: Extract<CampaignInput, { schema: 2 }>) {
   const districtWaves = new Map<string, number>()
+  if (input.canon) districtWaves.set(input.canon.hub.district, -1)
   const waves = list(input.waves, 'waves', 1, 4)
   let previous: string[] = []
   for (const [index, raw] of waves.entries()) {
@@ -336,7 +338,7 @@ function checkWaves(input: Extract<CampaignInput, { schema: 2 }>) {
       districtWaves.set(district, index)
     }
     const after = ids(wave.after, at + '.after', index ? 2 : 0, index ? 2 : 0)
-    if (!index && !districts.includes(input.startDistrict)) fail(at, 'first wave needs the starting district')
+    if (!index && !input.canon && !districts.includes(input.startDistrict)) fail(at, 'first wave needs the starting district')
     if (index && !Object.values(input.chapters).some(chapter => chapter.kind === 'encounter' && chapter.rule === 'shared'
       && chapter.departures && previous.includes(chapter.district)
       && previous.every(district => after.includes(chapter.departures[district]?.returnChapter ?? '')))) {
@@ -814,11 +816,51 @@ function checkFighter(value: Record<string, unknown>, at: string) {
   oneOf(value.technique, TECHNIQUES, at)
 }
 
+function checkCanonEntry(input: Extract<CampaignInput, { schema: 2 }>, graph: ReturnType<typeof checkGraph>) {
+  const at = 'canon'
+  const canon = object(input.canon, at, ['opening', 'hub', 'recommendation'])
+  const hub = object(canon.hub, at + '.hub', ['district', 'place', 'venue', 'road'])
+  const district = link(input.districts, hub.district, at + '.hub.district')
+  const id = link(input.chapters, canon.opening, at + '.opening')
+  const opening = input.chapters[id]!
+  if (district !== input.startDistrict || opening.kind !== 'scene' || opening.district !== district
+    || opening.opening || opening.relationship || chapterNeeds(input, id).length) {
+    fail(at + '.opening', 'the prologue must open in the start district with no prerequisites')
+  }
+  const map = input.presentation?.maps?.[district]
+  if (!map) fail(at + '.hub', 'the hub needs a published district map')
+  const place = link(map.places, hub.place, at + '.hub.place')
+  const venue = link(input.crownwheel.venues, hub.venue, at + '.hub.venue')
+  if (input.crownwheel.venues[venue]!.kind !== 'hub' || map.chapters[id] !== place || !map.venues?.[venue]) {
+    fail(at + '.hub', 'the prologue and hub venue must have published map places')
+  }
+  if (hub.road !== undefined) link(map.places, hub.road, at + '.hub.road')
+  if (canon.recommendation !== undefined) {
+    const path = at + '.recommendation'
+    const recommendation = object(canon.recommendation, path, ['choice', 'destinations'])
+    const choice = graph.get(id)!.choices.get(text(recommendation.choice, path + '.choice'))
+    if (!choice) fail(path + '.choice', 'expected a choice in the prologue')
+    for (const [option, value] of entries(recommendation.destinations, path + '.destinations', 1, 12)) {
+      oneOf(option, choice, path + '.option')
+      const target = object(value, path + '.destination', ['district', 'place'])
+      const destination = link(input.districts, target.district, path + '.district')
+      if (destination === district || !availableDistricts(input, { read: [id] }).includes(destination)) {
+        fail(path, 'the recommended district must be open after the prologue')
+      }
+      link(districtMap(input, destination).places, target.place, path + '.place')
+    }
+  }
+  if (input.districts[district]!.seats.length !== 0 || Object.values(input.chapters).some(chapter =>
+    chapter.kind === 'encounter' && visitsDistrict(chapter, district))) {
+    fail(at + '.hub', 'the hub is a social district without fixed fighters or chapter battles')
+  }
+}
+
 export function parseCampaignInput(value: unknown): CampaignInput {
   const root = object(value, 'campaign')
   if (root.schema !== CAMPAIGN_SCHEMA && root.schema !== SISTER_SCHEMA) fail('campaign', 'unsupported schema')
   object(root, 'campaign', ['schema', 'name', 'actors', 'speakers', 'seats', 'districts', 'scenes', 'chapters', 'encounters', 'projects', 'companies', 'presentation',
-    ...(root.schema === SISTER_SCHEMA ? ['startDistrict', 'crownwheel', 'contacts', 'waves', 'kingdom'] : [])])
+    ...(root.schema === SISTER_SCHEMA ? ['startDistrict', 'crownwheel', 'contacts', 'waves', 'kingdom', 'canon'] : [])])
   text(root.name, 'campaign.name')
   const actors = object(root.actors, 'actors')
   for (const [key, value] of entries(actors, 'actors')) {
@@ -840,13 +882,13 @@ export function parseCampaignInput(value: unknown): CampaignInput {
   const districts = object(root.districts, 'districts')
   const occupied = new Set<string>()
   if (root.schema === SISTER_SCHEMA) {
-    if (root.waves === undefined && Object.keys(districts).length !== 2) fail('districts', 'the sister schema needs two districts')
+    if (root.waves === undefined && Object.keys(districts).length !== (root.canon === undefined ? 2 : 3)) fail('districts', 'the sister schema needs two districts')
     link(districts, root.startDistrict, 'startDistrict')
   }
   for (const [key, value] of entries(districts, 'districts')) {
     const district = object(value, key, ['name', 'seats', 'places', 'completion'])
     text(district.name, key + '.name')
-    const members = ids(district.seats, key + '.seats', 1, 5)
+    const members = ids(district.seats, key + '.seats', root.canon !== undefined && key === root.startDistrict ? 0 : 1, 5)
     const placed = members.map(seat => (seats[link(seats, seat, key)] as { actor: string }).actor)
     if (new Set(placed).size !== members.length) fail(key, 'an actor fills more than one seat in this district')
     if (root.schema === SISTER_SCHEMA) for (const actor of placed) {
@@ -888,11 +930,12 @@ export function parseCampaignInput(value: unknown): CampaignInput {
   const input = value as CampaignInput
   if (input.schema === SISTER_SCHEMA) {
     if (input.kingdom !== undefined) checkKingdom(input)
-    if (input.waves !== undefined) checkWaves(input)
   }
   const graph = checkGraph(input)
   if (root.presentation !== undefined) checkPresentation(input, root.presentation)
   if (input.schema === SISTER_SCHEMA) {
+    if (input.canon !== undefined) checkCanonEntry(input, graph)
+    if (input.waves !== undefined) checkWaves(input)
     checkContacts(input, occupied)
     checkDates(input, graph)
     checkRelationshipScenes(input, graph)
