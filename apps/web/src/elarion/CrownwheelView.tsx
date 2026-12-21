@@ -1,69 +1,123 @@
-import { crownDate, dateAvailable, socialContext, wardrobeLook, type Campaign, type CampaignInput, type Command, type DatePage } from '@quest/domain/elarion'
+import {
+  crownDate, dateLockedReason, sceneOf, socialContext, wardrobeLook,
+  type Booking, type Campaign, type CampaignInput, type Command, type DateOutcome, type DatePage,
+} from '@quest/domain/elarion'
+import { useState } from 'react'
+import { ArtView, ElarionPresentation, useArtPreload } from './ArtView'
+import { DialoguePortrait } from '../presentation/DialoguePortrait'
+import type { LoadedRelease } from './pack'
 
-import { ArtView } from './ArtView'
+type DateFrame = { phase: Exclude<Booking['phase'], 'booked'>; cursor: number; line: DatePage }
 
-export function CrownwheelView({ input, campaign, send, venue }: { input: CampaignInput; campaign: Campaign; send: (command: Command) => void; venue?: string }) {
+function DateBeat({ input, date, venue, frame }: { input: Extract<CampaignInput, { schema: 2 }>; date: string; venue: string; frame: DateFrame }) {
+  const scoped = input.presentation?.dates?.[date]?.[frame.phase]
+  const cue = scoped?.venue && scoped.venue !== venue ? undefined : scoped
+  useArtPreload(cue?.beats?.[String(frame.cursor + 1)])
+  const venueArt = input.presentation?.venues?.[venue]
+  const speaker = frame.line.speaker
+  const sleepwear = speaker && frame.phase === 'night' && input.presentation?.wardrobe?.[speaker]?.looks.sleepwear
+    ? { outfit: 'sleepwear' as const } : undefined
+  const portrait = speaker ? wardrobeLook(input.presentation, speaker, cue?.actors?.[speaker] ?? sleepwear, undefined, frame.line.expression) : undefined
+  return <>
+    <ArtView binding={cue?.beats?.[String(frame.cursor)] ?? cue?.splash ?? venueArt} backup={venueArt} className="e-venue-picture" />
+    <div className="e-words" aria-live="polite">
+      {speaker && <DialoguePortrait label={input.actors[speaker]?.name ?? input.speakers[speaker] ?? speaker}>
+        <ArtView binding={portrait?.portrait} backup={portrait?.portraitBackup} className="q-portrait-image" />
+      </DialoguePortrait>}
+      {speaker && <span>{input.actors[speaker]?.name ?? input.speakers[speaker]}</span>}
+      <p>{frame.line.text}</p>
+    </div>
+  </>
+}
+
+function replayFrames(input: Extract<CampaignInput, { schema: 2 }>, outcome: DateOutcome): DateFrame[] {
+  const route = input.crownwheel.dates[outcome.date]
+  if (!route || outcome.attended === false) return []
+  const frames = (phase: DateFrame['phase'], pages: readonly DatePage[]) => pages.map((line, cursor) => ({ phase, cursor, line }))
+  return [...frames('visit', route.visit), ...frames('invitation', [route.invitation]),
+    ...(outcome.result === 'completed' ? frames('night', route.night) : frames('farewell', route.farewell ?? []))]
+}
+
+function DateReplay({ release, outcome, close }: { release: LoadedRelease; outcome: DateOutcome; close: () => void }) {
+  const [cursor, setCursor] = useState(0)
+  if (release.input.schema !== 2) return <button className="e-button" onClick={close}>Back to Dates</button>
+  const frames = replayFrames(release.input, outcome)
+  const frame = frames[cursor]
+  const place = release.input.crownwheel.venues[outcome.venue]
+  return <ElarionPresentation release={release}><section className="e-panel" aria-label="Date replay">
+    <h2>{place?.name ?? 'Date replay'}</h2>
+    {frame && <DateBeat input={release.input} date={outcome.date} venue={outcome.venue} frame={frame} />}
+    {cursor + 1 < frames.length ? <button className="e-button" onClick={() => setCursor(cursor + 1)}>Next</button>
+      : <p>{outcome.result === 'completed' ? 'Date completed' : 'Invitation declined'}</p>}
+    <button className="e-button" onClick={close}>Back to Dates</button>
+  </section></ElarionPresentation>
+}
+
+export function CrownwheelView({ input, campaign, send, venue, actor, from, loadReplay }: {
+  input: CampaignInput; campaign: Campaign; send: (command: Command) => void; venue?: string; actor?: string; from?: string
+  loadReplay?: (outcome: DateOutcome, historyIndex: number) => Promise<LoadedRelease>
+}) {
+  const [replay, setReplay] = useState<{ release: LoadedRelease; outcome: DateOutcome }>()
+  const [replayState, setReplayState] = useState<'loading' | 'missing'>()
   const context = socialContext(input, campaign)
   if (!context || input.schema !== 2) return null
+  if (replay) return <DateReplay {...replay} close={() => setReplay(undefined)} />
   const { wheel } = context
   const { crownwheel } = input
   const day = crownDate(wheel.day)
   const booking = wheel.booking
-  const event = booking && crownwheel.dates[booking.date]!
-  const cue = booking && booking.phase !== 'booked' ? input.presentation?.dates?.[booking.date]?.[booking.phase] : undefined
-  const place = booking && crownwheel.venues[booking.venue]!
   const heroine = (seat: string) => input.actors[input.seats[seat]!.actor]!.name
+  const event = booking && crownwheel.dates[booking.date]!
+  const place = booking && crownwheel.venues[booking.venue]!
+  const frame = booking && event && booking.phase !== 'booked' ? {
+    phase: booking.phase, cursor: booking.cursor, line: booking.phase === 'invitation' ? event.invitation
+      : (booking.phase === 'visit' ? event.visit : booking.phase === 'night' ? event.night : event.farewell ?? [])[booking.cursor]!,
+  } : undefined
+  const choices = Object.entries(crownwheel.dates).filter(([, route]) => !actor || input.seats[route.seat]?.actor === actor)
+    .flatMap(([id, route]) => route.venues.map(placeId => ({ id, route, placeId })))
+    .sort((a, b) => Number(b.placeId === venue) - Number(a.placeId === venue))
 
-  function words(page: DatePage) {
-    const speaker = page.speaker
-    const sleepwear = speaker && booking?.phase === 'night' && input.presentation?.wardrobe?.[speaker]?.looks.sleepwear
-      ? { outfit: 'sleepwear' as const } : undefined
-    const portrait = speaker ? wardrobeLook(input.presentation, speaker, cue?.actors?.[speaker] ?? sleepwear) : undefined
-    return <div className="e-words" aria-live="polite">
-      {page.speaker && <ArtView binding={portrait?.portrait} backup={portrait?.portraitBackup} className="e-portrait" fallback />}
-      {page.speaker && <span>{input.actors[page.speaker]?.name ?? input.speakers[page.speaker]}</span>}
-      <p>{page.text}</p>
-    </div>
-  }
   return <section>
-    <h2>{venue ? crownwheel.venues[venue]?.name ?? 'Crownwheel' : 'Crownwheel'}</h2>
-    <ArtView binding={cue?.splash ?? input.presentation?.venues?.[booking?.venue ?? venue ?? '']} className="e-venue-picture" />
+    <h2>{venue ? crownwheel.venues[venue]?.name ?? 'Dates' : 'Dates'}</h2>
     <p>{day.season} {day.day} · {wheel.bell}{day.rest && ' · Rest day'}</p>
     {booking && event && place ? <section className="e-panel">
-      <h3>{heroine(event.seat)} · {place.name}</h3>
-      {booking.phase === 'booked' ? <>
-        <p>Booked</p>
-        <div className="e-actions">
-          <button className="e-button" type="button" onClick={() => send({ kind: 'attend-date' })}
-            disabled={place.kind === 'inn' && place.district !== context.district}>
-            Meet
-          </button>
-          <button className="e-button" type="button" onClick={() => send({ kind: 'decline-date' })}>Decline</button>
-        </div>
-      </> : booking.phase === 'invitation' ? <>
-        {words(event.invitation)}
-        <div className="e-actions">
-          <button className="e-button e-primary" type="button" onClick={() => send({ kind: 'stay-the-night' })}>Stay</button>
-          <button className="e-button" type="button" onClick={() => send({ kind: 'decline-date' })}>Later</button>
-        </div>
-      </> : <>
-        {words((booking.phase === 'visit' ? event.visit : event.night)[booking.cursor]!)}
-        <button className="e-button e-primary" type="button" onClick={() => send({ kind: 'date-next' })}>
-          {booking.phase === 'night' && booking.cursor === event.night.length - 1 ? 'Finish date' : 'Next'}
-        </button>
-      </>}
-    </section> : <>
+      <h3>{event.name ?? heroine(event.seat)} · {place.name}</h3>
+      {context.busy && <p>{context.busy}</p>}
+      {frame && <DateBeat input={input} date={booking.date} venue={booking.venue} frame={frame} />}
       <div className="e-actions">
-        {Object.entries(crownwheel.dates).flatMap(([id, route]) => route.venues
-          .filter(placeId => (!venue || placeId === venue) && dateAvailable(crownwheel, context, id, placeId)).map(venue =>
-            <button key={id + ':' + venue} className="e-button" type="button" onClick={() => send({ kind: 'book-date', date: id, venue })}>
-              {heroine(route.seat)} · {crownwheel.venues[venue]!.name}
-            </button>))}
-        <button className="e-button" type="button" onClick={() => send({ kind: 'next-rest' })}>Next rest day</button>
+        {booking.phase === 'booked' ? <>
+          <button className="e-button" onClick={() => send({ kind: 'attend-date' })}
+            disabled={!!context.busy || (place.kind === 'inn' && place.district !== context.district)}>Meet</button>
+          <button className="e-button" disabled={!!context.busy} onClick={() => send({ kind: 'decline-date' })}>Decline</button>
+        </> : booking.phase === 'invitation' ? <>
+          <button className="e-button e-primary" onClick={() => send({ kind: 'stay-the-night' })}>Stay</button>
+          <button className="e-button" onClick={() => send({ kind: 'decline-date' })}>Leave</button>
+        </> : <button className="e-button e-primary" onClick={() => send({ kind: 'date-next' })}>
+          {(booking.phase === 'night' && booking.cursor === event.night.length - 1)
+            || (booking.phase === 'farewell' && booking.cursor === (event.farewell?.length ?? 0) - 1) ? 'Finish date' : 'Next'}
+        </button>}
       </div>
-      {wheel.history.at(-1) && <p className="e-muted">
-        {heroine(crownwheel.dates[wheel.history.at(-1)!.date]!.seat)} · {wheel.history.at(-1)!.result === 'completed' ? 'Date completed' : 'Invitation declined'}
-      </p>}
+    </section> : <>
+      {choices.length ? <div className="e-grid">{choices.map(({ id, route, placeId }) => {
+        const blocked = dateLockedReason(crownwheel, context, id, placeId)
+        const need = route.requires.find(chapter => !context.done.includes(chapter))
+        const chapter = need ? input.chapters[need] : undefined
+        const reason = blocked === 'Complete the required chapters' && chapter && need
+          ? 'Complete ' + (chapter.kind === 'scene' ? sceneOf(input, need).name : chapter.name) : blocked
+        return <button key={id + ':' + placeId} className="e-button e-card" type="button" disabled={!!blocked}
+          onClick={() => send({ kind: 'start-date', date: id, venue: placeId, from })}>
+          <strong>{route.name ?? id.replaceAll('-', ' ')}</strong><span>{heroine(route.seat)} · {crownwheel.venues[placeId]!.name}</span>
+          {reason && <span>{reason}</span>}
+        </button>
+      })}</div> : <p>No dates available.</p>}
+      {wheel.history.toReversed().map((outcome, i) => <button key={outcome.instance ?? 'past-' + i} className="e-button"
+        disabled={!loadReplay || replayState === 'loading'} onClick={() => {
+          if (!loadReplay) return
+          setReplayState('loading')
+          void loadReplay(outcome, wheel.history.length - i - 1).then(release => { setReplay({ release, outcome }); setReplayState(undefined) },
+            () => setReplayState('missing'))
+        }}>{crownwheel.dates[outcome.date]?.name ?? outcome.date} · {outcome.result === 'completed' ? 'Replay date' : 'Replay decline'}</button>)}
+      {replayState === 'missing' && <p role="status">Saved date unavailable.</p>}
     </>}
   </section>
 }

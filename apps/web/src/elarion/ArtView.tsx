@@ -1,3 +1,4 @@
+import { isRetiredQuestArt } from '@quest/domain/quest-art'
 import { JUNIPER_ROUTE_REF, sameContent, TWO_BANKS_REF, type SpriteArt, type Weapon } from '@quest/domain/elarion'
 import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { CONTENT } from '../content/client'
@@ -9,6 +10,15 @@ const Scope = createContext<LoadedRelease | null>(null)
 
 export function ElarionPresentation({ release, children }: { release: LoadedRelease; children: ReactNode }) {
   return <Scope.Provider value={release}>{children}</Scope.Provider>
+}
+
+export function useArtPreload(id?: string) {
+  const release = useContext(Scope)
+  const file = id ? release?.input.presentation?.files?.[id] : undefined
+  useEffect(() => {
+    if (file && !isRetiredQuestArt(file.sha256) && /\.(png|webp)$/.test(file.path)
+      && !fixtureArtUrl(file.path)) void CONTENT.pack(file.path, file).catch(() => undefined)
+  }, [file])
 }
 
 function frameStyle(url: string, box: ArtFrame['rect']): CSSProperties {
@@ -34,6 +44,7 @@ export function ArtView({ binding, backup, pose = 'ready', className, fallback =
     let objectUrl: string | undefined
     const read = (file: ArtFrame['file']) => active ? CONTENT.pack(file.path, file) : Promise.reject(new Error('Art view closed'))
     void openPresentationArt(presentation, binding, backup, pose, read, async ({ file, rect, layers }) => {
+      const pin = Object.values(presentation.files ?? {}).find(asset => asset === file)
       if (!active) return
       if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = undefined }
       if (layers) {
@@ -56,6 +67,7 @@ export function ArtView({ binding, backup, pose = 'ready', className, fallback =
       const image = new Image()
       image.src = url
       await image.decode()
+      if (pin?.width && (image.naturalWidth !== pin.width || image.naturalHeight !== pin.height)) throw new Error('Elarion image dimensions differ')
       if (rect && (image.naturalWidth !== rect.width || image.naturalHeight !== rect.height)) {
         throw new Error('Elarion atlas dimensions do not match the pinned set')
       }

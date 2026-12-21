@@ -1,5 +1,5 @@
 import { kingdomOf, type WorldEvidence } from './kingdom'
-import { isRetiredQuestArt, type QuestOutfit } from '../quest-art'
+import { isRetiredQuestArt, samePortraitFrame, type QuestOutfit, type StandardArt } from '../quest-art'
 import type { PackFile } from '../story/pack'
 import { crownDate } from './crownwheel'
 import type { Campaign } from './campaign'
@@ -27,31 +27,36 @@ export type SpriteArt =
 
 export type OutfitAppearance = { outfit: QuestOutfit; expression?: string }
 export type ArtCue = { actors?: Readonly<Record<string, OutfitAppearance>>; splash?: string }
+export type DateArtCue = ArtCue & { venue?: string; beats?: Readonly<Record<string, string>> }
 export type WardrobeLook = { base: string; expressions?: Readonly<Record<string, string>>; field?: SpriteArt; combat?: SpriteArt }
 export type WardrobeActor = { actorId: string; roster?: QuestOutfit; looks: Readonly<Partial<Record<QuestOutfit, WardrobeLook>>> }
 
 export type Presentation = {
   maps?: Readonly<Record<string, DistrictMap>>
-  files?: Readonly<Record<string, PackFile>>
+  walking?: Readonly<Record<string, { looks: Readonly<Record<string, Extract<SpriteArt, { kind: 'field' }>>>;
+    scenes: Readonly<Record<string, string>> }>>
+  files?: Readonly<Record<string, PackFile & Partial<Pick<StandardArt, 'width' | 'height'>>>>
   actors?: Readonly<Record<string, { field?: SpriteArt; combat?: SpriteArt; portrait?: string }>>
   wardrobe?: Readonly<Record<string, WardrobeActor>>
   scenes?: Readonly<Record<string, ArtCue>>
   contacts?: Readonly<Record<string, Readonly<Record<string, ArtCue>>>>
-  dates?: Readonly<Record<string, Readonly<Partial<Record<'visit' | 'invitation' | 'night', ArtCue>>>>>
+  dates?: Readonly<Record<string, Readonly<Partial<Record<'visit' | 'invitation' | 'night' | 'farewell', DateArtCue>>>>>
   encounters?: Readonly<Record<string, {
     backdrop?: string; foes?: Readonly<Record<string, string>>; allies?: Readonly<Record<string, OutfitAppearance>>
   }>>
   venues?: Readonly<Record<string, string>>
 }
 
-export function wardrobeLook(presentation: Presentation | undefined, actor: string, appearance?: OutfitAppearance, season?: QuestOutfit) {
+export function wardrobeLook(presentation: Presentation | undefined, actor: string, appearance?: OutfitAppearance, season?: QuestOutfit, lineExpression?: string) {
   const wardrobe = presentation?.wardrobe?.[actor]
   const key = appearance?.outfit ?? (season && wardrobe?.looks[season] ? season : wardrobe?.roster)
   const look = key ? wardrobe?.looks[key] : undefined
-  const expression = appearance?.expression ?? 'neutral'
+  const expression = lineExpression ?? appearance?.expression ?? 'neutral'
   const legacyPortrait = presentation?.actors?.[actor]?.portrait
   // Explicit outfit cues recover within that outfit. A default line can use its named actor portrait.
-  const pinned = [look?.expressions?.[expression], look?.expressions?.neutral,
+  const neutral = look?.expressions?.neutral
+  const requested = look?.expressions?.[expression]
+  const pinned = [samePortraitFrame(presentation?.files?.[requested ?? ''], presentation?.files?.[neutral ?? '']) ? requested : neutral, neutral,
     !appearance && !season ? legacyPortrait : undefined, look?.base, !look ? legacyPortrait : undefined]
   const [portrait, portraitBackup] = [...new Set(pinned)].filter(id =>
     id !== undefined && !isRetiredQuestArt(presentation?.files?.[id]?.sha256))

@@ -36,6 +36,9 @@ async function run() {
   const bindingBytes = await readFile(values.bindings)
   const binding = parseConcordArt(parse(bindingBytes))
   if (!binding.actors.length) throw new Error('Concord staging requires explicit approved bindings')
+  if (binding.actors.some(actor => actor.walking)) {
+    throw new Error('Stage walking media through the approved shared presentation publisher before selecting a Concord walking index')
+  }
   const rankerBytes = await get(source, 'ranker/plan.json')
   const ranker = parse(rankerBytes)
   if (ranker.rankerCanon?.revision !== binding.rankerRevision || !Array.isArray(ranker.identities)) {

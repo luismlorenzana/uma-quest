@@ -20,7 +20,7 @@ export type SceneFacing = (typeof SCENE_FACINGS)[number]
 export const LINE_MAX = 160
 
 export type Step =
-  | { kind: 'line'; speaker: number; text: string }
+  | { kind: 'line'; speaker: number; text: string; expression?: string }
   /** Narration in the text box, with no speaker (the opening, a chapter's narrator). */
   | { kind: 'narrate'; text: string }
   | { kind: 'emote'; actor: number; emote?: Emote; bubble?: Bubble }
@@ -119,7 +119,13 @@ const MARKERS: readonly MarkerKind[] = ['inn', 'shop', 'chapter', 'world-map', '
 function step(value: unknown, path: string): Step {
   const kind = (value as { kind?: unknown } | null)?.kind
   switch (kind) {
-    case 'line': { const o = object(value, path, ['kind', 'speaker', 'text']); return { kind, speaker: outfit(o.speaker, `${path}.speaker`), text: text(o.text, `${path}.text`, LINE_MAX) } }
+    case 'line': {
+      const o = object(value, path, ['kind', 'speaker', 'text', 'expression'])
+      const expression = o.expression === undefined ? undefined : text(o.expression, path + '.expression', 64)
+      if (expression && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(expression)) throw new ScriptParseError(path, 'invalid expression ID')
+      return { kind, speaker: outfit(o.speaker, path + '.speaker'), text: text(o.text, path + '.text', LINE_MAX),
+        ...(expression && { expression }) }
+    }
     case 'narrate': { const o = object(value, path, ['kind', 'text']); return { kind, text: text(o.text, `${path}.text`, LINE_MAX) } }
     case 'emote': {
       const o = object(value, path, ['kind', 'actor'], ['emote', 'bubble'])

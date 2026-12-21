@@ -1,6 +1,6 @@
 export type Reply = { id: string; label: string; then: readonly Dialogue[] }
 export type Dialogue =
-  | { text: string; speaker?: string }
+  | { text: string; speaker?: string; expression?: string }
   | { choice: string; prompt: string; options: readonly Reply[] }
   | { when: string; is: string; then: readonly Dialogue[]; else?: readonly Dialogue[] }
 export type Beat = Exclude<Dialogue, { when: string }>

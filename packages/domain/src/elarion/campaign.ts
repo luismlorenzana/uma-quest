@@ -1,6 +1,7 @@
 import { chapterGateOpen, chapterNeeds, type WorldEvidence } from './kingdom'
 import { applyAction, FIGHT_VERSION, OBJECTIVE, startBattle, TECHNIQUES, WEAPONS, type Action, type Battle, type BattleInput, type Loadout } from './battle'
 import { advancingDate, applySocial, spendVow, VOW_MAX, type Bonds, type Crownwheel, type SocialCommand } from './crownwheel'
+import { campaignPosition } from './presentation'
 import { stepDialogue, type DialogueCommand } from './dialogue'
 import { applyContact, courtshipAccepted, districtRoster, formationOf, type ContactCommand, type ContactState } from './contacts'
 import { availableDistricts, sceneOf, type CampaignInput, type Company, type EncounterChapter, type Project } from './input'
@@ -68,7 +69,11 @@ export function socialContext(input: CampaignInput, c: Campaign) {
   if (input.schema !== 2 || !c.sister) return null
   const contacts = c.sister.contacts
   const contactCourtships = new Set(Object.keys(contacts?.records ?? {}).filter(id => courtshipAccepted(contacts, id)))
-  return { ...c.sister, seatActors: input.seats, choices: c.choices, done: [...c.read, ...c.completed], contactCourtships }
+  const position = campaignPosition(input, c)
+  return { ...c.sister, seatActors: input.seats, choices: c.choices, done: [...c.read, ...c.completed], contactCourtships,
+    districts: availableDistricts(input, c), location: { place: position.place, places: Object.keys(position.map.places) },
+    revision: c.revision, busy: c.battle ? 'Resume the battle' : c.scene || contacts?.active ? 'Finish the conversation'
+      : c.chapter ? 'Return to the itinerary' : undefined }
 }
 
 
@@ -311,7 +316,7 @@ function transition(input: CampaignInput, c: Campaign, command: Command, evidenc
   const idle = !c.scene && !c.battle
   const socialIdle = !c.sister || !advancingDate(c.sister.wheel)
   switch (command.kind) {
-    case 'next-rest': case 'book-date': case 'attend-date': case 'date-next': case 'stay-the-night': case 'decline-date': {
+    case 'next-rest': case 'book-date': case 'start-date': case 'attend-date': case 'date-next': case 'stay-the-night': case 'decline-date': {
       const context = socialContext(input, c)
       if (!idle || !c.sister || input.schema !== 2 || !context) return c
       const next = applySocial(input.crownwheel, context, command)

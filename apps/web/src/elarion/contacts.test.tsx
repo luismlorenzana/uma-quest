@@ -18,7 +18,7 @@ if (input.schema !== 2) throw new Error('Expected the Juniper route')
 const juniper = input.contacts!.juniper!
 const noAction = () => {}
 const card = (campaign: Campaign) => renderToStaticMarkup(<ContactCard input={input} campaign={campaign}
-  id="juniper" contact={juniper} send={noAction} openVenue={noAction} />)
+  id="juniper" contact={juniper} send={noAction} openDates={noAction} />)
 const contact = (event: string) => ({ kind: 'begin-contact', contact: 'juniper', event } as const)
 const formation = (seat: string, contact: string | null = 'juniper') => ({ kind: 'contact-formation', seat, contact } as const)
 
@@ -128,6 +128,51 @@ async function earnCourtship(at: Route) {
 const booking = { kind: 'book-date', date: 'juniper', venue: 'river-inn' } as const
 
 describe('Juniper of Alder Ford from the Elarion picker', () => {
+  it('chooses either authored date today, resumes the exact overnight and settles each instance once', async () => {
+    const at = await route('selectable-dates')
+    await finishIntro(at)
+    await leadToRecruitment(at)
+    await at.act({ kind: 'contact-decision', accept: true })
+    await earnCourtship(at)
+    await at.act({ kind: 'contact-decision', accept: true })
+    const before = at.campaign
+    const start = { kind: 'start-date', date: 'commons-tea', venue: 'hub', from: 'mill-green' } as const
+    const picker = renderToStaticMarkup(<CrownwheelView input={input} campaign={before} send={noAction} venue="river-inn" actor="juniper" />)
+    expect(picker).toContain('Tea at Alder Inn')
+    expect(picker).toContain('Lanterns at the commons')
+    await at.reject({ ...start, venue: 'ridge-inn' })
+    await at.twice(start)
+    expect(at.campaign.sister?.wheel.booking).toMatchObject({ date: 'commons-tea', venue: 'hub', phase: 'visit',
+      day: before.sister?.wheel.day, origin: { place: 'mill-green', district: 'river' } })
+    await at.act({ kind: 'date-next' })
+    await at.reopen()
+    expect(at.campaign.sister?.wheel.booking?.phase).toBe('invitation')
+    await at.act({ kind: 'stay-the-night' })
+    await at.act({ kind: 'date-next' })
+    await at.reopen()
+    expect(at.campaign.sister?.wheel.booking).toMatchObject({ phase: 'night', cursor: 1 })
+    expect(at.campaign.sister?.wheel.day).toBe(before.sister?.wheel.day)
+    await at.twice({ kind: 'date-next' })
+    expect(at.campaign.sister?.bonds.juniper).toEqual({ rank: 1, vow: 100 })
+    await at.act({ ...start, date: 'juniper', venue: 'river-inn' })
+    await at.act({ kind: 'date-next' })
+    await at.twice({ kind: 'decline-date' })
+    await at.act(start)
+    await at.act({ kind: 'date-next' })
+    await at.act({ kind: 'decline-date' })
+    expect(at.campaign.sister?.wheel.booking?.phase).toBe('farewell')
+    await at.reopen()
+    await at.twice({ kind: 'date-next' })
+    const history = at.campaign.sister!.wheel.history
+    expect(new Set(history.map(record => record.instance)).size).toBe(3)
+    expect(history.map(record => record.result)).toEqual(['completed', 'declined', 'declined'])
+    expect(at.campaign.sister?.bonds.juniper).toEqual({ rank: 1, vow: 100 })
+    expect(at.campaign.sister?.ledgers).toEqual(before.sister?.ledgers)
+    expect(at.campaign.completed).toEqual(before.completed)
+    expect(at.campaign.choices).toEqual(before.choices)
+    expect(at.profile.receipts.filter(receipt => receipt.kind === 'date')).toHaveLength(3)
+  })
+
   it('records the contact, earns a booking and settles the frozen shared fight once', async () => {
     const at = await route('juniper-full')
     const titlePin = at.profile.ref

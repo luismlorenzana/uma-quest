@@ -5,14 +5,15 @@ import type { Bubble, Scene } from '@quest/domain'
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { type StageEngine, type StageLayout } from '@luismlorenzana/uma-stage'
 import { BUBBLE_ATLAS, bubbleFrame } from './bubbles'
-import { castInfo, type CastInfo } from './cast'
+import { DialoguePortrait } from '../presentation/DialoguePortrait'
+import { castInfo, castPortrait, type CastInfo } from './cast'
 import { NARRATOR, playScene, type SceneUi } from './runner'
 
 /** How long a bubble stays up. */
 const BUBBLE_SHOW_MS = 1400
 
 export function useScenes(engine: RefObject<StageEngine | null>, layout: StageLayout, fallbackName: (outfitId: number) => string) {
-  const [line, setLine] = useState<{ speaker: number; text: string; info: CastInfo | null } | null>(null)
+  const [line, setLine] = useState<{ id: number; speaker: number; text: string; info: CastInfo | null } | null>(null)
   const [bubbles, setBubbles] = useState<{ key: number; actor: number; bubble: Bubble }[]>([])
   const [playing, setPlaying] = useState(false)
   const [, tick] = useState(0)
@@ -29,9 +30,11 @@ export function useScenes(engine: RefObject<StageEngine | null>, layout: StageLa
     skipping.current = false
     setPlaying(true)
     const ui: SceneUi = {
-      line: (speaker, text) => new Promise<void>((done) => {
-        setLine({ speaker, text, info: null })
-        if (speaker !== NARRATOR) void castInfo(speaker).then((info) => setLine((l) => (l && l.speaker === speaker && l.text === text ? { ...l, info } : l)))
+      line: (speaker, text, expression, preload) => new Promise<void>((done) => {
+        const id = ++key.current
+        setLine({ id, speaker, text, info: null })
+        if (speaker !== NARRATOR) void castInfo(speaker, 'dialogue', expression).then(info => setLine(current => current?.id === id ? { ...current, info } : current))
+        if (preload) void castPortrait(preload.speaker, 'dialogue', preload.expression)
         next.current = () => { setLine(null); done() }
       }),
       bubble: (actor, bubble) => {
@@ -87,9 +90,7 @@ export function useScenes(engine: RefObject<StageEngine | null>, layout: StageLa
         <div className="absolute flex items-start gap-3 rounded-lg bg-black/75 p-3 text-white shadow-2" role="dialog" aria-label="Line" data-testid="line"
           style={{ left: inset.left + 16, right: inset.right + 16, bottom: inset.bottom + 14, minHeight: 96 }}>
           {line.speaker !== NARRATOR && (
-            <div className="size-[76px] shrink-0 overflow-hidden rounded-md bg-white/10">
-              {line.info?.portrait && <img src={line.info.portrait} alt="" className="size-full object-cover object-top" />}
-            </div>
+            <DialoguePortrait label={line.info?.name ?? fallbackName(line.speaker)} src={line.info?.portrait ?? undefined} />
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {line.speaker !== NARRATOR && <span className="text-sm font-bold text-accent" data-testid="speaker">{line.info?.name ?? fallbackName(line.speaker)}</span>}

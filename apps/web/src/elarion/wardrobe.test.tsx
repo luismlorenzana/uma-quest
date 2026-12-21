@@ -14,6 +14,7 @@ import { adoptRelease, openAuthored, resumeArchive, saveExpeditionAction } from 
 import { contentSource } from './test-content'
 
 vi.mock('./ArtView', () => ({
+  useArtPreload: () => undefined,
   ArtView: ({ binding }: { binding?: string }) => binding ? <span data-fixture-art={typeof binding === 'string' ? binding : 'sprite'} /> : null,
 }))
 const send = () => {}

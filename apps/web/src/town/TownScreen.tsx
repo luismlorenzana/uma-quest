@@ -5,7 +5,7 @@
 // three.js (N1).
 import { Button, readPref, Sheet, writePref } from '@luismlorenzana/uma-kit/ui'
 import {
-  activeParty, BAND_1_DUNGEONS, chapterState, CLASS_NAME, classOf, dueScene, fieldOrderOf, HOME_TOWN, ITEM_IDS, lodgeOf, partyRun, placeName, SLICE_PARTY,
+  activeParty, candidates, waitsAt, BAND_1_DUNGEONS, chapterState, CLASS_NAME, classOf, dueScene, fieldOrderOf, HOME_TOWN, ITEM_IDS, lodgeOf, partyRun, placeName, SLICE_PARTY,
   STAND_IN_CHAPTER, TOWNS, withFlag, withLeader, withPartyAt, type MarkerKind, type Scene, type TownEntry,
 } from '@quest/domain'
 import { ITEMS, partyBuilder, restAtInn } from '@quest/domain/fight'
@@ -26,6 +26,10 @@ import { nameOr, useNames } from '../roster/names'
 import { loadRoster, useRoster } from '../roster/roster'
 import { standInSet, capture, initialSaver, standalone, ToggleRow, StageEngine, BUTTON_SIZE, TurnedStage, type StageLayout, useFieldInput } from '@luismlorenzana/uma-stage'
 import { useScenes } from '../story/useScenes'
+import { castOf, useStoryPack } from '../story/pack'
+import { StagePeople } from '../presentation/StagePeople'
+import { loadTownLook } from '../presentation/concordWalking'
+import { RecruitPanel } from '../map/RecruitPanel'
 
 const CHAPTER = STAND_IN_CHAPTER
 const CALLING: Record<number, string> = Object.fromEntries(SLICE_PARTY.map((p) => [p.outfitId, p.calling.charAt(0).toUpperCase() + p.calling.slice(1)]))
@@ -88,6 +92,9 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
   const marks = useRef<string[]>([])
   const [menu, setMenu] = useState<null | 'pause' | 'inn' | 'shop' | 'lodge' | 'register' | 'parties' | 'bag'>(null)
   const roster = useRoster(save.travelers)
+  const cast = castOf(useStoryPack())
+  const waiting = candidates(save, cast).filter(entry => waitsAt(entry) === TOWN.id)
+  const [recruiting, setRecruiting] = useState<number>()
   /** The traveler sheet (Q28): whose, whether at the inn, and the menu to return to. */
   const [sheet, setSheet] = useState<{ id: number; atInn: boolean; back: 'inn' | 'lodge' | 'parties' } | null>(null)
   const openSheet = (id: number, back: 'inn' | 'lodge' | 'parties') => { setSheet({ id, atInn: back !== 'lodge', back }); if (back !== 'parties') setMenu(null) }
@@ -124,10 +131,16 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
     // Arriving stands the party here (Q22's withPartyAt), unless it's out on a run (SP36).
     const here = activeParty(current)
     if (here && !here.run && here.at !== TOWN.id) void changeSave((s) => withPartyAt(s, here.id, TOWN.id))
-    const build = () => e.loadTown(TOWN, spawn, entry.folk.map((f, i) => ({
-      outfitId: f.outfitId, source: standInSet(i + 2),
-      ...('stand' in f ? { stand: f.stand } : { route: TOWN.paths.find((p) => p.id === f.path)!.points }),
-    })))
+    const square = TOWN.markers.find(mark => mark.kind === 'chapter') ?? spawn
+    const visitors = waiting.filter(row => !FOLK_IDS.includes(row.outfitId)).slice(0, 8)
+    const build = () => e.loadTown(TOWN, spawn, [
+      ...entry.folk.map((f, i) => ({
+        outfitId: f.outfitId, source: standInSet(i + 2),
+        ...('stand' in f ? { stand: f.stand } : { route: TOWN.paths.find((p) => p.id === f.path)!.points }),
+      })),
+      ...visitors.map((row, i) => ({ outfitId: row.outfitId, source: standInSet(i + 4),
+        stand: { x: square.x + (i % 4) - 1, z: square.z + Math.floor(i / 4) + 1 } })),
+    ])
     // Its region's town kit (Q38, Q23): the town builds once, on the kit if its page arrives within 2.5 s (it's in the
     // install, so it usually does), else on the stand-in.
     void townKitWithin(entry.kit, 2500).then((kit) => {
@@ -143,13 +156,19 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
     let live = true
     const bytes: Record<string, number> = {}
     BATCH_SETS.sweep(performance.now())
-    void Promise.all(order.map((id) => BATCH_SETS.hold(id).catch(() => null))).then((sets) => {
+    void Promise.all(order.map(async id => {
+      const source = await loadTownLook(TOWN.id, id)
+      return source ? { ...source, bytes: {} } : BATCH_SETS.hold(id).catch(() => null)
+    })).then((sets) => {
       if (!live) return
       e.setParty(sets.map((s) => (s ? { set: s.set, pages: s.pages } : null)))
       for (const s of sets) Object.assign(bytes, s?.bytes ?? {})
     })
-    for (const id of FOLK_IDS) {
-      void BATCH_SETS.hold(id).then((s) => { if (live && s) { e.setFolkSource(id, { set: s.set, pages: s.pages }); Object.assign(bytes, s.bytes) } }).catch(() => undefined)
+    for (const id of [...FOLK_IDS, ...visitors.map(row => row.outfitId)]) {
+      void loadTownLook(TOWN.id, id).then(async source => {
+        const current = source ?? await BATCH_SETS.hold(id)
+        if (live && current) e.setFolkSource(id, { set: current.set, pages: current.pages })
+      }).catch(() => undefined)
     }
     // A scene the chapter plays on arrival (the closing, R16).
     const arrival = dueScene(CHAPTER, current.story, { place: TOWN.id, trigger: { kind: 'arrive' } })
@@ -167,7 +186,7 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
           device: { dpr: window.devicePixelRatio || 1, width: l.width, height: l.height, saver: readPref('saver') === 'on', standalone: standalone() },
         }))).catch(() => undefined)
       }
-      for (const id of [...held.current, ...FOLK_IDS]) BATCH_SETS.release(id, performance.now())
+      for (const id of [...held.current, ...FOLK_IDS, ...visitors.map(row => row.outfitId)]) BATCH_SETS.release(id, performance.now())
       document.removeEventListener('visibilitychange', onVisible)
       e.dispose()
       engine.current = null
@@ -198,7 +217,7 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
     e.setPartyOrder(order)
     for (const id of order) held.current.add(id)
     let live = true
-    void Promise.all(order.map((id) => BATCH_SETS.hold(id).catch(() => null))).then((sets) => {
+    void Promise.all(order.map(async id => await loadTownLook(TOWN.id, id) ?? await BATCH_SETS.hold(id).catch(() => null))).then((sets) => {
       if (!live || engine.current !== e) return
       e.setParty(Array.from({ length: 5 }, (_, i) => { const s = sets[i]; return s ? { set: s.set, pages: s.pages } : standInSet(i) }))
     })
@@ -237,11 +256,12 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const interact = () => {
-    const t = target()
+  const interact = (chosen?: Target) => {
+    const t = chosen ?? target()
     if (!t) { say('Nothing here'); return }
     const story = useGame.getState().save!.story
     const state = chapterState(CHAPTER, story)
+    if (t.kind === 'folk' && waiting.some(row => row.outfitId === t.outfitId)) { setRecruiting(t.outfitId); return }
     if (t.kind === 'folk' || t.marker === 'chapter') {
       const who = t.kind === 'folk' ? t.outfitId : FOLK_IDS[0]!
       const scene = home && who === FOLK_IDS[0] ? dueScene(CHAPTER, story, { place: TOWN.id, trigger: { kind: 'talk', marker: 'chapter' } }) : null
@@ -252,8 +272,8 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
     setMenu(t.marker === 'inn' ? 'inn' : t.marker === 'shop' ? 'shop' : t.marker === 'lodge' ? 'lodge' : 'register')
   }
 
-  const busy = !!menu || !!sheet || scenes.playing
-  const input = useFieldInput({ layout, engine, enabled: !busy, onInteract: interact, onEscape: () => { if (!scenes.playing) setMenu((m) => (m ? null : 'pause')) } })
+  const busy = !!menu || !!sheet || recruiting !== undefined || scenes.playing
+  const input = useFieldInput({ layout, engine, enabled: !busy, onInteract: () => interact(), onEscape: () => { if (!scenes.playing) setMenu((m) => (m ? null : 'pause')) } })
 
   const party = activeParty(save)
   const rest = () => {
@@ -280,7 +300,7 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
   const leader = orderOf(save)[0]
   // The lodge (SP6): travelers touched and in no party. The register board (SP39): each claimed dungeon's party and Umas.
   const resting = lodgeOf(save, roster).map((e) => e.outfitId)
-  const names = useNames([...roster.map((e) => e.outfitId), ...Object.values(save.dungeons).flatMap((d) => d.register ?? [])])
+  const names = useNames([...roster.map((e) => e.outfitId), ...FOLK_IDS, ...waiting.map(e => e.outfitId), ...Object.values(save.dungeons).flatMap((d) => d.register ?? [])])
   const playParty = (partyId: string) => void (async () => {
     if (useGame.getState().save?.active !== partyId) await changeSave((s) => ({ ...s, active: partyId }))
     setMenu(null)
@@ -291,6 +311,14 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
       <canvas ref={canvas} data-testid="stage-canvas" className="absolute inset-0 block size-full" />
       <div className="absolute inset-0" data-testid="stage-input" {...input.handlers} />
       {input.stickView}
+      <StagePeople engine={engine} enabled={!busy} people={[
+        ...[...new Set([...FOLK_IDS, ...waiting.map(row => row.outfitId)])].map(id => ({ id, label: names[id] ?? 'Townsperson',
+          select: () => interact({ kind: 'folk', outfitId: id }) })),
+        ...orderOf(save).filter(id => !FOLK_IDS.includes(id)).map(id => ({ id, label: names[id] ?? CALLING[id] ?? 'Traveler',
+          select: () => openSheet(id, 'inn') })),
+      ]} />
+      {waiting.length > 0 && !busy && <button className="absolute left-3 top-16 z-10 min-h-11 rounded-lg bg-black/70 px-3 text-white" onClick={() => setRecruiting(waiting[0]!.outfitId)}>Recruit · {waiting.length}</button>}
+      {recruiting !== undefined && <RecruitPanel save={save} cast={cast} focus={recruiting} insets={inset} onClose={() => setRecruiting(undefined)} />}
 
       {!scenes.playing && (
         <>

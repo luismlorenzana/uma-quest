@@ -7,8 +7,8 @@ import { Conversation } from './Conversation'
 
 type Panel = { input: CampaignInput; campaign: Campaign; send: (command: Command) => void }
 
-export function ContactCard({ input, campaign, send, id, contact, openVenue }: Panel & {
-  id: string; contact: Contact; openVenue: (id: string) => void
+export function ContactCard({ input, campaign, send, id, contact, openDates }: Panel & {
+  id: string; contact: Contact; openDates?: (actor: string) => void
 }) {
   const actor = contactActor(input, contact)
   const look = wardrobeLook(input.presentation, actor.id, undefined, rosterSeason(campaign))
@@ -23,8 +23,8 @@ export function ContactCard({ input, campaign, send, id, contact, openVenue }: P
     return chapter.kind === 'scene' ? sceneOf(input, key).name : chapter.name
   }
   const courting = courtshipAccepted(contacts, id)
-  const venues = courting && input.schema === 2 ? [...new Set(Object.values(input.crownwheel.dates)
-    .filter(route => 'contact' in route.consent && route.consent.contact === id).flatMap(route => route.venues))] : []
+  const hasDate = input.schema === 2 && Object.values(input.crownwheel.dates)
+    .some(route => 'contact' in route.consent && route.consent.contact === id)
   return <section className="e-panel e-contact" aria-label={actor.name}>
     <div className="e-contact-name">
       <ArtView binding={look.portrait} backup={look.portraitBackup} className="e-portrait" fallback />
@@ -44,9 +44,7 @@ export function ContactCard({ input, campaign, send, id, contact, openVenue }: P
       {goal.missing.length > 0 && <p>Complete {goal.missing.map(chapterName).join(', ')}</p>}
       {goal.friendshipNeeded > 0 && <p>{goal.friendshipNeeded} more friendship {goal.friendshipNeeded === 1 ? 'visit' : 'visits'}</p>}
     </div>)}
-    {!busy && venues.map(id => input.schema === 2 && <button className="e-button" type="button" key={id} onClick={() => openVenue(id)}>
-      Crownwheel · {input.crownwheel.venues[id]!.name}
-    </button>)}
+    {hasDate && openDates && <button className="e-button" type="button" onClick={() => openDates(actor.id)}>Dates</button>}
   </section>
 }
 

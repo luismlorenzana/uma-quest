@@ -15,6 +15,7 @@ import { CrownwheelView } from './CrownwheelView'
 import { ContactConversation, FormationPicker } from './ContactsView'
 import { ElarionEntry, releaseLabel, type ExpeditionSession } from './Entry'
 import { readWorldEvidence, saveExpeditionAction } from './save'
+import { readCampaignRelease } from './pack'
 import { KingdomView } from './KingdomView'
 import './elarion.css'
 
@@ -40,6 +41,7 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
     session.profile.campaign.sister && advancingDate(session.profile.campaign.sister.wheel) ? 'wheel' : 'campaign',
   )
   const [venue, setVenue] = useState<string>()
+  const [dateActor, setDateActor] = useState<string>()
   const [replay, setReplay] = useState<string | null>(null)
   const [mapFocus, setMapFocus] = useState(() => {
     const active = session.profile.campaign.sister?.contacts?.active
@@ -80,14 +82,22 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
       setMapFocus(undefined)
     }
     void saveExpeditionAction(profile, session.release, command, evidence).then(
-      setProfile,
+      updated => {
+        const prior = campaign.sister?.wheel.booking
+        if (prior?.origin && !updated.campaign.sister?.wheel.booking) {
+          setMapFocus(prior.origin.place)
+          setPage('campaign')
+        }
+        setProfile(updated)
+      },
       cause => setError(cause instanceof Error ? cause.message : 'Could not save. Try the action again.'),
     ).finally(() => { pending.current = false; setBusy(false) })
   }
 
   const panel = { input, campaign, send }
   const map = (resumeBattle?: () => void) => <DistrictMapView key={position.district + ':' + position.place} {...panel} position={position} evidence={evidence}
-    openVenue={id => { setVenue(id); setPage('wheel') }} resumeBattle={resumeBattle}
+    openVenue={id => { setVenue(id); setDateActor(undefined); setPage('wheel') }} resumeBattle={resumeBattle}
+    openDates={id => { setVenue(undefined); setDateActor(id); setPage('wheel') }}
     initialSelection={resumeBattle ? undefined : mapFocus} onSelect={setMapFocus} />
   const battleArt = position.encounter ? input.presentation?.encounters?.[position.encounter] : undefined
   const districts = input.schema === 2 && input.waves ? input.waves.flatMap(wave => wave.districts) : Object.keys(input.districts)
@@ -104,7 +114,7 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
         <button type="button" className="e-button" aria-pressed={page === 'campaign'} onClick={() => setPage('campaign')}>Campaign</button>
         {kingdom && !campaign.scene && <button type="button" className="e-button" aria-pressed={page === 'kingdom'} onClick={() => setPage('kingdom')}>Kingdom</button>}
         <button type="button" className="e-button" aria-pressed={page === 'party'} onClick={() => setPage('party')}>Party</button>
-        {campaign.sister && campaign.phase !== 'scene' && <button type="button" className="e-button" aria-pressed={page === 'wheel'} onClick={() => { setVenue(undefined); setPage('wheel') }}>Crownwheel</button>}
+        {campaign.sister && campaign.phase !== 'scene' && <button type="button" className="e-button" aria-pressed={page === 'wheel'} onClick={() => { setVenue(undefined); setDateActor(undefined); setPage('wheel') }}>{campaign.sister.wheel.booking ? 'Resume date' : 'Dates'}</button>}
         <button type="button" className="e-button" aria-pressed={page === 'journal'} onClick={() => { setPage('journal'); setReplay(null) }}>Journal</button>
       </nav>}
     </header>
@@ -122,7 +132,14 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
         : page === 'kingdom' && kingdom && !advancingDate(campaign.sister!.wheel) ? <KingdomView {...panel} evidence={evidence}
           open={id => { setPage('campaign'); send({ kind: 'chapter', id }) }}
           refresh={() => refreshEvidence(n => n + 1)} refreshing={refreshing} />
-        : page === 'wheel' ? <CrownwheelView {...panel} venue={venue} />
+        : page === 'wheel' ? <CrownwheelView {...panel} venue={venue} actor={dateActor} from={mapFocus}
+          loadReplay={async (outcome, i) => {
+            const entries = profile.receipts.filter(receipt => receipt.kind === 'date' && receipt.result !== 'booked')
+            const exact = outcome.instance === undefined ? entries[i] : entries.find(receipt => receipt.kind === 'date' && receipt.instance === outcome.instance)
+            if (exact) return readCampaignRelease(exact.ref)
+            if (profile.receipts.some(receipt => receipt.kind === 'adoption')) throw new Error('Original date release unavailable')
+            return session.release
+          }} />
         : page === 'party' ? <Party {...panel} district={position.district} />
         : page === 'journal' ? (
           contactReplay ? <ConversationReplay key={contactReplay.id} input={input} scene={contactReplay.scene}
