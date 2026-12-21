@@ -30,6 +30,17 @@ export type CanonEntry = {
   hub: { district: string; place: string; venue: string; road?: string }
   recommendation?: { choice: string; destinations: Readonly<Record<string, ChapterLead>> }
 }
+export type HeroineMilestone = { chapter: string } & ({ choice?: undefined; option?: undefined } | { choice: string; option: string })
+export type HeroineRoute = {
+  opening: string
+  friend: HeroineMilestone
+  trusted: HeroineMilestone
+  courtship: { chapter: string; choice: string; option: string }
+  priorCourtship?: { chapter: string; choice: string; option: string }
+  commitment: HeroineMilestone
+  ending: string
+  dailyDates: readonly string[]
+}
 export type Encounter = { foes: readonly Foe[]; objective: Objective }
 type ChapterBase = { district: string; requires: readonly string[] }
 export type RelationshipAccess =
@@ -68,7 +79,7 @@ export type CampaignInput = {
   companies: Readonly<Record<Company, Copy>>
 } & (
   | { schema: typeof CAMPAIGN_SCHEMA }
-  | { schema: typeof SISTER_SCHEMA; startDistrict: string; crownwheel: CrownwheelInput; contacts?: ContactTable; waves?: readonly CampaignWave[]; kingdom?: Kingdom; canon?: CanonEntry }
+  | { schema: typeof SISTER_SCHEMA; startDistrict: string; crownwheel: CrownwheelInput; contacts?: ContactTable; waves?: readonly CampaignWave[]; kingdom?: Kingdom; canon?: CanonEntry; heroineRoutes?: Readonly<Record<string, HeroineRoute>> }
 )
 
 export function availableDistricts(input: CampaignInput, progress: { read: readonly string[] }): readonly string[] {

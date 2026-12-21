@@ -2,6 +2,7 @@ import { chapterGateOpen, chapterNeeds, type WorldEvidence } from './kingdom'
 import { applyAction, FIGHT_VERSION, OBJECTIVE, startBattle, TECHNIQUES, WEAPONS, type Action, type Battle, type BattleInput, type Loadout } from './battle'
 import { advancingDate, applySocial, spendVow, VOW_MAX, type Bonds, type Crownwheel, type SocialCommand } from './crownwheel'
 import { campaignPosition, districtMap } from './presentation'
+import { dailyDateConsent, heroineChapterReady, heroineRouteFor, heroineTier } from './heroine-routes'
 import { resolveDialogue, stepDialogue, type DialogueCommand } from './dialogue'
 import { applyContact, contactAtHost, courtshipAccepted, districtRoster, formationOf, type ContactCommand, type ContactState } from './contacts'
 import { availableDistricts, relationshipOf, sceneOf, type CampaignInput, type Company, type EncounterChapter, type Project, type RelationshipAccess } from './input'
@@ -74,7 +75,7 @@ export function socialContext(input: CampaignInput, c: Campaign) {
   const hubPlace = position.district === input.canon?.hub.district && c.sister.hubPlace
   return { ...c.sister, seatActors: input.seats, choices: c.choices, done: [...c.read, ...c.completed], contactCourtships,
     districts: availableDistricts(input, c), location: { place: hubPlace || position.place, places: Object.keys(position.map.places) },
-    revision: c.revision, restDaysOnly: !!input.canon, busy: c.battle ? 'Resume the battle' : c.scene || contacts?.active ? 'Finish the conversation'
+    revision: c.revision, restDaysOnly: !!input.canon, dailyDates: dailyDateConsent(input, c), busy: c.battle ? 'Resume the battle' : c.scene || contacts?.active ? 'Finish the conversation'
       : c.chapter ? 'Return to the itinerary' : undefined }
 }
 
@@ -151,6 +152,10 @@ function relationshipReady(input: CampaignInput, c: Campaign, chapter: string) {
   if (!scene) return true
   const sister = c.sister
   if (!sister || input.schema !== 2 || (sister.bonds[scene.actor]?.rank ?? 0) < (scene.rank ?? 0)) return false
+  if (scene.kind === 'ending') {
+    const route = heroineRouteFor(input, scene.actor)
+    if (route?.ending === chapter && heroineTier(c, route) !== 'True Love') return false
+  }
   if (scene.anyOf && !scene.anyOf.some(gate => relationshipAccess(c, gate))) return false
   const district = input.chapters[chapter]!.district
   const inParty = districtRoster(input, c, district).some(actor => actor.id === scene.actor)
@@ -168,7 +173,8 @@ function relationshipReady(input: CampaignInput, c: Campaign, chapter: string) {
 }
 
 export function readyChapters(input: CampaignInput, c: Campaign, evidence?: WorldEvidence): string[] {
-  return chapterCandidates(input, c).filter(chapter => relationshipReady(input, c, chapter) && chapterGateOpen(input, c, chapter, evidence))
+  return chapterCandidates(input, c).filter(chapter => heroineChapterReady(input, c, chapter)
+    && relationshipReady(input, c, chapter) && chapterGateOpen(input, c, chapter, evidence))
 }
 
 export function districtChapters(input: CampaignInput, c: Campaign, evidence?: WorldEvidence) {
@@ -187,6 +193,7 @@ export function deferredCourtship(input: CampaignInput, campaign: Campaign, id: 
   if (chapter?.kind !== 'scene' || chapter.district !== campaign.sister.district
     || !availableDistricts(input, campaign).includes(chapter.district)
     || !chapterNeeds(input, id).every(need => campaign.read.includes(need) || campaign.completed.includes(need))) return
+  if (!heroineChapterReady(input, campaign, id)) return
   const steps = sceneOf(input, id).steps
   const invitation = steps.at(-1)
   if (!invitation || !('choice' in invitation) || campaign.choices[invitation.choice] !== 'later'
@@ -380,7 +387,7 @@ function transition(input: CampaignInput, c: Campaign, command: Command, evidenc
   const idle = !c.scene && !c.battle
   const socialIdle = !c.sister || !advancingDate(c.sister.wheel)
   switch (command.kind) {
-    case 'next-rest': case 'book-date': case 'start-date': case 'attend-date': case 'date-next': case 'stay-the-night': case 'decline-date': {
+    case 'next-rest': case 'next-day': case 'book-date': case 'start-date': case 'attend-date': case 'date-next': case 'stay-the-night': case 'decline-date': {
       const context = socialContext(input, c)
       if (!idle || !c.sister || input.schema !== 2 || !context) return c
       const next = applySocial(input.crownwheel, context, command)

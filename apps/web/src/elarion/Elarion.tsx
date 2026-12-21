@@ -9,6 +9,7 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { ArtView, ElarionPresentation } from './ArtView'
 import { DistrictMapView } from './DistrictMapView'
+import { PartyChapters } from './PartyChapters'
 import { BattleView } from './BattleView'
 import { Conversation } from './Conversation'
 import { CrownwheelView } from './CrownwheelView'
@@ -206,6 +207,10 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
           aria-pressed={campaign.sister?.district === id} disabled={!unlocked.has(id)} onClick={() => send({ kind: 'select-district', district: id })}>{input.districts[id]!.name}</button>)}
         {campaign.chapter && page === 'campaign' && <button type="button" className="e-button" onClick={() => send({ kind: 'itinerary' })}>Itinerary</button>}
       </div>}
+      {(page === 'kingdom' || page === 'map') && !campaign.chapter && !campaign.scene && !campaign.battle && !activeContact
+        && !(campaign.sister && advancingDate(campaign.sister.wheel))
+        && <PartyChapters {...{ input, campaign, evidence }} key={page}
+          open={id => send({ kind: 'chapter', id })} selectDistrict={district => send({ kind: 'select-district', district })} />}
       {activeContact ? <ContactConversation {...panel} contact={contactsOf(input)[activeContact.contact]!} />
         : campaign.phase === 'battle' && campaign.battle ? (page === 'map' ? map(() => setPage('campaign'))
         : <BattleView battle={campaign.battle} textOnlyFoes={!!canon} canFallBack={mission?.rule === 'defense'} send={send}

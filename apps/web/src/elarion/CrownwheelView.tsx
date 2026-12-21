@@ -88,8 +88,12 @@ export function CrownwheelView({ input, campaign, send, venue, actor, from, load
     <h2>{input.canon ? 'Crownwheel' : venue ? crownwheel.venues[venue]?.name ?? 'Dates' : 'Dates'}</h2>
     {backToHeroine && !booking && <button type="button" className="e-button" onClick={backToHeroine}>Back to heroine</button>}
     <p>{day.season} {day.day} · {wheel.bell}{day.rest && ' · Rest day'}</p>
-    {input.canon && !booking && <button type="button" className="e-button" disabled={!!context.busy}
-      onClick={() => send({ kind: 'next-rest' })}>Next rest day</button>}
+    {input.canon && !booking && <div className="e-actions">
+      {!!context.dailyDates?.size && <button type="button" className="e-button" disabled={!!context.busy}
+        onClick={() => send({ kind: 'next-day' })}>Next day</button>}
+      <button type="button" className="e-button" disabled={!!context.busy}
+        onClick={() => send({ kind: 'next-rest' })}>Next rest day</button>
+    </div>}
     {booking && event && place ? <section className="e-panel">
       <h3>{event.name ?? heroine(event.seat)} · {place.name}</h3>
       {context.busy && <p>{context.busy}</p>}
@@ -110,7 +114,7 @@ export function CrownwheelView({ input, campaign, send, venue, actor, from, load
     </section> : <>
       {choices.length ? <div className="e-grid">{choices.map(({ id, route, placeId }) => {
         const blocked = dateLockedReason(crownwheel, context, id, placeId)
-        const need = route.requires.find(chapter => !context.done.includes(chapter))
+        const need = route.requires.find(chapter => chapter !== context.dailyDates?.get(id)?.earlierAgreementFor && !context.done.includes(chapter))
         const chapter = need ? input.chapters[need] : undefined
         const reason = blocked === 'Complete the required chapters' && chapter && need
           ? 'Complete ' + (chapter.kind === 'scene' ? sceneOf(input, need).name : chapter.name) : blocked

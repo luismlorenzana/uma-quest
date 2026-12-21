@@ -28,7 +28,7 @@ export type Bond = { rank: number; vow: number }
 export type Bonds = Record<string, Bond>
 
 export type SocialCommand =
-  | { kind: 'next-rest' }
+  | { kind: 'next-rest' | 'next-day' }
   | { kind: 'book-date' | 'start-date'; date: string; venue: string; from?: string }
   | { kind: 'attend-date' | 'date-next' | 'stay-the-night' | 'decline-date' }
 
@@ -44,6 +44,7 @@ type SocialContext = {
   location?: { place: string; places: readonly string[] }
   busy?: string
   restDaysOnly?: boolean
+  dailyDates?: ReadonlyMap<string, { agreed: boolean; earlierAgreementFor?: string }>
   revision?: number
 }
 
@@ -72,17 +73,21 @@ export function dateLockedReason(input: CrownwheelInput, ctx: SocialContext, dat
   if (!route || !place || !route.venues.includes(venue)) return 'Venue unavailable'
   if (ctx.busy) return ctx.busy
   if (ctx.wheel.booking) return 'Resume the open date'
+  const daily = ctx.dailyDates?.get(date)
   if (ctx.restDaysOnly) {
-    if (!crownDate(ctx.wheel.day).rest) return 'Available on rest days'
-    if (ctx.wheel.history.some(outcome => outcome.day === ctx.wheel.day && outcome.attended !== false)) return 'This rest day is booked'
+    if (!daily && !crownDate(ctx.wheel.day).rest) return 'Available on rest days'
+    if (ctx.wheel.history.some(outcome => outcome.day === ctx.wheel.day && outcome.attended !== false)) {
+      return daily ? 'This day is booked' : 'This rest day is booked'
+    }
+    if (daily && !daily.agreed) return 'Courtship agreement required'
   }
   if (place.kind === 'inn') {
     if (!ctx.districts?.includes(place.district) || (place.after && !ctx.done.includes(place.after))) return 'Inn locked'
     if (ctx.restDaysOnly && place.district !== ctx.district) return 'Meet at this inn'
   }
-  if (route.requires.some(id => !ctx.done.includes(id))) return 'Complete the required chapters'
-  if ('contact' in route.consent ? !ctx.contactCourtships?.has(route.consent.contact)
-    : ctx.choices[route.consent.choice] !== route.consent.option) return 'Courtship agreement required'
+  if (route.requires.some(id => id !== daily?.earlierAgreementFor && !ctx.done.includes(id))) return 'Complete the required chapters'
+  if (!daily?.earlierAgreementFor && ('contact' in route.consent ? !ctx.contactCourtships?.has(route.consent.contact)
+    : ctx.choices[route.consent.choice] !== route.consent.option)) return 'Courtship agreement required'
   return undefined
 }
 
@@ -122,6 +127,9 @@ export function applySocial(input: CrownwheelInput, ctx: SocialContext, command:
   }
   if (command.kind === 'next-rest' && !booking && (!ctx.restDaysOnly || !ctx.busy)) {
     return { wheel: { ...wheel, day: wheel.day + DAYS_PER_WEEK - wheel.day % DAYS_PER_WEEK, bell: 'Dawnbell' as const }, bonds }
+  }
+  if (command.kind === 'next-day' && ctx.dailyDates?.size && !booking && !ctx.busy) {
+    return { wheel: { ...wheel, day: wheel.day + 1, bell: 'Dawnbell' as const }, bonds }
   }
   if (!booking) return null
   const route = input.dates[booking.date]!
