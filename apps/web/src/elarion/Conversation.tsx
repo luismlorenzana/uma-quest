@@ -1,7 +1,8 @@
-import { resolveDialogue, wardrobeLook, type ArtCue, type CampaignInput, type Choices, type Command, type Scene } from '@quest/domain/elarion'
-import { useState } from 'react'
-import { ArtView, useArtPreload } from './ArtView'
+import { resolveDialogue, sameContent, sceneArt, sceneOf, wardrobeLook, type ArtCue, type CampaignInput, type Choices, type Command, type ContentRef, type Scene } from '@quest/domain/elarion'
+import { useEffect, useState } from 'react'
+import { ArtView, ElarionPresentation, useArtPreload } from './ArtView'
 import { ElarionDialogue } from './ElarionDialogue'
+import { readCampaignRelease, type LoadedRelease } from './pack'
 
 type Props = {
   input: CampaignInput
@@ -75,4 +76,24 @@ export function ConversationReplay({ input, scene, choices, close, outcome, art 
       </div>
     </section>
   )
+}
+
+export function ChapterReplay({ current, pinned, chapter, choices, close }: {
+  current: LoadedRelease; pinned: ContentRef; chapter: string; choices: Choices; close: () => void
+}) {
+  const [saved, setSaved] = useState<LoadedRelease>()
+  const [failed, setFailed] = useState(false)
+  const release = sameContent(current.ref, pinned) ? current : saved && sameContent(saved.ref, pinned) ? saved : undefined
+  useEffect(() => {
+    if (sameContent(current.ref, pinned)) return
+    let open = true
+    void readCampaignRelease(pinned).then(value => { if (open) setSaved(value) }, () => { if (open) setFailed(true) })
+    return () => { open = false }
+  }, [current.ref, pinned])
+  if (!release) return <section className="e-panel">
+    <p role="status">{failed ? 'Saved episode unavailable' : 'Opening saved episode…'}</p>
+    <button className="e-button" type="button" onClick={close}>Back to journal</button>
+  </section>
+  return <ElarionPresentation release={release}><ConversationReplay input={release.input} scene={sceneOf(release.input, chapter)}
+    art={sceneArt(release.input, chapter)} choices={choices} close={close} /></ElarionPresentation>
 }

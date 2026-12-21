@@ -128,7 +128,7 @@ async function earnCourtship(at: Route) {
 const booking = { kind: 'book-date', date: 'juniper', venue: 'river-inn' } as const
 
 describe('Juniper of Alder Ford from the Elarion picker', () => {
-  it('chooses either authored date today, resumes the exact overnight and settles each instance once', async () => {
+  it('chooses either authored date today, resumes the exact overnight and caps repeat grants at rank four', async () => {
     const at = await route('selectable-dates')
     await finishIntro(at)
     await leadToRecruitment(at)
@@ -171,6 +171,23 @@ describe('Juniper of Alder Ford from the Elarion picker', () => {
     expect(at.campaign.completed).toEqual(before.completed)
     expect(at.campaign.choices).toEqual(before.choices)
     expect(at.profile.receipts.filter(receipt => receipt.kind === 'date')).toHaveLength(3)
+
+    for (const rank of [2, 3, 4, 4]) {
+      const checkpoint = at.campaign.sister!
+      await at.act(start)
+      await at.act({ kind: 'date-next' })
+      await at.act({ kind: 'stay-the-night' })
+      await at.act({ kind: 'date-next' })
+      expect(at.campaign.sister?.bonds.juniper).toEqual(checkpoint.bonds.juniper)
+      await at.reopen()
+      await at.twice({ kind: 'date-next' })
+      expect(at.campaign.sister?.bonds.juniper).toEqual({ rank, vow: 100 })
+      expect(at.campaign.sister?.wheel.day).toBe(checkpoint.wheel.day + 1)
+      expect(at.campaign.sister?.wheel.history).toHaveLength(checkpoint.wheel.history.length + 1)
+    }
+    expect(at.campaign.sister?.ledgers).toEqual(before.sister?.ledgers)
+    expect(at.campaign.completed).toEqual(before.completed)
+    expect(at.profile.receipts.filter(receipt => receipt.kind === 'date')).toHaveLength(7)
   })
 
   it('records the contact, earns a booking and settles the frozen shared fight once', async () => {
