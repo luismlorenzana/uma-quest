@@ -29,6 +29,7 @@ const invented: Extract<CampaignInput, { schema: 2 }> = {
     ] }] },
     'fern-last-light': { name: 'The last light', steps: [{ speaker: 'fern', text: 'We can watch the first ferry together.' }] },
     'fern-other-light': { name: 'Another light', steps: [{ speaker: 'fern', text: 'We can take the lane home.' }] },
+    'fern-morning': { name: 'The first ferry', steps: [{ speaker: 'fern', text: 'The sun is on the water.' }] },
   },
   chapters: {
     'at-the-ferry': { kind: 'scene', district: 'river', scene: 'at-the-ferry', requires: [] },
@@ -37,10 +38,12 @@ const invented: Extract<CampaignInput, { schema: 2 }> = {
     'ferry-return': { kind: 'scene', district: 'river', scene: 'ferry-return', requires: ['at-the-ferry'] },
     'fern-last-light': { kind: 'scene', district: 'river', scene: 'fern-last-light', requires: ['ferry-return'],
       relationship: { kind: 'ending', actor: 'fern', rank: 2, afterDate: { date: 'second-ferry', venue: 'river-inn' },
-        choice: { id: 'return-promise', option: 'keep' } } },
+        anyOf: [{ choice: 'return-promise', option: 'keep' }] } },
     'fern-other-light': { kind: 'scene', district: 'river', scene: 'fern-other-light', requires: ['ferry-return'],
       relationship: { kind: 'ending', actor: 'fern', rank: 2, afterDate: { date: 'second-ferry', venue: 'river-inn' },
-        choice: { id: 'return-promise', option: 'keep' } } },
+        anyOf: [{ choice: 'return-promise', option: 'keep' }] } },
+    'fern-morning': { kind: 'scene', district: 'river', scene: 'fern-morning', requires: ['fern-last-light'],
+      relationship: { kind: 'followup', actor: 'fern' } },
   },
   crownwheel: {
     venues: { hub: base.crownwheel.venues.hub!, 'river-inn': { kind: 'inn', district: 'river', name: 'Ferry Inn' } },
@@ -129,9 +132,12 @@ describe('relationship scenes from the Elarion chapter picker', () => {
     expect(at().sister?.ledgers.river?.checkpoint).toBe(checkpoint)
     await act(scene('fern-other-light'), false)
     await act(scene('fern-last-light'), false)
+    await act(scene('fern-morning'))
+    await act({ kind: 'next' })
     expect(profile.receipts.filter(entry => entry.kind === 'relationship')).toEqual([
       expect.objectContaining({ chapter: 'fern-rank-one', episode: 'rank', actor: 'fern', ref: pin }),
       expect.objectContaining({ chapter: 'fern-last-light', episode: 'ending', actor: 'fern', ref: pin }),
+      expect.objectContaining({ chapter: 'fern-morning', episode: 'followup', actor: 'fern', ref: pin }),
     ])
     const previous = profile
     const adopted = await adoptRelease(profile, release, later)
@@ -153,7 +159,7 @@ describe('relationship scenes from the Elarion chapter picker', () => {
     } })
     expect(() => patch({ ...chapter.relationship, actor: 'mica' })).toThrow('date must belong to the same actor')
     expect(() => patch({ ...chapter.relationship, afterDate: { date: 'second-ferry', venue: 'ridge-inn' } })).toThrow('afterDate.venue')
-    expect(() => patch({ ...chapter.relationship, choice: { id: 'return-promise', option: 'missing' } })).toThrow('guaranteed prerequisite')
+    expect(() => patch({ ...chapter.relationship, anyOf: [{ choice: 'return-promise', option: 'missing' }] })).toThrow('guaranteed prerequisite')
     expect(() => parseCampaignInput({ ...invented, crownwheel: { ...invented.crownwheel, dates: {
       ...invented.crownwheel.dates, 'second-ferry': { ...invented.crownwheel.dates['second-ferry'], requires: [key] },
     } } })).toThrow('relationship date dependency cycle')

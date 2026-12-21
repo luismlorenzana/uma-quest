@@ -486,20 +486,31 @@ function checkRelationshipScenes(input: Extract<CampaignInput, { schema: 2 }>, g
       continue
     }
     const at = 'relationship scene ' + key
-    const raw = object(relationship, at, ['kind', 'actor', 'rank', 'afterDate', 'choice'])
-    oneOf(raw.kind, ['rank', 'ending'], at + '.kind')
+    const raw = object(relationship, at, ['kind', 'actor', 'rank', 'afterDate', 'anyOf'])
+    const kind = oneOf(raw.kind, ['rank', 'ending', 'friendship', 'followup'], at + '.kind')
     const actor = link(input.actors, raw.actor, at + '.actor')
-    integer(raw.rank, at + '.rank', 1, 4)
+    if (raw.rank !== undefined || kind === 'rank' || kind === 'ending') integer(raw.rank, at + '.rank', 1, 4)
     if (chapter.kind !== 'scene' || chapter.opening || chapter.unlockLoadouts) fail(at, 'needs its own relationship scene')
     const placed = input.districts[chapter.district]!.seats.some(seat => input.seats[seat]!.actor === actor)
       || Object.values(input.contacts ?? {}).some(contact => contact.district === chapter.district && input.seats[contact.seat]!.actor === actor)
     if (!placed) fail(at, 'actor needs a local seat or contact')
-    if (relationship.choice !== undefined) {
-      const condition = object(relationship.choice, at + '.choice', ['id', 'option'])
-      const needed = id(condition.id, at + '.choice.id')
-      const option = id(condition.option, at + '.choice.option')
-      if (!chapterNeeds(input, key).some(need => graph.get(need)!.choices.get(needed)?.includes(option))) {
-        fail(at, 'choice needs a guaranteed prerequisite option')
+    if (raw.anyOf !== undefined || kind === 'friendship') {
+      for (const item of list(raw.anyOf, at + '.anyOf', 1, 8)) {
+        const access = object(item, at + '.anyOf')
+        if ('choice' in access) {
+          object(item, at + '.anyOf', ['choice', 'option'])
+          const needed = id(access.choice, at + '.choice')
+          const option = id(access.option, at + '.option')
+          if (!chapterNeeds(input, key).some(need => graph.get(need)!.choices.get(needed)?.includes(option))) {
+            fail(at, 'choice needs a guaranteed prerequisite option')
+          }
+        } else {
+          object(item, at + '.anyOf', ['contact', 'outcome'])
+          const contact = input.contacts![link(input.contacts ?? {}, access.contact, at + '.contact')]!
+          const outcome = oneOf(access.outcome, ['courting', 'recruitment-declined', 'courtship-declined'], at + '.outcome')
+          if (input.seats[contact.seat]!.actor !== actor) fail(at, 'contact must belong to the same actor')
+          if (outcome !== 'recruitment-declined' && !contact.courtship) fail(at, 'contact needs a courtship')
+        }
       }
     }
     if (relationship.afterDate === undefined) continue

@@ -1,6 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 import {
-  applyCommand, completedKingdom, districtLedger, fromFlintmereV1, kingdomOf, newCampaign, relationshipOf, resumeCampaign, sameContent, SAVE_VERSION, SISTER_SAVE_VERSION, type Campaign, type Command, type ContentRef, type LegacyCampaign, type WorldEvidence,
+  applyCommand, completedKingdom, districtLedger, fromFlintmereV1, kingdomOf, newCampaign, relationshipOf, resumeCampaign, sameContent, SAVE_VERSION, SISTER_SAVE_VERSION, type Campaign, type Command, type ContentRef, type LegacyCampaign, type RelationshipScene, type WorldEvidence,
 } from '@quest/domain/elarion'
 import { adoptionOf, FLINTMERE, JUNIPER_ROUTE, readCampaignRelease, TWO_BANKS, type LoadedRelease } from './pack'
 
@@ -10,7 +10,7 @@ type Receipt = { revision: number; ref: ContentRef } & (
   | { kind: 'battle'; chapter: string; result: 'victory' | 'defeat'; provisions: number; awards?: Record<string, number> }
   | { kind: 'date'; date: string; venue: string; day: number; instance?: number; result: 'booked' | 'completed' | 'declined' }
   | { kind: 'contact'; contact: string; event: string; outcome: 'read' | 'accepted' | 'declined' }
-  | { kind: 'relationship'; chapter: string; actor: string; episode: 'rank' | 'ending' }
+  | { kind: 'relationship'; chapter: string; actor: string; episode: RelationshipScene['kind'] }
   | { kind: 'departure'; chapter: string; district: string; vowSpent: Record<string, number> }
   | { kind: 'adoption'; previous: ContentRef }
 )

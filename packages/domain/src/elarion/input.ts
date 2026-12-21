@@ -26,12 +26,15 @@ export type Seat = { actor: string; battle?: Omit<Ally, 'id' | 'name'> }
 export type CampaignWave = { districts: readonly [string, string]; after: readonly string[] }
 export type Encounter = { foes: readonly Foe[]; objective: Objective }
 type ChapterBase = { district: string; requires: readonly string[] }
+export type RelationshipAccess =
+  | { choice: string; option: string }
+  | { contact: string; outcome: 'courting' | 'recruitment-declined' | 'courtship-declined' }
 export type RelationshipScene = {
-  kind: 'rank' | 'ending'
+  kind: 'rank' | 'ending' | 'friendship' | 'followup'
   actor: string
-  rank: 1 | 2 | 3 | 4
+  rank?: 1 | 2 | 3 | 4
   afterDate?: { date: string; venue?: string }
-  choice?: { id: string; option: string }
+  anyOf?: readonly RelationshipAccess[]
 }
 export type SceneChapter = ChapterBase & { kind: 'scene'; scene: string; opening?: string; unlockLoadouts?: true; relationship?: RelationshipScene }
 export type SharedDeparture = { seats: readonly string[]; encounter: string; returnChapter: string }

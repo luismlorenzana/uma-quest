@@ -3,8 +3,8 @@ import { applyAction, FIGHT_VERSION, OBJECTIVE, startBattle, TECHNIQUES, WEAPONS
 import { advancingDate, applySocial, spendVow, VOW_MAX, type Bonds, type Crownwheel, type SocialCommand } from './crownwheel'
 import { campaignPosition } from './presentation'
 import { stepDialogue, type DialogueCommand } from './dialogue'
-import { applyContact, courtshipAccepted, districtRoster, formationOf, type ContactCommand, type ContactState } from './contacts'
-import { availableDistricts, relationshipOf, sceneOf, type CampaignInput, type Company, type EncounterChapter, type Project } from './input'
+import { applyContact, contactAtHost, courtshipAccepted, districtRoster, formationOf, type ContactCommand, type ContactState } from './contacts'
+import { availableDistricts, relationshipOf, sceneOf, type CampaignInput, type Company, type EncounterChapter, type Project, type RelationshipAccess } from './input'
 
 export const SAVE_VERSION = 2
 export const SISTER_SAVE_VERSION = 3
@@ -133,19 +133,32 @@ function chapterCandidates(input: CampaignInput, c: Campaign): string[] {
   }).map(([id]) => id)
 }
 
+function relationshipAccess(c: Campaign, gate: RelationshipAccess) {
+  if ('choice' in gate) return c.choices[gate.choice] === gate.option
+  const contacts = c.sister?.contacts
+  if (gate.outcome === 'courting') return courtshipAccepted(contacts, gate.contact)
+  const record = contacts?.records[gate.contact]
+  return record?.introduction?.outcome === 'read'
+    && (gate.outcome === 'recruitment-declined' ? record.recruitment?.outcome : record.courtship?.outcome) === 'declined'
+}
+
 function relationshipReady(input: CampaignInput, c: Campaign, chapter: string) {
   const scene = relationshipOf(input, chapter)
   if (!scene) return true
   const sister = c.sister
-  if (!sister || (sister.bonds[scene.actor]?.rank ?? 0) < scene.rank) return false
-  if (!districtRoster(input, c, input.chapters[chapter]!.district).some(actor => actor.id === scene.actor)) return false
-  if (scene.choice && c.choices[scene.choice.id] !== scene.choice.option) return false
+  if (!sister || input.schema !== 2 || (sister.bonds[scene.actor]?.rank ?? 0) < (scene.rank ?? 0)) return false
+  if (scene.anyOf && !scene.anyOf.some(gate => relationshipAccess(c, gate))) return false
+  const district = input.chapters[chapter]!.district
+  const inParty = districtRoster(input, c, district).some(actor => actor.id === scene.actor)
+  const atHost = scene.kind === 'friendship' && Object.values(input.contacts ?? {}).some(contact =>
+    contact.district === district && input.seats[contact.seat]!.actor === scene.actor && contactAtHost(input, c, contact))
+  if (!inParty && !atHost) return false
   const date = scene.afterDate
   if (date && !sister.wheel.history.some(record => record.result === 'completed' && record.date === date.date
     && (!date.venue || record.venue === date.venue))) return false
-  return scene.kind !== 'ending' || !c.read.some(id => {
+  return (scene.kind !== 'ending' && scene.kind !== 'friendship') || !c.read.some(id => {
     const read = relationshipOf(input, id)
-    return read?.kind === 'ending' && read.actor === scene.actor
+    return read?.kind === scene.kind && read.actor === scene.actor
   })
 }
 
