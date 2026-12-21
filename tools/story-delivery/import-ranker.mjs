@@ -4,9 +4,9 @@
 //   content/stories/packs/ranker-<date>/images/       each Uma's face (master data's per-outfit face) and art (GameTora)
 //   content/stories/packs/ranker-<date>/ranker/       the plan and profiles it was built from, as pulled
 // It reads uma-platform's local mirror of the Ranker (`pnpm ranker:pull` there; UMA_PLATFORM points elsewhere) and its
-// master data release for outfit titles and the face index; the bosses and their images come unchanged from the newest
-// other pack until the boss approach is decided (SC20). Re-running keeps every image already downloaded.
-// Usage: node tools/story-delivery/import-ranker.mjs [--offline] [--refresh] [--bosses <pack id>]
+// master data release for outfit titles and the face index. Bosses and their images carry over from the destination or
+// an earlier pack (SC20). Re-running keeps every image already downloaded.
+// Usage: node tools/story-delivery/import-ranker.mjs [--check] [--offline] [--refresh] [--bosses <pack id>]
 import { execFileSync } from 'node:child_process'
 import { copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -18,7 +18,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const content = resolve(process.env.UMA_QUEST_CONTENT ?? resolve(here, '../../../uma-story-authoring/content/quest'))
 const platform = resolve(process.env.UMA_PLATFORM ?? resolve(here, '../../../uma-platform'))
 const args = process.argv.slice(2)
-const offline = args.includes('--offline'), refresh = args.includes('--refresh')
+const offline = args.includes('--offline'), refresh = args.includes('--refresh'), check = args.includes('--check')
 const bossPack = args.includes('--bosses') ? args[args.indexOf('--bosses') + 1] : null
 const AGENT = 'uma-story-sandbox/0.1 (local research tool)'
 const MAX_IMAGE = 15 * 1024 * 1024
@@ -77,23 +77,43 @@ async function pool(items, size, work) {
 
 async function main() {
   // The Ranker, as uma-platform's last `pnpm ranker:pull` left it, and the master data release it was built on.
-  const mirror = join(platform, 'content/authoring/ranker'), releaseDir = join(platform, 'content/release')
+  const mirror = join(platform, 'content/authoring/ranker')
   const plan = await readJson(join(mirror, 'plan.json')), profiles = await readJson(join(mirror, 'profiles.json'))
-  const manifest = await readJson(join(releaseDir, 'manifest.json'))
-  if (manifest.version !== plan.release) throw new Error(`uma-platform's content/release is ${manifest.version}, the plan is built on ${plan.release}: download that release first.`)
+  let releaseDir = join(platform, 'content/release')
+  let manifest = await readJson(join(releaseDir, 'manifest.json')).catch((error) => {
+    if (error.code !== 'ENOENT') throw error
+    return null
+  })
+  if (manifest?.version !== plan.release) {
+    if (typeof plan.release !== 'string' || !/^[a-f0-9]{12}$/.test(plan.release)) throw new Error('The Ranker plan has an invalid master-data release.')
+    releaseDir = join(mirror, 'master-releases', plan.release)
+    manifest = await readJson(join(releaseDir, 'manifest.json')).catch((error) => {
+      if (error.code !== 'ENOENT') throw error
+      throw new Error('Quest needs master-data release ' + plan.release + ' in ' + releaseDir + '.')
+    })
+    if (manifest.version !== plan.release) throw new Error('Quest needs master-data release ' + plan.release + ' in ' + releaseDir + '.')
+  }
   const outfits = (await readJson(join(releaseDir, manifest.sets.outfits))).items
   const characters = (await readJson(join(releaseDir, manifest.sets.characters))).items
   const faces = (await readJson(join(releaseDir, manifest.art))).images['outfit-faces']
 
-  // The bosses' pack: named, or the newest other pack.
+  const pack = buildRankerPack({ plan, profiles, outfits, characters, bosses: null, importedAt: new Date().toISOString() })
+  if (check) {
+    console.log('Quest Ranker revision ' + (plan.rankerCanon?.revision ?? 'legacy') + ', release ' + manifest.version + ', ' + pack.characters.length + ' ranked Umas.')
+    return
+  }
+
+  // Carry over bosses from an explicit pack or the existing destination before consulting other packs.
   const packsDir = join(content, 'stories', 'packs')
   const packs = []
   for (const id of await readdir(packsDir).catch(() => [])) {
     try { packs.push(parsePack(await readJson(join(packsDir, id, 'pack.json')))) } catch { /* not a pack */ }
   }
-  const pack = buildRankerPack({ plan, profiles, outfits, characters, bosses: null, importedAt: new Date().toISOString() })
   const others = packs.filter((p) => p.id !== pack.id).sort((a, b) => String(b.exportedAt).localeCompare(String(a.exportedAt)))
-  const source = bossPack ? packs.find((p) => p.id === bossPack) : others.find((p) => p.characters.some((c) => c.role === 'boss')) ?? packs.find((p) => p.id === pack.id)
+  const existing = packs.find((p) => p.id === pack.id)
+  const hasBosses = (p) => p?.characters.some((c) => c.role === 'boss')
+  const carryOver = hasBosses(existing) ? existing : others.find(hasBosses) ?? existing
+  const source = bossPack ? packs.find((p) => p.id === bossPack) : carryOver
   if (!source) throw new Error(bossPack ? `No pack ${bossPack}.` : 'No pack with bosses to carry over.')
   const built = buildRankerPack({ plan, profiles, outfits, characters, bosses: source, importedAt: pack.importedAt })
 
