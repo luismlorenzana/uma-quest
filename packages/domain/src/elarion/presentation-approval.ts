@@ -83,16 +83,31 @@ export function presentationReview(input: CampaignInput) {
 /** The Art authority vouches for the exact source identity and media selected by each portrait binding. */
 export function verifyPresentationApproval(input: CampaignInput, value: unknown) {
   const report = presentationReview(input)
+  const approval = value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : undefined
   const missing = report.portraits.filter(row => !row.media)
-  if (missing.length) throw new Error('Elarion active-cast portraits missing: ' + missing.map(row => row.actor).join(', '))
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Missing Elarion presentation approval')
-  const approval = value as Record<string, unknown>
+  const raw = approval?.labelledSpeakers
+  if (raw !== undefined && (!raw || typeof raw !== 'object' || Array.isArray(raw))) {
+    throw new Error('Invalid Elarion labelled speaker approval')
+  }
+  const labelled = (raw ?? {}) as Record<string, { actorId?: string; fallback?: string; consumers?: unknown } | undefined>
+  const unapproved = missing.filter(({ actor, actorId, consumers }) => {
+    const row = Object.hasOwn(labelled, actor) ? labelled[actor] : undefined
+    return !Object.hasOwn(input.speakers, actor) || Object.hasOwn(input.actors, actor)
+      || consumers.some(consumer => !consumer.startsWith('scene/'))
+      || row?.actorId !== actorId || row.fallback !== 'labelled-silhouette'
+      || !Array.isArray(row.consumers) || row.consumers.length !== consumers.length
+      || [...row.consumers].sort().some((consumer, index) => consumer !== consumers[index])
+  })
+  if (unapproved.length) throw new Error('Elarion active-cast portraits missing: ' + unapproved.map(row => row.actor).join(', '))
+  if (Object.keys(labelled).length !== missing.length) throw new Error('Elarion labelled speaker approval does not match the active cast')
+  if (!approval) throw new Error('Missing Elarion presentation approval')
   if (approval.schema !== 1 || !approval.portraits || typeof approval.portraits !== 'object' || Array.isArray(approval.portraits)) {
     throw new Error('Invalid Elarion presentation approval')
   }
   const rows = approval.portraits as Record<string, { actorId?: string; sha256?: string } | undefined>
   const claimed = new Set<string>()
-  if (Object.keys(rows).length !== report.portraits.length || report.portraits.some(({ actor, actorId, media }) => {
+  const illustrated = report.portraits.filter(row => row.media)
+  if (Object.keys(rows).length !== illustrated.length || illustrated.some(({ actor, actorId, media }) => {
     const row = rows[actor]
     if (!row || row.actorId !== actorId || row.sha256 !== media!.sha256 || claimed.has(media!.sha256)) return true
     claimed.add(media!.sha256)

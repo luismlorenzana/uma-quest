@@ -175,7 +175,43 @@ describe('hosted Elarion publisher', () => {
     const empty = await readHostedSelection(store)
     const stage = await stageHostedRelease(store, release.read, release.candidate, empty)
     await expect(promoteHostedRelease(store, stage, release.approvals)).rejects.toThrow('active-cast portraits missing: fern')
+    const { art, story } = release.approvals
+    await expect(promoteHostedRelease(store, stage, { story, art: { ...art, presentation: {
+      ...art.presentation, labelledSpeakers: { fern: { actorId: 'fern', fallback: 'labelled-silhouette', consumers: ['roster'] } },
+    } } })).rejects.toThrow('active-cast portraits missing: fern')
     expect(await readHostedSelection(store)).toEqual(empty)
+  })
+
+  it('admits a labelled scene speaker for the exact candidate and the exact approved consumers', async () => {
+    const { store } = memoryStorage()
+    const release = pack('harbor-labels', undefined, false, undefined, input => {
+      const scene = input.scenes['river-plan']!
+      return { ...input, speakers: { ...input.speakers, 'lock-keeper': 'Lock keeper' },
+        scenes: { ...input.scenes, 'river-plan': { ...scene, steps: [
+          { speaker: 'lock-keeper', text: 'The lock is open.' }, ...scene.steps,
+        ] } } }
+    })
+    const { art, story } = release.approvals
+    const { 'lock-keeper': _, ...portraits } = art.presentation.portraits
+    const fallback = { actorId: 'lock-keeper', fallback: 'labelled-silhouette', consumers: ['scene/river-plan'] }
+    const labelled = (rows: Record<string, typeof fallback>) => ({
+      story, art: { ...art, presentation: { ...art.presentation, portraits, labelledSpeakers: rows } },
+    })
+    const expected = await readHostedSelection(store)
+    const stage = await stageHostedRelease(store, release.read, release.candidate, expected)
+    await expect(promoteHostedRelease(store, stage, release.approvals)).rejects.toThrow('active-cast portraits missing: lock-keeper')
+    await expect(promoteHostedRelease(store, stage, labelled({ 'other-speaker': fallback }))).rejects.toThrow('portraits missing: lock-keeper')
+    await expect(promoteHostedRelease(store, stage, labelled({ 'lock-keeper': { ...fallback, consumers: ['scene/ridge-plan'] } })))
+      .rejects.toThrow('portraits missing: lock-keeper')
+    const approvals = labelled({ 'lock-keeper': fallback })
+    await expect(promoteHostedRelease(store, stage, { ...approvals, art: { ...approvals.art, decision: 'pending' } }))
+      .rejects.toThrow('standard-art approval does not match')
+    await expect(promoteHostedRelease(store, stage, { ...approvals, art: { ...approvals.art, candidate: pack('other-release').candidate } }))
+      .rejects.toThrow('standard-art approval does not match')
+    expect(await readHostedSelection(store)).toEqual(expected)
+    const result = await promoteHostedRelease(store, stage, approvals)
+    expect(result.after.selected).toEqual(release.candidate)
+    expect((await rollbackHostedRelease(store, result)).after).toEqual(expected)
   })
 
   it('reviews farewell speakers and the rendered coverage of venue and beat cues', async () => {
