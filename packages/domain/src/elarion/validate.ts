@@ -519,21 +519,25 @@ function checkRelationshipScenes(input: Extract<CampaignInput, { schema: 2 }>, g
         }
       }
     }
-    if (relationship.afterDate === undefined) continue
-    const after = object(relationship.afterDate, at + '.afterDate', ['date', 'venue'])
-    const route = input.crownwheel.dates[link(input.crownwheel.dates, after.date, at + '.afterDate.date')]!
-    if (input.seats[route.seat]!.actor !== actor) fail(at, 'date must belong to the same actor')
-    const venue = after.venue === undefined ? undefined : oneOf(after.venue, route.venues, at + '.afterDate.venue')
-    const prerequisites = [...route.requires]
-    if (venue) {
-      const location = input.crownwheel.venues[venue]!
-      if (location.kind === 'inn' && location.after) prerequisites.push(location.after)
-    }
-    if ('contact' in route.consent) {
-      const contact = input.contacts![route.consent.contact]!
-      prerequisites.push(...contact.introduction.requires, ...contact.recruitment.requires, ...contact.courtship!.requires,
-        ...contact.followups.slice(0, contact.courtship!.friendship).flatMap(visit => visit.requires))
-    }
+    if (raw.afterDate === undefined) continue
+    const required = Array.isArray(raw.afterDate) ? list(raw.afterDate, at + '.afterDate', 1, 8) : [raw.afterDate]
+    const prerequisites = required.flatMap(value => {
+      const after = object(value, at + '.afterDate', ['date', 'venue'])
+      const route = input.crownwheel.dates[link(input.crownwheel.dates, after.date, at + '.afterDate.date')]!
+      if (input.seats[route.seat]!.actor !== actor) fail(at, 'date must belong to the same actor')
+      const venue = after.venue === undefined ? undefined : oneOf(after.venue, route.venues, at + '.afterDate.venue')
+      const before = [...route.requires]
+      if (venue) {
+        const location = input.crownwheel.venues[venue]!
+        if (location.kind === 'inn' && location.after) before.push(location.after)
+      }
+      if ('contact' in route.consent) {
+        const contact = input.contacts![route.consent.contact]!
+        before.push(...contact.introduction.requires, ...contact.recruitment.requires, ...contact.courtship!.requires,
+          ...contact.followups.slice(0, contact.courtship!.friendship).flatMap(visit => visit.requires))
+      }
+      return before
+    })
     dated.set(key, prerequisites)
   }
   const seen = new Set<string>()

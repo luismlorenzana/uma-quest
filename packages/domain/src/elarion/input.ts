@@ -29,11 +29,12 @@ type ChapterBase = { district: string; requires: readonly string[] }
 export type RelationshipAccess =
   | { choice: string; option: string; chapter?: string }
   | { contact: string; outcome: 'courting' | 'recruitment-declined' | 'courtship-declined' }
+type RelationshipDate = { date: string; venue?: string }
 export type RelationshipScene = {
   kind: 'rank' | 'ending' | 'friendship' | 'followup'
   actor: string
   rank?: 1 | 2 | 3 | 4
-  afterDate?: { date: string; venue?: string }
+  afterDate?: RelationshipDate | RelationshipDate[]
   anyOf?: readonly RelationshipAccess[]
 }
 export type SceneChapter = ChapterBase & { kind: 'scene'; scene: string; opening?: string; unlockLoadouts?: true; relationship?: RelationshipScene }

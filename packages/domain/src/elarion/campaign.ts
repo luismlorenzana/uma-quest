@@ -153,9 +153,10 @@ function relationshipReady(input: CampaignInput, c: Campaign, chapter: string) {
   const atHost = scene.kind === 'friendship' && Object.values(input.contacts ?? {}).some(contact =>
     contact.district === district && input.seats[contact.seat]!.actor === scene.actor && contactAtHost(input, c, contact))
   if (!inParty && !atHost) return false
-  const date = scene.afterDate
-  if (date && !sister.wheel.history.some(record => record.result === 'completed' && record.date === date.date
-    && (!date.venue || record.venue === date.venue))) return false
+  const required = scene.afterDate
+  const dates = Array.isArray(required) ? required : required ? [required] : []
+  if (dates.length && !sister.wheel.history.some(record => record.result === 'completed'
+    && dates.some(date => record.date === date.date && (!date.venue || record.venue === date.venue)))) return false
   return (scene.kind !== 'ending' && scene.kind !== 'friendship') || !c.read.some(id => {
     const read = relationshipOf(input, id)
     return read?.kind === scene.kind && read.actor === scene.actor
