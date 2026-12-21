@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArtView, ElarionPresentation } from './ArtView'
 import { DistrictMapView } from './DistrictMapView'
 import { BattleView } from './BattleView'
-import { Conversation, ConversationReplay } from './Conversation'
+import { ChapterReplay, Conversation, ConversationReplay } from './Conversation'
 import { CrownwheelView } from './CrownwheelView'
 import { ContactConversation, FormationPicker } from './ContactsView'
 import { ElarionEntry, releaseLabel, type ExpeditionSession } from './Entry'
@@ -72,6 +72,7 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
   const activeContact = campaign.sister?.contacts?.active
   const journal = contactJournal(input, campaign)
   const contactReplay = journal.find(entry => entry.id === replay)
+  const replayRef = profile.receipts.find(receipt => receipt.kind === 'relationship' && receipt.chapter === replay)?.ref ?? session.release.ref
 
   function send(command: Command) {
     if (pending.current) return
@@ -145,7 +146,8 @@ function Expedition({ session, close }: { session: ExpeditionSession; close: () 
           contactReplay ? <ConversationReplay key={contactReplay.id} input={input} scene={contactReplay.scene}
             art={input.presentation?.contacts?.[contactReplay.contact]?.[contactReplay.event]}
             choices={contactReplay.record.choices} outcome={contactReplay.record.outcome} close={() => setReplay(null)} />
-            : replay ? <ConversationReplay key={replay} input={input} scene={sceneOf(input, replay)} art={sceneArt(input, replay)} choices={campaign.choices} close={() => setReplay(null)} />
+            : replay ? <ChapterReplay key={replay} current={session.release} pinned={replayRef} chapter={replay}
+              choices={campaign.choices} close={() => setReplay(null)} />
             : <section><h2>Journal</h2>{!campaign.read.length && !journal.length ? <p>No conversations yet.</p> : <div className="e-grid">
               {campaign.read.map(id => <button type="button" className="e-button e-card" key={id} onClick={() => setReplay(id)}>
                 <strong>{sceneOf(input, id).name}</strong>{campaign.sister && <span>{kingdom?.routes[id]?.location ?? input.districts[input.chapters[id]!.district]!.name}</span>}

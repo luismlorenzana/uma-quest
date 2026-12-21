@@ -1,4 +1,4 @@
-import { advancingDate, contactAtHost, contactsOf, kingdomOf, mapRoutes, partyOf, rosterSeason, wardrobeLook, type Campaign, type CampaignInput, type Command, type WorldEvidence, type campaignPosition } from '@quest/domain/elarion'
+import { advancingDate, contactAtHost, contactsOf, kingdomOf, mapRoutes, partyOf, relationshipOf, rosterSeason, wardrobeLook, type Campaign, type CampaignInput, type Command, type WorldEvidence, type campaignPosition } from '@quest/domain/elarion'
 import { lazy, Suspense, useState } from 'react'
 const CalendarRoom = lazy(() => import('./CalendarRoom').then(module => ({ default: module.CalendarRoom })))
 import { ArtView } from './ArtView'
@@ -16,6 +16,8 @@ type Props = {
   initialSelection?: string
   onSelect?: (place: string) => void
 }
+
+const episodeNames = { ending: 'Personal ending', friendship: 'Friendship', followup: 'Relationship' } as const
 
 export function DistrictMapView({ input, campaign, position, evidence, send, openVenue, openDates, resumeBattle, initialSelection, onSelect }: Props) {
   const { district, place, map } = position
@@ -84,13 +86,17 @@ export function DistrictMapView({ input, campaign, position, evidence, send, ope
       </div>
       {!campaign.battle && Object.entries(contactsOf(input)).filter(([id, contact]) => (!focusedContact || id === focusedContact) && contact.district === district && contact.place === selection && contactAtHost(input, campaign, contact))
         .map(([id, contact]) => <ContactCard key={id} {...{ input, campaign, send, id, contact, openDates }} />)}
-      {localRoutes.map(route => <button key={route.id} type="button" className="e-button e-card e-map-action"
-        disabled={route.status !== 'ready' || adventureBlocked} onClick={() => send({ kind: 'chapter', id: route.id })}>
-        <strong>{route.name}</strong>
-        {kingdomOf(input)?.routes[route.id]?.location && <span>{kingdomOf(input)?.routes[route.id]?.location}</span>}
-        <span>{route.status === 'locked' ? 'Locked' : route.status === 'complete' ? 'Completed'
-          : route.status === 'active' ? 'In progress' : route.shared ? 'Shared departure' : 'Available'}</span>
-      </button>)}
+      {localRoutes.map(route => {
+        const episode = relationshipOf(input, route.id)
+        return <button key={route.id} type="button" className="e-button e-card e-map-action"
+          disabled={route.status !== 'ready' || adventureBlocked} onClick={() => send({ kind: 'chapter', id: route.id })}>
+          <strong>{route.name}</strong>
+          {episode ? <span>{episode.kind === 'rank' ? 'Rank ' + episode.rank : episodeNames[episode.kind]}</span>
+            : kingdomOf(input)?.routes[route.id]?.location && <span>{kingdomOf(input)?.routes[route.id]?.location}</span>}
+          <span>{route.status === 'locked' ? 'Locked' : route.status === 'complete' ? 'Completed'
+            : route.status === 'active' ? 'In progress' : route.shared ? 'Shared departure' : 'Available'}</span>
+        </button>
+      })}
       {localVenues.map(([id]) => <button key={id} type="button" className="e-button e-card e-map-action"
         disabled={!venueOpen(id) || !!campaign.battle} onClick={() => openVenue(id)}>
         <strong>{venues[id]!.name}</strong><span>{venueOpen(id) ? 'Crownwheel' : 'Locked'}</span>

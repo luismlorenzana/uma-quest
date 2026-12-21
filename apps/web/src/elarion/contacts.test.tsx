@@ -126,9 +126,27 @@ async function earnCourtship(at: Route) {
 }
 
 const booking = { kind: 'book-date', date: 'juniper', venue: 'river-inn' } as const
+const friendshipScene = { kind: 'chapter', id: 'juniper-friendship' } as const
+
+async function friendshipRoute(account: string) {
+  const source = contentSource()
+  const maps = input.presentation!.maps!
+  const campaign: typeof input = { ...input,
+    presentation: { ...input.presentation,
+      maps: { ...maps, river: { ...maps.river!, chapters: { ...maps.river!.chapters, 'juniper-friendship': 'mill-green' } } } },
+    chapters: { ...input.chapters, 'juniper-friendship': { kind: 'scene', district: 'river', requires: ['river-field'],
+      scene: 'juniper-friendship', relationship: { kind: 'friendship', actor: 'juniper', anyOf: [
+        { contact: 'juniper', outcome: 'recruitment-declined' }, { contact: 'juniper', outcome: 'courtship-declined' },
+      ] } } },
+    scenes: { ...input.scenes, 'juniper-friendship': { name: 'The trail stays open',
+      steps: [{ speaker: 'juniper', text: 'Leave me a place by the fire when you come back.' }] } },
+  }
+  source.select(source.stage('juniper-friendship-fixture', campaign))
+  return route(account, (await readSelectedCampaign(source.client))!)
+}
 
 describe('Juniper of Alder Ford from the Elarion picker', () => {
-  it('chooses either authored date today, resumes the exact overnight and settles each instance once', async () => {
+  it('chooses either authored date today, resumes the exact overnight and caps repeat grants at rank four', async () => {
     const at = await route('selectable-dates')
     await finishIntro(at)
     await leadToRecruitment(at)
@@ -171,6 +189,23 @@ describe('Juniper of Alder Ford from the Elarion picker', () => {
     expect(at.campaign.completed).toEqual(before.completed)
     expect(at.campaign.choices).toEqual(before.choices)
     expect(at.profile.receipts.filter(receipt => receipt.kind === 'date')).toHaveLength(3)
+
+    for (const rank of [2, 3, 4, 4]) {
+      const checkpoint = at.campaign.sister!
+      await at.act(start)
+      await at.act({ kind: 'date-next' })
+      await at.act({ kind: 'stay-the-night' })
+      await at.act({ kind: 'date-next' })
+      expect(at.campaign.sister?.bonds.juniper).toEqual(checkpoint.bonds.juniper)
+      await at.reopen()
+      await at.twice({ kind: 'date-next' })
+      expect(at.campaign.sister?.bonds.juniper).toEqual({ rank, vow: 100 })
+      expect(at.campaign.sister?.wheel.day).toBe(checkpoint.wheel.day + 1)
+      expect(at.campaign.sister?.wheel.history).toHaveLength(checkpoint.wheel.history.length + 1)
+    }
+    expect(at.campaign.sister?.ledgers).toEqual(before.sister?.ledgers)
+    expect(at.campaign.completed).toEqual(before.completed)
+    expect(at.profile.receipts.filter(receipt => receipt.kind === 'date')).toHaveLength(7)
   })
 
   it('records the contact, earns a booking and settles the frozen shared fight once', async () => {
@@ -333,9 +368,10 @@ describe('Juniper of Alder Ford from the Elarion picker', () => {
   })
 
   it('retains a decline without recruitment or a second offer', async () => {
-    const at = await route('juniper-decline-recruitment')
+    const at = await friendshipRoute('juniper-decline-recruitment')
     await finishIntro(at)
     await leadToRecruitment(at)
+    await at.reject(friendshipScene)
     await at.twice({ kind: 'contact-decision', accept: false })
     await at.reopen()
     await at.reject(contact('recruitment'))
@@ -347,17 +383,29 @@ describe('Juniper of Alder Ford from the Elarion picker', () => {
     expect(contactJournal(input, at.campaign).at(-1)?.record.outcome).toBe('declined')
     expect(card(at.campaign)).toContain('Recruitment declined')
     expect(contactVisits(input, at.campaign, 'juniper').map(visit => visit.id)).toEqual(['revisit'])
+    await at.act(friendshipScene)
+    await at.reopen()
+    await at.twice({ kind: 'next' })
+    await at.reject(friendshipScene)
+    expect(at.profile.receipts.filter(receipt => receipt.kind === 'relationship')).toEqual([
+      expect.objectContaining({ chapter: friendshipScene.id, actor: 'juniper', episode: 'friendship', ref: at.profile.ref }),
+    ])
+    expect(at.campaign.sister?.bonds).toEqual({})
+    expect(contactVisits(input, at.campaign, 'juniper').map(visit => visit.id)).toEqual(['revisit'])
     expect(at.campaign.sister?.bonds).toEqual({})
   })
 
   it('preserves formation eligibility when the player declines courtship', async () => {
-    const at = await route('juniper-decline-courtship')
+    const at = await friendshipRoute('juniper-decline-courtship')
     await finishIntro(at)
     await leadToRecruitment(at)
     await at.act({ kind: 'contact-decision', accept: true })
     await earnCourtship(at)
+    await at.reject(friendshipScene)
     await at.twice({ kind: 'contact-decision', accept: false })
     await at.reopen()
+    await at.act(friendshipScene)
+    await at.act({ kind: 'next' })
     await at.reject(contact('courtship'))
     expect(card(at.campaign)).toContain('Courtship declined')
     await at.act({ kind: 'next-rest' })

@@ -1,6 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 import {
-  applyCommand, completedKingdom, districtLedger, fromFlintmereV1, kingdomOf, newCampaign, resumeCampaign, sameContent, SAVE_VERSION, SISTER_SAVE_VERSION, type Campaign, type Command, type ContentRef, type LegacyCampaign, type WorldEvidence,
+  applyCommand, completedKingdom, districtLedger, fromFlintmereV1, kingdomOf, newCampaign, relationshipOf, resumeCampaign, sameContent, SAVE_VERSION, SISTER_SAVE_VERSION, type Campaign, type Command, type ContentRef, type LegacyCampaign, type RelationshipScene, type WorldEvidence,
 } from '@quest/domain/elarion'
 import { adoptionOf, FLINTMERE, JUNIPER_ROUTE, readCampaignRelease, TWO_BANKS, type LoadedRelease } from './pack'
 
@@ -10,6 +10,7 @@ type Receipt = { revision: number; ref: ContentRef } & (
   | { kind: 'battle'; chapter: string; result: 'victory' | 'defeat'; provisions: number; awards?: Record<string, number> }
   | { kind: 'date'; date: string; venue: string; day: number; instance?: number; result: 'booked' | 'completed' | 'declined' }
   | { kind: 'contact'; contact: string; event: string; outcome: 'read' | 'accepted' | 'declined' }
+  | { kind: 'relationship'; chapter: string; actor: string; episode: RelationshipScene['kind'] }
   | { kind: 'departure'; chapter: string; district: string; vowSpent: Record<string, number> }
   | { kind: 'adoption'; previous: ContentRef }
 )
@@ -203,9 +204,17 @@ export function saveExpeditionAction(profile: Profile, release: LoadedRelease, c
     const next = applyCommand(release.input, current.campaign, command, profile.campaign.revision, evidence)
     if (next === current.campaign) return current
     const receipt = receiptOf(current.campaign, next, command, current.ref)
+    const chapter = current.campaign.scene
+    const episode = chapter && next.read.length > current.campaign.read.length && next.read.at(-1) === chapter
+      ? relationshipOf(release.input, chapter) : undefined
+    const relationship: Receipt | undefined = episode && chapter ? {
+      kind: 'relationship', chapter, actor: episode.actor, episode: episode.kind, revision: next.revision, ref: current.ref,
+    } : undefined
+    const receipts = receipt || relationship
+      ? [...current.receipts, ...(receipt ? [receipt] : []), ...(relationship ? [relationship] : [])] : current.receipts
     const claim = checksFinale && command.id === finale.rite && next.scene === finale.rite
       ? { rite: finale.rite, ending: finale.ending } : current.finaleClaim
-    const updated = { ...current, campaign: next, receipts: receipt ? [...current.receipts, receipt] : current.receipts,
+    const updated = { ...current, campaign: next, receipts,
       ...(claim && { finaleClaim: claim }) }
     await elarionDB.profiles.put(updated)
     return updated

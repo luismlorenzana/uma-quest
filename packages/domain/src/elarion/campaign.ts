@@ -3,8 +3,8 @@ import { applyAction, FIGHT_VERSION, OBJECTIVE, startBattle, TECHNIQUES, WEAPONS
 import { advancingDate, applySocial, spendVow, VOW_MAX, type Bonds, type Crownwheel, type SocialCommand } from './crownwheel'
 import { campaignPosition } from './presentation'
 import { stepDialogue, type DialogueCommand } from './dialogue'
-import { applyContact, courtshipAccepted, districtRoster, formationOf, type ContactCommand, type ContactState } from './contacts'
-import { availableDistricts, sceneOf, type CampaignInput, type Company, type EncounterChapter, type Project } from './input'
+import { applyContact, contactAtHost, courtshipAccepted, districtRoster, formationOf, type ContactCommand, type ContactState } from './contacts'
+import { availableDistricts, relationshipOf, sceneOf, type CampaignInput, type Company, type EncounterChapter, type Project, type RelationshipAccess } from './input'
 
 export const SAVE_VERSION = 2
 export const SISTER_SAVE_VERSION = 3
@@ -133,8 +133,38 @@ function chapterCandidates(input: CampaignInput, c: Campaign): string[] {
   }).map(([id]) => id)
 }
 
+function relationshipAccess(c: Campaign, gate: RelationshipAccess) {
+  if ('choice' in gate) return (!gate.chapter || c.read.includes(gate.chapter)) && c.choices[gate.choice] === gate.option
+  const contacts = c.sister?.contacts
+  if (gate.outcome === 'courting') return courtshipAccepted(contacts, gate.contact)
+  const record = contacts?.records[gate.contact]
+  return record?.introduction?.outcome === 'read'
+    && (gate.outcome === 'recruitment-declined' ? record.recruitment?.outcome : record.courtship?.outcome) === 'declined'
+}
+
+function relationshipReady(input: CampaignInput, c: Campaign, chapter: string) {
+  const scene = relationshipOf(input, chapter)
+  if (!scene) return true
+  const sister = c.sister
+  if (!sister || input.schema !== 2 || (sister.bonds[scene.actor]?.rank ?? 0) < (scene.rank ?? 0)) return false
+  if (scene.anyOf && !scene.anyOf.some(gate => relationshipAccess(c, gate))) return false
+  const district = input.chapters[chapter]!.district
+  const inParty = districtRoster(input, c, district).some(actor => actor.id === scene.actor)
+  const atHost = scene.kind === 'friendship' && Object.values(input.contacts ?? {}).some(contact =>
+    contact.district === district && input.seats[contact.seat]!.actor === scene.actor && contactAtHost(input, c, contact))
+  if (!inParty && !atHost) return false
+  const required = scene.afterDate
+  const dates = Array.isArray(required) ? required : required ? [required] : []
+  if (dates.length && !sister.wheel.history.some(record => record.result === 'completed'
+    && dates.some(date => record.date === date.date && (!date.venue || record.venue === date.venue)))) return false
+  return (scene.kind !== 'ending' && scene.kind !== 'friendship') || !c.read.some(id => {
+    const read = relationshipOf(input, id)
+    return read?.kind === scene.kind && read.actor === scene.actor
+  })
+}
+
 export function readyChapters(input: CampaignInput, c: Campaign, evidence?: WorldEvidence): string[] {
-  return chapterCandidates(input, c).filter(chapter => chapterGateOpen(input, c, chapter, evidence))
+  return chapterCandidates(input, c).filter(chapter => relationshipReady(input, c, chapter) && chapterGateOpen(input, c, chapter, evidence))
 }
 
 export function districtChapters(input: CampaignInput, c: Campaign, evidence?: WorldEvidence) {
@@ -151,7 +181,7 @@ function openChapter(input: CampaignInput, c: Campaign, id: string): Campaign {
 }
 
 function advance(input: CampaignInput, c: Campaign): Campaign {
-  const ready = chapterCandidates(input, c)
+  const ready = chapterCandidates(input, c).filter(chapter => !relationshipOf(input, chapter))
   const idle = { ...c, chapter: null, scene: null, cursor: 0, battle: null }
   if (ready.length === 0) return { ...idle, phase: 'complete' }
   if (c.sister) return { ...idle, phase: 'chapters' }
@@ -184,7 +214,8 @@ function play(input: CampaignInput, c: Campaign, command: DialogueCommand): Camp
   const progress = { ...c, ...next.progress }
   if (!next.finished) return progress
   const read = { ...progress, read: [...progress.read, scene] }
-  return advance(input, c.sister ? updateLedger(read, input.chapters[scene]!.district, { checkpoint: scene }) : read)
+  return advance(input, c.sister && !relationshipOf(input, scene)
+    ? updateLedger(read, input.chapters[scene]!.district, { checkpoint: scene }) : read)
 }
 
 export function districtOutcome(input: CampaignInput, c: Campaign, district = c.sister?.district) {
@@ -327,7 +358,8 @@ function transition(input: CampaignInput, c: Campaign, command: Command, evidenc
         ? advance(input, { ...c, sister: { ...c.sister, district: command.district } }) : c
     case 'itinerary': return c.sister && idle && c.chapter ? advance(input, c) : c
     case 'opening': case 'chapter':
-      return socialIdle && (c.phase === 'openings' || c.phase === 'chapters') && districtChapters(input, c, evidence).includes(command.id)
+      return socialIdle && (c.phase === 'openings' || c.phase === 'chapters' || (c.phase === 'complete' && relationshipOf(input, command.id)))
+        && districtChapters(input, c, evidence).includes(command.id)
         ? openChapter(input, c, command.id) : c
     case 'next': case 'skip': case 'choose': return play(input, c, command)
     case 'loadout':

@@ -26,7 +26,18 @@ export type Seat = { actor: string; battle?: Omit<Ally, 'id' | 'name'> }
 export type CampaignWave = { districts: readonly [string, string]; after: readonly string[] }
 export type Encounter = { foes: readonly Foe[]; objective: Objective }
 type ChapterBase = { district: string; requires: readonly string[] }
-export type SceneChapter = ChapterBase & { kind: 'scene'; scene: string; opening?: string; unlockLoadouts?: true }
+export type RelationshipAccess =
+  | { choice: string; option: string; chapter?: string }
+  | { contact: string; outcome: 'courting' | 'recruitment-declined' | 'courtship-declined' }
+type RelationshipDate = { date: string; venue?: string }
+export type RelationshipScene = {
+  kind: 'rank' | 'ending' | 'friendship' | 'followup'
+  actor: string
+  rank?: 1 | 2 | 3 | 4
+  afterDate?: RelationshipDate | RelationshipDate[]
+  anyOf?: readonly RelationshipAccess[]
+}
+export type SceneChapter = ChapterBase & { kind: 'scene'; scene: string; opening?: string; unlockLoadouts?: true; relationship?: RelationshipScene }
 export type SharedDeparture = { seats: readonly string[]; encounter: string; returnChapter: string }
 export type EncounterRoute =
   | { rule: 'road' | 'claim' | 'recovery' | 'expedition'; encounter: string }
@@ -76,4 +87,9 @@ export function partyOf(input: CampaignInput, district: District): Ally[] {
 
 export function sceneOf(input: CampaignInput, chapter: string): Scene {
   return input.scenes[(input.chapters[chapter] as SceneChapter).scene]!
+}
+
+export function relationshipOf(input: CampaignInput, id: string) {
+  const chapter = input.chapters[id]
+  return chapter?.kind === 'scene' ? chapter.relationship : undefined
 }

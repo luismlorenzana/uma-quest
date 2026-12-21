@@ -3,7 +3,7 @@ import { QUEST_OUTFITS, questCombatOutfit } from '../quest-art'
 import { contactScene } from './contacts'
 import { districtMap, ELARION_ART_PATH, visitsDistrict } from './presentation'
 import { OBJECTIVE, TECHNIQUES, WEAPONS } from './battle'
-import { CAMPAIGN_SCHEMA, COMPANY_IDS, PROJECT_IDS, SISTER_SCHEMA, partyOf, type CampaignInput, type EncounterChapter } from './input'
+import { CAMPAIGN_SCHEMA, COMPANY_IDS, PROJECT_IDS, SISTER_SCHEMA, partyOf, relationshipOf, type CampaignInput, type EncounterChapter } from './input'
 
 const ID = /^[a-z][a-z0-9-]{0,63}$/
 const gifts = ['sweep', 'pin', 'light', 'shelter', 'aid'] as const
@@ -167,7 +167,9 @@ function checkEncounterRoutes(input: CampaignInput, chapter: EncounterChapter, a
       if (seats.some(seat => !input.districts[key]!.seats.includes(seat))) fail(at, 'deployment seat is outside its district')
       checkTargets(input, departure.encounter, seats.map(seat => input.seats[seat]!.actor), at + '.' + key)
       const returned = input.chapters[link(input.chapters, departure.returnChapter, at + '.returnChapter')]
-      if (returned?.kind !== 'scene' || returned.district !== key || returned.opening) fail(at, 'return must be a local scene chapter')
+      if (returned?.kind !== 'scene' || returned.district !== key || returned.opening || returned.relationship) {
+        fail(at, 'return must be a local scene chapter')
+      }
     }
     integer(chapter.provisions, at + '.provisions', 0, 9)
     return
@@ -387,7 +389,7 @@ function checkKingdom(input: Extract<CampaignInput, { schema: 2 }>) {
   }
   const scene = (value: unknown, at: string) => {
     const chapter = link(input.chapters, value, at)
-    if (input.chapters[chapter]!.kind !== 'scene') fail(at, 'milestone needs a scene')
+    if (input.chapters[chapter]!.kind !== 'scene' || relationshipOf(input, chapter)) fail(at, 'milestone needs a campaign scene')
     return chapter
   }
   const entriesOf = (value: unknown, at: string) => value === undefined ? [] : entries(value, at, 0)
@@ -470,6 +472,85 @@ function checkKingdomGraph(
     || !graph.get(finale.ending)!.ancestors.has(finale.rite))) {
     fail('kingdom.finale', 'ending needs the rite and the rite needs this approach')
   }
+}
+
+function checkRelationshipScenes(input: Extract<CampaignInput, { schema: 2 }>, graph: ReturnType<typeof checkGraph>) {
+  if (!Object.values(input.chapters).some(chapter => chapter.kind === 'scene' && chapter.relationship)) return
+  const dated = new Map<string, string[]>()
+  for (const [key, chapter] of Object.entries(input.chapters)) {
+    const relationship = relationshipOf(input, key)
+    if (!relationship) {
+      if ([...graph.get(key)!.ancestors].some(need => relationshipOf(input, need))) {
+        fail(key, 'campaign chapters cannot depend on relationship scenes')
+      }
+      continue
+    }
+    const at = 'relationship scene ' + key
+    const raw = object(relationship, at, ['kind', 'actor', 'rank', 'afterDate', 'anyOf'])
+    const kind = oneOf(raw.kind, ['rank', 'ending', 'friendship', 'followup'], at + '.kind')
+    const actor = link(input.actors, raw.actor, at + '.actor')
+    if (raw.rank !== undefined || kind === 'rank' || kind === 'ending') integer(raw.rank, at + '.rank', 1, 4)
+    if (chapter.kind !== 'scene' || chapter.opening || chapter.unlockLoadouts) fail(at, 'needs its own relationship scene')
+    const placed = input.districts[chapter.district]!.seats.some(seat => input.seats[seat]!.actor === actor)
+      || Object.values(input.contacts ?? {}).some(contact => contact.district === chapter.district && input.seats[contact.seat]!.actor === actor)
+    if (!placed) fail(at, 'actor needs a local seat or contact')
+    if (raw.anyOf !== undefined || kind === 'friendship') {
+      for (const item of list(raw.anyOf, at + '.anyOf', 1, 8)) {
+        const access = object(item, at + '.anyOf')
+        if ('choice' in access) {
+          object(item, at + '.anyOf', ['choice', 'option', 'chapter'])
+          const needed = id(access.choice, at + '.choice')
+          const option = id(access.option, at + '.option')
+          const source = access.chapter === undefined ? undefined : link(input.chapters, access.chapter, at + '.choice.chapter')
+          if (source && (source === key || graph.get(source)!.ancestors.has(key) || input.chapters[source]!.kind !== 'scene'
+            || chapterNeeds(input, source).some(need => graph.get(need)!.choices.has(needed)))) {
+            fail(at, 'choice source must be an independent scene that owns the choice')
+          }
+          const candidates = source ? [source] : chapterNeeds(input, key)
+          if (!candidates.some(need => graph.get(need)!.choices.get(needed)?.includes(option))) {
+            fail(at, 'choice needs a guaranteed prerequisite option')
+          }
+        } else {
+          object(item, at + '.anyOf', ['contact', 'outcome'])
+          const contact = input.contacts![link(input.contacts ?? {}, access.contact, at + '.contact')]!
+          const outcome = oneOf(access.outcome, ['courting', 'recruitment-declined', 'courtship-declined'], at + '.outcome')
+          if (input.seats[contact.seat]!.actor !== actor) fail(at, 'contact must belong to the same actor')
+          if (outcome !== 'recruitment-declined' && !contact.courtship) fail(at, 'contact needs a courtship')
+        }
+      }
+    }
+    if (raw.afterDate === undefined) continue
+    const required = Array.isArray(raw.afterDate) ? list(raw.afterDate, at + '.afterDate', 1, 8) : [raw.afterDate]
+    const prerequisites = required.flatMap(value => {
+      const after = object(value, at + '.afterDate', ['date', 'venue'])
+      const route = input.crownwheel.dates[link(input.crownwheel.dates, after.date, at + '.afterDate.date')]!
+      if (input.seats[route.seat]!.actor !== actor) fail(at, 'date must belong to the same actor')
+      const venue = after.venue === undefined ? undefined : oneOf(after.venue, route.venues, at + '.afterDate.venue')
+      const before = [...route.requires]
+      if (venue) {
+        const location = input.crownwheel.venues[venue]!
+        if (location.kind === 'inn' && location.after) before.push(location.after)
+      }
+      if ('contact' in route.consent) {
+        const contact = input.contacts![route.consent.contact]!
+        before.push(...contact.introduction.requires, ...contact.recruitment.requires, ...contact.courtship!.requires,
+          ...contact.followups.slice(0, contact.courtship!.friendship).flatMap(visit => visit.requires))
+      }
+      return before
+    })
+    dated.set(key, prerequisites)
+  }
+  const seen = new Set<string>()
+  const active = new Set<string>()
+  function visit(key: string) {
+    if (active.has(key)) fail(key, 'relationship date dependency cycle')
+    if (seen.has(key)) return
+    active.add(key)
+    for (const need of [...chapterNeeds(input, key), ...(dated.get(key) ?? [])]) visit(need)
+    active.delete(key)
+    seen.add(key)
+  }
+  for (const key of dated.keys()) visit(key)
 }
 
 function checkContacts(input: Extract<CampaignInput, { schema: 2 }>, occupied: Set<string>) {
@@ -785,8 +866,9 @@ export function parseCampaignInput(value: unknown): CampaignInput {
     ids(chapter.requires, key + '.requires')
     const base = ['kind', 'district', 'requires']
     if (oneOf(chapter.kind, ['scene', 'encounter'], key) === 'scene') {
-      object(chapter, key, [...base, 'scene', 'opening', 'unlockLoadouts'])
+      object(chapter, key, [...base, 'scene', 'opening', 'unlockLoadouts', ...(root.schema === SISTER_SCHEMA ? ['relationship'] : [])])
       if ('opening' in chapter) id(chapter.opening, key + '.opening')
+      if ('relationship' in chapter) object(chapter.relationship, key + '.relationship')
       if ('unlockLoadouts' in chapter && chapter.unlockLoadouts !== true) fail(key, 'unlockLoadouts must be true')
     } else {
       const rule = oneOf(chapter.rule, Object.keys(routes) as (keyof typeof routes)[], key + '.rule')
@@ -813,6 +895,7 @@ export function parseCampaignInput(value: unknown): CampaignInput {
   if (input.schema === SISTER_SCHEMA) {
     checkContacts(input, occupied)
     checkDates(input, graph)
+    checkRelationshipScenes(input, graph)
     if (input.kingdom) checkKingdomGraph(input, graph)
   }
   return input
