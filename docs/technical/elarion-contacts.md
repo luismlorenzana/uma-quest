@@ -13,7 +13,7 @@ Use **‹ Campaigns** during a conversation or fight and reopen the same expedit
 
 ## Canon fixed-seat courtship
 
-A finished district chapter can leave a fixed heroine’s invitation open for another visit. The chapter’s final choice carries the authored Later reply and the consent option used by her date route. After choosing Later, return to her district and open **Heroines → Revisit courtship**. The reader starts at that choice and plays the selected reply. The original chapter stays complete. Earlier choices and the district checkpoint stay as recorded.
+A finished district chapter can leave a fixed heroine’s invitation open for another visit. The chapter’s final choice carries the authored Later reply and the consent option used by her date route. After choosing Later, return to her district and open **Heroines → Revisit courtship**. The reader starts at that choice and plays the selected reply. The original chapter stays complete. Earlier choices and the district checkpoint stay as recorded. An adopted save with an exact settled Later retains the original retry and displays Trusted. First offers still require their authored trust milestone. The old invitation reads on its original Journal pin.
 
 A return visit leaves party and contact records, battle results, rank, Vow and Crownwheel unchanged. The native date requirements still apply after an affirmative reply. The Journal preserves the branch recorded at the original chapter completion.
 

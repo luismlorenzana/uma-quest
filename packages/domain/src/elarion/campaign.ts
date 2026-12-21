@@ -194,7 +194,7 @@ export function deferredCourtship(input: CampaignInput, campaign: Campaign, id: 
   if (chapter?.kind !== 'scene' || chapter.district !== campaign.sister.district
     || !availableDistricts(input, campaign).includes(chapter.district)
     || !chapterNeeds(input, id).every(need => campaign.read.includes(need) || campaign.completed.includes(need))) return
-  if (!heroineChapterReady(input, campaign, id)) return
+  // The completed invitation supplies eligibility for the retry after release adoption.
   const steps = sceneOf(input, id).steps
   const invitation = steps.at(-1)
   if (!invitation || !('choice' in invitation) || campaign.choices[invitation.choice] !== 'later'
