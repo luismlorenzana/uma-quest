@@ -34,6 +34,7 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
 .sheets { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; } .sheet { background: var(--panel); border-radius: 12px; padding: 13px 16px; } .sheet small { color: var(--ink-soft); } .sheet b { display: block; } .sheet p { font-size: 13.5px; margin: 6px 0 0; } .sheets figcaption { grid-column: 1 / -1; margin: 0; }
 .powers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; } .powers > div { background: var(--panel); border-radius: 10px; padding: 11px 14px; } .powers small { color: var(--gold); font-weight: 700; } .powers b { display: block; font-size: 14px; margin-top: 4px; } .powers span { font-size: 13px; color: var(--ink-soft); } .powers .dark { background: #0c0a12; color: #d8d3e4; } .powers .dark span, .powers .dark small { color: #938ba8; }
 @media (max-width: 900px) { body { grid-template-columns: minmax(0, 1fr); } nav { display: none; } main { padding: 20px 16px 60px; } .ribbons { grid-template-columns: 1fr; } }
+.beats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; } .beats > div { background: var(--panel); border-radius: 10px; padding: 11px 13px; } .beats .hot { outline: 2px solid var(--red); } .beats small { color: var(--ink-soft); font-weight: 600; } .beats b { display: block; } .beats p { font-size: 13.5px; margin: 4px 0 0; } .beats figcaption { grid-column: 1 / -1; margin: 0; }
 #sketch { margin: 18px 0 8px; }
 .sk-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .sk-tools { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -110,16 +111,24 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
 @keyframes sk-shake { 20% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 80% { transform: translateX(-3px); } }
 @keyframes sk-pop { 0% { transform: translate(-50%, 6px) scale(.6); } 22% { transform: translate(calc(-50% + var(--dx)), -18px) scale(1.12); } 100% { transform: translate(calc(-50% + var(--dx)), -46px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sk-phone *, .sk-phone *::before { animation-duration: .01s !important; } .sk-pop { animation: none !important; } }
+.sk-tools { align-items: center; } .sk-who { display: flex; gap: 4px; margin-left: 4px; } .sk-tools .sk-who button { width: 34px; height: 34px; padding: 1px; border-radius: 50%; border: 2px solid transparent; background: none; } .sk-tools .sk-who button[aria-pressed="true"] { border-color: var(--gold); background: none; } .sk-who svg { display: block; width: 100%; height: 100%; min-width: 0; border-radius: 50%; }
+.sk-unit[data-id="bruiser"] svg.fig { width: 178px; } [data-w="667"] .sk-unit[data-id="bruiser"] svg.fig { width: 156px; } .street .sk-unit.hero svg.fig { width: 88px; }
+.street .sk-sky { background: radial-gradient(70% 80% at 74% 30%, #fff1c9 0, #ffd08a 22%, #e79a68 52%, #7d6f98 100%); }
+.street .sk-hills { inset: 14% -4% 38%; filter: blur(2px); background: linear-gradient(#a5604d, #6a3f4c); clip-path: polygon(0 26%, 7% 8%, 14% 26%, 14% 40%, 22% 40%, 22% 18%, 30% 4%, 38% 18%, 38% 46%, 47% 46%, 47% 30%, 54% 16%, 61% 30%, 61% 48%, 70% 48%, 70% 12%, 78% 0, 86% 12%, 86% 34%, 93% 22%, 100% 34%, 100% 100%, 0 100%); }
+.street .sk-river { background: #7c5a5a; } .street .sk-bridge { background: repeating-linear-gradient(90deg, #a98a76 0 34px, #97796a 34px 37px), #a08170; background-blend-mode: multiply; clip-path: none; inset: 60% -2% 0; box-shadow: none; }
+.sk-pips.none, .sk-focus[hidden] { visibility: hidden; }
+.sk-unit[data-id="bruiser"] .sk-intent { bottom: auto; top: 30%; left: 92%; transform: none; }
+.street [data-do="skills"], .street [data-do="guard"], .street .sk-sp, .street .sk-nums small { display: none; }
 </style>
 </head>
 <body>
-<nav aria-label="On this page"><b>Uma Quest's RPG</b><a href="#the-short-answer">The short answer</a><a href="#what-makes-octopath-work">What makes Octopath work</a><a href="#a-road-from-start-to-finish">A road, from start to finish</a><a href="#the-road">The road</a><a href="#towns-and-path-actions">Towns and path actions</a><a href="#dungeons">Dungeons</a><a href="#castles">Castles</a><a href="#the-battle-moment-by-moment">The battle, moment by moment</a><a href="#the-five-ways">The five Ways</a><a href="#two-hundred-women-one-sheet-each">Two hundred women, one sheet each</a><a href="#the-ten-powers">The ten powers</a><a href="#bonds-in-battle">Bonds in battle</a><a href="#ten-side-by-side">Ten side by side</a><a href="#growing-spending-and-resting">Growing, spending and resting</a><a href="#losing-and-how-hard-it-is">Losing, and how hard it is</a><a href="#walking-around">Walking around</a><a href="#the-screen-on-a-phone">The screen, on a phone</a><a href="#camera-hits-and-sound">Camera, hits and sound</a><a href="#what-we-keep-and-what-we-drop">What we keep, and what we drop</a><a href="#how-its-built">How it's built</a><a href="#milestone-2-the-slice">Milestone 2: the slice</a><a href="#the-calls">The calls</a><a href="#what-needs-the-owners-taste">What needs the owner's taste</a><a href="#sources">Sources</a></nav>
+<nav aria-label="On this page"><b>Uma Quest's RPG</b><a href="#the-short-answer">The short answer</a><a href="#what-makes-octopath-work">What makes Octopath work</a><a href="#the-first-ten-minutes">The first ten minutes</a><a href="#a-road-from-start-to-finish">A road, from start to finish</a><a href="#the-road">The road</a><a href="#towns-and-path-actions">Towns and path actions</a><a href="#dungeons">Dungeons</a><a href="#castles">Castles</a><a href="#the-battle-moment-by-moment">The battle, moment by moment</a><a href="#the-five-ways">The five Ways</a><a href="#two-hundred-women-one-sheet-each">Two hundred women, one sheet each</a><a href="#the-ten-powers">The ten powers</a><a href="#bonds-in-battle">Bonds in battle</a><a href="#ten-side-by-side">Ten side by side</a><a href="#growing-spending-and-resting">Growing, spending and resting</a><a href="#losing-and-how-hard-it-is">Losing, and how hard it is</a><a href="#walking-around">Walking around</a><a href="#the-screen-on-a-phone">The screen, on a phone</a><a href="#camera-hits-and-sound">Camera, hits and sound</a><a href="#what-we-keep-and-what-we-drop">What we keep, and what we drop</a><a href="#how-its-built">How it's built</a><a href="#milestone-2-the-slice">Milestone 2: the slice</a><a href="#the-calls">The calls</a><a href="#what-needs-the-owners-taste">What needs the owner's taste</a><a href="#sources">Sources</a></nav>
 <main>
 <h1 id="uma-quests-rpg-the-definition">Uma Quest's RPG · the definition</h1>
-<p class="status"><b>Status: milestone 1, 21 December 2026. A proposal for the owner to react to; nothing here is built.</b> This is track 7 of <a href="https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/program.md">the rebuild</a>. The visual page, with a battle you can play, is <a href="definition.html">definition.html</a>. Every number is a starting point. Calls are QR1–QR30, at the end.</p>
+<p class="status"><b>Status: milestone 1, 21 December 2026. A proposal for the owner to react to; nothing here is built.</b> This is track 7 of <a href="https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/program.md">the rebuild</a>. The visual page, with a battle you can play, is <a href="definition.html">definition.html</a>. Every number is a starting point. Calls are QR1–QR34, at the end.</p>
 <section id="the-short-answer">
 <h2>The short answer</h2>
-<ul><li><b>It's an Octopath-style game about a very bad idea: five women, one Crown, and fifty castles full of monster girls who think you're cute.</b> You walk roads in HD-2D, stop in towns, send the right woman to talk to the right stranger, go down a dungeon, take a castle and crown the five who took it.</li><li><b>Battles are Octopath's, whole:</b> a turn order you can see, shields that Break when you hit a weakness, and <b>Focus</b> each Heroine saves for one big turn. Focus becomes her own, not a shared pool.</li><li><b>The foes flirt with rules.</b> Each of the ten powers has one hook, and it's a real mechanic: an orc's dare, a succubus's contract, a frost bride's proposal. Answering it well is how you win, and it's where most of the jokes are.</li><li><b>Town and castle are one plan.</b> People in town each hold a crack in the castle's defence. Your five talk, trade, brawl and charm those cracks open, and the siege changes with every one.</li><li><b>200 Heroines from one sheet each:</b> a Way, an arm, an art, a Gift and a Manner. No two are alike, and none needs a hand-made kit.</li><li><b>Nothing grinds.</b> One level for everyone, foes you can see and walk around, free rest, and losing is a joke that puts you back in front of the same fight.</li></ul>
+<ul><li><b>It's an Octopath-style game about a very bad idea: five women, one Crown, and fifty castles full of monster girls who think you're cute.</b> You walk roads in HD-2D, stop in towns, send the right woman to talk to the right stranger, go down a dungeon, take a castle and crown the five who took it.</li><li><b>Battles are Octopath's, whole:</b> a turn order you can see, shields that Break when you hit a weakness, and <b>Focus</b> each Heroine saves for one big turn. Focus becomes her own, not a shared pool.</li><li><b>The foes flirt with rules.</b> Each of the ten powers has one hook, and it's a real mechanic: an orc's dare, a succubus's contract, a frost bride's proposal. Answering it well is how you win, and it's where most of the jokes are.</li><li><b>Town and castle are one plan.</b> People in town each hold a crack in the castle's defence. Your five talk, trade, brawl and charm those cracks open, and the siege changes with every one.</li><li><b>200 Heroines from one sheet each:</b> a Way, an arm, an art, a Gift and a Manner. No two are alike, and none needs a hand-made kit.</li><li><b>The first fight can be lost,</b> and it teaches the whole trick in five turns: a pub door, a water trough, and you arriving just in time.</li><li><b>Nothing grinds.</b> One level for everyone, foes you can see and walk around, free rest, and losing is a joke that puts you back in front of the same fight.</li></ul>
 <figure><div class="scroll"><svg viewBox="0 0 960 250" role="img" aria-label="One road: the road, the town, the dungeon, the castle, the crowning, then the defence, and on to the next road. Cracks, guests, a shortcut and Vow pass between them.">
 <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink-soft)"/></marker></defs>
 <g class="stop"><rect x="6" y="70" width="136" height="76" rx="12"/><text x="74" y="98" class="t">The road</text><text x="74" y="117">10 min</text><text x="74" y="134">foes, a talker, a pie</text></g>
@@ -139,6 +148,23 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
 <div class="scroll"><table><tr><th>Octopath Traveler 1 and 2</th><th>Why it works</th><th>Here</th></tr><tr><td><b>Shields and Breaks</b></td><td>Every hit matters twice: for damage, and for the shield. Finding a weakness feels like a discovery</td><td><b>Whole</b></td></tr><tr><td><b>Boost points</b>, one a turn, five at most, three at once</td><td>Waiting becomes a move. The best turn is one you set up three turns ago</td><td><b>Whole,</b> as Focus, one bar for each Heroine</td></tr><tr><td><b>Turn order on screen</b></td><td>You Break a foe <em>before</em> she acts, so timing is a skill and not luck</td><td><b>Whole:</b> this round and the next</td></tr><tr><td><b>Path actions</b></td><td>Townsfolk become a puzzle with prizes, and each traveler does it her own way</td><td><b>Kept and joined to the castles.</b> Each has a proper way and a cheeky way</td></tr><tr><td><b>Second jobs</b></td><td>The same eight people make many different parties</td><td><b>Kept:</b> five sashes, one woman each</td></tr><tr><td><b>Latent powers</b> (the second game)</td><td>One moment that's only hers</td><td><b>Kept,</b> as her Flourish. It replaces Concord's Limit Break</td></tr><tr><td><b>Eight fighters in two rows</b> (Octopath 0 and the phone game)</td><td>Swapping partners is a choice every turn</td><td><b>Only when two sister fives fight side by side,</b> ten in all</td></tr><tr><td><b>Bosses that change the rules</b></td><td>Locked weaknesses, guards, a second act</td><td><b>Whole,</b> and every trick has a silly reason</td></tr><tr><td><b>Random fights</b></td><td>Critics found the first game grindy, and these are the grind</td><td><b>Dropped:</b> foes stand on the road, and you see them</td></tr><tr><td><b>Every chapter has the same beats</b></td><td>The most repeated complaint about the first game</td><td><b>Changed:</b> a road's shape depends on which cracks you open</td></tr><tr><td><b>Travelers who barely speak to each other</b></td><td>The next most repeated</td><td><b>Changed:</b> five friends who argue all the way, in walking bubbles and in battle</td></tr></table></div>
 <p>Other games worth stealing from:</p>
 <div class="scroll"><table><tr><th>Game</th><th>What it does well</th><th>What we take</th></tr><tr><td><b>Shin Megami Tensei</b></td><td>You can talk to a foe instead of fighting her, and she's rude about it</td><td>Every road has one <b>talker</b> you can settle with</td></tr><tr><td><b>Like a Dragon</b></td><td>A silly fight played completely straight</td><td>The foes are ridiculous, and the rules behind them are fair</td></tr><tr><td><b>Chained Echoes</b></td><td>Visible foes, no filler</td><td>Fewer fights, each worth having</td></tr><tr><td><b>Sea of Stars</b></td><td>Big moves shown early, with a way to stop them</td><td>Wind-ups. Critics disliked locks nobody could break in time, so ours can always be stopped</td></tr></table></div>
+</section>
+<section id="the-first-ten-minutes">
+<h2>The first ten minutes</h2>
+<p>The live game's first fight is one foe with 12 HP against five women. Four Strikes win it before she's moved. This one can be lost, and it's won with the game's own trick. The bar is <a href="https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/program.md#the-first-ten-minutes">the program's</a>.</p>
+<div class="scroll"><table><tr><th>Minute</th><th>What happens</th><th>Whose</th></tr><tr><td><b>0 to 2</b></td><td>Her street, her work, and an orc who's just taken the pub's door off. One choice, with its own answer</td><td>Engine, story and art</td></tr><tr><td><b>2 to 4</b></td><td><b>The first fight</b></td><td>This page</td></tr><tr><td><b>4 to 5</b></td><td>Won. The orc shakes hands. The two of you are introduced: she's <b>Met</b></td><td>Story</td></tr><tr><td><b>5 to 8</b></td><td>Her page, and something to do with her today</td><td>Life</td></tr><tr><td><b>8 to 10</b></td><td>The road, a friend, and the second fight</td><td>This page</td></tr></table></div>
+<h3 id="the-first-fight-her-own-street">The first fight: her own street</h3>
+<p>She's alone, as every opening is (UC54). It works with any Heroine you start with, because the foe is sized to her and weak to <b>the kind her Way doesn't reach for first.</b></p>
+<figure class="beats"><div><small>Round 1</small><b>Try something</b><p>Her usual hit bounces off the door. She has another one.</p></div><div><small>Round 2</small><b>You arrive</b><p>The Crown rings, and Focus appears. A plank comes off. The orc lifts the trough.</p></div><div><small>Round 3</small><b>Save it</b><p>One plank a round isn't fast enough. She's holding 2 Focus.</p></div><div class="hot"><small>Round 4 · the trough lands</small><b>Two planks in one turn</b><p>Spend 1, hit twice. The door goes, and the trough lands on the orc instead.</p></div><div><small>Round 5</small><b>Everything she's got</b><p>The orc's Broken. Every hit counts double, and there are 2 Focus left.</p></div><figcaption>The whole game in five turns. Miss the moment, and the trough lands on her.</figcaption></figure>
+
+<ul><li><b>You can see all of it.</b> The orc is seven feet tall. Her shield is a pub door with four planks, and a plank comes off with every right hit. Her big move is a water trough, held over her head for a whole round.</li><li><b>Focus comes from the Crown.</b> She has none until you walk round the corner with it. That's what you're for in every battle after: the light they fight by.</li><li><b>It can be lost.</b> The same bots played it 500 times, with each of the five Ways:</li></ul>
+<div class="scroll"><table><tr><th>Bot</th><th>Wins</th></tr><tr><td><b>Presses one button</b></td><td>Never</td></tr><tr><td><b>Finds the weakness, never spends Focus</b></td><td>Never</td></tr><tr><td><b>Taps anything</b></td><td>43%</td></tr><tr><td><b>Uses Focus</b></td><td>Always, in five or six turns</td></tr></table></div>
+<ul><li><b>Losing costs ten seconds.</b> The orc carries her home and leaves a note. <b>Again</b> starts at once, you're there from round one, and one hint says what to try. After two losses, the right move glows.</li><li><b>What hasn't been taught isn't on screen.</b> No Skills, no SP and no Guard until the fights that need them.</li><li><b>Each kingdom has its own.</b> The outer power comes to town with a silly shield and a slow, silly threat, on the same rules:</li></ul>
+<div class="scroll"><table><tr><th>Kingdom</th><th>Who</th><th>Her shield</th><th>What she's about to do</th></tr><tr><td><b>Aldenmark</b></td><td>An orc</td><td>The pub's door</td><td>Drop a water trough on you</td></tr><tr><td><b>Sunreach</b></td><td>A dragon girl</td><td>A stack of somebody's best plates</td><td>Breathe in, for two rounds</td></tr><tr><td><b>Sylvane</b></td><td>A beastgirl</td><td>A cart wheel</td><td>Take a run-up from the far end of the street</td></tr><tr><td><b>The Northmarch</b></td><td>A dark elf</td><td>A market umbrella</td><td>Vanish, counting aloud</td></tr><tr><td><b>Corvenna</b></td><td>A siren</td><td>An upturned rowing boat</td><td>Hold one very long note</td></tr></table></div>
+<p><b>You can play it now,</b> with any of the five, on <a href="#sketch">the page</a>.</p>
+<h3 id="one-new-idea-a-fight">One new idea a fight</h3>
+<p>Each lesson is a fight that can't be won without noticing it. The narrator says it in one line, the first time only. Hold a finger on any word or mark to hear it again.</p>
+<div class="scroll"><table><tr><th>When</th><th>The new idea</th><th>How it's taught</th></tr><tr><td><b>1 · Her street</b></td><td>Weaknesses, shields, Breaks, saving Focus</td><td>The door and the trough</td></tr><tr><td><b>2 · The road,</b> two against two</td><td>The ribbon: one woman Breaks, the other hits, before the foe's turn</td><td>The ribbon appears, and the foe about to act is the one to Break</td></tr><tr><td><b>3 · All five,</b> against four</td><td>Skills, SP and Guard</td><td>More foes than hits. One skill reaches them all</td></tr><tr><td><b>The town</b></td><td>Sending the right woman</td><td>A porter who's having a bad day</td></tr><tr><td><b>The dungeon</b></td><td>A power's hook, small</td><td>A junior clerk, with one clause</td></tr><tr><td><b>The boss</b></td><td>All of it</td><td></td></tr><tr><td><b>The academy</b></td><td>Sashes</td><td>You're given one, and somebody has to wear it</td></tr></table></div>
 </section>
 <section id="a-road-from-start-to-finish">
 <h2>A road, from start to finish</h2>
@@ -185,13 +211,13 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
 <section id="the-battle-moment-by-moment">
 <h2>The battle, moment by moment</h2>
 <div id="sketch"></div>
-<p class="note"><b>Play it.</b> Tap a foe to aim. Tap a command to do it, or slide up on it to add Focus first. <b>?</b> is a weakness nobody has found, and <b>§</b> is one the Clerk's paperwork has locked. The Warrior loves you, so she has the Crowned Strike. It's a sketch with drawn shapes: it shows the choices and the jokes, not the look.</p>
+<p class="note"><b>Play it.</b> The first fight is a new player's, with any of the five. The boss comes much later. Tap a foe to aim. Tap a command to do it, or slide up on it to add Focus first. <b>?</b> is a weakness nobody has found, and <b>§</b> is one the Clerk's paperwork has locked. At the boss, the Warrior loves you, so she has the Crowned Strike. It's a sketch with drawn shapes: it shows the choices and the jokes, not the look.</p>
 
 <p>Five Heroines on the right, up to eight foes on the left. The road's own light, the road's own weather.</p>
 <p><b>One turn:</b></p>
 <ol><li>The ribbon along the top shows everyone's turn, this round and next. It's hers.</li><li>She gains 1 Focus, unless she spent some last turn.</li><li>You see what each foe is about to do, and to whom.</li><li>You choose: <b>attack</b> with her arm or her art, use a <b>skill</b>, or <b>guard</b>. Slide up to add Focus.</li><li>She does it. The narrator has a comment.</li></ol>
 <h3 id="shields-and-breaks">Shields and Breaks</h3>
-<ul><li><b>Ten kinds of hit.</b> Five arms: <b>sword, axe, lance, bow, fist.</b> Five arts: <b>fire, ice, lightning, light, dark.</b></li><li>Each foe has a <b>shield</b> (1 to 10) and two to five weaknesses, shown as question marks until something finds them.</li><li>A hit she's weak to does 30% more and takes one point off her shield. At zero she <b>Breaks</b>.</li><li><b>A Broken foe loses the rest of this round and all of the next, and takes double damage.</b> Then she's back with a full shield, and she goes first.</li><li>So <b>when</b> you Break her matters. Before her turn, she misses two. After it, only one.</li></ul>
+<ul><li><b>Ten kinds of hit.</b> Five arms: <b>sword, axe, lance, bow, fist.</b> Five arts: <b>fire, ice, lightning, light, dark.</b></li><li>Each foe has a <b>shield</b> (1 to 10) and one to five weaknesses, shown as question marks until something finds them.</li><li>A hit she's weak to does 30% more and takes one point off her shield. At zero she <b>Breaks</b>.</li><li><b>A Broken foe loses the rest of this round and all of the next, and takes double damage.</b> Then she's back with a full shield, and she goes first.</li><li>So <b>when</b> you Break her matters. Before her turn, she misses two. After it, only one.</li></ul>
 <figure><div class="ribbons"><div><b>Break her before her turn</b><p>She loses two turns</p><div class="rb"><i>W</i><i class="hit">S</i><i class="foe x">C</i><i>M</i><i>H</i><em>next round</em><i>S</i><i>W</i><i class="foe x">C</i><i>H</i><i>M</i><em>then</em><i class="foe up">C</i></div></div><div><b>Break her after it</b><p>She's already hit you, and loses one</p><div class="rb"><i>W</i><i class="foe">C</i><i class="hit">S</i><i>M</i><i>H</i><em>next round</em><i>S</i><i>W</i><i class="foe x">C</i><i>H</i><i>M</i><em>then</em><i class="foe up">C</i></div></div></div><figcaption>The orange ring is the hit that Breaks her. Everybody after it does double damage until she's back, and she comes back first.</figcaption></figure>
 
 <h3 id="focus">Focus</h3>
@@ -247,18 +273,37 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
 <section id="bonds-in-battle">
 <h2>Bonds in battle</h2>
 <p>The Life track owns what a bond is. This is what it does here, on the canon's <a href="https://github.com/luismlorenzana/uma-platform/blob/main/docs/canon/pages/player.md#romance-and-battle">four perks</a> (UC34, UC55).</p>
-<div class="scroll"><table><tr><th>Tier</th><th>Perk</th><th>In battle</th><th>Lit while Vow is</th></tr><tr><td><b>Friend</b></td><td><b>Got Your Back</b></td><td>Once a round, she follows up when a friend Breaks a foe. A Warrior or a Healer instead steps in front of a friend about to kneel</td><td>Above 0</td></tr><tr><td><b>Trusted</b></td><td><b>Shared Break</b></td><td>When she Breaks a foe, she picks a friend: that friend goes next, with 1 more Focus</td><td>20 or more</td></tr><tr><td><b>Dating</b></td><td><b>Head Over Heels</b></td><td>She starts with 2 Focus, and hits, heals and moves 10% better. 5% under 75 Vow</td><td>40 or more</td></tr><tr><td><b>True Love</b></td><td><b>The Crowned Strike</b></td><td>Once a battle, for 3 Focus: both her kinds at once, always a weakness, three shields. The Crown rings, and your hand's on her shoulder</td><td>60 or more</td></tr></table></div>
-<figure><div class="scroll"><svg viewBox="0 0 960 290" role="img" aria-label="Vow over one road: 100 at the start, 92 after the road, 70 after the dungeon, 66 at the throne room, 58 after the boss, 50 after the defence. The Crowned Strike stays lit at 60 or more.">
-<g class="band"><rect x="70" y="20" width="880" height="96" fill="var(--gold)" opacity=".20"/><rect x="70" y="116" width="880" height="48" fill="var(--red)" opacity=".16"/><rect x="70" y="164" width="880" height="48" fill="var(--green)" opacity=".16"/><rect x="70" y="212" width="880" height="48" fill="var(--blue)" opacity=".14"/></g>
-<text x="940" y="38" class="r">The Crowned Strike · 60 and up</text><text x="940" y="134" class="r">Head Over Heels · 40</text><text x="940" y="182" class="r">Shared Break · 20</text><text x="940" y="230" class="r">Got Your Back · above 0</text>
-<text x="60" y="25" class="r">100</text><text x="60" y="121" class="r">60</text><text x="60" y="169" class="r">40</text><text x="60" y="217" class="r">20</text><text x="60" y="264" class="r">0</text>
-<path d="M90 20L250 39L410 92L560 102L640 121L780 140" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
-<g class="dot"><circle cx="90" cy="20" r="5"/><circle cx="250" cy="39" r="5"/><circle cx="410" cy="92" r="5"/><circle cx="560" cy="102" r="7" class="k"/><circle cx="640" cy="121" r="5"/><circle cx="780" cy="140" r="5"/></g>
-<text x="250" y="60" class="m">92</text><text x="410" y="86" class="m">70</text><text x="560" y="94" class="m">66</text><text x="640" y="113" class="m">58</text><text x="780" y="132" class="m">50</text>
-<text x="90" y="282">You leave</text><text x="250" y="282" class="m">Road done</text><text x="410" y="282" class="m">Dungeon done</text><text x="560" y="282" class="m t">The throne room</text><text x="670" y="282" class="m">Boss beaten</text><text x="780" y="282" class="m">Castle defended</text>
-</svg></div><figcaption>One Heroine's Vow over a whole road, if you never stop for a date. Her finisher is still there when you need it. One night together fills it again.</figcaption></figure>
+<div class="scroll"><table><tr><th>Tier</th><th>Perk</th><th>In battle</th><th>Lit while Vow is</th></tr><tr><td><b>Friend</b></td><td><b>Got Your Back</b></td><td>Once a round, she follows up when a friend Breaks a foe. A Warrior or a Healer instead steps in front of a friend about to kneel</td><td>Above 0</td></tr><tr><td><b>Trusted</b></td><td><b>Shared Break</b></td><td>When she Breaks a foe, she picks a friend: that friend goes next, with 1 more Focus</td><td>Above 25</td></tr><tr><td><b>Dating</b></td><td><b>Head Over Heels</b></td><td>She starts with 2 Focus, and hits, heals and moves 10% better, or 5% at 75 Vow and under</td><td>Above 50</td></tr><tr><td><b>True Love</b></td><td><b>The Crowned Strike</b></td><td>Once a battle, for 3 Focus: both her kinds at once, always a weakness, three shields. The Crown rings, and your hand's on her shoulder</td><td>Above 75</td></tr></table></div>
+<figure><div class="scroll"><svg viewBox="0 0 960 290" role="img" aria-label="Vow over one road: 100 at the start, 96 after the road, 85 after the dungeon, 83 at the throne room, 79 after the boss, 75 after the defence. The Crowned Strike is lit above 75."><g>
+<rect x="70" y="20.0" width="880" height="60" fill="var(--gold)" opacity=".20"/>
+<rect x="70" y="80.0" width="880" height="60" fill="var(--red)" opacity=".16"/>
+<rect x="70" y="140.0" width="880" height="60" fill="var(--green)" opacity=".16"/>
+<rect x="70" y="200.0" width="880" height="60" fill="var(--blue)" opacity=".14"/>
+</g>
+<text x="940" y="40" class="r">The Crowned Strike · above 75</text>
+<text x="940" y="132" class="r">Head Over Heels · above 50</text>
+<text x="940" y="192" class="r">Shared Break · above 25</text>
+<text x="940" y="252" class="r">Got Your Back · above 0</text>
+<text x="60" y="25" class="r">100</text>
+<text x="60" y="85" class="r">75</text>
+<text x="60" y="145" class="r">50</text>
+<text x="60" y="205" class="r">25</text>
+<text x="60" y="265" class="r">0</text>
+<path d="M90 20.0L250 29.6L410 56.0L560 60.8L670 70.4L790 80.0" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><g class="dot"><circle cx="90" cy="20.0" r="5"/><circle cx="250" cy="29.6" r="5"/><circle cx="410" cy="56.0" r="5"/><circle cx="560" cy="60.8" r="7" class="k"/><circle cx="670" cy="70.4" r="5"/><circle cx="790" cy="80.0" r="5"/></g>
+<text x="90" y="282" class="m">You leave</text>
+<text x="250" y="51.6" class="m">96</text>
+<text x="250" y="282" class="m">Road done</text>
+<text x="410" y="78" class="m">85</text>
+<text x="410" y="282" class="m">Dungeon done</text>
+<text x="560" y="82.8" class="m">83</text>
+<text x="560" y="282" class="m t">The throne room</text>
+<text x="670" y="92.4" class="m">79</text>
+<text x="670" y="282" class="m">Boss beaten</text>
+<text x="790" y="102" class="m">75</text>
+<text x="790" y="282" class="m">Castle defended</text>
+</svg></div><figcaption>One Heroine's Vow over a whole road, if you never stop for a date. Her finisher lasts until the castle's safe. One night together fills it again.</figcaption></figure>
 
-<ul><li><b>What battles cost:</b> a fight takes 2 Vow, a hard one 4, a boss 8. It's paid once for each encounter, and trying again is free. A bar that's full at the start of a road reaches the throne room at 66, with everything still lit.</li><li><b>Empty costs nothing</b> but the perks. She's never weaker than her base, and she never mentions it.</li><li><b>You don't lose the finisher by using it.</b> It's paid in Focus, not in Vow.</li><li><b>What battles give back:</b> <code>moments</code>, such as "she stepped in front of the Mage", "she took the orc's dare" or "she objected at a wedding". Life turns them into something to talk about at supper. No battle ever changes a bond.</li></ul>
+<ul><li><b>The four levels are Life's,</b> the same in all three games. This game reads which perks are lit and never works it out.</li><li><b>What battles cost:</b> a fight takes 1 Vow, a hard one 2, a boss 4. It's paid once for each encounter, and trying again is free. A bar that's full at the start of a road reaches the throne room at 83, with everything still lit. A whole road costs a Heroine 25, so one night together lasts about one road.</li><li><b>Empty costs nothing</b> but the perks. She's never weaker than her base, and she never mentions it.</li><li><b>You don't lose the finisher by using it.</b> It's paid in Focus, not in Vow.</li><li><b>What battles give back:</b> <code>moments</code>, as who did what for whom: she stepped in front of the Mage, she took the orc's dare, she objected at a wedding. Life turns them into something to talk about at supper. No battle ever changes a bond.</li></ul>
 </section>
 <section id="ten-side-by-side">
 <h2>Ten side by side</h2>
@@ -273,10 +318,6 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
 <section id="losing-and-how-hard-it-is">
 <h2>Losing, and how hard it is</h2>
 <ul><li><b>Nobody dies.</b> At zero HP she kneels, out of breath, and stands again after the fight.</li><li><b>Losing is a scene.</b> When all five kneel, the power wins in its own way (the last column above): one picture and two lines, new ones for the first few times. Then <b>Again</b> puts you straight back at the start of that fight, or <b>Camp</b> at the last fire. You lose nothing.</li><li><b>Three ways to tell it,</b> changed at any campfire: <b>Kindly</b> (foes do a third less), <b>As It Happened</b>, and <b>How She Tells It</b> (bosses have a second trick). They change numbers and tricks, never the story or the rewards.</li><li><b>No gates by level.</b> Foes on a road are sized for a party that walked there. If you're stuck, the answer is a sash, a crack or a charm, and the narrator will drop a hint after the second loss.</li></ul>
-<h3 id="learning-it">Learning it</h3>
-<p>Nothing in the live game teaches you to fight, and its first battle is over before the foe has moved. Here the first road adds <b>one idea at a time,</b> each in a fight that can't be won without noticing it:</p>
-<div class="scroll"><table><tr><th>When</th><th>The new idea</th><th>Who teaches it</th></tr><tr><td><b>First fight</b></td><td>Hit a weakness, take a shield, Break her</td><td>An orc asleep on the gate, with one shield and very obvious armour</td></tr><tr><td><b>Second</b></td><td>Save Focus, then spend it while she's Broken</td><td>Two of them, awake</td></tr><tr><td><b>Third</b></td><td>The ribbon: Break her before her turn</td><td>One who's winding up to something large</td></tr><tr><td><b>The town</b></td><td>Sending the right woman</td><td>A porter who's having a bad day</td></tr><tr><td><b>The dungeon</b></td><td>A power's hook, small</td><td>A junior clerk with one clause</td></tr><tr><td><b>The boss</b></td><td>All of it</td><td></td></tr></table></div>
-<p>The narrator does the explaining, in one line, once. Hold a finger on any word or mark to hear it again.</p>
 </section>
 <section id="walking-around">
 <h2>Walking around</h2>
@@ -302,7 +343,15 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
 <h2>Camera, hits and sound</h2>
 <p><b>Quick by default, slow when it counts.</b> An ordinary turn takes just over a second.</p>
 <div class="scroll"><table><tr><th>Moment</th><th>Camera</th><th>Time</th><th>Hit and sound</th></tr><tr><td><b>Choosing</b></td><td>A slow sway, so it's never a still picture</td><td>—</td><td>The music's quieter by a little</td></tr><tr><td><b>A hit</b></td><td>Nothing</td><td>0.9 s</td><td>60 ms freeze, a small shake, the number jumps. A weak hit rings like a bell</td></tr><tr><td><b>Adding Focus</b></td><td>Leans in a little with each point</td><td>—</td><td>A rising note: one, two, three. The third hums</td></tr><tr><td><b>A big skill</b></td><td>Drops low, looks up, lit from below</td><td>1.6 s</td><td>120 ms freeze, dust, the ground lights up</td></tr><tr><td><b>A Break</b></td><td>Snaps to her and holds</td><td>1.1 s</td><td>Everything stops for a third of a second. Colour drains, glass breaks, the music ducks, then comes back with drums</td></tr><tr><td><b>A Flourish</b></td><td>Close on her face</td><td>1.4 s</td><td>Her own colour, her own line</td></tr><tr><td><b>The Crowned Strike</b></td><td>Behind her, over your shoulder, then the sky</td><td>3.5 s, tap to skip</td><td>A bell. The only one like it in the game</td></tr><tr><td><b>The last foe falls</b></td><td>Slows and pulls back</td><td>1.5 s</td><td>The town theme starts before the fight has finished</td></tr></table></div>
-<ul><li><b>Music has layers.</b> Drums join at the first Break. At half a boss's health it goes up a key, and each power has its own instrument: brass, violins, a harp nobody trusts.</li><li><b>Stand-ins are made in code</b> (simple synths and shapes) until real ones exist, so nothing waits on a licence.</li><li><b>Phone rules:</b> 60 frames a second in a fight if it holds, 30 when it doesn't, and a saver setting. Reduced motion keeps the timings and drops the shakes, freezes and camera moves.</li></ul>
+<ul><li><b>Stand-ins are made in code</b> (simple synths and shapes) until real ones exist, so nothing waits on a licence.</li><li><b>Phone rules:</b> 60 frames a second in a fight if it holds, 30 when it doesn't, and a saver setting. Reduced motion keeps the timings and drops the shakes, freezes and camera moves.</li></ul>
+<h3 id="the-moments-that-need-a-sound">The moments that need a sound</h3>
+<p>The engine plays them and Stand-in Art makes them. "First" means the slice needs it. Where a moment is the same as the Farm's, it has the same name.</p>
+<ul><li><b>One set of notes.</b> Every chime is from G major pentatonic, and fight music is in E minor, which shares those five notes. So nothing ever clashes.</li><li><b>Nobody speaks.</b> No recorded voices: the narrator is a line of text.</li><li><b>Everything reads with the sound off.</b> A sound never carries news by itself.</li></ul>
+<div class="scroll"><table><tr><th>Music</th><th>What it is</th><th>First</th></tr><tr><td><code>music.street</code></td><td>Fiddle and hand drum: a town with something going on</td><td>Yes</td></tr><tr><td><code>music.road</code></td><td>The same tune, walking. A second layer joins when foes are near</td><td>Yes</td></tr><tr><td><code>music.fight</code></td><td>Fast. Four layers: drums, then strings at the first Break, then the tune, then everything while a foe's Broken</td><td>Yes</td></tr><tr><td><code>music.boss</code></td><td>The fight tune in that power's own instrument (brass for the Horde, a harpsichord for the Covenant), and up a key at half health</td><td>Yes, one</td></tr><tr><td><code>music.dungeon</code>, <code>music.siege</code>, <code>music.crowning</code></td><td>Dripping; marching; one voice humming</td><td>The first only</td></tr><tr><td><code>music.dimmed</code></td><td>One instrument, holding one note</td><td></td></tr><tr><td><code>music.won</code>, <code>music.lost</code></td><td>Eight bars of a tavern going up; the same tune on a kazoo</td><td>Yes</td></tr></table></div>
+<div class="scroll"><table><tr><th>In a fight</th><th>The moment</th><th>First</th></tr><tr><td><code>turn.hers</code>, <code>turn.pick</code>, <code>turn.confirm</code>, <code>turn.no</code></td><td>Her turn starts; a button; the go; not now</td><td>Yes</td></tr><tr><td><code>focus.gain</code></td><td>A pip fills: one soft note</td><td>Yes</td></tr><tr><td><code>focus.1</code> to <code>focus.3</code></td><td>Sliding up. Three rising notes, and the third keeps humming until she acts</td><td>Yes</td></tr><tr><td><code>hit.sword</code>, <code>hit.axe</code>, <code>hit.lance</code>, <code>hit.bow</code>, <code>hit.fist</code></td><td>The five arms</td><td>Yes</td></tr><tr><td><code>cast.fire</code>, <code>cast.ice</code>, <code>cast.lightning</code>, <code>cast.light</code>, <code>cast.dark</code></td><td>The five arts</td><td>Yes</td></tr><tr><td><code>hit.weak</code>, <code>hit.dull</code></td><td>A bell; a knock on wood</td><td>Yes</td></tr><tr><td><code>shield.chip</code></td><td>A point comes off. Each one's a step higher, so you hear a Break coming</td><td>Yes</td></tr><tr><td><code>break</code></td><td>Silence for a third of a second, then the crash, then the drums</td><td>Yes</td></tr><tr><td><code>foe.back</code></td><td>She's up, and her shield's back</td><td>Yes</td></tr><tr><td><code>foe.windup</code>, <code>foe.blow</code></td><td>A creak that climbs until it lands. You can hear how long you've got</td><td>Yes</td></tr><tr><td><code>guard.up</code>, <code>guard.hit</code></td><td>Boots planted; a hit taken well</td><td>Yes</td></tr><tr><td><code>hurt</code>, <code>kneel</code>, <code>stand</code></td><td>She's hit; she's down; she's up again</td><td>Yes</td></tr><tr><td><code>heal</code>, <code>buff</code>, <code>debuff</code></td><td>Warm; up; down</td><td>Yes</td></tr><tr><td><code>status.flustered</code> and five more</td><td>One each: a squeak, a sigh, a hiccup, a buckle, a splash, a snore</td><td>The buckle and the splash</td></tr><tr><td><code>flourish.ready</code>, <code>flourish.go</code></td><td>Her ring closes; her moment</td><td>Yes</td></tr></table></div>
+<div class="scroll"><table><tr><th>The big moments</th><th>The moment</th><th>First</th></tr><tr><td><code>crown.ring</code></td><td>You arrive, or a foe flirts with you and somebody minds. One small, clear bell</td><td>Yes</td></tr><tr><td><code>crown.strike</code></td><td>That bell, enormous. The only time it's ever loud</td><td>Yes</td></tr><tr><td><code>foe.flirt</code></td><td>A foe tries her hook: two cheeky notes on a plucked string</td><td>Yes</td></tr><tr><td><code>dare</code>, <code>offer</code>, <code>offer.taken</code>, <code>offer.refused</code>, <code>clause</code>, <code>clause.struck</code></td><td>A slap on a table; a page turned; a pen; a laugh; a stamp; a rip</td><td>Yes</td></tr><tr><td>The other eight hooks</td><td>One each: <code>treasure</code>, <code>dance</code>, <code>chase</code>, <code>swap</code>, <code>hide</code>, <code>proposal</code>, <code>song</code>, <code>faces</code></td><td></td></tr><tr><td><code>crowned</code></td><td>The bell five times, once for each of them, and then nothing</td><td></td></tr></table></div>
+<div class="scroll"><table><tr><th>On the road and in town</th><th>The moment</th><th>First</th></tr><tr><td><code>step.stone</code>, <code>step.grass</code>, <code>step.wood</code></td><td>Footsteps, five pairs</td><td>Yes</td></tr><tr><td><code>foe.sees-you</code>, <code>you.surprise-her</code></td><td>A "hm?"; a gasp and a head start</td><td>Yes</td></tr><tr><td><code>find</code>, <code>chest</code>, <code>door</code>, <code>lever</code></td><td>Something hidden; a chest; a way through; a bad idea</td><td>Yes</td></tr><tr><td><code>try.properly</code>, <code>try.cheekily</code>, <code>try.works</code>, <code>try.fails</code></td><td>A path action's four beats</td><td>Yes</td></tr><tr><td><code>scandal</code></td><td>A room going quiet</td><td>Yes</td></tr><tr><td><code>crack</code></td><td>A castle's weak point found: a stone shifting</td><td>Yes</td></tr><tr><td><code>camp</code>, <code>rest</code>, <code>coin</code>, <code>charm</code></td><td>A fire; a night; money; a new thing</td><td>Yes</td></tr></table></div>
+<p><b>If only twelve can be first,</b> the first fight needs these: <code>music.street</code>, <code>music.fight</code>, <code>turn.confirm</code>, <code>focus.1</code> to <code>focus.3</code> (one sound at three pitches), <code>hit.dull</code>, <code>hit.weak</code>, <code>shield.chip</code>, <code>foe.windup</code>, <code>foe.blow</code>, <code>break</code>, <code>crown.ring</code> and <code>music.won</code>.</p>
 </section>
 <section id="what-we-keep-and-what-we-drop">
 <h2>What we keep, and what we drop</h2>
@@ -314,18 +363,18 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
 <h2>How it's built</h2>
 <div class="scroll"><table><tr><th>Piece</th><th>Where</th><th>Notes</th></tr><tr><td><b>Battle rules</b></td><td><code>packages/domain/src/battle</code></td><td>Written new and small: a frozen setup, a seed and a list of commands. <code>prepare</code>, <code>step</code> and <code>result</code> as in <a href="https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/contracts.md">the contracts</a>. Tests replay whole fights, and the bots above become a balance test</td></tr><tr><td><b>Roads, towns, path actions</b></td><td>The same folder, as data and pure rules</td><td>A town is a list of people: what they hold, their type, what they can't stand</td></tr><tr><td><b>Screens</b></td><td><code>apps/web/src/rpg</code></td><td>On the stage, loaded on demand at <code>/next/rpg</code></td></tr><tr><td><b>Copied from Concord</b></td><td>Walking and pathfinding, the room and dungeon generator, seeded random</td><td>With their tests</td></tr></table></div>
 <p><b>What this needs from the other tracks:</b></p>
-<div class="scroll"><table><tr><th>Track</th><th>What</th></tr><tr><td><b>Engine</b></td><td>The <code>/next</code> shell, saves and packs. The slice keeps its own small state until then</td></tr><tr><td><b>Life</b></td><td><code>BondView</code> in, <code>barSpent</code> and <code>moments</code> out. The four perks' names on her page</td></tr><tr><td><b>Stand-in story</b></td><td>Townsfolk (two or three lines for each action), barks by Manner, narrator lines, ten powers' losing scenes. The slice's own I write myself</td></tr><tr><td><b>Stand-in art</b></td><td>Five Heroines in battle poses, an orc, a clerk, eight townsfolk. Simple shapes until then</td></tr></table></div>
+<div class="scroll"><table><tr><th>Track</th><th>What</th></tr><tr><td><b>Engine</b></td><td>The <code>/next</code> shell, saves and packs. Sounds by name, loaded before a fight opens, and music in layers. The slice keeps its own small state until then</td></tr><tr><td><b>Life</b></td><td><code>BondView</code> in, <code>barSpent</code> and <code>moments</code> out. The four perks' names on her page</td></tr><tr><td><b>Stand-in story</b></td><td>Townsfolk (two or three lines for each action), barks by Manner, narrator lines, ten powers' losing scenes. The slice's own I write myself</td></tr><tr><td><b>Stand-in art</b></td><td>Five Heroines in battle poses, an orc, a clerk, eight townsfolk. Simple shapes until then</td></tr></table></div>
 </section>
 <section id="milestone-2-the-slice">
 <h2>Milestone 2: the slice</h2>
-<p>About twenty minutes at <code>/next/rpg</code>, on stand-in art, with the first released party's five. Names load from the private pack and never go in git.</p>
-<div class="scroll"><table><tr><th>Part</th><th>What's in it</th></tr><tr><td><b>The Toll Road</b></td><td>Three screens, four groups of foes, one talker, one hidden path, one bad idea</td></tr><tr><td><b>One small town</b></td><td>Eight people, all five path actions both ways, Scandal, an inn, a shop. Three cracks</td></tr><tr><td><b>The cellar</b></td><td>A brewery under the bridge: two floors, one trick (wet floors, and what lightning does to them), a campfire</td></tr><tr><td><b>The boss</b></td><td>The Bridge and the Small Print, whole, with the three cracks changing it</td></tr><tr><td><b>Choices</b></td><td>Two sashes for five women. Two Heroines have bonds, so the perks show</td></tr></table></div>
-<p><b>Done when:</b> somebody who's never played one of these gets through the first road without a manual. A road fight takes under a minute and the boss four to six. The saving bot beats the spending one by 25 points or more. Every fight replays from its seed. It holds 30 frames a second on the owner's phone, both sizes fit, and the live game's first load doesn't grow. And the owner laughs at least once.</p>
+<p>About twenty-five minutes at <code>/next/rpg</code>, on stand-in art, with the first released party's five. Names load from the private pack and never go in git.</p>
+<div class="scroll"><table><tr><th>Part</th><th>What's in it</th></tr><tr><td><b>Her own street</b></td><td>The first fight, whole, for whichever of the five you start with</td></tr><tr><td><b>The Toll Road</b></td><td>Three screens, four groups of foes (the second and third lessons first), one talker, one hidden path, one bad idea</td></tr><tr><td><b>One small town</b></td><td>Eight people, all five path actions both ways, Scandal, an inn, a shop. Three cracks</td></tr><tr><td><b>The cellar</b></td><td>A brewery under the bridge: two floors, one trick (wet floors, and what lightning does to them), a campfire</td></tr><tr><td><b>The boss</b></td><td>The Bridge and the Small Print, whole, with the three cracks changing it</td></tr><tr><td><b>Choices</b></td><td>Two sashes for five women. Two Heroines have bonds, so the perks show</td></tr></table></div>
+<p><b>Done when:</b> somebody who's never played one of these wins the first fight inside five minutes, and gets through the road without a manual. A road fight takes under a minute and the boss four to six. The saving bot beats the spending one by 25 points or more. Every fight replays from its seed. It holds 30 frames a second on the owner's phone, both sizes fit, and the live game's first load doesn't grow. And the owner laughs at least once.</p>
 </section>
 <section id="the-calls">
 <h2>The calls</h2>
 <p>Decided, unless the owner says otherwise.</p>
-<div class="scroll"><table><tr><th>Call</th><th></th></tr><tr><td><b>QR1</b></td><td>Octopath's battle, whole: a visible order, shields and Breaks, saved boosts. We change things only for a reason</td></tr><tr><td><b>QR2</b></td><td>Focus belongs to each Heroine: 1 to start, 1 a turn, 5 at most, 3 at once</td></tr><tr><td><b>QR3</b></td><td>Ten kinds of hit: sword, axe, lance, bow, fist; fire, ice, lightning, light, dark</td></tr><tr><td><b>QR4</b></td><td>A Broken foe loses the rest of the round and all of the next, takes double, and comes back first</td></tr><tr><td><b>QR5</b></td><td>Five Ways of eight skills. A skill is a shape that her own arm or art fills</td></tr><tr><td><b>QR6</b></td><td>Second jobs are five sashes, one from each academy. One woman each, never her own Way</td></tr><tr><td><b>QR7</b></td><td>Every Heroine is one sheet: Way, arm, art, Gift, Manner, lean, and her words</td></tr><tr><td><b>QR8</b></td><td>25 Gifts, each with an always and a Flourish</td></tr><tr><td><b>QR9</b></td><td>The Flourish replaces Limit Breaks</td></tr><tr><td><b>QR10</b></td><td>Each power has one hook and one line-up. The flirt is the rule</td></tr><tr><td><b>QR11</b></td><td>When a foe flirts with you, the Heroine who loves you gains 1 Focus</td></tr><tr><td><b>QR12</b></td><td>The Dimmed have no hook, no jokes and no narrator</td></tr><tr><td><b>QR13</b></td><td>Every boss asks one question and changes it once</td></tr><tr><td><b>QR14</b></td><td>A tavern narrator is the battle log</td></tr><tr><td><b>QR15</b></td><td>Foes are visible on the road. No random fights anywhere</td></tr><tr><td><b>QR16</b></td><td>Path actions by Way, each proper or cheeky, with six Manners and three steps of Scandal</td></tr><tr><td><b>QR17</b></td><td>Town people hold a castle's cracks, and the siege is planned at the tavern table</td></tr><tr><td><b>QR18</b></td><td>A castle is a gate, a yard and a throne, then a crowning, then one defence</td></tr><tr><td><b>QR19</b></td><td>A crowned castle gives a Law, a party crown and a home</td></tr><tr><td><b>QR20</b></td><td>Guests replace the live edition's companies</td></tr><tr><td><b>QR21</b></td><td>The four perks as above, lit at any, 20, 40 and 60 Vow</td></tr><tr><td><b>QR22</b></td><td>A fight costs 2 Vow, a hard one 4, a boss 8. Paid once, and trying again is free</td></tr><tr><td><b>QR23</b></td><td>Ten fight side by side only when sister fives meet a Herald</td></tr><tr><td><b>QR24</b></td><td>One level for the whole cast, and one shared armoury. Skills and charms are her own</td></tr><tr><td><b>QR25</b></td><td>Rest is free, and there's no clock</td></tr><tr><td><b>QR26</b></td><td>Losing is a scene in that power's voice, then the same fight again</td></tr><tr><td><b>QR27</b></td><td>Three difficulties that change numbers and tricks, never the story</td></tr><tr><td><b>QR28</b></td><td>The look path's perspective stage for roads, towns, dungeons and fights</td></tr><tr><td><b>QR29</b></td><td>Slide up to add Focus; three taps at most for anything</td></tr><tr><td><b>QR30</b></td><td>New battle rules, not Concord's engine or the live one's</td></tr></table></div>
+<div class="scroll"><table><tr><th>Call</th><th></th></tr><tr><td><b>QR1</b></td><td>Octopath's battle, whole: a visible order, shields and Breaks, saved boosts. We change things only for a reason</td></tr><tr><td><b>QR2</b></td><td>Focus belongs to each Heroine: 1 to start, 1 a turn, 5 at most, 3 at once</td></tr><tr><td><b>QR3</b></td><td>Ten kinds of hit: sword, axe, lance, bow, fist; fire, ice, lightning, light, dark</td></tr><tr><td><b>QR4</b></td><td>A Broken foe loses the rest of the round and all of the next, takes double, and comes back first</td></tr><tr><td><b>QR5</b></td><td>Five Ways of eight skills. A skill is a shape that her own arm or art fills</td></tr><tr><td><b>QR6</b></td><td>Second jobs are five sashes, one from each academy. One woman each, never her own Way</td></tr><tr><td><b>QR7</b></td><td>Every Heroine is one sheet: Way, arm, art, Gift, Manner, lean, and her words</td></tr><tr><td><b>QR8</b></td><td>25 Gifts, each with an always and a Flourish</td></tr><tr><td><b>QR9</b></td><td>The Flourish replaces Limit Breaks</td></tr><tr><td><b>QR10</b></td><td>Each power has one hook and one line-up. The flirt is the rule</td></tr><tr><td><b>QR11</b></td><td>When a foe flirts with you, the Heroine who loves you gains 1 Focus</td></tr><tr><td><b>QR12</b></td><td>The Dimmed have no hook, no jokes and no narrator</td></tr><tr><td><b>QR13</b></td><td>Every boss asks one question and changes it once</td></tr><tr><td><b>QR14</b></td><td>A tavern narrator is the battle log</td></tr><tr><td><b>QR15</b></td><td>Foes are visible on the road. No random fights anywhere</td></tr><tr><td><b>QR16</b></td><td>Path actions by Way, each proper or cheeky, with six Manners and three steps of Scandal</td></tr><tr><td><b>QR17</b></td><td>Town people hold a castle's cracks, and the siege is planned at the tavern table</td></tr><tr><td><b>QR18</b></td><td>A castle is a gate, a yard and a throne, then a crowning, then one defence</td></tr><tr><td><b>QR19</b></td><td>A crowned castle gives a Law, a party crown and a home</td></tr><tr><td><b>QR20</b></td><td>Guests replace the live edition's companies</td></tr><tr><td><b>QR21</b></td><td>The four perks as above, lit above 0, 25, 50 and 75 Vow (Life's levels)</td></tr><tr><td><b>QR22</b></td><td>A fight costs 1 Vow, a hard one 2, a boss 4. Paid once, and trying again is free</td></tr><tr><td><b>QR23</b></td><td>Ten fight side by side only when sister fives meet a Herald</td></tr><tr><td><b>QR24</b></td><td>One level for the whole cast, and one shared armoury. Skills and charms are her own</td></tr><tr><td><b>QR25</b></td><td>Rest is free, and there's no clock</td></tr><tr><td><b>QR26</b></td><td>Losing is a scene in that power's voice, then the same fight again</td></tr><tr><td><b>QR27</b></td><td>Three difficulties that change numbers and tricks, never the story</td></tr><tr><td><b>QR28</b></td><td>The look path's perspective stage for roads, towns, dungeons and fights</td></tr><tr><td><b>QR29</b></td><td>Slide up to add Focus; three taps at most for anything</td></tr><tr><td><b>QR30</b></td><td>New battle rules, not Concord's engine or the live one's</td></tr><tr><td><b>QR31</b></td><td>The first fight is one Heroine, alone, against one foe she can lose to. It's won by saving Focus for the Break</td></tr><tr><td><b>QR32</b></td><td>Focus comes from the Crown. She has none until you arrive</td></tr><tr><td><b>QR33</b></td><td>One new idea a fight, and nothing on screen before it's taught</td></tr><tr><td><b>QR34</b></td><td>The moments that need a sound, by name. Chimes in G major pentatonic, fights in E minor, no recorded voices</td></tr></table></div>
 </section>
 <section id="what-needs-the-owners-taste">
 <h2>What needs the owner's taste</h2>
@@ -377,7 +426,14 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
   }
   const PARTY = ['warrior', 'spellblade', 'mage', 'summoner', 'healer'].map(k => HERO[k])
 
+  // The kind each Way reaches for first. The first fight's foe is weak to the other one, whoever you start with.
+  const LEAD = { warrior: 'arm', spellblade: 'arm', mage: 'art', summoner: 'art', healer: 'art' }
+
   const FIGHTS = {
+    // Sized to the one Heroine in it: `toughness` counts her own weak hits, and her blows take a share of that Heroine's HP.
+    first: { name: 'Her Own Street', solo: true, toughness: 13, foes: [
+      { id: 'bruiser', name: 'Horde Bruiser', look: 'bruiser', hp: 0, shield: 4, weak: [], atk: 0, mag: 0, def: 40, res: 40, spd: 20, trough: true },
+    ] },
     road: { name: 'A road fight', foes: [
       { id: 'a', name: 'Toll Hand', look: 'orc', hp: 330, shield: 2, weak: ['sword', 'ice'], atk: 74, mag: 40, def: 34, res: 26, spd: 44 },
       { id: 'b', name: 'Toll Hand', look: 'orc', hp: 330, shield: 2, weak: ['bow', 'fire'], atk: 74, mag: 40, def: 34, res: 26, spd: 42 },
@@ -396,12 +452,20 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
   const up = u => u.hp > 0
   const unit = (s, id) => s.heroes.find(h => h.id === id) ?? s.foes.find(f => f.id === id)
 
-  function start({ fight = 'boss', seed = 1, trueLove = 'warrior' } = {}) {
+  function start({ fight = 'boss', seed = 1, trueLove = 'warrior', hero = 'warrior', again = false } = {}) {
     const def = FIGHTS[fight]
+    const who = HERO[hero], five = def.solo ? [{ ...who, skills: who.skills.slice(0, 1) }] : PARTY
     const s = {
-      fight, rng: seed | 0, round: 0, turn: 0, order: [], nextOrder: null, over: null, offer: null, events: [], guest: null, trueLove, crownedUsed: false, signed: 0,
-      heroes: PARTY.map(h => ({ ...h, side: 'hero', maxHp: h.hp, maxSp: h.sp, focus: 1, spent: false, guard: false, might: 0, taunt: 0, dared: 0, first: true })),
+      fight, rng: seed | 0, round: 0, turn: 0, order: [], nextOrder: null, over: null, offer: null, events: [], guest: null, trueLove: def.solo ? null : trueLove, crownedUsed: false, signed: 0,
+      // Focus comes from the Crown. In the first fight you aren't there until round two, unless this is another try.
+      crown: !def.solo || again,
+      heroes: five.map(h => ({ ...h, side: 'hero', maxHp: h.hp, maxSp: h.sp, focus: def.solo && !again ? 0 : 1, spent: false, guard: false, might: 0, taunt: 0, dared: 0, first: true })),
       foes: def.foes.map(f => ({ ...f, side: 'foe', maxHp: f.hp, maxShield: f.shield, known: [], locked: [], broken: 0, back: false, soft: 0, might: 0, hammerIn: 0, intent: null })),
+    }
+    if (def.solo) {
+      const h = s.heroes[0], f = s.foes[0], other = LEAD[hero] === 'arm' ? 'art' : 'arm'
+      f.weak = [h[other]]
+      f.hp = f.maxHp = Math.round(def.toughness * (other === 'art' ? h.mag * (100 / (100 + f.res)) : h.atk * (100 / (100 + f.def))))
     }
     const c = s.foes.find(f => f.clauses)
     if (c) c.locked = c.weak.slice(0, c.clauses)
@@ -429,6 +493,7 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
     const returned = s.foes.filter(f => f.back).map(f => f.id)
     s.order = [...returned, ...s.order.filter(id => !returned.includes(id))]
     s.events.push({ kind: 'round', n: s.round })
+    if (!s.crown && s.round === 2) { s.crown = true; for (const h of s.heroes) if (up(h)) { h.focus = 1; h.first = true } s.events.push({ kind: 'arrive' }) }
     const clerk = s.foes.find(f => f.drafts)
     if (clerk && up(clerk) && !clerk.broken && s.round % 3 === 0) s.offer = { from: clerk.id }
   }
@@ -437,6 +502,12 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
     const alive = s.heroes.filter(up)
     const loud = alive.find(h => h.taunt)
     const target = (loud ?? pick(s, alive)).id
+    if (f.trough) {
+      if (f.hammerIn === 1) return { move: 'trough', label: 'The water trough', target, share: 0.9 }
+      if (f.hammerIn === 2) return { move: 'pose', label: 'Holding it up. Lands next round' }
+      if (s.round % 4 === 2) { f.hammerIn = 3; return { move: 'lift', label: 'Lifting the water trough' } }
+      return { move: 'shove', label: 'A shove', target, share: 0.18 }
+    }
     if (f.hammer && f.hp < f.maxHp / 2) {
       if (f.hammerIn === 1) return { move: 'hammer', label: 'The Toll Hammer: everyone', all: true }
       if (f.hammerIn === 0 && s.round % 3 === 1) { f.hammerIn = 2; return { move: 'windup', label: 'Lifting the Toll Hammer' } }
@@ -463,7 +534,7 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
       if (!up(u)) { s.turn++; continue }
       if (u.side === 'hero') {
         if (!u.ready) {
-          if (!u.first && !u.spent) u.focus = Math.min(FOCUS_MAX, u.focus + 1)
+          if (s.crown && !u.first && !u.spent) u.focus = Math.min(FOCUS_MAX, u.focus + 1)
           u.first = false; u.spent = false; u.ready = true
         }
         return s
@@ -483,14 +554,14 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
     }
     for (const u of [...s.heroes, ...s.foes]) for (const k of ['might', 'taunt', 'dared', 'soft']) if (u[k]) u[k]--
     for (const f of s.foes) f.doubled = false
-    for (const f of s.foes) if (f.hammerIn === 2) f.hammerIn = 1; else if (f.hammerIn === 1) f.hammerIn = 0
+    for (const f of s.foes) if (f.hammerIn) f.hammerIn--
   }
 
   function act(s, f) {
     const i = f.intent
     if (!i) return
     s.events.push({ kind: 'move', id: f.id, move: i.move, label: i.label, target: i.target })
-    if (i.move === 'windup') return
+    if (i.move === 'windup' || i.move === 'lift' || i.move === 'pose') return
     if (i.move === 'draft') { const lock = f && s.foes.find(x => x.clauses); const free = lock.weak.filter(k => !lock.locked.includes(k)); const k = pick(s, free); lock.locked.push(k); s.events.push({ kind: 'clause', id: lock.id, what: k }); return }
     if (i.move === 'dare') {
       const h = unit(s, i.target)
@@ -501,7 +572,7 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
     const power = i.move === 'hammer' ? 1.7 : i.power
     for (const h of targets) {
       const mag = i.kind === 'mag'
-      const raw = (mag ? f.mag : f.atk) * power * 2.1 * (100 / (100 + (mag ? h.res : h.def)))
+      const raw = i.share ? h.maxHp * i.share : (mag ? f.mag : f.atk) * power * 2.1 * (100 / (100 + (mag ? h.res : h.def)))
       const amount = Math.round(raw * (0.95 + next(s) * 0.1) * (f.might ? RULES.might : 1) * (f.doubled ? 2 : 1) * (h.guard ? RULES.guard : 1) * (h.taunt ? 0.7 : 1))
       h.hp = Math.max(0, h.hp - amount)
       s.events.push({ kind: 'hurt', id: h.id, amount, by: f.id })
@@ -606,7 +677,7 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
     return advance(s)
   }
 
-  globalThis.Sketch = { ARMS, ARTS, BOOST, SKILLS, CROWNED, HERO, PARTY, FIGHTS, FOCUS_MAX, SPEND_MAX, start, step, actor, targets, unit, up }
+  globalThis.Sketch = { LEAD, ARMS, ARTS, BOOST, SKILLS, CROWNED, HERO, PARTY, FIGHTS, FOCUS_MAX, SPEND_MAX, start, step, actor, targets, unit, up }
 })()
 </script>
 <script>
@@ -637,8 +708,12 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
   const heroine = id => { const c = TINT[id]; return `<svg viewBox="-52 -104 104 112" class="fig"><ellipse cx="0" cy="4" rx="26" ry="5" fill="#0006"/><path d="M14-26c22-4 26 14 18 28-3-12-10-14-20-16z" fill="${c}" opacity=".75"/><path d="M-9-20h7v24h-8zM3-20h7l1 24H3z" fill="#33283a"/><path d="M-13-50h26l5 34h-36z" fill="${c}"/><path d="M-14-34h28v5h-28z" fill="#fff" opacity=".55"/><path d="M-13-48l-13 16 5 5 12-10zM13-48l10 18-6 3-9-12z" fill="#ffd9c9"/><circle cx="0" cy="-64" r="16" fill="#ffd9c9"/><path d="M-17-62c-2-26 36-26 34 0-6-10-26-12-34 0z" fill="${c}"/><path d="M-9-62h4v5h-4zM2-62h4v5H2z" fill="#33283a"/>${ears(c, -74)}${HELD[id]}</svg>` }
   const champion = `<svg viewBox="-70 -140 150 150" class="fig"><ellipse cx="0" cy="4" rx="48" ry="7" fill="#0006"/><path d="M-20-40h16v44h-20zM6-40h16l4 44H8z" fill="#4c6b3f"/><path d="M-22-46h46v14h-46z" fill="#6b4a2c"/><path d="M-32-96h64l-8 52h-48z" fill="#6f9a57"/><path d="M-30-94c10 14 50 14 60 0l-4 22c-14 8-38 8-52 0z" fill="#9aa5b1"/><path d="M-32-94l-18 38 12 6 16-24zM32-94l22 30-10 8-18-18z" fill="#6f9a57"/><circle cx="0" cy="-110" r="17" fill="#6f9a57"/><path d="M-18-108c-4-30 40-30 36 0l6 22c-8 2-8-20-14-26-8-4-18-2-28 4z" fill="#7d2f2a"/><path d="M-7-102l2-7 3 7zM5-102l3-7 2 7z" fill="#fff"/><path d="M-9-113h5v4h-5zM5-113h5v4H5z" fill="#2a1c1c"/><g class="hammer"><path d="M46-70l6 0 0 74-6 0z" fill="#7a5b3a"/><path d="M30-92h38v26H30z" fill="#8a94a0"/><path d="M30-92h38v6H30z" fill="#b6c0cc"/></g></svg>`
   const clerk = `<svg viewBox="-52 -114 104 122" class="fig"><ellipse cx="0" cy="4" rx="26" ry="5" fill="#0006"/><path d="M-12-52c-30-22-38 4-30 18 8-8 16-6 28-4zM12-52c30-22 38 4 30 18-8-8-16-6-28-4z" fill="#6c2f5f"/><path d="M-8-20h7v24h-7zM2-20h7v24H2z" fill="#3a2030"/><path d="M-12-52h24l6 38h-36z" fill="#c98b34"/><path d="M-4-52h8l-4 14z" fill="#fff"/><circle cx="0" cy="-66" r="15" fill="#f4c7b8"/><path d="M-16-64c-2-24 34-24 32 0l3 18c-8-2-6-16-8-22-8-6-16-6-22 2l-4 20c-6-4-4-12-1-18z" fill="#38204a"/><path d="M-12-78l-6-14 12 8zM12-78l6-14-12 8z" fill="#8a2f4a"/><path d="M-10-67h8v6h-8zM2-67h8v6H2z" fill="none" stroke="#2a1c1c" stroke-width="1.5"/><path d="M12-46h22v28H12z" fill="#fff8e4" transform="rotate(8 20 -30)"/><path d="M17-40h13M17-35h13M17-30h9" stroke="#8a6238" stroke-width="1.5" transform="rotate(8 20 -30)"/></svg>`
+  const bruiser = (planks, up) => `<svg viewBox="-86 -178 172 188" class="fig"><ellipse cx="0" cy="4" rx="48" ry="7" fill="#0006"/><path d="M-20-40h16v44h-20zM6-40h16l4 44H8z" fill="#6b4a63"/><path d="M-22-46h46v14h-46z" fill="#6b4a2c"/><path d="M-32-96h64l-8 52h-48z" fill="#7fa866"/><path d="M-30-94c10 12 50 12 60 0l-5 24h-50z" fill="#a8563f"/>${up
+    ? '<path d="M-32-94l-16-46 13-4 17 42zM32-94l16-46-13-4-17 42z" fill="#7fa866"/><path d="M-66-172h132l-10 34h-112z" fill="#8a6a48"/><path d="M-66-172h132l-2 8h-128z" fill="#7fc4e8"/><path d="M-40-172v34M40-172v34" stroke="#5e462e" stroke-width="4"/>'
+    : '<path d="M-32-94l-18 38 12 6 16-24zM32-94l20 34-10 7-18-22z" fill="#7fa866"/>'}<circle cx="0" cy="-110" r="17" fill="#7fa866"/><path d="M-19-112c0-26 38-26 38 0-8-8-30-8-38 0z" fill="#3d2a55"/><path d="M-7-102l2-7 3 7zM5-102l3-7 2 7z" fill="#fff"/><path d="M-9-113h5v4h-5zM5-113h5v4H5z" fill="#2a1c1c"/>${[0, 1, 2, 3].map(n => n < planks ? `<path d="M${10 + n * 15}-78h13.5v80h-13.5z" fill="${n % 2 ? '#9a6b3f' : '#87592f'}"/>` : '').join('')}${planks > 1 ? `<path d="M10-64h${planks * 15 - 1.5}v5h-${planks * 15 - 1.5}zM10-14h${planks * 15 - 1.5}v5h-${planks * 15 - 1.5}z" fill="#4b3a33"/>` : ''}</svg>`
+  const figure = f => f.look === 'champion' ? champion : f.look === 'bruiser' ? bruiser(f.shield, f.hammerIn > 0 && !f.broken) : clerk
   const face = id => TINT[id] ? `<svg viewBox="-20 -92 40 40"><circle cx="0" cy="-72" r="20" fill="#2b2138"/><circle cx="0" cy="-68" r="13" fill="#ffd9c9"/><path d="M-15-66c-1-23 31-23 30 0-6-9-24-10-30 0z" fill="${TINT[id]}"/><path d="M-11-78l-4-12 9 7zM11-78l4-12-9 7z" fill="${TINT[id]}"/></svg>`
-    : id === 'champion' ? '<svg viewBox="-20 -20 40 40"><circle r="20" fill="#3b1f1f"/><circle cy="3" r="13" fill="#6f9a57"/><path d="M-14 3c-2-24 30-24 28 0-6-10-22-10-28 0z" fill="#7d2f2a"/><path d="M-6 14l2-7 3 7zM2 14l3-7 2 7z" fill="#fff"/></svg>'
+    : id === 'champion' || id === 'bruiser' ? '<svg viewBox="-20 -20 40 40"><circle r="20" fill="#3b1f1f"/><circle cy="3" r="13" fill="#6f9a57"/><path d="M-14 3c-2-24 30-24 28 0-6-10-22-10-28 0z" fill="#7d2f2a"/><path d="M-6 14l2-7 3 7zM2 14l3-7 2 7z" fill="#fff"/></svg>'
       : '<svg viewBox="-20 -20 40 40"><circle r="20" fill="#3b1f35"/><circle cy="3" r="12" fill="#f4c7b8"/><path d="M-13 4c-2-23 28-23 26 0-6-10-20-10-26 0z" fill="#38204a"/><path d="M-10-7l-5-10 10 6zM10-7l5-10-10 6z" fill="#c4486a"/></svg>'
 
   const SAY = {
@@ -662,12 +737,30 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
     won: ['The Champion paid for supper, which was the bet. The clerk asked for a receipt.'],
     lost: ['She carried all five of them back to the inn. She went back for the fifth.'],
   }
-  const said = {}
-  const line = k => { const l = SAY[k]; if (!l) return null; said[k] = ((said[k] ?? -1) + 1) % l.length; return l[said[k]] }
+  Object.assign(SAY, {
+    miss: ['It bounced off the door. She had another idea, though. She always has another idea.'],
+    plank: [n => n === 1 ? 'One plank left. You could see her thinking about it.' : `A plank came off the door. ${['', '', 'Two', 'Three'][n]} to go.`],
+    arrive: ['And *that’s* when you came round the corner, holding the Crown. It rang. She stood up straighter.'],
+    lift: ['She picked up the water trough. With the water in. She’d need two rounds, she said, politely.'],
+    pose: ['She held it up there and waited to be admired. It lands *next* round.'],
+    trough: ['The trough came down.'],
+    shove: ['“’Scuse me, love.” She was very strong and very nice about it.'],
+    breakBruiser: ['The door gave up. So did the trough. It was *cold*, and she was under it.'],
+    breakLate: ['The door gave up. She looked at the handle, still in her hand.'],
+    now: ['Now. Everything she’s got.'],
+    hint0: ['Hint: a shield only breaks to the right kind of hit. If one bounces, try her other one.'],
+    hint1: ['Hint: that trough lands two rounds after she lifts it. Save your Focus, and take the last planks off in one go.'],
+    wonFirst: ['The orc got up, soaked, and shook everybody’s hand. “Same time next week?”'],
+    lostFirst: ['The orc put her down gently on a sack of flour. She apologised to the flour.'],
+  })
+  const said = {}, taught = new Set()
+  // The first fight waits a moment on each new idea, the first time only.
+  const lesson = async key => { if (fight !== 'first' || taught.has(key)) return; taught.add(key); await new Promise(done => setTimeout(done, 1500)) }
+  const line = (k, arg) => { const l = SAY[k]; if (!l) return null; said[k] = ((said[k] ?? -1) + 1) % l.length; return typeof l[said[k]] === 'function' ? l[said[k]](arg) : l[said[k]] }
 
-  let state, view, busy = false, focus = 0, aim = null, menu = null, speed = 1, sound = false, audio = null
+  let fight = 'first', hero = 'warrior', losses = 0, state, view, busy = false, focus = 0, aim = null, menu = null, speed = 1, sound = false, audio = null
 
-  root.innerHTML = `<div class="sk-bar"><b>The Bridge and the Small Print</b><span class="sk-tools"><button data-size aria-pressed="false">667 × 375</button><button data-speed aria-pressed="false">2× speed</button><button data-sound aria-pressed="false">Sound</button><button data-again>Start again</button></span></div>
+  root.innerHTML = `<div class="sk-bar"><span class="sk-tools"><button data-fight="first" aria-pressed="true">1 · The first fight</button><button data-fight="boss" aria-pressed="false">2 · The boss</button><span class="sk-who"></span></span><span class="sk-tools"><button data-size aria-pressed="false">667 × 375</button><button data-speed aria-pressed="false">2× speed</button><button data-sound aria-pressed="false">Sound</button><button data-again>Start again</button></span></div>
   <div class="sk-fit"><div class="sk-phone" data-w="844"><div class="sk-sky"></div><div class="sk-hills"></div><div class="sk-river"></div><div class="sk-bridge"></div><div class="sk-field"></div><div class="sk-near"></div>
   <div class="sk-ribbon" aria-label="Turn order"></div><p class="sk-say" role="status"></p><div class="sk-cards"></div><div class="sk-cmd"></div><div class="sk-over" hidden></div><div class="sk-flash"></div></div></div>`
   const phone = $('.sk-phone'), field = $('.sk-field')
@@ -684,10 +777,10 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
   const fit = () => { const w = +phone.dataset.w, h = w === 844 ? 390 : 375, k = Math.min(1, $('.sk-fit').clientWidth / w); phone.style.width = `${w}px`; phone.style.height = `${h}px`; phone.style.transform = `scale(${k})`; $('.sk-fit').style.height = `${h * k}px` }
   addEventListener('resize', fit)
 
-  const SPOTS = { champion: [27, 63], clerk: [11, 58], warrior: [58, 66], spellblade: [66, 58], mage: [75, 66], summoner: [83, 57], healer: [91, 66] }
+  const SPOTS = { bruiser: [30, 68], champion: [27, 63], clerk: [11, 58], warrior: [58, 66], spellblade: [66, 58], mage: [75, 66], summoner: [83, 57], healer: [91, 66] }
   function build() {
-    field.innerHTML = [...state.foes, ...state.heroes].map(u => `<div class="sk-unit ${u.side}" data-id="${u.id}" style="left:${SPOTS[u.id][0]}%;top:${SPOTS[u.id][1]}%">
-      ${u.side === 'foe' ? `<button class="sk-aim" aria-label="Aim at the ${u.name}">${u.look === 'champion' ? champion : clerk}</button><div class="sk-intent"></div><div class="sk-plate"></div>` : heroine(u.id)}</div>`).join('')
+    field.innerHTML = [...state.foes, ...state.heroes].map(u => `<div class="sk-unit ${u.side}" data-id="${u.id}" style="left:${fight === 'first' && u.side === 'hero' ? 68 : SPOTS[u.id][0]}%;top:${fight === 'first' && u.side === 'hero' ? 67 : SPOTS[u.id][1]}%">
+      ${u.side === 'foe' ? `<button class="sk-aim" aria-label="Aim at the ${u.name}">${figure(u)}</button><div class="sk-intent"></div><div class="sk-plate"></div>` : heroine(u.id)}</div>`).join('')
     field.querySelectorAll('.sk-unit.foe').forEach(el => el.querySelector('.sk-aim').addEventListener('click', () => { if (busy) return; aim = el.dataset.id; draw() }))
   }
   const el = id => field.querySelector(`[data-id="${id}"]`)
@@ -698,16 +791,18 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
     if (who) focus = Math.min(focus, who.focus, S.SPEND_MAX)
     for (const f of v.foes) {
       const node = el(f.id)
+      const look = `${f.shield}${f.hammerIn > 0 && !f.broken}`
+      if (f.look === 'bruiser' && node.dataset.look !== look) { node.dataset.look = look; $('.sk-aim', node).innerHTML = figure(f) }
       node.classList.toggle('broken', !!f.broken && f.hp > 0); node.classList.toggle('gone', f.hp <= 0); node.classList.toggle('aimed', !!who && aim === f.id)
       $('.sk-plate', node).innerHTML = f.hp <= 0 ? '' : `<span class="sk-hp"><i style="width:${100 * f.hp / f.maxHp}%"></i></span><span class="sk-weak"><b class="sk-shield">${f.broken ? 'BROKEN' : f.shield}</b>${f.weak.map(k => f.locked.includes(k) ? '<i class="lock" title="Struck out by a clause">§</i>' : f.known.includes(k) ? `<i title="${k}">${icon(k, 13)}</i>` : '<i title="Not found yet">?</i>').join('')}</span>`
       const i = f.intent
-      $('.sk-intent', node).innerHTML = !i || f.hp <= 0 || f.broken ? '' : `<span class="${i.move === 'hammer' || i.move === 'windup' ? 'hot' : ''}">${i.label}${i.target ? ` ${face(i.target)}` : ''}${f.doubled ? ' ×2' : ''}</span>`
+      $('.sk-intent', node).innerHTML = !i || f.hp <= 0 || f.broken ? '' : `<span class="${['hammer', 'windup', 'lift', 'pose', 'trough'].includes(i.move) ? 'hot' : ''}">${i.label}${i.target ? ` ${face(i.target)}` : ''}${f.doubled ? ' ×2' : ''}</span>`
     }
     for (const h of v.heroes) { const n = el(h.id); n.classList.toggle('kneel', h.hp <= 0); n.classList.toggle('now', who?.id === h.id); n.classList.toggle('brace', !!h.guard || !!h.taunt) }
     const left = v.order.slice(busy ? 0 : v.turn).filter(id => (v.heroes.find(h => h.id === id) ?? v.foes.find(f => f.id === id)).hp > 0)
     const tok = (id, next) => { const f = v.foes.find(x => x.id === id); return `<span class="${f ? 'foe' : 'hero'}${next ? ' next' : ''}${f?.broken > (next ? 1 : 0) ? ' out' : ''}">${face(id)}</span>` }
     $('.sk-ribbon').innerHTML = left.map(id => tok(id, false)).join('') + '<em>next</em>' + (v.nextOrder ?? []).filter(id => (v.heroes.find(h => h.id === id) ?? v.foes.find(f => f.id === id)).hp > 0).map(id => tok(id, true)).join('')
-    $('.sk-cards').innerHTML = v.heroes.map(h => `<button class="sk-card${who?.id === h.id ? ' now' : ''}${menu?.pick ? ' pick' : ''}" data-id="${h.id}" ${menu?.pick && h.hp > 0 ? '' : 'tabindex="-1"'} aria-label="${h.name}, ${h.hp} HP, ${h.sp} SP, ${h.focus} Focus">${face(h.id)}<span class="sk-nums"><b>${h.hp}</b><small>${h.sp}</small></span><span class="sk-hp"><i style="width:${100 * h.hp / h.maxHp}%"></i></span><span class="sk-sp"><i style="width:${100 * h.sp / h.maxSp}%"></i></span><span class="sk-pips">${[0, 1, 2, 3, 4].map(n => `<i class="${n < h.focus ? 'on' : ''}${who?.id === h.id && n < h.focus && n >= h.focus - focus ? ' use' : ''}"></i>`).join('')}</span>${h.dared ? '<u>dared</u>' : h.might ? '<u>Might</u>' : ''}</button>`).join('')
+    $('.sk-cards').innerHTML = v.heroes.map(h => `<button class="sk-card${who?.id === h.id ? ' now' : ''}${menu?.pick ? ' pick' : ''}" data-id="${h.id}" ${menu?.pick && h.hp > 0 ? '' : 'tabindex="-1"'} aria-label="${h.name}, ${h.hp} HP, ${h.sp} SP, ${h.focus} Focus">${face(h.id)}<span class="sk-nums"><b>${h.hp}</b><small>${h.sp}</small></span><span class="sk-hp"><i style="width:${100 * h.hp / h.maxHp}%"></i></span><span class="sk-sp"><i style="width:${100 * h.sp / h.maxSp}%"></i></span><span class="sk-pips${v.crown ? '' : ' none'}">${[0, 1, 2, 3, 4].map(n => `<i class="${n < h.focus ? 'on' : ''}${who?.id === h.id && n < h.focus && n >= h.focus - focus ? ' use' : ''}"></i>`).join('')}</span>${h.dared ? '<u>dared</u>' : h.might ? '<u>Might</u>' : ''}</button>`).join('')
     root.querySelectorAll('.sk-card').forEach(c => c.addEventListener('click', () => { if (menu?.pick && !busy) go({ do: 'skill', skill: menu.pick, target: c.dataset.id, focus }) }))
     commands(who)
     if (state.offer && !busy) offer()
@@ -719,8 +814,9 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
     const f = aim && S.unit(state, aim), known = k => f && f.known.includes(k) && !f.locked.includes(k)
     const crown = state.trueLove === who.id && !state.crownedUsed
     const list = menu?.open ? `<div class="sk-skills">${who.skills.map(id => { const k = S.SKILLS[id]; return `<button data-skill="${id}" ${who.sp < k.sp ? 'disabled' : ''}><b>${k.name}${k.kind ? ` ${icon(k.kind === 'both' ? who.arm : who[k.kind], 12)}${k.kind === 'both' ? icon(who.art, 12) : ''}` : ''}</b><small>${k.text}</small><em>${k.sp}</em></button>` }).join('')}</div>` : menu?.pick ? '<p class="sk-hint">Tap a friend’s card</p>' : ''
-    box.innerHTML = `${list}<div class="sk-focus"><button data-focus aria-label="Focus to spend: ${focus}">Focus ${focus ? '+' + focus : '0'}</button></div>
-      <button class="sk-c${known(who.arm) ? ' good' : ''}" data-do="arm">${icon(who.arm, 20)}<small>${who.arm}</small></button><button class="sk-c${known(who.art) ? ' good' : ''}" data-do="art">${icon(who.art, 20)}<small>${who.art}</small></button><button class="sk-c" data-do="skills" aria-expanded="${!!menu?.open}">Skills</button><button class="sk-c" data-do="guard">Guard</button>${crown ? `<button class="sk-c crown" data-do="crowned" ${who.focus < 3 ? 'disabled' : ''}>Crowned Strike<small>3 Focus</small></button>` : ''}`
+    const arm = `<button class="sk-c${known(who.arm) ? ' good' : ''}" data-do="arm">${icon(who.arm, 20)}<small>${who.arm}</small></button>`, art = `<button class="sk-c${known(who.art) ? ' good' : ''}" data-do="art">${icon(who.art, 20)}<small>${who.art}</small></button>`
+    box.innerHTML = `${list}<div class="sk-focus"${state.crown ? '' : ' hidden'}><button data-focus aria-label="Focus to spend: ${focus}">Focus ${focus ? '+' + focus : '0'}</button></div>
+      ${S.LEAD[who.id] === 'arm' ? arm + art : art + arm}<button class="sk-c" data-do="skills" aria-expanded="${!!menu?.open}">Skills</button><button class="sk-c" data-do="guard">Guard</button>${crown ? `<button class="sk-c crown" data-do="crowned" ${who.focus < 3 ? 'disabled' : ''}>Crowned Strike<small>3 Focus</small></button>` : ''}`
     const act = { arm: () => go({ do: 'attack', kind: who.arm, target: aim, focus }), art: () => go({ do: 'attack', kind: who.art, target: aim, focus }), skills: () => { menu = menu?.open || menu?.pick ? null : { open: true }; draw() }, guard: () => go({ do: 'guard', focus: 0 }), crowned: () => go({ do: 'crowned', target: aim }) }
     box.querySelectorAll('[data-do]').forEach(b => slide(b, b.dataset.do === 'arm' || b.dataset.do === 'art', act[b.dataset.do]))
     box.querySelectorAll('[data-skill]').forEach(b => slide(b, true, () => { const id = b.dataset.skill, k = S.SKILLS[id]; if (k.to === 'ally') { menu = { pick: id }; draw() } else go({ do: 'skill', skill: id, target: k.to === 'foe' ? aim : undefined, focus }) }))
@@ -772,12 +868,13 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
         if (e.with !== 'crown' && f.weak.includes(e.with) && !f.known.includes(e.with)) f.known.push(e.with)
         pop(e.id, e.amount, e.broken ? 'huge' : e.weak ? 'weak' : ''); jolt(el(e.id), 'shake', 260)
         if (e.weak) tone(980, 260, 'triangle'); else tone(150, 110, 'square', 0.07, 70)
-        if (e.broken && e.amount > 700 && !burst++) say(line('burst')); else if (!e.broken && !burst) say(line(e.weak ? 'weak' : 'plain'))
+        if (e.broken && e.amount > 700 && !burst++) say(line('burst')); else if (!e.broken && !burst) say(fight === 'first' ? (e.weak ? line('plank', f.shield) : e.broken ? null : line('miss')) : line(e.weak ? 'weak' : 'plain'))
         draw(); await wait(e.with === 'crown' ? 700 : 230)
         phone.classList.remove('crowning')
+        if (!e.broken) await lesson(e.weak ? 'weak' : 'miss')
       }
       else if (e.kind === 'break') {
-        const f = V(e.id); f.broken = 2; f.shield = 0; f.intent = null; draw(); pop(e.id, 'BREAK', 'break'); say(line(e.id === 'champion' ? 'breakChampion' : 'breakClerk'))
+        const f = V(e.id); f.broken = 2; f.shield = 0; f.intent = null; draw(); pop(e.id, 'BREAK', 'break'); say(line(e.id === 'champion' ? 'breakChampion' : e.id === 'clerk' ? 'breakClerk' : f.hammerIn > 0 ? 'breakBruiser' : 'breakLate')); f.hammerIn = 0
         tone(1800, 400, 'sawtooth', 0.06, 300); tone(90, 500, 'square', 0.1, 40); if (!calm) { phone.classList.add('stopped'); await wait(420); phone.classList.remove('stopped') } await wait(480)
       }
       else if (e.kind === 'struck') { const f = V(e.id); f.locked = e.what ? f.locked.filter(k => k !== e.what) : []; pop(e.id, e.what ? 'clause struck' : 'clauses void', 'note'); draw(); await wait(350) }
@@ -785,42 +882,63 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
       else if (e.kind === 'heal') { const h = V(e.id); h.hp += e.amount; pop(e.id, `+${e.amount}`, 'heal'); tone(520, 220); draw(); await wait(160) }
       else if (e.kind === 'pep') { V(e.id).focus = Math.min(5, V(e.id).focus + e.n); pop(e.id, `+${e.n} Focus`, 'note'); say('A pep talk. Mostly it was about somebody’s hair.'); draw(); await wait(380) }
       else if (e.kind === 'delay') { pop(e.id, 'to the back', 'note'); await wait(300) }
-      else if (e.kind === 'move') { jolt(el(e.id), 'lungef', 420); say(line(e.move)); await wait(e.move === 'windup' || e.move === 'draft' ? 900 : 260) }
+      else if (e.kind === 'move') { jolt(el(e.id), 'lungef', 420); say(line(e.move)); if (e.move === 'lift') { V(e.id).hammerIn = 3; draw(); tone(140, 900, 'sawtooth', 0.05, 420) } await wait(['windup', 'draft', 'lift', 'pose'].includes(e.move) ? 1000 : 260); if (e.move === 'lift') await lesson('lift') }
       else if (e.kind === 'hurt') { const h = V(e.id); h.hp = Math.max(0, h.hp - e.amount); pop(e.id, e.amount, 'ouch'); jolt(el(e.id), 'shake', 260); tone(110, 160, 'square', 0.08, 60); draw(); await wait(200) }
       else if (e.kind === 'kneel') { say(line('kneel')); draw(); await wait(500) }
       else if (e.kind === 'dare') { const h = V(e.id); h.dared = 2; h.focus = Math.min(5, h.focus + 1); pop(e.id, '+1 Focus', 'note'); draw(); await wait(700) }
+      else if (e.kind === 'arrive') { view.crown = true; for (const h of view.heroes) h.focus = 1; say(line('arrive')); tone(660, 1400, 'sine', 0.18); tone(990, 1400, 'sine', 0.08); draw(); await wait(900); await lesson('arrive') }
       else if (e.kind === 'clause') { V(e.id).locked.push(e.what); draw(); await wait(300) }
       else if (e.kind === 'guest') { say(line('guest')); await wait(450) }
       else if (e.kind === 'signed') { for (const h of view.heroes) if (h.hp > 0) h.focus = Math.min(5, h.focus + 2); say(line('signed')); draw(); await wait(900) }
       else if (e.kind === 'refused') { if (e.id) { V(e.id).focus = Math.min(5, V(e.id).focus + 1); pop(e.id, '+1 Focus', 'note'); say(line('refused')) } draw(); await wait(1300) }
-      else if (e.kind === 'round') { for (const f of view.foes) { const g = after.foes.find(x => x.id === f.id); f.intent = null; if (e.n === after.round) Object.assign(f, { broken: g.broken, shield: g.shield }) } if (e.n > 1) say(line('round')); draw(); await wait(150) }
+      else if (e.kind === 'round') { for (const f of view.foes) { const g = after.foes.find(x => x.id === f.id); f.intent = null; if (e.n === after.round) Object.assign(f, { broken: g.broken, shield: g.shield }) } if (e.n > 1 && fight === 'boss') say(line('round')); draw(); await wait(150) }
       else if (e.kind === 'beaten') { V(e.id).hp = 0; draw(); await wait(500) }
     }
     state = after; view = state; busy = false
     draw()
     if (state.over) end()
+    else if (fight === 'first' && state.foes[0].broken) say(line('now'))
   }
 
   function end() {
-    const over = $('.sk-over'), won = state.over === 'won'
-    say(line(state.over)); tone(won ? 660 : 200, 700, 'triangle')
+    const over = $('.sk-over'), won = state.over === 'won', first = fight === 'first'
+    if (!won) losses++
+    say(line(first ? (won ? 'wonFirst' : 'lostFirst') : state.over)); tone(won ? 660 : 200, 700, 'triangle')
+    const hint = first && !won ? SAY[state.foes[0].known.length ? 'hint1' : 'hint0'][0] : ''
+    const text = first
+      ? won ? `Round ${state.round}. Her street’s her own again, and you two should probably be introduced.` : 'The orc carries her home, puts the kettle on, and leaves a note: “Good arm! Again tomorrow?”'
+      : won ? `Round ${state.round}, ${state.heroes.filter(S.up).length} still standing. The Champion’s buying.` : 'You wake up at the inn. There’s an invoice under the door: “Carrying, five. Compliments, eleven.”'
     over.hidden = false
-    over.innerHTML = `<div class="sk-paper"><b>${won ? 'The bridge is open' : 'She wins this one'}</b><p>${won ? `Round ${state.round}, ${state.heroes.filter(S.up).length} still standing. The Champion’s buying.` : 'You wake up at the inn. There’s an invoice under the door: “Carrying, five. Compliments, eleven.”'}</p><div><button data-re>${won ? 'Again' : 'Again, same bridge'}</button></div></div>`
+    over.innerHTML = `<div class="sk-paper"><b>${won ? (first ? 'Won, and wet' : 'The bridge is open') : 'She wins this one'}</b><p>${text}</p>${hint ? `<small>${hint}</small>` : ''}<div>${first && won ? '<button data-on>On to the boss</button>' : ''}<button data-re>${won ? 'Again' : 'Again, right now'}</button></div></div>`
     $('[data-re]').addEventListener('click', fresh)
+    $('[data-on]')?.addEventListener('click', () => choose('boss'))
   }
 
   function fresh() {
     if (busy) return
-    state = S.start({ fight: 'boss', seed: (Date.now() % 100000) + 1 }); view = state; focus = 0; menu = null; aim = 'clerk'
+    state = S.start({ fight, hero, seed: (Date.now() % 100000) + 1, again: fight === 'first' && losses > 0 }); view = state; focus = 0; menu = null; aim = fight === 'first' ? 'bruiser' : 'clerk'
     $('.sk-over').hidden = true
-    build(); say('Tuesday, then. One bridge, one orc, and one woman with a great deal of paper.'); draw()
+    phone.classList.toggle('street', fight === 'first')
+    build()
+    say(fight === 'boss' ? 'Tuesday, then. One bridge, one orc, and one woman with a great deal of paper.'
+      : losses ? 'Again, then. This time you were there from the start.' : 'She was only a customer, until she took the pub’s door off. She liked the door. She kept it.')
+    draw()
   }
+  function choose(next) {
+    if (busy) return
+    fight = next; losses = 0; taught.clear()
+    root.querySelectorAll('[data-fight]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fight === fight))
+    $('.sk-who').innerHTML = fight === 'first' ? Object.keys(S.HERO).map(id => `<button data-hero="${id}" aria-pressed="${id === hero}" aria-label="${S.HERO[id].name}" title="${S.HERO[id].name}">${face(id)}</button>`).join('') : ''
+    root.querySelectorAll('[data-hero]').forEach(b => b.addEventListener('click', () => { if (busy) return; hero = b.dataset.hero; choose('first') }))
+    fresh()
+  }
+  root.querySelectorAll('[data-fight]').forEach(b => b.addEventListener('click', () => choose(b.dataset.fight)))
   $('[data-again]').addEventListener('click', fresh)
   const toggle = (sel, fn) => $(sel).addEventListener('click', e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); fn(on) })
   toggle('[data-speed]', on => { speed = on ? 2 : 1 })
   toggle('[data-sound]', on => { sound = on; if (on) tone(660, 200, 'triangle') })
   toggle('[data-size]', on => { phone.dataset.w = on ? 667 : 844; fit() })
-  fit(); fresh()
+  fit(); choose('first')
   globalThis.sketchDebug = { get state() { return state }, get busy() { return busy }, go }
 })()
 </script>
