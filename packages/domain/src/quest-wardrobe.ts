@@ -2,14 +2,14 @@ import { isRetiredQuestArt, QUEST_OUTFITS, type QuestOutfit, type StandardArt } 
 
 export const QUEST_WARDROBE_INDEX = 'wardrobe/index.json'
 export const WARDROBE_BOARDS = ['uma', 'gen', 'hsr', 'wuwa', 'zzz'] as const
-export const WARDROBE_ROLES = ['uma', 'human', 'elf', 'devil', 'angel'] as const
 export type WardrobeBoard = typeof WARDROBE_BOARDS[number]
 export type WardrobeActor = { id: string; name: string; board: WardrobeBoard; looks: Record<QuestOutfit, StandardArt> }
 export type WardrobeIndex = { schema: 1; kind: 'quest-wardrobe'; rankerRevision: number; actors: WardrobeActor[] }
 
 const id = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const digest = /^[a-f0-9]{64}$/
-const sourcePath = /^uma-quest\/(?:uma|human|elf|devil|angel)\/base-art\/images\/[a-z0-9-]+\.([a-f0-9]{16})\.(png|webp)$/
+// The four older folder names stay readable: the live index records where its pictures came from.
+const sourcePath = /^uma-quest\/(?:uma|gen|hsr|wuwa|zzz|human|elf|devil|angel)\/base-art\/images\/[a-z0-9-]+\.([a-f0-9]{16})\.(png|webp)$/
 const invalid = () => { throw new Error('Invalid Quest wardrobe catalog') }
 const count = (value: unknown, max: number): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value > 0 && value <= max

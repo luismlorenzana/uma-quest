@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util'
 import domain from '../../packages/domain/dist/cjs/quest-wardrobe.js'
 import questArt from '../../packages/domain/dist/cjs/quest-art.js'
 
-const { WARDROBE_BOARDS, WARDROBE_ROLES, QUEST_WARDROBE_INDEX, parseWardrobeIndex } = domain
+const { WARDROBE_BOARDS, QUEST_WARDROBE_INDEX, parseWardrobeIndex } = domain
 const { questOutfit, concordArtFile } = questArt
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const fail = message => { throw new Error(message) }
@@ -33,7 +33,7 @@ async function source(owner, filename, kind) {
   catalogs[path] = { generation, sha256: sha(bytes), bytes: bytes.length }
   return value.assets
 }
-const roles = new Map((await Promise.all(WARDROBE_ROLES.map(role => source(role, 'index.json', 'uma-art-catalog'))))
+const sources = new Map((await Promise.all(WARDROBE_BOARDS.map(board => source(board, 'index.json', 'uma-art-catalog'))))
   .flat().map(row => ['character-art/' + row.path, row]))
 const boards = new Map(await Promise.all(WARDROBE_BOARDS.map(async board =>
   [board, new Map((await source(board, 'board-index.json', 'uma-franchise-art-catalog'))
@@ -43,18 +43,18 @@ const actors = new Map()
 const exact = (asset, slot) => asset && asset.actorId === slot.actor && asset.sha256 === slot.sha256
   && asset.bytes === slot.bytes && asset.width === slot.width && asset.height === slot.height
 for (const slot of evidence.slots) {
-  const role = roles.get(slot.path)
+  const row = sources.get(slot.path)
   const board = boards.get(slot.board)?.get(slot.path)
   const copy = copies.get(slot.sha256)
-  if (!questOutfit(slot.outfit) || seen.has(slot.sha256) || !exact(role, slot) || !exact(board, slot)) {
+  if (!questOutfit(slot.outfit) || seen.has(slot.sha256) || !exact(row, slot) || !exact(board, slot)) {
     fail('Standard source, board and slot evidence disagree for ' + slot.actor)
   }
-  const art = { path: role.path, sha256: slot.sha256, bytes: slot.bytes, width: slot.width, height: slot.height }
+  const art = { path: row.path, sha256: slot.sha256, bytes: slot.bytes, width: slot.width, height: slot.height }
   if (!copy || copy.path !== concordArtFile(art).path || !/^\d+$/.test(copy.generation)) fail('Missing verified Quest copy for ' + slot.actor)
-  const row = actors.get(slot.actor) ?? { id: slot.actor, name: role.name, board: slot.board, looks: {} }
-  if (row.board !== slot.board || row.name !== role.name || Object.hasOwn(row.looks, slot.outfit)) fail('Conflicting wardrobe row ' + slot.actor)
-  row.looks[slot.outfit] = art
-  actors.set(slot.actor, row)
+  const actor = actors.get(slot.actor) ?? { id: slot.actor, name: row.name, board: slot.board, looks: {} }
+  if (actor.board !== slot.board || actor.name !== row.name || Object.hasOwn(actor.looks, slot.outfit)) fail('Conflicting wardrobe row ' + slot.actor)
+  actor.looks[slot.outfit] = art
+  actors.set(slot.actor, actor)
   seen.add(slot.sha256)
 }
 if (actors.size !== evidence.actors) fail('Incomplete signed wardrobe cohort')
