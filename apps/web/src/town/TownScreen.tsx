@@ -136,14 +136,20 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
     if (here && !here.run && here.at !== TOWN.id) void changeSave((s) => withPartyAt(s, here.id, TOWN.id))
     const square = TOWN.markers.find(mark => mark.kind === 'chapter') ?? marker
     const visitors = waiting.filter(row => !FOLK_IDS.includes(row.outfitId)).slice(0, 8)
-    const build = () => e.loadTown(TOWN, spawn, [
+    let townBuilt = false
+    const folkSources = new Map<number, import('@luismlorenzana/uma-stage').ActorSource>()
+    const build = () => {
+      e.loadTown(TOWN, spawn, [
       ...entry.folk.map((f, i) => ({
         outfitId: f.outfitId, source: standInSet(i + 2),
         ...('stand' in f ? { stand: f.stand } : { route: TOWN.paths.find((p) => p.id === f.path)!.points }),
       })),
       ...visitors.map((row, i) => ({ outfitId: row.outfitId, source: standInSet(i + 4),
         stand: { x: square.x + (i % 4) - 1, z: square.z + Math.floor(i / 4) + 1 } })),
-    ])
+      ])
+      townBuilt = true
+      for (const [id, source] of folkSources) e.setFolkSource(id, source)
+    }
     // Its region's town kit (Q38, Q23): the town builds once, on the kit if its page arrives within 2.5 s (it's in the
     // install, so it usually does), else on the stand-in.
     void townKitWithin(entry.kit, 2500).then((kit) => {
@@ -170,7 +176,11 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
     for (const id of [...FOLK_IDS, ...visitors.map(row => row.outfitId)]) {
       void loadTownLook(TOWN.id, id).then(async source => {
         const current = source ?? await BATCH_SETS.hold(id)
-        if (live && current) e.setFolkSource(id, { set: current.set, pages: current.pages })
+        if (live && current) {
+          const display = { set: current.set, pages: current.pages }
+          folkSources.set(id, display)
+          if (townBuilt) e.setFolkSource(id, display)
+        }
       }).catch(() => undefined)
     }
     // A scene the chapter plays on arrival (the closing, R16).

@@ -5,7 +5,7 @@ import type { Bubble, Scene } from '@quest/domain'
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { type StageEngine, type StageLayout } from '@luismlorenzana/uma-stage'
 import { BUBBLE_ATLAS, bubbleFrame } from './bubbles'
-import { DialoguePortrait } from '../presentation/DialoguePortrait'
+import { DialoguePortrait, resolvePortraitResponse } from '../presentation/DialoguePortrait'
 import { castInfo, castPortrait, type CastInfo } from './cast'
 import { NARRATOR, playScene, type SceneUi } from './runner'
 
@@ -33,7 +33,7 @@ export function useScenes(engine: RefObject<StageEngine | null>, layout: StageLa
       line: (speaker, text, expression, preload) => new Promise<void>((done) => {
         const id = ++key.current
         setLine({ id, speaker, text, info: null })
-        if (speaker !== NARRATOR) void castInfo(speaker, 'dialogue', expression).then(info => setLine(current => current?.id === id ? { ...current, info } : current))
+        if (speaker !== NARRATOR) void castInfo(speaker, 'dialogue', expression).then(info => setLine(current => resolvePortraitResponse(current, id, info)))
         if (preload) void castPortrait(preload.speaker, 'dialogue', preload.expression)
         next.current = () => { setLine(null); done() }
       }),
