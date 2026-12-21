@@ -13,6 +13,8 @@ import { CanonJournal } from './CanonJournal'
 import { CrownwheelView } from './CrownwheelView'
 import { dateMemoryRef } from './date-memory'
 import { Expedition } from './Elarion'
+import { HeroinesView } from './HeroinesView'
+import { KingdomView } from './KingdomView'
 import { openFlintmere } from './fixture-releases'
 import { readCampaignRelease, readCanonCampaign } from './pack'
 import { adoptRelease, editCrownbearer, loadCanonProfile, loadProfile, saveExpeditionAction, startCanonProfile } from './save'
@@ -47,6 +49,41 @@ const identity = crownbearerIdentity(' Rowan ', 'she')
 const pointer = (selected: unknown) => JSON.stringify({ schema: 1, selected })
 
 describe('the canon player family', () => {
+  it('offers a ready first introduction and reveals her dates only after meeting her', () => {
+    const authored = { ...input, kingdom: { id: 'sister-kingdom', routes: { 'river-plan': { act: 1 as const } } } }
+    let campaign = newCampaign(authored)
+    const act = (command: Command) => { campaign = applyCommand(authored, campaign, command, campaign.revision) }
+    act({ kind: 'next' })
+    act({ kind: 'choose', id: 'cup', option: 'wait' })
+    act({ kind: 'next' })
+    act({ kind: 'select-district', district: 'river' })
+    expect(readyChapters(authored, campaign)).toContain('river-plan')
+    const send = () => {}
+    const book = (selected?: string) => renderToStaticMarkup(<HeroinesView input={authored} campaign={campaign}
+      district="river" selected={selected} select={send} send={send} openChapter={send} openDates={send} />)
+    const wheel = () => renderToStaticMarkup(<CrownwheelView input={authored} campaign={campaign} actor="fern" send={send} />)
+    const itinerary = renderToStaticMarkup(<KingdomView input={authored} campaign={campaign} refreshing={false}
+      refresh={send} open={send} openMap={send} />)
+    expect(itinerary).toContain(sceneOf(authored, 'river-plan').name)
+    expect(itinerary).toContain('District map')
+    expect(book('fern')).toContain('Meet Fern')
+    expect(book('fern')).not.toContain('Vow 0/100')
+    expect(wheel()).not.toContain('aria-label="Book ')
+
+    act({ kind: 'chapter', id: 'river-plan' })
+    while (campaign.scene) {
+      const line = resolveDialogue(sceneOf(authored, campaign.scene).steps, campaign.choices)[campaign.cursor]!
+      if ('choice' in line) act({ kind: 'choose', id: line.choice, option: line.options[0]!.id })
+      else act({ kind: 'next' })
+    }
+    expect(book()).not.toContain('Meet Fern')
+    expect(book('fern')).toContain('Vow 0/100')
+    expect(book('fern')).toContain('>Dates</button>')
+    expect(wheel()).toContain('aria-label="Book ')
+  })
+
+
+
   it('requires the exact current authored opening and persists a single fresh identity before entering it', async () => {
     const source = contentSource()
     const old = await openFlintmere('canon-start')

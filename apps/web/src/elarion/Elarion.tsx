@@ -2,9 +2,9 @@
 import { useAuth } from '@luismlorenzana/uma-kit/auth'
 import { TurnedStage, type StageLayout } from '@luismlorenzana/uma-stage'
 import {
-  advancingDate, availableDistricts, kingdomOf, battleFor, campaignPosition, canEditLoadouts, canStart, COMPANY_IDS, currentEncounter, contactsOf, districtChapters, districtLedger, districtMap, districtOutcome, districtRoster, formationOf, GIFT_LABEL, PROJECT_IDS,
-  rosterSeason, sameContent, sceneArt, sceneOf, TECHNIQUE_LABEL, TECHNIQUES, usesFord, wardrobeLook, WEAPON_LABEL, WEAPONS, type Campaign, type CampaignInput, type Command,
-  type District as DistrictData, type EncounterChapter, type Technique, type Weapon, type WorldEvidence,
+  advancingDate, availableDistricts, kingdomOf, battleFor, campaignPosition, canStart, COMPANY_IDS, currentEncounter, contactsOf, districtChapters, districtLedger, districtMap, districtOutcome, formationOf, PROJECT_IDS,
+  sameContent, sceneArt, sceneOf, usesFord, type Campaign, type CampaignInput, type Command,
+  type District as DistrictData, type EncounterChapter, type WorldEvidence,
 } from '@quest/domain/elarion'
 import { useEffect, useRef, useState } from 'react'
 import { ArtView, ElarionPresentation } from './ArtView'
@@ -13,7 +13,7 @@ import { BattleView } from './BattleView'
 import { Conversation } from './Conversation'
 import { CrownwheelView } from './CrownwheelView'
 import { dateMemoryRef } from './date-memory'
-import { ContactCard, ContactConversation, FormationPicker } from './ContactsView'
+import { ContactConversation, FormationPicker } from './ContactsView'
 import { CanonEntry, type ExpeditionSession } from './CanonEntry'
 import { CanonMenu } from './CanonMenu'
 import { useCanonSaveSync } from './CanonSettings'
@@ -21,6 +21,7 @@ import { Crownbearer } from './Crownbearer'
 import { adoptRelease, readWorldEvidence, saveExpeditionAction } from './save'
 import { isCanonRelease, readCampaignRelease, readCanonCampaign } from './pack'
 import { KingdomView } from './KingdomView'
+import { HeroinesView } from './HeroinesView'
 import './elarion.css'
 
 export default function Elarion() {
@@ -68,6 +69,7 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
   })
   const [venue, setVenue] = useState<string>()
   const [dateActor, setDateActor] = useState<string>()
+  const [selectedHeroine, selectHeroine] = useState<string>()
   const [mapFocus, setMapFocus] = useState(() => {
     const active = session.profile.campaign.sister?.contacts?.active
     return active ? contactsOf(session.release.input)[active.contact]?.place : lastDateReturn(session)?.place
@@ -139,8 +141,9 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
       return
     }
     setPage(kingdom ? 'kingdom' : 'map')
-    if (!kingdom && position.district === canon?.hub.district && !campaign.chapter) {
-      const first = availableDistricts(input, campaign).find(id => id !== canon.hub.district)
+    if (position.district === canon?.hub.district && !campaign.chapter) {
+      const eligible = availableDistricts(input, campaign)
+      const first = lead && eligible.includes(lead.district) ? lead.district : eligible.find(id => id !== canon.hub.district)
       if (first) send({ kind: 'select-district', district: first })
     }
   }
@@ -225,19 +228,17 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
             {!campaign.chapter && <button type="button" className="e-button" onClick={() => void checkChapters()}>Check for chapters</button>}
           </div>
         </section> : (page === 'wheel' || !!campaign.sister && advancingDate(campaign.sister.wheel)) ? <CrownwheelView {...panel} venue={venue} actor={dateActor} from={mapFocus}
+          backToHeroine={dateActor && dateActor === selectedHeroine ? () => setPage('party') : undefined}
           loadReplay={async (outcome, i) => {
             const ref = dateMemoryRef(profile, outcome, i)
             return sameContent(ref, session.release.ref) ? session.release : readCampaignRelease(ref)
           }} />
         : page === 'kingdom' && kingdom ? <KingdomView {...panel} evidence={evidence}
-          open={id => { setPage('campaign'); send({ kind: 'chapter', id }) }}
+          open={id => send({ kind: 'chapter', id })} openMap={() => setPage('map')}
           refresh={() => refreshEvidence(n => n + 1)} refreshing={refreshing} />
         : page === 'map' ? map()
-        : page === 'party' ? <>
-          <Party {...panel} district={position.district} />
-          {Object.entries(contactsOf(input)).filter(([, contact]) => contact.district === position.district).map(([id, contact]) =>
-            <ContactCard key={id} {...panel} id={id} contact={contact} openDates={openCalendar} />)}
-        </>
+        : page === 'party' ? <HeroinesView {...panel} district={position.district} selected={selectedHeroine}
+          select={selectHeroine} openChapter={id => send({ kind: 'chapter', id })} openDates={openCalendar} />
         : campaign.sister && (campaign.phase === 'chapters' || campaign.phase === 'complete') ? <>
           {map()}
           {campaign.phase === 'complete' && <p className="e-place-tag">{district.completion.name}</p>}
@@ -299,31 +300,6 @@ function ChapterPicker({ input, campaign, send }: PanelProps) {
           .map(need => input.districts[input.chapters[need]!.district]!.name).filter((name, index, names) => names.indexOf(name) === index).join(' and ')}</p>}
     </section>)}
   </section>
-}
-
-function Party({ input, campaign, send, district }: PanelProps & { district: string }) {
-  const editable = canEditLoadouts(input, campaign)
-  return <section><h2>Heroines</h2><div className="e-party-loadout">
-    {!districtRoster(input, campaign, district).length && <p>Meet the fives on the road.</p>}
-    {districtRoster(input, campaign, district).map(a => {
-      const loadout = campaign.loadouts[a.id] ?? a
-      const bond = campaign.sister?.bonds[a.id]
-      const look = wardrobeLook(input.presentation, a.id, undefined, rosterSeason(campaign))
-      const route = input.schema === 2 && Object.values(input.crownwheel.dates).find(entry => input.seats[entry.seat]?.actor === a.id)
-      return <section key={a.id} className="e-panel">
-        <ArtView binding={look.portrait} backup={look.portraitBackup} className="e-portrait" fallback />
-        <h3>{a.name}</h3><p className="e-muted">{GIFT_LABEL[a.gift]}</p>
-        {campaign.sister && <p>Vow {bond?.vow ?? 0}/100{bond && ' · Rank ' + bond.rank}</p>}
-        {bond && route && <p className="e-muted">{route.perks[bond.rank - 1]}</p>}
-        <label>Weapon<select className="e-button" disabled={!editable} value={loadout.weapon} onChange={event => send({ kind: 'loadout', id: a.id, loadout: { weapon: event.currentTarget.value as Weapon, technique: loadout.technique } })}>
-          {WEAPONS.map(weapon => <option key={weapon} value={weapon}>{WEAPON_LABEL[weapon]}</option>)}
-        </select></label>
-        <label>Technique<select className="e-button" disabled={!editable} value={loadout.technique} onChange={event => send({ kind: 'loadout', id: a.id, loadout: { weapon: loadout.weapon, technique: event.currentTarget.value as Technique } })}>
-          {TECHNIQUES.map(technique => <option key={technique} value={technique}>{TECHNIQUE_LABEL[technique]}</option>)}
-        </select></label>
-      </section>
-    })}
-  </div></section>
 }
 
 function District({ input, campaign, district }: PanelProps & { district: DistrictData }) {

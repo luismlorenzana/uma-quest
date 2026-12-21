@@ -7,8 +7,8 @@ import { Conversation } from './Conversation'
 
 type Panel = { input: CampaignInput; campaign: Campaign; send: (command: Command) => void }
 
-export function ContactCard({ input, campaign, send, id, contact, openDates }: Panel & {
-  id: string; contact: Contact; openDates?: (actor: string) => void
+export function ContactCard({ input, campaign, send, id, contact, openDates, showIdentity = true }: Panel & {
+  id: string; contact: Contact; openDates?: (actor: string) => void; showIdentity?: boolean
 }) {
   const actor = contactActor(input, contact)
   const look = wardrobeLook(input.presentation, actor.id, undefined, rosterSeason(campaign))
@@ -27,9 +27,10 @@ export function ContactCard({ input, campaign, send, id, contact, openDates }: P
     .some(route => 'contact' in route.consent && route.consent.contact === id)
   return <section className="e-panel e-contact" aria-label={actor.name}>
     <div className="e-contact-name">
-      <ArtView binding={look.portrait} backup={look.portraitBackup} className="e-portrait" fallback />
+      {showIdentity && (input.schema !== 2 || !input.canon || record?.introduction?.outcome === 'read') &&
+        <ArtView binding={look.portrait} backup={look.portraitBackup} className="e-portrait" fallback />}
       <div>
-        <h4>{actor.name}</h4>
+        {showIdentity && <h4>{actor.name}</h4>}
         {recruited(campaign, id) ? <p>Recruited · Friendship {friendship(campaign, id, contact)}</p>
           : record?.recruitment?.outcome === 'declined' ? <p>Recruitment declined</p> : null}
         {courting ? <p>Courting</p> : record?.courtship?.outcome === 'declined' ? <p>Courtship declined</p> : null}
@@ -44,7 +45,7 @@ export function ContactCard({ input, campaign, send, id, contact, openDates }: P
       {goal.missing.length > 0 && <p>Complete {goal.missing.map(chapterName).join(', ')}</p>}
       {goal.friendshipNeeded > 0 && <p>{goal.friendshipNeeded} more friendship {goal.friendshipNeeded === 1 ? 'visit' : 'visits'}</p>}
     </div>)}
-    {hasDate && openDates && <button className="e-button" type="button" onClick={() => openDates(actor.id)}>Dates</button>}
+    {hasDate && openDates && (input.schema !== 2 || !input.canon || record?.introduction?.outcome === 'read') && <button className="e-button" type="button" onClick={() => openDates(actor.id)}>Dates</button>}
   </section>
 }
 
