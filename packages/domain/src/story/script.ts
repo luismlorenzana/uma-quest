@@ -120,7 +120,7 @@ function step(value: unknown, path: string): Step {
   const kind = (value as { kind?: unknown } | null)?.kind
   switch (kind) {
     case 'line': {
-      const o = object(value, path, ['kind', 'speaker', 'text', 'expression'])
+      const o = object(value, path, ['kind', 'speaker', 'text'], ['expression'])
       const expression = o.expression === undefined ? undefined : text(o.expression, path + '.expression', 64)
       if (expression && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(expression)) throw new ScriptParseError(path, 'invalid expression ID')
       return { kind, speaker: outfit(o.speaker, path + '.speaker'), text: text(o.text, path + '.text', LINE_MAX),
