@@ -9,6 +9,9 @@ import { ApiError } from '../api/client'
 import { recoverCanonProfile, syncCanonProfile, type CanonCloud } from './canon-cloud'
 import { Conversation, ConversationReplay } from './Conversation'
 import { BattleView } from './BattleView'
+import { CanonJournal } from './CanonJournal'
+import { CrownwheelView } from './CrownwheelView'
+import { dateMemoryRef } from './date-memory'
 import { Expedition } from './Elarion'
 import { openFlintmere } from './fixture-releases'
 import { readCampaignRelease, readCanonCampaign } from './pack'
@@ -189,6 +192,70 @@ describe('the canon player family', () => {
     const retained = await recoverCanonProfile('canon-cloud-original', remote, source.client)
     expect(retained?.campaign).toEqual(diverted.campaign)
     expect(envelope.snapshot?.campaign).toEqual(choice.campaign)
+  })
+
+  it('books from the visible place, returns there after travel, and keeps the date on its original journal pin', async () => {
+    const source = contentSource()
+    const ref = source.stage('market-date-booking', input)
+    source.objects.set(ELARION_CANON_POINTER, pointer(ref))
+    const account = 'canon-booking'
+    const { profile: initial, release } = await startCanonProfile(account, ref, identity, source.client)
+    let profile = initial
+    const act = async (command: Command, allowed = true) => {
+      const before = profile.campaign.revision
+      profile = await saveExpeditionAction(profile, release, command)
+      expect(profile.campaign.revision, command.kind).toBe(before + Number(allowed))
+    }
+    await act({ kind: 'next' })
+    await act({ kind: 'choose', id: 'cup', option: 'hold' })
+    await act({ kind: 'next' })
+    await act({ kind: 'select-district', district: 'river' })
+    await act({ kind: 'chapter', id: 'river-plan' })
+    while (profile.campaign.scene) {
+      const beat = resolveDialogue(sceneOf(input, profile.campaign.scene).steps, profile.campaign.choices)[profile.campaign.cursor]!
+      if ('choice' in beat) await act({ kind: 'choose', id: beat.choice, option: beat.options[0]!.id })
+      else await act({ kind: 'next' })
+    }
+    await act({ kind: 'select-district', district })
+    await act({ kind: 'visit-hub', place: 'inn' })
+    const book = { kind: 'book-date', date: 'fern', venue: 'hub' } as const
+    await act(book, false)
+    await act({ kind: 'next-rest' })
+    await act({ ...book, from: 'missing-place' }, false)
+    const page = renderToStaticMarkup(<CrownwheelView input={input} campaign={profile.campaign} venue="hub" send={() => {}} />)
+    expect(page).toMatch(/aria-label="Book [^"]+"[^>]*>Book<\/button>/)
+    await act(book)
+    expect(profile.campaign.sister?.wheel.booking?.origin).toEqual({ district, place: 'inn' })
+    await act({ kind: 'decline-date' })
+    expect(profile.campaign.sister?.wheel.day).toBe(6)
+    const journal = renderToStaticMarkup(<CanonJournal profile={profile} release={release} />)
+    expect(journal).not.toContain('Invitation declined')
+
+    await act({ ...book, from: 'road' })
+    await act({ kind: 'select-district', district: 'river' })
+    const pending = (await loadCanonProfile(account))!
+    expect(pending.campaign.sister?.wheel.booking).toMatchObject({ phase: 'booked', origin: { district, place: 'road' } })
+    expect(renderToStaticMarkup(<MemoryRouter><Expedition session={{ profile: pending, release }} update={() => {}} /></MemoryRouter>))
+      .toContain('>Meet</button>')
+    const prior = pending.campaign
+    await act({ kind: 'attend-date' })
+    await act({ kind: 'date-next' })
+    await act({ kind: 'stay-the-night' })
+    await act({ kind: 'date-next' })
+    const saved = (await loadCanonProfile(account))!
+    const outcome = saved.campaign.sister!.wheel.history.at(-1)!
+    expect(saved.campaign.sister).toMatchObject({ district, hubPlace: 'road', wheel: { day: 7, booking: null } })
+    expect(saved.campaign.sister?.ledgers).toEqual(prior.sister?.ledgers)
+    expect(saved.campaign.read).toEqual(prior.read)
+    expect(outcome).toMatchObject({ result: 'completed', origin: { district, place: 'road' } })
+    await act({ kind: 'date-next' }, false)
+
+    const newer = source.stage('market-date-next', { ...input, name: 'The Market Opens' }, ref, 'append-only-v1')
+    source.objects.set(ELARION_CANON_POINTER, pointer(newer))
+    const candidate = await readCanonCampaign(source.client)
+    const resumed = await adoptRelease(saved, release, candidate)
+    expect(dateMemoryRef(resumed, outcome, 1)).toEqual(ref)
+    expect(renderToStaticMarkup(<CanonJournal profile={resumed} release={candidate} />)).toContain('Date completed')
   })
 
   it('substitutes the approved token forms without expanding tokens inside a player name', () => {

@@ -1,5 +1,5 @@
 import {
-  completedKingdom, districtChapters, finaleProgress, kingdomOf, sceneOf, type Campaign, type CampaignInput, type WorldEvidence,
+  completedKingdom, districtChapters, finaleProgress, kingdomOf, relationshipOf, sceneOf, type Campaign, type CampaignInput, type WorldEvidence,
 } from '@quest/domain/elarion'
 
 export function KingdomView({ input, campaign, evidence, refresh, refreshing, open }: {
@@ -14,7 +14,7 @@ export function KingdomView({ input, campaign, evidence, refresh, refreshing, op
   const progress = completedKingdom(input, campaign)!
   const route = districtChapters(input, campaign, evidence)
     .map(id => ({ id, chapter: input.chapters[id]!, site: kingdom.routes[id] }))
-    .filter(row => row.site && row.site.act > 1)
+    .filter(({ id, site }) => (site?.act ?? 0) > 1 || relationshipOf(input, id))
   const finale = kingdom.finale
   const realm = finaleProgress(input, campaign, evidence)
   return <section className="e-panel" aria-label="Kingdom itinerary">

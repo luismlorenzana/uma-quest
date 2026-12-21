@@ -87,6 +87,7 @@
 .e-bar h2 { margin-bottom: 0; }
 .e-card { display: flex; flex: 1 1 110px; min-width: 0; flex-direction: column; align-items: start; padding: 6px 8px; }
 .e-card span { font-size: 12px; }
+.e-date-option { display: flex; flex: 1 1 220px; gap: 6px; }
 .e-openings .e-card { min-height: 72px; }
 .e-panel, .e-scene {
   border: 1px solid #d3b37b52;

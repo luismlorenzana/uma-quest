@@ -38,9 +38,11 @@ function replayFrames(input: Extract<CampaignInput, { schema: 2 }>, outcome: Dat
     ...(outcome.result === 'completed' ? frames('night', route.night) : frames('farewell', route.farewell ?? []))]
 }
 
-function DateReplay({ release, outcome, close }: { release: LoadedRelease; outcome: DateOutcome; close: () => void }) {
+export function DateReplay({ release, outcome, close, back = 'Back to Dates' }: {
+  release: LoadedRelease; outcome: DateOutcome; close: () => void; back?: string
+}) {
   const [cursor, setCursor] = useState(0)
-  if (release.input.schema !== 2) return <button className="e-button" onClick={close}>Back to Dates</button>
+  if (release.input.schema !== 2) return <button className="e-button" onClick={close}>{back}</button>
   const frames = replayFrames(release.input, outcome)
   const frame = frames[cursor]
   const place = release.input.crownwheel.venues[outcome.venue]
@@ -49,7 +51,7 @@ function DateReplay({ release, outcome, close }: { release: LoadedRelease; outco
     {frame && <DateBeat input={release.input} date={outcome.date} venue={outcome.venue} frame={frame} />}
     {cursor + 1 < frames.length ? <button className="e-button" onClick={() => setCursor(cursor + 1)}>Next</button>
       : <p>{outcome.result === 'completed' ? 'Date completed' : 'Invitation declined'}</p>}
-    <button className="e-button" onClick={close}>Back to Dates</button>
+    <button className="e-button" onClick={close}>{back}</button>
   </section></ElarionPresentation>
 }
 
@@ -106,13 +108,20 @@ export function CrownwheelView({ input, campaign, send, venue, actor, from, load
         const chapter = need ? input.chapters[need] : undefined
         const reason = blocked === 'Complete the required chapters' && chapter && need
           ? 'Complete ' + (chapter.kind === 'scene' ? sceneOf(input, need).name : chapter.name) : blocked
-        return <button key={id + ':' + placeId} className="e-button e-card" type="button" disabled={!!blocked}
-          onClick={() => send({ kind: 'start-date', date: id, venue: placeId, from })}>
-          <strong>{route.name ?? id.replaceAll('-', ' ')}</strong><span>{heroine(route.seat)} · {crownwheel.venues[placeId]!.name}</span>
-          {reason && <span>{reason}</span>}
-        </button>
+        const title = route.name ?? id.replaceAll('-', ' ')
+        const location = crownwheel.venues[placeId]!.name
+        return <div key={id + ':' + placeId} className="e-date-option">
+          <button className="e-button e-card" type="button" disabled={!!blocked}
+            onClick={() => send({ kind: 'start-date', date: id, venue: placeId, from })}>
+            <strong>{title}</strong><span>{heroine(route.seat)} · {location}</span>
+            {reason && <span>{reason}</span>}
+          </button>
+          {input.canon && <button className="e-button" type="button" disabled={!!blocked}
+            aria-label={'Book ' + title + ' at ' + location}
+            onClick={() => send({ kind: 'book-date', date: id, venue: placeId, from })}>Book</button>}
+        </div>
       })}</div> : <p>No dates available.</p>}
-      {wheel.history.toReversed().map((outcome, i) => <button key={outcome.instance ?? 'past-' + i} className="e-button"
+      {wheel.history.toReversed().map((outcome, i) => outcome.attended !== false && <button key={outcome.instance ?? 'past-' + i} className="e-button"
         disabled={!loadReplay || replayState === 'loading'} onClick={() => {
           if (!loadReplay) return
           setReplayState('loading')

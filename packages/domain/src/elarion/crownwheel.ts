@@ -29,8 +29,7 @@ export type Bonds = Record<string, Bond>
 
 export type SocialCommand =
   | { kind: 'next-rest' }
-  | { kind: 'book-date'; date: string; venue: string }
-  | { kind: 'start-date'; date: string; venue: string; from?: string }
+  | { kind: 'book-date' | 'start-date'; date: string; venue: string; from?: string }
   | { kind: 'attend-date' | 'date-next' | 'stay-the-night' | 'decline-date' }
 
 type SocialContext = {
@@ -106,20 +105,23 @@ export function applySocial(input: CrownwheelInput, ctx: SocialContext, command:
         ? { ...bonds, [actor]: { rank: Math.min(4, (bonds[actor]?.rank ?? 0) + 1), vow: VOW_MAX } } : bonds,
     }
   }
-  if (command.kind === 'start-date') {
-    if (dateLockedReason(input, ctx, command.date, command.venue) || !ctx.location || ctx.revision === undefined) return null
-    const place = command.from ?? ctx.location.place
-    if (!ctx.location.places.includes(place)) return null
+  if (command.kind === 'start-date' || command.kind === 'book-date') {
+    const startsNow = command.kind === 'start-date'
+    const available = startsNow ? !dateLockedReason(input, ctx, command.date, command.venue)
+      : dateAvailable(input, ctx, command.date, command.venue)
+    if (!available) return null
+    let pin: DateInstance | undefined
+    if (startsNow || ctx.restDaysOnly) {
+      if (!ctx.location || ctx.revision === undefined) return null
+      const place = command.from ?? ctx.location.place
+      if (!ctx.location.places.includes(place)) return null
+      pin = { instance: ctx.revision + 1, origin: { district: ctx.district, place } }
+    }
     return { wheel: { ...wheel, booking: { date: command.date, venue: command.venue, day: wheel.day,
-      phase: 'visit' as const, cursor: 0, instance: ctx.revision + 1, origin: { district: ctx.district, place } } }, bonds }
+      phase: startsNow ? 'visit' as const : 'booked' as const, cursor: 0, ...pin } }, bonds }
   }
   if (command.kind === 'next-rest' && !booking && (!ctx.restDaysOnly || !ctx.busy)) {
     return { wheel: { ...wheel, day: wheel.day + DAYS_PER_WEEK - wheel.day % DAYS_PER_WEEK, bell: 'Dawnbell' as const }, bonds }
-  }
-  if (command.kind === 'book-date' && dateAvailable(input, ctx, command.date, command.venue)) {
-    if (ctx.restDaysOnly && (!ctx.location || ctx.revision === undefined)) return null
-    const pin = ctx.restDaysOnly ? { instance: ctx.revision! + 1, origin: { district: ctx.district, place: ctx.location!.place } } : undefined
-    return { wheel: { ...wheel, booking: { date: command.date, venue: command.venue, day: wheel.day, phase: 'booked' as const, cursor: 0, ...pin } }, bonds }
   }
   if (!booking) return null
   const route = input.dates[booking.date]!
