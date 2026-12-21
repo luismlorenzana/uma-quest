@@ -95,6 +95,8 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
   const cast = castOf(useStoryPack())
   const waiting = candidates(save, cast).filter(entry => waitsAt(entry) === TOWN.id)
   const [recruiting, setRecruiting] = useState<number>()
+  const placementKey = waiting.slice(0, 8).map(row => row.outfitId).join(',')
+  const lastPosition = useRef<{ x: number; z: number } | undefined>(undefined)
   /** The traveler sheet (Q28): whose, whether at the inn, and the menu to return to. */
   const [sheet, setSheet] = useState<{ id: number; atInn: boolean; back: 'inn' | 'lodge' | 'parties' } | null>(null)
   const openSheet = (id: number, back: 'inn' | 'lodge' | 'parties') => { setSheet({ id, atInn: back !== 'lodge', back }); if (back !== 'parties') setMenu(null) }
@@ -127,11 +129,12 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
     for (const id of order) held.current.add(id)
     e.setPartyOrder(order)
     e.resize(layout.width, layout.height, window.devicePixelRatio || 1)
-    const spawn = TOWN.markers.find((m) => m.kind === 'spawn')!
+    const marker = TOWN.markers.find((m) => m.kind === 'spawn')!
+    const spawn = lastPosition.current ?? marker
     // Arriving stands the party here (Q22's withPartyAt), unless it's out on a run (SP36).
     const here = activeParty(current)
     if (here && !here.run && here.at !== TOWN.id) void changeSave((s) => withPartyAt(s, here.id, TOWN.id))
-    const square = TOWN.markers.find(mark => mark.kind === 'chapter') ?? spawn
+    const square = TOWN.markers.find(mark => mark.kind === 'chapter') ?? marker
     const visitors = waiting.filter(row => !FOLK_IDS.includes(row.outfitId)).slice(0, 8)
     const build = () => e.loadTown(TOWN, spawn, [
       ...entry.folk.map((f, i) => ({
@@ -188,12 +191,13 @@ function Town({ layout, entry }: { layout: StageLayout; entry: TownEntry }) {
       }
       for (const id of [...held.current, ...FOLK_IDS, ...visitors.map(row => row.outfitId)]) BATCH_SETS.release(id, performance.now())
       document.removeEventListener('visibilitychange', onVisible)
+      lastPosition.current = { x: Math.floor(e.leader.x), z: Math.floor(e.leader.z) }
       e.dispose()
       engine.current = null
     }
     // Made once; resizes come through the next effect.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [placementKey])
   useEffect(() => engine.current?.resize(layout.width, layout.height, window.devicePixelRatio || 1), [layout])
   // The first run's three hints (Q64), once each on this phone, in the Hub only.
   useEffect(() => {

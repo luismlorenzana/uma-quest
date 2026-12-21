@@ -2,7 +2,7 @@
 
 ## Installed paths
 
-Open **Elarion → Juniper of Alder Ford**. At Mill Green, **Walk Mill Green** opens the field stage. At Alder Inn, **Walk Alder Inn** opens the second room. People and projected character taps open the same contact or date action. Local contacts still depend on their district, place and native arrival conditions. The layout uses five native seats and temporary placements for additional local contacts. Authored position data is still needed where a release does not have a mapped calendar place.
+Open **Elarion → Juniper of Alder Ford**. At Mill Green, **Walk Mill Green** opens the field stage. After **Claim the watchtower**, **Alder Inn → Walk Alder Inn** opens the second room. People and projected character taps open the same contact or date action. Local contacts still depend on their district, place and native arrival conditions. The layout uses five native seats and temporary placements for additional local contacts. Authored position data is still needed where a release does not have a mapped calendar place.
 
 Open **Dates** from the expedition header, a mapped venue, or a contact card. Venue context sorts the options and a contact limits the actor. The exact selected route can start at any bell or day after its required chapters, venue access and consent are recorded. An active adventure shows its native itinerary or battle. Existing legacy bookings can be met or declined. Immediate dates record the return marker and settle at most once. Completion grants the existing Vow and rank and advances one social day. A decline after attendance advances the social day and grants no Vow or rank. Journal playback from Dates reads the receipt’s release. Replays send no game commands.
 

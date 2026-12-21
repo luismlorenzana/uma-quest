@@ -8,21 +8,32 @@ import { walkingReader } from '../presentation/walking'
 const load = walkingReader(file => CONTENT.pack(file.path, file))
 const spawn = { x: 8, z: 8 }
 const cells = Array.from({ length: 12 }, (_, z) => z === 0 || z === 11 ? '#################' : '#...............#')
-const geometry: TownDesign = { id: 'calendar-room', region: 'warrior', cells, heights: cells.map(() => '00000000000000000'),
+const square: TownDesign = { id: 'calendar-room', region: 'warrior', cells, heights: cells.map(() => '00000000000000000'),
   buildings: [{ id: 'hall', kind: 'inn', x: 11, z: 2, w: 4, d: 3, storeys: 1, door: 1 }],
   paths: [], props: [{ name: 'lantern', x: 10, z: 6 }, { name: 'well', x: 4, z: 4 }],
   markers: [{ kind: 'spawn', ...spawn }, { kind: 'inn', x: 12, z: 5 }, { kind: 'world-map', x: 8, z: 10 }] }
+
+const inn: TownDesign = { ...square, id: 'calendar-inn',
+  buildings: [{ id: 'inn', kind: 'inn', x: 4, z: 1, w: 8, d: 3, storeys: 2, door: 3 }],
+  props: [{ name: 'lantern', x: 6, z: 5 }, { name: 'lantern', x: 9, z: 5 }, { name: 'flower-box', x: 4, z: 4 }],
+}
 
 export function roomPeople(input: CampaignInput, campaign: Campaign, district: string, place: string) {
   const seated = partyOf(input, input.districts[district]!).map(actor => ({ actor, contact: undefined as string | undefined }))
   const extra = Object.entries(contactsOf(input)).filter(([, c]) => c.district === district && c.place === place && contactAtHost(input, campaign, c))
     .map(([contact]) => ({ actor: input.actors[input.seats[contactsOf(input)[contact]!.seat]!.actor]!, contact }))
   return [...seated, ...extra.filter(item => !seated.some(row => row.actor.id === item.actor.id))]
-    .map(({ actor, contact }, i) => ({ actor, contact, renderId: i + 1, anchor: 'seat-' + (i + 1), tile: { x: 5 + (i % 7), z: 5 + Math.floor(i / 7) } }))
+    .map(({ actor, contact }, i) => {
+      const x = 5 + (i % 7), z = 6 + Math.floor(i / 7)
+      const sceneId = district + '/' + place
+      return { actor, actorId: actor.id, contact, renderId: i + 1, sceneId, anchorId: 'seat-' + (i + 1),
+        x, y: z, depth: z, facing: 'front' as const, motion: i < 5 ? 'follow' as const : 'idle' as const,
+        lookId: input.presentation?.walking?.[actor.id]?.scenes[sceneId], tile: { x, z } }
+    })
 }
 
-export function CalendarRoom({ input, campaign, district, place, name, venues, onBack, onContact, onActor, onVenue }: {
-  input: CampaignInput; campaign: Campaign; district: string; place: string; name: string
+export function CalendarRoom({ input, campaign, district, place, name, indoors, venues, onBack, onContact, onActor, onVenue }: {
+  input: CampaignInput; campaign: Campaign; district: string; place: string; name: string; indoors?: boolean
   venues: readonly { id: string; name: string; open: boolean }[]; onBack: () => void
   onContact: (id: string) => void; onActor: (id: string) => void; onVenue: (id: string) => void
 }) {
@@ -38,7 +49,7 @@ export function CalendarRoom({ input, campaign, district, place, name, venues, o
     engine.current = own
     const party = people.slice(0, 5)
     own.setPartyOrder(party.map(row => row.renderId))
-    own.loadTown(geometry, spawn, people.slice(5).map((row, i) => ({
+    own.loadTown(indoors ? inn : square, spawn, people.slice(5).map((row, i) => ({
       outfitId: row.renderId, source: standInSet(i + 3), stand: row.tile,
     })))
     let live = true
@@ -63,7 +74,7 @@ export function CalendarRoom({ input, campaign, district, place, name, venues, o
     visible()
     document.addEventListener('visibilitychange', visible)
     return () => { live = false; observer.disconnect(); document.removeEventListener('visibilitychange', visible); own.dispose(); engine.current = null }
-  }, [people, input, sceneId])
+  }, [people, input, sceneId, indoors])
 
   const actions = people.map(row => ({ id: row.renderId, label: row.actor.name,
     select: () => row.contact ? onContact(row.contact) : onActor(row.actor.id) }))

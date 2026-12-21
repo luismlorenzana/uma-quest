@@ -36,10 +36,17 @@ export function DistrictMapView({ input, campaign, position, evidence, send, ope
   }
   const title = input.districts[district]!.name
   if (walking && !adventureBlocked) return <Suspense fallback={<p>Opening location…</p>}><CalendarRoom
-    {...{ input, campaign, district }} key={district + '/' + selection} place={selection} name={current.name}
+    {...{ input, campaign, district }} key={district + '/' + selection} place={selection} name={current.name} indoors={selection !== map.start}
     venues={localVenues.map(([id]) => ({ id, name: venues[id]!.name, open: !!venueOpen(id) }))}
     onBack={() => setWalking(false)} onVenue={openVenue}
-    onActor={id => openDates?.(id)} onContact={id => { setFocusedContact(id); setWalking(false) }} /></Suspense>
+    onActor={id => {
+      const scene = localRoutes.find(route => {
+        const chapter = input.chapters[route.id]
+        return route.status === 'ready' && chapter?.kind === 'scene' && !!chapter.opening && input.seats[chapter.opening]?.actor === id
+      })
+      if (scene) send({ kind: 'chapter', id: scene.id })
+      else openDates?.(id)
+    }} onContact={id => { setFocusedContact(id); setWalking(false) }} /></Suspense>
   return <section className="e-map-layout" aria-label={title + ' district map'}>
     <div>
       <div className="e-bar e-map-heading"><h2>{title}</h2>

@@ -59,7 +59,7 @@ export const JUNIPER_ROUTE_V1: CampaignInput = {
       ],
       courtship: {
         name: 'Talk about courtship', friendship: 2, requires: [],
-        steps: [{ speaker: 'juniper', text: 'Would you like to court me? I’d like that. If you feel the same, let’s meet at Alder Inn on a rest day.' }],
+        steps: [{ speaker: 'juniper', text: 'Would you like to court me? I’d like that. If you feel the same, let’s meet at Alder Inn.' }],
       },
       revisit: {
         name: 'Stop to chat', requires: [],

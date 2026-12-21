@@ -8,7 +8,7 @@ import { keyWeaponKind, parseKeySet, parseKeyWeapons, type KeyPage, type KeyPoin
 type Bounds = { x: number; y: number; w: number; h: number }
 type AtlasRect = Bounds & { width: number; height: number }
 type ArtLayer = { file: PackFile; rect: AtlasRect; at: KeyPoint; turn?: { angle: number; grip: KeyPoint } }
-export type ArtFrame = { file: PackFile; rect?: AtlasRect; layers?: readonly ArtLayer[] }
+export type ArtFrame = { file: PackFile & { width?: number; height?: number }; rect?: AtlasRect; layers?: readonly ArtLayer[] }
 export type ArtReader = (file: PackFile) => Promise<Uint8Array>
 
 export async function artFrame(presentation: Presentation, binding: SpriteArt | string, pose: string, read: ArtReader, armedWith?: Weapon): Promise<ArtFrame> {
@@ -120,13 +120,16 @@ export async function renderArtLayers(layers: readonly ArtLayer[], read: ArtRead
 }
 
 export async function openPresentationArt<T>(
-  presentation: Presentation, binding: SpriteArt | string, backup: string | undefined, pose: string, read: ArtReader,
+  presentation: Presentation, binding: SpriteArt | string, backup: string | readonly string[] | undefined, pose: string, read: ArtReader,
   open: (frame: ArtFrame) => Promise<T>, armedWith?: Weapon,
 ): Promise<T> {
   try {
     return await open(await artFrame(presentation, binding, pose, read, armedWith))
   } catch (error) {
-    if (!backup || binding === backup) throw error
-    return open(await artFrame(presentation, backup, pose, read))
+    for (const candidate of typeof backup === 'string' ? [backup] : backup ?? []) {
+      if (candidate === binding) continue
+      try { return await open(await artFrame(presentation, candidate, pose, read)) } catch { /* Try the next pinned frame. */ }
+    }
+    throw error
   }
 }

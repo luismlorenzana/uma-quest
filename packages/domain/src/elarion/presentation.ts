@@ -58,9 +58,9 @@ export function wardrobeLook(presentation: Presentation | undefined, actor: stri
   const requested = look?.expressions?.[expression]
   const pinned = [samePortraitFrame(presentation?.files?.[requested ?? ''], presentation?.files?.[neutral ?? '']) ? requested : neutral, neutral,
     !appearance && !season ? legacyPortrait : undefined, look?.base, !look ? legacyPortrait : undefined]
-  const [portrait, portraitBackup] = [...new Set(pinned)].filter(id =>
+  const [portrait, ...portraitAlternates] = [...new Set(pinned)].filter((id): id is string =>
     id !== undefined && !isRetiredQuestArt(presentation?.files?.[id]?.sha256))
-  return { portrait, portraitBackup,
+  return { portrait, portraitBackup: portraitAlternates[0], portraitAlternates,
     field: look?.field ?? presentation?.actors?.[actor]?.field,
     combat: look?.combat ?? presentation?.actors?.[actor]?.combat }
 }

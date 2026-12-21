@@ -16,7 +16,7 @@ function Words({ input, art, speaker, expression, text }: { input: CampaignInput
   const portrait = speaker ? wardrobeLook(input.presentation, speaker, art?.actors?.[speaker], undefined, expression) : undefined
   const name = speaker && (input.actors[speaker]?.name ?? input.speakers[speaker])
   return <div className="e-words" aria-live="polite">
-    {speaker && <DialoguePortrait label={name ?? speaker}><ArtView binding={portrait?.portrait} backup={portrait?.portraitBackup} className="q-portrait-image" /></DialoguePortrait>}
+    {speaker && <DialoguePortrait label={name ?? speaker}><ArtView binding={portrait?.portrait} backup={portrait?.portraitAlternates} className="q-portrait-image" /></DialoguePortrait>}
     {name && <span>{name}</span>}<p>{text}</p>
   </div>
 }

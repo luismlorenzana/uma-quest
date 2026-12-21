@@ -22,7 +22,7 @@ function DateBeat({ input, date, venue, frame }: { input: Extract<CampaignInput,
     <ArtView binding={cue?.beats?.[String(frame.cursor)] ?? cue?.splash ?? venueArt} backup={venueArt} className="e-venue-picture" />
     <div className="e-words" aria-live="polite">
       {speaker && <DialoguePortrait label={input.actors[speaker]?.name ?? input.speakers[speaker] ?? speaker}>
-        <ArtView binding={portrait?.portrait} backup={portrait?.portraitBackup} className="q-portrait-image" />
+        <ArtView binding={portrait?.portrait} backup={portrait?.portraitAlternates} className="q-portrait-image" />
       </DialoguePortrait>}
       {speaker && <span>{input.actors[speaker]?.name ?? input.speakers[speaker]}</span>}
       <p>{frame.line.text}</p>
