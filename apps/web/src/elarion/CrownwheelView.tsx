@@ -1,5 +1,5 @@
 import {
-  crownDate, dateLockedReason, sceneOf, socialContext,
+  crownDate, dateArtAt, dateLockedReason, sceneOf, socialContext,
   type Booking, type Campaign, type CampaignInput, type Command, type DateOutcome, type DatePage,
 } from '@quest/domain/elarion'
 import { useState } from 'react'
@@ -10,8 +10,7 @@ import type { LoadedRelease } from './pack'
 type DateFrame = { phase: Exclude<Booking['phase'], 'booked'>; cursor: number; line: DatePage }
 
 function DateBeat({ input, date, venue, frame }: { input: Extract<CampaignInput, { schema: 2 }>; date: string; venue: string; frame: DateFrame }) {
-  const scoped = input.presentation?.dates?.[date]?.[frame.phase]
-  const cue = scoped?.venue && scoped.venue !== venue ? undefined : scoped
+  const cue = dateArtAt(input.presentation, date, venue, frame.phase)
   useArtPreload(cue?.beats?.[String(frame.cursor + 1)])
   const venueArt = input.presentation?.venues?.[venue]
   const speaker = frame.line.speaker

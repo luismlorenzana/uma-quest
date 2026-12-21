@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
-import { compileCampaignRelease, ELARION_POINTER, parseCampaignInput, presentationReview, TWO_BANKS_V1 } from '@quest/domain/elarion'
+import { compileCampaignRelease, ELARION_POINTER, parseCampaignInput, presentationReview, TWO_BANKS_V1,
+  type CampaignInput } from '@quest/domain/elarion'
 import { describe, expect, it } from 'vitest'
 import {
   promoteHostedRelease, readHostedSelection, rollbackHostedRelease, stageHostedRelease, type ElarionStorage,
@@ -9,7 +10,8 @@ const measure = (value: Uint8Array | string) => ({
   bytes: Buffer.byteLength(value), sha256: createHash('sha256').update(value).digest('hex'),
 })
 
-function pack(release: string, kingdom?: string, missingPortrait = false, artHash?: string) {
+function pack(release: string, kingdom?: string, missingPortrait = false, artHash?: string,
+  edit?: (input: CampaignInput) => CampaignInput) {
   const image = Buffer.from('invented bytes for ' + release)
   const hash = { ...measure(image), ...(artHash && { sha256: artHash }) }
   const file = { path: 'elarion/art/fixture.' + hash.sha256 + '.png', ...hash }
@@ -18,12 +20,13 @@ function pack(release: string, kingdom?: string, missingPortrait = false, artHas
     const pin = measure(bytes)
     return { actor, bytes, pin: { path: 'elarion/art/portrait-' + actor + '.' + pin.sha256 + '.png', ...pin } }
   })
-  const input = { ...TWO_BANKS_V1, name: release,
+  const plain: CampaignInput = { ...TWO_BANKS_V1, name: release,
     ...(kingdom && { waves: [{ districts: ['river', 'ridge'], after: [] }], kingdom: { id: kingdom, routes: {} } }), presentation: {
       files: { field: file, ...Object.fromEntries(portraits.map(({ actor, pin }) => ['portrait-' + actor, pin])) },
       actors: Object.fromEntries(portraits.map(({ actor }) => [actor, { portrait: 'portrait-' + actor,
         ...(actor === 'fern' && { field: { kind: 'image', image: 'field' } }) }])),
     } }
+  const input = edit ? edit(plain) : plain
   const built = compileCampaignRelease(release, input, measure)
   const objects = new Map(built.artifacts.map(({ file, body }) => [file.path, Buffer.from(body)]))
   objects.set(file.path, image)
@@ -173,6 +176,35 @@ describe('hosted Elarion publisher', () => {
     const stage = await stageHostedRelease(store, release.read, release.candidate, empty)
     await expect(promoteHostedRelease(store, stage, release.approvals)).rejects.toThrow('active-cast portraits missing: fern')
     expect(await readHostedSelection(store)).toEqual(empty)
+  })
+
+  it('reviews farewell speakers and the rendered coverage of venue and beat cues', async () => {
+    const { store } = memoryStorage()
+    const release = pack('date-cue-review', undefined, false, undefined, input => {
+      if (input.schema !== 2) throw new Error('Expected a Crownwheel fixture')
+      const route = input.crownwheel.dates.fern!
+      return {
+        ...input, speakers: { ...input.speakers, 'inn-keeper': 'Inn keeper' },
+        crownwheel: { ...input.crownwheel, dates: { ...input.crownwheel.dates, fern: {
+          ...route, visit: [...route.visit, { text: 'The lamps are lit.' }],
+          farewell: [{ speaker: 'inn-keeper', text: 'The gate is open.' }],
+        } } },
+        presentation: { ...input.presentation, dates: { fern: {
+          visit: { venue: 'hub', beats: { '0': 'field' } },
+          night: { venue: 'river-inn', beats: { '0': 'field' } },
+          farewell: { venue: 'hub', splash: 'field' },
+        } } },
+      }
+    })
+    const { noImage } = release.approvals.art.presentation
+    expect(noImage.filter(id => id.startsWith('date/fern/'))).toEqual([
+      'date/fern/farewell/river-inn', 'date/fern/invitation/hub', 'date/fern/invitation/river-inn',
+      'date/fern/night/hub', 'date/fern/visit/hub', 'date/fern/visit/river-inn',
+    ])
+    const expected = await readHostedSelection(store)
+    const stage = await stageHostedRelease(store, release.read, release.candidate, expected)
+    await expect(promoteHostedRelease(store, stage, release.approvals)).rejects.toThrow('active-cast portraits missing: inn-keeper')
+    expect(await readHostedSelection(store)).toEqual(expected)
   })
 
   it('uploads immutable candidate media and campaign, preserves Concord, and rolls back to both prior forms', async () => {

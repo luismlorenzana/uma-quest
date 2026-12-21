@@ -1,7 +1,7 @@
 import { contactsOf } from './contacts'
 import type { Dialogue } from './dialogue'
 import type { CampaignInput } from './input'
-import { districtMap } from './presentation'
+import { dateArtAt, districtMap } from './presentation'
 
 function speakers(steps: readonly Dialogue[]): string[] {
   return steps.flatMap(step => 'choice' in step ? step.options.flatMap(option => speakers(option.then))
@@ -45,11 +45,17 @@ export function presentationReview(input: CampaignInput) {
   }
   if (input.schema === 2) {
     for (const [id, date] of Object.entries(input.crownwheel.dates)) {
-      for (const [phase, steps] of [['visit', date.visit], ['invitation', [date.invitation]], ['night', date.night]] as const) {
+      for (const [phase, steps] of [['visit', date.visit], ['invitation', [date.invitation]],
+        ['night', date.night], ['farewell', date.farewell ?? []]] as const) {
         if (!steps.length) continue
         for (const actor of speakers(steps)) requirePortrait(actor, 'date/' + id + '/' + phase)
-        const cue = presentation?.dates?.[id]?.[phase]
-        for (const venue of date.venues) background('date/' + id + '/' + phase + '/' + venue, cue?.splash ?? presentation?.venues?.[venue])
+        for (const venue of date.venues) {
+          const cue = dateArtAt(presentation, id, venue, phase)
+          const fallback = cue?.splash ?? presentation?.venues?.[venue]
+          if (!fallback && steps.some((_, cursor) => !cue?.beats?.[String(cursor)])) {
+            noImage.push('date/' + id + '/' + phase + '/' + venue)
+          }
+        }
       }
     }
   }
