@@ -119,6 +119,10 @@ export function buildRankerPack({ plan, profiles, outfits, characters, bosses, i
   const board = plan.boards.find((b) => b.id === 'umas')
   if (!board || !Array.isArray(board.order)) throw new Error('The plan has no Playable Umas board.')
   const tiers = new Set(BATCH_TIERS)
+  const franchiseRankings = plan.rankerCanon?.franchiseRankings
+  const umaBoard = franchiseRankings?.find((entry) => entry.id === 'uma')
+  const umaRanks = umaBoard && new Map(umaBoard.tiers.flatMap(({ tier, slots }) => slots.flatMap(({ spot, pick }) =>
+    Number.isSafeInteger(pick?.outfitId) ? [[pick.outfitId, { tier, order: (Number(tier.slice(1)) - 1) * 10 + spot }]] : [])))
   const placed = new Map(board.order.map((e) => [Number(e.outfitId), e]))
   const outfitById = new Map(outfits.map((o) => [o.id, o]))
   const charById = new Map(characters.map((c) => [c.id, c]))
@@ -126,22 +130,23 @@ export function buildRankerPack({ plan, profiles, outfits, characters, bosses, i
   const titleOf = (id) => placed.get(id)?.title ?? bare(shown(outfitById.get(id)?.title))
   const heroes = []
   for (const i of plan.identities) {
-    const cast = (i.outfits ?? []).filter((o) => tiers.has(o.tier))
-    if (!cast.length || i.notUsed) continue
+    const cast = (i.outfits ?? []).filter((o) => umaRanks ? umaRanks.has(o.outfitId) : tiers.has(o.tier))
+    if (!cast.length || (!umaRanks && i.notUsed)) continue
     if (cast.length > 1) throw new Error(`Uma ${i.id} has ${cast.length} outfits in the tiers; the story is per Uma, one outfit each (SC1).`)
     const outfitId = cast[0].outfitId, entry = placed.get(outfitId)
     if (!entry) throw new Error(`Outfit ${outfitId} is not on the Playable Umas board.`)
     const sister = i.sister ? sisters.get(outfitId) : null
     if (i.sister && !sister) throw new Error(`Sister ${i.id} has no profile.`)
     const character = charById.get(i.characterId)
+    const order = umaRanks?.get(outfitId)?.order ?? entry.order
     heroes.push({
-      id: String(i.id), franchise: 'umas', role: 'hero', rank: entry.order, name: i.name,
+      id: String(i.id), franchise: 'umas', role: 'hero', rank: order, name: i.name,
       ...(!sister && character?.name?.ja ? { nameJa: character.name.ja } : {}),
       details: [], playstyle: entry.playstyle, characterId: i.characterId,
       outfit: { id: outfitId, title: titleOf(outfitId) },
-      tier: cast[0].tier, batch: i.batch, place: entry.order,
+      tier: umaRanks?.get(outfitId)?.tier ?? cast[0].tier, batch: i.batch, place: order,
       sister: sister ? { relation: sister.relation, age: sister.age, profile: sister.profile, of: String(i.characterId), ofName: shown(character?.name) } : null,
-      outfits: (i.outfits ?? []).map((o) => ({ id: o.outfitId, title: titleOf(o.outfitId), tier: o.tier ?? null })),
+      outfits: (i.outfits ?? []).map((o) => ({ id: o.outfitId, title: titleOf(o.outfitId), tier: (umaRanks ? umaRanks.get(o.outfitId)?.tier : o.tier) ?? null })),
       sources: { publicUrl: '', pageUrl: `https://gametora.com/umamusume/characters/${i.characterId}`, imageUrls: { face: '', art: '' } },
       images: {}, profile: null,
     })
@@ -151,7 +156,8 @@ export function buildRankerPack({ plan, profiles, outfits, characters, bosses, i
   const bossBoards = (bosses?.franchises ?? []).filter((f) => f.role === 'boss')
   return {
     schemaVersion: 1, kind: 'story-pack', id: `ranker-${date}`, tier: 'T1–T10', exportedAt: String(plan.generatedAt ?? ''), importedAt, source: 'uma-ranker',
-    ranker: { boardRevision: board.revision, boardUpdatedAt: board.updatedAt ?? null, profilesRevision: plan.profilesRevision, release: plan.release, planGeneratedAt: plan.generatedAt, bossesFrom: bosses?.id ?? null },
+    ranker: { boardRevision: board.revision, boardUpdatedAt: board.updatedAt ?? null, profilesRevision: plan.profilesRevision, release: plan.release, planGeneratedAt: plan.generatedAt, bossesFrom: bosses?.id ?? null,
+      ...(franchiseRankings ? { franchiseRankings: franchiseRankings.map(({ id, label, franchise, tiers }) => ({ id, label, franchise, tiers })) } : {}) },
     batches: BATCH_TIERS.map((tier, n) => ({ batch: n + 1, tier, heroes: heroes.filter((h) => h.batch === n + 1).map((h) => h.id) })),
     franchises: [{ id: 'umas', board: 'umas', title: 'Umamusume: Pretty Derby', boardTitle: board.title ?? 'Playable Umas', role: 'hero', count: heroes.length }, ...bossBoards],
     characters: [...heroes, ...(bosses?.characters ?? []).filter((c) => c.role === 'boss')],

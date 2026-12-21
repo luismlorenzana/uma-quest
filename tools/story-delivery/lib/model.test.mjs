@@ -204,6 +204,22 @@ test('the Ranker becomes a pack: one Uma per outfit in the tiers, sisters as the
   assert.throws(() => buildRankerPack(rankerInputs({ plan: { kind: 'other' } })), /Not a Ranker plan/)
 })
 
+test('the franchise tiers set hero positions while the boss records and art batches carry over', () => {
+  const input = rankerInputs()
+  input.plan.rankerCanon = { franchiseRankings: [
+    { id: 'uma', tiers: [{ tier: 'T5', slots: [{ spot: 3, pick: { outfitId: 70101 } },
+      { spot: 7, pick: { id: 'invented-guest', outfitId: null } }] },
+      { tier: 'T1', slots: [{ spot: 4, pick: { outfitId: 70102 } }, { spot: 5, pick: null }] }] },
+    { id: 'gen', tiers: [{ tier: 'T1', slots: [{ spot: 1, pick: { id: 'invented-guest' } }] }] },
+  ] }
+  const pack = buildRankerPack(input)
+  assert.deepEqual(pack.characters.filter((c) => c.role === 'hero').map((c) => [c.id, c.tier, c.place, c.batch]), [
+    ['s70102', 'T1', 4, 2], ['701', 'T5', 43, 1],
+  ])
+  assert.deepEqual(pack.characters.filter((c) => c.role === 'boss'), input.bosses.characters.filter((c) => c.role === 'boss'))
+  assert.deepEqual(pack.ranker.franchiseRankings.map(({ id }) => id), ['uma', 'gen'])
+})
+
 test('a placeholder holds every section, empty; it passes with no boss or theme, and a missing section is named', () => {
   const pack = buildRankerPack(rankerInputs())
   assert.deepEqual(STATUSES.slice(0, 2), ['placeholder', 'skeleton'])
