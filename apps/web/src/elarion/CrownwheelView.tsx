@@ -1,5 +1,5 @@
 import {
-  crownDate, dateArtAt, dateLockedReason, sceneOf, socialContext,
+  canonTextOnlySpeaker, crownDate, dateArtAt, dateLockedReason, sceneOf, socialContext,
   type Booking, type Campaign, type CampaignInput, type Command, type DateOutcome, type DatePage,
 } from '@quest/domain/elarion'
 import { useState } from 'react'
@@ -21,7 +21,7 @@ function DateBeat({ input, date, venue, frame }: { input: Extract<CampaignInput,
   return <>
     <ArtView binding={cue?.beats?.[String(frame.cursor)] ?? cue?.splash ?? venueArt} backup={venueArt} className="e-venue-picture" />
     <div className="e-words" aria-live="polite">
-      {speaker && <ElarionDialogue actor={speaker} label={input.actors[speaker]?.name ?? input.speakers[speaker] ?? speaker}
+      {speaker && !canonTextOnlySpeaker(input, speaker) && <ElarionDialogue actor={speaker} label={input.actors[speaker]?.name ?? input.speakers[speaker] ?? speaker}
         appearance={cue?.actors?.[speaker] ?? sleepwear} presentation={input.presentation} expression={frame.line.expression}
         identity={date + ':' + venue + ':' + frame.phase + ':' + frame.cursor} consumer="crownwheel" />}
       {speaker && <span>{input.actors[speaker]?.name ?? input.speakers[speaker]}</span>}

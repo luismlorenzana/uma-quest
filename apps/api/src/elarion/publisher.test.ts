@@ -73,11 +73,14 @@ describe('hosted Elarion publisher', () => {
       const opener = 'at-the-hall'
       return {
         ...input, startDistrict: hall, canon: { opening: opener, hub: { district: hall, place: hall, venue: 'hub' } },
+        speakers: { ...input.speakers, keeper: 'Hall Keeper' },
         districts: { ...input.districts, [hall]: { ...input.districts.river!, name: 'Hall', seats: [] } },
-        chapters: { ...input.chapters, [opener]: { kind: 'scene', scene: opener, district: hall, requires: [] } },
-        scenes: { ...input.scenes, [opener]: { name: 'At the hall', steps: [{ text: 'The hall opens.' }] } },
+        chapters: { ...input.chapters, [opener]: { kind: 'scene', scene: opener, district: hall, requires: [] },
+          'road-report': { kind: 'scene', scene: 'road-report', district: hall, requires: [opener] } },
+        scenes: { ...input.scenes, [opener]: { name: 'At the hall', steps: [{ speaker: 'keeper', text: 'The hall opens.' }] },
+          'road-report': { name: 'Road report', steps: [{ speaker: 'keeper', text: 'The post is open.' }] } },
         presentation: { ...input.presentation, maps: { [hall]: {
-          backdrop: 'field', start: hall, chapters: { [opener]: hall }, places: { [hall]: { name: 'Hall', x: 50, y: 50 } },
+          backdrop: 'field', start: hall, chapters: { [opener]: hall, 'road-report': hall }, places: { [hall]: { name: 'Hall', x: 50, y: 50 } },
           roads: [], venues: { hub: hall },
         } } },
       }
@@ -88,6 +91,35 @@ describe('hosted Elarion publisher', () => {
     await expect(stageHostedRelease(oldStore, release.read, release.candidate, empty)).rejects.toThrow('another selector')
     const staged = await stageHostedRelease(store, release.read, release.candidate, empty)
     expect(staged.family).toBe('canon')
+    const { art } = release.approvals
+    const { presentation } = art
+    expect(presentation.portraits).toHaveProperty('fern')
+    expect(presentation.portraits).not.toHaveProperty('keeper')
+    const keeper = { actorId: 'keeper', mode: 'text-only', consumers: ['scene/at-the-hall', 'scene/road-report'] }
+    expect(presentation.textOnlySpeakers).toEqual({ keeper })
+    expect(presentation.textOnlyFoes).toContain('foe/river-stores/patrol')
+    expect(presentation.silhouettes).not.toContain('foe/river-stores/patrol')
+    const wrongTextOnly = [undefined, {}, { keeper: { ...keeper, consumers: ['scene/at-the-hall'] } },
+      { keeper: { ...keeper, actorId: 'fern' } }, { keeper: { ...keeper, portrait: 'field' } }]
+    for (const value of wrongTextOnly) {
+      await expect(promoteHostedRelease(store, staged, { ...release.approvals, art: {
+        ...art, presentation: { ...presentation, textOnlySpeakers: value },
+      } })).rejects.toThrow('text-only speaker approval')
+    }
+    await expect(promoteHostedRelease(store, staged, { ...release.approvals, art: {
+      ...art, presentation: { ...presentation, textOnlyFoes: [] },
+    } })).rejects.toThrow('text-only opponent approval')
+    await expect(promoteHostedRelease(store, staged, { ...release.approvals, art: {
+      ...art, presentation: { ...presentation, labelledSpeakers: { keeper: { ...keeper, fallback: 'labelled-silhouette' } } },
+    } })).rejects.toThrow('Canon NPCs use text-only presentation')
+    const manifest = JSON.parse(Buffer.from((await release.read(release.candidate.manifest.path))!).toString())
+    const authored = JSON.parse(Buffer.from((await release.read(manifest.campaign.path))!).toString())
+    expect(() => parseCampaignInput({ ...authored, presentation: {
+      ...authored.presentation, actors: { ...authored.presentation.actors, keeper: { portrait: 'field' } },
+    } })).toThrow('canon NPC dialogue is text-only')
+    expect(() => parseCampaignInput({ ...authored, presentation: {
+      ...authored.presentation, encounters: { 'river-stores': { foes: { patrol: 'field' } } },
+    } })).toThrow('canon opponents use text-only combat cards')
     expect(await readHostedSelection(store)).toEqual(empty)
     await expect(promoteHostedRelease(oldStore, staged, release.approvals)).rejects.toThrow('another selector')
     await expect(promoteHostedRelease(store, staged, { story: release.approvals.story })).rejects.toThrow('standard-art')

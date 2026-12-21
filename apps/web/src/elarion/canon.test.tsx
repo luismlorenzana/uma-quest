@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest'
 import { Crownbearer } from './Crownbearer'
 import { ApiError } from '../api/client'
 import { recoverCanonProfile, syncCanonProfile, type CanonCloud } from './canon-cloud'
-import { Conversation } from './Conversation'
+import { Conversation, ConversationReplay } from './Conversation'
+import { BattleView } from './BattleView'
 import { Expedition } from './Elarion'
 import { openFlintmere } from './fixture-releases'
 import { readCampaignRelease, readCanonCampaign } from './pack'
@@ -20,13 +21,14 @@ const opening = 'market-door'
 const district = 'test-hub'
 const input = {
   ...base, name: 'The Market Door', startDistrict: district,
+  speakers: { ...base.speakers, porter: 'Hall Porter' },
   canon: { opening, hub: { district, place: 'hall', venue: 'hub', road: 'road' } },
   districts: { ...base.districts, [district]: {
     ...base.districts.river!, name: 'Market Square', seats: [],
   } },
   chapters: { ...base.chapters, [opening]: { kind: 'scene', scene: opening, district, requires: [] } },
   scenes: { ...base.scenes, [opening]: { name: 'At the door', steps: [
-    { text: 'The porter waves to {name}. They leave room for {them}.' },
+    { speaker: 'porter', text: 'The porter waves to {name}. They leave room for {them}.' },
     { choice: 'cup', prompt: 'Hold the door?', options: [
       { id: 'hold', label: 'Hold the door', then: [{ speaker: 'fern', text: 'I saved {their} cup.' }] },
       { id: 'wait', label: 'Wait by the door', then: [{ text: 'The latch clicks.' }] },
@@ -72,6 +74,16 @@ describe('the canon player family', () => {
       scene={sceneOf(release.input, opening)} cursor={0} choices={{}} send={() => {}} /></Crownbearer>)
     expect(html).toContain('waves to Rowan')
     expect(html).toContain('for her')
+    expect(html).toContain('Hall Porter')
+    expect(html).not.toMatch(/q-portrait-frame|q-shared-portrait|role="img"|<img/)
+    const replay = renderToStaticMarkup(<ConversationReplay input={release.input} scene={sceneOf(release.input, opening)}
+      choices={{ cup: 'hold' }} close={() => {}} />)
+    expect(replay).toContain('Hall Porter')
+    expect(replay).not.toMatch(/q-portrait-frame|role="img"|<img/)
+    const companion = renderToStaticMarkup(<Conversation input={release.input} scene={sceneOf(release.input, opening)}
+      choices={{ cup: 'hold' }} cursor={2} send={() => {}} />)
+    expect(companion).toContain('q-portrait-frame')
+    expect(companion).toContain('Fern')
     profile = await saveExpeditionAction(profile, release, { kind: 'next' })
     source.objects.delete(ELARION_CANON_POINTER)
     const saved = (await loadCanonProfile('canon-start'))!
@@ -141,6 +153,12 @@ describe('the canon player family', () => {
     act({ kind: 'start' })
     expect(state.sister!.wheel).toEqual(settled)
     expect(state.battle?.input.preparation?.vows.fern).toEqual({ rank: 1, vow: 100 })
+    const html = renderToStaticMarkup(<BattleView battle={state.battle!} location="The ford" textOnlyFoes
+      canFallBack={false} send={() => {}} />)
+    const foes = html.split('class="e-party"')[0]
+    expect(foes).toContain('Crossing guard')
+    expect(foes).toContain('health')
+    expect(foes).not.toMatch(/e-combat-figure|e-art-fallback|<img/)
   })
 
   it('restores a connected device to the exact pinned line and retains a conflicting local copy', async () => {

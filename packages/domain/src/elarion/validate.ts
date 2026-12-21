@@ -1,7 +1,7 @@
 import { chapterNeeds, QUEEN_OUTCOMES } from './kingdom'
 import { QUEST_OUTFITS, questCombatOutfit } from '../quest-art'
 import { contactScene } from './contacts'
-import { districtMap, ELARION_ART_PATH, visitsDistrict } from './presentation'
+import { canonTextOnlySpeaker, districtMap, ELARION_ART_PATH, visitsDistrict } from './presentation'
 import { OBJECTIVE, TECHNIQUES, WEAPONS } from './battle'
 import { availableDistricts, CAMPAIGN_SCHEMA, COMPANY_IDS, PROJECT_IDS, SISTER_SCHEMA, partyOf, relationshipOf, type CampaignInput, type EncounterChapter } from './input'
 
@@ -655,6 +655,7 @@ function checkPresentation(input: CampaignInput, value: unknown) {
     if (!Object.hasOwn(input.actors, actor)) {
       link(input.speakers, actor, at)
       object(row, at, ['portrait'])
+      if (canonTextOnlySpeaker(input, actor) && row.portrait !== undefined) fail(at, 'canon NPC dialogue is text-only')
     }
     if (row.field !== undefined) sprite(row.field, at + '.field', 'field')
     if (row.combat !== undefined) sprite(row.combat, at + '.combat', 'traveler-keys')
@@ -684,7 +685,10 @@ function checkPresentation(input: CampaignInput, value: unknown) {
   for (const [actor, value] of entries(wardrobe, 'wardrobe', 0)) {
     const at = 'wardrobe ' + actor
     const playable = Object.hasOwn(input.actors, actor)
-    if (!playable) link(input.speakers, actor, at)
+    if (!playable) {
+      link(input.speakers, actor, at)
+      if (canonTextOnlySpeaker(input, actor)) fail(at, 'canon NPC dialogue is text-only')
+    }
     const item = object(value, at, ['actorId', 'roster', 'looks'])
     const actorId = text(item.actorId, at + '.actorId')
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(actorId) || identities.has(actorId)) fail(at, 'expected a distinct published actor ID')
@@ -704,6 +708,7 @@ function checkPresentation(input: CampaignInput, value: unknown) {
     if (item.roster !== undefined) link(looks, item.roster, at + '.roster')
   }
   const appearance = (actor: string, value: unknown, at: string, combat = false) => {
+    if (canonTextOnlySpeaker(input, actor)) fail(at, 'canon NPC dialogue is text-only')
     const row = object(value, at, ['outfit', 'expression'])
     const outfit = oneOf(row.outfit, QUEST_OUTFITS, at + '.outfit')
     const looks = input.presentation?.wardrobe?.[actor]?.looks
@@ -753,6 +758,7 @@ function checkPresentation(input: CampaignInput, value: unknown) {
     }
     if (row.backdrop !== undefined) image(row.backdrop, key + '.backdrop')
     for (const [foe, asset] of optionalEntries(row.foes, key + '.foes')) {
+      if (input.schema === 2 && input.canon) fail(key, 'canon opponents use text-only combat cards')
       if (!encounter.foes.some(enemy => enemy.id === foe)) fail(key, 'art names a foe outside the encounter')
       image(asset, key + '.' + foe)
     }

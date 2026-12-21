@@ -1,4 +1,4 @@
-import { resolveDialogue, sameContent, sceneArt, sceneOf, wardrobeLook, type ArtCue, type CampaignInput, type Choices, type Command, type ContentRef, type Scene } from '@quest/domain/elarion'
+import { canonTextOnlySpeaker, resolveDialogue, sameContent, sceneArt, sceneOf, wardrobeLook, type ArtCue, type CampaignInput, type Choices, type Command, type ContentRef, type Scene } from '@quest/domain/elarion'
 import { useEffect, useState } from 'react'
 import { ArtView, ElarionPresentation, useArtPreload } from './ArtView'
 import { ElarionDialogue } from './ElarionDialogue'
@@ -21,7 +21,7 @@ function Words({ input, art, speaker, expression, text, identity = '', consumer 
   const words = useCrownbearerWords()
   const name = speaker && (input.actors[speaker]?.name ?? input.speakers[speaker])
   return <div className="e-words" aria-live="polite">
-    {speaker && <ElarionDialogue actor={speaker} label={name ?? speaker} appearance={art?.actors?.[speaker]}
+    {speaker && !canonTextOnlySpeaker(input, speaker) && <ElarionDialogue actor={speaker} label={name ?? speaker} appearance={art?.actors?.[speaker]}
       presentation={input.presentation} expression={expression} identity={identity} consumer={consumer} />}
     {name && <span>{name}</span>}<p>{words(text)}</p>
   </div>
@@ -33,7 +33,7 @@ export function Conversation({ input, art, scene, choices, cursor, send, consume
   const beat = beats[cursor]
   const following = beats[cursor + 1]
   const next = following && 'text' in following ? following : undefined
-  useArtPreload(next?.speaker ? wardrobeLook(input.presentation, next.speaker, art?.actors?.[next.speaker], undefined, next.expression).portrait : undefined)
+  useArtPreload(next?.speaker && !canonTextOnlySpeaker(input, next.speaker) ? wardrobeLook(input.presentation, next.speaker, art?.actors?.[next.speaker], undefined, next.expression).portrait : undefined)
   if (!beat) return null
   return (
     <section className="e-scene" aria-label={scene.name}>

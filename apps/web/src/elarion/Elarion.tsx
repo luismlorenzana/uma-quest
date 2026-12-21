@@ -198,7 +198,7 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
       </div>}
       {activeContact ? <ContactConversation {...panel} contact={contactsOf(input)[activeContact.contact]!} />
         : campaign.phase === 'battle' && campaign.battle ? (page === 'map' ? map(() => setPage('campaign'))
-        : <BattleView battle={campaign.battle} canFallBack={mission?.rule === 'defense'} send={send}
+        : <BattleView battle={campaign.battle} textOnlyFoes={!!canon} canFallBack={mission?.rule === 'defense'} send={send}
           location={position.location} presentation={input.presentation} art={battleArt} />)
         : campaign.phase === 'scene' && campaign.scene ? (
           <Conversation input={input} scene={sceneOf(input, campaign.scene)} art={sceneArt(input, campaign.scene)} cursor={campaign.cursor} choices={campaign.choices} send={send} />
