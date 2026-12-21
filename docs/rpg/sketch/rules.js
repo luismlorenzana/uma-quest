@@ -38,7 +38,14 @@
   }
   const PARTY = ['warrior', 'spellblade', 'mage', 'summoner', 'healer'].map(k => HERO[k])
 
+  // The kind each Way reaches for first. The first fight's foe is weak to the other one, whoever you start with.
+  const LEAD = { warrior: 'arm', spellblade: 'arm', mage: 'art', summoner: 'art', healer: 'art' }
+
   const FIGHTS = {
+    // Sized to the one Heroine in it: `toughness` counts her own weak hits, and her blows take a share of that Heroine's HP.
+    first: { name: 'Her Own Street', solo: true, toughness: 13, foes: [
+      { id: 'bruiser', name: 'Horde Bruiser', look: 'bruiser', hp: 0, shield: 4, weak: [], atk: 0, mag: 0, def: 40, res: 40, spd: 20, trough: true },
+    ] },
     road: { name: 'A road fight', foes: [
       { id: 'a', name: 'Toll Hand', look: 'orc', hp: 330, shield: 2, weak: ['sword', 'ice'], atk: 74, mag: 40, def: 34, res: 26, spd: 44 },
       { id: 'b', name: 'Toll Hand', look: 'orc', hp: 330, shield: 2, weak: ['bow', 'fire'], atk: 74, mag: 40, def: 34, res: 26, spd: 42 },
@@ -57,12 +64,20 @@
   const up = u => u.hp > 0
   const unit = (s, id) => s.heroes.find(h => h.id === id) ?? s.foes.find(f => f.id === id)
 
-  function start({ fight = 'boss', seed = 1, trueLove = 'warrior' } = {}) {
+  function start({ fight = 'boss', seed = 1, trueLove = 'warrior', hero = 'warrior', again = false } = {}) {
     const def = FIGHTS[fight]
+    const who = HERO[hero], five = def.solo ? [{ ...who, skills: who.skills.slice(0, 1) }] : PARTY
     const s = {
-      fight, rng: seed | 0, round: 0, turn: 0, order: [], nextOrder: null, over: null, offer: null, events: [], guest: null, trueLove, crownedUsed: false, signed: 0,
-      heroes: PARTY.map(h => ({ ...h, side: 'hero', maxHp: h.hp, maxSp: h.sp, focus: 1, spent: false, guard: false, might: 0, taunt: 0, dared: 0, first: true })),
+      fight, rng: seed | 0, round: 0, turn: 0, order: [], nextOrder: null, over: null, offer: null, events: [], guest: null, trueLove: def.solo ? null : trueLove, crownedUsed: false, signed: 0,
+      // Focus comes from the Crown. In the first fight you aren't there until round two, unless this is another try.
+      crown: !def.solo || again,
+      heroes: five.map(h => ({ ...h, side: 'hero', maxHp: h.hp, maxSp: h.sp, focus: def.solo && !again ? 0 : 1, spent: false, guard: false, might: 0, taunt: 0, dared: 0, first: true })),
       foes: def.foes.map(f => ({ ...f, side: 'foe', maxHp: f.hp, maxShield: f.shield, known: [], locked: [], broken: 0, back: false, soft: 0, might: 0, hammerIn: 0, intent: null })),
+    }
+    if (def.solo) {
+      const h = s.heroes[0], f = s.foes[0], other = LEAD[hero] === 'arm' ? 'art' : 'arm'
+      f.weak = [h[other]]
+      f.hp = f.maxHp = Math.round(def.toughness * (other === 'art' ? h.mag * (100 / (100 + f.res)) : h.atk * (100 / (100 + f.def))))
     }
     const c = s.foes.find(f => f.clauses)
     if (c) c.locked = c.weak.slice(0, c.clauses)
@@ -90,6 +105,7 @@
     const returned = s.foes.filter(f => f.back).map(f => f.id)
     s.order = [...returned, ...s.order.filter(id => !returned.includes(id))]
     s.events.push({ kind: 'round', n: s.round })
+    if (!s.crown && s.round === 2) { s.crown = true; for (const h of s.heroes) if (up(h)) { h.focus = 1; h.first = true } s.events.push({ kind: 'arrive' }) }
     const clerk = s.foes.find(f => f.drafts)
     if (clerk && up(clerk) && !clerk.broken && s.round % 3 === 0) s.offer = { from: clerk.id }
   }
@@ -98,6 +114,12 @@
     const alive = s.heroes.filter(up)
     const loud = alive.find(h => h.taunt)
     const target = (loud ?? pick(s, alive)).id
+    if (f.trough) {
+      if (f.hammerIn === 1) return { move: 'trough', label: 'The water trough', target, share: 0.9 }
+      if (f.hammerIn === 2) return { move: 'pose', label: 'Holding it up. Lands next round' }
+      if (s.round % 4 === 2) { f.hammerIn = 3; return { move: 'lift', label: 'Lifting the water trough' } }
+      return { move: 'shove', label: 'A shove', target, share: 0.18 }
+    }
     if (f.hammer && f.hp < f.maxHp / 2) {
       if (f.hammerIn === 1) return { move: 'hammer', label: 'The Toll Hammer: everyone', all: true }
       if (f.hammerIn === 0 && s.round % 3 === 1) { f.hammerIn = 2; return { move: 'windup', label: 'Lifting the Toll Hammer' } }
@@ -124,7 +146,7 @@
       if (!up(u)) { s.turn++; continue }
       if (u.side === 'hero') {
         if (!u.ready) {
-          if (!u.first && !u.spent) u.focus = Math.min(FOCUS_MAX, u.focus + 1)
+          if (s.crown && !u.first && !u.spent) u.focus = Math.min(FOCUS_MAX, u.focus + 1)
           u.first = false; u.spent = false; u.ready = true
         }
         return s
@@ -144,14 +166,14 @@
     }
     for (const u of [...s.heroes, ...s.foes]) for (const k of ['might', 'taunt', 'dared', 'soft']) if (u[k]) u[k]--
     for (const f of s.foes) f.doubled = false
-    for (const f of s.foes) if (f.hammerIn === 2) f.hammerIn = 1; else if (f.hammerIn === 1) f.hammerIn = 0
+    for (const f of s.foes) if (f.hammerIn) f.hammerIn--
   }
 
   function act(s, f) {
     const i = f.intent
     if (!i) return
     s.events.push({ kind: 'move', id: f.id, move: i.move, label: i.label, target: i.target })
-    if (i.move === 'windup') return
+    if (i.move === 'windup' || i.move === 'lift' || i.move === 'pose') return
     if (i.move === 'draft') { const lock = f && s.foes.find(x => x.clauses); const free = lock.weak.filter(k => !lock.locked.includes(k)); const k = pick(s, free); lock.locked.push(k); s.events.push({ kind: 'clause', id: lock.id, what: k }); return }
     if (i.move === 'dare') {
       const h = unit(s, i.target)
@@ -162,7 +184,7 @@
     const power = i.move === 'hammer' ? 1.7 : i.power
     for (const h of targets) {
       const mag = i.kind === 'mag'
-      const raw = (mag ? f.mag : f.atk) * power * 2.1 * (100 / (100 + (mag ? h.res : h.def)))
+      const raw = i.share ? h.maxHp * i.share : (mag ? f.mag : f.atk) * power * 2.1 * (100 / (100 + (mag ? h.res : h.def)))
       const amount = Math.round(raw * (0.95 + next(s) * 0.1) * (f.might ? RULES.might : 1) * (f.doubled ? 2 : 1) * (h.guard ? RULES.guard : 1) * (h.taunt ? 0.7 : 1))
       h.hp = Math.max(0, h.hp - amount)
       s.events.push({ kind: 'hurt', id: h.id, amount, by: f.id })
@@ -267,5 +289,5 @@
     return advance(s)
   }
 
-  globalThis.Sketch = { ARMS, ARTS, BOOST, SKILLS, CROWNED, HERO, PARTY, FIGHTS, FOCUS_MAX, SPEND_MAX, start, step, actor, targets, unit, up }
+  globalThis.Sketch = { LEAD, ARMS, ARTS, BOOST, SKILLS, CROWNED, HERO, PARTY, FIGHTS, FOCUS_MAX, SPEND_MAX, start, step, actor, targets, unit, up }
 })()

@@ -2,7 +2,7 @@
 
 > **Status: milestone 1, 21 December 2026. A proposal for the owner to react to; nothing here is built.** This is track 7
 > of [the rebuild](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/program.md). The visual page,
-> with a battle you can play, is [definition.html](definition.html). Every number is a starting point. Calls are QR1–QR30,
+> with a battle you can play, is [definition.html](definition.html). Every number is a starting point. Calls are QR1–QR34,
 > at the end.
 
 ## The short answer
@@ -18,6 +18,8 @@
   and charm those cracks open, and the siege changes with every one.
 - **200 Heroines from one sheet each:** a Way, an arm, an art, a Gift and a Manner. No two are alike, and none needs a
   hand-made kit.
+- **The first fight can be lost,** and it teaches the whole trick in five turns: a pub door, a water trough, and you arriving
+  just in time.
 - **Nothing grinds.** One level for everyone, foes you can see and walk around, free rest, and losing is a joke that puts
   you back in front of the same fight.
 
@@ -49,6 +51,69 @@ Other games worth stealing from:
 | **Like a Dragon** | A silly fight played completely straight | The foes are ridiculous, and the rules behind them are fair |
 | **Chained Echoes** | Visible foes, no filler | Fewer fights, each worth having |
 | **Sea of Stars** | Big moves shown early, with a way to stop them | Wind-ups. Critics disliked locks nobody could break in time, so ours can always be stopped |
+
+## The first ten minutes
+
+The live game's first fight is one foe with 12 HP against five women. Four Strikes win it before she's moved. This one can be
+lost, and it's won with the game's own trick. The bar is [the program's](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/program.md#the-first-ten-minutes).
+
+| Minute | What happens | Whose |
+|---|---|---|
+| **0 to 2** | Her street, her work, and an orc who's just taken the pub's door off. One choice, with its own answer | Engine, story and art |
+| **2 to 4** | **The first fight** | This page |
+| **4 to 5** | Won. The orc shakes hands. The two of you are introduced: she's **Met** | Story |
+| **5 to 8** | Her page, and something to do with her today | Life |
+| **8 to 10** | The road, a friend, and the second fight | This page |
+
+### The first fight: her own street
+
+She's alone, as every opening is (UC54). It works with any Heroine you start with, because the foe is sized to her and weak
+to **the kind her Way doesn't reach for first.**
+
+<!-- visual: first -->
+
+- **You can see all of it.** The orc is seven feet tall. Her shield is a pub door with four planks, and a plank comes off with
+  every right hit. Her big move is a water trough, held over her head for a whole round.
+- **Focus comes from the Crown.** She has none until you walk round the corner with it. That's what you're for in
+  every battle after: the light they fight by.
+- **It can be lost.** The same bots played it 500 times, with each of the five Ways:
+
+| Bot | Wins |
+|---|---|
+| **Presses one button** | Never |
+| **Finds the weakness, never spends Focus** | Never |
+| **Taps anything** | 43% |
+| **Uses Focus** | Always, in five or six turns |
+
+- **Losing costs ten seconds.** The orc carries her home and leaves a note. **Again** starts at once, you're there from round one,
+  and one hint says what to try. After two losses, the right move glows.
+- **What hasn't been taught isn't on screen.** No Skills, no SP and no Guard until the fights that need them.
+- **Each kingdom has its own.** The outer power comes to town with a silly shield and a slow, silly threat, on the same rules:
+
+| Kingdom | Who | Her shield | What she's about to do |
+|---|---|---|---|
+| **Aldenmark** | An orc | The pub's door | Drop a water trough on you |
+| **Sunreach** | A dragon girl | A stack of somebody's best plates | Breathe in, for two rounds |
+| **Sylvane** | A beastgirl | A cart wheel | Take a run-up from the far end of the street |
+| **The Northmarch** | A dark elf | A market umbrella | Vanish, counting aloud |
+| **Corvenna** | A siren | An upturned rowing boat | Hold one very long note |
+
+**You can play it now,** with any of the five, on [the page](definition.html#sketch).
+
+### One new idea a fight
+
+Each lesson is a fight that can't be won without noticing it. The narrator says it in one line, the first time only. Hold a finger
+on any word or mark to hear it again.
+
+| When | The new idea | How it's taught |
+|---|---|---|
+| **1 · Her street** | Weaknesses, shields, Breaks, saving Focus | The door and the trough |
+| **2 · The road,** two against two | The ribbon: one woman Breaks, the other hits, before the foe's turn | The ribbon appears, and the foe about to act is the one to Break |
+| **3 · All five,** against four | Skills, SP and Guard | More foes than hits. One skill reaches them all |
+| **The town** | Sending the right woman | A porter who's having a bad day |
+| **The dungeon** | A power's hook, small | A junior clerk, with one clause |
+| **The boss** | All of it | |
+| **The academy** | Sashes | You're given one, and somebody has to wear it |
 
 ## A road, from start to finish
 
@@ -186,7 +251,7 @@ Five Heroines on the right, up to eight foes on the left. The road's own light, 
 ### Shields and Breaks
 
 - **Ten kinds of hit.** Five arms: **sword, axe, lance, bow, fist.** Five arts: **fire, ice, lightning, light, dark.**
-- Each foe has a **shield** (1 to 10) and two to five weaknesses, shown as question marks until something finds them.
+- Each foe has a **shield** (1 to 10) and one to five weaknesses, shown as question marks until something finds them.
 - A hit she's weak to does 30% more and takes one point off her shield. At zero she **Breaks**.
 - **A Broken foe loses the rest of this round and all of the next, and takes double damage.** Then she's back with a full
   shield, and she goes first.
@@ -411,8 +476,8 @@ The Life track owns what a bond is. This is what it does here, on the canon's [f
   is free. A bar that's full at the start of a road reaches the throne room at 66, with everything still lit.
 - **Empty costs nothing** but the perks. She's never weaker than her base, and she never mentions it.
 - **You don't lose the finisher by using it.** It's paid in Focus, not in Vow.
-- **What battles give back:** `moments`, such as "she stepped in front of the Mage", "she took the orc's dare" or "she
-  objected at a wedding". Life turns them into something to talk about at supper. No battle ever changes a bond.
+- **What battles give back:** `moments`, as who did what for whom: she stepped in front of the Mage, she took the orc's dare,
+  she objected at a wedding. Life turns them into something to talk about at supper. No battle ever changes a bond.
 
 ## Ten side by side
 
@@ -447,22 +512,6 @@ In Act III, sister fives fight a Herald together. Each Heroine has a **partner**
   Tells It** (bosses have a second trick). They change numbers and tricks, never the story or the rewards.
 - **No gates by level.** Foes on a road are sized for a party that walked there. If you're stuck, the answer is a sash, a
   crack or a charm, and the narrator will drop a hint after the second loss.
-
-### Learning it
-
-Nothing in the live game teaches you to fight, and its first battle is over before the foe has moved. Here the first road
-adds **one idea at a time,** each in a fight that can't be won without noticing it:
-
-| When | The new idea | Who teaches it |
-|---|---|---|
-| **First fight** | Hit a weakness, take a shield, Break her | An orc asleep on the gate, with one shield and very obvious armour |
-| **Second** | Save Focus, then spend it while she's Broken | Two of them, awake |
-| **Third** | The ribbon: Break her before her turn | One who's winding up to something large |
-| **The town** | Sending the right woman | A porter who's having a bad day |
-| **The dungeon** | A power's hook, small | A junior clerk with one clause |
-| **The boss** | All of it | |
-
-The narrator does the explaining, in one line, once. Hold a finger on any word or mark to hear it again.
 
 ## Walking around
 
@@ -512,11 +561,69 @@ Made for 844 × 390 and 667 × 375, both thumbs, notch on either side.
 | **The Crowned Strike** | Behind her, over your shoulder, then the sky | 3.5 s, tap to skip | A bell. The only one like it in the game |
 | **The last foe falls** | Slows and pulls back | 1.5 s | The town theme starts before the fight has finished |
 
-- **Music has layers.** Drums join at the first Break. At half a boss's health it goes up a key, and each power has its own
-  instrument: brass, violins, a harp nobody trusts.
 - **Stand-ins are made in code** (simple synths and shapes) until real ones exist, so nothing waits on a licence.
 - **Phone rules:** 60 frames a second in a fight if it holds, 30 when it doesn't, and a saver setting. Reduced motion keeps
   the timings and drops the shakes, freezes and camera moves.
+
+### The moments that need a sound
+
+The engine plays them and Stand-in Art makes them. "First" means the slice needs it. Where a moment is the same as the Farm's,
+it has the same name.
+
+- **One set of notes.** Every chime is from G major pentatonic, and fight music is in E minor, which shares those five notes. So
+  nothing ever clashes.
+- **Nobody speaks.** No recorded voices: the narrator is a line of text.
+- **Everything reads with the sound off.** A sound never carries news by itself.
+
+| Music | What it is | First |
+|---|---|---|
+| `music.street` | Fiddle and hand drum: a town with something going on | Yes |
+| `music.road` | The same tune, walking. A second layer joins when foes are near | Yes |
+| `music.fight` | Fast. Four layers: drums, then strings at the first Break, then the tune, then everything while a foe's Broken | Yes |
+| `music.boss` | The fight tune in that power's own instrument (brass for the Horde, a harpsichord for the Covenant), and up a key at half health | Yes, one |
+| `music.dungeon`, `music.siege`, `music.crowning` | Dripping; marching; one voice humming | The first only |
+| `music.dimmed` | One instrument, holding one note | |
+| `music.won`, `music.lost` | Eight bars of a tavern going up; the same tune on a kazoo | Yes |
+
+| In a fight | The moment | First |
+|---|---|---|
+| `turn.hers`, `turn.pick`, `turn.confirm`, `turn.no` | Her turn starts; a button; the go; not now | Yes |
+| `focus.gain` | A pip fills: one soft note | Yes |
+| `focus.1` to `focus.3` | Sliding up. Three rising notes, and the third keeps humming until she acts | Yes |
+| `hit.sword`, `hit.axe`, `hit.lance`, `hit.bow`, `hit.fist` | The five arms | Yes |
+| `cast.fire`, `cast.ice`, `cast.lightning`, `cast.light`, `cast.dark` | The five arts | Yes |
+| `hit.weak`, `hit.dull` | A bell; a knock on wood | Yes |
+| `shield.chip` | A point comes off. Each one's a step higher, so you hear a Break coming | Yes |
+| `break` | Silence for a third of a second, then the crash, then the drums | Yes |
+| `foe.back` | She's up, and her shield's back | Yes |
+| `foe.windup`, `foe.blow` | A creak that climbs until it lands. You can hear how long you've got | Yes |
+| `guard.up`, `guard.hit` | Boots planted; a hit taken well | Yes |
+| `hurt`, `kneel`, `stand` | She's hit; she's down; she's up again | Yes |
+| `heal`, `buff`, `debuff` | Warm; up; down | Yes |
+| `status.flustered` and five more | One each: a squeak, a sigh, a hiccup, a buckle, a splash, a snore | The buckle and the splash |
+| `flourish.ready`, `flourish.go` | Her ring closes; her moment | Yes |
+
+| The big moments | The moment | First |
+|---|---|---|
+| `crown.ring` | You arrive, or a foe flirts with you and somebody minds. One small, clear bell | Yes |
+| `crown.strike` | That bell, enormous. The only time it's ever loud | Yes |
+| `foe.flirt` | A foe tries her hook: two cheeky notes on a plucked string | Yes |
+| `dare`, `offer`, `offer.taken`, `offer.refused`, `clause`, `clause.struck` | A slap on a table; a page turned; a pen; a laugh; a stamp; a rip | Yes |
+| The other eight hooks | One each: `treasure`, `dance`, `chase`, `swap`, `hide`, `proposal`, `song`, `faces` | |
+| `crowned` | The bell five times, once for each of them, and then nothing | |
+
+| On the road and in town | The moment | First |
+|---|---|---|
+| `step.stone`, `step.grass`, `step.wood` | Footsteps, five pairs | Yes |
+| `foe.sees-you`, `you.surprise-her` | A "hm?"; a gasp and a head start | Yes |
+| `find`, `chest`, `door`, `lever` | Something hidden; a chest; a way through; a bad idea | Yes |
+| `try.properly`, `try.cheekily`, `try.works`, `try.fails` | A path action's four beats | Yes |
+| `scandal` | A room going quiet | Yes |
+| `crack` | A castle's weak point found: a stone shifting | Yes |
+| `camp`, `rest`, `coin`, `charm` | A fire; a night; money; a new thing | Yes |
+
+**If only twelve can be first,** the first fight needs these: `music.street`, `music.fight`, `turn.confirm`, `focus.1` to `focus.3` (one
+sound at three pitches), `hit.dull`, `hit.weak`, `shield.chip`, `foe.windup`, `foe.blow`, `break`, `crown.ring` and `music.won`.
 
 ## What we keep, and what we drop
 
@@ -547,25 +654,27 @@ three weapon kinds. If the owner agrees with this page, the main session updates
 
 | Track | What |
 |---|---|
-| **Engine** | The `/next` shell, saves and packs. The slice keeps its own small state until then |
+| **Engine** | The `/next` shell, saves and packs. Sounds by name, loaded before a fight opens, and music in layers. The slice keeps its own small state until then |
 | **Life** | `BondView` in, `barSpent` and `moments` out. The four perks' names on her page |
 | **Stand-in story** | Townsfolk (two or three lines for each action), barks by Manner, narrator lines, ten powers' losing scenes. The slice's own I write myself |
 | **Stand-in art** | Five Heroines in battle poses, an orc, a clerk, eight townsfolk. Simple shapes until then |
 
 ## Milestone 2: the slice
 
-About twenty minutes at `/next/rpg`, on stand-in art, with the first released party's five. Names load from the private
+About twenty-five minutes at `/next/rpg`, on stand-in art, with the first released party's five. Names load from the private
 pack and never go in git.
 
 | Part | What's in it |
 |---|---|
-| **The Toll Road** | Three screens, four groups of foes, one talker, one hidden path, one bad idea |
+| **Her own street** | The first fight, whole, for whichever of the five you start with |
+| **The Toll Road** | Three screens, four groups of foes (the second and third lessons first), one talker, one hidden path, one bad idea |
 | **One small town** | Eight people, all five path actions both ways, Scandal, an inn, a shop. Three cracks |
 | **The cellar** | A brewery under the bridge: two floors, one trick (wet floors, and what lightning does to them), a campfire |
 | **The boss** | The Bridge and the Small Print, whole, with the three cracks changing it |
 | **Choices** | Two sashes for five women. Two Heroines have bonds, so the perks show |
 
-**Done when:** somebody who's never played one of these gets through the first road without a manual. A road fight takes under a minute and the boss four to six. The saving bot beats the spending one by 25 points
+**Done when:** somebody who's never played one of these wins the first fight inside five minutes, and gets through the road
+without a manual. A road fight takes under a minute and the boss four to six. The saving bot beats the spending one by 25 points
 or more. Every fight replays from its seed. It holds 30 frames a second on the owner's phone, both sizes fit, and the live
 game's first load doesn't grow. And the owner laughs at least once.
 
@@ -605,6 +714,10 @@ Decided, unless the owner says otherwise.
 | **QR28** | The look path's perspective stage for roads, towns, dungeons and fights |
 | **QR29** | Slide up to add Focus; three taps at most for anything |
 | **QR30** | New battle rules, not Concord's engine or the live one's |
+| **QR31** | The first fight is one Heroine, alone, against one foe she can lose to. It's won by saving Focus for the Break |
+| **QR32** | Focus comes from the Crown. She has none until you arrive |
+| **QR33** | One new idea a fight, and nothing on screen before it's taught |
+| **QR34** | The moments that need a sound, by name. Chimes in G major pentatonic, fights in E minor, no recorded voices |
 
 ## What needs the owner's taste
 

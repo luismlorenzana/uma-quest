@@ -74,3 +74,11 @@
 @keyframes sk-shake { 20% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 80% { transform: translateX(-3px); } }
 @keyframes sk-pop { 0% { transform: translate(-50%, 6px) scale(.6); } 22% { transform: translate(calc(-50% + var(--dx)), -18px) scale(1.12); } 100% { transform: translate(calc(-50% + var(--dx)), -46px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sk-phone *, .sk-phone *::before { animation-duration: .01s !important; } .sk-pop { animation: none !important; } }
+.sk-tools { align-items: center; } .sk-who { display: flex; gap: 4px; margin-left: 4px; } .sk-tools .sk-who button { width: 34px; height: 34px; padding: 1px; border-radius: 50%; border: 2px solid transparent; background: none; } .sk-tools .sk-who button[aria-pressed="true"] { border-color: var(--gold); background: none; } .sk-who svg { display: block; width: 100%; height: 100%; min-width: 0; border-radius: 50%; }
+.sk-unit[data-id="bruiser"] svg.fig { width: 178px; } [data-w="667"] .sk-unit[data-id="bruiser"] svg.fig { width: 156px; } .street .sk-unit.hero svg.fig { width: 88px; }
+.street .sk-sky { background: radial-gradient(70% 80% at 74% 30%, #fff1c9 0, #ffd08a 22%, #e79a68 52%, #7d6f98 100%); }
+.street .sk-hills { inset: 14% -4% 38%; filter: blur(2px); background: linear-gradient(#a5604d, #6a3f4c); clip-path: polygon(0 26%, 7% 8%, 14% 26%, 14% 40%, 22% 40%, 22% 18%, 30% 4%, 38% 18%, 38% 46%, 47% 46%, 47% 30%, 54% 16%, 61% 30%, 61% 48%, 70% 48%, 70% 12%, 78% 0, 86% 12%, 86% 34%, 93% 22%, 100% 34%, 100% 100%, 0 100%); }
+.street .sk-river { background: #7c5a5a; } .street .sk-bridge { background: repeating-linear-gradient(90deg, #a98a76 0 34px, #97796a 34px 37px), #a08170; background-blend-mode: multiply; clip-path: none; inset: 60% -2% 0; box-shadow: none; }
+.sk-pips.none, .sk-focus[hidden] { visibility: hidden; }
+.sk-unit[data-id="bruiser"] .sk-intent { bottom: auto; top: 30%; left: 92%; transform: none; }
+.street [data-do="skills"], .street [data-do="guard"], .street .sk-sp, .street .sk-nums small { display: none; }
