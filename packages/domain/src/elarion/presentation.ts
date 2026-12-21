@@ -47,6 +47,12 @@ export type Presentation = {
   venues?: Readonly<Record<string, string>>
 }
 
+export function dateArtAt(presentation: Presentation | undefined, date: string, venue: string,
+  phase: keyof NonNullable<Presentation['dates']>[string]) {
+  const cue = presentation?.dates?.[date]?.[phase]
+  return cue?.venue && cue.venue !== venue ? undefined : cue
+}
+
 export function wardrobeLook(presentation: Presentation | undefined, actor: string, appearance?: OutfitAppearance, season?: QuestOutfit, lineExpression?: string) {
   const wardrobe = presentation?.wardrobe?.[actor]
   const key = appearance?.outfit ?? (season && wardrobe?.looks[season] ? season : wardrobe?.roster)
