@@ -127,6 +127,7 @@ function appendOnly(previous: CampaignInput, candidate: CampaignInput) {
   if (previous.schema === 2 && candidate.schema === 2 && !equal(previous.canon, candidate.canon)) return false
   if (previous.schema === 2 && candidate.schema === 2 && (
     previous.startDistrict !== candidate.startDistrict
+    || !includesTable(previous.heroineRoutes ?? {}, candidate.heroineRoutes ?? {})
     || !includesTable(previous.crownwheel.venues, candidate.crownwheel.venues)
     || !includesTable(previous.crownwheel.dates, candidate.crownwheel.dates)
     || !wavesFor(previous).every((wave, i) => {

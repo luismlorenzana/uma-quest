@@ -1,6 +1,6 @@
 import {
   canEditLoadouts, contactActor, contactAtHost, contactVisits, contactsOf, deferredCourtship, districtChapters, districtRoster, discoveredHeroines,
-  GIFT_LABEL, relationshipOf, rosterSeason, sceneOf, TECHNIQUE_LABEL, TECHNIQUES, wardrobeLook, WEAPON_LABEL, WEAPONS,
+  chapterNeeds, GIFT_LABEL, heroineOpeningSeat, heroineRouteFor, heroineTier, relationshipOf, rosterSeason, sceneOf, TECHNIQUE_LABEL, TECHNIQUES, wardrobeLook, WEAPON_LABEL, WEAPONS,
   type Campaign, type CampaignInput, type Command, type Technique, type Weapon,
 } from '@quest/domain/elarion'
 import { useState } from 'react'
@@ -24,7 +24,9 @@ export function HeroinesView({ input, campaign, district, send, selected, select
   const local = districtRoster(input, campaign, district)
   const contacts = Object.entries(contactsOf(input)).filter(([, contact]) => contact.district === district)
   const chapters = districtChapters(input, campaign)
-  const actor = selected && known.has(selected) ? input.actors[selected] : undefined
+  const selectedRoute = selected ? heroineRouteFor(input, selected) : undefined
+  const meetChapter = selectedRoute && chapters.includes(selectedRoute.opening) ? selectedRoute.opening : undefined
+  const actor = selected && (known.has(selected) || meetChapter) ? input.actors[selected] : undefined
   const matching = Object.values(input.actors).filter(candidate =>
     known.has(candidate.id) && candidate.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
 
@@ -39,10 +41,15 @@ export function HeroinesView({ input, campaign, district, send, selected, select
           {local.some(fighter => fighter.id === candidate.id) && <span>{input.districts[district]!.name}</span>}
         </button>)}
         {!search && chapters.flatMap(id => {
-          const chapter = input.chapters[id]!
-          const face = chapter.kind === 'scene' && chapter.opening ? input.actors[input.seats[chapter.opening]!.actor] : undefined
+          const seat = heroineOpeningSeat(input, id)
+          const face = seat ? input.actors[input.seats[seat]!.actor] : undefined
+          const route = face && heroineRouteFor(input, face.id)
+          if (route && route.opening !== id) return []
           return face && !known.has(face.id)
-            ? [<button key={id} type="button" className="e-button e-card" onClick={() => openChapter(id)}>
+            ? [<button key={id} type="button" className="e-button e-card" onClick={() => {
+              if (heroineRouteFor(input, face.id)?.opening === id) select(face.id)
+              else openChapter(id)
+            }}>
               <strong>Meet {face.name}</strong><span>{input.districts[district]!.name}</span>
             </button>] : []
         })}
@@ -59,6 +66,22 @@ export function HeroinesView({ input, campaign, district, send, selected, select
     </section>
   }
 
+  if (!known.has(actor.id) && meetChapter) {
+    return <section className="e-panel e-heroine-profile" aria-label={actor.name}>
+      <button type="button" className="e-button" onClick={() => select()}>Back to Heroines</button>
+      <h2>{actor.name}</h2>
+      <button type="button" className="e-button" onClick={() => openChapter(meetChapter)}>Start chapter · {sceneOf(input, meetChapter).name}</button>
+    </section>
+  }
+
+  const route = selectedRoute
+  const tier = route && heroineTier(campaign, route)
+  const opening = route && chapters.includes(route.opening) ? route.opening : undefined
+  const milestones = route ? [route.friend.chapter, route.trusted.chapter, route.courtship.chapter, route.commitment.chapter] : []
+  const ending = route && !campaign.read.includes(route.ending) ? route.ending : undefined
+  const endingNeed = ending ? chapterNeeds(input, ending).find(id => !campaign.read.includes(id) && !campaign.completed.includes(id)) : undefined
+  const endingChapter = endingNeed && input.chapters[endingNeed]
+  const endingRank = ending ? relationshipOf(input, ending)?.rank : undefined
   const look = wardrobeLook(input.presentation, actor.id, undefined, rosterSeason(campaign))
   const bond = campaign.sister?.bonds[actor.id]
   const loadout = campaign.loadouts[actor.id] ?? actor
@@ -72,13 +95,21 @@ export function HeroinesView({ input, campaign, district, send, selected, select
     <button type="button" className="e-button" onClick={() => select()}>Back to Heroines</button>
     <ArtView binding={look.portrait} backup={look.portraitBackup} className="e-portrait" fallback />
     <h2>{actor.name}</h2><p className="e-muted">{GIFT_LABEL[actor.gift]}</p>
+    {route && <p aria-label="Relationship tier">{tier ?? 'Met'}</p>}
+    {opening && <button type="button" className="e-button" onClick={() => openChapter(opening)}>Start chapter · {sceneOf(input, opening).name}</button>}
     {campaign.sister && <p>Vow {bond?.vow ?? 0}/100{bond && ' · Rank ' + bond.rank}</p>}
     {bond && routes[0] && <p className="e-muted">{routes[0].perks[bond.rank - 1]}</p>}
     {invitation && <button type="button" className="e-button"
       onClick={() => send({ kind: 'revisit-courtship', id: invitation })}>Revisit courtship</button>}
     {routes.length > 0 && <button type="button" className="e-button" onClick={() => openDates(actor.id)}>Dates</button>}
-    {chapters.filter(id => relationshipOf(input, id)?.actor === actor.id).map(id =>
+    {chapters.filter(id => id !== ending && (milestones.includes(id) || relationshipOf(input, id)?.actor === actor.id)).map(id =>
       <button type="button" className="e-button" key={id} onClick={() => openChapter(id)}>{sceneOf(input, id).name}</button>)}
+    {ending && (chapters.includes(ending)
+      ? <button type="button" className="e-button" onClick={() => openChapter(ending)}>Personal ending · {sceneOf(input, ending).name}</button>
+      : tier === 'True Love' && <p>{endingChapter && endingNeed ? 'Complete ' + (endingChapter.kind === 'scene' ? sceneOf(input, endingNeed).name : endingChapter.name)
+        : endingRank && (bond?.rank ?? 0) < endingRank ? 'Reach bond rank ' + endingRank
+          : input.chapters[ending]!.district !== district ? 'Return to ' + input.districts[input.chapters[ending]!.district]!.name
+            : 'Complete the remaining ending requirements.'}</p>)}
     {availableContact && <ContactCard input={input} campaign={campaign} send={send} id={availableContact[0]} contact={availableContact[1]} showIdentity={false} />}
     {local.some(candidate => candidate.id === actor.id) && <>
       <label>Weapon<select className="e-button" disabled={!editable} value={loadout.weapon}

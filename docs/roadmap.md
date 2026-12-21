@@ -6,7 +6,7 @@
 
 ## Elarion edition
 
-The canon cutover starts at Mirrorgate with a new Crownbearer save and Aldenmark’s Two Banks chapter lineage. [Q99](tasks/Q99-elarion-canon-cutover.md) tracks the independent opening, media, save, and hosted gates.
+The canon cutover starts at Mirrorgate with a new Crownbearer save and Aldenmark’s Two Banks chapter lineage. [Q99](tasks/Q99-elarion-canon-cutover.md) tracks the independent opening, media, save, and hosted gates. [Q100](tasks/Q100-elarion-first-two-parties.md) covers the first two Aldenmark parties from personal openings through daily dates and personal endings.
 
 The previous Elarion development route began in Flintmere. It tests the whole route from a fixed five’s personal openings through four acts, including castle projects, company orders, defense and an attack on the source. The title opens both the Flintmere fixture and selected authored releases through the [versioned campaign reader](technical/elarion-release.md).
 

@@ -54,3 +54,21 @@ Contact actions cost no provisions or Crownwheel time. Open contact scenes hold 
 An active contact scene blocks release adoption. At an idle checkpoint, append-only releases can add new contacts and preserve existing definitions, decisions and formations. The archive keeps its old pin and records. The approved Story and matching standard Art receipts are still required for hosted promotion. [Release and publisher contract](elarion-release.md)
 
 The automated fixture exercises both invitation directions, accepted and declined recruitment and courtship, revised selection, idle adoption and archive, two date outcomes, duplicate requests, paused scenes, fixed formation checks, frozen combat retry, and both map returns.
+
+## Fixed-party heroine routes
+
+A canon schema-2 campaign may add `heroineRoutes`. Key it by **native fixed seat ID**. The seat has one district and one exact actor. Releases without the table use their prior calendar and chapter behavior.
+
+| Field | Native reference |
+| --- | --- |
+| `opening` | Chapter in the same district with dialogue from the exact actor. Use the existing seat opening or bind a separate additive start beside it. Bind its location in the district map. Use ordinary chapter and encounter requirements for the call to action, the town defense and the party return. |
+| `friend`, `trusted`, `commitment` | Each names a local scene with `{ "chapter": "…" }`. If the scene has a specific affirmative reply, add its exact `choice` and `option`. Each milestone has its own scene. |
+| `courtship` | `{ "chapter": "…", "choice": "…", "option": "…" }` for the heroine’s affirmative answer. The bound invitation opens after Trusted. Put its new choice in an independent scene when an earlier chapter also carries a shared party decision. An authored terminal `later` can reopen under the normal fixed-seat retry. |
+| `priorCourtship` | Optional exact, earlier affirmative receipt with the same shape. Use it when an append-only successor adds a new invitation while retaining an existing settled agreement. The earlier chapter, option and Journal stay pinned. The previous consent must belong to the same seat’s existing date route. |
+| `dailyDates` | Crownwheel date IDs for this seat and its exact primary courtship. Each route requires the primary invitation chapter. Include a Hub option whose remaining chapter requirements are guaranteed by the invitation. If there is an earlier agreement, its source must also guarantee those remaining requirements. |
+| `progressDate` | Optional `{ "date": "…", "venue": "…", "chapters": ["…"] }` for an explicitly authored successor date on this seat. A completed Stay at that exact venue can satisfy the named ranks and ending’s old date history and equivalent earlier consent. Other chapter and choice requirements still apply. |
+| `ending` | The exact local native `relationship.kind: "ending"` chapter. True Love opens this action when its existing rank, date, choice and plot requirements are ready. An already settled personal ending remains settled. |
+
+The current save supplies the evidence through completed, release-pinned chapters, saved choices and Crownwheel history. Meeting is **Met**, a settled affirmative social scene is **Friend**, and the trust scene is **Trusted**. An affirmative courtship is **Dating**. The earned commitment or previously completed bound ending is **True Love**. A combat bond rank, Vow or party membership cannot substitute for one of these receipts. Story can reuse any exact prior scene with the corresponding authored meaning. Name character-specific prerequisites and their locations in native chapters rather than introducing a second quest ledger.
+
+The date picker and booking command resolve the same day, venue and preconditions. **Next day** moves only Crownwheel by one dawn when idle. The scheduled date, phase, option, origin and result keep the existing save shape. Cancellation before a meeting frees the slot. An attended Stay or Goodnight settles the slot once and advances Crownwheel one day. Only a completed Stay grants the existing bond rank and Vow effects. History, action revisions and archived content reads continue to identify each exact instance. Only explicitly listed routes use daily scheduling. Other current dates retain their rules.

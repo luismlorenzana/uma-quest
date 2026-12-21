@@ -1,3 +1,4 @@
+import { heroineOpeningSeat } from './heroine-routes'
 import type { Campaign } from './campaign'
 import { advancingDate } from './crownwheel'
 import { stepDialogue, type DialogueCommand, type DialogueCursor } from './dialogue'
@@ -121,9 +122,10 @@ export function discoveredHeroines(input: CampaignInput, campaign: Campaign) {
   const known = new Set<string>()
   const hasOpening = new Set<string>()
   const read = new Set(campaign.read)
-  for (const [id, chapter] of Object.entries(input.chapters)) {
-    if (chapter.kind !== 'scene' || !chapter.opening) continue
-    const actor = input.seats[chapter.opening]!.actor
+  for (const id of Object.keys(input.chapters)) {
+    const seat = heroineOpeningSeat(input, id)
+    if (!seat) continue
+    const actor = input.seats[seat]!.actor
     hasOpening.add(actor)
     if (read.has(id)) known.add(actor)
   }

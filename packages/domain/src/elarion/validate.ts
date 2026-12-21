@@ -1,6 +1,7 @@
 import { chapterNeeds, QUEEN_OUTCOMES } from './kingdom'
 import { QUEST_OUTFITS, questCombatOutfit } from '../quest-art'
 import { contactScene } from './contacts'
+import type { Dialogue } from './dialogue'
 import { canonTextOnlySpeaker, districtMap, ELARION_ART_PATH, visitsDistrict } from './presentation'
 import { OBJECTIVE, TECHNIQUES, WEAPONS } from './battle'
 import { availableDistricts, CAMPAIGN_SCHEMA, COMPANY_IDS, PROJECT_IDS, SISTER_SCHEMA, partyOf, relationshipOf, type CampaignInput, type EncounterChapter } from './input'
@@ -542,6 +543,14 @@ function checkRelationshipScenes(input: Extract<CampaignInput, { schema: 2 }>, g
     })
     dated.set(key, prerequisites)
   }
+  const milestoneNeeds = new Map<string, string>()
+  for (const route of Object.values(input.heroineRoutes ?? {})) {
+    if (route.friend.chapter !== route.opening) milestoneNeeds.set(route.friend.chapter, route.opening)
+    milestoneNeeds.set(route.trusted.chapter, route.friend.chapter)
+    milestoneNeeds.set(route.courtship.chapter, route.trusted.chapter)
+    milestoneNeeds.set(route.commitment.chapter, route.courtship.chapter)
+    milestoneNeeds.set(route.ending, route.commitment.chapter)
+  }
   const seen = new Set<string>()
   const active = new Set<string>()
   function visit(key: string) {
@@ -549,10 +558,17 @@ function checkRelationshipScenes(input: Extract<CampaignInput, { schema: 2 }>, g
     if (seen.has(key)) return
     active.add(key)
     for (const need of [...chapterNeeds(input, key), ...(dated.get(key) ?? [])]) visit(need)
+    const milestone = milestoneNeeds.get(key)
+    if (milestone) visit(milestone)
+    for (const route of Object.values(input.heroineRoutes ?? {})) {
+      if (route.progressDate?.chapters.includes(key)) {
+        for (const need of input.crownwheel.dates[route.progressDate.date]!.requires) visit(need)
+      }
+    }
     active.delete(key)
     seen.add(key)
   }
-  for (const key of dated.keys()) visit(key)
+  for (const key of new Set([...dated.keys(), ...milestoneNeeds.keys()])) visit(key)
 }
 
 function checkContacts(input: Extract<CampaignInput, { schema: 2 }>, occupied: Set<string>) {
@@ -863,11 +879,94 @@ function checkCanonEntry(input: Extract<CampaignInput, { schema: 2 }>, graph: Re
   }
 }
 
+function sceneSpeaks(steps: readonly Dialogue[], actor: string): boolean {
+  return steps.some(step => 'choice' in step ? step.options.some(option => sceneSpeaks(option.then, actor))
+    : 'when' in step ? sceneSpeaks(step.then, actor) || sceneSpeaks(step.else ?? [], actor) : step.speaker === actor)
+}
+
+function checkHeroineRoutes(input: Extract<CampaignInput, { schema: 2 }>, graph: ReturnType<typeof checkGraph>) {
+  if (input.heroineRoutes === undefined) return
+  if (!input.canon) fail('heroineRoutes', 'heroine routes need the canon entry')
+  const openings = new Set<string>()
+  for (const [seat, value] of entries(input.heroineRoutes, 'heroineRoutes', 1, 250)) {
+    const at = 'heroine route ' + link(input.seats, seat, 'heroineRoutes')
+    const district = Object.keys(input.districts).find(id => input.districts[id]!.seats.includes(seat))
+    if (!district) fail(at, 'heroine routes need a fixed district seat')
+    const actor = input.seats[seat]!.actor
+    const row = object(value, at, ['opening', 'friend', 'trusted', 'courtship', 'priorCourtship', 'commitment', 'ending', 'dailyDates', 'progressDate'])
+    const scene = (value: unknown, field: string) => {
+      const key = link(input.chapters, value, at + '.' + field)
+      const chapter = input.chapters[key]!
+      if (chapter.kind !== 'scene' || chapter.district !== district || (chapter.relationship && chapter.relationship.actor !== actor)) {
+        fail(at + '.' + field, 'expected a scene for this seat in its district')
+      }
+      return { key, chapter }
+    }
+    const opening = scene(row.opening, 'opening')
+    if (openings.has(opening.key) || (opening.chapter.opening && opening.chapter.opening !== seat)
+      || !sceneSpeaks(input.scenes[opening.chapter.scene]!.steps, actor)) {
+      fail(at + '.opening', 'opening must belong to the same fixed seat')
+    }
+    openings.add(opening.key)
+    const ending = scene(row.ending, 'ending')
+    if (ending.chapter.relationship?.kind !== 'ending') fail(at + '.ending', 'expected the native personal ending')
+    const milestones = new Set<string>()
+    for (const phase of ['friend', 'trusted', 'courtship', 'priorCourtship', 'commitment'] as const) {
+      if (phase === 'priorCourtship' && row[phase] === undefined) continue
+      const courtship = phase === 'courtship' || phase === 'priorCourtship'
+      const field = at + '.' + phase
+      const raw = object(row[phase], field, ['chapter', 'choice', 'option'])
+      const { key } = scene(raw.chapter, phase)
+      if (milestones.has(key)) fail(field, 'each milestone needs its own scene')
+      milestones.add(key)
+      if (key === ending.key || graph.get(key)!.ancestors.has(ending.key)) fail(field, 'a milestone cannot depend on its personal ending')
+      if (courtship || raw.choice !== undefined || raw.option !== undefined) {
+        const choice = id(raw.choice, field + '.choice')
+        const option = id(raw.option, field + '.option')
+        if (!graph.get(key)!.choices.get(choice)?.includes(option)
+          || chapterNeeds(input, key).some(need => graph.get(need)!.choices.has(choice))
+          || (courtship && option === 'later')) fail(field, 'needs an affirmative option owned by the scene')
+      }
+    }
+    const { courtship, priorCourtship } = input.heroineRoutes[seat]!
+    if (priorCourtship && !Object.values(input.crownwheel.dates).some(date => date.seat === seat
+      && 'choice' in date.consent && date.consent.choice === priorCourtship.choice && date.consent.option === priorCourtship.option
+      && date.requires.includes(priorCourtship.chapter))) {
+      fail(at + '.priorCourtship', 'needs the same seat\'s earlier date agreement')
+    }
+    const consentChapters = graph.get(courtship.chapter)!.ancestors
+    const priorChapters = priorCourtship && new Set([priorCourtship.chapter, ...graph.get(priorCourtship.chapter)!.ancestors])
+    const pool = ids(row.dailyDates, at + '.dailyDates', 1).map(key => input.crownwheel.dates[link(input.crownwheel.dates, key, at + '.dailyDates')]!)
+    if (pool.some(date => date.seat !== seat || !('choice' in date.consent) || date.consent.choice !== courtship.choice
+      || date.consent.option !== courtship.option || !date.requires.includes(courtship.chapter))) {
+      fail(at + '.dailyDates', 'daily dates need this seat and its exact courtship receipt')
+    }
+    if (row.progressDate !== undefined) {
+      const field = at + '.progressDate'
+      const progress = object(row.progressDate, field, ['date', 'venue', 'chapters'])
+      const date = input.crownwheel.dates[oneOf(progress.date, ids(row.dailyDates, at + '.dailyDates', 1), field + '.date')]!
+      oneOf(progress.venue, date.venues, field + '.venue')
+      if (!priorCourtship) fail(field, 'date progress needs an earlier agreement')
+      for (const id of ids(progress.chapters, field + '.chapters', 1)) {
+        const { chapter } = scene(id, 'progressDate')
+        const rule = chapter.relationship
+        if (!rule?.afterDate || (rule.kind !== 'rank' && rule.kind !== 'ending')) {
+          fail(field, 'date progress needs a dated rank or ending scene for this seat')
+        }
+      }
+    }
+    if (!pool.some(date => date.venues.some(venue => input.crownwheel.venues[venue]!.kind === 'hub')
+      && date.requires.every(key => key === courtship.chapter || consentChapters.has(key) && (!priorChapters || priorChapters.has(key))))) {
+      fail(at + '.dailyDates', 'include a Hub date available when courtship settles')
+    }
+  }
+}
+
 export function parseCampaignInput(value: unknown): CampaignInput {
   const root = object(value, 'campaign')
   if (root.schema !== CAMPAIGN_SCHEMA && root.schema !== SISTER_SCHEMA) fail('campaign', 'unsupported schema')
   object(root, 'campaign', ['schema', 'name', 'actors', 'speakers', 'seats', 'districts', 'scenes', 'chapters', 'encounters', 'projects', 'companies', 'presentation',
-    ...(root.schema === SISTER_SCHEMA ? ['startDistrict', 'crownwheel', 'contacts', 'waves', 'kingdom', 'canon'] : [])])
+    ...(root.schema === SISTER_SCHEMA ? ['startDistrict', 'crownwheel', 'contacts', 'waves', 'kingdom', 'canon', 'heroineRoutes'] : [])])
   text(root.name, 'campaign.name')
   const actors = object(root.actors, 'actors')
   for (const [key, value] of entries(actors, 'actors')) {
@@ -945,6 +1044,7 @@ export function parseCampaignInput(value: unknown): CampaignInput {
     if (input.waves !== undefined) checkWaves(input)
     checkContacts(input, occupied)
     checkDates(input, graph)
+    checkHeroineRoutes(input, graph)
     checkRelationshipScenes(input, graph)
     if (input.kingdom) checkKingdomGraph(input, graph)
   }
