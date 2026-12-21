@@ -466,14 +466,16 @@ The Life track owns what a bond is. This is what it does here, on the canon's [f
 | Tier | Perk | In battle | Lit while Vow is |
 |---|---|---|---|
 | **Friend** | **Got Your Back** | Once a round, she follows up when a friend Breaks a foe. A Warrior or a Healer instead steps in front of a friend about to kneel | Above 0 |
-| **Trusted** | **Shared Break** | When she Breaks a foe, she picks a friend: that friend goes next, with 1 more Focus | 20 or more |
-| **Dating** | **Head Over Heels** | She starts with 2 Focus, and hits, heals and moves 10% better. 5% under 75 Vow | 40 or more |
-| **True Love** | **The Crowned Strike** | Once a battle, for 3 Focus: both her kinds at once, always a weakness, three shields. The Crown rings, and your hand's on her shoulder | 60 or more |
+| **Trusted** | **Shared Break** | When she Breaks a foe, she picks a friend: that friend goes next, with 1 more Focus | Above 25 |
+| **Dating** | **Head Over Heels** | She starts with 2 Focus, and hits, heals and moves 10% better, or 5% at 75 Vow and under | Above 50 |
+| **True Love** | **The Crowned Strike** | Once a battle, for 3 Focus: both her kinds at once, always a weakness, three shields. The Crown rings, and your hand's on her shoulder | Above 75 |
 
 <!-- visual: vow -->
 
-- **What battles cost:** a fight takes 2 Vow, a hard one 4, a boss 8. It's paid once for each encounter, and trying again
-  is free. A bar that's full at the start of a road reaches the throne room at 66, with everything still lit.
+- **The four levels are Life's,** the same in all three games. This game reads which perks are lit and never works it out.
+- **What battles cost:** a fight takes 1 Vow, a hard one 2, a boss 4. It's paid once for each encounter, and trying again
+  is free. A bar that's full at the start of a road reaches the throne room at 83, with everything still lit. A whole
+  road costs a Heroine 25, so one night together lasts about one road.
 - **Empty costs nothing** but the perks. She's never weaker than her base, and she never mentions it.
 - **You don't lose the finisher by using it.** It's paid in Focus, not in Vow.
 - **What battles give back:** `moments`, as who did what for whom: she stepped in front of the Mage, she took the orc's dare,
@@ -704,8 +706,8 @@ Decided, unless the owner says otherwise.
 | **QR18** | A castle is a gate, a yard and a throne, then a crowning, then one defence |
 | **QR19** | A crowned castle gives a Law, a party crown and a home |
 | **QR20** | Guests replace the live edition's companies |
-| **QR21** | The four perks as above, lit at any, 20, 40 and 60 Vow |
-| **QR22** | A fight costs 2 Vow, a hard one 4, a boss 8. Paid once, and trying again is free |
+| **QR21** | The four perks as above, lit above 0, 25, 50 and 75 Vow (Life's levels) |
+| **QR22** | A fight costs 1 Vow, a hard one 2, a boss 4. Paid once, and trying again is free |
 | **QR23** | Ten fight side by side only when sister fives meet a Herald |
 | **QR24** | One level for the whole cast, and one shared armoury. Skills and charms are her own |
 | **QR25** | Rest is free, and there's no clock |
