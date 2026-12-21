@@ -1,17 +1,16 @@
 # Character Art
 
-> As built, 2026-11-13. The game's album is the Uma Platform app's **Character Art**, https://uma-platform.web.app/art,
-> laid out by the owner's ranking on the Uma Ranker. The game opens it; the art it shows that belongs to this game stays
-> here. Visual page: [previews/album.html](previews/album.html).
+Quest's **Wardrobes** gallery shows the approved standard outfit cohort by franchise and name. The broader Platform Album remains available from the gallery.
 
 ## In the game
 
 | Where | What it does |
 |---|---|
-| Home's **Character Art** button | Opens https://uma-platform.web.app/art, with the same sign-in |
-| `/album` (an old link or a bookmark) | Redirects there; `/album?o=<outfitId>` opens that outfit's page (`/art?o=<outfitId>`) |
+| **Settings → Character Art** or `/album` | Opens Quest's Wardrobes gallery |
+| **Platform Album** | Opens the full Uma Platform Character Art app with the same sign-in |
+| `/album?o=<outfitId>` | Keeps the legacy link to that outfit on Platform |
 
-The game has no album screen of its own, so two albums never drift (`apps/web/src/app/characterArt.ts`).
+Wardrobes is read-only. Its actors and ten looks come from the standard Quest catalog. The gallery loads the selected plate on demand, verifies its digest and dimensions, and gives no roster, recruitment, formation or expression permissions.
 
 ## What stays here
 

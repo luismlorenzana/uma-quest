@@ -1,7 +1,7 @@
 // The routes: the title (Q64) and New game, the account page (Home), the town (Q12), the world map (Q12), the forest dungeon (Q11) and the test room (Q4), each loading the
-// stage on demand (N1); `/album` sends the owner to the Uma Platform app's Character Art (Q56).
+// stage on demand (N1); `/album` opens Quest's approved wardrobe gallery.
 import { lazy, Suspense, useEffect } from 'react'
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import { createBrowserRouter, Navigate, useSearchParams, type RouteObject } from 'react-router'
 import { Home } from '../home/Home'
 import { Title } from '../start/Title'
 import { markStageRequested } from '@luismlorenzana/uma-stage'
@@ -24,13 +24,15 @@ const TownScreen = lazy(() => {
 })
 const WorldMap = lazy(() => import('../map/WorldMap'))
 const Elarion = lazy(() => import('../elarion/Elarion'))
+const Wardrobes = lazy(() => import('../wardrobe/Wardrobes'))
 /** A new game (Q64): the opening and Choose five, loaded on demand. */
 const NewGame = lazy(() => import('../start/NewGame'))
 
-/** The Album moved to the platform (Q56): an old `/album` link, deep links included, lands on Character Art. */
-function AlbumMoved() {
-  useEffect(() => { window.location.replace(characterArtUrl(window.location.search)) }, [])
-  return <div className="fixed inset-0 flex items-center justify-center bg-page text-ink-soft">Opening Character Art</div>
+function CharacterArt() {
+  const [params] = useSearchParams()
+  const legacy = params.has('o') ? characterArtUrl(params.toString()) : undefined
+  useEffect(() => { if (legacy) window.location.replace(legacy) }, [legacy])
+  return legacy ? <StageLoading /> : <Suspense fallback={<StageLoading />}><Wardrobes /></Suspense>
 }
 
 function StageLoading() {
@@ -53,7 +55,7 @@ export const routes: RouteObject[] = [
       { path: 'map', element: <Suspense fallback={<StageLoading />}><WorldMap /></Suspense> },
       { path: 'dungeon/:id', element: <Suspense fallback={<StageLoading />}><DungeonScreen /></Suspense> },
       { path: 'dungeon', element: <Navigate to="/dungeon/warrior-1a" replace /> },
-      { path: 'album', element: <AlbumMoved /> },
+      { path: 'album', element: <CharacterArt /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
