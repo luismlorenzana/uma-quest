@@ -14,7 +14,7 @@ function Shown() {
   if (!word) return <Screen />
   if (done) return <pre id="report" style={{ color: '#fbefd6', padding: 20 }}>{done}</pre>
   const { fights } = extension.battle
-  return <StoryBattle encounter={(fights as Record<string, string>)[word] ?? word} heroine={asked.get('heroine') ?? 'anyone'} onDone={(r) => setDone(JSON.stringify(r))} />
+  return <StoryBattle encounter={(fights as Record<string, string>)[word] ?? word} heroine={asked.get('heroine') ?? 'anyone'} onDone={(r) => setDone((was) => was + JSON.stringify(r))} />
 }
 
 /** `?start=road` or `?start=gate` opens further in, to look at one piece without playing up to it. */
