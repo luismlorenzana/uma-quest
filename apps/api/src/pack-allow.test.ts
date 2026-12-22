@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { safePackPath } from '@luismlorenzana/uma-server/content'
 import { PACK_ALLOW } from './app.module'
 
-const allowed = (path: string) => PACK_ALLOW.some(rule => typeof rule === 'string'
-  ? rule === path : new RegExp('^' + rule.source + '$').test(path))
+const allowed = (path: string) => safePackPath(path, PACK_ALLOW) !== null
 const digest = 'a1b2c3d4e5f6a7b8'.repeat(4)
 
 describe('the private content allowlist', () => {
