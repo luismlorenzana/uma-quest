@@ -302,7 +302,7 @@ describe('the canon player family', () => {
     const remote: CanonCloud = {
       load: async () => envelope,
       async put(base, snapshot) {
-        if (base !== envelope.revision) throw new ApiError('/api/elarion/save', 409, { current: envelope })
+        if (base !== envelope.revision) throw new ApiError('/api/elarion/save-souls', 409, { current: envelope })
         envelope = { revision: base + 1, snapshot }
         return envelope
       },

@@ -147,7 +147,7 @@ export function buildRankerPack({ plan, profiles, outfits, characters, bosses, i
       tier: umaRanks?.get(outfitId)?.tier ?? cast[0].tier, batch: i.batch, place: order,
       sister: sister ? { relation: sister.relation, age: sister.age, profile: sister.profile, of: String(i.characterId), ofName: shown(character?.name) } : null,
       outfits: (i.outfits ?? []).map((o) => ({ id: o.outfitId, title: titleOf(o.outfitId), tier: (umaRanks ? umaRanks.get(o.outfitId)?.tier : o.tier) ?? null })),
-      sources: { publicUrl: '', pageUrl: `https://gametora.com/umamusume/characters/${i.characterId}`, imageUrls: { face: '', art: '' } },
+      sources: { publicUrl: '', pageUrl: '', imageUrls: { face: '', art: '' } },
       images: {}, profile: null,
     })
   }
@@ -159,7 +159,7 @@ export function buildRankerPack({ plan, profiles, outfits, characters, bosses, i
     ranker: { boardRevision: board.revision, boardUpdatedAt: board.updatedAt ?? null, profilesRevision: plan.profilesRevision, release: plan.release, planGeneratedAt: plan.generatedAt, bossesFrom: bosses?.id ?? null,
       ...(franchiseRankings ? { franchiseRankings: franchiseRankings.map(({ id, label, franchise, tiers }) => ({ id, label, franchise, tiers })) } : {}) },
     batches: BATCH_TIERS.map((tier, n) => ({ batch: n + 1, tier, heroes: heroes.filter((h) => h.batch === n + 1).map((h) => h.id) })),
-    franchises: [{ id: 'umas', board: 'umas', title: 'Umamusume: Pretty Derby', boardTitle: board.title ?? 'Playable Umas', role: 'hero', count: heroes.length }, ...bossBoards],
+    franchises: [{ id: 'umas', board: 'umas', title: 'Playable heroines', boardTitle: board.title ?? 'Playable Umas', role: 'hero', count: heroes.length }, ...bossBoards],
     characters: [...heroes, ...(bosses?.characters ?? []).filter((c) => c.role === 'boss')],
   }
 }
