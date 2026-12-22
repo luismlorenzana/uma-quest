@@ -55,11 +55,11 @@ export class FirestoreCanonSaveRepository implements CanonSaveRepository {
     return canonEnvelope({ revision: data.revision, snapshot: JSON.parse(data.snapshot) })
   }
 
-  async load(uid: string) { return this.envelope(await this.db().collection('canonSaves').doc(uid).get()) }
+  async load(uid: string) { return this.envelope(await this.db().collection('canonSoulSaves').doc(uid).get()) }
 
   put(uid: string, base: number, snapshot: CanonSnapshot) {
     const db = this.db()
-    const ref = db.collection('canonSaves').doc(uid)
+    const ref = db.collection('canonSoulSaves').doc(uid)
     return db.runTransaction(async tx => {
       const current = this.envelope(await tx.get(ref))
       const next = commit(current, base, snapshot)

@@ -5,7 +5,7 @@ import { FIREBASE, signInEnabled } from '../app/firebase-config'
 import { acknowledgeCanonCloud, loadCanonProfile, restoreCanonCloud, snapshotOf, type Profile } from './save'
 import type { ElarionFiles } from './pack'
 
-const PATH = '/api/elarion/save'
+const PATH = '/api/elarion/save-souls'
 
 export interface CanonCloud {
   load(): Promise<CanonSaveEnvelope>

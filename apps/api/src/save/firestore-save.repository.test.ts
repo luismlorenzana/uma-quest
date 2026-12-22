@@ -55,7 +55,7 @@ describe('the canon Firestore namespace', () => {
     await expect(second.put('u', 0, advanced)).rejects.toBeInstanceOf(CanonSaveConflict)
     expect(await second.put('u', 1, advanced)).toEqual({ revision: 2, snapshot: advanced })
     expect(store.get('saves/u')).toEqual(retired)
-    expect([...store.keys()].sort()).toEqual(['canonSaves/u', 'saves/u'])
+    expect([...store.keys()].sort()).toEqual(['canonSoulSaves/u', 'saves/u'])
     expect(databases).toEqual(['quest', 'quest'])
   })
 })
