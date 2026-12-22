@@ -14,6 +14,8 @@ export interface Encounter {
   crownAt: number
   weight: keyof typeof VOW_COST
   opening: Opening
+  /** There's beer all over it: everybody standing in it is Soaked again each round. `foes` is only their end of the room. */
+  floor: 'dry' | 'foes' | 'everybody'
   foes(party: readonly Heroine[]): Foe[]
 }
 
@@ -30,7 +32,14 @@ export const ROAD = {
   pie: 2,
 } as const
 
-const plain = { sp: 0, mag: 0, known: [], broken: 0, back: false, raised: 0, aim: null, eating: 0, intent: null }
+/** The brewery under the bridge. Nobody down here is weak to an art, so what the water does is easy to see. */
+export const CELLAR = {
+  shift: { toughness: 11, shield: 3, atk: 255 },
+  nap: { toughness: 19, shield: 4, atk: 280 },
+  eel: { toughness: 21, shield: 5, atk: 225, /** The eel, on anyone Soaked. */ power: 1.1, mates: { toughness: 13, shield: 3 } },
+} as const
+
+const plain = { sp: 0, mag: 0, known: [], broken: 0, back: false, raised: 0, aim: null, eating: 0, soaked: false, intent: null }
 function hitOf(her: Heroine, kind: Kind, def: number, res: number): number {
   return isArm(kind) ? her.atk * (100 / (100 + def)) : her.mag * (100 / (100 + res))
 }
@@ -39,7 +48,7 @@ function bruiser(her: Heroine): Foe {
   const kind = otherKind(her), def = 40, res = 40, hp = Math.round(DOOR.toughness * hitOf(her, kind, def, res))
   return { ...plain, known: [], id: 'bruiser', look: 'bruiser', hp, maxHp: hp, atk: 0, def, res, spd: 20, shield: DOOR.planks, maxShield: DOOR.planks, weak: [kind] }
 }
-function tollHand(id: string, look: 'hand' | 'sergeant', party: readonly Heroine[], o: { toughness: number; shield: number; atk: number }, weak: readonly Kind[], spd: number): Foe {
+function tollHand(id: string, look: 'hand' | 'sergeant' | 'brewer', party: readonly Heroine[], o: { toughness: number; shield: number; atk: number }, weak: readonly Kind[], spd: number): Foe {
   const def = 30, res = 30
   const mean = party.reduce((n, h) => n + (hitOf(h, h.arm, def, res) + hitOf(h, h.art, def, res)) / 2, 0) / party.length
   const hp = Math.round(o.toughness * mean)
@@ -66,16 +75,32 @@ function five(party: readonly Heroine[]): Foe[] {
     tollHand('hand-3', 'hand', party, ROAD.five, [caster.art, arm(3)], 44),
   ]
 }
+const armsOf = (party: readonly Heroine[]) => (i: number): Kind => party[i % party.length]!.arm
+/** The day shift: three of them, standing in the gutter if somebody's turned the tap. */
+const shift = (party: readonly Heroine[]): Foe[] => {
+  const arm = armsOf(party)
+  return [tollHand('hand-1', 'hand', party, CELLAR.shift, [arm(0), arm(1)], 47), tollHand('hand-2', 'hand', party, CELLAR.shift, [arm(2), arm(3)], 43), tollHand('hand-3', 'hand', party, CELLAR.shift, [arm(4), arm(0)], 50)]
+}
+/** Two of them, asleep on a chest. */
+const nap = (party: readonly Heroine[]): Foe[] => { const arm = armsOf(party); return [tollHand('cooper', 'sergeant', party, CELLAR.nap, [arm(1), arm(3)], 38), tollHand('hand-2', 'hand', party, CELLAR.nap, [arm(2), arm(4)], 42)] }
+/** The brewer, her eel, and two who've learned to stand well back. */
+const eel = (party: readonly Heroine[]): Foe[] => {
+  const arm = armsOf(party), mates = { ...CELLAR.eel, ...CELLAR.eel.mates }
+  return [tollHand('hand-1', 'hand', party, mates, [arm(0), arm(3)], 46), tollHand('brewer', 'brewer', party, CELLAR.eel, [arm(1), arm(2), arm(4)], 41), tollHand('hand-3', 'hand', party, mates, [arm(2), arm(1)], 49)]
+}
 /** One against one, in the inn's yard. */
 const bout = (party: readonly Heroine[]): Foe[] => [tollHand('porter', 'sergeant', party, ROAD.bout, [party[0]!.arm, party[0]!.art], 40)]
 
-const ENCOUNTERS: Readonly<Record<string, Omit<Encounter, 'opening'>>> = {
+const ENCOUNTERS: Readonly<Record<string, Omit<Encounter, 'opening' | 'floor'>>> = {
   // Her own street, in Aldenmark. `.again` is another try, with the Crown there from the start.
   'first.aldenmark': { allows: ['attack'], crownAt: 2, weight: 'fight', foes: (p) => [bruiser(p[0]!)] },
   'first.aldenmark.again': { allows: ['attack'], crownAt: 1, weight: 'fight', foes: (p) => [bruiser(p[0]!)] },
   'road.two': { allows: ['attack'], crownAt: 1, weight: 'fight', foes: two },
   'road.five': { allows: ['attack', 'skill', 'guard'], crownAt: 1, weight: 'fight', foes: five },
   'town.bout': { allows: ['attack', 'skill', 'guard'], crownAt: 1, weight: 'fight', foes: bout },
+  'cellar.shift': { allows: ['attack', 'skill', 'guard'], crownAt: 1, weight: 'fight', foes: shift },
+  'cellar.nap': { allows: ['attack', 'skill', 'guard'], crownAt: 1, weight: 'fight', foes: nap },
+  'cellar.eel': { allows: ['attack', 'skill', 'guard'], crownAt: 1, weight: 'hard', foes: eel },
 }
 export function encounterOf(order: Pick<BattleOrder, 'encounter'>): Encounter {
   const [id = '', ...tags] = order.encounter.split('+')
@@ -83,7 +108,7 @@ export function encounterOf(order: Pick<BattleOrder, 'encounter'>): Encounter {
   if (!found) throw new RangeError(`No encounter ${order.encounter}`)
   const opening = tags.includes('behind') ? 'behind' : tags.includes('caught') ? 'caught' : 'face'
   return {
-    ...found, opening,
+    ...found, opening, floor: tags.includes('flooded') ? 'everybody' : tags.includes('wet') ? 'foes' : 'dry',
     foes: (party) => found.foes(party).map((f) => ({
       ...f,
       // From behind, each has a point less for the first round.

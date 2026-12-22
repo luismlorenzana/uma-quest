@@ -2,12 +2,12 @@
 // street, three lines at most, and the town makes up its mind about you.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  ACTIONS, CRACKS, GOODS, oddsOf, PEOPLE, PERSON_IDS, priceOf, roundPrice, SASHES, sheetOf, STAND_INS, STASH_GOLD, talks, townDeed, townRefusal, townStep, volunteers, waysLeft,
+  ACTIONS, CRACKS, GOODS, oddsOf, PEOPLE, PERSON_IDS, priceOf, roundPrice, sheetOf, STAND_INS, STASH_GOLD, talks, townDeed, townRefusal, townStep, volunteers, waysLeft,
   type GoodId, type HeroineId, type How, type PersonId, type Point, type Prize, type Town, type TownCommand, type Way,
 } from '@quest/domain/battle'
 import { useHost } from './contracts'
 import { loud, still } from './Fight'
-import { Buttons, Stick, useKeys } from './hands'
+import { Buttons, Sashes, Stick, useKeys } from './hands'
 import { faceOf, folkAtlas, folkHeight, heroineAtlas, HEROINE_HEIGHT } from './stage/figures'
 import { TownStage } from './stage/TownStage'
 import { TownWalk, type Nearby } from './town-walk'
@@ -197,12 +197,7 @@ function InnPaper({ town, faces, name, act, says, onClose }: PaperProps & { act(
           return <li key={id} className={open ? 'open' : ''}><b>{open ? '✓' : heard ? '…' : '?'}</b><span><b>{open || heard ? CRACK[id].name : 'Somebody knows something'}</b><small>{open ? CRACK[id].does : heard ? CRACK[id].heard : 'Ask around.'}</small></span></li>
         })}</ul>
         <p className="small">{INN.sashes}</p>
-        {SASHES.map((way) => (
-          <div key={way} className="tn-sash"><b>{way}</b>{town.party.map((her) => {
-            const on = town.sashes[her] === way, own = sheetOf(her).way === way
-            return <button key={her} disabled={own} aria-pressed={on} aria-label={`${name(her)} wears the ${way}’s sash`} onClick={() => act({ do: 'sash', way, her: on ? null : her })}><img src={faces[her]} alt="" /></button>
-          })}</div>
-        ))}
+        <Sashes town={town} faces={faces} name={name} onSash={(way, her) => act({ do: 'sash', way, her })} />
         <div>
           <button onClick={onClose}>Back down</button>
           {town.scandal >= 3 && <button onClick={() => { act({ do: 'wash-up' }); says(INN.washed) }}>{INN.wash}</button>}

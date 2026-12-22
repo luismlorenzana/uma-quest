@@ -1,0 +1,172 @@
+import { describe, expect, test } from 'vitest'
+import {
+  actorOf, advise, canStandBelow, CELLAR_MAPS, cellarOrder, cellarStep, counts, flooded, handsOf, healthOf, leadKind, patchUp, prepare, refusal, replay, result, startCellar, startRoad, startTown, STAND_INS, step, vitalsAfter,
+  type Below, type CellarFight, type Fight, type Heroine, type Move, type Point, type QuestOrder, type Town,
+} from './index'
+
+const ids = STAND_INS.map((s) => s.id), [warrior, spellblade, mage, summoner, healer] = ids as [string, string, string, string, string]
+const town = (more: Partial<Town> = {}): Town => ({ ...startTown({ ...startRoad(warrior, 1), party: ids, gold: 40 }), key: true, ...more })
+const below = (more: Partial<Below['cellar']> = {}, also: Partial<Town> = {}): Below => { const b = startCellar(town(also)); return { ...b, cellar: { ...b.cellar, ...more } } }
+const order = (encounter: string, more: Partial<QuestOrder> = {}): QuestOrder => ({ party: ids, bonds: [], encounter, seed: 3, ...more })
+const standing = (s: Fight) => s.foes.filter((f) => f.hp > 0)
+type Player = (s: Fight, her: Heroine) => Move
+/** Guesses at shields with her arm, and never notices the water. */
+const dry: Player = (s, h) => { const f = [...standing(s)].sort((a, b) => Number(!!b.broken) - Number(!!a.broken) || a.shield - b.shield || a.hp - b.hp)[0]!, most = Math.min(3, h.focus); return { do: 'attack', kind: h.arm, target: f.id, focus: f.broken ? most : f.weak.includes(h.arm) && f.shield - 1 <= most ? f.shield - 1 : 0 } }
+const careful: Player = (s) => advise(s)!
+const oneButton: Player = (s, h) => ({ do: 'attack', kind: leadKind(h), target: standing(s)[0]!.id, focus: 0 })
+function play(o: QuestOrder, player: Player): Fight { let s = prepare(o); for (let n = 0; !s.over; n++) { if (n > 300) throw new Error('This fight never ends'); const next = step(s, player(s, actorOf(s)!)); if (next === s) throw new Error('The rules refused a bot'); s = next } return s }
+function rate(encounter: string, player: Player, n = 80, more: Partial<QuestOrder> = {}) {
+  const all = Array.from({ length: n }, (_, i) => { const a = ids[i % 5]!; return play(order(encounter, { party: [a, ...ids.filter((x) => x !== a)], seed: i * 31 + 1, ...more }), player) }), won = all.filter((s) => s.over === 'won')
+  const mean = (f: (s: Fight) => number) => won.reduce((t, s) => t + f(s), 0) / Math.max(1, won.length)
+  return { won: won.length / n, rounds: mean((s) => s.round), health: mean((s) => s.heroines.reduce((t, h) => t + h.hp / h.maxHp, 0) / 5) }
+}
+/** Her turn, with her own Focus, whoever's it was. */
+const turnOf = (s: Fight, id: string): Fight => { const t = structuredClone(s) as Fight; t.turn = t.turns.indexOf(id); const h = t.heroines.find((x) => x.id === id)!; h.ready = true; return t }
+
+describe('water', () => {
+  test('lightning counts once on anybody Soaked, and jumps to everybody else who is', () => {
+    const s = turnOf(prepare(order('cellar.shift+wet')), spellblade), [a] = s.foes, before = s.foes.map((f) => f.shield)
+    expect(s.foes.every((f) => f.soaked && !f.weak.includes('lightning'))).toBe(true)
+    const after = step(s, { do: 'attack', kind: 'lightning', target: a!.id, focus: 0 }), hits = after.events.filter((e) => e.kind === 'hit' && e.by === spellblade)
+    expect(hits.slice(0, 3).map((e) => e.kind === 'hit' && [!!e.soaked, !!e.jumped, e.weak])).toEqual([[true, false, true], [true, true, true], [true, true, true]])
+    // One point off each, and it isn't written down as a weakness: it's the water.
+    expect(after.foes.map((f) => f.shield)).toEqual(before.map((n) => n - 1))
+    expect(after.foes.every((f) => !f.known.includes('lightning'))).toBe(true)
+  })
+  test('ice counts on somebody Soaked too, but it stays where it lands', () => {
+    const s = turnOf(prepare(order('cellar.shift+wet')), mage), after = step(s, { do: 'attack', kind: 'ice', target: 'hand-2', focus: 0 })
+    expect(after.events.filter((e) => e.kind === 'hit' && e.by === mage)).toHaveLength(1)
+    expect(after.foes.map((f) => f.soaked)).toEqual([true, false, true])
+  })
+  test('on a dry floor neither of them does anything special', () => {
+    const s = turnOf(prepare(order('cellar.shift')), spellblade), after = step(s, { do: 'attack', kind: 'lightning', target: 'hand-1', focus: 0 })
+    expect(after.events.filter((e) => e.kind === 'hit' && e.by === spellblade)).toMatchObject([{ weak: false }])
+  })
+  test('turning the tap first is worth it, and pressing one button isn’t', () => {
+    const plain = rate('cellar.shift', careful), wet = rate('cellar.shift+wet', careful)
+    expect(plain.won).toBeGreaterThan(0.88)
+    expect(wet.won).toBeGreaterThan(0.97)
+    expect(plain.rounds - wet.rounds).toBeGreaterThan(1.2)
+    expect(rate('cellar.shift', oneButton).won).toBeLessThan(0.15)
+  })
+})
+
+describe('the eel', () => {
+  test('leaving the plug in is quicker for whoever uses the water, and hurts whoever doesn’t', () => {
+    const drained = rate('cellar.eel', careful), full = rate('cellar.eel+flooded', careful), blindDrained = rate('cellar.eel', dry), blindFull = rate('cellar.eel+flooded', dry)
+    for (const r of [drained, full]) expect(r.won).toBeGreaterThan(0.93)
+    expect(drained.rounds - full.rounds).toBeGreaterThan(0.6)
+    expect(blindDrained.health - blindFull.health).toBeGreaterThan(0.12)
+    expect(rate('cellar.eel+flooded', oneButton, 40).won).toBeLessThan(0.05)
+  })
+  test('it isn’t on anybody’s side, and a Break or a Guard answers it', () => {
+    let s = prepare(order('cellar.eel+flooded')), seen: Fight | null = null
+    for (let n = 0; n < 60 && !s.over && !seen; n++) { s = step(s, { do: 'guard' }); if (s.events.some((e) => e.kind === 'move' && e.intent.move === 'eel')) seen = s }
+    const hurt = seen!.events.filter((e) => e.kind === 'hurt' && e.by === 'brewer'), zapped = seen!.events.filter((e) => e.kind === 'zapped')
+    expect(hurt.length).toBeGreaterThanOrEqual(5)
+    expect(hurt.every((e) => e.kind === 'hurt' && e.guarded)).toBe(true)
+    expect(zapped.map((e) => e.kind === 'zapped' && e.id).sort()).toEqual(['hand-1', 'hand-3'])
+  })
+})
+
+describe('what you brought from town', () => {
+  test('a sash adds its Way’s first skills and one more kind of hit', () => {
+    const s = prepare(order('cellar.shift', { sashes: { [mage]: 'warrior', [warrior]: 'healer' } })), her = (id: string) => s.heroines.find((h) => h.id === id)!
+    expect(her(mage).skills).toEqual(['bolt', 'wave', 'haymaker', 'come-at-me'])
+    expect(handsOf(her(mage))).toEqual(['ice', 'fist', 'axe'])
+    expect(refusal(turnOf(s, mage), { do: 'attack', kind: 'axe', target: 'hand-1', focus: 0 })).toBeNull()
+    expect(refusal(turnOf(s, spellblade), { do: 'attack', kind: 'axe', target: 'hand-1', focus: 0 })).toBe('not-hers')
+    expect(her(warrior).skills).toContain('mend')
+  })
+  test('the towel starts one of them Soaked, and the garter starts your leader with one more', () => {
+    const s = prepare(order('cellar.shift', { charms: ['wet-towel', 'garter'] })), plain = prepare(order('cellar.shift'))
+    expect(s.foes.map((f) => f.soaked)).toEqual([true, false, false])
+    expect(counts(s.foes[0]!, 'lightning')).toBe(true)
+    expect(s.heroines[0]!.focus - plain.heroines[0]!.focus).toBe(1)
+    expect(s.heroines[1]!.focus).toBe(plain.heroines[1]!.focus)
+  })
+  test('whoever Invites can call the washerwoman, who throws a wet towel at the end of each round and never the last blow', () => {
+    expect(prepare(order('cellar.shift')).heroines.some((h) => h.skills.includes('call-a-friend'))).toBe(false)
+    let s = turnOf(prepare(order('cellar.shift', { guest: true })), summoner)
+    s = step(s, { do: 'skill', skill: 'call-a-friend', focus: 0 })
+    expect(s.guest).toBe(3)
+    const towels: Fight['events'] = []
+    for (let n = 0; n < 40 && !s.over && s.guest; n++) { s = step(s, { do: 'guard' }); towels.push(...s.events.filter((e) => e.kind === 'towel')) }
+    expect(towels).toHaveLength(3)
+    expect(s.foes.every((f) => f.hp > 0)).toBe(true)
+  })
+  test('all of it is in the order, so it still replays', () => {
+    const o = order('cellar.eel+flooded+behind', { sashes: { [healer]: 'warrior' }, charms: ['garter', 'wet-towel'], guest: true, vitals: Object.fromEntries(ids.map((id) => [id, { hp: 220, sp: 40 }])) }), s = play(o, careful)
+    expect(replay(o, s.moves)).toEqual(s)
+    expect(result(s)?.fought).toEqual(ids)
+  })
+})
+
+describe('getting through it', () => {
+  test('how everybody is carries over, and whoever knelt gets up', () => {
+    const s = play(cellarOrder(below(), 'shift', 'face'), careful), b = cellarStep(below(), { do: 'won', fight: 'shift', vitals: vitalsAfter(s) }), next = prepare(cellarOrder(b, 'nap', 'behind'))
+    for (const h of next.heroines) { const was = s.heroines.find((x) => x.id === h.id)!; expect(h.sp).toBe(was.sp); expect(h.hp).toBe(Math.max(was.hp, Math.round(was.maxHp * 0.2))) }
+  })
+  test('Patch up spends her SP first, and doesn’t open the lunch for a scratch', () => {
+    const hurt = (hp: number, sp: number, bag: Town['bag']) => { const b = below({}, { bag }); return { ...b, cellar: { ...b.cellar, vitals: Object.fromEntries(ids.map((id) => [id, { hp, sp: id === healer ? sp : 20 }])) } } }
+    expect(patchUp(below())).toBeNull()
+    const easy = patchUp(hurt(250, 80, ['packed-lunch', 'pie']))!
+    expect(easy.mends).toBeGreaterThan(2)
+    expect(easy.ate).toEqual([])
+    const bad = patchUp(hurt(60, 8, ['packed-lunch', 'pie', 'portrait']))!
+    expect(bad.ate).toEqual(['pie', 'packed-lunch'])
+    expect(bad.below.town.bag).toEqual(['portrait'])
+    for (const id of ids) expect(healthOf(bad.below, id)).toBe(1)
+    expect(patchUp(hurt(60, 0, []))).toBeNull()
+  })
+  test('losing puts you all to bed, and the kettle does the same for nothing', () => {
+    const worn = below({ won: ['shift'], vitals: Object.fromEntries(ids.map((id) => [id, { hp: 9, sp: 1 }])) })
+    expect(healthOf(cellarStep(worn, { do: 'lost', fight: 'eel' }), mage)).toBe(1)
+    expect(cellarStep(worn, { do: 'sit-down' })).toBe(worn)
+    expect(cellarStep({ ...worn, cellar: { ...worn.cellar, won: ['shift', 'eel'] } }, { do: 'sit-down' }).cellar).toMatchObject({ rested: true })
+  })
+  test('the tap, the plug, the chest and the steps only work where and when they should', () => {
+    const b = below()
+    expect(cellarStep(b, { do: 'pull-plug' })).toBe(b)
+    expect(cellarStep(b, { do: 'open-chest' })).toBe(b)
+    expect(cellarStep(b, { do: 'go', floor: 2 })).toBe(b)
+    expect(cellarOrder(cellarStep(b, { do: 'turn-tap' }), 'shift', 'behind').encounter).toBe('cellar.shift+behind+wet')
+    const two = cellarStep(below({ won: ['shift', 'nap'] }), { do: 'go', floor: 2 })
+    expect(flooded(two.cellar)).toBe(true)
+    expect(cellarOrder(two, 'eel', 'face').encounter).toBe('cellar.eel+flooded')
+    expect(cellarOrder(cellarStep(two, { do: 'pull-plug' }), 'eel', 'face').encounter).toBe('cellar.eel')
+    expect(cellarStep(below({ won: ['nap'] }), { do: 'open-chest' }).town).toMatchObject({ gold: 70, bag: ['stout'] })
+  })
+  /** From the ladder to the kettle, patching up after each fight and trying a lost one again. Says how many were lost. */
+  const through = (seed: number, fights: readonly CellarFight[]): number => {
+    let b = below({ tap: true }, { seed }), lost = 0
+    for (const fight of fights) {
+      if (fight === 'eel') b = cellarStep(b, { do: 'go', floor: 2 })
+      for (;;) {
+        const s = play(cellarOrder(b, fight, fight === 'eel' ? 'face' : 'behind'), careful)
+        if (s.over === 'won') { b = cellarStep(b, { do: 'won', fight, vitals: vitalsAfter(s) }); break }
+        if (++lost > 4) throw new Error(`Stuck at ${fight}, seed ${seed}`)
+        b = cellarStep(b, { do: 'lost', fight })
+      }
+      if (fight === 'nap') b = cellarStep(b, { do: 'open-chest' })
+      b = cellarStep(b, { do: 'patch-up' })
+    }
+    expect(cellarStep(b, { do: 'sit-down' }).cellar.rested).toBe(true)
+    return lost
+  }
+  test('a careful five gets to the kettle, mostly without losing once, and waking the nappers costs something', () => {
+    const seeds = Array.from({ length: 80 }, (_, i) => i + 1), clean = (fights: readonly CellarFight[]) => seeds.filter((s) => through(s, fights) === 0).length / seeds.length
+    expect(clean(['shift', 'eel'])).toBeGreaterThan(0.92)
+    expect(clean(['shift', 'nap', 'eel'])).toBeGreaterThan(0.8)
+  })
+  test('every spot can be reached on foot once its crew’s settled, and nobody walks past one who isn’t', () => {
+    const reach = (floor: 1 | 2, won: CellarFight[]) => {
+      const seen = new Set<string>(), queue: Point[] = [CELLAR_MAPS[floor].start], key = (p: Point) => `${Math.round(p.x * 4)},${Math.round(p.z * 4)}`
+      while (queue.length) { const p = queue.pop()!; if (seen.has(key(p)) || !canStandBelow({ floor, won }, p)) continue; seen.add(key(p)); for (const [x, z] of [[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]] as const) queue.push({ x: p.x + x, z: p.z + z }) }
+      return (p: Point) => [...seen].some((k) => { const [x, z] = k.split(',').map((n) => Number(n) / 4) as [number, number]; return Math.hypot(x - p.x, z - p.z) < 1.2 })
+    }
+    for (const floor of [1, 2] as const) { const at = reach(floor, ['shift', 'nap', 'eel']); for (const [id, p] of Object.entries(CELLAR_MAPS[floor].spots)) expect(at(p), `${floor} ${id}`).toBe(true); expect(at(CELLAR_MAPS[floor].back)).toBe(true) }
+    expect(reach(1, [])(CELLAR_MAPS[1].spots.steps!)).toBe(false)
+    expect(reach(2, [])(CELLAR_MAPS[2].spots.kettle!)).toBe(false)
+  })
+})

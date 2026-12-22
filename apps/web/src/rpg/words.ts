@@ -4,6 +4,7 @@
 export type Cue =
   | 'opening' | 'again' | 'behind' | 'caught' | 'pie' | 'crown' | 'bounced' | 'chip' | 'broke' | 'soaked' | 'many' | 'now' | 'hurtHer' | 'back' | 'beaten'
   | 'lift' | 'hold' | 'trough' | 'shove' | 'swing' | 'heave' | 'barrel' | 'eating' | 'guard' | 'heal' | 'might' | 'dares' | 'kneel' | 'won' | 'lost'
+  | 'wet' | 'flooded' | 'jumped' | 'fish' | 'eel' | 'zapped' | 'guest' | 'towel'
 /** One line, or several to take in turn. `chip` counts instead: its place in the list is how many points are left. */
 export type Script = Readonly<Partial<Record<Cue, string | readonly string[]>>>
 
@@ -90,8 +91,64 @@ const BOUT: Script = {
   won: 'The porter lay on her back in the street and laughed until the barrels rolled away.',
   lost: 'She caught {her} before she hit the ground. She’s good at catching. It’s most of the job.',
 }
-export type ScriptId = 'street' | 'hands' | 'gate' | 'bout'
-export const SCRIPTS: Readonly<Record<ScriptId, Script>> = { street: STREET, hands: HANDS, gate: GATE, bout: BOUT }
+/** What the water does, said the same way on both floors. */
+const WET: Script = {
+  jumped: ['It hit one of them, and then it went *looking*.', 'Beer, it turns out, is an excellent conductor. So is everybody standing in it.', 'All of them. From *one*. The smell was incredible.'],
+  guest: 'Somebody came down the ladder backwards, with a basket. “I heard *shouting*,” said the washerwoman. “I brought the big towel.”',
+  towel: ['*Slap.* You could hear how wet it was.', '“That’s for my *sheets*,” said the washerwoman.', 'Right in the face. She folded it afterwards.'],
+}
+/** The day shift, on the first floor. */
+const SHIFT: Script = {
+  ...WET,
+  opening: 'The day shift. They’d been told to keep an eye on the barrels, and they’d kept an eye on *one* of them until it was empty.',
+  wet: 'They looked at the floor. They looked at the tap. They looked at *you*. “Was that you?” said the wet one.',
+  behind: 'They were arguing about whose round it was. It was about to be *yours*.',
+  caught: '“You can’t be down here,” said a voice behind you. “*We’re* not even supposed to be down here.”',
+  again: 'Again. They’d mopped. They’d *tried* to mop.',
+  bounced: ['It bounced off a barrel lid. There are a great many barrel lids down here.', 'Clang. That one said MILD on it.', 'Not that one.'],
+  chip: ['', 'One more. She’s only holding the *rim* now.', 'A stave came off.', 'That got through!'],
+  broke: ['She sat down in it. She stayed sat.', 'Down, and *under*, briefly.'],
+  many: 'All three. There was a splash like a wedding cake falling downstairs.',
+  now: 'She’s sat in the beer. *Now*, while she’s enjoying it.',
+  hurtHer: ['The barrels hummed.', 'Upstairs, somebody’s drink moved.', 'That’s coming out of the deposit.'],
+  back: ['She’s up. She’s had a drink, by accident, and she’s *braver*.', 'Up again, and dripping.'],
+  swing: ['“Staff only!” said the fist.', 'She swung a mop. It was a heavy *mop*.', 'It wasn’t personal. She said so, during.'],
+  guard: '{her} got behind the biggest barrel she could find.',
+  heal: ['“Drink this.” “What is it?” “*Drink* it.”', 'Better. Stickier, but better.'],
+  might: 'She found something to bang on. There’s a lot down here to bang on.',
+  dares: '“Over *here!*” It echoed. They went for the echo first, and then for her.',
+  beaten: ['She floated off, quite content.', '“That’s my *shift* done,” she said, and lay down in it.'],
+  kneel: ['{her} sat down for a moment, and then noticed what in.', '{her} went down on one knee. *Splash*.'],
+  won: 'They knocked off early. One of them held the door for you. One of them held it for quite a long *time*.',
+  lost: 'They put you all to bed in a row, on hop sacks, and turned the lantern down, and tiptoed. They’re terrible at tiptoeing.',
+}
+/** Two of them asleep on the only chest in the place. */
+const NAP: Script = {
+  ...SHIFT,
+  opening: 'They woke up. You could see them deciding whether to have *not*.',
+  behind: 'The cooper was asleep on the chest. Her friend was asleep on the *cooper*. {her} coughed.',
+  again: 'They’d gone back to sleep, waiting for you.',
+  heave: 'The cooper got up, picked up the barrel she’d been using as a *pillow*, and pointed it at {her}.',
+  barrel: 'It was still warm.',
+  won: '“Five more minutes,” said the cooper, from the floor. She’s got as long as she likes.',
+  lost: 'You woke up in a heap, with the two of them asleep on top. It took a while to be *sure* who’d won.',
+}
+/** The brewer, and Gerald. */
+const EEL: Script = {
+  ...SHIFT,
+  opening: '“Mind the eel,” said the brewer. She’d had that sentence *ready*. “His name’s Gerald. He does the lights.”',
+  flooded: '“Mind the eel,” said the brewer. Everybody looked down. Everybody was up to the *ankles*. “His name’s Gerald.”',
+  behind: 'She was singing to the eel. It’s hard to say which of you was more *embarrassed*.',
+  caught: '“You’re standing in my best bitter,” said the brewer, in {her}’s ear.',
+  again: 'Again. Gerald’s had a rest, and some fish.',
+  fish: ['She rolled her sleeve up, reached into the tub, and got hold of Gerald. Gerald lands *next round*. On everybody.', 'Out came Gerald. He’s been in a *mood*.'],
+  eel: ['Gerald went in the beer. For a moment you could see *everybody’s* bones.', '*BZZZT*, said Gerald.'],
+  zapped: ['Gerald isn’t on anybody’s side. Her own two found that out.', '“Not *us*, Gerald!”'],
+  won: 'The brewer gave you the kettle, the door and a small barrel. “Gerald likes you,” she said. “He doesn’t like *anyone*.”',
+  lost: 'She fished you out one at a time, and pegged you up by the kettle to dry. Gerald looked sorry. It’s hard to *tell*, with Gerald.',
+}
+export type ScriptId = 'street' | 'hands' | 'gate' | 'bout' | 'shift' | 'nap' | 'eel'
+export const SCRIPTS: Readonly<Record<ScriptId, Script>> = { street: STREET, hands: HANDS, gate: GATE, bout: BOUT, shift: SHIFT, nap: NAP, eel: EEL }
 
 /** What to try after a loss: one hint, for what went wrong. */
 export const HINTS = {
@@ -99,6 +156,9 @@ export const HINTS = {
   focus: 'The trough lands two rounds after it’s lifted. Save your Focus, and take the last planks off in one turn.',
   together: 'Both of you, on the *same* one. Her lid only has two dents in it, and whoever’s Broken doesn’t get to swing.',
   barrel: 'The barrel lands a round after she picks it up. Break her first, or *Guard*, and it only does half.',
+  water: 'Beer on the floor makes everybody standing in it *Soaked*. Lightning finds one of them, and then all of them. There’s a tap by the ladder.',
+  nap: 'Four dents to a lid, and both of them hit hard. Pick *one*, all five of you.',
+  eel: 'Gerald takes a round to land. Break the brewer while she’s holding him, or *Guard*. And you don’t have to stand in it: there’s a plug.',
   skills: 'There are four of them, and some skills hit all four. When a barrel has a name on it, that’s who should Guard.',
 } as const
 /** How the paper reads when it's over. */
@@ -107,4 +167,7 @@ export const ENDINGS: Readonly<Record<ScriptId, { won: string; wonText: string; 
   hands: { won: 'The road’s clear', wonText: 'They’ve pulled over to let you by. One of them is still holding your hand. It’s time to stop shaking.', lost: 'They win this one', lostText: 'You wake up under a hedge with a blanket on, and the lid beside you, full of soup.', on: 'Walk on' },
   gate: { won: 'The gate’s up', wonText: 'The toll box is yours: 25 gold, four buttons and a poem.', lost: 'They win this one', lostText: 'You wake up by the fire. There are five blankets, and one of them is hers.', on: 'Through the gate' },
   bout: { won: 'A fair bout', wonText: '“Nobody’s asked me to dance in *years*,” said the porter. It hadn’t been a dance. You didn’t say anything.', lost: 'She wins this one', lostText: 'She brought your friend back to you in a wheelbarrow. There was a blanket in it, and a biscuit.', on: 'Take the key' },
+  shift: { won: 'Shift’s over', wonText: 'The steps down are behind them. They’re *very* behind them now.', lost: 'They win this one', lostText: 'You wake up tucked in, and well, and smelling of hops.', on: 'Squelch on' },
+  nap: { won: 'Let them lie', wonText: 'The chest’s free. It’s got a face-shaped dent in it.', lost: 'They win this one', lostText: 'You had a very good sleep. *Everybody* had a very good sleep.', on: 'Tiptoe on' },
+  eel: { won: 'Lights out', wonText: 'Gerald’s back in his tub. There’s a warm kettle round the corner, and nobody on it.', lost: 'Gerald wins this one', lostText: 'You’re dry, you’re warm, and your hair will go down by *Thursday*.', on: 'To the kettle' },
 }

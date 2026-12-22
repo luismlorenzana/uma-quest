@@ -13,6 +13,12 @@ export const HIT = {
   might: 1.25,
   /** What a Heroine daring them all lets through. */
   dares: 0.7,
+  /** What a jump of lightning does, beside a whole hit. */
+  jump: 0.6,
+  /** What the eel does to somebody dry, beside somebody Soaked. */
+  dry: 0.35,
+  /** Your guest's towel. */
+  towel: 60,
   /** Each hit lands within this share of its number, either way. */
   spread: 0.05,
 } as const

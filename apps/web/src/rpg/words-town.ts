@@ -215,9 +215,9 @@ export const INN = {
   sashes: 'Two sashes behind the bar, left to settle a tab. Whoever wears one can do as its Way does.',
 } as const
 export const SHOP: Readonly<Record<GoodId, { name: string; does: string }>> = {
-  'wet-towel': { name: 'Wet Towel', does: 'The first foe you meet starts Soaked' },
+  'wet-towel': { name: 'Wet Towel', does: 'One foe starts each fight Soaked' },
   'packed-lunch': { name: 'Packed Lunch', does: 'Feeds all five, once, between fights' },
-  garter: { name: 'Garter of Office', does: 'One more Focus at the start. People notice' },
+  garter: { name: 'Garter of Office', does: 'Whoever leads starts with one more Focus' },
 }
 export const SHOP_TITLE = { title: 'The smith’s other shelf', text: '“I make *everything*,” said the smith. “Don’t ask about the garter.”' } as const
 
@@ -226,4 +226,3 @@ export const TOWN_REMARKS: readonly Remark[] = [
   { at: 22.2, who: 'leader', when: 'five', says: { warrior: 'Is that the *Toll Hammer?* Can I hold it? Just for a minute.', spellblade: 'That hammer’s got a handle as thick as my leg. I’d steal it on *principle*.', mage: 'A hammer that size is a cry for help.', summoner: 'Somebody painted *stripes* on it. That’s nice.', healer: 'Who hits people with *that?* Who hits people with that and then paints it?' } },
   { at: 40.6, who: 'friend', when: 'five', says: { warrior: 'We could just walk across. I could just *walk* across.', spellblade: 'She’s watching the bridge. Nobody’s watching the *cellar*.', mage: 'The contract’s nailed to the gate. There are forty clauses. There’s a *moat* of clauses.', summoner: 'She looks lonely up there. The big one. Don’t you think?', healer: 'If anybody gets thrown off that, I’m *not* going in after them.' } },
 ]
-export const DOWN = { title: 'Down the cellar steps', text: 'It smells of beer and bad ideas, and it goes a long way under the bridge. That’s as far as this road’s been built: the cellar comes next.', again: 'Walk it again' } as const

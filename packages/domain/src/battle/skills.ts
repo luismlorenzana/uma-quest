@@ -2,7 +2,7 @@
 // from one Warrior and a punch from another. Focus makes it stronger, or longer.
 import type { Way } from './kinds'
 
-export type SkillId = 'haymaker' | 'come-at-me' | 'twin-cut' | 'crossing' | 'bolt' | 'wave' | 'familiar' | 'parade' | 'mend' | 'round-of-drinks'
+export type SkillId = 'haymaker' | 'come-at-me' | 'twin-cut' | 'crossing' | 'bolt' | 'wave' | 'familiar' | 'parade' | 'mend' | 'round-of-drinks' | 'call-a-friend'
 export interface Skill {
   name: string
   text: string
@@ -18,6 +18,8 @@ export interface Skill {
   might?: number
   /** Rounds that foes aim at her, while she braces. */
   dares?: number
+  /** Rounds your guest from town stays. */
+  guest?: number
 }
 export const SKILLS: Readonly<Record<SkillId, Skill>> = {
   haymaker: { name: 'Haymaker', text: 'One heavy blow', sp: 8, to: 'foe', with: 'arm', power: 1.9 },
@@ -30,6 +32,7 @@ export const SKILLS: Readonly<Record<SkillId, Skill>> = {
   parade: { name: 'Parade', text: 'Everybody hits harder for 3 rounds', sp: 10, to: 'friends', might: 3 },
   mend: { name: 'Mend', text: 'Heals one friend', sp: 8, to: 'friend', heals: 0.42 },
   'round-of-drinks': { name: 'Round of Drinks', text: 'Heals everybody a little', sp: 14, to: 'friends', heals: 0.24 },
+  'call-a-friend': { name: 'Call a Friend', text: 'The washerwoman: a wet towel at the end of 3 rounds', sp: 12, to: 'herself', guest: 3 },
 }
 /** Each Way's first two, which every Heroine of it knows from the start. */
 export const FIRST_SKILLS: Readonly<Record<Way, readonly SkillId[]>> = {

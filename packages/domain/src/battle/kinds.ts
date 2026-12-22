@@ -22,6 +22,11 @@ export const LEADS: Readonly<Record<Way, 'arm' | 'art'>> = { warrior: 'arm', spe
 export const leadKind = (s: Pick<Sheet, 'way' | 'arm' | 'art'>): Kind => s[LEADS[s.way]]
 export const otherKind = (s: Pick<Sheet, 'way' | 'arm' | 'art'>): Kind => (LEADS[s.way] === 'arm' ? s.art : s.arm)
 
+/** The kind of hit each Way's sash adds to whoever wears it (QR6). */
+export const SASH_KIND: Readonly<Record<Way, Kind>> = { warrior: 'axe', spellblade: 'fire', mage: 'ice', summoner: 'bow', healer: 'light' }
+/** Every kind she can hit with: her own two, the one she reaches for first, then her sash's. */
+export const handsOf = (h: Pick<Sheet, 'way' | 'arm' | 'art'> & { sash?: Way | null }): Kind[] => [...new Set([leadKind(h), otherKind(h), ...(h.sash ? [SASH_KIND[h.sash]] : [])])]
+
 /** Five stand-ins, one a Way, who between them have all ten kinds. */
 export const STAND_INS: readonly Sheet[] = [
   { id: 'stand-in-warrior', way: 'warrior', arm: 'axe', art: 'fire', manner: 'bold' },
