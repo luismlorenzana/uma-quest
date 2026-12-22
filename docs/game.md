@@ -37,7 +37,7 @@ In Canon, choosing **Later** at a fixed-seat heroine’s courtship invitation le
 
 When a release binds heroine routes, **Chapters → Party → Heroine** and **Heroines** open the same personal chapter. The heroine’s profile follows Met, Friend, Trusted, Dating and True Love from her authored choices and completed scenes. **Personal ending** opens at True Love after the chapter’s native requirements are met.
 
-When a release includes rank scenes or personal endings, the district map and kingdom itinerary open them after the heroine reaches the authored rank and meets any required date, choice, or chapter conditions. Personal endings stay available after the expedition’s campaign closes. The Journal replays them on their recorded release. [Relationship scenes and ending conditions](technical/elarion-contacts.md#rank-scenes-and-personal-endings)
+When a release includes rank scenes or personal endings, the district map and kingdom itinerary open them after the heroine reaches the authored rank and meets any required date, choice, or chapter conditions. Personal endings stay available after the expedition’s campaign closes. The Journal preserves completed scenes on their recorded release, including scenes retired from the district map and itinerary. [Relationship scenes and ending conditions](technical/elarion-contacts.md#rank-scenes-and-personal-endings)
 
 A kingdom expedition can open up to four pairs in order. Both returns from a pair open the next pair. Earlier district routes and ledgers stay available. A guest with a fixed seat in a later pair takes that seat when her pair opens. Her journal, courtship decisions, rank and Vow follow her, and she leaves the host party’s reserve and formation options.
 

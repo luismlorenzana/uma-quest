@@ -4,7 +4,7 @@ import type { PackFile } from '../story/pack'
 import { crownDate } from './crownwheel'
 import type { Campaign } from './campaign'
 import { encounterSelection, districtChapters } from './campaign'
-import type { CampaignInput, Chapter } from './input'
+import { relationshipOf, type CampaignInput, type Chapter } from './input'
 
 export const ELARION_ART_PATH = /^elarion\/art\/[a-z][a-z0-9-]{0,63}\.[a-f0-9]{64}\.(?:json|png|webp)$/
 
@@ -162,7 +162,8 @@ export function campaignPosition(input: CampaignInput, campaign: Campaign) {
 
 export function mapRoutes(input: CampaignInput, campaign: Campaign, map: DistrictMap, evidence?: WorldEvidence) {
   const ready = new Set(districtChapters(input, campaign, evidence))
-  return Object.entries(map.chapters).map(([id, place]) => {
+  const chapters = Object.entries(map.chapters).filter(([id]) => relationshipOf(input, id)?.kind !== 'friendship')
+  return chapters.map(([id, place]) => {
     const chapter = input.chapters[id]!
     const name = chapter.kind === 'scene' ? input.scenes[chapter.scene]!.name : chapter.name
     const status = campaign.chapter === id ? 'active'
