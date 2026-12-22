@@ -1,24 +1,23 @@
 import { TurnedStage } from '@luismlorenzana/uma-stage'
 import { FullFramePortrait } from '@luismlorenzana/uma-stage-dialogue/dialogue'
-import { QUEST_OUTFITS, questOutfit, type QuestOutfit } from '@quest/domain/quest-art'
+import { QUEST_OUTFITS, questOutfit, type QuestOutfit, type StandardArt } from '@quest/domain/quest-art'
 import { WARDROBE_BOARDS, type WardrobeActor, type WardrobeBoard, type WardrobeIndex } from '@quest/domain/quest-wardrobe'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { CHARACTER_ART_URL } from '../app/characterArt'
 import { CONTENT } from '../content/client'
-import { readWardrobes, visibleWardrobes, wardrobeFrame } from './catalog'
+import { readWardrobes, visibleWardrobes } from './catalog'
 
-const BOARD_NAMES: Record<WardrobeBoard, string> = { uma: 'Uma Musume', gen: 'General', hsr: 'Star Rail', wuwa: 'Wuthering Waves', zzz: 'Zenless Zone Zero' }
 const OUTFIT_NAMES: Record<QuestOutfit, string> = {
   spring: 'Spring', summer: 'Summer', fall: 'Fall', winter: 'Winter', sleepwear: 'Pajamas', swimwear: 'Swimwear',
   'work-outfit': 'Mining Work', 'night-ball': 'Night Ball', 'knight-armor': 'Knight Armor', 'knight-armor-arcane-wings': 'Knight Awakened',
 }
 const control = 'min-h-11 min-w-0 rounded-md border border-hairline bg-panel px-3 text-sm'
-const readFrame = (file: ReturnType<typeof wardrobeFrame>) => CONTENT.pack(file.path, file)
+const readFrame = (file: StandardArt) => CONTENT.pack(file.path, file)
 
 function WardrobeLook({ actor, outfit, onOutfit }: { actor: WardrobeActor; outfit: QuestOutfit; onOutfit: (key: QuestOutfit) => void }) {
   const art = actor.looks[outfit]
-  const choices = useMemo(() => [{ kind: 'outfit-neutral' as const, frame: wardrobeFrame(art) }], [art])
+  const choices = useMemo(() => [{ kind: 'outfit-neutral' as const, frame: art }], [art])
   const label = actor.name + ' · ' + OUTFIT_NAMES[outfit]
   return <section className="flex min-h-0 min-w-0 flex-col gap-2" aria-label={actor.name + ' wardrobe'}>
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -48,12 +47,12 @@ export function WardrobeGallery({ catalog }: { catalog: WardrobeIndex }) {
       <div className="grid grid-cols-2 gap-2">
         <input className={control} type="search" aria-label="Find a wardrobe" placeholder="Find" value={search}
           onChange={event => setSearch(event.currentTarget.value)} />
-        <select className={control} aria-label="Franchise" value={board} onChange={event => {
+        <select className={control} aria-label="Canon group" value={board} onChange={event => {
           const value = event.currentTarget.value
           setBoard(WARDROBE_BOARDS.find(key => key === value) ?? '')
         }}>
-          <option value="">All franchises</option>
-          {WARDROBE_BOARDS.map(key => <option key={key} value={key}>{BOARD_NAMES[key]}</option>)}
+          <option value="">All groups</option>
+          {WARDROBE_BOARDS.map((key, index) => <option key={key} value={key}>Group {index + 1}</option>)}
         </select>
       </div>
       <p aria-live="polite" className="text-sm text-ink-soft">{actors.length} of {catalog.actors.length} wardrobes</p>

@@ -1,6 +1,6 @@
 # uma-quest
 
-A personal, never-distributed HD-2D travelers RPG inspired by *Umamusume: Pretty Derby*, played on the owner's iPhone as
+A personal, never-distributed HD-2D travelers RPG played on the owner's iPhone as
 a Home Screen web app, in landscape. Live at https://uma-quest.web.app (owner sign-in only).
 
 **Where it stands:** band 1 is built and every system works (travel, towns, ten dungeons, fights, growth, parties,
