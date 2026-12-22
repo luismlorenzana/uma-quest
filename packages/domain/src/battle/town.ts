@@ -1,10 +1,11 @@
 // The town by the bridge (docs/rpg/definition.md, "Towns and path actions"): eight people, what each of them holds, and what it
 // takes to get it. Every path action has a proper way, which always works and costs something, and a cheeky way, which is free
 // and might not. Pure and seeded: a command the rules won't take returns the same town.
-import type { BattleOrder, HeroineId } from './contracts'
+import type { HeroineId } from './contracts'
 import { sheetOf, type Manner, type Way } from './kinds'
 import type { Box, Point, Road } from './road'
 import { roll } from './run'
+import type { QuestOrder } from './types'
 
 export type Action = 'challenge' | 'relieve' | 'read' | 'invite' | 'tend'
 export const ACTIONS: Readonly<Record<Way, Action>> = { warrior: 'challenge', spellblade: 'relieve', mage: 'read', summoner: 'invite', healer: 'tend' }
@@ -50,7 +51,7 @@ export const ODDS = { even: 50, likes: 35, ick: -25, /** She knows whose pie tha
 /** What a round for the whole tavern costs. */
 export const ROUND = 20
 export const STASH_GOLD = 35
-/** What the smith sells. Each counts from the cellar on. */
+/** What the smith sells. Charms and the washerwoman count in every fight from the cellar on. */
 export const GOODS: Readonly<Record<GoodId, { price: number }>> = { 'wet-towel': { price: 20 }, 'packed-lunch': { price: 12 }, garter: { price: 24 } }
 /** Two sashes hang behind the bar, and each lends her its Way's action. One sash, one woman, and never her own Way. */
 export const SASHES: readonly Way[] = ['warrior', 'healer']
@@ -89,7 +90,7 @@ export interface Town {
   stash: 'unknown' | 'known' | 'dug'
   /** A hot pie for the guard, from the Champion's mum. */
   errand: boolean
-  bag: (GoodId | 'pie' | 'portrait')[]
+  bag: (GoodId | 'pie' | 'portrait' | 'stout')[]
   bouts: number
 }
 export type How = 'properly' | 'cheekily'
@@ -205,7 +206,7 @@ export function townStep(t: Town, c: TownCommand): Town {
 }
 
 /** The porter's fair bout: whoever steps up, alone. */
-export const boutOrder = (t: Town, her: HeroineId): BattleOrder => ({ party: [her], bonds: [], encounter: 'town.bout', seed: (t.seed + 15485863 + t.bouts * 104729) | 0 })
+export const boutOrder = (t: Town, her: HeroineId): QuestOrder => ({ party: [her], bonds: [], sashes: { ...t.sashes }, encounter: 'town.bout', seed: (t.seed + 15485863 + t.bouts * 104729) | 0 })
 
 const GIRTH = 0.32
 const inside = (p: Point, b: Box, grow: number): boolean => Math.abs(p.x - b.x) <= b.w / 2 + grow && Math.abs(p.z - b.z) <= b.d / 2 + grow

@@ -1,14 +1,14 @@
 // The fight (docs/rpg/definition.md): a turn order you can see, shields that Break, and Focus each Heroine saves for one big
 // turn. Pure and seeded: an order and a list of moves always make the same fight. A move the rules won't take returns the
 // same state, untouched.
-import type { Battle, BattleOrder, BattleReport } from './contracts'
+import type { Battle, BattleReport } from './contracts'
 import { encounterOf } from './encounters'
 import { think } from './foes'
-import { isArm, sheetOf, type Kind } from './kinds'
+import { handsOf, isArm, sheetOf, type Kind, type Way } from './kinds'
 import { BREAK_ROUNDS, FOCUS, HIT, ORDER_DICE, statsAt, VOW_COST } from './numbers'
 import { roll, spread, up } from './run'
 import { BOOST, FIRST_SKILLS, HEAL_BOOST, SKILLS, type SkillId } from './skills'
-import type { Fight, Foe, Heroine, Move, UnitId } from './types'
+import type { Fight, Foe, Heroine, Move, QuestOrder, UnitId, Vitals } from './types'
 
 /** A deep copy. A fight is plain data, so this is all it takes. */
 const copy = <T>(value: T): T => {
@@ -29,6 +29,9 @@ export const kindsOf = (id: SkillId, her: Pick<Heroine, 'arm' | 'art'>): Kind[] 
   return !w ? [] : w === 'both' ? [her.arm, her.art] : [her[w]]
 }
 
+/** Whether you can be sure this kind counts on her: it's been found, or she's Soaked and it's ice or lightning. */
+export const counts = (f: Pick<Foe, 'known' | 'soaked'>, kind: Kind): boolean => f.known.includes(kind) || (f.soaked && (kind === 'ice' || kind === 'lightning'))
+
 /** Why a move can't be made, in a word for the screen; null when it can. */
 export type Why = 'over' | 'not-yet-taught' | 'no-target' | 'not-hers' | 'focus' | 'sp'
 export function refusal(s: Fight, move: Move): Why | null {
@@ -39,27 +42,34 @@ export function refusal(s: Fight, move: Move): Why | null {
   if (!Number.isInteger(move.focus) || move.focus < 0 || move.focus > Math.min(FOCUS.spend, her.focus)) return 'focus'
   const standing = (id: UnitId | undefined, side: readonly (Heroine | Foe)[]) => side.some((u) => u.id === id && up(u))
   if (move.do === 'attack') {
-    if (move.kind !== her.arm && move.kind !== her.art) return 'not-hers'
+    if (!handsOf(her).includes(move.kind)) return 'not-hers'
     return standing(move.target, s.foes) ? null : 'no-target'
   }
   if (!her.skills.includes(move.skill)) return 'not-hers'
   const skill = SKILLS[move.skill]
+  if (skill.guest && s.guest) return 'no-target'
   if (skill.sp > her.sp) return 'sp'
   if (skill.to === 'foe') return standing(move.target, s.foes) ? null : 'no-target'
   if (skill.to === 'friend') return standing(move.target, s.heroines) ? null : 'no-target'
   return null
 }
 
-export function prepare(order: BattleOrder, level = 1): Fight {
+/** What she knows: her Way's first skills, her sash's, and your guest's name if she's the one who invites people. */
+const knows = (way: Way, sash: Way | null, guest: boolean): SkillId[] => [...FIRST_SKILLS[way], ...(sash ? FIRST_SKILLS[sash] : []), ...(guest && [way, sash].includes('summoner') ? ['call-a-friend' as const] : [])]
+
+export function prepare(order: QuestOrder, level = 1): Fight {
   const encounter = encounterOf(order)
   if (!order.party.length || new Set(order.party).size !== order.party.length) throw new RangeError('A fight needs different Heroines, and at least one')
   const crown = encounter.crownAt <= 1
-  const heroines = order.party.map((id): Heroine => {
-    const sheet = sheetOf(id), stats = statsAt(sheet.way, level)
+  const heroines = order.party.map((id, i): Heroine => {
+    const sheet = sheetOf(id), stats = statsAt(sheet.way, level), sash = order.sashes?.[id] ?? null, is = order.vitals?.[id]
     // She starts a turn short, so her first turn's Focus brings her to the start (QR2).
-    return { ...sheet, ...stats, maxHp: stats.hp, maxSp: stats.sp, focus: crown ? FOCUS.start - FOCUS.perTurn : 0, spent: false, ready: false, guard: false, skills: [...FIRST_SKILLS[sheet.way]], might: 0, dares: 0 }
+    return { ...sheet, ...stats, maxHp: stats.hp, maxSp: stats.sp, focus: crown ? FOCUS.start - FOCUS.perTurn + (i === 0 && order.charms?.includes('garter') ? 1 : 0) : 0, spent: false, ready: false, guard: false, skills: knows(sheet.way, sash, !!order.guest), might: 0, dares: 0, sash, soaked: false,
+      ...(is && { hp: Math.max(1, Math.min(stats.hp, is.hp)), sp: Math.max(0, Math.min(stats.sp, is.sp)) }) }
   })
-  const s: Fight = { order, dice: order.seed | 0, round: 0, turn: 0, turns: [], upcoming: [], heroines, foes: encounter.foes(heroines), crown, moves: [], events: [], moments: [], over: null }
+  const foes = encounter.foes(heroines)
+  if (order.charms?.includes('wet-towel')) foes[0]!.soaked = true
+  const s: Fight = { order, guest: 0, dice: order.seed | 0, round: 0, turn: 0, turns: [], upcoming: [], heroines, foes, crown, moves: [], events: [], moments: [], over: null }
   nextRound(s)
   return settle(s)
 }
@@ -90,13 +100,19 @@ function nextRound(s: Fight): void {
     for (const h of s.heroines) h.focus = FOCUS.start - FOCUS.perTurn
     s.events.push({ kind: 'crown' })
   }
+  // Whoever's standing in it is wet again.
+  if (encounter.floor !== 'dry') {
+    const wet = [...s.foes, ...(encounter.floor === 'everybody' ? s.heroines : [])].filter((u) => up(u) && !u.soaked)
+    for (const u of wet) u.soaked = true
+    if (wet.length) s.events.push({ kind: 'soaked', ids: wet.map((u) => u.id), by: 'floor' })
+  }
   for (const f of s.foes) f.intent = up(f) && !f.broken && !f.eating ? think(s, f) : null
 }
 
 /** Plays foes' turns until a Heroine must choose or it's over. */
 function settle(s: Fight): Fight {
   while (!s.over) {
-    if (s.turn >= s.turns.length) { nextRound(s); continue }
+    if (s.turn >= s.turns.length) { helps(s); if (!s.over) nextRound(s); continue }
     const id = s.turns[s.turn]!, her = heroineIn(s, id)
     if (her) {
       if (!up(her)) { s.turn++; continue }
@@ -125,11 +141,23 @@ function foeActs(s: Fight, f: Foe): void {
   s.events.push({ kind: 'move', id: f.id, intent })
   if (intent.move === 'lift') { f.raised = intent.rounds; return }
   if (intent.move === 'hold') { f.raised--; return }
+  if (intent.move === 'fish') { f.raised = 1; return }
+  if (intent.move === 'eel') {
+    f.raised = 0
+    for (const her of s.heroines.filter(up)) { hurt(s, f, her, f.atk * intent.power * armour(her.res) * (her.soaked ? 1 : HIT.dry)); her.soaked = false }
+    // It isn't on anybody's side.
+    for (const mate of s.foes) if (mate !== f && up(mate) && mate.soaked && !mate.broken) { mate.soaked = false; mate.shield--; s.events.push({ kind: 'zapped', id: mate.id, shield: mate.shield }); if (!mate.shield) breaks(s, mate, f.id) }
+    return
+  }
   if (intent.move === 'heave') { f.raised = 1; f.aim = intent.target; return }
   if (intent.move === 'trough' || intent.move === 'barrel') { f.raised = 0; f.aim = null }
   const her = heroineIn(s, intent.target)
   if (!her || !up(her)) return
-  const raw = 'share' in intent ? her.maxHp * intent.share : f.atk * intent.power * armour(her.def)
+  hurt(s, f, her, 'share' in intent ? her.maxHp * intent.share : f.atk * intent.power * armour(her.def))
+}
+
+/** A blow lands on her. */
+function hurt(s: Fight, f: Foe, her: Heroine, raw: number): void {
   const amount = Math.round(raw * spread(s) * (her.guard ? HIT.guard : 1) * (her.dares ? HIT.dares : 1))
   her.hp = Math.max(0, her.hp - amount)
   s.events.push({ kind: 'hurt', id: her.id, by: f.id, amount, guarded: her.guard })
@@ -185,6 +213,7 @@ function uses(s: Fight, her: Heroine, move: Extract<Move, { do: 'skill' }>): voi
     }
     if (skill.might) { friend.might = Math.max(friend.might, skill.might + move.focus); s.events.push({ kind: 'might', id: friend.id, by: her.id, rounds: friend.might }) }
   }
+  if (skill.guest) { s.guest = skill.guest + move.focus; s.events.push({ kind: 'guest', by: her.id, rounds: s.guest }) }
   if (skill.dares) {
     her.dares = skill.dares + move.focus
     const foes = s.foes.filter((f) => f.intent && 'target' in f.intent && f.intent.target !== her.id)
@@ -194,22 +223,39 @@ function uses(s: Fight, her: Heroine, move: Extract<Move, { do: 'skill' }>): voi
   }
 }
 
-function hit(s: Fight, her: Heroine, foe: Foe, kind: Kind, power: number): void {
+/** At the end of a round your guest throws a wet towel at whoever's driest. */
+function helps(s: Fight): void {
+  if (!s.guest) return
+  const standing = s.foes.filter(up), foe = standing.find((f) => !f.soaked) ?? standing[0]
+  s.guest--
+  if (!foe) return
+  const amount = Math.min(foe.hp - 1, Math.round(HIT.towel * spread(s)))
+  foe.hp -= amount; foe.soaked = true
+  s.events.push({ kind: 'towel', id: foe.id, amount, left: s.guest }, { kind: 'soaked', ids: [foe.id], by: 'towel' })
+}
+
+/** Down she sits. Says whether she was in the middle of something. */
+function breaks(s: Fight, foe: Foe, by: UnitId): boolean {
+  const raised = foe.raised > 0
+  Object.assign(foe, { broken: BREAK_ROUNDS, raised: 0, aim: null, eating: 0, intent: null })
+  s.events.push({ kind: 'break', id: foe.id, by, raised })
+  return raised
+}
+
+function hit(s: Fight, her: Heroine, foe: Foe, kind: Kind, power: number, jumped = false): void {
   if (!up(foe)) return
-  const arm = isArm(kind), weak = foe.weak.includes(kind), broken = foe.broken > 0
-  if (weak && !foe.known.includes(kind)) foe.known.push(kind)
+  const arm = isArm(kind), found = foe.weak.includes(kind), wet = foe.soaked && (kind === 'ice' || kind === 'lightning'), weak = found || wet, broken = foe.broken > 0
+  if (wet) foe.soaked = false
+  if (found && !foe.known.includes(kind)) foe.known.push(kind)
   const amount = Math.round((arm ? her.atk : her.mag) * power * armour(arm ? foe.def : foe.res) * spread(s) * (weak ? HIT.weak : 1) * (broken ? HIT.broken : 1) * (her.might ? HIT.might : 1))
   foe.hp = Math.max(0, foe.hp - amount)
-  const breaks = weak && foe.shield === 1
+  const last = weak && foe.shield === 1
   if (weak && foe.shield) foe.shield--
-  s.events.push({ kind: 'hit', id: foe.id, by: her.id, amount, with: kind, weak, broken, shield: foe.shield })
-  if (breaks && up(foe)) {
-    const raised = foe.raised > 0
-    Object.assign(foe, { broken: BREAK_ROUNDS, raised: 0, aim: null, eating: 0, intent: null })
-    s.events.push({ kind: 'break', id: foe.id, by: her.id, raised })
-    if (raised) s.moments.push({ kind: 'stopped-it-in-time', by: her.id, foe: foe.id })
-  }
+  s.events.push({ kind: 'hit', id: foe.id, by: her.id, amount, with: kind, weak, broken, shield: foe.shield, ...(wet && { soaked: true as const }), ...(jumped && { jumped: true as const }) })
+  if (last && up(foe) && breaks(s, foe, her.id)) s.moments.push({ kind: 'stopped-it-in-time', by: her.id, foe: foe.id })
   if (!up(foe)) s.events.push({ kind: 'beaten', id: foe.id, by: her.id })
+  // Lightning goes looking for everybody else who's wet.
+  if (wet && kind === 'lightning' && !jumped) for (const other of s.foes) if (other !== foe && other.soaked) hit(s, her, other, kind, power * HIT.jump, true)
 }
 
 export function result(s: Fight): BattleReport | null {
@@ -221,5 +267,7 @@ export function result(s: Fight): BattleReport | null {
 
 /** Quest's battle, in the shape the three games share. */
 export const questBattle: Battle<Fight, Move> = { prepare: (order) => prepare(order), step, result }
+/** How everybody is when it's over. Whoever knelt gets up again, a bit bruised. */
+export const vitalsAfter = (s: Fight): Record<string, Vitals> => Object.fromEntries(s.heroines.map((h) => [h.id, { hp: Math.max(h.hp, Math.round(h.maxHp * 0.2)), sp: h.sp }]))
 /** The same order and moves, played again. */
-export const replay = (order: BattleOrder, moves: readonly Move[]): Fight => moves.reduce(step, prepare(order))
+export const replay = (order: QuestOrder, moves: readonly Move[]): Fight => moves.reduce(step, prepare(order))

@@ -2,7 +2,7 @@
 
 > **Status: milestone 1, 21 December 2026. A proposal for the owner to react to; nothing here is built.** This is track 7
 > of [the rebuild](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/program.md). The visual page,
-> with a battle you can play, is [definition.html](definition.html). Every number is a starting point. Calls are QR1–QR37,
+> with a battle you can play, is [definition.html](definition.html). Every number is a starting point. Calls are QR1–QR40,
 > at the end.
 
 <!-- visual: play -->
@@ -223,6 +223,20 @@ somebody on her, or the barkeep has told you.
   everybody fit. Chests give charms and food. A shortcut opens back to the entrance, and a campfire waits before the boss.
 - **No random fights.** Foes patrol, guard and doze, and a clever route skips half of them.
 
+**The first dungeon, as built: the brewery under the bridge.** Two floors, and one trick: beer on the floor.
+
+| Where | What's there | The trick |
+|---|---|---|
+| **Floor one** | A tap that says PLEASE DO NOT, the day shift, two asleep on a chest you can leave alone | Turn the tap first, and the day shift starts every round Soaked. One bolt of lightning reaches all three |
+| **Floor two** | Flooded. A plug on a chain, and the brewer with Gerald, who's an eel | Now you're standing in it too. Gerald hits everybody who's Soaked, hers included. Leave the plug in and it's quicker and riskier; pull it and it's slower and safer |
+| **The kettle** | A free rest, sashes, and somebody heavy walking about upstairs | |
+
+- **Patch up** spends the Healer's SP, then the stout, the pie and the packed lunch, and only opens food when somebody's badly hurt.
+- **Losing puts everybody to bed,** so the next try starts fresh. So does a night back at the inn, which is one ladder away.
+- **What the town gave you counts from here on.** A sash adds its Way's two first skills and one kind of hit. The Wet Towel starts
+  one foe Soaked, and the Garter gives whoever leads 1 more Focus. Whoever Invites can call the washerwoman, who throws a wet towel
+  at the end of each of three rounds.
+
 ## Castles
 
 <!-- visual: castle -->
@@ -321,7 +335,7 @@ more in the real rules.
 | **Smitten** | Won't aim at whoever did it, for two rounds | Little hearts, denied |
 | **Tipsy** | Hits a third harder, at anybody | Leans |
 | **Unbuckled** | Takes a quarter more | Holding something up with one hand |
-| **Soaked** | The next ice or lightning always counts as a weakness | Drips |
+| **Soaked** | The next ice or lightning always counts as a weakness. Lightning then jumps to everybody else on that side who's Soaked | Drips |
 | **Dozing** | Misses turns until she's hit | A bubble |
 
 ### The narrator
@@ -687,12 +701,12 @@ three weapon kinds. If the owner agrees with this page, the main session updates
 
 ## Milestone 2: the slice
 
-> **Built so far, 21 December 2026:** the first fight, the Toll Road through to the third fight, and the town by the bridge: eight
-> people, all five path actions both ways, Scandal, an inn with two sashes, a shop, a fair bout, and three cracks for the boss. Real
-> rules (`packages/domain/src/battle`) and screens (`apps/web/src/rpg`). To play it: start `quest-web` and open
-> http://localhost:5184/src/rpg/dev/. Add `?start=road`, `?start=gate` or `?start=town` to begin further in, or `?battle=opening`
-> for the first fight as a story scene opens it. It moves to `/next/rpg` when the engine session opens that route here. The talker,
-> the cellar and the boss come next. Until then the sashes only count in town, and the shop's charms wait for the cellar.
+> **Built so far, 21 December 2026:** the first fight, the Toll Road through to the third fight, the town by the bridge, and the
+> brewery under it, down to the door of the boss. Real rules (`packages/domain/src/battle`) and screens (`apps/web/src/rpg`). To
+> play it: start `quest-web` and open http://localhost:5184/src/rpg/dev/. Add `?start=road`, `?start=gate`, `?start=town`,
+> `?start=cellar` or `?start=eel` to begin further in, or `?battle=opening` for the first fight as a story scene opens it. It moves
+> to `/next/rpg` when the engine session opens that route here. The boss comes next, and the three cracks change her. The road's
+> talker is still to come.
 
 About twenty-five minutes at `/next/rpg`, on stand-in art, with the first released party's five. Names load from the private
 pack and never go in git.
@@ -754,6 +768,9 @@ Decided, unless the owner says otherwise.
 | **QR35** | One cheeky try for each thing somebody holds. The proper way never closes |
 | **QR36** | At three Scandal, a round for the tavern clears it, and the washing-up takes it down one for nothing |
 | **QR37** | The slice's three cracks: clause four, the Toll Hammer and the Champion's mum |
+| **QR38** | Lightning on somebody Soaked jumps to everybody else on her side who is |
+| **QR39** | The brewery floods both ways: the tap is yours to use, the plug is yours to pull, and the eel is on nobody's side |
+| **QR40** | A lost dungeon fight starts again with everybody well. Whoever knelt in a won one gets up at a fifth of her health |
 
 ## What needs the owner's taste
 

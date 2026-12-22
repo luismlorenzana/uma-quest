@@ -3,10 +3,11 @@
 import {
   AdditiveBlending, BoxGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Vector3, type Object3D,
 } from 'three'
-import type { FoeLook, Kind, Road, Way } from '@quest/domain/battle'
+import type { Cellar, FoeLook, Kind, Road, Way } from '@quest/domain/battle'
 import { ARMS } from '@quest/domain/battle'
+import { BEER, buildCellar, type CellarSet } from './cellar'
 import { buildCountry } from './country'
-import { foeAtlas, foeHeight, heroineAtlas, HEROINE_HEIGHT, neighbourAtlas } from './figures'
+import { foeAtlas, foeHeight, folkAtlas, folkHeight, heroineAtlas, HEROINE_HEIGHT, neighbourAtlas } from './figures'
 import { barrel, box, buildStreet, drawn, flat, planks, TROUGH_AT, type FightSet } from './street'
 import { buildTown, YARD } from './town'
 import { into, linear, out, soft, Theatre, type Actor, type Shot, type TheatreOptions } from './theatre'
@@ -25,14 +26,16 @@ const HERS: Readonly<Record<number, readonly (readonly [number, number])[]>> = {
   1: [[3.15, 0.35]], 2: [[2.7, 0.75], [4.3, -0.75]], 3: [[2.4, 0.8], [3.7, -0.4], [5, 0.7]], 4: [[2.2, 0.75], [3.3, -0.5], [4.4, 0.75], [5.5, -0.5]], 5: [[1.9, 0.7], [2.9, -0.65], [3.95, 0.7], [4.95, -0.65], [6.0, 0.6]],
 }
 const THEIRS: Readonly<Record<number, readonly (readonly [number, number])[]>> = { 1: [[-2.95, 0]], 2: [[-2.0, 0.45], [-4.4, -0.55]], 3: [[-1.7, 0.4], [-3.6, -0.6], [-5.3, 0.4]], 4: [[-1.15, 0.6], [-3.0, -0.75], [-4.85, 0.6], [-6.7, -0.7]] }
+/** How far up she holds the eel: over her head, and over what's written there. */
+const EEL_HIGH = 2.62
 const DOOR_AT = new Vector3(-1.72, 0, 0.55)
 const ALONE: Shot = { target: [0.1, 1.9, -0.6], elevation: 9.5, azimuth: 0, distance: 20 }
 /** More people: a little higher and lower in the frame, so the cards sit under everybody's feet. */
 const CROWD: Shot = { target: [0.1, 1.5, -0.6], elevation: 11, azimuth: 0, distance: 20.5 }
 
-export type Place = { kind: 'street' } | { kind: 'town' } | { kind: 'road'; x: number; night: boolean; road: Pick<Road, 'won' | 'opened' | 'pie'> }
+export type Place = { kind: 'street' } | { kind: 'town' } | { kind: 'cellar'; x: number; cellar: Cellar } | { kind: 'road'; x: number; night: boolean; road: Pick<Road, 'won' | 'opened' | 'pie'> }
 export interface FightStageOptions extends TheatreOptions { place: Place; heroines: readonly { id: string; way: Way }[]; foes: readonly { id: string; look: FoeLook }[] }
-const setFor = (p: Place): FightSet => (p.kind === 'street' ? buildStreet() : p.kind === 'town' ? buildTown({ from: YARD - 14, to: YARD + 14, origin: YARD, fight: true }) : buildCountry({ from: p.x - 15, to: p.x + 15, origin: p.x, night: p.night, fight: true, road: p.road }))
+const setFor = (p: Place): FightSet => (p.kind === 'street' ? buildStreet() : p.kind === 'town' ? buildTown({ from: YARD - 14, to: YARD + 14, origin: YARD, fight: true })  : p.kind === 'cellar' ? buildCellar({ floor: p.cellar.floor, from: p.x - 15, to: p.x + 15, origin: p.x, fight: true, cellar: p.cellar }) : buildCountry({ from: p.x - 15, to: p.x + 15, origin: p.x, night: p.night, fight: true, road: p.road }))
 
 export class FightStage extends Theatre {
   private readonly wide: Shot
@@ -43,6 +46,8 @@ export class FightStage extends Theatre {
   private readonly crownLight = new PointLight('#ffd36a', 0, 9, 1.7)
   private readonly loose: Loose[] = []
   private raised = false
+  /** Whoever's dripping. */
+  private readonly wet = new Set<string>()
 
   constructor(options: FightStageOptions) {
     const wide = options.heroines.length > 1 ? CROWD : ALONE
@@ -50,7 +55,7 @@ export class FightStage extends Theatre {
     this.wide = wide
     options.heroines.forEach((h, i) => { const [x, z] = HERS[options.heroines.length]![i]!; this.add(h.id, heroineAtlas(h.way), new Vector3(x, 0, z), HEROINE_HEIGHT(h.way) + 0.05) })
     options.foes.forEach((f, i) => { const [x, z] = THEIRS[options.foes.length]![i]!; this.add(f.id, foeAtlas(f.id), new Vector3(x, 0, z), foeHeight(f.id) + 0.06) })
-    if (options.place.kind !== 'road') [[-1.0, -3.4], [0.4, -3.65], [1.6, -3.5], [4.4, -3.2]].forEach(([x, z], i) => this.add(`neighbour-${i}`, neighbourAtlas(i), new Vector3(x, 0.16, z), 1.7))
+    if (options.place.kind === 'street' || options.place.kind === 'town') [[-1.0, -3.4], [0.4, -3.65], [1.6, -3.5], [4.4, -3.2]].forEach(([x, z], i) => this.add(`neighbour-${i}`, neighbourAtlas(i), new Vector3(x, 0.16, z), 1.7))
     for (const f of options.foes) {
       const cover: Cover = { group: new Group(), at: new Vector3() }
       this.root.add(cover.group); this.covers.set(f.id, cover)
@@ -125,7 +130,7 @@ export class FightStage extends Theatre {
 
   /** Several at once: one held breath, and every lid in the air. */
   private async breaksAll(foes: readonly string[]): Promise<void> {
-    for (const foe of foes) this.drop(foe)
+    for (const foe of foes) { this.drop(foe); this.dropEel(foe) }
     this.grey(true); this.freeze(260)
     await this.wait(260)
     this.grey(false); this.shake(0.4)
@@ -140,7 +145,7 @@ export class FightStage extends Theatre {
   async breaks(foes: readonly string[]): Promise<void> {
     if (foes.length !== 1) return this.breaksAll(foes)
     const foe = foes[0]!, b = this.actors.get(foe)!, wet = this.raised && !!this.trough, keg = this.barrels.get(foe)
-    this.drop(foe)
+    this.drop(foe); this.dropEel(foe)
     void this.camera({ target: [b.home.x + 0.35, 1.5, -0.2], elevation: 8, azimuth: -7, distance: this.trough ? 12.5 : 14.5 }, 140)
     this.grey(true)
     const quick = this.trough ? 330 : 210
@@ -241,6 +246,75 @@ export class FightStage extends Theatre {
     this.rest(foe)
   }
 
+  // --- Water, and what lives in it ---------------------------------------------------------------------------------
+
+  /** Who's Soaked, as the rules have it. The floor does it quietly, and a towel doesn't. */
+  drips(ids: readonly string[]): void { this.wet.clear(); for (const id of ids) this.wet.add(id) }
+  /** Lightning looking for somebody else who's wet. */
+  async jumps(from: string, to: string): Promise<void> {
+    const a = this.actors.get(from)!.home, b = this.actors.get(to)!.home
+    const map = drawn(96, 24, (g) => { g.fillStyle = '#fff'; let y = 12; for (let x = 0; x < 96; x += 5) { const n = 5 + Math.random() * 14; g.fillRect(x, Math.min(y, n), 2, Math.abs(n - y) + 2); g.fillRect(x, n, 6, 3); y = n } })
+    const arc = new Mesh(new PlaneGeometry(Math.max(1, a.distanceTo(b)), 0.9), new MeshBasicMaterial({ map, color: '#bfeaff', transparent: true, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, fog: false }))
+    arc.position.set((a.x + b.x) / 2, 0.75, Math.max(a.z, b.z) + 0.45)
+    this.root.add(arc)
+    this.glow.burst([b.x, 0.3, b.z + 0.3], { colours: COLOURS.lightning, count: 26, speed: 3.4, up: 2.6, gravity: 5, life: 0.5 }); this.light(new Vector3(b.x, 1, b.z), '#9ad0ff', 22); this.shake(0.1)
+    void this.tween(260, (k) => { (arc.material as MeshBasicMaterial).opacity = 1 - k * k; arc.scale.y = 1 + 0.5 * Math.random() }, linear).then(() => { arc.removeFromParent(); arc.geometry.dispose(); arc.material.dispose(); map.dispose() })
+    this.show(this.actors.get(to)!, 'hurt')
+    await this.wait(90)
+  }
+  /** Out comes the eel, and it isn't pleased. */
+  async fishes(foe: string): Promise<void> {
+    const b = this.actors.get(foe)!, eel = this.eel ??= this.makeEel()
+    this.show(b, 'shove'); await this.wait(180)
+    eel.visible = true; this.show(b, 'lift')
+    await this.tween(420, (k) => { eel.position.set(b.home.x, 0.9 + EEL_HIGH * k, b.home.z + 0.5); eel.rotation.z = Math.sin(k * 14) * 0.3 }, out)
+    this.raisedEel = foe; this.shake(0.12); this.light(new Vector3(b.home.x, 2.6, b.home.z), '#8ff4ff', 20)
+    this.glow.burst([b.home.x, 2.7, b.home.z + 0.3], { colours: ['#ffffff', '#8ff4ff', '#fff27a'], count: 50, speed: 3, up: 1.4, gravity: 3, life: 0.7 })
+    await this.wait(300)
+  }
+  /** It goes in the beer. Everybody finds out who's standing in it. */
+  async eels(foe: string, flooded: boolean): Promise<void> {
+    const b = this.actors.get(foe)!, eel = this.eel
+    this.raisedEel = null
+    this.show(b, 'shove')
+    if (eel) { const from = eel.position.clone(); await this.tween(230, (k) => { eel.position.set(from.x + 2.4 * k, from.y + Math.sin(k * Math.PI) * 0.8 - 2.3 * k, 0.6); eel.rotation.z = -7 * k }, into) }
+    if (flooded) this.splash(new Vector3(b.home.x + 2.4, 0.3, 0.6), BEER.drops)
+    this.freeze(150); this.shake(flooded ? 0.5 : 0.22)
+    const reach = flooded ? [-7, -4.6, -2.4, 0, 2.2, 4.4, 6.4] : [1.4]
+    for (const x of reach) { this.glow.burst([x, 0.2, 0.4 + Math.random()], { colours: ['#ffffff', '#8ff4ff', '#fff27a'], count: flooded ? 34 : 18, speed: 3, up: 3.6, gravity: 5, life: 0.7, spread: 0.8 }); this.light(new Vector3(x, 0.8, 0.8), '#8ff4ff', flooded ? 34 : 14) }
+    await this.wait(260)
+    if (eel) eel.visible = false
+    this.rest(foe)
+  }
+  /** She's let go of it. It's gone back in its tub, in a temper. */
+  private dropEel(foe: string): void { if (this.raisedEel !== foe || !this.eel) return; this.raisedEel = null; this.eel.visible = false; const { home } = this.actors.get(foe)!; this.glow.burst([home.x, 2.5, home.z], { colours: ['#ffffff', '#8ff4ff'], count: 40, speed: 3, up: 1.5, gravity: 4, life: 0.7 }) }
+  /** One of her own got it. */
+  zapped(foe: string): void {
+    const b = this.actors.get(foe)!
+    this.show(b, 'hurt'); this.chip(foe)
+    this.glow.burst([b.home.x, 1.2, b.home.z + 0.3], { colours: ['#ffffff', '#8ff4ff'], count: 28, speed: 2.6, up: 1.4, gravity: 3, life: 0.6 })
+  }
+  /** The washerwoman comes down to help. She's brought her own. */
+  async guestComes(): Promise<void> {
+    if (this.actors.has('guest')) return
+    const a = this.add('guest', folkAtlas('washerwoman'), new Vector3(8.6, 0, 1.5), folkHeight('washerwoman') + 0.05)
+    await this.move(a, new Vector3(6.9, 0, 1.55), 480, soft); a.home.set(6.9, 0, 1.55)
+    this.show(a, 'win'); await this.wait(320); this.show(a, 'ready')
+  }
+  async towels(foe: string, leaves: boolean): Promise<void> {
+    const a = this.actors.get('guest'), b = this.actors.get(foe)!
+    if (!a) return
+    this.show(a, 'cast')
+    const towel = new Mesh(new PlaneGeometry(1.0, 0.7), new MeshStandardMaterial({ color: '#f4efe2', side: DoubleSide, roughness: 1 })), from = new Vector3(a.home.x - 0.5, 1.5, a.home.z)
+    this.root.add(towel)
+    await this.tween(360, (k) => { towel.position.lerpVectors(from, new Vector3(b.home.x + 0.1, 1.7, b.home.z + 0.4), k); towel.position.y += Math.sin(k * Math.PI) * 1.4; towel.rotation.set(k * 5, 0, k * 9) }, linear)
+    this.splash(new Vector3(b.home.x, 1.5, b.home.z + 0.4)); this.shake(0.12); this.show(b, this.lifting(foe) ? 'lift' : 'hurt')
+    await this.wait(240)
+    towel.removeFromParent(); towel.geometry.dispose(); towel.material.dispose()
+    this.show(a, 'ready'); this.rest(foe)
+    if (leaves) { await this.move(a, new Vector3(9.4, 0, 1.6), 420, into); this.remove('guest') }
+  }
+
   /** Busy with the pie. */
   async eats(foe: string): Promise<void> {
     const b = this.actors.get(foe)!
@@ -307,6 +381,7 @@ export class FightStage extends Theatre {
   async beaten(foe: string): Promise<void> {
     const b = this.actors.get(foe)!
     this.drop(foe)
+    this.wet.delete(foe); this.dropEel(foe)
     this.barrels.get(foe)?.removeFromParent(); this.barrels.delete(foe)
     b.still = true
     this.show(b, 'down')
@@ -333,7 +408,16 @@ export class FightStage extends Theatre {
   // --- How it moves -------------------------------------------------------------------------------------------------
 
   private get fight(): FightStageOptions { return this.options as FightStageOptions }
-  private lifting(foe: string): boolean { return this.barrels.has(foe) || (this.raised && this.fight.foes[0]!.id === foe) }
+  private eel: Group | null = null
+  private raisedEel: string | null = null
+  private makeEel(): Group {
+    const g = new Group(), skin = new MeshStandardMaterial({ color: '#3f8f9a', roughness: 0.3, emissive: '#5fe6ff', emissiveIntensity: 0.9 })
+    for (let i = 0; i < 7; i++) { const part = new Mesh(new CylinderGeometry(0.13 - i * 0.012, 0.14 - i * 0.012, 0.34, 9), skin); part.position.set(-0.95 + i * 0.32, Math.sin(i * 1.3) * 0.13, 0); part.rotation.z = Math.PI / 2 + Math.cos(i * 1.3) * 0.4; g.add(part) }
+    const eye = new MeshBasicMaterial({ color: '#ffffff' }); for (const z of [-0.09, 0.09]) g.add(box(0.07, 0.07, 0.05, eye, -1.05, 0.06, z))
+    g.visible = false; g.scale.setScalar(1.45); this.root.add(g)
+    return g
+  }
+  private lifting(foe: string): boolean { return this.barrels.has(foe) || this.raisedEel === foe || (this.raised && this.fight.foes[0]!.id === foe) }
   /** Back to how she stands when nothing's happening to her. */
   private rest(foe: string): void { const b = this.actors.get(foe)!; if (!b.still) this.show(b, this.lifting(foe) ? 'lift' : 'ready') }
 
@@ -346,6 +430,11 @@ export class FightStage extends Theatre {
       if (l.left < 0.5) l.mesh.scale.setScalar(Math.max(0.001, l.left * 2))
       if (l.left <= 0) { l.mesh.removeFromParent(); this.loose.splice(this.loose.indexOf(l), 1) }
     }
+    for (const id of this.wet) { const a = this.actors.get(id); if (a && Math.random() < d * 9) { const p = a.figure.sprite.position; this.solid.burst([p.x + (Math.random() - 0.5) * 0.7, 0.9 + Math.random() * (a.height - 0.9), p.z + 0.25], { colours: BEER.drops, count: 1, speed: 0.08, gravity: 7, life: 0.5 }) } }
+    if (this.raisedEel && this.eel) { const b = this.actors.get(this.raisedEel)!; this.eel.position.set(b.home.x, 0.9 + EEL_HIGH + Math.sin(t * 9) * 0.06, b.home.z + 0.5); this.eel.rotation.z = Math.sin(t * 17) * 0.16; if (Math.random() < d * 16) this.glow.burst([b.home.x + (Math.random() - 0.5) * 2.6, 0.8 + EEL_HIGH, b.home.z + 0.5], { colours: ['#8ff4ff', '#fff27a'], count: 1, speed: 1.4, up: 0.6, gravity: 2, life: 0.4 }) }
+    const cave = this.set as Partial<CellarSet>
+    if (cave.water) (cave.water.material as MeshStandardMaterial).map!.offset.set(t * 0.012, Math.sin(t * 0.5) * 0.02)
+    if (cave.eel) cave.eel.light.intensity = this.raisedEel ? 2 : 9 * (Math.sin(t * 3.1) > 0.93 ? 2.6 : 1)
     if (this.crown.visible) { this.crown.rotation.y = t * 0.8; this.crown.position.y += Math.sin(t * 1.9) * 0.0016; this.crownLight.position.copy(this.crown.position).add(new Vector3(-0.4, 0.3, 1)) }
     if (this.raised && Math.random() < d * 7) this.solid.burst([this.actors.get(this.fight.foes[0]!.id)!.home.x + (Math.random() - 0.5) * 1.5, 2.6, 0.35], { colours: WATER, count: 1, speed: 0.2, life: 0.8 })
     if (Math.random() < d * 2.2) this.glow.burst([(Math.random() - 0.5) * 16, 2.5 + Math.random() * 3, -2 + Math.random() * 4], { colours: ['#ffdf9e'], count: 1, speed: 0.35, gravity: 0.12, life: 3 })
@@ -390,8 +479,8 @@ export class FightStage extends Theatre {
     bolt.removeFromParent(); bolt.geometry.dispose(); bolt.material.dispose()
   }
 
-  private splash(at: Vector3): void {
-    this.solid.burst(at, { colours: WATER, count: 170, speed: 4.6, up: 3.4, gravity: 11, life: 1.2, spread: 0.7 })
+  private splash(at: Vector3, colours: readonly string[] = WATER): void {
+    this.solid.burst(at, { colours, count: 170, speed: 4.6, up: 3.4, gravity: 11, life: 1.2, spread: 0.7 })
     this.glow.burst(at, { colours: ['#bfeaff', '#ffffff'], count: 40, speed: 3.2, up: 2.4, gravity: 9, life: 0.6 })
     this.light(at, '#bfeaff', 16)
   }
@@ -418,7 +507,7 @@ export class FightStage extends Theatre {
       return
     }
     cover.at.set(home.x + 0.62, 0, home.z + 0.28)
-    const boss = foe === 'sergeant', r = boss ? 0.62 : 0.47, lid = new Group()
+    const boss = foe === 'sergeant' || foe === 'cooper' || foe === 'brewer', r = boss ? 0.62 : 0.47, lid = new Group()
     const face = boss ? flat(planks(52, 32, 32, '#8f5a34')) : new MeshStandardMaterial({ color: ['#a9b2bf', '#c98f56', '#8f9aa8'][foe.charCodeAt(foe.length - 1) % 3], roughness: 0.4, metalness: boss ? 0 : 0.35 })
     const disc = new Mesh(new CylinderGeometry(r, r, 0.07, 22), face), rim = new Mesh(new CylinderGeometry(r + 0.05, r + 0.05, 0.05, 22, 1, true), new MeshStandardMaterial({ color: '#3d3842', roughness: 0.5, side: DoubleSide })), knob = new Mesh(new CylinderGeometry(0.1, 0.13, 0.12, 10), new MeshStandardMaterial({ color: boss ? '#d8a93a' : '#4a3a34', roughness: 0.5 }))
     knob.position.y = 0.08; disc.castShadow = rim.castShadow = true

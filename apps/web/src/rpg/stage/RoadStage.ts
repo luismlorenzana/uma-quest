@@ -3,11 +3,11 @@ import { Vector3 } from 'three'
 import { STAND_INS, TOLL_ROAD, type FightId, type Road } from '@quest/domain/battle'
 import type { Walk } from '../walk'
 import { buildCountry, type Country } from './country'
-import { foeAtlas, foeHeight, heroineAtlas, HEROINE_HEIGHT } from './figures'
+import { heroineAtlas, HEROINE_HEIGHT } from './figures'
 import { out, soft, type TheatreOptions } from './theatre'
-import { Wander } from './wander'
+import { Wander, type CrewPlace } from './wander'
 
-const CREWS: Readonly<Record<FightId, readonly { id: string; dx: number; dz: number }[]>> = {
+const CREWS: Readonly<Record<FightId, readonly CrewPlace[]>> = {
   hands: [{ id: 'hand-1', dx: -0.55, dz: 0.25 }, { id: 'hand-2', dx: 0.6, dz: -0.35 }],
   gate: [{ id: 'hand-3', dx: -0.4, dz: 1.5 }, { id: 'sergeant', dx: 0.1, dz: 0.1 }, { id: 'hand-1', dx: -0.2, dz: -1.35 }, { id: 'hand-2', dx: 1.3, dz: 0.9 }],
 }
@@ -24,7 +24,7 @@ export class RoadStage extends Wander {
     const { road, walk } = options, country = buildCountry({ from: 0, to: TOLL_ROAD.end + 8, night: road.party.length === 5, road })
     super(options, country, walk, road.party)
     this.country = country
-    for (const fight of ['hands', 'gate'] as const) if (walk.crews[fight]) for (const m of CREWS[fight]) this.add(`${fight}/${m.id}`, foeAtlas(m.id), new Vector3(TOLL_ROAD.fights[fight].x + m.dx, 0, TOLL_ROAD.fights[fight].z + m.dz), foeHeight(m.id) + 0.06)
+    this.post(walk.crews, CREWS)
     if (road.party.length < 5) STAND_INS.filter((s) => !road.party.includes(s.id)).forEach((s, i) => { const [x, z] = SEATS[i]!; this.waiting.push(s.id); this.turn(this.add(s.id, heroineAtlas(s.way), new Vector3(x, 0, z), HEROINE_HEIGHT(s.way) + 0.05).figure, x < 55 ? 1 : -1) })
   }
   private get walk(): Walk { return (this.options as RoadStageOptions).walk }
@@ -33,17 +33,7 @@ export class RoadStage extends Wander {
     this.onTick?.(d)
     const { walk } = this, { road } = walk
     this.walkers(road.party)
-    for (const fight of ['hands', 'gate'] as const) {
-      const c = walk.crews[fight]
-      if (!c) continue
-      CREWS[fight].forEach((m, i) => {
-        const a = this.actors.get(`${fight}/${m.id}`)!, running = c.mood === 'running'
-        a.figure.sprite.position.set(c.at.x + m.dx, c.mood === 'startled' ? Math.max(0, Math.sin(Math.min(1, c.since / 0.4) * Math.PI)) * 0.45 : 0, c.at.z + m.dz)
-        // While they watch, one of them always has something to say about it.
-        this.show(a, running ? `walk-${(Math.floor(t * 7 + i) % 2) + 1}` : c.mood === 'startled' ? 'hurt' : Math.sin(t * 1.4 + i * 2.2) > 0.75 ? 'win' : 'ready')
-        this.turn(a.figure, c.facing, true)
-      })
-    }
+    this.prowls(t, walk.crews, CREWS)
     const { fire, chest, pie } = this.country
     fire?.flames.forEach((f, i) => { f.scale.set(1 + 0.12 * Math.sin(t * 11 + i * 2), 1 + 0.16 * Math.sin(t * 9 + i), 1) })
     if (fire && Math.random() < d * 9) this.glow.burst(fire.at, { colours: ['#ffb35a', '#ff7a3a', '#ffe08a'], count: 1, speed: 0.4, up: 1.6, gravity: -0.6, life: 1.4, spread: 0.3 })
@@ -56,14 +46,8 @@ export class RoadStage extends Wander {
   /** Where something that isn't a person is on the screen. */
   spot(x: number, y: number, z: number): { x: number; y: number } { return this.on(x, y, z) }
 
-  async spotted(fight: FightId): Promise<void> { const at = this.walk.crews[fight]!.at; this.shake(0.1); this.glow.burst([at.x, 2.7, at.z], { colours: ['#ffdf7a', '#ff9a5a'], count: 18, speed: 1.8, gravity: 0, life: 0.5 }); await this.wait(300) }
-  /** They meet: the camera goes in, and the curtain does the rest. */
-  async meets(fight: FightId): Promise<void> {
-    this.held = true
-    const at = this.walk.crews[fight]!.at, x = (at.x + this.walk.her.x) / 2
-    this.shake(0.2)
-    await this.camera({ target: [x, 1.5, at.z], elevation: 9, azimuth: 0, distance: 8.5 }, 380)
-  }
+  spotted(fight: FightId): Promise<void> { return this.spots(this.walk.crews[fight]!) }
+  meets(fight: FightId): Promise<void> { return this.closes(this.walk.crews[fight]!) }
   async opensChest(): Promise<void> {
     const lid = this.country.chest?.getObjectByName('lid'), at = this.country.chest?.position
     if (!lid || !at) return

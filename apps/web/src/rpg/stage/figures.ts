@@ -76,6 +76,8 @@ const CREW: Readonly<Record<string, Body>> = {
   'hand-1': { ...BRUISER, height: 2.08, bulk: 1.3, hair: '#a8483a', top: '#5d6f8a', trim: '#c9d2de', hem: '#3a4458', style: 'tail', extra: 'scarf' },
   'hand-2': { ...BRUISER, height: 2.16, bulk: 1.42, skin: '#9ab86a', hair: '#2c2a38', top: '#a87a3a', trim: '#f0dca8', hem: '#6a4426', style: 'bob' },
   'hand-3': { ...BRUISER, height: 2.0, bulk: 1.26, skin: '#74a070', hair: '#d6b25c', top: '#6d4a7e', trim: '#e2c7f0', hem: '#402a4c', style: 'braids', extra: 'scarf' },
+  brewer: { ...BRUISER, height: 2.26, bulk: 1.46, skin: '#8fb26a', hair: '#e8e0d0', top: '#7a4a2a', trim: '#f0dfba', hem: '#4a2f22', style: 'braids', extra: 'apron' },
+  cooper: { ...BRUISER, height: 2.3, bulk: 1.52, skin: '#a3b878', hair: '#7a3a2a', top: '#4f6a4a', trim: '#e8c26a', hem: '#2f3f34', style: 'bob', extra: 'kerchief' },
   sergeant: { ...BRUISER, height: 2.42, bulk: 1.55, skin: '#7f9f52', hair: '#6a2430', top: '#8f2f35', trim: '#f0c25a', hem: '#3c2430', style: 'tail', extra: 'helmet' },
 }
 

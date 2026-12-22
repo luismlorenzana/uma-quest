@@ -8,6 +8,13 @@ export type FightId = 'hands' | 'gate'
 export type SpotId = 'pie' | 'chest' | 'fire'
 export interface Point { x: number; z: number }
 export interface Box { x: number; z: number; w: number; d: number }
+/** Somebody standing about: where, how far she sees, and which way she looks for how long. */
+export interface Post extends Point {
+  sees: number
+  looks: readonly { way: 1 | -1; for: number }[]
+  /** Nobody walks past here until she's settled; null when she isn't in the way. */
+  bars: number | null
+}
 
 /** Metres. x runs along the road, away from town; z runs from the hedges (negative) to you. */
 export const TOLL_ROAD = {
@@ -31,7 +38,7 @@ export const TOLL_ROAD = {
   fights: {
     hands: { x: 29.5, z: 0.3, sees: 6, looks: [{ way: -1, for: 3.4 }, { way: 1, for: 2.6 }], bars: 31.5 },
     gate: { x: 70.5, z: 0.1, sees: 6.5, looks: [{ way: -1, for: 1 }], bars: 68.4 },
-  } as Readonly<Record<FightId, Point & { sees: number; looks: readonly { way: 1 | -1; for: number }[]; /** She can't walk the road past here until it's settled. */ bars: number }>>,
+  } as Readonly<Record<FightId, Post & { bars: number }>>,
 } as const
 /** Half as wide as she is. */
 const GIRTH = 0.32
@@ -70,15 +77,17 @@ export function canStand(road: Pick<Road, 'won' | 'party'>, p: Point): boolean {
 }
 
 /** Which way they're looking, `t` seconds in. */
-export function looking(id: FightId, t: number): 1 | -1 {
-  const { looks } = TOLL_ROAD.fights[id], round = looks.reduce((n, l) => n + l.for, 0)
+export const looking = (id: FightId, t: number): 1 | -1 => lookingFrom(TOLL_ROAD.fights[id], t)
+export function lookingFrom({ looks }: Pick<Post, 'looks'>, t: number): 1 | -1 {
+  const round = looks.reduce((n, l) => n + l.for, 0)
   let left = t % round
   for (const l of looks) { if (left < l.for) return l.way; left -= l.for }
   return looks[0]!.way
 }
 /** Whether they see her: in front of them, near enough, and not off to the side. */
-export function sees(id: FightId, t: number, p: Point): boolean {
-  const f = TOLL_ROAD.fights[id], dx = (p.x - f.x) * looking(id, t), dz = Math.abs(p.z - f.z)
+export const sees = (id: FightId, t: number, p: Point): boolean => seesFrom(TOLL_ROAD.fights[id], t, p)
+export function seesFrom(f: Post, t: number, p: Point): boolean {
+  const dx = (p.x - f.x) * lookingFrom(f, t), dz = Math.abs(p.z - f.z)
   return dx > 0 && Math.hypot(dx, dz) < f.sees && dz < dx * 1.2
 }
 /** How a fight opens when they meet (docs/rpg/definition.md, "The road"): `seen` is whether they'd noticed her, and `facing`

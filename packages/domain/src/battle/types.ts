@@ -1,13 +1,26 @@
 // A fight's state. It's plain data that JSON can hold, so a save keeps it and a replay compares it.
 import type { BattleOrder, HeroineId, Moment } from './contracts'
-import type { Kind, Sheet } from './kinds'
+import type { Kind, Sheet, Way } from './kinds'
 import type { Stats } from './numbers'
 import type { SkillId } from './skills'
 
 export type FoeId = string
+/** How she comes into a fight, when it isn't fresh. */
+export interface Vitals { hp: number; sp: number }
+/** What Quest adds to the order the three games share: how everybody is, what they wear, and who came along. All of it is in the
+ * order, so a fight still replays from it. */
+export interface QuestOrder extends BattleOrder {
+  vitals?: Readonly<Record<HeroineId, Vitals>>
+  sashes?: Readonly<Partial<Record<HeroineId, Way>>>
+  charms?: readonly Charm[]
+  /** The washerwoman's with you: whoever can Invite can call her. */
+  guest?: boolean
+}
+/** `wet-towel`: the first foe starts Soaked. `garter`: whoever leads starts with 1 more Focus. */
+export type Charm = 'wet-towel' | 'garter'
 export type UnitId = HeroineId | FoeId
 /** Who draws her and how she thinks. */
-export type FoeLook = 'bruiser' | 'hand' | 'sergeant'
+export type FoeLook = 'bruiser' | 'hand' | 'sergeant' | 'brewer'
 
 export interface Heroine extends Sheet, Stats {
   maxHp: number
@@ -23,6 +36,9 @@ export interface Heroine extends Sheet, Stats {
   might: number
   /** Rounds left of daring every foe to aim at her. */
   dares: number
+  sash: Way | null
+  /** Wet through: the next lightning finds her. */
+  soaked: boolean
 }
 
 /** What a foe is about to do, shown before she does it. */
@@ -36,6 +52,9 @@ export type Intent =
   /** The sergeant picks up a barrel and says whose it is. It lands next round. */
   | { move: 'heave'; target: HeroineId }
   | { move: 'barrel'; target: HeroineId; power: number }
+  /** The brewer fishes out her eel. It lands next round, on everybody, and far harder on anyone Soaked. */
+  | { move: 'fish' }
+  | { move: 'eel'; power: number }
 
 export interface Foe extends Stats {
   id: FoeId
@@ -56,6 +75,8 @@ export interface Foe extends Stats {
   aim: HeroineId | null
   /** Rounds she's too busy to fight. */
   eating: number
+  /** The next ice or lightning counts as a weakness, and lightning jumps to everybody else who's Soaked. */
+  soaked: boolean
   intent: Intent | null
 }
 
@@ -71,8 +92,8 @@ export type BattleEvent =
   | { kind: 'crown' }
   | { kind: 'turn'; id: HeroineId; focus: number }
   | { kind: 'act'; id: HeroineId; do: Move['do']; with?: Kind; skill?: SkillId; sp?: number; focus: number }
-  | { kind: 'hit'; id: FoeId; by: HeroineId; amount: number; with: Kind; weak: boolean; broken: boolean; shield: number }
-  | { kind: 'break'; id: FoeId; by: HeroineId; raised: boolean }
+  | { kind: 'hit'; id: FoeId; by: HeroineId; amount: number; with: Kind; weak: boolean; broken: boolean; shield: number; /** It counted because she was Soaked. */ soaked?: true; /** It jumped here from somebody else. */ jumped?: true }
+  | { kind: 'break'; id: FoeId; by: UnitId; raised: boolean }
   | { kind: 'move'; id: FoeId; intent: Intent }
   | { kind: 'hurt'; id: HeroineId; by: FoeId; amount: number; guarded: boolean }
   | { kind: 'kneel'; id: HeroineId }
@@ -82,11 +103,20 @@ export type BattleEvent =
   /** Every foe who was aiming at a friend now aims at her. */
   | { kind: 'dares'; id: HeroineId; rounds: number; foes: FoeId[] }
   | { kind: 'back'; id: FoeId }
+  /** Wet through, and by what. */
+  | { kind: 'soaked'; ids: UnitId[]; by: 'floor' | 'towel' }
+  | { kind: 'guest'; by: HeroineId; rounds: number }
+  /** The eel isn't on anybody's side: it took a point off one of hers. */
+  | { kind: 'zapped'; id: FoeId; shield: number }
+  /** Your guest's towel, at the end of a round. */
+  | { kind: 'towel'; id: FoeId; amount: number; left: number }
   | { kind: 'beaten'; id: FoeId; by: HeroineId }
   | { kind: 'over'; won: boolean }
 
 export interface Fight {
-  order: BattleOrder
+  order: QuestOrder
+  /** Rounds your guest has left. */
+  guest: number
   /** The generator's state. */
   dice: number
   round: number

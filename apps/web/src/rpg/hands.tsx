@@ -1,7 +1,7 @@
 // What the road and the town share: a stick under the left thumb, two buttons under the right, the same on a keyboard, and the
 // paper everybody's lines are printed on.
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react'
-import type { Point } from '@quest/domain/battle'
+import { SASHES, sheetOf, type HeroineId, type Point, type Town, type Way } from '@quest/domain/battle'
 import { loud } from './Fight'
 
 /** The stick is all the way over at this many px. */
@@ -62,4 +62,14 @@ export function Paper({ title, text, says, after, faces, name, children }: { tit
       </div>
     </div>
   )
+}
+
+/** Who wears which sash: one woman each, and never her own Way. */
+export function Sashes({ town, faces, name, onSash }: { town: Pick<Town, 'party' | 'sashes'>; faces: Record<string, string>; name(id: string): string; onSash(way: Way, her: HeroineId | null): void }) {
+  return SASHES.map((way) => (
+    <div key={way} className="tn-sash"><b>{way}</b>{town.party.map((her) => {
+      const on = town.sashes[her] === way
+      return <button key={her} disabled={sheetOf(her).way === way} aria-pressed={on} aria-label={`${name(her)} wears the ${way}’s sash`} onClick={() => onSash(way, on ? null : her)}><img src={faces[her]} alt="" /></button>
+    })}</div>
+  ))
 }
