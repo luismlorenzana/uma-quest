@@ -36,6 +36,22 @@ const TUNES: Readonly<Record<string, Tune>> = {
     ],
     drums: { from: 0, kick: 'x..xx..x', snare: '..x...x.', hat: 'xxxxxxxx' },
   },
+  // The street's tune, walking.
+  'music/road': {
+    bpm: 112,
+    layers: [
+      { wave: 'triangle', gain: 0.12, long: 1.5, steps: [43, 0, 47, 50, 0, 47, 43, 0, 48, 0, 52, 55, 0, 52, 48, 0, 45, 0, 48, 52, 0, 48, 45, 0, 50, 0, 54, 57, 0, 54, 50, 0] },
+      { wave: 'sawtooth', gain: 0.036, long: 1.3, cut: 1700, steps: [71, 0, 0, 74, 0, 0, 79, 0, 76, 0, 0, 74, 0, 71, 0, 0, 72, 0, 0, 76, 0, 0, 74, 0, 71, 0, 69, 0, 0, 0, 0, 0, 67, 0, 0, 71, 0, 0, 74, 0, 76, 0, 79, 0, 76, 0, 74, 0, 72, 0, 71, 0, 69, 0, 67, 0, 67, 0, 0, 0, 0, 0, 0, 0] },
+    ],
+    drums: { from: 0, kick: 'x..x..x.', snare: '......x.', hat: '........' },
+  },
+  'music/night': {
+    bpm: 84,
+    layers: [
+      { wave: 'triangle', gain: 0.12, long: 2.4, steps: [40, 0, 47, 0, 52, 0, 47, 0, 36, 0, 43, 0, 48, 0, 43, 0, 43, 0, 50, 0, 55, 0, 50, 0, 38, 0, 45, 0, 50, 0, 45, 0] },
+      { wave: 'triangle', gain: 0.05, long: 2, steps: [0, 0, 76, 0, 0, 74, 0, 71, 0, 0, 0, 0, 72, 0, 71, 0, 0, 0, 74, 0, 0, 71, 0, 67, 0, 0, 69, 0, 0, 0, 0, 0] },
+    ],
+  },
   'music/won': { bpm: 132, layers: [{ wave: 'sawtooth', gain: 0.06, long: 1.3, cut: 2600, steps: [67, 71, 74, 79, 0, 74, 79, 83, 0, 81, 79, 76, 79, 0, 0, 0] }, { wave: 'triangle', gain: 0.15, long: 1.8, steps: [43, 0, 47, 0, 48, 0, 50, 0, 43, 0, 50, 0, 43, 0, 0, 0] }], drums: { from: 0, kick: 'x.x.x.x.', snare: '....x..x', hat: 'xxxxxxxx' } },
   'music/lost': { bpm: 92, layers: [{ wave: 'square', gain: 0.03, long: 1.2, cut: 1300, steps: [67, 0, 66, 0, 64, 0, 62, 0, 59, 0, 0, 0, 55, 0, 0, 0] }] },
 }
@@ -114,6 +130,19 @@ export function createSounds(): Sounds {
     'effect/splash': () => { noise(0.75, 1800, 0.65, { to: 350, type: 'lowpass' }); noise(0.4, 5000, 0.25, { wait: 0.08, to: 1800 }); [59, 64, 57, 62].forEach((m, i) => tone(m, 0.09, { wave: 'sine', gain: 0.07, to: m + 9, wait: 0.2 + i * 0.09 })) },
     'effect/hurt': () => { tone(52, 0.14, { wave: 'square', gain: 0.07, to: 40 }); noise(0.09, 800, 0.35) },
     'effect/kneel': () => { tone(55, 0.5, { gain: 0.14, to: 43 }); tone(43, 0.7, { gain: 0.12, wait: 0.12, to: 31 }) },
+    'effect/foe.down': () => { tone(50, 0.16, { gain: 0.16, to: 38 }); tone(74, 0.3, { wave: 'sine', gain: 0.07, wait: 0.1 }) },
+    'effect/guard.up': () => { noise(0.07, 500, 0.4); tone(55, 0.14, { wave: 'square', gain: 0.06 }); tone(62, 0.18, { wave: 'square', gain: 0.05, wait: 0.05 }) },
+    'effect/guard.hit': () => { noise(0.1, 2600, 0.35); tone(48, 0.16, { gain: 0.26, to: 41 }) },
+    'effect/heal': () => [67, 71, 74, 79].forEach((m, i) => tone(m, 0.35, { wave: 'sine', gain: 0.08, wait: i * 0.06 })),
+    'effect/buff': () => [55, 62, 67, 71].forEach((m, i) => { tone(m, 0.22, { wave: 'square', gain: 0.05, wait: i * 0.07 }); noise(0.05, 300, 0.4, { wait: i * 0.07 }) }),
+    'effect/step.dirt': () => noise(0.05, 420, 0.13, { to: 200 }),
+    'effect/foe.sees-you': () => { tone(76, 0.1, { wave: 'square', gain: 0.07 }); tone(83, 0.22, { wave: 'square', gain: 0.07, wait: 0.09 }) },
+    'effect/you.surprise-her': () => { tone(62, 0.09, { wave: 'square', gain: 0.07 }); tone(74, 0.09, { wave: 'square', gain: 0.07, wait: 0.07 }); tone(86, 0.3, { wave: 'square', gain: 0.07, wait: 0.14 }) },
+    'effect/find': () => [74, 79, 83, 86].forEach((m, i) => tone(m, 0.3, { gain: 0.1, wait: i * 0.08 })),
+    'effect/chest': () => { noise(0.2, 700, 0.3, { to: 1500 }); [67, 71, 74, 79, 83].forEach((m, i) => tone(m, 0.4, { gain: 0.1, wait: 0.15 + i * 0.07 })) },
+    'effect/coin': () => { tone(91, 0.08, { wave: 'square', gain: 0.05 }); tone(98, 0.3, { wave: 'square', gain: 0.05, wait: 0.06 }) },
+    'effect/camp': () => { noise(0.8, 900, 0.16, { to: 300 }); [55, 62, 67].forEach((m, i) => tone(m, 1.2, { wave: 'sine', gain: 0.07, wait: i * 0.12 })) },
+    'effect/gate': () => { tone(38, 0.9, { wave: 'sawtooth', gain: 0.07, to: 50, cut: 700 }); noise(0.12, 300, 0.5, { wait: 0.95 }) },
     'effect/crown.ring': () => { bell(79, 0.24, 2.4); bell(86, 0.1, 1.8) },
   }
 

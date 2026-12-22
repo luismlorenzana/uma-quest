@@ -1,10 +1,17 @@
 // Shows the extension the way the /next shell will: its first screen, in a frame that turns on an upright phone.
 import { lazy, StrictMode, Suspense, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { HostProvider, useHost } from '../contracts'
 import extension from '../next'
 
 const Screen = lazy(extension.screens[0]!.load)
 const px = (s: string) => Number.parseFloat(s) || 0
+
+/** `?start=road` or `?start=gate` opens further in, to look at one piece without playing up to it. */
+function Start({ children }: { children: ReactNode }) {
+  const host = useHost(), start = new URLSearchParams(location.search).get('start')
+  return <HostProvider value={{ ...host, ...((start === 'road' || start === 'gate') && { start }) }}>{children}</HostProvider>
+}
 
 /** uma-engine's frame, in short: the game is wide, and a phone held upright turns it. */
 function Frame({ children }: { children: ReactNode }) {
@@ -29,4 +36,4 @@ function Frame({ children }: { children: ReactNode }) {
 }
 
 document.body.style.cssText = 'margin:0;background:#20140f;overflow:hidden;overscroll-behavior:none'
-createRoot(document.getElementById('root')!).render(<StrictMode><Frame><Suspense fallback={null}><Screen /></Suspense></Frame></StrictMode>)
+createRoot(document.getElementById('root')!).render(<StrictMode><Start><Frame><Suspense fallback={null}><Screen /></Suspense></Frame></Start></StrictMode>)

@@ -9,6 +9,10 @@ export const HIT = {
   broken: 2,
   /** What a guard lets through. */
   guard: 0.5,
+  /** What Might adds. */
+  might: 1.25,
+  /** What a Heroine daring them all lets through. */
+  dares: 0.7,
   /** Each hit lands within this share of its number, either way. */
   spread: 0.05,
 } as const

@@ -110,8 +110,8 @@ on any word or mark to hear it again.
 | When | The new idea | How it's taught |
 |---|---|---|
 | **1 · Her street** | Weaknesses, shields, Breaks, saving Focus | The door and the trough |
-| **2 · The road,** two against two | The ribbon: one woman Breaks, the other hits, before the foe's turn | The ribbon appears, and the foe about to act is the one to Break |
-| **3 · All five,** against four | Skills, SP and Guard | More foes than hits. One skill reaches them all |
+| **2 · The road,** two against two | Hit the same one, together. The ribbon says who's next | Two foes, each weak to one kind from each of you. Two who team up win 96% of bot fights. Two who split up win 3% |
+| **3 · All five,** against four | Skills, SP and Guard | More foes than hits, and one skill reaches them all. A barrel with somebody's name on it lands a round later: Break the sergeant, or Guard. Skills take careful bots from 76% to 93% |
 | **The town** | Sending the right woman | A porter who's having a bad day |
 | **The dungeon** | A power's hook, small | A junior clerk, with one clause |
 | **The boss** | All of it | |
@@ -665,9 +665,11 @@ three weapon kinds. If the owner agrees with this page, the main session updates
 
 ## Milestone 2: the slice
 
-> **Built so far, 21 December 2026:** the first fight, whole, on the HD-2D stage, with real rules (`packages/domain/src/battle`)
-> and a screen (`apps/web/src/rpg`). To play it: start `quest-web` and open http://localhost:5184/src/rpg/dev/. It moves to
-> `/next/rpg` when the engine session opens that route here. The road, the town and the boss come next.
+> **Built so far, 21 December 2026:** the first fight, then the Toll Road through to the third fight: a road you walk, foes you
+> can see and sneak up on, a pie, a hidden chest and a fire where the five meet. Real rules (`packages/domain/src/battle`) and
+> screens (`apps/web/src/rpg`). To play it: start `quest-web` and open http://localhost:5184/src/rpg/dev/. Add `?start=road` or
+> `?start=gate` to begin further in. It moves to `/next/rpg` when the engine session opens that route here. The talker, the
+> town, the cellar and the boss come next.
 
 About twenty-five minutes at `/next/rpg`, on stand-in art, with the first released party's five. Names load from the private
 pack and never go in git.

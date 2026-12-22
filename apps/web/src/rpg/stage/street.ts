@@ -8,7 +8,7 @@ import type { SceneLight } from '@luismlorenzana/uma-stage-dialogue/look'
 import { TEXELS } from './figures'
 
 type G = CanvasRenderingContext2D
-const seeded = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+export const seeded = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
 
 /** A hard-edged texture, drawn a texel at a time. */
 export function drawn(w: number, h: number, draw: (g: G) => void, repeat?: readonly [number, number]): CanvasTexture {
@@ -21,13 +21,13 @@ export function drawn(w: number, h: number, draw: (g: G) => void, repeat?: reado
   if (repeat) { t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(...repeat) }
   return t
 }
-const flat = (map: Texture | null, colour = '#ffffff', more: ConstructorParameters<typeof MeshStandardMaterial>[0] = {}) => new MeshStandardMaterial({ map, color: colour, roughness: 0.95, ...more })
+export const flat = (map: Texture | null, colour = '#ffffff', more: ConstructorParameters<typeof MeshStandardMaterial>[0] = {}) => new MeshStandardMaterial({ map, color: colour, roughness: 0.95, ...more })
 export const box = (w: number, h: number, d: number, material: Material | Material[], x: number, y: number, z: number): Mesh => {
   const m = new Mesh(new BoxGeometry(w, h, d), material)
   m.position.set(x, y, z); m.castShadow = m.receiveShadow = true
   return m
 }
-const speckle = (g: G, w: number, h: number, colours: readonly string[], n: number, next: () => number) => { for (let i = 0; i < n; i++) { g.fillStyle = colours[Math.floor(next() * colours.length)]!; g.fillRect(Math.floor(next() * w), Math.floor(next() * h), next() > 0.6 ? 2 : 1, 1) } }
+export const speckle = (g: G, w: number, h: number, colours: readonly string[], n: number, next: () => number) => { for (let i = 0; i < n; i++) { g.fillStyle = colours[Math.floor(next() * colours.length)]!; g.fillRect(Math.floor(next() * w), Math.floor(next() * h), next() > 0.6 ? 2 : 1, 1) } }
 
 export const planks = (seed: number, w = 32, h = 32, base = '#8a5c37'): CanvasTexture => drawn(w, h, (g) => {
   const next = seeded(seed)
@@ -51,7 +51,7 @@ function cobbles(): CanvasTexture {
     speckle(g, n, n, ['rgba(70,90,50,.5)', 'rgba(60,40,40,.35)', 'rgba(255,240,210,.18)'], 420, next)
   }, [10, 7])
 }
-const tiles = (tone: string): CanvasTexture => drawn(48, 48, (g) => {
+export const tiles = (tone: string): CanvasTexture => drawn(48, 48, (g) => {
   const next = seeded(9)
   g.fillStyle = tone; g.fillRect(0, 0, 48, 48)
   for (let y = 0; y < 48; y += 8) for (let x = (y / 8) % 2 ? -4 : 0; x < 48; x += 8) {
@@ -110,7 +110,7 @@ function front(o: Front): { map: CanvasTexture; glow: CanvasTexture } {
 }
 
 /** A whole house on its spot, its front facing the street. */
-function house(o: Front & { x: number; z: number; depth?: number; roof: string; turn?: number }): Group {
+export function house(o: Front & { x: number; z: number; depth?: number; roof: string; turn?: number }): Group {
   const g = new Group(), depth = o.depth ?? 5, { map, glow } = front(o)
   const face = flat(map, '#fff', { emissive: new Color('#ffffff'), emissiveMap: glow, emissiveIntensity: 0.4 }), side = flat(null, o.wall)
   g.add(box(o.w, o.h, depth, [side, side, side, side, face, side], 0, o.h / 2, -depth / 2))
@@ -131,7 +131,7 @@ function house(o: Front & { x: number; z: number; depth?: number; roof: string; 
   return g
 }
 
-function barrel(x: number, z: number, h = 0.95): Mesh {
+export function barrel(x: number, z: number, h = 0.95): Mesh {
   const staves = drawn(48, 32, (g) => { for (let i = 0; i < 48; i += 6) { g.fillStyle = i % 12 ? '#8f6038' : '#7d5230'; g.fillRect(i, 0, 6, 32); g.fillStyle = 'rgba(25,8,5,.5)'; g.fillRect(i, 0, 1, 32) } g.fillStyle = '#4d4a50'; g.fillRect(0, 5, 48, 3); g.fillRect(0, 24, 48, 3); g.fillStyle = '#8d8a94'; g.fillRect(0, 5, 48, 1); g.fillRect(0, 24, 48, 1) })
   const m = new Mesh(new CylinderGeometry(0.34, 0.34, h, 12), [flat(staves), flat(null, '#9a6b40'), flat(null, '#6b4526')])
   m.position.set(x, h / 2, z); m.castShadow = m.receiveShadow = true
@@ -159,25 +159,29 @@ function bunting(from: readonly [number, number, number], to: readonly [number, 
 }
 
 /** Far away: hills, and a castle with somebody else's banner on it. */
-function distance(): Group {
+export function distance(castle = true, tint = '#ffffff'): Group {
   const g = new Group()
-  const card = (map: CanvasTexture, w: number, h: number, x: number, y: number, z: number) => { const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map, transparent: true, alphaTest: 0.4, fog: false })); m.position.set(x, y, z); g.add(m) }
+  const card = (map: CanvasTexture, w: number, h: number, x: number, y: number, z: number) => { const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map, color: tint, transparent: true, alphaTest: 0.4, fog: false })); m.position.set(x, y, z); g.add(m) }
   card(drawn(420, 150, (c) => {
     c.fillStyle = '#b98a96'; c.beginPath(); c.moveTo(0, 150); for (let x = 0; x <= 420; x += 6) c.lineTo(x, 96 - 30 * Math.sin(x / 74) - 12 * Math.sin(x / 23)); c.lineTo(420, 150); c.fill()
-    // The castle.
     const t = '#8d6a82', at = 232
+    if (castle) {
     c.fillStyle = t; c.fillRect(at, 38, 62, 40); for (const [x, w, y] of [[-8, 14, 22], [16, 12, 12], [40, 16, 20], [58, 12, 30]] as const) { c.fillRect(at + x, y, w, 60); for (let i = 0; i < w; i += 4) c.fillRect(at + x + i, y - 3, 2, 3) }
     c.fillStyle = '#ffd9a0'; for (const [x, y] of [[20, 26], [44, 34], [8, 52], [32, 56], [2, 34]] as const) c.fillRect(at + x, y, 2, 4)
     c.fillStyle = '#5c3b52'; c.fillRect(at + 21, 0, 1, 12); c.fillStyle = '#4f7a42'; c.fillRect(at + 22, 1, 11, 6)
+    }
     c.fillStyle = '#9a6b80'; c.beginPath(); c.moveTo(0, 150); for (let x = 0; x <= 420; x += 6) c.lineTo(x, 118 - 16 * Math.sin(x / 48 + 2) - 7 * Math.sin(x / 15)); c.lineTo(420, 150); c.fill()
   }), 26.6, 9.5, 8.4, 0.5, -48)
   card(drawn(300, 60, (c) => { const next = seeded(5); for (let i = 0; i < 9; i++) { const x = next() * 260, y = 10 + next() * 36; c.fillStyle = i % 2 ? '#ffd3b4' : '#f7b9a4'; for (let k = 0; k < 6; k++) c.fillRect(Math.round(x + k * 6 - 8), Math.round(y - (k % 3) * 3), 18, 5) } }), 60, 12, 8, 4.4, -60)
   return g
 }
 
-export interface Street { root: Group; lights: PointLight[]; flags: Object3D[]; sign: Object3D; troughPlace: readonly [number, number, number] }
+/** A place to fight in: what's there, and what in it moves. */
+export interface FightSet { root: Group; light: SceneLight; /** Each lamp and how bright it is before it flickers. */ lamps: { light: PointLight; steady: number }[]; flags: Object3D[]; sign: Object3D | null }
+/** Where the pub's trough stands. */
+export const TROUGH_AT = [-6.0, 0.3, -2.35] as const
 
-export function buildStreet(): Street {
+export function buildStreet(): FightSet {
   const root = new Group(), lights: PointLight[] = []
   const ground = new Mesh(new PlaneGeometry(40, 28), flat(cobbles()))
   ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, -2); ground.receiveShadow = true
@@ -212,7 +216,7 @@ export function buildStreet(): Street {
   root.add(near, distance())
   const hearth = new PointLight('#ff9a4a', 4, 5, 1.8)
   hearth.position.set(-3.65, 1.3, -3.6); root.add(hearth); lights.push(hearth)
-  return { root, lights, flags: [...line.children, ...other.children], sign, troughPlace: [-6.0, 0.3, -2.35] }
+  return { root, light: EVENING, lamps: lights.map((light) => ({ light, steady: light === hearth ? 4 : 1.6 })), flags: [...line.children, ...other.children], sign }
 }
 
 /** Late sun over your left shoulder, a cool sky in the shadows. */

@@ -108,7 +108,7 @@ describe('the rules', () => {
   test('a Break stops the raised move, takes this round and the next, and she comes back first', () => {
     const s = replay(order(1), [attack('axe'), attack('fire'), attack('fire'), attack('fire', 1)])
     expect(s.events).toContainEqual(expect.objectContaining({ kind: 'break', raised: true }))
-    expect(s.events).toContainEqual({ kind: 'skip', id: 'bruiser' })
+    expect(s.events).toContainEqual({ kind: 'skip', id: 'bruiser', why: 'broken' })
     expect(s.events.some((e) => e.kind === 'hurt')).toBe(false)
     expect([s.round, orc(s).broken, orc(s).raised]).toEqual([5, 1, 0])
     const later = step(s, attack('axe'))
@@ -118,7 +118,7 @@ describe('the rules', () => {
   })
   test('a move the rules refuse changes nothing, and says why', () => {
     const s = prepare(order(1))
-    const cases: [Move, string][] = [[{ do: 'guard' }, 'not-yet-taught'], [attack('ice'), 'not-her-kind'], [attack('axe', 1), 'focus'], [attack('axe', 0.5), 'focus'], [{ ...attack('axe'), target: 'nobody' } as Move, 'no-target']]
+    const cases: [Move, string][] = [[{ do: 'guard' }, 'not-yet-taught'], [attack('ice'), 'not-hers'], [attack('axe', 1), 'focus'], [attack('axe', 0.5), 'focus'], [{ ...attack('axe'), target: 'nobody' } as Move, 'no-target']]
     for (const [move, why] of cases) { expect(refusal(s, move)).toBe(why); expect(step(s, move)).toBe(s) }
     const done = play(PLAYERS.oneButton, 1)
     expect(refusal(done, attack('axe'))).toBe('over')
