@@ -8,6 +8,7 @@ import { ARMS } from '@quest/domain/battle'
 import { buildCountry } from './country'
 import { foeAtlas, foeHeight, heroineAtlas, HEROINE_HEIGHT, neighbourAtlas } from './figures'
 import { barrel, box, buildStreet, drawn, flat, planks, TROUGH_AT, type FightSet } from './street'
+import { buildTown, YARD } from './town'
 import { into, linear, out, soft, Theatre, type Actor, type Shot, type TheatreOptions } from './theatre'
 
 interface Loose { mesh: Object3D; speed: Vector3; spin: Vector3; left: number }
@@ -29,9 +30,9 @@ const ALONE: Shot = { target: [0.1, 1.9, -0.6], elevation: 9.5, azimuth: 0, dist
 /** More people: a little higher and lower in the frame, so the cards sit under everybody's feet. */
 const CROWD: Shot = { target: [0.1, 1.5, -0.6], elevation: 11, azimuth: 0, distance: 20.5 }
 
-export type Place = { kind: 'street' } | { kind: 'road'; x: number; night: boolean; road: Pick<Road, 'won' | 'opened' | 'pie'> }
+export type Place = { kind: 'street' } | { kind: 'town' } | { kind: 'road'; x: number; night: boolean; road: Pick<Road, 'won' | 'opened' | 'pie'> }
 export interface FightStageOptions extends TheatreOptions { place: Place; heroines: readonly { id: string; way: Way }[]; foes: readonly { id: string; look: FoeLook }[] }
-const setFor = (p: Place): FightSet => (p.kind === 'street' ? buildStreet() : buildCountry({ from: p.x - 15, to: p.x + 15, origin: p.x, night: p.night, fight: true, road: p.road }))
+const setFor = (p: Place): FightSet => (p.kind === 'street' ? buildStreet() : p.kind === 'town' ? buildTown({ from: YARD - 14, to: YARD + 14, origin: YARD, fight: true }) : buildCountry({ from: p.x - 15, to: p.x + 15, origin: p.x, night: p.night, fight: true, road: p.road }))
 
 export class FightStage extends Theatre {
   private readonly wide: Shot
@@ -49,7 +50,7 @@ export class FightStage extends Theatre {
     this.wide = wide
     options.heroines.forEach((h, i) => { const [x, z] = HERS[options.heroines.length]![i]!; this.add(h.id, heroineAtlas(h.way), new Vector3(x, 0, z), HEROINE_HEIGHT(h.way) + 0.05) })
     options.foes.forEach((f, i) => { const [x, z] = THEIRS[options.foes.length]![i]!; this.add(f.id, foeAtlas(f.id), new Vector3(x, 0, z), foeHeight(f.id) + 0.06) })
-    if (options.place.kind === 'street') [[-1.0, -3.4], [0.4, -3.65], [1.6, -3.5], [4.4, -3.2]].forEach(([x, z], i) => this.add(`neighbour-${i}`, neighbourAtlas(i), new Vector3(x, 0.16, z), 1.7))
+    if (options.place.kind !== 'road') [[-1.0, -3.4], [0.4, -3.65], [1.6, -3.5], [4.4, -3.2]].forEach(([x, z], i) => this.add(`neighbour-${i}`, neighbourAtlas(i), new Vector3(x, 0.16, z), 1.7))
     for (const f of options.foes) {
       const cover: Cover = { group: new Group(), at: new Vector3() }
       this.root.add(cover.group); this.covers.set(f.id, cover)

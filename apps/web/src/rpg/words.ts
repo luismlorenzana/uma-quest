@@ -70,14 +70,35 @@ const GATE: Script = {
   won: 'The sergeant lifted the gate herself, and held it, and looked at *you* the whole time you walked under it.',
   lost: 'She carried all five of you back to the fire. She went back for the fifth. She tucked you in.',
 }
-export type ScriptId = 'street' | 'hands' | 'gate'
-export const SCRIPTS: Readonly<Record<ScriptId, Script>> = { street: STREET, hands: HANDS, gate: GATE }
+/** The porter, one against one, with the whole inn watching. */
+const BOUT: Script = {
+  opening: 'A fair bout, outside the inn, with everybody watching. The porter rolled her sleeves up. That took a *while*.',
+  again: 'Again. The porter had brought a stool out for you, for between rounds.',
+  bounced: ['It bounced. She said “ooh”, to be nice.', 'Not that one.'],
+  chip: ['', 'She’s wobbling. One more like that.', 'She rocked back. She looked *pleased*.', 'She felt that. She said so. “I *felt* that!”'],
+  broke: ['Down she went, like a very friendly tree.', 'She sat down so hard the inn’s sign fell off again.'],
+  now: 'She’s down. *Everything* you’ve saved.',
+  hurtHer: ['“That’s the *spot!*” said the porter. “Left a bit!”', 'Something in her back went *click*. She looked amazed.'],
+  back: 'Up again, and stretching. “I’ve not moved like this in *years*.”',
+  swing: ['She swung like somebody loading a cart. {her} was the cart.', 'She pulled it, a bit. It was still a *lot*.'],
+  heave: 'She picked up barrel number twelve, and looked at {her}. “*Catch*,” she said. “Next round.”',
+  barrel: ['It was a full one.', 'It’s all in the knees, she says. The barrel wasn’t in the knees.'],
+  guard: '{her} dug her heels in. Somebody at the back had money on it.',
+  heal: 'She took a breath, and something for it.',
+  might: 'She did the thing with the drum. The crowd joined in.',
+  dares: '“Come *here*, then!” There was only one of her. She came.',
+  won: 'The porter lay on her back in the street and laughed until the barrels rolled away.',
+  lost: 'She caught {her} before she hit the ground. She’s good at catching. It’s most of the job.',
+}
+export type ScriptId = 'street' | 'hands' | 'gate' | 'bout'
+export const SCRIPTS: Readonly<Record<ScriptId, Script>> = { street: STREET, hands: HANDS, gate: GATE, bout: BOUT }
 
 /** What to try after a loss: one hint, for what went wrong. */
 export const HINTS = {
   weakness: 'A shield only breaks to the right kind of hit. If one bounces, try her other one.',
   focus: 'The trough lands two rounds after it’s lifted. Save your Focus, and take the last planks off in one turn.',
   together: 'Both of you, on the *same* one. Her lid only has two dents in it, and whoever’s Broken doesn’t get to swing.',
+  barrel: 'The barrel lands a round after she picks it up. Break her first, or *Guard*, and it only does half.',
   skills: 'There are four of them, and some skills hit all four. When a barrel has a name on it, that’s who should Guard.',
 } as const
 /** How the paper reads when it's over. */
@@ -85,4 +106,5 @@ export const ENDINGS: Readonly<Record<ScriptId, { won: string; wonText: string; 
   street: { won: 'Won, and wet', wonText: 'Her street’s her own again, and you two should probably be introduced.', lost: 'She wins this one', lostText: 'The orc carries her home, puts the kettle on, and leaves a note: “Good arm! Again tomorrow?”', on: 'Take the road' },
   hands: { won: 'The road’s clear', wonText: 'They’ve pulled over to let you by. One of them is still holding your hand. It’s time to stop shaking.', lost: 'They win this one', lostText: 'You wake up under a hedge with a blanket on, and the lid beside you, full of soup.', on: 'Walk on' },
   gate: { won: 'The gate’s up', wonText: 'The toll box is yours: 25 gold, four buttons and a poem.', lost: 'They win this one', lostText: 'You wake up by the fire. There are five blankets, and one of them is hers.', on: 'Through the gate' },
+  bout: { won: 'A fair bout', wonText: '“Nobody’s asked me to dance in *years*,” said the porter. It hadn’t been a dance. You didn’t say anything.', lost: 'She wins this one', lostText: 'She brought your friend back to you in a wheelbarrow. There was a blanket in it, and a biscuit.', on: 'Take the key' },
 }

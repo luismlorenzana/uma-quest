@@ -43,4 +43,3 @@ export const FIRE = {
   closes: 'So then there were five, which is the right number of anything. They’d agreed on a plan before the fire was out, and on a different one after.',
   go: 'Set out',
 } as const
-export const ARRIVED = { title: 'Town’s over the hill', text: 'You can see its lights from here. The sergeant’s still waving. That’s as far as this road’s been built: the town comes next.', again: 'Walk it again' } as const

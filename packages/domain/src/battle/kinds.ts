@@ -10,8 +10,12 @@ export type Art = typeof ARTS[number]
 export type Kind = Arm | Art
 export const isArm = (kind: Kind): kind is Arm => (ARMS as readonly string[]).includes(kind)
 
+/** Her temperament, the same in every world: who falls for her in town (QR16). */
+export const MANNERS = ['bold', 'sweet', 'sly', 'proud', 'earnest', 'deadpan'] as const
+export type Manner = typeof MANNERS[number]
+
 /** What makes her herself in a fight: a row of data, never a hand-made kit. Her name and words are the story's. */
-export interface Sheet { id: HeroineId; way: Way; arm: Arm; art: Art }
+export interface Sheet { id: HeroineId; way: Way; arm: Arm; art: Art; manner: Manner }
 
 /** Which of her two kinds each Way reaches for first. */
 export const LEADS: Readonly<Record<Way, 'arm' | 'art'>> = { warrior: 'arm', spellblade: 'arm', mage: 'art', summoner: 'art', healer: 'art' }
@@ -20,11 +24,11 @@ export const otherKind = (s: Pick<Sheet, 'way' | 'arm' | 'art'>): Kind => (LEADS
 
 /** Five stand-ins, one a Way, who between them have all ten kinds. */
 export const STAND_INS: readonly Sheet[] = [
-  { id: 'stand-in-warrior', way: 'warrior', arm: 'axe', art: 'fire' },
-  { id: 'stand-in-spellblade', way: 'spellblade', arm: 'sword', art: 'lightning' },
-  { id: 'stand-in-mage', way: 'mage', arm: 'fist', art: 'ice' },
-  { id: 'stand-in-summoner', way: 'summoner', arm: 'bow', art: 'dark' },
-  { id: 'stand-in-healer', way: 'healer', arm: 'lance', art: 'light' },
+  { id: 'stand-in-warrior', way: 'warrior', arm: 'axe', art: 'fire', manner: 'bold' },
+  { id: 'stand-in-spellblade', way: 'spellblade', arm: 'sword', art: 'lightning', manner: 'sly' },
+  { id: 'stand-in-mage', way: 'mage', arm: 'fist', art: 'ice', manner: 'deadpan' },
+  { id: 'stand-in-summoner', way: 'summoner', arm: 'bow', art: 'dark', manner: 'sweet' },
+  { id: 'stand-in-healer', way: 'healer', arm: 'lance', art: 'light', manner: 'earnest' },
 ]
 
 /** A Heroine with no sheet yet gets one dealt from her id: always the same one, so she's playable the day she arrives. */
@@ -33,5 +37,5 @@ export function sheetOf(id: HeroineId, sheets: readonly Sheet[] = STAND_INS): Sh
   if (known) return known
   let h = 0x811c9dc5
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 0x01000193) >>> 0
-  return { id, way: WAYS[h % 5]!, arm: ARMS[Math.floor(h / 5) % 5]!, art: ARTS[Math.floor(h / 25) % 5]! }
+  return { id, way: WAYS[h % 5]!, arm: ARMS[Math.floor(h / 5) % 5]!, art: ARTS[Math.floor(h / 25) % 5]!, manner: MANNERS[Math.floor(h / 125) % 6]! }
 }

@@ -201,12 +201,12 @@ function Command({ most, spend, onSlide, onGo, className = '', disabled = false,
 }
 
 function End({ fight, script, won, goOn, onAgain, onDone }: { fight: FightState; script: ScriptId; won: boolean; goOn?: string | undefined; onAgain(): void; onDone(): void }) {
-  const words = ENDINGS[script], hint = script === 'street' ? (fight.foes[0]!.known.length ? HINTS.focus : HINTS.weakness) : script === 'hands' ? HINTS.together : HINTS.skills
+  const words = ENDINGS[script], hint = script === 'street' ? (fight.foes[0]!.known.length ? HINTS.focus : HINTS.weakness) : script === 'hands' ? HINTS.together : script === 'bout' ? HINTS.barrel : HINTS.skills
   return (
     <div className="rf-end">
       <div role="dialog" aria-label={won ? words.won : words.lost}>
         <h2>{won ? (script === 'street' && !fight.moments.some((m) => m.kind === 'stopped-it-in-time') ? 'Won' : words.won) : words.lost}</h2>
-        <p>{won ? `Round ${fight.round}. ${words.wonText}` : words.lostText}</p>
+        <p>{loud(won ? `Round ${fight.round}. ${words.wonText}` : words.lostText)}</p>
         {!won && <p className="hint">{loud(hint)}</p>}
         <div>{won ? <button className="main" onClick={onDone}>{goOn ?? words.on}</button> : <button className="main" onClick={onAgain}>Again, right now</button>}</div>
       </div>
