@@ -17,10 +17,10 @@ function Shown() {
   return <StoryBattle encounter={(fights as Record<string, string>)[word] ?? word} heroine={asked.get('heroine') ?? 'anyone'} onDone={(r) => setDone((was) => was + JSON.stringify(r))} />
 }
 
-/** `?start=road` or `?start=gate` opens further in, to look at one piece without playing up to it. */
+/** `?start=road`, `?start=gate` or `?start=town` opens further in, to look at one piece without playing up to it. */
 function Start({ children }: { children: ReactNode }) {
   const host = useHost(), start = new URLSearchParams(location.search).get('start')
-  return <HostProvider value={{ ...host, ...((start === 'road' || start === 'gate') && { start }) }}>{children}</HostProvider>
+  return <HostProvider value={{ ...host, ...((start === 'road' || start === 'gate' || start === 'town') && { start }) }}>{children}</HostProvider>
 }
 
 /** uma-engine's frame, in short: the game is wide, and a phone held upright turns it. */

@@ -24,6 +24,8 @@ export const DOOR = { planks: 4, toughness: 13, shove: 0.18, trough: 0.9, /** Ro
 export const ROAD = {
   two: { toughness: 6.5, shield: 2, atk: 190 },
   five: { toughness: 10, shield: 2, atk: 222, sergeant: { toughness: 15, shield: 3, atk: 234, barrel: 3 } },
+  /** The porter's fair bout, one against one. She throws barrels for a living. */
+  bout: { toughness: 11, shield: 3, atk: 150 },
   /** Rounds a hand spends on the pie. */
   pie: 2,
 } as const
@@ -64,6 +66,8 @@ function five(party: readonly Heroine[]): Foe[] {
     tollHand('hand-3', 'hand', party, ROAD.five, [caster.art, arm(3)], 44),
   ]
 }
+/** One against one, in the inn's yard. */
+const bout = (party: readonly Heroine[]): Foe[] => [tollHand('porter', 'sergeant', party, ROAD.bout, [party[0]!.arm, party[0]!.art], 40)]
 
 const ENCOUNTERS: Readonly<Record<string, Omit<Encounter, 'opening'>>> = {
   // Her own street, in Aldenmark. `.again` is another try, with the Crown there from the start.
@@ -71,6 +75,7 @@ const ENCOUNTERS: Readonly<Record<string, Omit<Encounter, 'opening'>>> = {
   'first.aldenmark.again': { allows: ['attack'], crownAt: 1, weight: 'fight', foes: (p) => [bruiser(p[0]!)] },
   'road.two': { allows: ['attack'], crownAt: 1, weight: 'fight', foes: two },
   'road.five': { allows: ['attack', 'skill', 'guard'], crownAt: 1, weight: 'fight', foes: five },
+  'town.bout': { allows: ['attack', 'skill', 'guard'], crownAt: 1, weight: 'fight', foes: bout },
 }
 export function encounterOf(order: Pick<BattleOrder, 'encounter'>): Encounter {
   const [id = '', ...tags] = order.encounter.split('+')

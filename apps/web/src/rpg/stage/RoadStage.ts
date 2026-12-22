@@ -1,10 +1,11 @@
 // The road you walk, on the HD-2D stage: the country, whoever's walking, whoever's watching, and a camera that keeps up.
 import { Vector3 } from 'three'
-import { STAND_INS, TOLL_ROAD, type FightId, type Road, type Way } from '@quest/domain/battle'
+import { STAND_INS, TOLL_ROAD, type FightId, type Road } from '@quest/domain/battle'
 import type { Walk } from '../walk'
 import { buildCountry, type Country } from './country'
 import { foeAtlas, foeHeight, heroineAtlas, HEROINE_HEIGHT } from './figures'
-import { out, soft, Theatre, type Shot, type TheatreOptions } from './theatre'
+import { out, soft, type TheatreOptions } from './theatre'
+import { Wander } from './wander'
 
 const CREWS: Readonly<Record<FightId, readonly { id: string; dx: number; dz: number }[]>> = {
   hands: [{ id: 'hand-1', dx: -0.55, dz: 0.25 }, { id: 'hand-2', dx: 0.6, dz: -0.35 }],
@@ -12,44 +13,26 @@ const CREWS: Readonly<Record<FightId, readonly { id: string; dx: number; dz: num
 }
 /** Round the fire, for whoever's waiting there. */
 const SEATS = [[53.5, -1.1], [56.4, -1.0], [55.7, -2.1]] as const
-const VIEW: Shot = { target: [0, 1.5, -0.4], elevation: 12, azimuth: 0, distance: 16.5 }
 
 export interface RoadStageOptions extends TheatreOptions { road: Road; walk: Walk }
 
-export class RoadStage extends Theatre {
-  /** Called each frame before anybody's drawn, with the seconds since the last. */
-  onTick: ((dt: number) => void) | null = null
+export class RoadStage extends Wander {
   private readonly country: Country
-  private readonly wayOf = new Map<string, Way>(STAND_INS.map((s) => [s.id, s.way]))
   private readonly waiting: string[] = []
-  /** Someone else has the camera. */
-  private held = false
 
   constructor(options: RoadStageOptions) {
     const { road, walk } = options, country = buildCountry({ from: 0, to: TOLL_ROAD.end + 8, night: road.party.length === 5, road })
-    super(options, country, { ...VIEW, target: [walk.her.x + 1, VIEW.target[1], VIEW.target[2]] })
+    super(options, country, walk, road.party)
     this.country = country
-    road.party.forEach((id, i) => { const p = walk.follower(i); this.add(id, heroineAtlas(this.wayOf.get(id)!), new Vector3(p.x, 0, p.z), HEROINE_HEIGHT(this.wayOf.get(id)!) + 0.05) })
     for (const fight of ['hands', 'gate'] as const) if (walk.crews[fight]) for (const m of CREWS[fight]) this.add(`${fight}/${m.id}`, foeAtlas(m.id), new Vector3(TOLL_ROAD.fights[fight].x + m.dx, 0, TOLL_ROAD.fights[fight].z + m.dz), foeHeight(m.id) + 0.06)
-    if (road.party.length < 5) STAND_INS.filter((s) => !road.party.includes(s.id)).forEach((s, i) => { const [x, z] = SEATS[i]!; this.waiting.push(s.id); this.turn(this.add(s.id, heroineAtlas(s.way), new Vector3(x, 0, z), HEROINE_HEIGHT(s.way) + 0.05).figure, x < 55 ? 1 : -1, false) })
+    if (road.party.length < 5) STAND_INS.filter((s) => !road.party.includes(s.id)).forEach((s, i) => { const [x, z] = SEATS[i]!; this.waiting.push(s.id); this.turn(this.add(s.id, heroineAtlas(s.way), new Vector3(x, 0, z), HEROINE_HEIGHT(s.way) + 0.05).figure, x < 55 ? 1 : -1) })
   }
   private get walk(): Walk { return (this.options as RoadStageOptions).walk }
 
-  /** Heroines are drawn facing left, and the Horde facing right. */
-  private turn(figure: { actor: { scale: { x: number } } }, facing: 1 | -1, horde: boolean): void { figure.actor.scale.x = (facing === 1) === horde ? 1 : -1 }
-
   protected tick(t: number, d: number): void {
     this.onTick?.(d)
-    const { walk } = this, { road } = walk, step = 1 + (Math.floor(walk.walked / 0.42) % 4)
-    road.party.forEach((id, i) => {
-      const a = this.actors.get(id)
-      if (!a) return
-      const p = walk.follower(i), at = a.figure.sprite.position, before = at.x
-      at.set(p.x, 0, p.z)
-      const moved = walk.moving && (i === 0 || Math.abs(p.x - walk.her.x) + Math.abs(p.z - walk.her.z) > 0.3)
-      if (!a.still) this.show(a, moved ? `walk-${((step + i) % 4) + 1}` : 'ready')
-      this.turn(a.figure, i === 0 ? walk.facing : Math.abs(p.x - before) > 0.002 ? (p.x > before ? 1 : -1) : walk.her.x >= p.x ? 1 : -1, false)
-    })
+    const { walk } = this, { road } = walk
+    this.walkers(road.party)
     for (const fight of ['hands', 'gate'] as const) {
       const c = walk.crews[fight]
       if (!c) continue
@@ -67,13 +50,7 @@ export class RoadStage extends Theatre {
     if (chest && !road.opened.includes('chest') && Math.random() < d * 5) this.glow.burst([chest.position.x + (Math.random() - 0.5), 0.6 + Math.random() * 1.2, chest.position.z], { colours: ['#fff6cf', '#ffd35e'], count: 1, speed: 0.15, up: 0.5, gravity: 0, life: 0.9 })
     if (pie?.visible && Math.random() < d * 4) this.glow.burst([pie.position.x, 1.3, pie.position.z], { colours: ['#b9b2a4'], count: 1, speed: 0.08, up: 0.6, gravity: -0.2, life: 1.3 })
     if (Math.random() < d * 2.5) this.glow.burst([walk.her.x + (Math.random() - 0.5) * 16, 0.6 + Math.random() * 2.6, -2 + Math.random() * 5], { colours: [road.party.length === 5 ? '#c8f27a' : '#ffe9b0'], count: 1, speed: 0.4, gravity: 0, life: 2.2 })
-    if (this.held) return
-    // The camera leads her a little, and looks over the hedge when she's behind it.
-    const s = this.shot, back = walk.her.z < -3.1, k = Math.min(1, d * 3.2)
-    s.target[0] += (walk.her.x + walk.facing * 1.1 - s.target[0]) * k
-    s.target[2] += ((back ? -3.6 : VIEW.target[2]) - s.target[2]) * k
-    s.elevation += ((back ? 27 : VIEW.elevation) - s.elevation) * k
-    s.distance += ((back ? 15 : VIEW.distance) - s.distance) * k
+    this.follow(d, walk.her.z < -3.1)
   }
 
   /** Where something that isn't a person is on the screen. */

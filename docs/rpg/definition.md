@@ -2,7 +2,7 @@
 
 > **Status: milestone 1, 21 December 2026. A proposal for the owner to react to; nothing here is built.** This is track 7
 > of [the rebuild](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/program.md). The visual page,
-> with a battle you can play, is [definition.html](definition.html). Every number is a starting point. Calls are QR1–QR34,
+> with a battle you can play, is [definition.html](definition.html). Every number is a starting point. Calls are QR1–QR37,
 > at the end.
 
 <!-- visual: play -->
@@ -194,6 +194,25 @@ thing no other Way can, and every one can be done properly or cheekily.
 
 - **Three lines at most.** A path action is a set-up, a try and a result, and it never stops the game for longer.
 - **A town is eight to twelve people** worth meeting. Each holds two or three things, one of them usually a crack.
+
+**The first town, as built.** Everybody's first line has a clue to her type. The number stays a question mark until you've tried
+somebody on her, or the barkeep has told you.
+
+| Who | What she holds | How |
+|---|---|---|
+| **The porter** | The cellar key, and the way on | Challenge (a fair bout) or Tend |
+| **The barkeep** | Everybody's type; a free round | Read; Tend. The inn's upstairs |
+| **The deputy clerk** | **Crack: clause four.** One weakness the Champion can't sign away. And one you know from the start | Relieve; Read |
+| **The smith** | **Crack: the Toll Hammer** comes a round late. And half price in her shop | Challenge; Tend |
+| **The washerwoman** | What was in the garrison's pockets; her company, with a wet towel | Relieve; Invite |
+| **The pie lady** | **Crack: the Champion's mum** comes with you. And a pie | Invite (a favour); Relieve |
+| **The artist** | Where something's hidden; your picture, down | Read; Relieve. Only from Gossip up |
+| **The guard** | A bet | Challenge |
+
+- **One cheeky try for each thing.** If it goes wrong, that person won't fall for it again, but the proper way stays open.
+- **Three Scandal is never the end.** A round costs 20 gold and clears it. The washing-up is free and takes it down one.
+- **The key can always be had,** broke and disgraced or not: a fair bout costs nothing.
+- **She remembers the pie.** If you took it off the windowsill, the pie lady's harder to charm.
 
 ## Dungeons
 
@@ -668,11 +687,12 @@ three weapon kinds. If the owner agrees with this page, the main session updates
 
 ## Milestone 2: the slice
 
-> **Built so far, 21 December 2026:** the first fight, then the Toll Road through to the third fight: a road you walk, foes you
-> can see and sneak up on, a pie, a hidden chest and a fire where the five meet. Real rules (`packages/domain/src/battle`) and
-> screens (`apps/web/src/rpg`). To play it: start `quest-web` and open http://localhost:5184/src/rpg/dev/. Add `?start=road` or
-> `?start=gate` to begin further in, or `?battle=opening` for the first fight as a story scene opens it. It moves to `/next/rpg` when the engine session opens that route here. The talker, the
-> town, the cellar and the boss come next.
+> **Built so far, 21 December 2026:** the first fight, the Toll Road through to the third fight, and the town by the bridge: eight
+> people, all five path actions both ways, Scandal, an inn with two sashes, a shop, a fair bout, and three cracks for the boss. Real
+> rules (`packages/domain/src/battle`) and screens (`apps/web/src/rpg`). To play it: start `quest-web` and open
+> http://localhost:5184/src/rpg/dev/. Add `?start=road`, `?start=gate` or `?start=town` to begin further in, or `?battle=opening`
+> for the first fight as a story scene opens it. It moves to `/next/rpg` when the engine session opens that route here. The talker,
+> the cellar and the boss come next. Until then the sashes only count in town, and the shop's charms wait for the cellar.
 
 About twenty-five minutes at `/next/rpg`, on stand-in art, with the first released party's five. Names load from the private
 pack and never go in git.
@@ -731,6 +751,9 @@ Decided, unless the owner says otherwise.
 | **QR32** | Focus comes from the Crown. She has none until you arrive |
 | **QR33** | One new idea a fight, and nothing on screen before it's taught |
 | **QR34** | The moments that need a sound, by name. Chimes in G major pentatonic, fights in E minor, no recorded voices |
+| **QR35** | One cheeky try for each thing somebody holds. The proper way never closes |
+| **QR36** | At three Scandal, a round for the tavern clears it, and the washing-up takes it down one for nothing |
+| **QR37** | The slice's three cracks: clause four, the Toll Hammer and the Champion's mum |
 
 ## What needs the owner's taste
 
