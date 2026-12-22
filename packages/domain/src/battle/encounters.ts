@@ -1,38 +1,89 @@
-// Encounters as data: who's there, what may be done, and how it's paid.
+// Encounters as data: who's there, what may be done, and how it's paid. An id may carry tags for how it began and what you
+// brought: `road.five+behind+pie`.
 import type { BattleOrder } from './contracts'
-import { isArm, otherKind } from './kinds'
+import { isArm, leadKind, otherKind, type Kind } from './kinds'
 import { VOW_COST } from './numbers'
 import type { Foe, Heroine, Move } from './types'
 
+/** You touched them first, they caught you, or neither. */
+export type Opening = 'face' | 'behind' | 'caught'
 export interface Encounter {
-  /** What this fight teaches: moves not listed aren't on screen, and the rules refuse them (QR33). */
+  /** What the player's been taught so far: moves not listed aren't on screen, and the rules refuse them (QR33). */
   allows: readonly Move['do'][]
   /** The round the Crown arrives; 1 is from the start. */
   crownAt: number
   weight: keyof typeof VOW_COST
+  opening: Opening
   foes(party: readonly Heroine[]): Foe[]
 }
 
 /** The orc with the pub's door. She's sized to the Heroine in front of her, whoever that is: `toughness` counts that
  * Heroine's own weak hits, her blows take a share of that Heroine's HP, and she's weak to the kind her Way doesn't lead with. */
 export const DOOR = { planks: 4, toughness: 13, shove: 0.18, trough: 0.9, /** Rounds from the lift to the landing. */ warning: 2 } as const
+/** The Horde's toll hands and their sergeant, sized to the party: `toughness` counts its average hits. */
+export const ROAD = {
+  two: { toughness: 6.5, shield: 2, atk: 190 },
+  five: { toughness: 10, shield: 2, atk: 222, sergeant: { toughness: 15, shield: 3, atk: 234, barrel: 3 } },
+  /** Rounds a hand spends on the pie. */
+  pie: 2,
+} as const
+
+const plain = { sp: 0, mag: 0, known: [], broken: 0, back: false, raised: 0, aim: null, eating: 0, intent: null }
+function hitOf(her: Heroine, kind: Kind, def: number, res: number): number {
+  return isArm(kind) ? her.atk * (100 / (100 + def)) : her.mag * (100 / (100 + res))
+}
 
 function bruiser(her: Heroine): Foe {
-  const kind = otherKind(her), def = 40, res = 40
-  const hit = isArm(kind) ? her.atk * (100 / (100 + def)) : her.mag * (100 / (100 + res))
-  const hp = Math.round(DOOR.toughness * hit)
-  return { id: 'bruiser', look: 'bruiser', hp, maxHp: hp, sp: 0, atk: 0, mag: 0, def, res, spd: 20, shield: DOOR.planks, maxShield: DOOR.planks, weak: [kind], known: [], broken: 0, back: false, raised: 0, intent: null }
+  const kind = otherKind(her), def = 40, res = 40, hp = Math.round(DOOR.toughness * hitOf(her, kind, def, res))
+  return { ...plain, known: [], id: 'bruiser', look: 'bruiser', hp, maxHp: hp, atk: 0, def, res, spd: 20, shield: DOOR.planks, maxShield: DOOR.planks, weak: [kind] }
+}
+function tollHand(id: string, look: 'hand' | 'sergeant', party: readonly Heroine[], o: { toughness: number; shield: number; atk: number }, weak: readonly Kind[], spd: number): Foe {
+  const def = 30, res = 30
+  const mean = party.reduce((n, h) => n + (hitOf(h, h.arm, def, res) + hitOf(h, h.art, def, res)) / 2, 0) / party.length
+  const hp = Math.round(o.toughness * mean)
+  return { ...plain, known: [], id, look, hp, maxHp: hp, atk: o.atk, def, res, spd, shield: o.shield, maxShield: o.shield, weak: [...new Set(weak)] }
 }
 
-const first = (crownAt: number): Encounter => ({ allows: ['attack'], crownAt, weight: 'fight', foes: (party) => [bruiser(party[0]!)] })
+/** Two against two. Each foe has one weakness for each of your two, so together they Break her in a round, and apart they
+ * Break nobody. */
+function two(party: readonly Heroine[]): Foe[] {
+  const [a, b = a] = party as [Heroine, Heroine?]
+  return [
+    tollHand('hand-1', 'hand', party, ROAD.two, [otherKind(a), leadKind(b)], 47),
+    tollHand('hand-2', 'hand', party, ROAD.two, [leadKind(a), otherKind(b)], 44),
+  ]
+}
+/** Five against four. All four are weak to one art that somebody in the party can throw at everyone. */
+function five(party: readonly Heroine[]): Foe[] {
+  const caster = party.find((h) => h.way === 'mage') ?? party.find((h) => h.way === 'spellblade') ?? party[0]!
+  const rest = party.filter((h) => h !== caster), arm = (i: number) => rest[i % rest.length]?.arm ?? caster.arm
+  return [
+    tollHand('hand-1', 'hand', party, ROAD.five, [caster.art, arm(0)], 46),
+    tollHand('sergeant', 'sergeant', party, ROAD.five.sergeant, [caster.art, arm(1), arm(2)], 42),
+    tollHand('hand-2', 'hand', party, ROAD.five, [caster.art, arm(2)], 50),
+    tollHand('hand-3', 'hand', party, ROAD.five, [caster.art, arm(3)], 44),
+  ]
+}
 
-/** `first.aldenmark` is her own street in Aldenmark. `.again` is another try, with the Crown there from the start. */
-export const ENCOUNTERS: Readonly<Record<string, Encounter>> = {
-  'first.aldenmark': first(2),
-  'first.aldenmark.again': first(1),
+const ENCOUNTERS: Readonly<Record<string, Omit<Encounter, 'opening'>>> = {
+  // Her own street, in Aldenmark. `.again` is another try, with the Crown there from the start.
+  'first.aldenmark': { allows: ['attack'], crownAt: 2, weight: 'fight', foes: (p) => [bruiser(p[0]!)] },
+  'first.aldenmark.again': { allows: ['attack'], crownAt: 1, weight: 'fight', foes: (p) => [bruiser(p[0]!)] },
+  'road.two': { allows: ['attack'], crownAt: 1, weight: 'fight', foes: two },
+  'road.five': { allows: ['attack', 'skill', 'guard'], crownAt: 1, weight: 'fight', foes: five },
 }
 export function encounterOf(order: Pick<BattleOrder, 'encounter'>): Encounter {
-  const found = Object.hasOwn(ENCOUNTERS, order.encounter) ? ENCOUNTERS[order.encounter] : undefined
+  const [id = '', ...tags] = order.encounter.split('+')
+  const found = Object.hasOwn(ENCOUNTERS, id) ? ENCOUNTERS[id] : undefined
   if (!found) throw new RangeError(`No encounter ${order.encounter}`)
-  return found
+  const opening = tags.includes('behind') ? 'behind' : tags.includes('caught') ? 'caught' : 'face'
+  return {
+    ...found, opening,
+    foes: (party) => found.foes(party).map((f) => ({
+      ...f,
+      // From behind, each has a point less for the first round.
+      shield: opening === 'behind' ? Math.max(1, f.shield - 1) : f.shield,
+      eating: tags.includes('pie') && f.id === 'hand-2' ? ROAD.pie : 0,
+    })),
+  }
 }

@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>Stand-in figures</title><body style="margin:0;background:#8d7f86"><script type="module">
-import { heroineAtlas, bruiserAtlas, neighbourAtlas } from '../stage/figures.ts'
-for (const a of [...['warrior','spellblade','mage','summoner','healer'].map(heroineAtlas), bruiserAtlas(), neighbourAtlas(0), neighbourAtlas(1)]) { a.image.style.cssText = `display:block;image-rendering:pixelated;width:${a.image.width * 1.6}px`; document.body.append(a.image) }
+import { heroineAtlas, foeAtlas, neighbourAtlas } from '../stage/figures.ts'
+for (const a of [...['warrior','spellblade','mage','summoner','healer'].map(heroineAtlas), ...['bruiser','hand-1','hand-2','hand-3','sergeant'].map(foeAtlas)]) { a.image.style.cssText = `display:block;image-rendering:pixelated;width:${a.image.width * 1.1}px`; document.body.append(a.image) }
 document.title = 'ready'
 </script></body>

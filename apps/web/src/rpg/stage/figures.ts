@@ -7,8 +7,8 @@ export const TEXELS = 38
 export const CELL = 128
 export const FOOT = { x: 64, y: 118 } as const
 
-export const HEROINE_POSES = ['ready', 'windup', 'strike', 'cast', 'hurt', 'kneel', 'win'] as const
-export const ORC_POSES = ['ready', 'shove', 'lift', 'broken', 'hurt', 'win', 'down'] as const
+export const HEROINE_POSES = ['ready', 'windup', 'strike', 'cast', 'hurt', 'kneel', 'win', 'guard', 'walk-1', 'walk-2', 'walk-3', 'walk-4'] as const
+export const ORC_POSES = ['ready', 'shove', 'lift', 'broken', 'hurt', 'win', 'down', 'eat', 'walk-1', 'walk-2'] as const
 export type HeroinePose = typeof HEROINE_POSES[number]
 export type OrcPose = typeof ORC_POSES[number]
 
@@ -21,7 +21,7 @@ interface Body {
   style: 'long' | 'tail' | 'bob' | 'braids'
   tusks?: boolean
   held?: 'axe' | 'sword' | 'bow' | 'lance' | 'fist'
-  extra?: 'pauldrons' | 'cape' | 'hat' | 'hood' | 'veil'
+  extra?: 'pauldrons' | 'cape' | 'hat' | 'hood' | 'veil' | 'helmet' | 'scarf'
 }
 type Point = readonly [number, number]
 interface Pose {
@@ -41,6 +41,11 @@ const HEROINE: Record<HeroinePose, Pose> = {
   cast: { lean: -4, drop: 0, feet: [[-10, 0], [10, 0]], far: [[-11, -2], [-23, -9]], near: [[10, 9], [15, 19]], held: 25, eyes: 'fierce', mouth: 'open' },
   hurt: { lean: 17, drop: 3, feet: [[-6, 0], [16, 0]], far: [[-4, 12], [4, 19]], near: [[11, 8], [20, 3]], held: 60, head: 8, eyes: 'shut', mouth: 'open' },
   kneel: { lean: -9, drop: 21, feet: [[-13, 0], [21, -1]], knees: [[-15, -24], [6, -2]], far: [[-9, 11], [-14, 24]], near: [[10, 11], [9, 23]], held: 24, head: -9, eyes: 'shut' },
+  guard: { lean: 6, drop: 6, feet: [[-14, 0], [14, 0]], far: [[-11, 5], [-13, -9]], near: [[-2, 10], [-15, 3]], held: -4, head: 4, eyes: 'fierce' },
+  'walk-1': { lean: -4, drop: 1, feet: [[-15, 0], [14, -2]], far: [[4, 12], [11, 19]], near: [[2, 12], [-7, 19]], held: 34, eyes: 'open' },
+  'walk-2': { lean: -4, drop: -1, feet: [[-1, 0], [8, -8]], far: [[0, 13], [1, 23]], near: [[4, 12], [3, 22]], held: 30, eyes: 'open' },
+  'walk-3': { lean: -4, drop: 1, feet: [[13, -2], [-14, 0]], far: [[-6, 11], [-15, 17]], near: [[9, 11], [13, 19]], held: 26, eyes: 'open' },
+  'walk-4': { lean: -4, drop: -1, feet: [[7, -8], [0, 0]], far: [[0, 13], [1, 23]], near: [[4, 12], [3, 22]], held: 30, eyes: 'open' },
   win: { lean: 3, drop: 0, feet: [[-7, 0], [8, 0]], far: [[-9, 10], [-3, 20]], near: [[8, -8], [10, -25]], held: 4, eyes: 'happy', mouth: 'smile' },
 }
 const ORC: Record<OrcPose, Pose> = {
@@ -50,6 +55,9 @@ const ORC: Record<OrcPose, Pose> = {
   broken: { lean: 13, drop: 27, feet: [[-27, -1], [-19, 0]], knees: [[-19, -20], [-8, -21]], far: [[-9, 11], [-16, 20]], near: [[11, 11], [16, 23]], head: 10, eyes: 'shut', mouth: 'open' },
   hurt: { lean: 12, drop: 2, feet: [[-8, 0], [16, 0]], far: [[-14, 4], [-21, -6]], near: [[4, 13], [-9, 17]], eyes: 'shut', mouth: 'open' },
   win: { lean: 0, drop: 0, feet: [[-11, 0], [11, 0]], far: [[-15, -2], [-14, -18]], near: [[13, 9], [6, 21]], eyes: 'happy', mouth: 'smile' },
+  eat: { lean: -5, drop: 24, feet: [[-25, -1], [-17, 0]], knees: [[-18, -19], [-8, -20]], far: [[-11, 5], [-15, -5]], near: [[-2, 11], [-13, 0]], eyes: 'happy', mouth: 'open' },
+  'walk-1': { lean: -11, drop: 2, feet: [[-17, 0], [17, -3]], far: [[-11, 6], [-20, -2]], near: [[8, 11], [14, 17]], eyes: 'open', mouth: 'open' },
+  'walk-2': { lean: -11, drop: 0, feet: [[9, -8], [-3, 0]], far: [[-6, 11], [-13, 16]], near: [[2, 12], [-6, 18]], eyes: 'open', mouth: 'open' },
   down: { lean: 6, drop: 27, feet: [[-27, -1], [-18, 0]], knees: [[-19, -20], [-8, -21]], far: [[-13, 3], [-16, -12]], near: [[11, 11], [15, 23]], eyes: 'happy', mouth: 'smile' },
 }
 
@@ -61,6 +69,15 @@ const LOOKS: Readonly<Record<Way, Body>> = {
   healer: { height: 1.7, bulk: 0.95, skin: '#f9d0ac', hair: '#e8b04a', top: '#f3ead8', trim: '#d9902f', hem: '#c9893a', boots: '#6b4a34', ears: 'horse', style: 'long', held: 'lance', extra: 'veil' },
 }
 const BRUISER: Body = { height: 2.34, bulk: 1.5, skin: '#86ac63', hair: '#43285a', top: '#8a4a34', trim: '#d8b070', hem: '#5a3b50', boots: '#3f2c26', ears: 'orc', style: 'braids', tusks: true }
+
+/** The toll gate's crew: one people, nobody the same. */
+const CREW: Readonly<Record<string, Body>> = {
+  bruiser: BRUISER,
+  'hand-1': { ...BRUISER, height: 2.08, bulk: 1.3, hair: '#a8483a', top: '#5d6f8a', trim: '#c9d2de', hem: '#3a4458', style: 'tail', extra: 'scarf' },
+  'hand-2': { ...BRUISER, height: 2.16, bulk: 1.42, skin: '#9ab86a', hair: '#2c2a38', top: '#a87a3a', trim: '#f0dca8', hem: '#6a4426', style: 'bob' },
+  'hand-3': { ...BRUISER, height: 2.0, bulk: 1.26, skin: '#74a070', hair: '#d6b25c', top: '#6d4a7e', trim: '#e2c7f0', hem: '#402a4c', style: 'braids', extra: 'scarf' },
+  sergeant: { ...BRUISER, height: 2.42, bulk: 1.55, skin: '#7f9f52', hair: '#6a2430', top: '#8f2f35', trim: '#f0c25a', hem: '#3c2430', style: 'tail', extra: 'helmet' },
+}
 
 type G = CanvasRenderingContext2D
 const path = (g: G, d: string, fill: string) => { g.fillStyle = fill; g.fill(new Path2D(d)) }
@@ -105,6 +122,7 @@ function person(g: G, b: Body, p: Pose): void {
   path(g, `M${-10.5 * k} ${hip - 3}L${10.5 * k} ${hip - 3}L${13.5 * k} ${hip + 10}L${4 * k} ${hip + 11}L${1 * k} ${hip + 3}L${-4 * k} ${hip + 11}L${-13 * k} ${hip + 9}Z`, b.hem)
   if (b.extra === 'pauldrons') { path(g, `M${5 * k} ${S - 4}h9l2 9h-11z`, '#c3ccd8'); path(g, `M${-13 * k} ${S - 3}h8v7h-9z`, '#a7b1bf') }
   if (b.extra === 'hood') path(g, `M-10 ${S - 3}Q0 ${S + 7} 11 ${S - 3}L13 ${S + 4}Q0 ${S + 12} -12 ${S + 3}Z`, b.hem)
+  if (b.extra === 'scarf') { path(g, `M${-8 * k} ${S - 4}Q0 ${S + 5} ${8 * k} ${S - 4}L${9 * k} ${S + 2}Q0 ${S + 11} ${-9 * k} ${S + 2}Z`, b.trim); path(g, `M${5 * k} ${S + 2}l6 14l-6 1z`, b.trim) }
   // Her head.
   g.save()
   g.translate(-1, S - 4); g.rotate((((p.head ?? 0) - p.lean * 0.7) * Math.PI) / 180)
@@ -118,6 +136,7 @@ function person(g: G, b: Body, p: Pose): void {
   if (b.style === 'bob') path(g, 'M5 -16C13 -14 13 -3 9 1L4 -2Z', b.hair)
   if (b.extra === 'hat') { path(g, 'M-17 -17Q0 -25 17 -16Q14 -12 0 -15Q-12 -14 -17 -17Z', b.hem); path(g, 'M-8 -19L-2 -37L13 -43L8 -18Z', b.hem); path(g, 'M-8 -19L8 -18L7.5 -22L-7 -23Z', b.trim) }
   if (b.extra === 'veil') path(g, 'M-8 -21C0 -26 11 -24 12 -14L15 8L9 4L7 -12C4 -18 -2 -20 -8 -21Z', '#fff6e2')
+  if (b.extra === 'helmet') { path(g, 'M-11 -14C-12 -29 12 -29 11 -13L7 -15L-7 -16Z', '#8f98a6'); path(g, 'M-11 -14L11 -13L11 -16L-11 -17.5Z', b.trim); path(g, 'M-1 -27L1 -36L4 -27Z', b.trim) }
   const ink = '#2a1622'
   const eye = (x: number) => {
     if (p.eyes === 'shut') path(g, `M${x - 1.5} -10h4v1.7h-4z`, ink)
@@ -198,7 +217,8 @@ function atlas<P extends string>(b: Body, poses: readonly P[], table: Record<P, 
 }
 
 export const heroineAtlas = (way: Way): FigureAtlas<HeroinePose> => atlas(LOOKS[way], HEROINE_POSES, HEROINE, 'left')
-export const bruiserAtlas = (): FigureAtlas<OrcPose> => atlas(BRUISER, ORC_POSES, ORC, 'right')
+export const foeAtlas = (id: string): FigureAtlas<OrcPose> => atlas(CREW[id] ?? BRUISER, ORC_POSES, ORC, 'right')
+export const foeHeight = (id: string): number => (CREW[id] ?? BRUISER).height
 
 /** Neighbours who came to watch. */
 export function neighbourAtlas(n: number): FigureAtlas<'ready' | 'win'> {
@@ -215,7 +235,6 @@ export function faceOf(a: FigureAtlas<string>, height: number, pose = 'ready'): 
   return c.toDataURL()
 }
 export const HEROINE_HEIGHT = (way: Way): number => LOOKS[way].height
-export const BRUISER_HEIGHT = BRUISER.height
 /** One whole pose, trimmed to a tall picture, for a menu. */
 export function stillOf(a: FigureAtlas<string>, pose = 'ready'): string {
   const c = document.createElement('canvas')

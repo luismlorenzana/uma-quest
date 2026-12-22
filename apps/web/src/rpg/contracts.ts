@@ -16,6 +16,8 @@ export interface Host {
   /** Her name, from the packs: never in this repo. */
   name(id: HeroineId): string
   report(report: BattleReport): void
+  /** The dev entry can open further in: straight on the road, or at the fire's far side with all five. */
+  start?: 'road' | 'gate'
 }
 const STAND_IN_NAMES: Readonly<Record<string, string>> = {
   'stand-in-warrior': 'The Warrior', 'stand-in-spellblade': 'The Spellblade', 'stand-in-mage': 'The Mage', 'stand-in-summoner': 'The Summoner', 'stand-in-healer': 'The Healer',

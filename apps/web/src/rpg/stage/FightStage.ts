@@ -1,91 +1,65 @@
-// The first fight on the HD-2D stage: figures, the orc's door and trough, sparks and the camera. It knows how things look and
-// how long they take, and nothing about the rules: the director (../director.ts) tells it what happened.
+// A fight on the HD-2D stage: figures, what the foes hide behind, sparks and the camera. It knows how things look and how long
+// they take, and nothing about the rules: the director (../director.ts) tells it what happened.
 import {
-  AdditiveBlending, BoxGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Vector3, type Camera, type Material, type Object3D, type Texture,
+  AdditiveBlending, BoxGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Vector3, type Object3D,
 } from 'three'
-import { atlasFigure, LookStage, type CameraPreset, type LookAssets, type LookScene, type TierName } from '@luismlorenzana/uma-stage-dialogue/look'
-import { ARMS, type Kind, type Way } from '@quest/domain/battle'
-import { bruiserAtlas, CELL, FOOT, heroineAtlas, neighbourAtlas, type FigureAtlas } from './figures'
-import { Sparks } from './sparks'
-import { box, buildStreet, drawn, EVENING, planks } from './street'
+import type { FoeLook, Kind, Road, Way } from '@quest/domain/battle'
+import { ARMS } from '@quest/domain/battle'
+import { buildCountry } from './country'
+import { foeAtlas, foeHeight, heroineAtlas, HEROINE_HEIGHT, neighbourAtlas } from './figures'
+import { barrel, box, buildStreet, drawn, flat, planks, TROUGH_AT, type FightSet } from './street'
+import { into, linear, out, soft, Theatre, type Actor, type Shot, type TheatreOptions } from './theatre'
 
-type Ease = (k: number) => number
-const linear: Ease = (k) => k, out: Ease = (k) => 1 - (1 - k) ** 3, into: Ease = (k) => k * k, soft: Ease = (k) => k * k * (3 - 2 * k)
-
-interface Actor { figure: ReturnType<typeof atlasFigure>; atlas: FigureAtlas<string>; home: Vector3; height: number; breath: number; still: boolean }
 interface Loose { mesh: Object3D; speed: Vector3; spin: Vector3; left: number }
+/** What a foe hides behind: a point of shield is a plank of the door, or a dent in a lid. */
+interface Cover { group: Group; at: Vector3 }
 
 const COLOURS: Readonly<Record<Kind, readonly string[]>> = {
   sword: ['#ffffff', '#dfeaff'], axe: ['#ffffff', '#ffe3bd'], lance: ['#ffffff', '#ffeec2'], bow: ['#ffffff', '#d7ffd0'], fist: ['#ffffff', '#ffd6e8'],
   fire: ['#ffcf5a', '#ff8a3c', '#ff4f2e'], ice: ['#ffffff', '#9fe4ff', '#5fb4ff'], lightning: ['#ffffff', '#fff27a', '#9ad0ff'], light: ['#ffffff', '#fff0b8', '#ffd35e'], dark: ['#d9a8ff', '#8a4ddb', '#4b2a8c'],
 }
 const WATER = ['#d9f4ff', '#8fd3ee', '#5fb0d8', '#ffffff']
-const HER = new Vector3(3.15, 0, 0.35), ORC = new Vector3(-2.95, 0, 0), DOOR_AT = new Vector3(-1.72, 0, 0.55)
-const WIDE = { target: [0.1, 1.9, -0.6], elevation: 9.5, azimuth: 0, distance: 20 } as const
-/** A shorter screen stands back and looks a little to the left, so nobody's under her card or her commands. */
-const SHORT = { left: 0.35, back: 1.075 } as const
+/** Where everybody stands, by how many there are. */
+const HERS: Readonly<Record<number, readonly (readonly [number, number])[]>> = {
+  1: [[3.15, 0.35]], 2: [[2.7, 0.75], [4.3, -0.75]], 3: [[2.4, 0.8], [3.7, -0.4], [5, 0.7]], 4: [[2.2, 0.75], [3.3, -0.5], [4.4, 0.75], [5.5, -0.5]], 5: [[1.9, 0.7], [2.9, -0.65], [3.95, 0.7], [4.95, -0.65], [6.0, 0.6]],
+}
+const THEIRS: Readonly<Record<number, readonly (readonly [number, number])[]>> = { 1: [[-2.95, 0]], 2: [[-2.0, 0.45], [-4.4, -0.55]], 3: [[-1.7, 0.4], [-3.6, -0.6], [-5.3, 0.4]], 4: [[-1.15, 0.6], [-3.0, -0.75], [-4.85, 0.6], [-6.7, -0.7]] }
+const DOOR_AT = new Vector3(-1.72, 0, 0.55)
+const ALONE: Shot = { target: [0.1, 1.9, -0.6], elevation: 9.5, azimuth: 0, distance: 20 }
+/** More people: a little higher and lower in the frame, so the cards sit under everybody's feet. */
+const CROWD: Shot = { target: [0.1, 1.5, -0.6], elevation: 11, azimuth: 0, distance: 20.5 }
 
-export interface Shot { target: readonly [number, number, number]; elevation: number; azimuth: number; distance: number }
-export interface FightStageOptions { canvas: HTMLCanvasElement; heroine: { id: string; way: Way }; foe: string; tier?: TierName; /** Reduced motion: no shakes, freezes or camera moves. */ still?: boolean }
+export type Place = { kind: 'street' } | { kind: 'road'; x: number; night: boolean; road: Pick<Road, 'won' | 'opened' | 'pie'> }
+export interface FightStageOptions extends TheatreOptions { place: Place; heroines: readonly { id: string; way: Way }[]; foes: readonly { id: string; look: FoeLook }[] }
+const setFor = (p: Place): FightSet => (p.kind === 'street' ? buildStreet() : buildCountry({ from: p.x - 15, to: p.x + 15, origin: p.x, night: p.night, fight: true, road: p.road }))
 
-export class FightStage {
-  /** 1 or 2: the player's choice. */
-  speed = 1
-  /** Called after each frame, so the overlay's marks can follow. */
-  onFrame: (() => void) | null = null
-  private readonly look: LookStage
-  private readonly root = new Group()
-  private readonly actors = new Map<string, Actor>()
-  private readonly solid = new Sparks(420, 0.075, false)
-  private readonly glow = new Sparks(420, 0.09, true)
-  private readonly street = buildStreet()
-  private readonly flash = new PointLight('#ffffff', 0, 9, 1.6)
-  private readonly door = new Group()
-  private readonly trough: Group
+export class FightStage extends Theatre {
+  private readonly wide: Shot
+  private readonly covers = new Map<string, Cover>()
+  private readonly barrels = new Map<string, Object3D>()
+  private readonly trough: Group | null = null
   private readonly crown: Group
   private readonly crownLight = new PointLight('#ffd36a', 0, 9, 1.7)
   private readonly loose: Loose[] = []
-  private readonly running = new Set<{ from: number; ms: number; step: (k: number) => void; ease: Ease; end: () => void }>()
-  private readonly shot: { target: [number, number, number]; elevation: number; azimuth: number; distance: number } = { ...WIDE, target: [...WIDE.target] }
-  private readonly throwaway: { dispose(): void }[] = []
-  private clock = 0
-  private frozen = 0
-  private shaking = 0
   private raised = false
-  private slow = 0
-  private frames = 0
-  private gone = false
 
-  constructor(private readonly options: FightStageOptions) {
-    const { canvas, heroine, foe } = options
-    this.look = new LookStage({ canvas, assets: null as unknown as LookAssets })
-    this.root.add(this.street.root, this.solid.points, this.glow.points, this.flash, this.door)
-    this.add(heroine.id, heroineAtlas(heroine.way), HER, 1.8)
-    this.add(foe, bruiserAtlas(), ORC, 2.4)
-    ;[[-1.0, -3.4], [0.4, -3.65], [1.6, -3.5], [4.4, -3.2]].forEach(([x, z], i) => this.add(`neighbour-${i}`, neighbourAtlas(i), new Vector3(x, 0.16, z), 1.7))
-    this.trough = this.makeTrough()
+  constructor(options: FightStageOptions) {
+    const wide = options.heroines.length > 1 ? CROWD : ALONE
+    super(options, setFor(options.place), wide)
+    this.wide = wide
+    options.heroines.forEach((h, i) => { const [x, z] = HERS[options.heroines.length]![i]!; this.add(h.id, heroineAtlas(h.way), new Vector3(x, 0, z), HEROINE_HEIGHT(h.way) + 0.05) })
+    options.foes.forEach((f, i) => { const [x, z] = THEIRS[options.foes.length]![i]!; this.add(f.id, foeAtlas(f.id), new Vector3(x, 0, z), foeHeight(f.id) + 0.06) })
+    if (options.place.kind === 'street') [[-1.0, -3.4], [0.4, -3.65], [1.6, -3.5], [4.4, -3.2]].forEach(([x, z], i) => this.add(`neighbour-${i}`, neighbourAtlas(i), new Vector3(x, 0.16, z), 1.7))
+    for (const f of options.foes) {
+      const cover: Cover = { group: new Group(), at: new Vector3() }
+      this.root.add(cover.group); this.covers.set(f.id, cover)
+      if (f.look === 'bruiser') this.trough = this.makeTrough()
+      this.hang(f.id)
+    }
     this.crown = this.makeCrown()
-    this.root.add(this.trough, this.crown)
-    this.hangDoor(4)
-    const preset: CameraPreset = { label: 'Fight', target: WIDE.target, elevation: WIDE.elevation, azimuth: WIDE.azimuth, distance: WIDE.distance, fov: 24 }
-    const scene: LookScene = { id: 'fight', title: 'Her own street', root: this.root, figures: [], light: EVENING, cameras: { front: preset, tactics: preset, high: preset }, layers: {}, update: (t, dt, camera) => this.update(t, dt, camera), dispose: () => {} }
-    this.look.mount(scene, { camera: 'front', tier: options.tier ?? 'high', life: { sway: !options.still } })
-    this.look.onFrame = (ms) => this.pace(ms)
-  }
-
-  start(): void { this.look.start() }
-  stop(): void { this.look.stop() }
-  resize(): void { this.look.resize() }
-  get tier(): TierName { return this.look.tier }
-
-  /** Where a figure is on the canvas, in CSS px: her feet and the top of her head. */
-  place(id: string): { x: number; foot: number; head: number } | null {
-    const a = this.actors.get(id)
-    if (!a) return null
-    const p = a.figure.sprite.position, w = this.options.canvas.clientWidth, h = this.options.canvas.clientHeight
-    const on = (y: number) => { const v = new Vector3(p.x, y, p.z).project(this.look.camera); return { x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h } }
-    const foot = on(0), head = on(a.height)
-    return { x: foot.x, foot: foot.y, head: head.y }
+    if (this.trough) this.root.add(this.trough)
+    this.root.add(this.crown)
+    if (options.heroines.length > 1) { this.crown.visible = true; this.crown.position.set(7.4, 1.9, 1.9); this.crownLight.intensity = 2.2 }
   }
 
   // --- What happens -------------------------------------------------------------------------------------------------
@@ -98,22 +72,22 @@ export class FightStage {
     await this.tween(650, (k) => { this.crown.position.set(8.6 - 3.3 * k, 2.6 - 0.45 * k, 2.4); this.crownLight.intensity = 9 * k }, out)
     const at = this.crown.position
     this.glow.burst([at.x, at.y, at.z], { colours: ['#fff6cf', '#ffd35e', '#ffb03a'], count: 60, speed: 3.2, gravity: 0.8, life: 1.1 })
-    this.pose('neighbours', 'win')
+    this.crowd('win')
     await this.wait(420)
-    await this.camera(WIDE, 420)
+    await this.camera(this.wide, 420)
     this.crownLight.intensity = 2.2
-    this.pose('neighbours', 'ready')
+    this.crowd('ready')
   }
 
   /** She gets into place for her hits. */
-  async approach(id: string, kind: Kind, focus: number): Promise<void> {
+  async approach(id: string, kind: Kind, focus: number, foe: string): Promise<void> {
     const a = this.actors.get(id)!, close = isMelee(kind)
     if (focus) {
       this.glow.burst([a.home.x, 0.4, a.home.z], { colours: ['#ffe9a8', '#ffcf5c', '#ff9d4a'], count: 14 * focus, speed: 1.1, up: 2.6, gravity: -1, life: 0.8, spread: 0.6 })
       void this.camera({ target: [0.5, 1.7, -0.5], elevation: 10 - focus, azimuth: 0, distance: 18.5 - focus * 1.1 }, 260)
     }
     this.show(a, close || kind === 'bow' ? 'windup' : 'cast')
-    if (close) await this.move(a, new Vector3(-0.15, 0, 0.55), 200, out)
+    if (close) { const b = this.actors.get(foe)!; await this.move(a, new Vector3(b.home.x + (this.trough ? 2.8 : 1.75), 0, b.home.z + 0.35), 200, out) }
     else {
       if (!ARMS.includes(kind as never)) this.glow.burst([a.home.x - 0.5, 1.35, a.home.z], { colours: COLOURS[kind], count: 18, speed: 0.8, gravity: -0.6, life: 0.5 })
       await this.wait(230)
@@ -123,16 +97,16 @@ export class FightStage {
   /** One hit landing. `plank`: a point comes off the shield. */
   async hit(id: string, foe: string, h: { kind: Kind; weak: boolean; broken: boolean; plank: boolean }): Promise<void> {
     const a = this.actors.get(id)!, b = this.actors.get(foe)!
-    const on = h.broken || !this.door.children.length ? new Vector3(b.home.x + 0.35, h.broken ? 0.9 : 1.4, 0.6) : new Vector3(DOOR_AT.x + 0.15, 1.2, DOOR_AT.z + 0.2)
+    const cover = this.covers.get(foe)!, on = h.broken || !cover.group.children.length ? new Vector3(b.home.x + 0.35, h.broken ? 0.9 : 1.4, b.home.z + 0.6) : new Vector3(cover.at.x + 0.15, 1.2, cover.at.z + 0.2)
     if (isMelee(h.kind)) { this.show(a, 'strike'); void this.slash(on, COLOURS[h.kind][1]!) } else await this.fly(a, on, h.kind)
     const colours = COLOURS[h.kind]
     if (h.weak || h.broken) {
       this.glow.burst(on, { colours, count: h.broken ? 46 : 30, speed: h.broken ? 5 : 3.8, up: 1.2, gravity: 5, life: 0.55 })
       this.light(on, colours[1]!, h.broken ? 34 : 20)
     }
-    if (h.plank) this.dropPlank()
+    if (h.plank) this.chip(foe)
     else if (!h.broken) this.solid.burst(on, { colours: ['#d8b07a', '#8a5c37', '#ffffff'], count: 7, speed: 2.2, up: 1, life: 0.4 })
-    if (h.broken || h.plank) this.show(b, h.broken ? 'broken' : this.raised ? 'lift' : 'hurt')
+    if (h.broken || h.plank) this.show(b, h.broken ? 'broken' : this.lifting(foe) ? 'lift' : 'hurt')
     void this.shove(b, h.broken ? 0.22 : h.weak ? 0.12 : 0.03)
     this.shake(h.broken ? 0.16 : h.weak ? 0.08 : 0.03)
     this.freeze(h.broken ? 110 : h.weak ? 70 : 30)
@@ -140,95 +114,175 @@ export class FightStage {
     if (isMelee(h.kind)) this.show(a, 'windup')
   }
 
-  async backHome(id: string, foe: string): Promise<void> {
-    const a = this.actors.get(id)!, b = this.actors.get(foe)!
-    if (b.still === false) this.show(b, this.raised ? 'lift' : 'ready')
+  async backHome(id: string): Promise<void> {
+    const a = this.actors.get(id)!
+    for (const { id: foe } of this.fight.foes) this.rest(foe)
     await this.move(a, a.home, 230, soft)
     this.show(a, 'ready')
-    void this.camera(WIDE, 380)
+    void this.camera(this.wide, 380)
   }
 
-  async breaks(foe: string): Promise<void> {
-    const b = this.actors.get(foe)!, wet = this.raised
-    while (this.door.children.length) this.dropPlank()
-    void this.camera({ target: [-2.6, 1.5, -0.2], elevation: 8, azimuth: -7, distance: 12.5 }, 140)
+  /** Several at once: one held breath, and every lid in the air. */
+  private async breaksAll(foes: readonly string[]): Promise<void> {
+    for (const foe of foes) this.drop(foe)
+    this.grey(true); this.freeze(260)
+    await this.wait(260)
+    this.grey(false); this.shake(0.4)
+    for (const foe of foes) {
+      const b = this.actors.get(foe)!, keg = this.barrels.get(foe)
+      this.show(b, 'broken'); b.still = true
+      if (keg) { this.barrels.delete(foe); this.splinters(new Vector3(b.home.x, 1.6, b.home.z + 0.3), 60); keg.removeFromParent() }
+    }
+    await this.wait(420)
+  }
+
+  async breaks(foes: readonly string[]): Promise<void> {
+    if (foes.length !== 1) return this.breaksAll(foes)
+    const foe = foes[0]!, b = this.actors.get(foe)!, wet = this.raised && !!this.trough, keg = this.barrels.get(foe)
+    this.drop(foe)
+    void this.camera({ target: [b.home.x + 0.35, 1.5, -0.2], elevation: 8, azimuth: -7, distance: this.trough ? 12.5 : 14.5 }, 140)
     this.grey(true)
-    this.freeze(330)
-    await this.wait(330)
+    const quick = this.trough ? 330 : 210
+    this.freeze(quick)
+    await this.wait(quick)
     this.grey(false)
     this.show(b, 'broken'); b.still = true
     this.shake(0.3)
     if (wet) {
+      const trough = this.trough!
       this.raised = false
-      await this.tween(190, (k) => { this.trough.position.set(b.home.x + 0.1, 2.75 - 1.5 * k, 0.1); this.trough.rotation.z = 2.9 * k }, into)
+      await this.tween(190, (k) => { trough.position.set(b.home.x + 0.1, 2.75 - 1.5 * k, 0.1); trough.rotation.z = 2.9 * k }, into)
       this.splash(new Vector3(b.home.x, 1.1, 0.3))
-      this.pose('neighbours', 'win')
-      await this.tween(260, (k) => { this.trough.position.set(b.home.x - 0.1 - 1.5 * k, 1.25 + 0.5 * Math.sin(Math.PI * k) - 0.95 * k, -0.5); this.trough.rotation.z = 2.9 + 0.24 * k }, linear)
-    } else await this.wait(200)
-    await this.wait(260)
-    void this.camera(WIDE, 420)
-    await this.wait(160)
-    this.pose('neighbours', 'ready')
+      this.crowd('win')
+      await this.tween(260, (k) => { trough.position.set(b.home.x - 0.1 - 1.5 * k, 1.25 + 0.5 * Math.sin(Math.PI * k) - 0.95 * k, -0.5); trough.rotation.z = 2.9 + 0.24 * k }, linear)
+    } else if (keg) {
+      this.barrels.delete(foe)
+      await this.tween(200, (k) => { keg.position.y = 2.5 - 1.2 * k; keg.rotation.z = 1.4 * k }, into)
+      this.splinters(new Vector3(b.home.x, 1.1, b.home.z + 0.3), 70); this.shake(0.24)
+      keg.removeFromParent()
+    } else await this.wait(this.trough ? 200 : 60)
+    await this.wait(this.trough ? 260 : 120)
+    void this.camera(this.wide, 420)
+    await this.wait(this.trough ? 160 : 60)
+    this.crowd('ready')
   }
 
-  /** She's up again, with the pub's table this time. */
+  /** She's up again, with something new to hide behind. */
   async comesBack(foe: string): Promise<void> {
-    const b = this.actors.get(foe)!
+    const b = this.actors.get(foe)!, { group } = this.covers.get(foe)!
     b.still = false
     this.show(b, 'ready')
-    this.trough.rotation.z = 0; this.trough.position.set(...this.street.troughPlace)
-    this.hangDoor(4)
-    await this.tween(260, (k) => { this.door.position.y = 1.4 * (1 - k); this.door.rotation.z = 0.8 * (1 - k) }, out)
+    if (this.trough) { this.trough.rotation.z = 0; this.trough.position.set(...TROUGH_AT) }
+    this.hang(foe)
+    await this.tween(220, (k) => { group.position.y = 1.4 * (1 - k) }, out)
     this.shake(0.06)
   }
 
   async lifts(foe: string): Promise<void> {
-    const b = this.actors.get(foe)!, from = this.trough.position.clone()
+    const b = this.actors.get(foe)!, trough = this.trough!, from = trough.position.clone()
     void this.camera({ target: [-1.7, 2.2, -0.5], elevation: 7, azimuth: -5, distance: 16 }, 360)
     this.show(b, 'shove')
     await this.wait(160)
     this.show(b, 'lift')
-    await this.tween(430, (k) => { this.trough.position.set(from.x + (b.home.x - from.x) * k, from.y + (2.78 - from.y) * k + Math.sin(k * Math.PI) * 1.1, from.z + (0.05 - from.z) * k); this.trough.rotation.z = Math.sin(k * Math.PI) * 0.3 }, soft)
+    await this.tween(430, (k) => { trough.position.set(from.x + (b.home.x - from.x) * k, from.y + (2.78 - from.y) * k + Math.sin(k * Math.PI) * 1.1, from.z + (0.05 - from.z) * k); trough.rotation.z = Math.sin(k * Math.PI) * 0.3 }, soft)
     this.raised = true
     this.solid.burst([b.home.x, 3.1, 0.2], { colours: WATER, count: 40, speed: 1.8, up: 1.6, life: 0.9, spread: 0.8 })
     this.shake(0.1)
     await this.wait(420)
-    void this.camera(WIDE, 420)
+    void this.camera(this.wide, 420)
   }
 
   async holds(foe: string): Promise<void> {
     const b = this.actors.get(foe)!
-    await this.tween(520, (k) => { this.trough.position.y = 2.78 + Math.abs(Math.sin(k * Math.PI * 2)) * 0.16; b.figure.sprite.position.y = Math.abs(Math.sin(k * Math.PI * 2)) * 0.07 }, linear)
+    await this.tween(520, (k) => { this.trough!.position.y = 2.78 + Math.abs(Math.sin(k * Math.PI * 2)) * 0.16; b.figure.sprite.position.y = Math.abs(Math.sin(k * Math.PI * 2)) * 0.07 }, linear)
     this.solid.burst([b.home.x, 3.05, 0.2], { colours: WATER, count: 18, speed: 1.2, up: 1, life: 0.8, spread: 0.8 })
   }
 
+  /** She comes over, hits, and goes back. The orc brings her door. */
   async shoves(foe: string, id: string): Promise<void> {
-    const b = this.actors.get(foe)!, near = new Vector3(1.55, 0, 0.1)
+    const b = this.actors.get(foe)!, a = this.actors.get(id)!, { group } = this.covers.get(foe)!, reach = this.trough ? 1.6 : 1.15
+    const near = new Vector3(a.home.x - reach, 0, this.trough ? 0.1 : a.home.z - 0.12), far = near.x - b.home.x, deep = near.z - b.home.z
     this.show(b, 'shove')
-    void this.tween(230, (k) => { this.door.position.x = 4.35 * k }, into)
+    void this.tween(230, (k) => { group.position.set(far * k, 0, deep * k) }, into)
     await this.move(b, near, 230, into)
     this.hurts(id, 0.35)
     await this.wait(150)
-    void this.tween(300, (k) => { this.door.position.x = 4.35 * (1 - k) }, soft)
+    void this.tween(300, (k) => { group.position.set(far * (1 - k), 0, deep * (1 - k)) }, soft)
     await this.move(b, b.home, 300, soft)
-    this.show(b, this.raised ? 'lift' : 'ready')
+    this.rest(foe)
   }
 
+  /** The sergeant picks up a barrel, and looks at somebody. */
+  async heaves(foe: string, id: string): Promise<void> {
+    const b = this.actors.get(foe)!, keg = barrel(b.home.x - 1.2, b.home.z - 0.6)
+    this.root.add(keg); this.barrels.set(foe, keg)
+    this.show(b, 'shove')
+    await this.wait(120)
+    this.show(b, 'lift')
+    await this.tween(360, (k) => { keg.position.set(b.home.x - 1.2 * (1 - k), 0.48 + 2.05 * k + Math.sin(k * Math.PI) * 0.7, b.home.z); keg.rotation.z = Math.sin(k * Math.PI) * 0.6 }, soft)
+    this.shake(0.08)
+    const a = this.actors.get(id)!
+    this.glow.burst([a.home.x, a.height + 0.35, a.home.z], { colours: ['#ff8a6a', '#ffd0b0'], count: 14, speed: 1.2, gravity: 0, life: 0.6 })
+    await this.wait(260)
+  }
+  async throwsBarrel(foe: string, id: string): Promise<void> {
+    const b = this.actors.get(foe)!, a = this.actors.get(id)!, keg = this.barrels.get(foe)
+    this.barrels.delete(foe)
+    this.show(b, 'shove')
+    if (keg) {
+      const from = keg.position.clone()
+      await this.tween(330, (k) => { keg.position.set(from.x + (a.home.x - from.x) * k, from.y + Math.sin(k * Math.PI) * 1.2 - (from.y - 1.1) * k, from.z + (a.home.z + 0.2 - from.z) * k); keg.rotation.z = -9 * k }, linear)
+      keg.removeFromParent()
+    }
+    this.splinters(new Vector3(a.home.x, 1.1, a.home.z + 0.3), 90)
+    this.hurts(id, 0.6); this.shake(0.36); this.freeze(110)
+    await this.wait(330)
+    this.rest(foe)
+  }
+
+  /** Busy with the pie. */
+  async eats(foe: string): Promise<void> {
+    const b = this.actors.get(foe)!
+    this.show(b, 'eat')
+    this.solid.burst([b.home.x + 0.4, 1.1, b.home.z + 0.3], { colours: ['#e8b45a', '#c98a3a', '#fff0c8'], count: 12, speed: 1.2, up: 1, life: 0.5 })
+    await this.wait(420)
+  }
+  async heals(by: string, whom: readonly string[]): Promise<void> {
+    this.show(this.actors.get(by)!, 'cast')
+    for (const id of whom) { const a = this.actors.get(id)!; this.glow.burst([a.home.x, 0.5, a.home.z], { colours: ['#c9ffb8', '#7fe08c', '#fff6c4'], count: 26, speed: 0.7, up: 2.2, gravity: -0.8, life: 0.9, spread: 0.45 }) }
+    await this.wait(480)
+    this.show(this.actors.get(by)!, 'ready')
+  }
+  async cheers(by: string, whom: readonly string[]): Promise<void> {
+    this.show(this.actors.get(by)!, 'win')
+    for (const id of whom) { const a = this.actors.get(id)!; this.glow.burst([a.home.x, 0.3, a.home.z], { colours: ['#ffb35a', '#ff6f4a', '#ffe08a'], count: 24, speed: 0.8, up: 3, gravity: -1, life: 0.8, spread: 0.45 }) }
+    await this.wait(520)
+    this.show(this.actors.get(by)!, 'ready')
+  }
+  async braces(id: string): Promise<void> {
+    const a = this.actors.get(id)!
+    this.show(a, 'guard')
+    this.glow.burst([a.home.x - 0.4, 1.1, a.home.z + 0.2], { colours: ['#bfe0ff', '#ffffff'], count: 18, speed: 1.4, gravity: 0, life: 0.5 })
+    await this.wait(260)
+  }
+  /** Her turn begins, so she isn't bracing any more. */
+  relax(id: string): void { const a = this.actors.get(id); if (a && !a.still) this.show(a, 'ready') }
+
   async throws(foe: string, id: string): Promise<void> {
-    const b = this.actors.get(foe)!, a = this.actors.get(id)!, from = this.trough.position.clone()
+    const b = this.actors.get(foe)!, a = this.actors.get(id)!, trough = this.trough!, from = trough.position.clone()
     this.raised = false
     void this.camera({ target: [1.2, 1.7, -0.3], elevation: 8, azimuth: 5, distance: 14.5 }, 300)
     this.show(b, 'shove')
-    await this.tween(330, (k) => { this.trough.position.set(from.x + (a.home.x - from.x) * k, from.y + Math.sin(k * Math.PI) * 0.9 - 1.7 * k, 0.2); this.trough.rotation.z = -2.6 * k }, into)
+    await this.tween(330, (k) => { trough.position.set(from.x + (a.home.x - from.x) * k, from.y + Math.sin(k * Math.PI) * 0.9 - 1.7 * k, 0.2); trough.rotation.z = -2.6 * k }, into)
     this.splash(new Vector3(a.home.x, 1.1, 0.5))
     this.hurts(id, 0.6)
     this.shake(0.38); this.freeze(130)
-    await this.tween(330, (k) => { this.trough.position.set(a.home.x + 0.4 + 1.3 * k, 1.05 + 0.5 * Math.sin(Math.PI * k) - 0.75 * k, -0.4); this.trough.rotation.z = -2.6 - 0.54 * k }, linear)
+    await this.tween(330, (k) => { trough.position.set(a.home.x + 0.4 + 1.3 * k, 1.05 + 0.5 * Math.sin(Math.PI * k) - 0.75 * k, -0.4); trough.rotation.z = -2.6 - 0.54 * k }, linear)
     await this.wait(200)
     this.show(b, 'ready')
-    void this.camera(WIDE, 420)
+    void this.camera(this.wide, 420)
     // Somebody always puts it back.
-    this.trough.rotation.z = 0; this.trough.position.set(...this.street.troughPlace)
+    trough.rotation.z = 0; trough.position.set(...TROUGH_AT)
   }
 
   hurts(id: string, far: number): void {
@@ -242,59 +296,47 @@ export class FightStage {
   async kneels(id: string): Promise<void> {
     const a = this.actors.get(id)!
     a.still = true
-    void this.camera({ target: [2.2, 1.3, 0], elevation: 9, azimuth: 6, distance: 12.5 }, 500)
+    if (this.fight.heroines.length === 1) void this.camera({ target: [2.2, 1.3, 0], elevation: 9, azimuth: 6, distance: 12.5 }, 500)
     await this.wait(200)
     this.show(a, 'kneel')
-    await this.wait(700)
+    await this.wait(this.fight.heroines.length === 1 ? 700 : 300)
   }
 
-  async ends(won: boolean, id: string, foe: string): Promise<void> {
-    const a = this.actors.get(id)!, b = this.actors.get(foe)!
+  /** A foe's had enough: she sits down where she is. */
+  async beaten(foe: string): Promise<void> {
+    const b = this.actors.get(foe)!
+    this.drop(foe)
+    this.barrels.get(foe)?.removeFromParent(); this.barrels.delete(foe)
+    b.still = true
+    this.show(b, 'down')
+    this.glow.burst([b.home.x, 1.2, b.home.z + 0.3], { colours: ['#fff2c4', '#ffd35e'], count: 24, speed: 2.4, up: 1.4, gravity: 4, life: 0.7 })
+    await this.wait(220)
+  }
+
+  async ends(won: boolean): Promise<void> {
+    const { heroines, foes } = this.fight, alone = heroines.length === 1
     if (won) {
-      b.still = true
-      this.show(b, 'down'); this.show(a, 'win'); this.pose('neighbours', 'win')
-      this.glow.burst([a.home.x, 2.3, a.home.z], { colours: ['#ffe9a8', '#ffd35e', '#ff9db0', '#a8e0ff'], count: 80, speed: 3.6, up: 2.4, gravity: 3.4, life: 1.7 })
-      void this.camera({ target: [1.4, 1.75, -0.5], elevation: 10, azimuth: 4, distance: 15 }, 1200)
-    } else { this.show(b, 'win'); void this.camera({ target: [-0.6, 1.8, -0.5], elevation: 9, azimuth: -4, distance: 16 }, 1200) }
+      for (const f of foes) { const b = this.actors.get(f.id)!; b.still = true; this.show(b, 'down') }
+      for (const h of heroines) { const a = this.actors.get(h.id)!; if (!a.still) this.show(a, 'win') }
+      this.crowd('win')
+      const x = heroines.reduce((n, h) => n + this.actors.get(h.id)!.home.x, 0) / heroines.length
+      for (let i = 0; i < 3; i++) this.glow.burst([x - 1 + i, 2.3, 0.3], { colours: ['#ffe9a8', '#ffd35e', '#ff9db0', '#a8e0ff'], count: 34, speed: 3.6, up: 2.4, gravity: 3.4, life: 1.7 })
+      void this.camera(alone ? { target: [1.4, 1.75, -0.5], elevation: 10, azimuth: 4, distance: 15 } : { target: [1.6, 1.6, -0.5], elevation: 10, azimuth: 4, distance: 17.5 }, 1200)
+    } else {
+      for (const f of foes) { const b = this.actors.get(f.id)!; if (!b.still) this.show(b, 'win') }
+      void this.camera({ target: [-0.6, 1.8, -0.5], elevation: 9, azimuth: -4, distance: alone ? 16 : 18 }, 1200)
+    }
     await this.wait(900)
-  }
-
-  dispose(): void {
-    if (this.gone) return
-    this.gone = true
-    for (const r of [...this.running]) r.end()
-    for (const a of this.actors.values()) a.figure.dispose()
-    this.look.dispose()
-    this.solid.dispose(); this.glow.dispose()
-    this.root.traverse((o) => {
-      const m = o as Mesh
-      if (!m.geometry) return
-      m.geometry.dispose()
-      for (const material of (Array.isArray(m.material) ? m.material : [m.material]) as (Material & { map?: Texture | null; emissiveMap?: Texture | null })[]) { material.map?.dispose(); material.emissiveMap?.dispose(); material.dispose() }
-    })
-    for (const t of this.throwaway) t.dispose()
   }
 
   // --- How it moves -------------------------------------------------------------------------------------------------
 
-  /** A pause in the fight's own time. It never waits for a frame, so a hidden page can't hang on it. */
-  wait(ms: number): Promise<void> { return new Promise((done) => setTimeout(done, ms / this.speed)) }
+  private get fight(): FightStageOptions { return this.options as FightStageOptions }
+  private lifting(foe: string): boolean { return this.barrels.has(foe) || (this.raised && this.fight.foes[0]!.id === foe) }
+  /** Back to how she stands when nothing's happening to her. */
+  private rest(foe: string): void { const b = this.actors.get(foe)!; if (!b.still) this.show(b, this.lifting(foe) ? 'lift' : 'ready') }
 
-  private tween(ms: number, step: (k: number) => void, ease: Ease = linear): Promise<void> {
-    return new Promise((done) => {
-      const run = { from: this.clock, ms, step, ease, end: () => { if (!this.running.delete(run)) return; clearTimeout(late); step(ease(1)); done() } }
-      const late = setTimeout(run.end, ms / this.speed + 260)
-      this.running.add(run)
-      step(ease(0))
-    })
-  }
-
-  private update(t: number, dt: number, camera: Camera): void {
-    if (this.frozen > 0) { this.frozen -= dt * 1000 * this.speed; dt = 0 }
-    const d = dt * this.speed
-    this.clock += d * 1000
-    for (const r of [...this.running]) { const k = Math.min(1, (this.clock - r.from) / r.ms); if (k >= 1) r.end(); else r.step(r.ease(k)) }
-    this.solid.step(d); this.glow.step(d)
+  protected tick(t: number, d: number): void {
     for (const l of [...this.loose]) {
       l.speed.y -= 13 * d; l.mesh.position.addScaledVector(l.speed, d)
       l.mesh.rotation.x += l.spin.x * d; l.mesh.rotation.y += l.spin.y * d; l.mesh.rotation.z += l.spin.z * d
@@ -303,57 +345,15 @@ export class FightStage {
       if (l.left < 0.5) l.mesh.scale.setScalar(Math.max(0.001, l.left * 2))
       if (l.left <= 0) { l.mesh.removeFromParent(); this.loose.splice(this.loose.indexOf(l), 1) }
     }
-    // Everybody breathes, the bunting moves, the lamps flicker, the Crown hangs in the air.
-    for (const a of this.actors.values()) if (!a.still) a.figure.actor.scale.y = 1 + 0.014 * Math.sin(t * 2.4 + a.breath)
-    for (const f of this.street.flags) f.rotation.y = 0.35 * Math.sin(t * 1.7 + (f.userData['sway'] as number) * 0.8)
-    this.street.sign.rotation.z = 0.05 * Math.sin(t * 1.3)
-    this.street.lights.forEach((l, i) => { l.intensity = (i === 2 ? 4 : 1.6) * (1 + 0.08 * Math.sin(t * 9 + i * 3) + 0.05 * Math.sin(t * 23 + i)) })
     if (this.crown.visible) { this.crown.rotation.y = t * 0.8; this.crown.position.y += Math.sin(t * 1.9) * 0.0016; this.crownLight.position.copy(this.crown.position).add(new Vector3(-0.4, 0.3, 1)) }
-    if (this.raised && Math.random() < d * 7) this.solid.burst([ORC.x + (Math.random() - 0.5) * 1.5, 2.6, 0.35], { colours: WATER, count: 1, speed: 0.2, life: 0.8 })
+    if (this.raised && Math.random() < d * 7) this.solid.burst([this.actors.get(this.fight.foes[0]!.id)!.home.x + (Math.random() - 0.5) * 1.5, 2.6, 0.35], { colours: WATER, count: 1, speed: 0.2, life: 0.8 })
     if (Math.random() < d * 2.2) this.glow.burst([(Math.random() - 0.5) * 16, 2.5 + Math.random() * 3, -2 + Math.random() * 4], { colours: ['#ffdf9e'], count: 1, speed: 0.35, gravity: 0.12, life: 3 })
-    // The camera, then a shake over it.
-    const s = this.shot, jolt = this.shaking * (this.options.still ? 0 : 1)
-    const { canvas } = this.options, short = canvas.clientWidth / Math.max(1, canvas.clientHeight) < 1.95
-    this.look.target.set(s.target[0] - (short ? SHORT.left : 0) + (Math.random() - 0.5) * jolt, s.target[1] + (Math.random() - 0.5) * jolt, s.target[2])
-    Object.assign(this.look.view, { elevation: s.elevation, azimuth: s.azimuth, distance: s.distance * (short ? SHORT.back : 1) })
-    this.look.placeCamera()
-    this.shaking = Math.max(0, this.shaking - dt * 1.6)
-    void camera
   }
 
-  /** Watches the frame rate, and lets go of the costly layers on a phone that can't hold it. */
-  private pace(ms: number): void {
-    if (ms < 250) { this.slow += ms; this.frames++ }
-    if (this.frames >= 120) {
-      if (this.slow / this.frames > 36 && this.look.tier !== 'saver') { this.look.useTier(this.look.tier === 'high' ? 'medium' : 'saver'); this.look.apply() }
-      this.slow = 0; this.frames = 0
-    }
-    this.onFrame?.()
-  }
-
-  private camera(to: Shot, ms: number): Promise<void> {
-    if (this.options.still) return Promise.resolve()
-    const s = this.shot, from = { ...s, target: [...s.target] }, mix = (a: number, b: number, k: number) => a + (b - a) * k
-    return this.tween(ms, (k) => { s.target = [0, 1, 2].map((i) => mix(from.target[i]!, to.target[i]!, k)) as [number, number, number]; s.elevation = mix(from.elevation, to.elevation, k); s.azimuth = mix(from.azimuth, to.azimuth, k); s.distance = mix(from.distance, to.distance, k) }, soft)
-  }
-  private freeze(ms: number): void { if (!this.options.still) this.frozen = Math.max(this.frozen, ms) }
-  private shake(much: number): void { this.shaking = Math.max(this.shaking, much) }
-  private grey(on: boolean): void { Object.assign(this.look.look, on ? { saturation: 0.08, contrast: 1.5 } : { saturation: EVENING.post.saturation, contrast: EVENING.post.contrast }); this.look.post.set(this.look.look) }
-  private light(at: Vector3, colour: string, strength: number): void { this.flash.color.set(colour); this.flash.position.copy(at).setZ(at.z + 0.8); void this.tween(240, (k) => { this.flash.intensity = strength * (1 - k) }, linear) }
-
-  private add(id: string, atlas: FigureAtlas<string>, home: Vector3, height: number): void {
-    const figure = atlasFigure(atlas.image, { width: CELL, height: CELL }, { width: atlas.image.width, height: CELL }, FOOT, atlas.height)
-    const actor: Actor = { figure, atlas, home: home.clone(), height, breath: this.actors.size * 1.7, still: false }
-    figure.sprite.position.copy(home)
-    this.actors.set(id, actor)
-    this.show(actor, 'ready')
-    this.root.add(figure.sprite)
-  }
-  private show(a: Actor, pose: string): void { const f = a.atlas.frame[pose]; if (f) a.figure.frame(f) }
-  private pose(_who: 'neighbours', pose: string): void {
+  /** The neighbours, when there are any. */
+  private crowd(pose: string): void {
     for (const [id, a] of this.actors) if (id.startsWith('neighbour')) { this.show(a, pose); if (pose === 'win') void this.tween(420 + a.breath * 30, (k) => { a.figure.sprite.position.y = a.home.y + Math.abs(Math.sin(k * Math.PI * 2)) * 0.22 }, linear) }
   }
-  private move(a: Actor, to: Vector3, ms: number, ease: Ease): Promise<void> { const from = a.figure.sprite.position.clone(); return this.tween(ms, (k) => { a.figure.sprite.position.lerpVectors(from, to, k) }, ease) }
   /** Knocked away from the other side, and back. */
   private async shove(a: Actor, far: number): Promise<void> {
     const x = a.figure.sprite.position.x, way = a.home.x > 0 ? 1 : -1
@@ -397,24 +397,50 @@ export class FightStage {
 
   // --- Things -------------------------------------------------------------------------------------------------------
 
-  private hangDoor(n: number): void {
-    while (this.door.children.length) this.door.remove(this.door.children[0]!)
-    this.door.position.set(0, 0, 0); this.door.rotation.z = 0
-    const turn = 0.5, across = new Vector3(Math.cos(turn), 0, -Math.sin(turn))
-    for (let i = 0; i < n; i++) {
-      const wood = new MeshStandardMaterial({ map: planks(30 + i, 12, 78, i % 2 ? '#9a6638' : '#85552d'), roughness: 0.95 })
-      const p = box(0.31, 2.05, 0.09, wood, DOOR_AT.x + across.x * (i - (n - 1) / 2) * 0.32, 1.06, DOOR_AT.z + across.z * (i - (n - 1) / 2) * 0.32)
-      p.rotation.y = turn
-      for (const y of [-0.62, 0.62]) p.add(box(0.33, 0.12, 0.13, new MeshStandardMaterial({ color: '#4a4650', roughness: 0.5, metalness: 0.4 }), 0, y, 0))
-      this.door.add(p)
+  private splinters(at: Vector3, count: number): void { this.solid.burst(at, { colours: ['#c98f56', '#8a5c37', '#5b3a22', '#f0d8a8', '#57525e'], count, speed: 4.2, up: 2.6, life: 1 }) }
+
+  /** The orc has the pub's door, a plank a point. Everybody else has the lid of something. */
+  private hang(foe: string): void {
+    const cover = this.covers.get(foe)!, { group } = cover, { home } = this.actors.get(foe)!
+    while (group.children.length) group.remove(group.children[0]!)
+    group.position.set(0, 0, 0); group.rotation.z = 0
+    if (this.trough) {
+      cover.at.copy(DOOR_AT)
+      const turn = 0.5, across = new Vector3(Math.cos(turn), 0, -Math.sin(turn))
+      for (let i = 0; i < 4; i++) {
+        const wood = new MeshStandardMaterial({ map: planks(30 + i, 12, 78, i % 2 ? '#9a6638' : '#85552d'), roughness: 0.95 })
+        const p = box(0.31, 2.05, 0.09, wood, DOOR_AT.x + across.x * (i - 1.5) * 0.32, 1.06, DOOR_AT.z + across.z * (i - 1.5) * 0.32)
+        p.rotation.y = turn
+        for (const y of [-0.62, 0.62]) p.add(box(0.33, 0.12, 0.13, new MeshStandardMaterial({ color: '#4a4650', roughness: 0.5, metalness: 0.4 }), 0, y, 0))
+        group.add(p)
+      }
+      return
     }
+    cover.at.set(home.x + 0.62, 0, home.z + 0.28)
+    const boss = foe === 'sergeant', r = boss ? 0.62 : 0.47, lid = new Group()
+    const face = boss ? flat(planks(52, 32, 32, '#8f5a34')) : new MeshStandardMaterial({ color: ['#a9b2bf', '#c98f56', '#8f9aa8'][foe.charCodeAt(foe.length - 1) % 3], roughness: 0.4, metalness: boss ? 0 : 0.35 })
+    const disc = new Mesh(new CylinderGeometry(r, r, 0.07, 22), face), rim = new Mesh(new CylinderGeometry(r + 0.05, r + 0.05, 0.05, 22, 1, true), new MeshStandardMaterial({ color: '#3d3842', roughness: 0.5, side: DoubleSide })), knob = new Mesh(new CylinderGeometry(0.1, 0.13, 0.12, 10), new MeshStandardMaterial({ color: boss ? '#d8a93a' : '#4a3a34', roughness: 0.5 }))
+    knob.position.y = 0.08; disc.castShadow = rim.castShadow = true
+    lid.add(disc, rim, knob); lid.rotation.set(Math.PI / 2, 0, -0.55); lid.position.set(cover.at.x, 1.12, cover.at.z)
+    group.add(lid)
   }
-  private dropPlank(): void {
-    const p = this.door.children[this.door.children.length - 1] as Mesh | undefined
-    if (!p) return
-    this.root.attach(p)
-    this.loose.push({ mesh: p, speed: new Vector3(1.4 + Math.random() * 2, 3.8 + Math.random() * 1.6, 1 + Math.random() * 1.6), spin: new Vector3(3 + Math.random() * 5, Math.random() * 3, -5 - Math.random() * 4), left: 3 })
-    this.solid.burst(p.position, { colours: ['#d8b07a', '#8a5c37', '#5b3a22', '#fff0d0'], count: 26, speed: 3, up: 1.6, life: 0.7 })
+  /** One point off: a plank, or a dent. */
+  private chip(foe: string): void {
+    const { group, at } = this.covers.get(foe)!
+    if (this.trough) return this.fling(group.children[group.children.length - 1])
+    const lid = group.children[0]
+    if (!lid) return
+    const tilt = lid.rotation.y
+    void this.tween(260, (k) => { lid.rotation.y = tilt + Math.sin(k * Math.PI * 3) * 0.4 * (1 - k) }, linear)
+    this.solid.burst([at.x + 0.1, 1.15, at.z + 0.2], { colours: ['#ffffff', '#cfd6e0', '#8f9aa8'], count: 14, speed: 2.8, up: 1.4, life: 0.45 })
+  }
+  /** All of it, at once. */
+  private drop(foe: string): void { const { group } = this.covers.get(foe)!; while (group.children.length) this.fling(group.children[group.children.length - 1]) }
+  private fling(thing: Object3D | undefined): void {
+    if (!thing) return
+    this.root.attach(thing)
+    this.loose.push({ mesh: thing, speed: new Vector3(1.4 + Math.random() * 2, 3.8 + Math.random() * 1.6, 1 + Math.random() * 1.6), spin: new Vector3(3 + Math.random() * 5, Math.random() * 3, -5 - Math.random() * 4), left: 3 })
+    this.solid.burst(thing.position, { colours: ['#d8b07a', '#8a5c37', '#5b3a22', '#fff0d0'], count: 26, speed: 3, up: 1.6, life: 0.7 })
   }
   private makeTrough(): Group {
     const g = new Group(), wood = new MeshStandardMaterial({ map: planks(70, 72, 24, '#84664a'), roughness: 0.95 }), iron = new MeshStandardMaterial({ color: '#57525e', roughness: 0.5, metalness: 0.4 })
@@ -423,7 +449,7 @@ export class FightStage {
     const water = new Mesh(new PlaneGeometry(1.82, 0.64), new MeshStandardMaterial({ color: '#7cc6e6', roughness: 0.12, metalness: 0.25, emissive: '#2b6f94', emissiveIntensity: 0.5 }))
     water.rotation.x = -Math.PI / 2; water.position.y = 0.19
     g.add(water)
-    g.position.set(...this.street.troughPlace)
+    g.position.set(...TROUGH_AT)
     return g
   }
   private makeCrown(): Group {
