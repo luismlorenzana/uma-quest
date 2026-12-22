@@ -1,6 +1,7 @@
+import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { AuthModule, authMode } from '@luismlorenzana/uma-server/auth'
-import { PrivatePackModule, ReleaseProxyModule } from '@luismlorenzana/uma-server/content'
+import { DirectoryFileSource, PrivatePackModule, ReleaseProxyModule } from '@luismlorenzana/uma-server/content'
 import { ELARION_ART_PATH, ELARION_CANON_POINTER } from '@quest/domain/elarion'
 import { CONCORD_ART_FILE, CONCORD_ART_INDEX, CONCORD_WALKING_FILE } from '@quest/domain/quest-art'
 import { QUEST_WARDROBE_INDEX } from '@quest/domain/quest-wardrobe'
@@ -28,6 +29,19 @@ export const PACK_ALLOW = [
   'story/index.json', /story\/(cast|opening|world|chapters\/[a-z0-9.-]{1,64})\.[a-f0-9]{16}\.json/,
 ]
 
+function questContent(env = process.env, cwd = process.cwd()) {
+  const dir = resolve(cwd, env.CONTENT_DIR ?? '../../content')
+  const archive = resolve(cwd, env.UMA_PLATFORM_GAME_RELEASES ??
+    '../../../uma-platform/content/authoring/ranker/game-releases', 'uma-quest')
+  if (env.CONTENT_BUCKET || env.CONTENT_DIR || env.NODE_ENV === 'production' ||
+      !existsSync(resolve(archive, ELARION_CANON_POINTER))) return { bucket: env.CONTENT_BUCKET, dir }
+  const local = new DirectoryFileSource(dir)
+  const mirror = new DirectoryFileSource(archive)
+  return { source: { async read(path: string) {
+    return (path.startsWith('elarion/') ? await mirror.read(path) : null) ?? local.read(path)
+  } } }
+}
+
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -42,8 +56,7 @@ export const PACK_ALLOW = [
     }),
     PrivatePackModule.forRoot({
       route: 'content',
-      bucket: process.env.CONTENT_BUCKET,
-      dir: resolve(process.cwd(), process.env.CONTENT_DIR ?? '../../content'),
+      ...questContent(),
       allow: PACK_ALLOW,
     }),
     SaveModule,
