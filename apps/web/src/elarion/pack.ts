@@ -5,8 +5,9 @@ import {
 } from '@quest/domain/elarion'
 import type { PackFile } from '@quest/domain'
 import { CONTENT } from '../content/client'
+import { CANON_ROSTER_PACK, readEditionRoster, type CanonIdentity } from './canon-roster'
 export interface ElarionFiles { pack(path: string, file?: PackFile): Promise<Uint8Array> }
-export type LoadedRelease = { ref: ContentRef; input: CampaignInput; adoptFrom?: CampaignAdoption }
+export type LoadedRelease = { ref: ContentRef; input: CampaignInput; adoptFrom?: CampaignAdoption; canonRoster?: ReadonlyMap<string, CanonIdentity> }
 
 const json = (bytes: Uint8Array, max: number): unknown => {
   if (bytes.byteLength > max) throw new Error('Elarion file exceeds its size limit')
@@ -16,7 +17,13 @@ const json = (bytes: Uint8Array, max: number): unknown => {
 export async function readCampaignRelease(ref: ContentRef, files: ElarionFiles = CONTENT): Promise<LoadedRelease> {
   if (ref.kind !== 'authored') throw new Error('This is not an authored story release.')
   const loaded = await readAuthoredCampaign(ref, async file => json(await files.pack(file.path, file), file.bytes))
-  return { ref: loaded.ref, input: loaded.input, ...(loaded.manifest.adoptFrom && { adoptFrom: loaded.manifest.adoptFrom }) }
+  const feed = await files.pack('elarion/' + CANON_ROSTER_PACK).then(body => json(body, 262_144)).catch(() => undefined)
+  const keys = Object.keys(loaded.input.actors)
+  const roster = readEditionRoster(feed, 'uma-quest', loaded.ref.manifest.sha256)
+  const slots = roster?.locate(roster.edition.slots, keys.length)
+  const canonRoster = slots && new Map(keys.flatMap((key, i) => slots[i] ? [[key, slots[i]!] as const] : []))
+  return { ref: loaded.ref, input: loaded.input, ...(canonRoster && { canonRoster }),
+    ...(loaded.manifest.adoptFrom && { adoptFrom: loaded.manifest.adoptFrom }) }
 }
 
 export function isCanonRelease(release: LoadedRelease): release is LoadedRelease & {
