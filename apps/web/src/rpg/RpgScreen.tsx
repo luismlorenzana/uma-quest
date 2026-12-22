@@ -4,6 +4,7 @@ import './rpg.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { fightOrder, roadStep, STAND_INS, startRoad, TOLL_ROAD, type BattleOrder, type FightId, type HeroineId, type Opening, type Point, type Road } from '@quest/domain/battle'
 import { useHost } from './contracts'
+import { Corner } from './Corner'
 import Fight from './Fight'
 import { Mark } from './marks'
 import RoadScreen from './RoadScreen'
@@ -23,7 +24,7 @@ const now = () => Date.now() & 0x7fffffff
 export default function RpgScreen() {
   const host = useHost(), sounds = useRef<ReturnType<typeof createSounds> | null>(null)
   const [scene, setScene] = useState<Scene>({ at: 'choose' }), [road, setRoad] = useState<Road | null>(null), [shut, setShut] = useState(false)
-  const [quick, setQuick] = useState(false), [muted, setMuted] = useState(false)
+  const [quick, setQuick] = useState(false)
   const said = useRef(new Set<string>()), won = useRef(false), turning = useRef(false)
   // Made on the first tap: phones allow sound only then.
   const sound = () => (sounds.current ??= createSounds())
@@ -74,12 +75,7 @@ export default function RpgScreen() {
         <div className="rpg-choose"><h1>{ARRIVED.title}</h1><p>{ARRIVED.text}</p>{road && <p><b>{road.gold}</b> gold.</p>}<button className="rpg-again" onClick={back}>{ARRIVED.again}</button></div>
       )}
       <div className={`rpg-curtain ${shut ? 'shut' : ''}`} aria-hidden />
-      <div className="rpg-corner">
-        {scene.at !== 'choose' && scene.at !== 'arrived' && <button aria-label="Leave" onClick={back}>✕</button>}
-        <span />
-        <button aria-pressed={muted} aria-label="Mute" onClick={() => { sound().mute(!muted); setMuted(!muted) }}>{muted ? '♪̸' : '♪'}</button>
-        {fighting && <button aria-pressed={quick} aria-label="Twice the speed" onClick={() => setQuick(!quick)}>2×</button>}
-      </div>
+      <Corner sounds={sound} quick={quick} onLeave={scene.at === 'choose' || scene.at === 'arrived' ? undefined : back} onQuick={fighting ? () => setQuick(!quick) : undefined} />
     </div>
   )
 }

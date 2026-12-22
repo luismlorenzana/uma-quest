@@ -4,4 +4,5 @@ import type { Extension } from './contracts'
 export default {
   id: 'rpg',
   screens: [{ path: 'rpg', title: 'The road', load: () => import('./RpgScreen') }],
+  battle: { load: () => import('./StoryBattle'), fights: { opening: 'first.aldenmark' } },
 } satisfies Extension

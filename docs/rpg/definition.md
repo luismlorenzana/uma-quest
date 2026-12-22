@@ -571,6 +571,9 @@ Made for 844 × 390 and 667 × 375, both thumbs, notch on either side.
 
 ### The moments that need a sound
 
+> **Set aside for now** (the owner, 21 December 2026): no music or sound yet, so everything has to read without it. What follows is
+> the plan for when it comes back.
+
 The engine plays them and Stand-in Art makes them. "First" means the slice needs it. Where a moment is the same as the Farm's,
 it has the same name.
 
@@ -668,7 +671,7 @@ three weapon kinds. If the owner agrees with this page, the main session updates
 > **Built so far, 21 December 2026:** the first fight, then the Toll Road through to the third fight: a road you walk, foes you
 > can see and sneak up on, a pie, a hidden chest and a fire where the five meet. Real rules (`packages/domain/src/battle`) and
 > screens (`apps/web/src/rpg`). To play it: start `quest-web` and open http://localhost:5184/src/rpg/dev/. Add `?start=road` or
-> `?start=gate` to begin further in. It moves to `/next/rpg` when the engine session opens that route here. The talker, the
+> `?start=gate` to begin further in, or `?battle=opening` for the first fight as a story scene opens it. It moves to `/next/rpg` when the engine session opens that route here. The talker, the
 > town, the cellar and the boss come next.
 
 About twenty-five minutes at `/next/rpg`, on stand-in art, with the first released party's five. Names load from the private
