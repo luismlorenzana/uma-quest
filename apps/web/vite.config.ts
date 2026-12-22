@@ -1,6 +1,6 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
-import { join, relative, sep } from 'node:path'
+import { join, relative, resolve, sep } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { loadEnv, type Plugin } from 'vite'
@@ -48,6 +48,8 @@ function buildSizes(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
+  const privateRelease = mode === 'development' && existsSync(resolve(process.cwd(),
+    process.env.UMA_PLATFORM_GAME_RELEASES ?? '../../../uma-platform/content/authoring/ranker/game-releases', 'uma-quest/elarion/canon/index.json'))
   // A production build without the Firebase web config would run signed out and every API call would get a 401
   // (uma-rpg D42). Fail the build instead: apps/web/.env.production is committed.
   if (mode === 'production') {
@@ -122,7 +124,7 @@ export default defineConfig(({ mode }) => {
       dedupe: ['react', 'react-dom', 'react-router', 'motion'],
     },
     build: { target: 'es2022', manifest: true },
-    server: { port: 5184, strictPort: true, host: true, proxy: { '/api': 'http://localhost:8091' } },
+    server: { port: 5184, strictPort: true, host: privateRelease ? '127.0.0.1' : true, proxy: { '/api': 'http://127.0.0.1:8091' } },
     preview: { port: 5184 },
     // uma-kit goes through Vite in tests, so it shares this app's react-router instance (and its context).
     test: { environment: 'node', server: { deps: { inline: ['@luismlorenzana/uma-kit'] } } },
