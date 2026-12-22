@@ -9,7 +9,10 @@ export interface Extension {
   id: string
   screens?: NextScreen[]
   heroineTabs?: { id: string; title: string; load: Load<{ heroine: HeroineId }> }[]
+  /** Plays a scene's `battle` step. `fights` says which of this game's fights a story's word means (from uma-engine 0.3.1). */
+  battle?: { load: Load<StoryBattleProps>; fights?: Readonly<Record<string, string>> }
 }
+export interface StoryBattleProps { encounter: string; heroine?: HeroineId; onDone: (report: BattleReport) => void }
 
 /** What the RPG's screens ask of whoever is showing them. */
 export interface Host {

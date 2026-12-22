@@ -32,7 +32,7 @@ export interface Stage {
 }
 export interface Sounding { play(slot: SoundSlot): void; layers(n: number): void; hush(ms: number): void; music(slot: SoundSlot | undefined): void }
 
-export interface Pop { key: number; on: string; text: string; tone: 'plain' | 'weak' | 'big' | 'hurt' | 'heal' | 'word' }
+export interface Pop { key: number; on: string; text: string; tone: 'plain' | 'weak' | 'big' | 'hurt' | 'held' | 'heal' | 'word' }
 export interface Shown {
   /** The fight as far as it's been played: patched event by event while `busy`. */
   fight: Fight
@@ -244,7 +244,7 @@ export class Director {
     sound.play('effect/foe.blow'); sound.play(intent.move === 'trough' ? 'effect/splash' : guarded ? 'effect/guard.hit' : 'effect/hurt')
     if (next?.kind === 'hurt') {
       this.patch((f) => { const h = f.heroines.find((x) => x.id === next.id)!; h.hp = Math.max(0, h.hp - next.amount); if (heavy) Object.assign(mine(f), { raised: 0, aim: null }) })
-      this.show(next.id, String(next.amount), 'hurt')
+      this.show(next.id, guarded ? `Held it! ${next.amount}` : String(next.amount), guarded ? 'held' : 'hurt')
     }
     await moving
   }
