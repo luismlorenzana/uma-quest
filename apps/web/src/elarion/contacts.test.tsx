@@ -127,23 +127,23 @@ async function earnCourtship(at: Route) {
 }
 
 const booking = { kind: 'book-date', date: 'juniper', venue: 'river-inn' } as const
-const friendshipScene = { kind: 'chapter', id: 'juniper-friendship' } as const
+const archivedScene = { kind: 'chapter', id: 'juniper-archived-scene' } as const
 
-async function friendshipRoute(account: string) {
+async function withArchivedScene(account: string) {
   const source = contentSource()
   const maps = input.presentation!.maps!
   const campaign: typeof input = { ...input,
     presentation: { ...input.presentation,
-      maps: { ...maps, river: { ...maps.river!, chapters: { ...maps.river!.chapters, 'juniper-friendship': 'mill-green' } } } },
-    chapters: { ...input.chapters, 'juniper-friendship': { kind: 'scene', district: 'river', requires: ['river-field'],
-      scene: 'juniper-friendship', relationship: { kind: 'friendship', actor: 'juniper', anyOf: [
+      maps: { ...maps, river: { ...maps.river!, chapters: { ...maps.river!.chapters, 'juniper-archived-scene': 'mill-green' } } } },
+    chapters: { ...input.chapters, 'juniper-archived-scene': { kind: 'scene', district: 'river', requires: ['river-field'],
+      scene: 'juniper-archived-scene', relationship: { kind: 'friendship', actor: 'juniper', anyOf: [
         { contact: 'juniper', outcome: 'recruitment-declined' }, { contact: 'juniper', outcome: 'courtship-declined' },
       ] } } },
-    scenes: { ...input.scenes, 'juniper-friendship': { name: 'The trail stays open',
+    scenes: { ...input.scenes, 'juniper-archived-scene': { name: 'The trail stays open',
       steps: [{ speaker: 'juniper', text: 'Leave me a place by the fire when you come back.' }] } },
   }
-  source.select(source.stage('juniper-friendship-fixture', campaign))
-  return route(account, (await readSelectedCampaign(source.client))!)
+  source.select(source.stage('juniper-archived-scene-fixture', campaign))
+  return { at: await route(account, (await readSelectedCampaign(source.client))!), campaignInput: campaign }
 }
 
 describe('Juniper of Alder Ford from the Elarion picker', () => {
@@ -369,10 +369,10 @@ describe('Juniper of Alder Ford from the Elarion picker', () => {
   })
 
   it('retains a decline without recruitment or a second offer', async () => {
-    const at = await friendshipRoute('juniper-decline-recruitment')
+    const { at, campaignInput } = await withArchivedScene('juniper-decline-recruitment')
     await finishIntro(at)
     await leadToRecruitment(at)
-    await at.reject(friendshipScene)
+    await at.reject(archivedScene)
     await at.twice({ kind: 'contact-decision', accept: false })
     await at.reopen()
     await at.reject(contact('recruitment'))
@@ -383,30 +383,27 @@ describe('Juniper of Alder Ford from the Elarion picker', () => {
     expect(districtRoster(input, at.campaign, 'river').map(actor => actor.id)).not.toContain('juniper')
     expect(contactJournal(input, at.campaign).at(-1)?.record.outcome).toBe('declined')
     expect(card(at.campaign)).toContain('Recruitment declined')
+    const map = renderToStaticMarkup(<DistrictMapView input={campaignInput} campaign={at.campaign}
+      position={campaignPosition(campaignInput, at.campaign)} initialSelection="mill-green" send={noAction} openVenue={noAction} />)
+    expect(map).toContain('Mill Green')
+    expect(map).not.toContain('The trail stays open')
     expect(contactVisits(input, at.campaign, 'juniper').map(visit => visit.id)).toEqual(['revisit'])
-    await at.act(friendshipScene)
-    await at.reopen()
-    await at.twice({ kind: 'next' })
-    await at.reject(friendshipScene)
-    expect(at.profile.receipts.filter(receipt => receipt.kind === 'relationship')).toEqual([
-      expect.objectContaining({ chapter: friendshipScene.id, actor: 'juniper', episode: 'friendship', ref: at.profile.ref }),
-    ])
-    expect(at.campaign.sister?.bonds).toEqual({})
+    await at.reject(archivedScene)
+    expect(at.profile.receipts.filter(receipt => receipt.kind === 'relationship')).toEqual([])
     expect(contactVisits(input, at.campaign, 'juniper').map(visit => visit.id)).toEqual(['revisit'])
     expect(at.campaign.sister?.bonds).toEqual({})
   })
 
   it('preserves formation eligibility when the player declines courtship', async () => {
-    const at = await friendshipRoute('juniper-decline-courtship')
+    const { at } = await withArchivedScene('juniper-decline-courtship')
     await finishIntro(at)
     await leadToRecruitment(at)
     await at.act({ kind: 'contact-decision', accept: true })
     await earnCourtship(at)
-    await at.reject(friendshipScene)
+    await at.reject(archivedScene)
     await at.twice({ kind: 'contact-decision', accept: false })
     await at.reopen()
-    await at.act(friendshipScene)
-    await at.act({ kind: 'next' })
+    await at.reject(archivedScene)
     await at.reject(contact('courtship'))
     expect(card(at.campaign)).toContain('Courtship declined')
     await at.act({ kind: 'next-rest' })

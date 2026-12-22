@@ -17,8 +17,6 @@ type Props = {
   onSelect?: (place: string) => void
 }
 
-const episodeNames = { ending: 'Personal ending', friendship: 'Friendship', followup: 'Relationship' } as const
-
 export function DistrictMapView({ input, campaign, position, evidence, send, openVenue, openDates, resumeBattle, initialSelection, onSelect }: Props) {
   const { district, place, map } = position
   const backdrop = map.backdrop && input.presentation?.files?.[map.backdrop]
@@ -96,7 +94,7 @@ export function DistrictMapView({ input, campaign, position, evidence, send, ope
         return <button key={route.id} type="button" className="e-button e-card e-map-action"
           disabled={route.status !== 'ready' || adventureBlocked} onClick={() => send({ kind: 'chapter', id: route.id })}>
           <strong>{route.name}</strong>
-          {episode ? <span>{episode.kind === 'rank' ? 'Rank ' + episode.rank : episodeNames[episode.kind]}</span>
+          {episode ? <span>{episode.kind === 'rank' ? 'Rank ' + episode.rank : episode.kind === 'ending' ? 'Personal ending' : 'Relationship'}</span>
             : kingdomOf(input)?.routes[route.id]?.location && <span>{kingdomOf(input)?.routes[route.id]?.location}</span>}
           <span>{route.status === 'locked' ? 'Locked' : route.status === 'complete' ? 'Completed'
             : route.status === 'active' ? 'In progress' : route.shared ? 'Shared departure' : 'Available'}</span>
