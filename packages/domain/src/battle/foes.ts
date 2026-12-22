@@ -1,5 +1,5 @@
 // How each foe thinks: what she means to do this round, shown before she does it.
-import { DOOR, ROAD } from './encounters'
+import { CELLAR, DOOR, ROAD } from './encounters'
 import { roll, up } from './run'
 import type { Fight, Foe, Heroine, Intent } from './types'
 
@@ -22,5 +22,6 @@ const THINK: Readonly<Record<Foe['look'], (s: Fight, f: Foe) => Intent>> = {
     if (f.raised) return { move: 'barrel', target: s.heroines.find((h) => h.id === f.aim && up(h))?.id ?? pick(s).id, power: ROAD.five.sergeant.barrel }
     return s.round % 3 === 1 ? { move: 'heave', target: pick(s).id } : { move: 'swing', target: pick(s).id, power: 1 }
   },
+  brewer: (s, f) => (f.raised ? { move: 'eel', power: CELLAR.eel.power } : s.round % 3 === 1 ? { move: 'fish' } : { move: 'swing', target: pick(s).id, power: 1 }),
 }
 export const think = (s: Fight, f: Foe): Intent => THINK[f.look](s, f)

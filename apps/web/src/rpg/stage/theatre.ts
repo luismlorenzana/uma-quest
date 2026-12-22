@@ -134,6 +134,8 @@ export abstract class Theatre {
   protected freeze(ms: number): void { if (!this.options.still) this.frozen = Math.max(this.frozen, ms) }
   protected shake(much: number): void { this.shaking = Math.max(this.shaking, much) }
   protected grey(on: boolean): void { const { post } = this.set.light; Object.assign(this.look.look, on ? { saturation: 0.08, contrast: 1.5 } : { saturation: post.saturation, contrast: post.contrast }); this.look.post.set(this.look.look) }
+  /** What the lens is sharp at, in metres from it. */
+  protected sharpAt(metres: number): void { Object.assign(this.look.look, { focus: metres }); this.look.post.set(this.look.look) }
   protected light(at: Vector3, colour: string, strength: number): void { this.flash.color.set(colour); this.flash.position.copy(at).setZ(at.z + 0.8); void this.tween(240, (k) => { this.flash.intensity = strength * (1 - k) }) }
 
   protected add(id: string, atlas: FigureAtlas<string>, home: Vector3, height: number): Actor {

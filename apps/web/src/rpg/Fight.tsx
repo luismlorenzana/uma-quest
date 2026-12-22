@@ -1,7 +1,7 @@
 // The battle screen: the stage, and over it the turn ribbon, the narrator, the foes' marks, the cards and her commands. Made for
 // 844 × 390 and 667 × 375, both thumbs, held either way.
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
-import { advise, encounterOf, FOCUS, kindsOf, leadKind, otherKind, prepare, result, SKILLS, type BattleOrder, type BattleReport, type Fight as FightState, type Foe, type Kind, type Move, type SkillId } from '@quest/domain/battle'
+import { handsOf, counts, advise, encounterOf, FOCUS, kindsOf, prepare, result, SKILLS, type BattleReport, type Fight as FightState, type Foe, type Kind, type Move, type SkillId, type QuestOrder } from '@quest/domain/battle'
 import { useHost } from './contracts'
 import { Director, herTurn } from './director'
 import { Mark } from './marks'
@@ -15,7 +15,7 @@ export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matche
 export const loud = (line: string): ReactNode[] => line.split('*').map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part))
 
 export interface FightProps {
-  order: BattleOrder
+  order: QuestOrder
   script: ScriptId
   place: Place
   /** How many times they've lost this fight. */
@@ -24,7 +24,7 @@ export interface FightProps {
   quick: boolean
   /** What the button says after a win; each fight on the road has its own. */
   goOn?: string
-  onEnd(report: BattleReport): void
+  onEnd(report: BattleReport, fight: FightState): void
   onAgain(): void
   onDone(): void
 }
@@ -83,7 +83,7 @@ function Overlay({ director, script, mark, sounds, losses, goOn, onEnd, onAgain,
   const her = herTurn(shown), crowd = fight.heroines.length > 1, everyone = [...fight.heroines, ...fight.foes]
   const faces = useMemo(() => Object.fromEntries([...fight.heroines.map((h) => [h.id, faceOf(heroineAtlas(h.way), HEROINE_HEIGHT(h.way))]), ...fight.foes.map((f) => [f.id, faceOf(foeAtlas(f.id), foeHeight(f.id))])]) as Record<string, string>, [fight.order]) // eslint-disable-line react-hooks/exhaustive-deps
   const report = busy ? null : result(fight)
-  useEffect(() => { if (report) onEnd(report) }, [report?.won]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (report) onEnd(report, fight) }, [report?.won]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setMenu(null) }, [her?.id, busy])
 
   const standing = fight.foes.filter((f) => f.hp > 0), aim = standing.find((f) => f.id === aimed) ?? standing.find((f) => f.broken) ?? standing[0]
@@ -121,14 +121,14 @@ function Overlay({ director, script, mark, sounds, losses, goOn, onEnd, onAgain,
           <div ref={mark(`${foe.id}:foot`)} className="rf-at">
             <div className={`rf-plate ${crowd ? 'crowd' : ''} ${her && aim === foe && standing.length > 1 ? 'aimed' : ''}`} aria-label={foe.broken ? 'Broken' : `Shield ${foe.shield}`}>
               <Bar value={foe.hp} of={foe.maxHp} className="foe" />
-              <div><b className={foe.broken ? 'broken' : ''}>{foe.broken ? (crowd ? 'BROKE' : 'BROKEN') : foe.shield}</b>{!(crowd && foe.broken) && foe.weak.map((k, i) => <i key={i} title={foe.known.includes(k) ? k : 'Not found yet'}>{foe.known.includes(k) ? <Mark kind={k} size={crowd ? 12 : 14} /> : '?'}</i>)}</div>
+              <div><b className={foe.broken ? 'broken' : ''}>{foe.broken ? (crowd ? 'BROKE' : 'BROKEN') : foe.shield}</b>{!(crowd && foe.broken) && foe.weak.map((k, i) => <i key={i} title={foe.known.includes(k) ? k : 'Not found yet'}>{foe.known.includes(k) ? <Mark kind={k} size={crowd ? 12 : 14} /> : '?'}</i>)}{foe.soaked && <Drop />}</div>
             </div>
           </div>
         </Fragment>
       ))}
       {everyone.map(({ id }) => <div key={id} ref={mark(`${id}:pop`)} className="rf-at">{shown.pops.filter((p) => p.on === id).map((p) => <span key={p.key} className={`rf-pop ${p.tone} ${crowd ? 'crowd' : ''}`} style={{ left: `${((p.key * 37) % 60) - 30}px`, top: `${-((p.key % 3) * 22)}px` }}>{p.text}</span>)}</div>)}
 
-      <div className={`rf-cards ${crowd ? 'crowd' : ''}`} style={{ '--n': fight.heroines.length } as CSSProperties}>
+      <div className={`rf-cards ${crowd ? 'crowd' : ''} ${fight.heroines.some((h) => h.sash) ? 'tight' : ''}`} style={{ '--n': fight.heroines.length } as CSSProperties}>
         {fight.heroines.map((h) => {
           const mine = her?.id === h.id, named = fight.foes.some((f) => f.hp > 0 && f.aim === h.id)
           return (
@@ -139,6 +139,7 @@ function Overlay({ director, script, mark, sounds, losses, goOn, onEnd, onAgain,
               {can('skill') && <Bar value={h.sp} of={h.maxSp} className="sp" />}
               {fight.crown && <span className="rf-pips">{Array.from({ length: FOCUS.max }, (_, n) => <i key={n} className={`${n < h.focus ? 'on' : ''} ${mine && n < h.focus && n >= h.focus - spend ? 'use' : ''}`} />)}</span>}
               {(named || h.guard || h.dares > 0 || h.might > 0) && h.hp > 0 && <u className={named ? 'named' : ''}>{named ? 'barrel' : h.dares ? 'daring' : h.guard ? 'guard' : 'Might'}</u>}
+              {h.soaked && h.hp > 0 && <Drop />}
             </button>
           )
         })}
@@ -147,7 +148,7 @@ function Overlay({ director, script, mark, sounds, losses, goOn, onEnd, onAgain,
       {her && !report && (
         <div className={`rf-commands ${crowd ? 'crowd' : ''}`}>
           {menu === 'skills' && (
-            <div className="rf-skills">
+            <div className={`rf-skills ${her.skills.length > 3 ? 'many' : ''}`}>
               {her.skills.map((id) => {
                 const k = SKILLS[id], glows = tip?.do === 'skill' && tip.skill === id
                 return <Command key={id} disabled={her.sp < k.sp} most={Math.min(FOCUS.spend, her.focus)} spend={spend} onSlide={choose} onGo={(n) => { setFocus(n); use(id, n) }} className={`skill ${glows ? 'tip' : ''}`}><b>{k.name}{kindsOf(id, her).map((x) => <Mark key={x} kind={x} size={13} />)}</b><small>{k.text}</small><em>{k.sp}</em></Command>
@@ -156,9 +157,9 @@ function Overlay({ director, script, mark, sounds, losses, goOn, onEnd, onAgain,
           )}
           {picking && <p className="rf-hint">{SKILLS[picking].name}: tap a friend</p>}
           {fight.crown && !picking && <button className={`rf-focus ${tip && 'focus' in tip && tip.focus > spend ? 'tip' : ''}`} aria-label={`Focus to spend: ${spend}`} onClick={() => choose(spend >= Math.min(FOCUS.spend, her.focus) ? 0 : spend + 1)}>Focus {spend ? `+${spend}` : 0}</button>}
-          {[leadKind(her), otherKind(her)].map((kind) => (
+          {handsOf(her).map((kind) => (
             <Command key={kind} most={Math.min(FOCUS.spend, her.focus)} spend={spend} onSlide={choose} onGo={(n) => attack(kind, n)}
-              className={`${aim?.known.includes(kind) ? 'good' : ''} ${tip?.do === 'attack' && tip.kind === kind ? 'tip' : ''}`}><Mark kind={kind} size={22} /><small>{kind}</small></Command>
+              className={`${aim && counts(aim, kind) ? 'good' : ''} ${tip?.do === 'attack' && tip.kind === kind ? 'tip' : ''}`}><Mark kind={kind} size={22} /><small>{kind}</small></Command>
           ))}
           {can('skill') && <Command most={0} spend={0} onSlide={() => {}} onGo={() => setMenu(menu ? null : 'skills')} className={`word ${tip?.do === 'skill' ? 'tip' : ''} ${menu ? 'open' : ''}`}>{picking ? 'Back' : 'Skills'}</Command>}
           {can('guard') && <Command most={0} spend={0} onSlide={() => {}} onGo={() => act({ do: 'guard' })} className={`word ${tip?.do === 'guard' ? 'tip' : ''}`}>Guard</Command>}
@@ -174,9 +175,12 @@ function Intends({ foe, faces, name, crowd }: { foe: Foe; faces: Record<string, 
   if (foe.eating && !foe.broken) return <span className="rf-intent">Busy with pie</span>
   const { intent } = foe
   if (!intent || foe.broken) return null
-  const words = { shove: 'A shove', lift: 'Going for the water trough', hold: 'Lands next round', trough: 'The water trough!', swing: crowd ? '' : 'A swing', heave: 'Barrel, next round', barrel: 'Barrel!' }[intent.move]
+  const words = { shove: 'A shove', lift: 'Going for the water trough', hold: 'Lands next round', trough: 'The water trough!', swing: crowd ? '' : 'A swing', heave: 'Barrel, next round', barrel: 'Barrel!', fish: 'The eel, next round', eel: 'The eel: everybody' }[intent.move]
   return <span className={`rf-intent ${intent.move === 'shove' || intent.move === 'swing' ? '' : 'hot'}`}>{words}{'target' in intent && <img src={faces[intent.target]} alt={`at ${name(intent.target)}`} />}</span>
 }
+
+/** Soaked: the next ice or lightning counts. */
+const Drop = () => <svg className="rf-drop" viewBox="0 0 12 16" width="13" height="17" role="img" aria-label="Soaked"><path d="M6 .8C8 4.6 11 7.4 11 10.6a5 5 0 01-10 0C1 7.4 4 4.6 6 .8z" fill="#ffc04a" stroke="#2a1607" strokeWidth="1.2" /><path d="M3.4 10.4c0 1.6.9 2.7 2.2 3" fill="none" stroke="#fff3cf" strokeWidth="1.3" /></svg>
 
 const Bar = ({ value, of, className = '' }: { value: number; of: number; className?: string }) => <span className={`rf-bar ${className}`}><i style={{ width: `${(100 * value) / of}%` }} /></span>
 
@@ -201,12 +205,12 @@ function Command({ most, spend, onSlide, onGo, className = '', disabled = false,
 }
 
 function End({ fight, script, won, goOn, onAgain, onDone }: { fight: FightState; script: ScriptId; won: boolean; goOn?: string | undefined; onAgain(): void; onDone(): void }) {
-  const words = ENDINGS[script], hint = script === 'street' ? (fight.foes[0]!.known.length ? HINTS.focus : HINTS.weakness) : script === 'hands' ? HINTS.together : HINTS.skills
+  const words = ENDINGS[script], hint = script === 'street' ? (fight.foes[0]!.known.length ? HINTS.focus : HINTS.weakness) : script === 'hands' ? HINTS.together : script === 'bout' ? HINTS.barrel : script === 'shift' ? HINTS.water : script === 'nap' ? HINTS.nap : script === 'eel' ? HINTS.eel : HINTS.skills
   return (
     <div className="rf-end">
       <div role="dialog" aria-label={won ? words.won : words.lost}>
         <h2>{won ? (script === 'street' && !fight.moments.some((m) => m.kind === 'stopped-it-in-time') ? 'Won' : words.won) : words.lost}</h2>
-        <p>{won ? `Round ${fight.round}. ${words.wonText}` : words.lostText}</p>
+        <p>{loud(won ? `Round ${fight.round}. ${words.wonText}` : words.lostText)}</p>
         {!won && <p className="hint">{loud(hint)}</p>}
         <div>{won ? <button className="main" onClick={onDone}>{goOn ?? words.on}</button> : <button className="main" onClick={onAgain}>Again, right now</button>}</div>
       </div>
