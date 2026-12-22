@@ -14,10 +14,12 @@
   "dependencies": {
     "@luismlorenzana/uma-art": "2.28.0",
     "@luismlorenzana/uma-data": "1.11.0",
-    "@luismlorenzana/uma-engine": "0.2.0",
+    "@luismlorenzana/uma-engine": "0.3.1",
     "@luismlorenzana/uma-kit": "0.18.0",
+    "@luismlorenzana/uma-life": "0.5.1",
     "@luismlorenzana/uma-stage": "0.3.0",
     "@luismlorenzana/uma-stage-dialogue": "npm:@luismlorenzana/uma-stage@0.10.0",
+    "@luismlorenzana/uma-stand-in-art": "0.2.1",
     "@quest/domain": "workspace:*",
     "dexie": "^4.4.7",
     "firebase": "^12.19.0",
