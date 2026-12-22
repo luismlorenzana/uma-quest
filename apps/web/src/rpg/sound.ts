@@ -1,6 +1,11 @@
 // Stand-in music and effects, made with oscillators until Stand-in Art's files land. It answers to the names in
 // docs/rpg/definition.md ("The moments that need a sound"), in uma-engine's slot form, so the engine's player can take over
 // without a word changing here. Chimes are G major pentatonic and fights are E minor: the same five notes.
+//
+// Sound is off: the owner set it aside on 21 December 2026, to come back to. SOUND_ON is the one switch. While it's off nothing is
+// made, nothing plays and there's no mute button, so every moment has to read without it.
+export const SOUND_ON: boolean = false
+
 export type SoundSlot = `${'music' | 'place' | 'effect' | 'ui'}/${string}`
 export interface Sounds {
   play(slot: SoundSlot): void
@@ -57,7 +62,10 @@ const TUNES: Readonly<Record<string, Tune>> = {
 }
 const ONCE = new Set(['music/won', 'music/lost'])
 
-export function createSounds(): Sounds {
+const SILENT: Sounds = { play() {}, music() {}, layers() {}, hush() {}, mute() {}, close() {} }
+
+export function createSounds(on = SOUND_ON): Sounds {
+  if (!on) return SILENT
   let ctx: AudioContext | undefined, music: GainNode | undefined, effects: GainNode | undefined, hiss: AudioBuffer | undefined
   let muted = false, tune: Tune | undefined, name: SoundSlot | undefined, layer = 1, at = 0, step = 0, timer = 0, closed = false
 

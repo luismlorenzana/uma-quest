@@ -22,12 +22,14 @@ export interface FightProps {
   losses: number
   sounds: Sounds
   quick: boolean
+  /** What the button says after a win; each fight on the road has its own. */
+  goOn?: string
   onEnd(report: BattleReport): void
   onAgain(): void
   onDone(): void
 }
 
-export default function Fight({ order, script, place, losses, sounds, quick, onEnd, onAgain, onDone }: FightProps) {
+export default function Fight({ order, script, place, losses, sounds, quick, goOn, onEnd, onAgain, onDone }: FightProps) {
   const host = useHost()
   const street = useRef<HTMLDivElement>(null), stage = useRef<FightStage | null>(null), marks = useRef(new Map<string, HTMLElement>())
   const [director, setDirector] = useState<Director | null>(null)
@@ -67,14 +69,14 @@ export default function Fight({ order, script, place, losses, sounds, quick, onE
     <div className="rf">
       <div ref={street} className="rf-street" />
       {broken && <p className="rf-sorry">This device can’t draw the fight. It needs WebGL.</p>}
-      {director && <Overlay director={director} script={script} mark={mark} sounds={sounds} losses={losses} onEnd={onEnd} onAgain={onAgain} onDone={onDone} />}
+      {director && <Overlay director={director} script={script} mark={mark} sounds={sounds} losses={losses} {...(goOn && { goOn })} onEnd={onEnd} onAgain={onAgain} onDone={onDone} />}
     </div>
   )
 }
 
-interface OverlayProps extends Pick<FightProps, 'script' | 'sounds' | 'losses' | 'onEnd' | 'onAgain' | 'onDone'> { director: Director; mark: (key: string) => (el: HTMLElement | null) => void }
+interface OverlayProps extends Pick<FightProps, 'script' | 'sounds' | 'losses' | 'goOn' | 'onEnd' | 'onAgain' | 'onDone'> { director: Director; mark: (key: string) => (el: HTMLElement | null) => void }
 
-function Overlay({ director, script, mark, sounds, losses, onEnd, onAgain, onDone }: OverlayProps) {
+function Overlay({ director, script, mark, sounds, losses, goOn, onEnd, onAgain, onDone }: OverlayProps) {
   const { name } = useHost()
   const shown = useSyncExternalStore(director.subscribe, director.snapshot), { fight, busy } = shown
   const [focus, setFocus] = useState(0), [aimed, setAimed] = useState<string | null>(null), [menu, setMenu] = useState<'skills' | SkillId | null>(null)
@@ -162,7 +164,7 @@ function Overlay({ director, script, mark, sounds, losses, onEnd, onAgain, onDon
           {can('guard') && <Command most={0} spend={0} onSlide={() => {}} onGo={() => act({ do: 'guard' })} className={`word ${tip?.do === 'guard' ? 'tip' : ''}`}>Guard</Command>}
         </div>
       )}
-      {report && <End fight={fight} script={script} won={report.won} onAgain={onAgain} onDone={onDone} />}
+      {report && <End fight={fight} script={script} won={report.won} goOn={goOn} onAgain={onAgain} onDone={onDone} />}
     </>
   )
 }
@@ -198,7 +200,7 @@ function Command({ most, spend, onSlide, onGo, className = '', disabled = false,
   )
 }
 
-function End({ fight, script, won, onAgain, onDone }: { fight: FightState; script: ScriptId; won: boolean; onAgain(): void; onDone(): void }) {
+function End({ fight, script, won, goOn, onAgain, onDone }: { fight: FightState; script: ScriptId; won: boolean; goOn?: string | undefined; onAgain(): void; onDone(): void }) {
   const words = ENDINGS[script], hint = script === 'street' ? (fight.foes[0]!.known.length ? HINTS.focus : HINTS.weakness) : script === 'hands' ? HINTS.together : HINTS.skills
   return (
     <div className="rf-end">
@@ -206,7 +208,7 @@ function End({ fight, script, won, onAgain, onDone }: { fight: FightState; scrip
         <h2>{won ? (script === 'street' && !fight.moments.some((m) => m.kind === 'stopped-it-in-time') ? 'Won' : words.won) : words.lost}</h2>
         <p>{won ? `Round ${fight.round}. ${words.wonText}` : words.lostText}</p>
         {!won && <p className="hint">{loud(hint)}</p>}
-        <div>{won ? <button className="main" onClick={onDone}>{words.on}</button> : <button className="main" onClick={onAgain}>Again, right now</button>}</div>
+        <div>{won ? <button className="main" onClick={onDone}>{goOn ?? words.on}</button> : <button className="main" onClick={onAgain}>Again, right now</button>}</div>
       </div>
     </div>
   )

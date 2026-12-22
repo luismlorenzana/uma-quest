@@ -5,7 +5,17 @@ import { HostProvider, useHost } from '../contracts'
 import extension from '../next'
 
 const Screen = lazy(extension.screens[0]!.load)
+const StoryBattle = lazy(extension.battle.load)
 const px = (s: string) => Number.parseFloat(s) || 0
+
+/** `?battle=opening&heroine=anyone` opens a fight the way a story scene does. */
+function Shown() {
+  const asked = new URLSearchParams(location.search), word = asked.get('battle'), [done, setDone] = useState('')
+  if (!word) return <Screen />
+  if (done) return <pre id="report" style={{ color: '#fbefd6', padding: 20 }}>{done}</pre>
+  const { fights } = extension.battle
+  return <StoryBattle encounter={(fights as Record<string, string>)[word] ?? word} heroine={asked.get('heroine') ?? 'anyone'} onDone={(r) => setDone((was) => was + JSON.stringify(r))} />
+}
 
 /** `?start=road` or `?start=gate` opens further in, to look at one piece without playing up to it. */
 function Start({ children }: { children: ReactNode }) {
@@ -36,4 +46,4 @@ function Frame({ children }: { children: ReactNode }) {
 }
 
 document.body.style.cssText = 'margin:0;background:#20140f;overflow:hidden;overscroll-behavior:none'
-createRoot(document.getElementById('root')!).render(<StrictMode><Start><Frame><Suspense fallback={null}><Screen /></Suspense></Frame></Start></StrictMode>)
+createRoot(document.getElementById('root')!).render(<StrictMode><Start><Frame><Suspense fallback={null}><Shown /></Suspense></Frame></Start></StrictMode>)
