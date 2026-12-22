@@ -20,6 +20,7 @@ import { FarmCheckController, httpPost, metadataToken, POSTER, TOKEN_SOURCE } fr
 // ignored `content/` folder in dev; only the index and hash-named sets and pages are served.
 // Concord's story pack and Elarion's independently selected, hash-named campaign releases.
 export const PACK_ALLOW = [
+  'elarion/canon-roster-v2.json',
   'traveler-keys/index.json', /traveler-keys\/(sets|pages|stills)\/[a-z0-9-]+\.[a-f0-9]{16}\.(json|webp)/,
   CONCORD_ART_INDEX, CONCORD_ART_FILE, CONCORD_WALKING_FILE, QUEST_WARDROBE_INDEX,
   ELARION_CANON_POINTER, 'elarion/index.json', /elarion\/releases\/[a-z][a-z0-9-]{0,63}\.[a-f0-9]{64}\.json/,

@@ -242,7 +242,7 @@ export function Expedition({ session, update }: { session: ExpeditionSession; up
           open={id => send({ kind: 'chapter', id })} openMap={() => setPage('map')}
           refresh={() => refreshEvidence(n => n + 1)} refreshing={refreshing} />
         : page === 'map' ? map()
-        : page === 'party' ? <HeroinesView {...panel} district={position.district} selected={selectedHeroine}
+        : page === 'party' ? <HeroinesView {...panel} {...(session.release.canonRoster && { canonRoster: session.release.canonRoster })} district={position.district} selected={selectedHeroine}
           select={selectHeroine} openChapter={id => send({ kind: 'chapter', id })} openDates={openCalendar} />
         : campaign.sister && (campaign.phase === 'chapters' || campaign.phase === 'complete') ? <>
           {map()}
