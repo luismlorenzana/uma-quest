@@ -61,7 +61,6 @@ same ids.
 | Id | Call |
 |---|---|
 | SC1 | **The story is per Uma, not per outfit:** 100 stories, each Uma with one outfit in the ten tiers; her tier and batch are that outfit's. Her outfits outside the tiers are listed on her card |
-| SC2 | **The cast comes from the live Ranker:** a read-only pull of its plan and profiles (`gs://uma-platform-content/ranker/`, scoped to `CLOUDSDK_ACTIVE_CONFIG_NAME=default` and the `uma-rpg` project, as `pnpm ranker:pull` does) builds a new private pack `ranker-<date>` with every cast outfit's face and art (from GameTora, as the SS import does) and the sisters' profiles, and records the Ranker's board revision. The 100 bosses of the `ss-2026-11-09` pack carry over until the boss approach is decided. A new Ranker pass is a new pull |
 | SC3 | **Placeholders, the first layer** below skeleton: every section of a bundle is present and marked to write (logline, bible, five chapters on the tournament shape, bosses "to be decided"), so the sandbox renders all 100 in full. The boss checks (SB3–SB5) don't apply to a placeholder |
 | SC4 | **Batches are the tiers.** The Stories page groups the 100 by batch, T1 to T10, with filters for batch, tag and circle. The twenty written stories are kept as they are and picked up when their batch comes |
 

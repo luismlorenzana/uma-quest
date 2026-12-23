@@ -18,7 +18,7 @@ for (const id of await readdir(join(stories, 'packs')).catch(() => [])) {
 }
 packs.sort((a, b) => String(b.exportedAt).localeCompare(String(a.exportedAt)))
 const pack = (process.env.UMA_STORY_PACK && packs.find((p) => p.id === process.env.UMA_STORY_PACK)) || packs[0]
-if (!pack) throw new Error('No pack yet: run import-ranker.mjs first.')
+if (!pack) throw new Error('No story pack is installed. Install the current canon handoff first.')
 
 const folder = join(stories, 'bundles')
 await mkdir(folder, { recursive: true })

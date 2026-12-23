@@ -83,7 +83,7 @@ A batch's skeletons come first because the boss matching is one puzzle: each SS 
 in every story, and the themes spread. At ~10,000 words and five chapters of 20–40 minutes, a solo story runs about
 three hours; twenty are about sixty.
 
-## The sandbox as built (SB1, SB2, SB13, SB14)
+## The sandbox as built (SB1, SB2, SB13)
 
 | Page | What it shows |
 |---|---|
@@ -195,7 +195,7 @@ shape.
 | Id | Call |
 |---|---|
 | SB1 | **The Story Sandbox is a local page in uma-quest,** `tools/story-sandbox/`, run with `pnpm stories` at http://127.0.0.1:4320: no dependencies, loopback only, code in git with no names; everything it shows is in the ignored `content/stories/` |
-| SB2 | **The cast is a private pack:** each character's face and art downloaded once and checked, and a short public profile. `pnpm stories:import-ranker` builds it from the Uma Ranker (SB26); `pnpm stories:import <export>` builds one from a Studio tier export (zip or folder), the boards as they were. A new import makes a new pack; the newest is shown |
+| SB2 | **The cast comes from the shared canon roster.** The Sandbox reads neutral names and soul IDs alongside the local story files. |
 | SB3 | **A story is a bundle:** one hero and five bosses, one from each boss board, the last from the finale board (Azur Lane); one file a hero, `content/stories/bundles/<heroId>.json` (a sister's id is `s<outfitId>`) |
 | SB4 | **While a tier has as many bosses on each board as heroes (SS: 20 each), each boss is in exactly one story;** the sandbox checks it across bundles. When the cast grows past that, the rule is one story a boss per tier, and a boss may come back in another story through a link |
 | SB5 | **The finale is the most personal tie,** and it is at the rim: every band-5 town is on the rim and the Admiralties ride the sea beyond it |
@@ -207,7 +207,6 @@ shape.
 | SB11 | **The script format gains eight sandbox-first steps** (title, narrate, thought, flashback, letter, choice, boss, stage) beside the game's seven; the game adopts the ones the owner likes in a later packet, `title`, `narrate` and `boss` first |
 | SB12 | **Three story modes:** solo, dual and party, with six first proposals drawn from real races |
 | SB13 | **The owner's read is saved in the sandbox:** each story's Review tab writes a status (liked, rework, question) and a note to `content/stories/reviews.json`, which the next writing session reads first |
-| SB14 | **Images and profiles are private research copies:** downloaded from the public sources the export names, plus GameTora and the Azur Lane wiki for the two boards that have none, kept in the ignored folder, never in git or uma-art, and never shipped in the game from there |
 | SB15 | **This feeds [Q40](../tasks/Q40-careers.md) (careers):** with the SS boards, a career is exactly five boss-board bosses, one from each board ("five, one a power"). Tales are an optional shape (`tale`), and wave 1's private bibles stand until the owner picks between them and the bundle format |
 | SB16 | **The outline layer is checked, and the stories share the world evenly**: at outline and up, chapter N is in a band-N town, chapter 1 in her Way's first town, each chapter has the boss placed in it, a career beat from her real record and three to six beats, and every crossing is checked against its race. Across the stories, no town hosts more than four stories' chapters (`TOWN_LIMIT`), and once every road is drawn, every regional town hosts at least one: with twenty stories, exactly four a town. A race two heroes really shared is run in one town in both stories |
 | SB17 | **The world has no horse racing, and no horses**: the Umas are the knights. Every race of the real careers is a tournament under its real name, the G1s above all; in the world they are old-tongue names nobody translates |
@@ -219,7 +218,6 @@ shape.
 | SB23 | **The world pack feeds the game** once the owner approves it: town and dungeon names and descriptions go into the game's data with their ids unchanged, and the tourneys into the towns' notice boards. Until then the names stay private, and the docs name towns by id |
 | SB24 | **The racing drafts are archived, not deleted** (`content/stories/archive/2026-11-10-racing/`), and each story is rewritten on the tournament shape, wave 1 first, scenes after its new outline is read. While both shapes exist, each is spread over the towns on its own (SB16) |
 | SB25 | **The placeholder layer** (story-cast's SC3): `placeholder` is the first status, below skeleton. Every section is present and empty (title, theme, tone, tale, logline, premise, the ten bible fields, five chapters on the tournament shape, links, crossings, extras, scenes), the bosses to be decided; it needs only its hero and its sections, and the boss, theme and outline checks start when it becomes a skeleton. `pnpm stories:placeholders` writes one for every Uma without a bundle and never replaces one |
-| SB26 | **The cast comes from the Uma Ranker** (story-cast's SC1, SC2): `pnpm stories:import-ranker` reads uma-platform's local mirror of the Ranker and builds `packs/ranker-<date>/`: the Umas of the ten tiers, sisters as themselves (`s<outfitId>`), each with her tier, batch, place, other outfits and a sister's profile; faces from master data's per-outfit faces, art from GameTora; the bosses carried over unchanged until the boss approach is decided. A new Ranker pass is a new pull and a new import |
 | SB27 | **The Stories page is by batch** (story-cast's SC4): T1 to T10 in the Ranker's order, each card with its tier and place; filters for batch, status, story type, Way and tag (circle comes with Q59); written stories and placeholders counted apart |
 
 | SB28 | **The three tag sets** (story-cast's SC5–SC10): `content/stories/tags.json` holds the vocabularies with their mappings and each Uma's class, personality and story type with a reason; the sandbox checks it, shows the tags on cards and stories, and lists them on the Tags page with the Umas under each |

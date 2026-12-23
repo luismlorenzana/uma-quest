@@ -1,7 +1,6 @@
 # AGENTS.md — guide for AI coding agents
 
-uma-quest is a personal, never-distributed HD-2D travelers RPG inspired by *Umamusume: Pretty Derby*, played on the
-owner's iPhone as a Home Screen web app, in landscape. Read this before changing anything.
+uma-quest is a personal HD-2D travelers RPG, played on the owner's iPhone as a landscape Home Screen app. Read this before changing anything.
 
 ## Read first
 
