@@ -35,7 +35,7 @@ pipeline that adds the rest (Q39) is built on something proven.
 - The owner's private enemy study in uma-platform's ignored `content/authoring/` (2026-11-06, rounds 1–7): the method
   (image generation for the composition, a local edit model for corrections), its display targets, its costume rules,
   its review boards. Its 30 drafted characters may be picked, but nothing here requires them.
-- The owner's tier boards: uma-platform's [tiers.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/authoring/tiers.md)
+- The owner's tier boards, now in their own private repo
   (TS1–TS14; TA4 is this packet's) and the private `content/authoring/tiers/plan.json` it writes: the enemy boards
   (seven boss boards; Key enemies; Regular enemies), each in authoring order, ranked
   SS, S, A as its cast. The units' faces, figures and splashes are in `content/authoring/enemies/assets/`; uma-rpg's

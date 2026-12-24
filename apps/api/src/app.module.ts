@@ -26,7 +26,7 @@ export const PACK_ALLOW = [
 function questContent(env = process.env, cwd = process.cwd()) {
   const dir = resolve(cwd, env.CONTENT_DIR ?? '../../content')
   const archive = resolve(cwd, env.UMA_PLATFORM_GAME_RELEASES ??
-    '../../../uma-platform/content/authoring/ranker/game-releases', 'uma-quest')
+    '../../../uma-platform/content/authoring/game-releases', 'uma-quest')
   if (env.CONTENT_BUCKET || env.CONTENT_DIR || env.NODE_ENV === 'production' ||
       !existsSync(resolve(archive, ELARION_CANON_POINTER))) return { bucket: env.CONTENT_BUCKET, dir }
   const local = new DirectoryFileSource(dir)
