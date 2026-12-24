@@ -25,7 +25,7 @@ townsfolk batches copy UA11. Adding enemies then needs no new code in uma-quest,
   [UA11](https://github.com/luismlorenzana/uma-platform/blob/main/docs/handoff/tasks/UA11-townsfolk-batch.md).
 - [The enemy art review](../design/enemy-art-review.md) (EN1–EN13), and the private enemy study's job runner and
   receipts in uma-platform's ignored `content/authoring/`.
-- The owner's tier boards: uma-platform's [tiers.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/authoring/tiers.md)
+- The owner's tier boards, now in their own private repo
   (TS1–TS14, TA4) and the private `content/authoring/tiers/plan.json`, the one file the tools read.
 
 ## Decisions made
