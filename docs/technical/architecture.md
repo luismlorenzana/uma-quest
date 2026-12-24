@@ -159,8 +159,10 @@ From uma-rpg's 2026-10-30 incident, where a hand grant wiped unsynced progress:
 ## Updates and the install
 
 - **The install:** Safari → Share → Add to Home Screen. The app opens standalone, with an opaque status bar and the
-  safe areas kept. Its icon is the letter Q on uma-kit's gold, drawn by `scripts/make-icons.mjs` (iOS keeps the icon it
-  saw at install).
+  safe areas kept. The app icon shows an enchanted carrot lantern in a brass horseshoe. The favicon, Apple touch
+  and PWA icons have versioned URLs, with a separate padded maskable icon and matching exports at the legacy URLs.
+  The 512 px icons load on demand. Run `node scripts/make-icons.mjs <private-master.png>` to regenerate the exports.
+  Existing iPhone installations may keep the icon selected at install.
 - **Updates:** the service worker precaches the build. When a newer build is waiting, uma-kit shows **Update ready ·
   Restart**; Restart activates it. The shell (`/`, `index.html`, `sw.js`) is served `no-cache`, so a new build is seen
   on the next open.
