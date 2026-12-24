@@ -1,6 +1,6 @@
 # Enemy art: the three tiers
 
-> The enemy art contract: the owner's three enemy tiers, **Bosses** (big right-facing images in an Octopath-like HD-2D
+> The enemy art contract: the owner's three enemy tiers, **Bosses** (big right-facing images in an HD-2D
 > style), **Key enemies** (right-facing, escorting bosses and leading regular groups) and **Regulars**; a contract per
 > tier (sizes, keys, animation, anchors); and how the tiers fill a fight. Calls EN1–EN13. The enemy-key format is
 > uma-platform's [enemy-keys.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/sprites/enemy-keys.md).
@@ -11,9 +11,9 @@
 
 ## The short answer
 
-- **Enemies are franchise characters in three tiers,** picked from the owner's tier boards in uma-platform (`plan.json`):
-  Azur Lane, NIKKE, Genshin Impact and Wuthering Waves, with the boss boards adding Honkai: Star Rail, Zenless Zone Zero,
-  Honkai Impact 3rd and Punishing: Gray Raven. Derived from franchise art, the keys are private, like the Uma sprites.
+- **Enemies have three tiers**, Regular, Key and Boss. The earlier study used the owner's tier boards in uma-platform.
+  The keys live in private content. Use the [current Uma authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story)
+  and the current Quest roster for new work.
 - **Big against the party:** a Regular 1.6× a chibi traveler, a Key 2×, a Boss 2.6× (4–5× with its rigging), the
   targets the private enemy study set. In fights the travelers are adults at a Key's size, facing left; the chibi
   sprites stay in the field.
@@ -29,10 +29,9 @@ The owner's enemy work lives in two places, both outside uma-quest:
   754 franchise units the owner sorted into Regular, Key enemy, Sub-boss and Boss, published privately as portraits and
   splashes for uma-rpg.
 - **The private enemy study** in uma-platform's ignored `content/authoring/` (rounds 1–7): new HD-2D battle keys
-  authored with image tools for 30 characters in five encounters. Each encounter has one Azur Lane boss, two Azur Lane
-  regulars and three NIKKE regulars. Every key faces right, drawn that way and never mirrored. Round 4 tried NIKKE's
-  former bosses as elites. Round 7 is the latest: right-facing battle keys for every character, a normal and a damaged
-  key each.
+  authored with image tools for 30 characters in five encounters. Each encounter had one boss and five regulars.
+  Every key faces right, drawn that way for the study. Round 4 tried former bosses as elites. Round 7 tested normal and
+  damaged right-facing keys for every character.
 
 | Tier | What it is in a fight | Study's display size (844 × 390) | Against a chibi traveler (69) |
 |---|---|---|---|
@@ -46,7 +45,7 @@ The owner's enemy work lives in two places, both outside uma-quest:
 |---|---|---|---|
 | Subjects | Franchise characters from the tier boards | The owner's enemies, already drafted in the private study | EN1 |
 | Where the art lives | Master data's private release; names at run time | Derived from franchise art, so it's private, like the Uma sprites (CLAUDE.md) | EN2 |
-| Size | Regular 112, Key about 140, Boss about 180 | A regular the party's size is too small for the Octopath contrast the study set | EN3 |
+| Size | Regular 112, Key about 140, Boss about 180 | A regular the party's size is too small for the scale contrast the study set | EN3 |
 | Texture density | The study's authored sizes, linear filtering | The keys are authored at 512 × 768 (regulars) and 768 × 768 (bosses) and were judged at display scale, about two texels a device pixel. Redrawing them on the field's one-texel grid degrades them, which is why the owner rejected the pixel conversion | EN4 |
 | Animation | One to four keys a character, motion by code | Image tools don't keep a face and costume through 27 poses (the study's round 2), and the roster runs to dozens of characters a band. In this style a foe reads from one strong pose, motion and effects | EN5–EN8 |
 | Facing | Right, never mirrored | As the study draws them | EN10 |
@@ -94,7 +93,7 @@ uma-rpg's fourth tier, the Sub-boss, folds into the Key here: both escort bosses
 
 | Id | Call |
 |---|---|
-| EN1 | **Enemies are franchise characters in three tiers** (Boss, Key, Regular), each tier picked from the owner's tier boards (Bosses from the boss boards, Keys from the Key enemies board, Regulars from the Regular enemies board), with no franchise split: Azur Lane, NIKKE, Genshin Impact and Wuthering Waves (female characters to start), and the boss boards' Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd and Punishing: Gray Raven. No original monsters |
+| EN1 | **Enemies have three tiers** (Boss, Key, Regular). The earlier study drew each tier from its corresponding board and used no group quotas. Use the current Quest roster and Uma authoring rule for new designs. |
 | EN2 | **Private, like the Uma sprites:** enemy keys derive from franchise art, so they live in master data's private release (the `enemy-keys` family), never in uma-art or git. uma-quest loads them by enemy id, and names come from master data at run time. The enemy roster (id, franchise, tier) is master data, published by uma-platform |
 | EN3 | **Display sizes** at 844 × 390, the study's: Regular figure 112 px, Key about 140, Boss figure about 180 with rigging up to 300 in a 360 px frame. **The travelers in fights are adult key sets at a Key's size** (figure about 140), facing left, drawn with linear filtering like the enemies; the chibi sprites (69 px) stay outside fights |
 | EN4 | **Textures at the study's authored size,** drawn with linear filtering and mipmaps at those display sizes: Regular 512 × 768, Key 640 × 768, Boss 768 × 768 (up to 1024 × 1024). One texel a device pixel stays the rule for the field's sprites and the kits; enemies are authored HD keys, shown as the owner judged them |

@@ -17,8 +17,7 @@ their bosses) · Unblocks: Q69's boss picks, M3's chapters 2–5 (Q78), Q34's ch
 The owner's tier authoring (P113–P116, now in its own private repo,
 calls TS1–TS14) ranks the owner's cast on its boards. Umas are ranked **per character**: at P113's seed, 65 in the
 playable cast (40 SS, 19 S, 6 A) with 133 outfits between them, and the other 70 on the NPC board. Bosses come from the
-seven boss boards (Azur Lane, Genshin Impact, Wuthering Waves, Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd
-and Punishing: Gray Raven). The owner's direction (P116, TS10): **every playable Uma gets a career, a story that fights
+seven boss boards. The owner's direction (P116, TS10): **every playable Uma gets a career, a story that fights
 at least three bosses**, more where her tier has bosses to spare. A career takes max(3, ceil(bosses ÷ Umas)) bosses from
 its own tier first. At the boards' first state that's 195 boss fights against 52 bosses.
 
