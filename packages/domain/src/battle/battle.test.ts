@@ -63,7 +63,7 @@ describe('the first fight', () => {
     expect(wins(PLAYERS.savesForTheBreak, 'first.aldenmark.again').share).toBe(1)
   })
   test('works for a Heroine nobody has written a sheet for', () => {
-    for (const id of ['somebody-new', 'ww-0001', '100101', 'another-one']) expect(play(PLAYERS.savesForTheBreak, 3, id).over).toBe('won')
+    for (const id of ['somebody-new', 'soul-00000000-0000-4000-8000-000000000001', '100101', 'another-one']) expect(play(PLAYERS.savesForTheBreak, 3, id).over).toBe('won')
   })
 })
 

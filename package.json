@@ -16,9 +16,6 @@
     "web": "pnpm --filter @quest/web dev",
     "api": "pnpm --filter @quest/api dev",
     "stories:import-ranker": "node tools/story-delivery/import-ranker.mjs",
-    "stories:placeholders": "node tools/story-delivery/placeholders.mjs",
-    "stories:export-game": "node tools/story-delivery/export-game.mjs",
-    "stories:publish-game": "node tools/story-delivery/publish-game.mjs",
     "stories:stage-elarion": "pnpm --filter @quest/domain build && node tools/story-delivery/stage-elarion.mjs"
   },
   "devDependencies": {
