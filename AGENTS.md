@@ -1,7 +1,6 @@
 # AGENTS.md — guide for AI coding agents
 
-uma-quest is a personal, never-distributed HD-2D travelers RPG inspired by *Umamusume: Pretty Derby*, played on the
-owner's iPhone as a Home Screen web app, in landscape. Read this before changing anything.
+uma-quest is a personal HD-2D travelers RPG, played on the owner's iPhone as a landscape Home Screen app. Read this before changing anything.
 
 ## Read first
 
@@ -9,9 +8,9 @@ owner's iPhone as a Home Screen web app, in landscape. Read this before changing
 2. `docs/game.md`: every rule the game plays by today. Look a rule up there first; a rule change updates it in the same
    change.
 3. `docs/technical/`: how it's built. The cross-game plan is uma-platform's `docs/architecture.md`.
-4. `content/story-authoring/CANON.md` (local only): the shared story canon's calls this game's code carries. It's a
-   link to `../uma-story-authoring/content/quest/`, with a copy of the canon pages in `canon/` beside it (their
-   home is uma-platform's `docs/canon`). Never commit or copy from it. The map of the whole workspace is uma-platform's
+4. The creative canon (local only), in the private sibling workspace `../uma-canon`: the shared pages in `pages/` and
+   this game's own canon in `games/quest/`. `content/story-authoring/CANON.md` (a link into the Quest book) says how to
+   read it. Never commit or copy from either. The map of the whole workspace is uma-platform's
    `docs/ecosystem/README.md`.
 
 ## Hard rules

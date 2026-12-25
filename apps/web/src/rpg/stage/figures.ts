@@ -1,6 +1,6 @@
 // Stand-in figures, drawn in code until Stand-in Art's sets and then the real ones: one atlas a person, one cell a pose, at
 // the look bible's one pixel scale (about 38 texels a metre, hard edges, a dark outline, one light from the left).
-import type { Way } from '@quest/domain/battle'
+import type { PersonId, Way } from '@quest/domain/battle'
 
 /** Texels a metre, for every figure and texture on this stage. */
 export const TEXELS = 38
@@ -17,11 +17,11 @@ interface Body {
   height: number
   bulk: number
   skin: string; hair: string; top: string; trim: string; hem: string; boots: string
-  ears: 'horse' | 'orc'
+  ears: 'horse' | 'orc' | 'imp'
   style: 'long' | 'tail' | 'bob' | 'braids'
   tusks?: boolean
   held?: 'axe' | 'sword' | 'bow' | 'lance' | 'fist'
-  extra?: 'pauldrons' | 'cape' | 'hat' | 'hood' | 'veil' | 'helmet' | 'scarf'
+  extra?: 'pauldrons' | 'cape' | 'hat' | 'hood' | 'veil' | 'helmet' | 'scarf' | 'apron' | 'glasses' | 'beret' | 'kerchief'
 }
 type Point = readonly [number, number]
 interface Pose {
@@ -76,7 +76,22 @@ const CREW: Readonly<Record<string, Body>> = {
   'hand-1': { ...BRUISER, height: 2.08, bulk: 1.3, hair: '#a8483a', top: '#5d6f8a', trim: '#c9d2de', hem: '#3a4458', style: 'tail', extra: 'scarf' },
   'hand-2': { ...BRUISER, height: 2.16, bulk: 1.42, skin: '#9ab86a', hair: '#2c2a38', top: '#a87a3a', trim: '#f0dca8', hem: '#6a4426', style: 'bob' },
   'hand-3': { ...BRUISER, height: 2.0, bulk: 1.26, skin: '#74a070', hair: '#d6b25c', top: '#6d4a7e', trim: '#e2c7f0', hem: '#402a4c', style: 'braids', extra: 'scarf' },
+  brewer: { ...BRUISER, height: 2.26, bulk: 1.46, skin: '#8fb26a', hair: '#e8e0d0', top: '#7a4a2a', trim: '#f0dfba', hem: '#4a2f22', style: 'braids', extra: 'apron' },
+  cooper: { ...BRUISER, height: 2.3, bulk: 1.52, skin: '#a3b878', hair: '#7a3a2a', top: '#4f6a4a', trim: '#e8c26a', hem: '#2f3f34', style: 'bob', extra: 'kerchief' },
   sergeant: { ...BRUISER, height: 2.42, bulk: 1.55, skin: '#7f9f52', hair: '#6a2430', top: '#8f2f35', trim: '#f0c25a', hem: '#3c2430', style: 'tail', extra: 'helmet' },
+}
+
+/** The town by the bridge: eight people worth meeting, and nobody the same shape. */
+const plain = { bulk: 0.98, skin: '#f6c9a8', boots: '#4a3428', ears: 'horse' } as const
+const FOLK: Readonly<Record<PersonId, Body>> = {
+  porter: { ...plain, height: 1.98, bulk: 1.36, skin: '#c98a5e', hair: '#3a2a26', top: '#8a6a45', trim: '#e6d3a8', hem: '#4c3a3a', style: 'tail', extra: 'scarf' },
+  barkeep: { ...plain, height: 1.74, bulk: 1.02, hair: '#7d3b4c', top: '#4a3f63', trim: '#f0e6d2', hem: '#33294a', style: 'bob', extra: 'apron' },
+  clerk: { ...plain, height: 1.6, bulk: 0.9, skin: '#e79aa6', hair: '#2f2338', top: '#b8894a', trim: '#f6e7c0', hem: '#5a2f45', boots: '#3a2030', ears: 'imp', style: 'bob', extra: 'glasses' },
+  smith: { ...plain, height: 1.86, bulk: 1.28, skin: '#9c6240', hair: '#2a2430', top: '#3f6a8a', trim: '#e0c79a', hem: '#28455e', style: 'braids', extra: 'apron' },
+  washerwoman: { ...plain, height: 1.7, bulk: 1.12, skin: '#fbdcc6', hair: '#b9853c', top: '#6f9fc0', trim: '#f4f0e4', hem: '#46688a', style: 'bob', extra: 'kerchief' },
+  mum: { ...BRUISER, height: 1.98, bulk: 1.42, skin: '#93b06e', hair: '#d8d3cc', top: '#a8566a', trim: '#fbf0dc', hem: '#6b3548', style: 'bob', extra: 'kerchief' },
+  artist: { ...plain, height: 1.68, bulk: 0.92, skin: '#d99a6c', hair: '#e7e2ea', top: '#e2d6c0', trim: '#b8323e', hem: '#3f3a58', style: 'long', extra: 'beret' },
+  guard: { ...BRUISER, height: 2.12, bulk: 1.36, skin: '#7fa668', hair: '#2f3a5a', top: '#5b6a86', trim: '#d9b45a', hem: '#33405a', style: 'braids', extra: 'helmet' },
 }
 
 type G = CanvasRenderingContext2D
@@ -89,6 +104,7 @@ function limb(g: G, points: readonly Point[], width: number, colour: string) {
 function person(g: G, b: Body, p: Pose): void {
   const k = b.bulk, hip = -47 + p.drop, shoulder = hip - 29
   const mid = (hipX: number, foot: Point, i: 0 | 1): Point => p.knees?.[i] ?? [(hipX + foot[0]) / 2 - 3, (hip + foot[1]) / 2]
+  if (b.ears === 'imp') { limb(g, [[4, hip], [17, hip + 9], [22, hip - 3], [19, hip - 12]], 2.6, '#7a3348'); path(g, `M14 ${hip - 11}L19 ${hip - 20}L24 ${hip - 11}Z`, '#7a3348') }
   // The tail and the long hair go behind everything.
   if (b.ears === 'horse') path(g, `M5 ${hip - 1}C22 ${hip - 6} 31 ${hip + 13} 25 ${Math.min(-3, hip + 37)}C21 ${hip + 26} 15 ${hip + 13} 4 ${hip + 7}Z`, b.hair)
   const legs = (i: 0 | 1, shade: number) => {
@@ -121,6 +137,7 @@ function person(g: G, b: Body, p: Pose): void {
   path(g, `M${-6.5 * k} ${S + 14}L${6 * k} ${S + 14}L${6 * k} ${S + 18}L${-6.5 * k} ${S + 18}Z`, b.trim)
   path(g, `M${-10.5 * k} ${hip - 3}L${10.5 * k} ${hip - 3}L${13.5 * k} ${hip + 10}L${4 * k} ${hip + 11}L${1 * k} ${hip + 3}L${-4 * k} ${hip + 11}L${-13 * k} ${hip + 9}Z`, b.hem)
   if (b.extra === 'pauldrons') { path(g, `M${5 * k} ${S - 4}h9l2 9h-11z`, '#c3ccd8'); path(g, `M${-13 * k} ${S - 3}h8v7h-9z`, '#a7b1bf') }
+  if (b.extra === 'apron' || b.extra === 'kerchief') { path(g, `M${-7 * k} ${S + 7}L${3.5 * k} ${S + 7}L${4 * k} ${S + 17}L${6.5 * k} ${hip + 13}L${-11 * k} ${hip + 13}L${-7 * k} ${S + 17}Z`, b.trim) }
   if (b.extra === 'hood') path(g, `M-10 ${S - 3}Q0 ${S + 7} 11 ${S - 3}L13 ${S + 4}Q0 ${S + 12} -12 ${S + 3}Z`, b.hem)
   if (b.extra === 'scarf') { path(g, `M${-8 * k} ${S - 4}Q0 ${S + 5} ${8 * k} ${S - 4}L${9 * k} ${S + 2}Q0 ${S + 11} ${-9 * k} ${S + 2}Z`, b.trim); path(g, `M${5 * k} ${S + 2}l6 14l-6 1z`, b.trim) }
   // Her head.
@@ -130,6 +147,9 @@ function person(g: G, b: Body, p: Pose): void {
   if (b.ears === 'horse') {
     path(g, 'M1 -19C1 -28 7 -33 11 -34C13 -28 12 -22 9 -16Z', b.hair); path(g, 'M4 -21C4.5 -27 8 -30 10 -31C11 -27 10 -23 8 -19Z', '#f2b8b0')
     path(g, 'M-9 -18C-12 -26 -11 -31 -9 -34C-4 -31 -1 -26 -1 -20Z', b.hair); path(g, 'M-7.5 -21C-9.5 -26 -9 -29 -8 -31C-5 -29 -3 -25 -3 -21Z', '#f2b8b0')
+  } else if (b.ears === 'imp') {
+    path(g, 'M5 -13L15 -17L8 -8Z', b.skin)
+    path(g, 'M4 -21C4 -29 9 -33 15 -32C11 -30 10 -26 10 -20Z', '#5a2436'); path(g, 'M-8 -20C-9 -28 -6 -32 -1 -33C-4 -29 -4 -25 -3 -21Z', '#7a3348')
   } else path(g, 'M5 -13L18 -18L8 -7Z', b.skin)
   path(g, 'M-9.5 -12C-10 -24 9 -24 9 -12C9 -4 3 -1 -2 -1C-7 -1 -9.5 -5 -9.5 -12Z', b.skin)
   path(g, 'M-10.5 -13C-12 -28 13 -28 11 -9C10 -5 8 -3 6 -4C8 -9 6 -14 2 -16C-2 -13 -7 -12 -10.5 -13Z', b.hair)
@@ -137,6 +157,8 @@ function person(g: G, b: Body, p: Pose): void {
   if (b.extra === 'hat') { path(g, 'M-17 -17Q0 -25 17 -16Q14 -12 0 -15Q-12 -14 -17 -17Z', b.hem); path(g, 'M-8 -19L-2 -37L13 -43L8 -18Z', b.hem); path(g, 'M-8 -19L8 -18L7.5 -22L-7 -23Z', b.trim) }
   if (b.extra === 'veil') path(g, 'M-8 -21C0 -26 11 -24 12 -14L15 8L9 4L7 -12C4 -18 -2 -20 -8 -21Z', '#fff6e2')
   if (b.extra === 'helmet') { path(g, 'M-11 -14C-12 -29 12 -29 11 -13L7 -15L-7 -16Z', '#8f98a6'); path(g, 'M-11 -14L11 -13L11 -16L-11 -17.5Z', b.trim); path(g, 'M-1 -27L1 -36L4 -27Z', b.trim) }
+  if (b.extra === 'beret') { path(g, 'M-12 -19C-13 -28 5 -33 14 -25C17 -21 13 -17 8 -18Z', b.trim); path(g, 'M2 -29L4 -34L6 -29Z', b.trim) }
+  if (b.extra === 'kerchief') { path(g, 'M-10 -16C-11 -28 11 -28 11 -14L6 -19Z', b.trim); path(g, 'M9 -18L18 -20L15 -13Z', b.trim) }
   const ink = '#2a1622'
   const eye = (x: number) => {
     if (p.eyes === 'shut') path(g, `M${x - 1.5} -10h4v1.7h-4z`, ink)
@@ -145,6 +167,7 @@ function person(g: G, b: Body, p: Pose): void {
     if (p.eyes === 'fierce') path(g, `M${x - 1.5} -15.5l5 1.3v1.5l-5 -1.3z`, ink)
   }
   eye(-7.5); eye(-0.5)
+  if (b.extra === 'glasses') { g.strokeStyle = '#2a1622'; g.lineWidth = 1.4; g.strokeRect(-9, -14, 5.5, 6); g.strokeRect(-2, -14, 5.5, 6); path(g, 'M-3.5 -12h1.5v1.2h-1.5z', ink) }
   if (p.mouth === 'open') path(g, 'M-5 -5.5h4v2.8h-4z', '#8c2f3a')
   else path(g, p.mouth === 'smile' ? 'M-6 -5.5l2.5 1.7 3-1.7v1.5l-3 1.7-2.5-1.7z' : 'M-5 -5h3.5v1.3h-3.5z', '#8c3a3a')
   if (b.tusks) { path(g, 'M-7 -3.5l1.2-4.5 1.6 4.5z', '#fff8e8'); path(g, 'M-1.5 -3l1.4-4.5 1.6 4.5z', '#fff8e8') }
@@ -217,8 +240,16 @@ function atlas<P extends string>(b: Body, poses: readonly P[], table: Record<P, 
 }
 
 export const heroineAtlas = (way: Way): FigureAtlas<HeroinePose> => atlas(LOOKS[way], HEROINE_POSES, HEROINE, 'left')
-export const foeAtlas = (id: string): FigureAtlas<OrcPose> => atlas(CREW[id] ?? BRUISER, ORC_POSES, ORC, 'right')
-export const foeHeight = (id: string): number => (CREW[id] ?? BRUISER).height
+export const foeAtlas = (id: string): FigureAtlas<OrcPose> => atlas(CREW[id] ?? FOLK[id as PersonId] ?? BRUISER, ORC_POSES, ORC, 'right')
+export const foeHeight = (id: string): number => (CREW[id] ?? FOLK[id as PersonId] ?? BRUISER).height
+
+/** Somebody in town: she stands easy, and takes things well or badly. */
+const FOLK_POSES = ['ready', 'win', 'hurt', 'guard', 'kneel', 'cast'] as const
+export function folkAtlas(id: PersonId): FigureAtlas<typeof FOLK_POSES[number]> {
+  const easy = Object.fromEntries(FOLK_POSES.map((p) => [p, p === 'ready' ? { ...HEROINE.ready, far: [[-8, 10], [-5, 21]], eyes: 'open', mouth: 'smile' } : HEROINE[p]])) as Record<typeof FOLK_POSES[number], Pose>
+  return atlas(FOLK[id], FOLK_POSES, easy, 'left')
+}
+export const folkHeight = (id: PersonId): number => FOLK[id].height
 
 /** Neighbours who came to watch. */
 export function neighbourAtlas(n: number): FigureAtlas<'ready' | 'win'> {

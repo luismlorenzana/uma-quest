@@ -6,7 +6,7 @@ import { readHostedSelection, readVerifiedCampaign, type ElarionStorage } from '
 
 export const CANON_SAVE_CONTENT = Symbol('CANON_SAVE_CONTENT')
 
-@Controller('elarion/save')
+@Controller('elarion/save-souls')
 export class CanonSaveController {
   constructor(@Inject(CANON_SAVE_REPOSITORY) private readonly saves: CanonSaveRepository,
     @Inject(CANON_SAVE_CONTENT) private readonly content: ElarionStorage) {}

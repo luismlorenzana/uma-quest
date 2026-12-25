@@ -2,8 +2,12 @@
 
 > **Status: milestone 1, 21 December 2026. A proposal for the owner to react to; nothing here is built.** This is track 7
 > of [the rebuild](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/program.md). The visual page,
-> with a battle you can play, is [definition.html](definition.html). Every number is a starting point. Calls are QR1–QR34,
+> with a battle you can play, is [definition.html](definition.html). Every number is a starting point. Calls are QR1–QR40,
 > at the end.
+
+> **This page is the game's rules.** Elarion, the five kingdoms, the ten powers and the women are Quest's own canon in
+> the private uma-canon workspace: `games/quest/index.md`, `homes.md`, `peoples.md`, `foes.md` and `power.md`. Where the
+> two meet, the canon wins.
 
 <!-- visual: play -->
 
@@ -69,7 +73,7 @@ lost, and it's won with the game's own trick. The bar is [the program's](https:/
 
 ### The first fight: her own street
 
-She's alone, as every opening is (UC54). It works with any Heroine you start with, because the foe is sized to her and weak
+She's alone, as every opening is. It works with any Heroine you start with, because the foe is sized to her and weak
 to **the kind her Way doesn't reach for first.**
 
 <!-- visual: first -->
@@ -141,7 +145,7 @@ A road is one party's trip to one castle. It takes 75 to 90 minutes, and it can 
 
 - **You travel with one five at a time,** and change at any inn. A party's five fight their own story battles. On free roads
   and dungeons, any five Heroines who've joined can go.
-- **No clock** (UC32). A road never costs a day and never has a deadline. What runs down is [Vow](#bonds-in-battle).
+- **No clock**. A road never costs a day and never has a deadline. What runs down is [Vow](#bonds-in-battle).
 
 ## The road
 
@@ -195,6 +199,25 @@ thing no other Way can, and every one can be done properly or cheekily.
 - **Three lines at most.** A path action is a set-up, a try and a result, and it never stops the game for longer.
 - **A town is eight to twelve people** worth meeting. Each holds two or three things, one of them usually a crack.
 
+**The first town, as built.** Everybody's first line has a clue to her type. The number stays a question mark until you've tried
+somebody on her, or the barkeep has told you.
+
+| Who | What she holds | How |
+|---|---|---|
+| **The porter** | The cellar key, and the way on | Challenge (a fair bout) or Tend |
+| **The barkeep** | Everybody's type; a free round | Read; Tend. The inn's upstairs |
+| **The deputy clerk** | **Crack: clause four.** One weakness the Champion can't sign away. And one you know from the start | Relieve; Read |
+| **The smith** | **Crack: the Toll Hammer** comes a round late. And half price in her shop | Challenge; Tend |
+| **The washerwoman** | What was in the garrison's pockets; her company, with a wet towel | Relieve; Invite |
+| **The pie lady** | **Crack: the Champion's mum** comes with you. And a pie | Invite (a favour); Relieve |
+| **The artist** | Where something's hidden; your picture, down | Read; Relieve. Only from Gossip up |
+| **The guard** | A bet | Challenge |
+
+- **One cheeky try for each thing.** If it goes wrong, that person won't fall for it again, but the proper way stays open.
+- **Three Scandal is never the end.** A round costs 20 gold and clears it. The washing-up is free and takes it down one.
+- **The key can always be had,** broke and disgraced or not: a fair bout costs nothing.
+- **She remembers the pie.** If you took it off the windowsill, the pie lady's harder to charm.
+
 ## Dungeons
 
 - **Three floors, fifteen minutes,** about a room a minute. Concord's five-floor generator stays for free dungeons.
@@ -203,6 +226,20 @@ thing no other Way can, and every one can be done properly or cheekily.
 - **HP and SP carry over** between fights. One button, **Patch up,** spends the Healer's SP and then your food to get
   everybody fit. Chests give charms and food. A shortcut opens back to the entrance, and a campfire waits before the boss.
 - **No random fights.** Foes patrol, guard and doze, and a clever route skips half of them.
+
+**The first dungeon, as built: the brewery under the bridge.** Two floors, and one trick: beer on the floor.
+
+| Where | What's there | The trick |
+|---|---|---|
+| **Floor one** | A tap that says PLEASE DO NOT, the day shift, two asleep on a chest you can leave alone | Turn the tap first, and the day shift starts every round Soaked. One bolt of lightning reaches all three |
+| **Floor two** | Flooded. A plug on a chain, and the brewer with Gerald, who's an eel | Now you're standing in it too. Gerald hits everybody who's Soaked, hers included. Leave the plug in and it's quicker and riskier; pull it and it's slower and safer |
+| **The kettle** | A free rest, sashes, and somebody heavy walking about upstairs | |
+
+- **Patch up** spends the Healer's SP, then the stout, the pie and the packed lunch, and only opens food when somebody's badly hurt.
+- **Losing puts everybody to bed,** so the next try starts fresh. So does a night back at the inn, which is one ladder away.
+- **What the town gave you counts from here on.** A sash adds its Way's two first skills and one kind of hit. The Wet Towel starts
+  one foe Soaked, and the Garter gives whoever leads 1 more Focus. Whoever Invites can call the washerwoman, who throws a wet towel
+  at the end of each of three rounds.
 
 ## Castles
 
@@ -302,7 +339,7 @@ more in the real rules.
 | **Smitten** | Won't aim at whoever did it, for two rounds | Little hearts, denied |
 | **Tipsy** | Hits a third harder, at anybody | Leans |
 | **Unbuckled** | Takes a quarter more | Holding something up with one hand |
-| **Soaked** | The next ice or lightning always counts as a weakness | Drips |
+| **Soaked** | The next ice or lightning always counts as a weakness. Lightning then jumps to everybody else on that side who's Soaked | Drips |
 | **Dozing** | Misses turns until she's hit | A bubble |
 
 ### The narrator
@@ -416,6 +453,9 @@ Concord's Limit Break is dropped: its bar, its cut-in and its place are the Flou
 
 ## The ten powers
 
+Who each power is, its land, its rule and its Queen are in the canon (`games/quest/foes.md`). Here are their hooks in a
+fight.
+
 **One hook, one shape.** Each power flirts in one way, and the flirt is a rule. Each lines up in one way, so you know who
 you're fighting before the names appear. A Lieutenant twists the hook, a Herald twists it twice, and a Queen builds a whole
 fight on it.
@@ -437,8 +477,8 @@ fight on it.
 
 - **Hands off.** Foes flirt with you too; you're the one with the Crown. When one does, **the Heroine who loves you gains 1
   Focus.** She isn't jealous. She'd just like that noted.
-- **Every foe takes no with good grace.** She's an adult, so is everybody, and nothing's explicit (UC10). Beaten, she's won
-  over, sent home or offered a job (UC11). A Lieutenant can turn up in your castle's kitchen later, as a guest.
+- **Every foe takes no with good grace.** She's an adult, so is everybody, and nothing's explicit. Beaten, she's won
+  over, sent home or offered a job. A Lieutenant can turn up in your castle's kitchen later, as a guest.
 - **The Dimmed have no hook.** Nobody flirts, nobody jokes, and the music drops to one instrument. After thirty hours of
   this, silence is the scariest thing in the game.
 
@@ -463,7 +503,7 @@ first half of the fight as you: the Crownbearer, whom nobody has ever seen.
 
 ## Bonds in battle
 
-The Life track owns what a bond is. This is what it does here, on the canon's [four perks](https://github.com/luismlorenzana/uma-platform/blob/main/docs/canon/pages/player.md#romance-and-battle) (UC34, UC55).
+The Life track owns what a bond is. This is what it does here, on the canon's four perks (`games/quest/power.md`, under Vow).
 
 | Tier | Perk | In battle | Lit while Vow is |
 |---|---|---|---|
@@ -668,11 +708,12 @@ three weapon kinds. If the owner agrees with this page, the main session updates
 
 ## Milestone 2: the slice
 
-> **Built so far, 21 December 2026:** the first fight, then the Toll Road through to the third fight: a road you walk, foes you
-> can see and sneak up on, a pie, a hidden chest and a fire where the five meet. Real rules (`packages/domain/src/battle`) and
-> screens (`apps/web/src/rpg`). To play it: start `quest-web` and open http://localhost:5184/src/rpg/dev/. Add `?start=road` or
-> `?start=gate` to begin further in, or `?battle=opening` for the first fight as a story scene opens it. It moves to `/next/rpg` when the engine session opens that route here. The talker, the
-> town, the cellar and the boss come next.
+> **Built so far, 21 December 2026:** the first fight, the Toll Road through to the third fight, the town by the bridge, and the
+> brewery under it, down to the door of the boss. Real rules (`packages/domain/src/battle`) and screens (`apps/web/src/rpg`). To
+> play it: start `quest-web` and open http://localhost:5184/src/rpg/dev/. Add `?start=road`, `?start=gate`, `?start=town`,
+> `?start=cellar` or `?start=eel` to begin further in, or `?battle=opening` for the first fight as a story scene opens it. It moves
+> to `/next/rpg` when the engine session opens that route here. The boss comes next, and the three cracks change her. The road's
+> talker is still to come.
 
 About twenty-five minutes at `/next/rpg`, on stand-in art, with the first released party's five. Names load from the private
 pack and never go in git.
@@ -731,6 +772,12 @@ Decided, unless the owner says otherwise.
 | **QR32** | Focus comes from the Crown. She has none until you arrive |
 | **QR33** | One new idea a fight, and nothing on screen before it's taught |
 | **QR34** | The moments that need a sound, by name. Chimes in G major pentatonic, fights in E minor, no recorded voices |
+| **QR35** | One cheeky try for each thing somebody holds. The proper way never closes |
+| **QR36** | At three Scandal, a round for the tavern clears it, and the washing-up takes it down one for nothing |
+| **QR37** | The slice's three cracks: clause four, the Toll Hammer and the Champion's mum |
+| **QR38** | Lightning on somebody Soaked jumps to everybody else on her side who is |
+| **QR39** | The brewery floods both ways: the tap is yours to use, the plug is yours to pull, and the eel is on nobody's side |
+| **QR40** | A lost dungeon fight starts again with everybody well. Whoever knelt in a won one gets up at a fifth of her health |
 
 ## What needs the owner's taste
 

@@ -6,10 +6,12 @@ import {
 import { useState } from 'react'
 import { ArtView } from './ArtView'
 import { ContactCard } from './ContactsView'
+import type { CanonIdentity } from './canon-roster'
 
 type Props = {
   input: CampaignInput
   campaign: Campaign
+  canonRoster?: ReadonlyMap<string, CanonIdentity>
   district: string
   send: (command: Command) => void
   selected?: string
@@ -18,7 +20,8 @@ type Props = {
   openDates: (actor: string) => void
 }
 
-export function HeroinesView({ input, campaign, district, send, selected, select, openChapter, openDates }: Props) {
+export function HeroinesView({ input, campaign, canonRoster, district, send, selected, select, openChapter, openDates }: Props) {
+  const name = (actor: { id: string; name: string }) => canonRoster?.get(actor.id)?.displayName ?? actor.name
   const [search, setSearch] = useState('')
   const known = discoveredHeroines(input, campaign)
   const local = districtRoster(input, campaign, district)
@@ -28,7 +31,7 @@ export function HeroinesView({ input, campaign, district, send, selected, select
   const meetChapter = selectedRoute && chapters.includes(selectedRoute.opening) ? selectedRoute.opening : undefined
   const actor = selected && (known.has(selected) || meetChapter) ? input.actors[selected] : undefined
   const matching = Object.values(input.actors).filter(candidate =>
-    known.has(candidate.id) && candidate.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
+    known.has(candidate.id) && name(candidate).toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
 
   if (!actor) {
     return <section aria-label="Heroines">
@@ -37,7 +40,7 @@ export function HeroinesView({ input, campaign, district, send, selected, select
         value={search} onChange={event => setSearch(event.currentTarget.value)} /></label>}
       <div className="e-grid">
         {matching.map(candidate => <button key={candidate.id} className="e-button e-card" type="button" onClick={() => select(candidate.id)}>
-          <strong>{candidate.name}</strong>
+          <strong data-canon-id={canonRoster?.get(candidate.id)?.id}>{name(candidate)}</strong>
           {local.some(fighter => fighter.id === candidate.id) && <span>{input.districts[district]!.name}</span>}
         </button>)}
         {!search && chapters.flatMap(id => {
@@ -50,7 +53,7 @@ export function HeroinesView({ input, campaign, district, send, selected, select
               if (heroineRouteFor(input, face.id)?.opening === id) select(face.id)
               else openChapter(id)
             }}>
-              <strong>Meet {face.name}</strong><span>{input.districts[district]!.name}</span>
+              <strong>Meet {name(face)}</strong><span>{input.districts[district]!.name}</span>
             </button>] : []
         })}
         {!search && contacts.flatMap(([id, contact]) => {
@@ -58,7 +61,7 @@ export function HeroinesView({ input, campaign, district, send, selected, select
           return !known.has(face.id) && contactVisits(input, campaign, id).some(visit => visit.id === 'introduction')
             ? [<button key={id} type="button" className="e-button e-card"
               onClick={() => send({ kind: 'begin-contact', contact: id, event: 'introduction' })}>
-              <strong>Meet {face.name}</strong><span>{input.districts[district]!.name}</span>
+              <strong>Meet {name(face)}</strong><span>{input.districts[district]!.name}</span>
             </button>] : []
         })}
       </div>
@@ -67,9 +70,9 @@ export function HeroinesView({ input, campaign, district, send, selected, select
   }
 
   if (!known.has(actor.id) && meetChapter) {
-    return <section className="e-panel e-heroine-profile" aria-label={actor.name}>
+    return <section className="e-panel e-heroine-profile" aria-label={name(actor)}>
       <button type="button" className="e-button" onClick={() => select()}>Back to Heroines</button>
-      <h2>{actor.name}</h2>
+      <h2 data-canon-id={canonRoster?.get(actor.id)?.id}>{name(actor)}</h2>
       <button type="button" className="e-button" onClick={() => openChapter(meetChapter)}>Start chapter · {sceneOf(input, meetChapter).name}</button>
     </section>
   }
@@ -91,10 +94,10 @@ export function HeroinesView({ input, campaign, district, send, selected, select
   const invitation = Object.keys(input.chapters).find(id => deferredCourtship(input, campaign, id)?.actor === actor.id)
   const availableContact = contacts.find(([, contact]) => contactActor(input, contact).id === actor.id
     && contactAtHost(input, campaign, contact))
-  return <section className="e-panel e-heroine-profile" aria-label={actor.name}>
+  return <section className="e-panel e-heroine-profile" aria-label={name(actor)}>
     <button type="button" className="e-button" onClick={() => select()}>Back to Heroines</button>
     <ArtView binding={look.portrait} backup={look.portraitBackup} className="e-portrait" fallback />
-    <h2>{actor.name}</h2><p className="e-muted">{GIFT_LABEL[actor.gift]}</p>
+    <h2 data-canon-id={canonRoster?.get(actor.id)?.id}>{name(actor)}</h2><p className="e-muted">{GIFT_LABEL[actor.gift]}</p>
     {route && <p aria-label="Relationship tier">{tier ?? 'Met'}</p>}
     {opening && <button type="button" className="e-button" onClick={() => openChapter(opening)}>Start chapter · {sceneOf(input, opening).name}</button>}
     {campaign.sister && <p>Vow {bond?.vow ?? 0}/100{bond && ' · Rank ' + bond.rank}</p>}

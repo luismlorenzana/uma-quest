@@ -15,9 +15,9 @@ phone play on real foes**
 >
 > **The picks come from the owner's tier boards** (uma-platform's TA4, P113–P116), read from the private
 > `content/authoring/tiers/plan.json`: Bosses from the boss boards, Keys from Key enemies, Regulars from Regular enemies.
-> The franchises are the boards' (Azur Lane, NIKKE, Genshin Impact, Wuthering Waves, Honkai: Star Rail, Zenless Zone
-> Zero, Honkai Impact 3rd and Punishing: Gray Raven; seven boss boards), with no franchise quota a slot. The `enemies`
-> set is generated from those boards.
+> The old `enemies` set was generated from seven boss boards and the Key and Regular boards, with no group quota per
+> slot. Use the [current Uma authoring rule](http://127.0.0.1:4328/#/heroines/original-art-and-story) for any work
+> carried forward.
 
 ## Why
 
@@ -35,11 +35,11 @@ pipeline that adds the rest (Q39) is built on something proven.
 - The owner's private enemy study in uma-platform's ignored `content/authoring/` (2026-11-06, rounds 1–7): the method
   (image generation for the composition, a local edit model for corrections), its display targets, its costume rules,
   its review boards. Its 30 drafted characters may be picked, but nothing here requires them.
-- The owner's tier boards: uma-platform's [tiers.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/authoring/tiers.md)
+- The owner's tier boards, now in their own private repo
   (TS1–TS14; TA4 is this packet's) and the private `content/authoring/tiers/plan.json` it writes: the enemy boards
   (seven boss boards; Key enemies; Regular enemies), each in authoring order, ranked
   SS, S, A as its cast. The units' faces, figures and splashes are in `content/authoring/enemies/assets/`; uma-rpg's
-  private `enemies.json` holds the Azur Lane and NIKKE units' source data.
+  private `enemies.json` held the legacy source records.
 - uma-platform's Uma sprite pipeline: [pipeline.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/sprites/pipeline.md)
   §3–§7 (where things live, gates, tools, publishing a batch to the private release) and
   [format.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/sprites/format.md). The enemy pipeline
@@ -85,11 +85,10 @@ pipeline that adds the rest (Q39) is built on something proven.
     attacks from; a `pivot` per layer;
   - **facing:** right, drawn that way, never mirrored;
   - masters as PNG, the release as lossless WebP.
-- **The `enemies` set in master data:** each unit's id, franchise (one code a franchise on the boards: `azurlane`,
-  `nikke`, `genshin`, `wuwa` and one for each of the other boss boards' franchises), tier
+- **The `enemies` set in master data:** each unit's id, legacy board code, tier
   (`regular`, `key`, `boss`: the board group she's on when the set is generated) and name, generated from `plan.json`'s
   enemy boards. Every unit on them is in the set, whatever her rank, so an id never depends on a ranking.
-  uma-rpg (frozen) keeps its own roster, so its PriConne units stay out. **Ids are numeric, opaque and stable** (from
+  uma-rpg keeps a separate roster. **Ids are numeric, opaque and stable** (from
   700001 up, never reused, clear of outfit ids), kept in a private id ledger beside the boards so a unit keeps her id when
   she moves boards. A game can then keep ids in git while every name stays in master data's private release. A published
   enemy's tier is the one her `enemy-keys` manifest was drawn to.
@@ -103,8 +102,8 @@ pipeline that adds the rest (Q39) is built on something proven.
 ### Part B — the baseline cast (ChatGPT)
 
 - **The candidate board** (private, local, like the study's): three candidates a slot from the tier boards, as above, at
-  display scale on the forest's battle backdrop, with board, rank and franchise; the owner picks. A Genshin Impact or
-  Wuthering Waves unit is drawn from her imported figure and splash.
+  display scale on the forest's battle backdrop, with board and rank for the owner's review. Follow current Uma
+  authoring for new designs and confirm any proposed reference meets that standard.
 - **Authoring by the study's method:** image generation for each pose's composition, the local edit route for
   corrections, the battle pose first and every other pose made from it so the face and costume hold. The study's rules
   apply: original costume cuts kept, adult proportions (regulars about 6 heads, bosses 6.5–7), no silent substitution of

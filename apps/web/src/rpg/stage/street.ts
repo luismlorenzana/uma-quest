@@ -36,7 +36,7 @@ export const planks = (seed: number, w = 32, h = 32, base = '#8a5c37'): CanvasTe
   for (let i = 0; i < w * h * 0.02; i++) { g.fillStyle = 'rgba(40,18,10,.35)'; g.fillRect(Math.floor(next() * w), Math.floor(next() * h), 1, 3 + next() * 5) }
 }, [1, 1])
 
-function cobbles(): CanvasTexture {
+export function cobbles(): CanvasTexture {
   const n = 152
   return drawn(n, n, (g) => {
     const next = seeded(41), tones = ['#9a8478', '#a68e7e', '#8d7a72', '#b09a86', '#82706c', '#a0897c']
@@ -137,7 +137,7 @@ export function barrel(x: number, z: number, h = 0.95): Mesh {
   m.position.set(x, h / 2, z); m.castShadow = m.receiveShadow = true
   return m
 }
-function lamp(x: number, z: number, lights: PointLight[] | null): Group {
+export function lamp(x: number, z: number, lights: PointLight[] | null): Group {
   const g = new Group(), iron = flat(null, '#2f2a35', { roughness: 0.6 })
   g.add(box(0.12, 2.9, 0.12, iron, 0, 1.45, 0), box(0.34, 0.1, 0.34, iron, 0, 0.05, 0), box(0.36, 0.08, 0.36, iron, 0, 3.32, 0))
   const glass = new Mesh(new BoxGeometry(0.24, 0.36, 0.24), new MeshBasicMaterial({ color: '#ffd98a' }))
@@ -146,7 +146,7 @@ function lamp(x: number, z: number, lights: PointLight[] | null): Group {
   g.position.set(x, 0, z)
   return g
 }
-function bunting(from: readonly [number, number, number], to: readonly [number, number, number]): Group {
+export function bunting(from: readonly [number, number, number], to: readonly [number, number, number]): Group {
   const g = new Group(), n = 13, colours = ['#c23a46', '#e8b545', '#3f6fb0', '#4b8f58', '#efe2c4']
   const materials = colours.map((c) => new MeshStandardMaterial({ map: drawn(12, 14, (x) => { x.clearRect(0, 0, 12, 14); x.fillStyle = c; for (let i = 0; i < 14; i++) { const w = Math.round(12 * (1 - i / 14)); x.fillRect((12 - w) / 2, i, w, 1) } }), alphaTest: 0.5, side: DoubleSide, roughness: 1 }))
   for (let i = 0; i < n; i++) {

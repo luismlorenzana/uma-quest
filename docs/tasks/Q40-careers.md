@@ -14,11 +14,10 @@ their bosses) · Unblocks: Q69's boss picks, M3's chapters 2–5 (Q78), Q34's ch
 
 ## Why
 
-uma-platform's tier authoring (its P113–P116, [tiers.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/authoring/tiers.md),
+The owner's tier authoring (P113–P116, now in its own private repo,
 calls TS1–TS14) ranks the owner's cast on its boards. Umas are ranked **per character**: at P113's seed, 65 in the
 playable cast (40 SS, 19 S, 6 A) with 133 outfits between them, and the other 70 on the NPC board. Bosses come from the
-seven boss boards (Azur Lane, Genshin Impact, Wuthering Waves, Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd
-and Punishing: Gray Raven). The owner's direction (P116, TS10): **every playable Uma gets a career, a story that fights
+seven boss boards. The owner's direction (P116, TS10): **every playable Uma gets a career, a story that fights
 at least three bosses**, more where her tier has bosses to spare. A career takes max(3, ceil(bosses ÷ Umas)) bosses from
 its own tier first. At the boards' first state that's 195 boss fights against 52 bosses.
 
@@ -28,9 +27,8 @@ own docs (the roadmap), with tiers.md as the brief.
 
 ## Context (read first)
 
-- uma-platform's [tiers.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/authoring/tiers.md) and its
-  page: the boards, the careers rule, TA2 (the sprite queue follows Playable Umas) and TA3 (this packet).
-- The private `content/authoring/tiers/plan.json` in uma-platform: the boards in authoring order and the career numbers.
+- The tier boards' guide, in their own private repo: the boards, the careers rule, TA2 (the sprite queue follows Playable Umas) and TA3 (this packet).
+- The private `content/authoring/tiers/plan.json`: the boards in authoring order and the career numbers.
   **Only counts are copied into git, never a name.**
 - The story plan as it stands: the roadmap's [design still to build](../roadmap.md#the-design-still-to-build) (stories,
   chapter bosses, the quest log), its [M2](../roadmap.md#the-story-sessions-own) row for Q69 (wave 1's chapter 1s)

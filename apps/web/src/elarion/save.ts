@@ -77,7 +77,7 @@ export function openAuthored(account: string, release: LoadedRelease) {
   })
 }
 
-const CANON_PROFILE = 'elarion-canon'
+const CANON_PROFILE = 'elarion-canon-souls'
 
 export async function loadCanonProfile(account: string) {
   const saved = await canonDB.profiles.get([account, CANON_PROFILE])

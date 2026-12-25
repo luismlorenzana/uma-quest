@@ -88,11 +88,18 @@ describe('Elarion release and profile contract', () => {
     expect(await readSelectedCampaign(source.client)).toBeNull()
     const ref = source.stage('trails-v1', inventedCampaign())
     source.select(ref)
+    const id = 'soul-00000000-0000-4000-8000-000000000001'
+    source.objects.set('elarion/canon-roster-v2.json', JSON.stringify({ schemaVersion: 1,
+      souls: [{ id, displayName: 'Ada Vale', keywords: ['curious', 'patient'] }],
+      editions: { 'uma-quest': { release: ref.manifest.sha256, slots: [id, null] } },
+    }))
     const selected = (await readSelectedCampaign(source.client))!
     expect(selected.ref).toEqual(ref)
     expect(selected.input.name).toBe('The Two Trails')
+    expect(selected.input.actors.nettle).toMatchObject({ id: 'nettle', name: 'Nettle' })
+    expect(selected.canonRoster?.get('nettle')).toMatchObject({ id, displayName: 'Ada Vale' })
     expect(source.reads.slice(1)).toEqual([ELARION_POINTER, ref.manifest.path,
-      JSON.parse(source.objects.get(ref.manifest.path)!).campaign.path])
+      JSON.parse(source.objects.get(ref.manifest.path)!).campaign.path, 'elarion/canon-roster-v2.json'])
 
     const bad = inventedCampaign()
     bad.chapters.parley.requires.push('missing')

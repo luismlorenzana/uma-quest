@@ -2,7 +2,7 @@
 
 ## Build and stage
 
-- Use the standard Quest role catalogs `character-art/uma-quest/<role>/<category>/index.json` and the matching franchise-board projections. Require the approved stable actor ID, role, native Quest outfit, exact source path and digest, and the explicit Concord master-data outfit or Elarion campaign actor binding. Preserve the publisher's resolved expressions, splash compositions and native renderers.
+- Use the standard Quest role catalogs `character-art/uma-quest/<role>/<category>/index.json` and the matching art group catalogs. Require the approved stable actor ID, role, native Quest outfit, exact source path and digest, and the explicit Concord master-data outfit or Elarion campaign actor binding. Preserve the publisher's resolved expressions, splash compositions and native renderers.
 - Stage Concord's independent presentation index and immutable media through the existing Quest content store. Keep the official master-data bust fallback and current native field and traveler-key renderers. Concord has no Crownwheel dates. Add dates, night, location, expression, splash and eligible battle bindings to the approved Elarion campaign pin.
 - The Platform High Fantasy universe index and its retired normal art objects are outside the Quest reader. Recheck specific keys after shared retirement. Keep published standard expressions, current master busts, and the native Quest key pack when their exact consumer joins still resolve.
 

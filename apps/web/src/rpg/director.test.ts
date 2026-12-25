@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { advise, prepare, replay, result, STAND_INS, type BattleOrder, type Fight, type Move } from '@quest/domain/battle'
+import { advise, prepare, replay, result, STAND_INS, type Fight, type Move, type QuestOrder } from '@quest/domain/battle'
 import { Director, type Sounding, type Stage } from './director'
 import type { SoundSlot } from './sound'
 
@@ -11,7 +11,7 @@ function fake() {
   const sound: Sounding = { play: (slot) => played.push(slot), layers: (n) => layers.push(n), hush: () => {}, music: (slot) => { if (slot) played.push(slot) } }
   return { stage, sound, asked, played, layers, lists }
 }
-const order = (id: string, encounter = 'first.aldenmark'): BattleOrder => ({ party: [id], bonds: [], encounter, seed: 5 })
+const order = (id: string, encounter = 'first.aldenmark'): QuestOrder => ({ party: [id], bonds: [], encounter, seed: 5 })
 async function fight(id: string, choose: (s: Fight) => Move) {
   const f = fake(), d = new Director(order(id), f.stage, f.sound, { script: 'street', lesson: 0 })
   for (let n = 0; !d.snapshot().fight.over; n++) { if (n > 40) throw new Error('This fight never ends'); expect(await d.act(choose(d.snapshot().fight))).toBe(true) }
@@ -57,8 +57,8 @@ describe('the director', () => {
   })
   test('ends on exactly the fight the rules made, two against two and five against four, however it began', async () => {
     const five = STAND_INS.map((s) => s.id)
-    for (const [encounter, party, script] of [['road.two', five.slice(1, 3), 'hands'], ['road.two+caught', five.slice(0, 2), 'hands'], ['road.five', five, 'gate'], ['road.five+behind+pie', five, 'gate'], ['road.five+caught', five, 'gate']] as const) for (const seed of [1, 2, 3, 4]) {
-      const f = fake(), d = new Director({ party: [...party], bonds: [], encounter, seed }, f.stage, f.sound, { script, lesson: 0 })
+    for (const [encounter, party, script] of [['road.two', five.slice(1, 3), 'hands'], ['road.two+caught', five.slice(0, 2), 'hands'], ['road.five', five, 'gate'], ['road.five+behind+pie', five, 'gate'], ['road.five+caught', five, 'gate'], ['cellar.shift+wet', five, 'shift'], ['cellar.shift+caught+wet', five, 'shift'], ['cellar.nap+behind', five, 'nap'], ['cellar.eel+flooded', five, 'eel'], ['cellar.eel', five, 'eel']] as const) for (const seed of [1, 2, 3, 4]) {
+      const f = fake(), d = new Director({ party: [...party], bonds: [], encounter, seed, ...(encounter.startsWith('cellar') && { guest: seed > 2, charms: ['wet-towel'], sashes: { [five[2]!]: 'warrior' }, vitals: Object.fromEntries(five.map((id) => [id, { hp: 280, sp: 40 }])) }) }, f.stage, f.sound, { script, lesson: 0 })
       await d.opens()
       for (let n = 0; !d.snapshot().fight.over; n++) { if (n > 200) throw new Error('This fight never ends'); expect(await d.act(advise(d.snapshot().fight)!)).toBe(true) }
       const { fight: seen } = d.snapshot()
