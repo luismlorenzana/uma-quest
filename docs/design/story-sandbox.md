@@ -1,6 +1,6 @@
 # uma-quest: the Story Sandbox, and how stories are authored
 
-> **Current setup.** Start the sibling [Uma Story Authoring](https://github.com/luismlorenzana/uma-story-authoring) app with `pnpm start`. The [Quest canon reader](http://127.0.0.1:4322/quest/) resolves the current names and party assignments by soul ID. Author dossiers in `content/quest/book/text/heroines/`. The rest of this page records the earlier standalone Sandbox design.
+> **Current setup.** The book lives in the story home (`../uma-story/books/quest/`). Read it in the story viewer: `node tools/story-viewer/serve.mjs` in uma-platform, then [the Quest book](http://127.0.0.1:4329/#/books/quest), whose Heroine pages resolve names by soul ID. Author dossiers in `book/text/heroines/`. The rest of this page records the earlier standalone Sandbox design.
 
 > The Story Sandbox, a local web app for drafting and reviewing uma-quest's stories, and how the stories are authored:
 > each playable Uma with five bosses (one from each boss board, the last from the finale board), her own background, goals and
