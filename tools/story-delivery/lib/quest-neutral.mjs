@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import sharp from 'sharp'
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
-const catalogPath = /^uma-quest\/(?:uma|gen|hsr|wuwa|zzz|human|elf|devil|angel)\/base-art\/images\/[a-z0-9-]+\.[a-f0-9]{16}\.png$/
+const catalogPath = /^uma-quest\/(?:uma|gen|group-[1-5]|human|elf|devil|angel)\/base-art\/images\/[a-z0-9-]+\.[a-f0-9]{16}\.png$/
 
 function approvedPath(source) {
   if (catalogPath.test(source.path)) return source.path.endsWith('.' + source.sha256.slice(0, 16) + '.png')
