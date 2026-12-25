@@ -14,7 +14,7 @@ export const rpgTreeOf = (classId: RpgClass, weapon: RpgWeapon): RpgTreeId => `$
 /** Single-target total power by depth, and the full-turn MP by depth (6 + 4 × depth). */
 export const RPG_SKILL_POWER = [1.6, 2.2, 2.9, 3.7, 4.6] as const
 export const RPG_SKILL_MP = [10, 14, 18, 22, 26] as const
-/** Side skills open at Uma Lv 5, 15, 25, 35 and 45 (D73); cores use the class rank (D77). Engines v6–v15: from v16 there
+/** Side skills open at Uma Lv 5, 15, 25, 35 and 45; cores use the class rank. Engines v6–v15: from v16 there
  * are no side skills (CP14). */
 export const rpgSideNodeLevel = (depth: number): number => 10 * depth - 5
 
@@ -63,7 +63,7 @@ const RPG_BRANCH_B_NAME_V16: BranchNames = {
   tomeblade: Object.fromEntries(RPG_WEAPONS.map((w) => [w, 'Pierce'])),
 }
 /** Classes v3's (CV14; engine v19, H128): the Brawler's Bow B is Barrage, the Sorcerer's Light B Pierce and her Dark B
- * Barrage, so the twins' B lines mirror. The side letters stay (`RPG_BRANCH_B`). The skill names (D298, SN6) rename two
+ * Barrage, so the twins' B lines mirror. The side letters stay (`RPG_BRANCH_B`). The skill names (SN6) rename two
  * lines, as names are presentation: the Summoners' Bonded is Oath (a Bond is the Halls' Bond level) and the healers' Heavy
  * Surge (Heavy is the Greatsword's and Fire's shape). */
 const RPG_BRANCH_B_NAME_V19: BranchNames = {
@@ -118,7 +118,7 @@ export function validRpgLines(lines: unknown, weapons: readonly RpgWeapon[], cla
 
 /** The catalog's exact grammar, with no aliases or zero padding, by class shape (H126): classes v1's and v2's six hold 15
  * nodes a tree (five depths × core/A/B); the two new hybrids only their lines' eight (the cores, and branch B's side at
- * depths 3–5); a Tier 0 only its depth-1 node. Every generation's classes (D179): the save refuses a newer class's keys
+ * depths 3–5); a Tier 0 only its depth-1 node. Every generation's classes: the save refuses a newer class's keys
  * before its switch through the live `RPG_CLASSES`. */
 export function rpgNodeIdentity(id: string): RpgNodeIdentity | undefined {
   if (typeof id !== 'string') return undefined

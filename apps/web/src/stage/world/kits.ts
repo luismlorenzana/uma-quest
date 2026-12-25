@@ -1,6 +1,6 @@
 // The kits uma-quest builds its world from (Q5's format; Q37, Q38): from uma-art 2.28.0, each checked and handed to
-// uma-stage, which loads its page once as a pixel texture (uma-platform ST1). The forest is ChatGPT's (Q7, P110), the
-// Warrior town too (Q15, P111). Loading is lazy: a screen asks for its kit; a fight reads what's already loaded and falls
+// uma-stage, which loads its page once as a pixel texture (uma-platform ST1). The forest is ChatGPT's (Q7), the
+// Warrior town too (Q15). Loading is lazy: a screen asks for its kit; a fight reads what's already loaded and falls
 // back to the stand-in.
 import forestAtlas from '@luismlorenzana/uma-art/kit-forest/atlas.json'
 import forestUrl from '@luismlorenzana/uma-art/kit-forest/atlas.png?url'

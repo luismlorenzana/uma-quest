@@ -1,11 +1,11 @@
-// The adult traveler key pack (Q45, D42): pure helpers for the builder, tested on their own. Nothing here reads art.
+// The adult traveler key pack (Q45): pure helpers for the builder, tested on their own. Nothing here reads art.
 
-/** The pack's twelve poses, in the order the format lists them (D38). */
+/** The pack's twelve poses, in the order the format lists them. */
 export const POSES = ['ready', 'weary', 'windup', 'strike', 'follow', 'cast-charge', 'cast-release', 'guard', 'limit', 'hurt', 'down', 'victory']
 export const EXPRESSIONS = ['default', 'blink-half', 'blink-closed', 'focus', 'shout', 'hurt', 'weary', 'smile', 'surprise', 'worried']
 export const EAR_STATES = ['rest', 'perk', 'flat', 'droop']
 
-/** Ears at rest by personality (archetypes.json, D38 call 8). */
+/** Ears at rest by personality (archetypes.json). */
 export const ARCHETYPE_EARS = { cheery: 'perk', timid: 'droop', serious: 'rest', proud: 'perk', 'laid-back': 'rest', fiery: 'flat', gentle: 'rest', mischievous: 'perk' }
 
 /** The ear state baked into a locked pose: her ears at rest when standing, drooping when weary, pinned back on guard,

@@ -35,7 +35,7 @@ const party = (mp?: number, orb?: RpgDamageKind) => [
   ally(profile('a5', 'summoner', ['tome-fire', 'tome-ice', 'tome-lightning', 'greatsword', 'lance']),
     ['summoner-tome-fire.1', 'summoner-greatsword.1', 'summoner-tome-ice.1'], mp),
 ]
-/** A foe for the older engines: without the charged moves v12 added to captains (D141), which they'd refuse. */
+/** A foe for the older engines: without the charged moves v12 added to captains, which they'd refuse. */
 const legacy = (e: BattleEnemy): BattleEnemy => ({ ...e, moves: e.moves.filter((m) => !m.charge),
   ...(e.phaseTwo ? { phaseTwo: { ...e.phaseTwo, moves: e.phaseTwo.moves.filter((m) => !m.charge) } } : {}) })
 const foe = (id: string, element: RpgElement, weapons: RpgWeaponKind[] = ['greatsword', 'axe'], elements: RpgElement[] = ['fire'], shield = 3,
@@ -52,7 +52,7 @@ const act = (s: BattleState, action: BattleAction): BattleState => {
   return step.state
 }
 
-describe('battle engine v6: one act a turn, ten kinds, Orbs (D86)', () => {
+describe('battle engine v6: one act a turn, ten kinds, Orbs', () => {
   it('a weak hit removes a shield point, and an Orb makes a hit weak too, without damage of its own', () => {
     let s = createBattle(input([foe('f1', 'ice')])).state
     s = act(s, { kind: 'attack', actorId: 'a1', targetId: 'f1', weapon: 'lance' }) // Lance: not on the list
@@ -172,7 +172,7 @@ describe('battle engine v6: one act a turn, ten kinds, Orbs (D86)', () => {
   })
 })
 
-describe('Limit Break (D311, D86)', () => {
+describe('Limit Break', () => {
   const ready = (s: BattleState, ...ids: string[]) => { for (const id of ids) unitOf(s, id).limit = BATTLE_LIMIT_MAX; return s }
   const kinds = (step: BattleStep, target: string) => hits(step, target).map((c) => c.kind === 'hit' && c.element)
 
@@ -302,7 +302,7 @@ describe('battle engine v7: eight foes, dual elements, twice-acting elites, wave
   })
 })
 
-describe('battle engine v8: Class Ranks, Might, Barrier and Regen (D102, D104)', () => {
+describe('battle engine v8: Class Ranks, Might, Barrier and Regen', () => {
   const v8 = (allies: BattleAlly[], enemies: BattleEnemy[]): BattleInput => ({ version: 8, seed: 99, allies, enemies })
   const ranked = (a: BattleAlly, extra: Partial<BattleAlly> = {}): BattleAlly => ({ ...a, classRank: a.level, ...extra })
 
@@ -339,7 +339,7 @@ describe('battle engine v8: Class Ranks, Might, Barrier and Regen (D102, D104)',
   })
 })
 
-describe('battle engine v9: Heroes and inherited Limit Breaks (D106, D107)', () => {
+describe('battle engine v9: Heroes and inherited Limit Breaks', () => {
   const v9 = (allies: BattleAlly[], enemies: BattleEnemy[]): BattleInput => ({ version: 9, seed: 7, allies, enemies })
   const team = (first: Partial<BattleAlly> = {}) => party().map((a, i) => ({ ...a, classRank: a.level, ...(i === 0 ? first : {}) }))
   const ready = (s: BattleState, id = 'a1') => { unitOf(s, id).limit = BATTLE_LIMIT_MAX; return s }
@@ -420,7 +420,7 @@ describe('battle engine v9: Heroes and inherited Limit Breaks (D106, D107)', () 
   })
 })
 
-describe('battle engine v10: Limit Breaks only from the Halls of Heroes (D112)', () => {
+describe('battle engine v10: Limit Breaks only from the Halls of Heroes', () => {
   const v10 = (allies: BattleAlly[], enemies: BattleEnemy[]): BattleInput => ({ version: 10, seed: 7, allies, enemies })
   const team = (first: Partial<BattleAlly> = {}) => party().map((a, i) => ({ ...a, classRank: a.level, ...(i === 0 ? first : {}) }))
   const ready = (s: BattleState, id = 'a1') => { unitOf(s, id).limit = BATTLE_LIMIT_MAX; return s }
@@ -449,7 +449,7 @@ describe('battle engine v10: Limit Breaks only from the Halls of Heroes (D112)',
   })
 })
 
-describe('battle engine v11: two accessories and their effects (D124)', () => {
+describe('battle engine v11: two accessories and their effects', () => {
   const team = (each: Partial<BattleAlly> = {}, first: Partial<BattleAlly> = {}) =>
     party().map((a, i) => ({ ...a, classRank: a.level, ...each, ...(i === 0 ? first : {}) }))
   const v11 = (allies: BattleAlly[], enemies: BattleEnemy[]): BattleInput => ({ version: 11, seed: 5, allies, enemies })
@@ -530,7 +530,7 @@ describe('battle engine v11: two accessories and their effects (D124)', () => {
   })
 })
 
-describe('battle engine v12: the combat balance rework (D141)', () => {
+describe('battle engine v12: the combat balance rework', () => {
   /** A Lv 40 party (depths 1–5 open, sides to depth 4) with loadouts that reach every new support. */
   const lv = 40
   const p = (id: string, classId: RpgClass, weapons: RpgWeapon[], sides: string[] = []) => profile(id, classId, weapons, sides, lv)
@@ -573,11 +573,11 @@ describe('battle engine v12: the combat balance rework (D141)', () => {
     const atk = allies[0]!.stats.atk, def = plain.input.enemies[0]!.stats.pdef
     const ratio = (o: number) => (o * o) / (o + def) * BATTLE_WEAK * BATTLE_UNBROKEN_FACTOR
     expect(hit(plain, 'greatsword')).toBe(Math.round(ratio(atk)))
-    // v13 (D142): Might is offense.
+    // v13: Might is offense.
     const flat = createBattle({ ...v12([brute('f1', strike())], mightier), version: 13 }).state
     expect(hit(flat, 'greatsword')).toBe(Math.round(ratio(atk + 60)))
     expect(hit(flat, 'axe')).toBe(hit(plain, 'axe'))
-    // v12 (D141) took it as a percent on the hit; its fights replay so.
+    // v12 took it as a percent on the hit; its fights replay so.
     const percent = createBattle(v12([brute('f1', strike())], mightier)).state
     expect(hit(percent, 'greatsword') / hit(plain, 'greatsword')).toBeCloseTo(1.6, 1)
   })
@@ -728,7 +728,7 @@ describe('battle engine v12: the combat balance rework (D141)', () => {
   })
 })
 
-describe('battle engine v14: the Rift’s ward, a third act and mixed locks (D169)', () => {
+describe('battle engine v14: the Rift’s ward, a third act and mixed locks', () => {
   const team = (allies = party()): BattleAlly[] => allies.map((a) => ({ ...a, classRank: a.level }))
   const v14 = (enemies: BattleEnemy[], allies = team(), seed = 4242): BattleInput => ({ version: 14, seed, allies, enemies })
   /** A foe weak to the Greatsword and Fire, with a deep shield, and any Rift trait. */
@@ -858,7 +858,7 @@ describe('battle engine v14: the Rift’s ward, a third act and mixed locks (D16
       return { cues, units: step.state.units, outcome: step.state.outcome, round: step.state.round }
     }
     for (let order = 1; order <= 5; order++) {
-      // uma-quest (Q8, D13): this input is frozen from uma-rpg's world (frozen-world.fixture.ts).
+      // uma-quest (Q8): this input is frozen from uma-rpg's world (frozen-world.fixture.ts).
       const input = frozenV14Stage(order)
       expect(input.version).toBe(14)
       const now = play(input)

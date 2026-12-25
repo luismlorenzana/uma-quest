@@ -1,6 +1,6 @@
 // The Ways and their classes (Q19; the spec's part 2, SP21–SP24). A traveler's Way is her outfit's calling (CM3), and she
 // starts as her Way's Tier 1 class at Class Rank 10, as the slice does (no Tier 0, SP21). She can open the other classes
-// reclass's map gives her Way's Tier 0 (uma-rpg D290, D291; the copied `RPG_CLASS_CHILDREN`), each for 3,600 JP (SP22).
+// reclass's map gives her Way's Tier 0 (the copied `RPG_CLASS_CHILDREN`), each for 3,600 JP (SP22).
 // A class's ladder opens its trees' depths every ten ranks (the copied `RPG_DEPTH_GATES`); its branch, branch skills,
 // capstone and mastery are Phase 6's (SP25).
 import { RPG_CLASS_CHILDREN } from '../rpg/class-tree'

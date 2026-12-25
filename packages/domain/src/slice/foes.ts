@@ -1,4 +1,4 @@
-// The forest's foes for the slice (Q9, D19): three regular bodies, a mini-boss and a boss, built at a level by the copied
+// The forest's foes for the slice (Q9): three regular bodies, a mini-boss and a boss, built at a level by the copied
 // foe builder (`rpgFoe`), each body with its own element and weaknesses so the forest has a bestiary. Their art is Q16's
 // (stand-ins until then); `castId` names the body. A random fight's foes come from its seed (DN7).
 import { rpgFoe, rpgFoeShields, type RpgFoeRole } from '../rpg/campaign/enemies'
@@ -22,9 +22,9 @@ export const FOREST_BODIES: Readonly<Record<string, FoeBody>> = {
 }
 const REGULARS = ['forest-beetle', 'forest-wolf', 'forest-sprout'] as const
 
-/** The skill power an on-curve party reaches at a level, against the depth 2 every traveler starts with (uma-rpg's D282, as
+/** The skill power an on-curve party reaches at a level, against the depth 2 every traveler starts with (as
  * its `rpgChapterReach` from its Tier 0's depth 1; on uma-quest's Class Rank curve, Q19): a mini-boss's and a boss's HP grow
- * with it, since that is where the party's MP goes. 1 in band 1, so the slice's bosses stay as D22 measured them. */
+ * with it, since that is where the party's MP goes. 1 in band 1, so the slice's bosses stay as the slice measured them. */
 export const foeReach = (level: number): number =>
   RPG_SKILL_POWER[depthsOpen(onCurveRank(Math.min(50, Math.max(1, level)))) - 1]! / RPG_SKILL_POWER[1]!
 

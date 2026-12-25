@@ -1,5 +1,5 @@
 // DN14's field items (Q12): a tonic, a party meal and a revive, bought at the shop with gold and used from the Party sheet
-// between fights (no MP item, DN14). Their prices and strengths are stand-ins until the design spec's economy (Q17, D23).
+// between fights (no MP item, DN14). Their prices and strengths are stand-ins until the design spec's economy (Q17).
 import type { Bag, ItemId } from '../save/save'
 import type { PartyRun } from '../save/party'
 import type { PartyBuilder } from '../growth/build'

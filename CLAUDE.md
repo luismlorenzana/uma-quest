@@ -1,7 +1,7 @@
 # uma-quest — working notes for Claude
 
-- Before working here, read the cross-game plan in the sibling repo: `../uma-platform/docs/architecture.md`,
-  `docs/ecosystem/roadmap.md` and `docs/decisions.md` (also on GitHub at `luismlorenzana/uma-platform`).
+- Before working here, read the cross-game plan in the sibling repo: `../uma-platform/docs/architecture.md` and
+  `docs/ecosystem/roadmap.md` (also on GitHub at `luismlorenzana/uma-platform`).
 - **The game is built whole and content lands into it as data** (the plan's principle): story packs from the story
   session, enemies and traveler art as they're published, each slot on a placeholder until then. The story session owns
   the story entirely; the game only says which files it reads ([story](docs/technical/story.md)).
@@ -37,7 +37,7 @@
 - **Claude commits and pushes to `main`** in Conventional Commits style. Delegated agents use a branch and a pull request.
   Claude merges and deploys its own packets unasked; ChatGPT may merge its own. When Claude reviews a ChatGPT pull
   request, it sends back only must-fixes (a broken rule, original-game content, a failing check, a real bug).
-- **Art is split by kind (uma-platform P126):** **ChatGPT draws only character art,** end to end (Uma sprites and adult
+- **Art is split by kind:** **ChatGPT draws only character art,** end to end (Uma sprites and adult
   keys, enemies, cast portraits), and publishes those releases; it does no other art. **Claude draws the code-drawn pixel
   art** (uma-platform's `scripts/pixel-art`), including town and biome kits, **and builds the art tools** (pipelines,
   exporters, checks, templates), and versions and publishes those uma-art releases in a uma-platform session. A packet

@@ -1,23 +1,23 @@
-// Deterministic campaign battle reducer, engine v18 (weaknesses v2 live since H116, D237; v17 from H82 to H116, D218; W3, D91; classes
-// D86, docs/archive/design/class-rework.md; Limit Breaks D311).
+// Deterministic campaign battle reducer, engine v18 (weaknesses v2 live since H116; v17 from H82 to H116; W3's
+// waves; the classes and their Limit Breaks).
 // Octopath Traveler breaks: each weak hit removes one shield point, and unbroken foes take half damage. Every class acts
 // once a round; a Spell Blade's act is an Arms half and a Tome half, a Summoner's summon lingers and acts again when she
 // next summons, a Cleric's skills carry a debuff or a buff, and an Orb adds its kind to every hit for weaknesses.
 // v7 adds up to eight foes, dual-element foes, solo elites that act twice and waves; v8 ranks, Might, Barrier and Regen
-// (D102–D104); v9 Heroes and their Learners' inherited Limit Breaks (D106); v10 drops the classes' own Limit Breaks (D112);
-// v11 two accessories (D124); v12 the combat balance rework (D141, docs/archive/design/combat-balance.md): a ratio damage formula,
+// v9 Heroes and their Learners' inherited Limit Breaks; v10 drops the classes' own Limit Breaks;
+// v11 two accessories; v12 the combat balance rework: a ratio damage formula,
 // Might as a share, Cleric and Summoner heals, Barriers and revives, Rally, charged foe moves with locks, Breaks that
-// strip foe buffs, and a breather between waves; v13 Might as D142's flat table again, on the v12 rules; v14 the Rift's
-// foe traits (D169, docs/design/rift.md §5): the ward, a third act and mixed lock sets, which only Rift foes carry;
-// v15 classes v2 (D179, live since H61, D188): the Paladin, the hybrids' hands, healers from ATK or M.ATK, flat Orbs;
-// v16 the Tier rework's fight (D200, live since H72, D210): three weapons by channel, no side skills; a trunk and one
+// strip foe buffs, and a breather between waves; v13 Might as the flat table again, on the v12 rules; v14 the Rift's
+// foe traits: the ward, a third act and mixed lock sets, which only Rift foes carry;
+// v15 classes v2 (live since H61): the Paladin, the hybrids' hands, healers from ATK or M.ATK, flat Orbs;
+// v16 the Tier rework's fight (live since H72): three weapons by channel, no side skills; a trunk and one
 // fork into line A or B, Pierce, the Paladin's revive on her Light tree and Skill Ranks from her Class Rank (H65); the
-// base MP regen for every Uma and the Flourish as her calling, Clean break, Even pace and Late reserve (H68, D204).
-// v17 is R2's economy (D209, live since H82): gear grades arrive only as stats and Might, and support fields retire; her
-// accessory's base form and her signature join the damage stack (H75, D212): `flat` and `signature` in a hit's offense,
+// base MP regen for every Uma and the Flourish as her calling, Clean break, Even pace and Late reserve (H68).
+// v17 is R2's economy (live since H82): gear grades arrive only as stats and Might, and support fields retire; her
+// accessory's base form and her signature join the damage stack (H75): `flat` and `signature` in a hit's offense,
 // the Insignia a factor after the weak step, and the Bell's follow-up after an act with an Attack (`ring`).
 // v18 changes generated world-foe weakness lists and the Summoner's Tome hand; the reducer otherwise keeps v17's rules.
-// v19 classes v3 (D240, D241), live since H134: thirteen classes, Tier 0, hands' lead half from data; H128's shapes and
+// v19 classes v3, live since H134: thirteen classes, Tier 0, hands' lead half from data; H128's shapes and
 // twins, H129's Limit Breaks. A Tier 0 fights only in Tier 1's world at Class Rank 1–10, a Tier 1 class there only from
 // Class Rank 10; her one skill's power is her Class Rank's (`rpgSkillFactor`), her open depth 1.
 // Older fights replay unchanged: every class rule the engine reads takes the fight's own version (`battle/caps.ts`).
@@ -44,11 +44,11 @@ import {
   BATTLE_RESCUE_FLOOR,
 } from './caps'
 export { BATTLE_MAX_ACTIONS } from './caps'
-/** The engine new fights start on, the one switch (D179): it lives in `caps.ts`, so the profile's rules read it without
- * the engine. Older versions still replay; v16 is live since H72 (D210). The Tier rework's releases open at their engines
- * (`rpgRework`, D200). */
+/** The engine new fights start on, the one switch: it lives in `caps.ts`, so the profile's rules read it without
+ * the engine. Older versions still replay; v16 is live since H72. The Tier rework's releases open at their engines
+ * (`rpgRework`). */
 export { BATTLE_ENGINE_VERSION, RPG_REWORK_ENGINE, RPG_V2_ENGINE, rpgRework, rpgV2, type RpgReworkStage } from './caps'
-// v15's hands (H55, D183): the hybrids' per-half power, the Spell Blade's extra hit, the Summoner's farewell.
+// v15's hands (H55): the hybrids' per-half power, the Spell Blade's extra hit, the Summoner's farewell.
 import { BATTLE_FAREWELL_FACTOR } from './skills'
 import { rpgRework, rpgV2 } from './caps'
 const VERSIONS = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] as const
@@ -99,7 +99,7 @@ const living = (s: BattleState, side: BattleSide) => s.units.filter((u) => u.sid
 const maxHp = (s: BattleState, id: string) => allyOf(s, id)?.stats.hp ?? enemyOf(s, id)!.stats.hp
 const stacks = (u: BattleUnit, kind: RpgStatusKind) => u.statuses.find((x) => x.kind === kind)?.stacks ?? 0
 export const battleBroken = (u: BattleUnit): boolean => u.brokenAt > 0
-/** Actions this Uma has spent this round, and how many she has left: one a round for every class (D86). */
+/** Actions this Uma has spent this round, and how many she has left: one a round for every class. */
 export const battleActionsUsed = (s: BattleState, id: string): number => s.acted.filter((x) => x === id).length
 export const battleActionsLeft = (s: BattleState, id: string): number => (allyOf(s, id) ? Math.max(0, 1 - battleActionsUsed(s, id)) : 0)
 
@@ -118,7 +118,7 @@ function validStats(v: Record<string, unknown> | undefined, keys: readonly strin
 const ALLY_STATS = ['speed', 'stamina', 'power', 'guts', 'wit', 'atk', 'matk', 'initiative', 'pdef', 'mdef', 'dexterity', 'hp', 'mp']
 const ENEMY_STATS = ['hp', 'atk', 'matk', 'pdef', 'mdef', 'initiative']
 function validMove(m: BattleEnemyMove, version: BattleInput['version']): boolean {
-  // v12 (D141): a charged move is a damage move with one to six locks.
+  // v12: a charged move is a damage move with one to six locks.
   if (m.charge !== undefined && (version < 12 || m.kind !== 'damage' || !safeInt(m.charge, 1, 6))) return false
   return SAFE_ID.test(m.id) && ['damage', 'guard', 'buff', 'debuff'].includes(m.kind) &&
     ['physical', 'magical'].includes(m.channel) && (m.element === null || RPG_ELEMENTS.includes(m.element)) &&
@@ -130,8 +130,8 @@ function validMove(m: BattleEnemyMove, version: BattleInput['version']): boolean
 }
 
 /** Learned, slotted and legal for her class; the same tree rules the profile enforces. v8 adds her Class Rank, her
- * weapons' Might, her armor's Barrier and Regen (D102, D104). Her class and weapons by the fight's generation (D179): a
- * Paladin only from v15. From v16 (the Tier rework's fight, D200) three weapons by channel and position, and no side
+ * weapons' Might, her armor's Barrier and Regen. Her class and weapons by the fight's generation: a
+ * Paladin only from v15. From v16 (the Tier rework's fight) three weapons by channel and position, and no side
  * skills or legacy skills: `tree` and `legacy` are empty (CP14, CP31); her `lines` (H65) name only her weapons, each B,
  * and her loadout holds only her held skills, at most her generation's slots (seven by Lv 40, CP22); her `flourish` (H68)
  * is one of the three. From v17 her accessory and signature (H75, `validAccessory`). From v19 (Classes v3, H126) her class
@@ -168,8 +168,8 @@ function validTierOfClass(a: BattleAlly): boolean {
   if (rpgIsTier0(a.classId)) return a.tier === 1 && safeInt(a.classRank, 1, RPG_TIER0_MAX_RANK)
   return a.tier !== 1 || safeInt(a.classRank, RPG_TIER0_MAX_RANK, 50)
 }
-/** v11 (D124): two Orbs' kinds instead of one, and the accessories' defensive effects, each within its bounds. From v15
- * (D179) no Orb kinds: an Orb's flat offense arrives in `might` (H57). */
+/** v11: two Orbs' kinds instead of one, and the accessories' defensive effects, each within its bounds. From v15
+ * no Orb kinds: an Orb's flat offense arrives in `might` (H57). */
 function validCharms(a: BattleAlly, version: BattleInput['version']): boolean {
   const shares = [a.lifesteal, a.mpSteal, a.guard, a.resist, a.thorns, a.mirror]
   if (version >= 17 && [a.barrier, a.veil, a.regen, a.mpRegen, ...shares].some((v) => v !== undefined)) return false
@@ -179,9 +179,9 @@ function validCharms(a: BattleAlly, version: BattleInput['version']): boolean {
     new Set(a.orbs).size === a.orbs.length)) && (a.veil === undefined || safeInt(a.veil, 0, 100_000)) &&
     (a.mpRegen === undefined || safeInt(a.mpRegen, 0, 10_000)) && shares.every((v) => v === undefined || safeInt(v, 0, 1000))
 }
-/** v17 (H75, D212): her accessory's base form and her signature, each refused before v17. `flat` 0–1,000 a kind; a Bell
+/** v17 (H75): her accessory's base form and her signature, each refused before v17. `flat` 0–1,000 a kind; a Bell
  * of one of her weapons' kinds at 1–3,000 per mille; an Insignia 1–1,000 per mille; `signature` 0–1,000. To v19 one slot
- * (WP19): at most one of a non-empty `flat`, a `bell` and an `insignia`. From v20 three (D264), so any of them together. */
+ * (WP19): at most one of a non-empty `flat`, a `bell` and an `insignia`. From v20 three, so any of them together. */
 function validAccessory(a: BattleAlly, version: BattleInput['version']): boolean {
   const { flat, bell, insignia, signature } = a
   if (flat === undefined && bell === undefined && insignia === undefined && signature === undefined) return true
@@ -197,8 +197,8 @@ function validAccessory(a: BattleAlly, version: BattleInput['version']): boolean
 }
 /** The kinds her Orbs add to every hit: v11's two, or older fights' one. */
 const orbsOf = (a: BattleAlly): readonly RpgDamageKind[] | undefined => a.orbs ?? (a.orb ? [a.orb] : undefined)
-/** v9 (D106): a Hero has her seat and no Heroes of her own; a Learner at most two different seats, each with a Bond Level.
- * Seats of the fight's generation: a Paladin seat only from v15 (D179). */
+/** v9: a Hero has her seat and no Heroes of her own; a Learner at most two different seats, each with a Bond Level.
+ * Seats of the fight's generation: a Paladin seat only from v15. */
 function validHeroes(a: BattleAlly, version: BattleInput['version']): boolean {
   if (a.hero !== undefined && (!isHeroLimitId(a.hero, version) || a.inherits !== undefined)) return false
   if (a.inherits === undefined) return true
@@ -211,7 +211,7 @@ function validEnemy(e: BattleEnemy, version: BattleInput['version']): boolean {
   const w = e.weaknesses
   if (e.element2 !== undefined && (version < 7 || !RPG_ELEMENTS.includes(e.element2) || e.element2 === e.element)) return false
   if (e.twice !== undefined && (version < 7 || typeof e.twice !== 'boolean')) return false
-  // v14 (D169): the Rift's traits. A ward names a channel; a foe acts twice or three times, never both.
+  // v14: the Rift's traits. A ward names a channel; a foe acts twice or three times, never both.
   if (e.ward !== undefined && (version < 14 || (e.ward !== 'physical' && e.ward !== 'magical'))) return false
   if (e.thrice !== undefined && (version < 14 || typeof e.thrice !== 'boolean')) return false
   if (e.mixedLocks !== undefined && (version < 14 || typeof e.mixedLocks !== 'boolean')) return false
@@ -246,7 +246,7 @@ function validateInput(input: BattleInput): void {
   if (!input.allies.every((a) => validAlly(a, input.version))) throw new RangeError('Invalid battle ally')
   // uma-quest (DN12, Q8): a party with every Uma down has wiped and can't fight (DN16 sends it to its waystone).
   if (input.allies.every((a) => a.hp === 0)) throw new RangeError('Invalid battle party')
-  // v15 (D179, C8): one healer a party, a Paladin or a Cleric. The game checks it where a party fights; this is the backstop.
+  // v15 (C8): one healer a party, a Paladin or a Cleric. The game checks it where a party fights; this is the backstop.
   if (input.allies.filter((a) => rpgIsHealer(a.classId, input.version)).length > 1) throw new RangeError('Invalid battle party')
   if (!foes.every((e) => validEnemy(e, input.version))) throw new RangeError('Invalid battle enemy')
 }
@@ -261,7 +261,7 @@ const movesOf = (s: BattleState, u: BattleUnit): BattleEnemyMove[] => {
   const e = enemyOf(s, u.id)!
   return u.phase === 2 && e.phaseTwo ? e.phaseTwo.moves : e.moves
 }
-/** A move of hers by id: this phase's, or from v12 either phase's, since a charged move outlasts the change (D141). */
+/** A move of hers by id: this phase's, or from v12 either phase's, since a charged move outlasts the change. */
 function moveById(s: BattleState, u: BattleUnit, id: string): BattleEnemyMove | undefined {
   const own = movesOf(s, u).find((m) => m.id === id)
   if (own || s.engineVersion < 12) return own
@@ -279,7 +279,7 @@ function chooseTarget(s: BattleState, e: BattleEnemy, m: BattleEnemyMove, turn =
   return allies[hashNumber(`${s.input.seed}:${s.round}:${e.id}${turn ? `:turn${turn}` : ''}:target`) % allies.length]?.id ?? ''
 }
 /** A foe's move for this round; `turn` 1 is a twice-acting foe's second (v7), `turn` 2 a thrice-acting foe's third (v14).
- * From v12 (D141) a charged move announced last round lands now at the Uma it named, and a foe charges only on her first
+ * From v12 a charged move announced last round lands now at the Uma it named, and a foe charges only on her first
  * move, never two rounds running. */
 function intentFor(s: BattleState, u: BattleUnit, turn = 0): BattleIntent {
   const e = enemyOf(s, u.id)!
@@ -294,7 +294,7 @@ function intentFor(s: BattleState, u: BattleUnit, turn = 0): BattleIntent {
   const move = moves[hashNumber(`${s.input.seed}:${s.round}:${e.id}:phase${u.phase}${turn ? `:turn${turn}` : ''}:move`) % moves.length]!
   return { enemyId: e.id, moveId: move.id, targetId: chooseTarget(s, e, move, turn) }
 }
-/** v12: a charged move just shown arms its locks, drawn by the fight's seed from her weaknesses (D141). v14 (D169): a
+/** v12: a charged move just shown arms its locks, drawn by the fight's seed from her weaknesses. v14: a
  * foe with mixed locks, weak to both channels, draws lock k from her Arms kinds when k is even and her elements when odd. */
 function armCharges(s: BattleState): void {
   if (s.engineVersion < 12) return
@@ -318,7 +318,7 @@ function armCharges(s: BattleState): void {
 const gathering = (s: BattleState, u: BattleUnit, move: BattleEnemyMove): boolean =>
   !!move.charge && u.charging?.moveId === move.id && u.charging.round === s.round
 /** Every living foe's move by initiative; foes that act twice add a second move after everyone's first, and from v14 a
- * foe that acts three times a second with them and a third after every second (D169). */
+ * foe that acts three times a second with them and a third after every second. */
 function intentsFor(s: BattleState): BattleIntent[] {
   const order = living(s, 'enemy').sort((a, b) => enemyOf(s, b.id)!.stats.initiative - enemyOf(s, a.id)!.stats.initiative ||
     a.id.localeCompare(b.id))
@@ -371,7 +371,7 @@ export function battleHitIsWeak(enemy: BattleEnemy, foe: BattleUnit | null, kind
     (!!foe && stacks(foe, 'hex') > 0 && (kind === 'light' || kind === 'dark'))
 }
 
-/** `orbs`: the attacker's Orb kinds, which make a hit weak too (D86, D124), with no damage of their own. `best` (v15, C3):
+/** `orbs`: the attacker's Orb kinds, which make a hit weak too, with no damage of their own. `best` (v15, C3):
  * a Learner's inherited Limit Break hits with the higher of her ATK and M.ATK; its kinds still pick Might and weaknesses.
  * `label` (v17): the hit's cue label when no guard or ward names it (the Bell's, H75). */
 interface HitOptions { special?: RpgSkillDef['special']; area?: boolean; orbs?: readonly RpgDamageKind[]; best?: boolean; label?: string }
@@ -380,8 +380,8 @@ export function battleDamage(s: BattleState, attacker: BattleUnit, defender: Bat
   power: number, kind: RpgDamageKind | null, options: HitOptions = {}): { amount: number; weak: boolean; warded: boolean } {
   const atk = allyOf(s, attacker.id)?.stats ?? enemyOf(s, attacker.id)!.stats
   const def = allyOf(s, defender.id)?.stats ?? enemyOf(s, defender.id)!.stats
-  // The weapon a hit is made with adds its Might to offense (v8, D104; from v13 by D142's table); v12 alone took Might as
-  // a percent on the hit (D141).
+  // The weapon a hit is made with adds its Might to offense (v8; from v13 by the table); v12 alone took Might as
+  // a percent on the hit.
   const ratio = s.engineVersion >= 12
   const percent = s.engineVersion === 12
   const ally = attacker.side === 'ally' ? allyOf(s, attacker.id) : undefined
@@ -413,12 +413,12 @@ export function battleDamage(s: BattleState, attacker: BattleUnit, defender: Bat
   if (foe && options.special === 'vs-broken' && battleBroken(defender)) amount *= 1.3
   if (foe && options.special === 'vs-wounded' && defender.hp * 2 < foe.stats.hp) amount *= 1.3
   if (foe && !battleBroken(defender) && options.special !== 'pierce') amount *= BATTLE_UNBROKEN_FACTOR
-  // v14 (D169): the Rift's ward halves an ally's hit of the channel she wards again, Broken or not, `pierce` or not.
+  // v14: the Rift's ward halves an ally's hit of the channel she wards again, Broken or not, `pierce` or not.
   const warded = s.engineVersion >= 14 && !!foe && attacker.side === 'ally' && foe.ward === channel
   if (warded) amount *= BATTLE_WARD_FACTOR
   const evasion = defender.side === 'ally' ? allyOf(s, defender.id)?.evasion ?? 0 : 0
   if (evasion > 0) amount *= 1 - evasion / 1000
-  // v11: an Iron Talisman or a Ward Amulet cuts the damage she takes of its channel (D124).
+  // v11: an Iron Talisman or a Ward Amulet cuts the damage she takes of its channel.
   const cut = defender.side === 'ally' ? (physical ? allyOf(s, defender.id)?.guard : allyOf(s, defender.id)?.resist) ?? 0 : 0
   if (cut > 0) amount *= 1 - cut / 1000
   return { amount: Math.max(1, Math.round(amount)), weak, warded }
@@ -437,7 +437,7 @@ export function battleIntentDamage(s: BattleState, intent: BattleIntent): { targ
   return targets.map((t) => ({ targetId: t.id, amount: battleDamage(s, actor, t, move.channel, (move.power * share) / 100, move.element, { area: move.target === 'all' }).amount }))
 }
 
-// --- v12 support (D141): mends, Barriers, revives, Rally, locks; v15's one healer (classes v2 §3.3, §4) ---------------
+// --- v12 support: mends, Barriers, revives, Rally, locks; v15's one healer (classes v2 §3.3, §4) ---------------
 
 /** What raises her mends, Barriers and revives: to v14 her Heal, ×(1 + Heal ÷ 300), Heal from Guts (`dexterity`). From
  * v15 (§3.3) her offense instead, ×(1 + it ÷ 300): the Paladin's ATK, the Cleric's M.ATK, anyone else's higher of the two
@@ -474,10 +474,10 @@ function reach(s: BattleState, how: Reach): BattleUnit[] {
   return u ? [u] : []
 }
 /** One Uma's mend or Barrier: `share` of her max HP × `boost`, and ×0.4 when it reaches every Uma (v21: all but `focus`,
- * who takes it whole, D282). */
+ * who takes it whole). */
 const portion = (s: BattleState, u: BattleUnit, how: Reach, share: number, boost: number, focus?: BattleUnit): number =>
   maxHp(s, u.id) * share * boost * (how === 'all' && u !== focus ? RPG_SUPPORT_ALL : 1)
-/** v21 (D282): what lifts her to the rescue floor, at any level or gear. */
+/** v21: what lifts her to the rescue floor, at any level or gear. */
 const rescue = (s: BattleState, u: BattleUnit): number => Math.max(0, maxHp(s, u.id) * BATTLE_RESCUE_FLOOR - u.hp)
 function heal(s: BattleState, actorId: string, target: BattleUnit, amount: number, cues: BattleCue[], label?: string): void {
   const healed = Math.min(Math.round(amount), maxHp(s, target.id) - target.hp)
@@ -496,12 +496,12 @@ const bless = (s: BattleState, actor: BattleUnit, u: BattleUnit, status: 'aegis'
   addStatus(u, status, stacks)
   cues.push({ kind: 'status', actorId: actor.id, targetId: u.id, label: status, amount: stacks })
 }
-/** A skill's support after its hits (D141). To v14 a `scale` under 1 is a lingering summon (at a round's end, or its
+/** A skill's support after its hits. To v14 a `scale` under 1 is a lingering summon (at a round's end, or its
  * farewell strike): it only mends, shields and drains, at that share. From v15 it is a Limit Break's strength (a Learner's
  * capacity), which scales the shares alone: its cleanse and revive still land. `dealt` is what the skill's hits took off foes. */
 function support(s: BattleState, actor: BattleUnit, sup: RpgSupport, dealt: number, cues: BattleCue[], scale = 1): void {
   const boost = healOf(s, actor.id) * scale
-  // v21 (D282): the most hurt and the most threatened take a whole share even from a skill that reaches everyone, and a
+  // v21: the most hurt and the most threatened take a whole share even from a skill that reaches everyone, and a
   // mend lifts the most hurt to the rescue floor. Named before any of it lands, so the first heal can't move the focus.
   const pass = rpgRework('pass', s.engineVersion)
   const hurt = pass ? mostHurt(s) : undefined
@@ -579,7 +579,7 @@ function regenerate(s: BattleState, cues: BattleCue[]): void {
   })
 }
 /** What a support would do now, in shares of max HP restored or shielded across the party, plus 1 for a revive and 0.3
- * for a status: for Auto and the simulator (D141). It follows the same targets the support would take. */
+ * for a status: for Auto and the simulator. It follows the same targets the support would take. */
 export function battleSupportValue(s: BattleState, actorId: string, sup: RpgSupport | undefined): number {
   if (!sup || s.engineVersion < 12) return 0
   const actor = unit(s, actorId)
@@ -587,7 +587,7 @@ export function battleSupportValue(s: BattleState, actorId: string, sup: RpgSupp
   const boost = healOf(s, actorId)
   const missing = (u: BattleUnit) => 1 - u.hp / maxHp(s, u.id)
   const threat = (u: BattleUnit) => threatOn(s, u.id) / maxHp(s, u.id)
-  // v21 (D282): as `support` lands it, the most hurt and the most threatened at a whole share, and the rescue floor.
+  // v21: as `support` lands it, the most hurt and the most threatened at a whole share, and the rescue floor.
   const pass = rpgRework('pass', s.engineVersion)
   const hurt = pass ? mostHurt(s) : undefined
   const threatened = pass ? mostThreatened(s) : undefined
@@ -605,7 +605,7 @@ export function battleSupportValue(s: BattleState, actorId: string, sup: RpgSupp
   if (sup.bless || sup.curse || sup.aegis) value += 0.05
   return value
 }
-/** v12: a foe Broken or defeated gives back every Rally she left (D141). */
+/** v12: a foe Broken or defeated gives back every Rally she left. */
 function rallyBack(s: BattleState, foe: BattleUnit, cues: BattleCue[]): void {
   if (s.engineVersion < 12) return
   for (const u of living(s, 'ally')) {
@@ -662,7 +662,7 @@ function chip(s: BattleState, actor: BattleUnit, foe: BattleUnit, points: number
     foe.brokenAt = s.round
     cues.push({ kind: 'break', actorId: actor.id, targetId: foe.id })
     if (s.engineVersion >= 12) {
-      // A Break strips her buffs and cancels her charge, and the party wins back what she took (D141).
+      // A Break strips her buffs and cancels her charge, and the party wins back what she took.
       const buffs = foe.statuses.filter((x) => x.kind === 'power-up' || x.kind === 'ward')
       if (buffs.length) {
         foe.statuses = foe.statuses.filter((x) => !buffs.includes(x))
@@ -721,7 +721,7 @@ function drain(s: BattleState, actor: BattleUnit, channel: BattleChannel, amount
 }
 
 /** Damage from a foe to an ally: a Barrier absorbs first (v11: a Barrier physical damage, a Veil magical damage), and a
- * Thorn Talisman or a Mirror Amulet returns a share of it to the foe (D124): of what she took, and from v15 (§6.3) a
+ * Thorn Talisman or a Mirror Amulet returns a share of it to the foe: of what she took, and from v15 (§6.3) a
  * guard's of the whole hit she intercepted, before her guard halved it. */
 function harm(s: BattleState, actor: BattleUnit, target: BattleUnit, move: BattleEnemyMove, cues: BattleCue[], intercept: boolean): void {
   const receiver = intercept ? guardOf(s, target) : target
@@ -729,7 +729,7 @@ function harm(s: BattleState, actor: BattleUnit, target: BattleUnit, move: Battl
   let amount = receiver !== target ? Math.max(1, Math.round(result.amount * BATTLE_GUARD_FACTOR)) : result.amount
   const taken = s.engineVersion >= 15 ? result.amount : amount
   const v11 = s.input.version >= 11
-  // v12 (D141): a skill's Barrier absorbs any damage first.
+  // v12: a skill's Barrier absorbs any damage first.
   const covered = Math.min(receiver.cover ?? 0, amount)
   if (covered > 0) { receiver.cover = (receiver.cover ?? 0) - covered; amount -= covered }
   const useVeil = v11 && move.channel === 'magical'
@@ -771,7 +771,7 @@ function nextWave(s: BattleState, cues: BattleCue[]): boolean {
   for (const u of s.units) u.guardingFor = null
   cues.push({ kind: 'wave', actorId: foes[0]!.id, targetId: foes[0]!.id, amount: s.wave + 1, label: `Wave ${s.wave + 1} of ${battleWaveCount(s.input)}` })
   if (s.engineVersion >= 12) {
-    // A breather (D141): every Uma standing recovers a tenth of her HP as the next foes step in.
+    // A breather: every Uma standing recovers a tenth of her HP as the next foes step in.
     for (const u of living(s, 'ally')) { delete u.rally; heal(s, u.id, u, maxHp(s, u.id) * BATTLE_BREATHER, cues, 'Breather') }
   }
   s.round += 1
@@ -789,7 +789,7 @@ function updatePhases(s: BattleState, cues: BattleCue[]): void {
     u.phase = 2
     cues.push({ kind: 'phase', actorId: u.id, targetId: u.id, label: 'Phase 2' })
     // Each of her moves this round changes to phase two's (two for a foe that acts twice).
-    // v12: a charge she is gathering or landing stays as it is (D141).
+    // v12: a charge she is gathering or landing stays as it is.
     let turn = 0
     const nexts: BattleIntent[] = []
     s.intents = s.intents.map((i) => {
@@ -819,7 +819,7 @@ function resolveEnemies(s: BattleState, cues: BattleCue[]): void {
     if (!move) throw new RangeError('Frozen intent no longer matches phase')
     let label = move.label
     if (s.engineVersion >= 12) {
-      // Her earlier hits can't be Rallied back once she moves again, and her move ends her Steel (D141).
+      // Her earlier hits can't be Rallied back once she moves again, and her move ends her Steel.
       for (const u of s.units) if (u.side === 'ally' && u.rally?.from === actor.id) delete u.rally
       delete actor.steeled
       if (move.charge) {
@@ -866,7 +866,7 @@ function resolveEnemies(s: BattleState, cues: BattleCue[]): void {
     if (u.side === 'enemy' && battleBroken(u) && s.round >= u.brokenAt + BATTLE_BREAK_ROUNDS - 1) {
       u.brokenAt = 0
       u.shield = enemyOf(s, u.id)!.shield
-      // v12 (D141): Steeled until she moves, so a party can't hold her down Break after Break.
+      // v12: Steeled until she moves, so a party can't hold her down Break after Break.
       if (s.engineVersion >= 12) u.steeled = true
       cues.push({ kind: 'recover', actorId: u.id, targetId: u.id, amount: u.shield })
     }
@@ -883,7 +883,7 @@ function resolveEnemies(s: BattleState, cues: BattleCue[]): void {
       }
     }
     u.statuses = u.statuses.map((x) => ({ ...x, turns: x.turns - 1 })).filter((x) => x.turns > 0)
-    // v8: magical armor's Regen (D104); v11: a Vital Talisman's, and a Spring Amulet's MP (D124).
+    // v8: magical armor's Regen; v11: a Vital Talisman's, and a Spring Amulet's MP.
     const ally = u.side === 'ally' ? allyOf(s, u.id) : undefined
     const regen = ally?.regen ?? 0
     const healed = Math.min(regen, maxHp(s, u.id) - u.hp)
@@ -896,7 +896,7 @@ function resolveEnemies(s: BattleState, cues: BattleCue[]): void {
     if (mp > 0) { u.mp += mp; cues.push({ kind: 'mp', actorId: u.id, targetId: u.id, amount: mp }) }
   }
   if (s.engineVersion >= 12) {
-    // A skill's Barrier lasts the round it was raised in, against the moves shown (D141); then to v14 a lingering summon
+    // A skill's Barrier lasts the round it was raised in, against the moves shown; then to v14 a lingering summon
     // that mends mends again, at its linger share, and from v15 each Cleric's Regen does instead (§4).
     for (const u of living(s, 'ally')) if (u.cover) u.cover = 0
     if (s.engineVersion >= 15) regenerate(s, cues)
@@ -941,7 +941,7 @@ function restoreMp(s: BattleState, u: BattleUnit, share: number, actorId: string
   if (gained > 0) { u.mp += gained; cues.push({ kind: 'mp', actorId, targetId: u.id, amount: gained }) }
 }
 function addBarrier(s: BattleState, u: BattleUnit, amount: number, actorId: string, cues: BattleCue[]): void {
-  // v12: a skill's Barrier is the shield that absorbs any damage, apart from the Bulwark Talisman's (D141).
+  // v12: a skill's Barrier is the shield that absorbs any damage, apart from the Bulwark Talisman's.
   if (s.engineVersion >= 12) { cover(s, actorId, u, amount, cues); return }
   const cap = Math.round(maxHp(s, u.id) * BATTLE_BARRIER_CAP)
   const next = Math.min(cap, u.barrier + Math.round(amount))
@@ -996,7 +996,7 @@ function cast(s: BattleState, actor: BattleUnit, tapped: BattleUnit, def: RpgSki
       note(r.receiver, hit, r.weak)
     })
   } else {
-    // v21 (D282): a Spellblade's extra hit is her bound familiar's, and its cue says so.
+    // v21: a Spellblade's extra hit is her bound familiar's, and its cue says so.
     const bound = rpgRework('pass', s.engineVersion)
     for (const hit of def.hits) {
       if (tapped.hp <= 0) break
@@ -1035,7 +1035,7 @@ function cast(s: BattleState, actor: BattleUnit, tapped: BattleUnit, def: RpgSki
   // The generation's support: v12–v14's `support`, or from v15 the healers' `support15` (§3.3).
   const sup = s.engineVersion >= 15 ? def.support15 : def.support
   if (sup && s.engineVersion >= 12 && actor.side === 'ally') {
-    // v12 (D141): her support after the hits. A curse lands on every foe struck; a drain heals from what the hits dealt.
+    // v12: her support after the hits. A curse lands on every foe struck; a drain heals from what the hits dealt.
     const curse = sup.curse
     if (curse) for (const foe of log.struck) if (foe.hp > 0) {
       addStatus(foe, curse.status, curse.stacks)
@@ -1048,7 +1048,7 @@ function cast(s: BattleState, actor: BattleUnit, tapped: BattleUnit, def: RpgSki
   return log
 }
 
-/** A Cleric skill's status (D86): on the foe it hit (every foe at depth 5), or on every ally. */
+/** A Cleric skill's status: on the foe it hit (every foe at depth 5), or on every ally. */
 function applyStatus(s: BattleState, actor: BattleUnit, status: NonNullable<RpgSkillDef['status']>, log: CastLog, cues: BattleCue[]): void {
   const targets = status.to === 'allies' ? living(s, 'ally') : status.to === 'foes' ? living(s, 'enemy') : log.tapped.hp > 0 ? [log.tapped] : []
   for (const target of targets) {
@@ -1063,7 +1063,7 @@ function applyStatus(s: BattleState, actor: BattleUnit, status: NonNullable<RpgS
   }
 }
 
-// --- Acting (D86) -------------------------------------------------------------------------------------------------
+// --- Acting -------------------------------------------------------------------------------------------------
 
 /** One part of an act: an Attack with a weapon, or a known, equipped skill. */
 type Half = { kind: 'attack'; weapon: RpgWeapon } | { kind: 'skill'; skill: BattleSkill }
@@ -1078,7 +1078,7 @@ export const battleAttackDef = (weapon: RpgWeapon): RpgSkillDef =>
   ({ target: 'one', hits: [{ power: 1, parts: [{ kind: rpgWeaponKind(weapon), share: 1 }] }], mp: 0, primary: rpgWeaponKind(weapon) })
 
 /**
- * v15 (D183, classes-v2 §3.1): a Spell Blade's Arms half gains one hit, the total unchanged: its hits and a copy of its
+ * v15 (classes-v2 §3.1): a Spell Blade's Arms half gains one hit, the total unchanged: its hits and a copy of its
  * last, every one × P ÷ (P + last), P being the hits' total (an Attack lands as two hits at half its power; n equal hits
  * as n + 1 at n ÷ (n + 1)). A per-hit rider rides the extra hit too; `focus`, `splash` and `other` are untouched. For the
  * screens and the guard rail as well as the engine.
@@ -1092,8 +1092,8 @@ export function battleExtraHit<T extends Pick<RpgSkillDef, 'hits'>>(def: T): T {
 }
 
 /**
- * A Summoner's lingering summon acts again, then leaves (D86). v6–v14: before the half that summons, it re-casts its
- * skill at its linger share. v15, her farewell (D183, classes-v2 §3.2): at the start of her pair, before either half, it
+ * A Summoner's lingering summon acts again, then leaves. v6–v14: before the half that summons, it re-casts its
+ * skill at its linger share. v15, her farewell (classes-v2 §3.2): at the start of her pair, before either half, it
  * strikes each living foe once: one hit of its kind at its linger share × its hits' power (an every-foe summon's per-foe
  * power) × `BATTLE_FAREWELL_FACTOR`. No riders, statuses or support, never intercepted; a weak hit chips as any hit.
  */
@@ -1121,7 +1121,7 @@ function stay(s: BattleState, allyId: string, ref: RpgNodeRef, scale: number): v
 }
 
 /** Resolves one half of her act at its power: a skill, or an Attack as a one-hit cast of its weapon's kind. v6–v14: a
- * summon lingers its previous one first, then stays. From v15 (D183) no half lingers (her farewell came before the pair),
+ * summon lingers its previous one first, then stays. From v15 no half lingers (her farewell came before the pair),
  * her lead half (`hand.lead`, H126: the Spell Blade's Arms, the Summoner's Tome) gains one hit where her hand says
  * (`hand.extra`, the Spellblades), and only a lead-half summon stays. */
 function resolveHalf(s: BattleState, actor: BattleUnit, ally: BattleAlly, target: BattleUnit, half: Half, scale: number, cues: BattleCue[], salt: string): void {
@@ -1172,7 +1172,7 @@ export function applyBattleAction(previous: BattleState, action: BattleAction): 
   const ally = allyOf(s, actor.id)!
   const hand = rpgHand(ally, s.engineVersion)
   const cues: BattleCue[] = []
-  // v15 (D183): a Summoner who falls takes her lingering summon with her, so a revive brings back no farewell. Swept as
+  // v15: a Summoner who falls takes her lingering summon with her, so a revive brings back no farewell. Swept as
   // each act begins, since a revive only ever comes from an act.
   const hands15 = rpgV2(s.engineVersion)
   if (hands15) s.summons = s.summons.filter((x) => unit(s, x.allyId)!.hp > 0)
@@ -1182,7 +1182,7 @@ export function applyBattleAction(previous: BattleState, action: BattleAction): 
     actor.guardingFor = target.id
     cues.push({ kind: 'guard', actorId: actor.id, targetId: target.id })
   } else if (action.kind === 'limit') {
-    // A full charge and her turn, at 0 MP (D311).
+    // A full charge and her turn, at 0 MP.
     if (target.side !== 'enemy') return invalid(previous, 'invalid-target')
     if (actor.limit < BATTLE_LIMIT_MAX || battleActionsUsed(s, actor.id) > 0) return invalid(previous, 'limit-not-ready')
     const plan = battleLimitPlan(ally, { skill: action.skill, skills: action.skills, weapon: action.weapon, hero: action.hero }, s.engineVersion)
@@ -1210,7 +1210,7 @@ export function applyBattleAction(previous: BattleState, action: BattleAction): 
     if (!first) return invalid(previous, 'invalid-skill')
     const halves: Half[] = [first]
     if (hand.pair) {
-      // A Spell Blade's act is one Arms half and one Tome half (D86); from v15 a Summoner's too (D183).
+      // A Spell Blade's act is one Arms half and one Tome half; from v15 a Summoner's too.
       const second = halfOf(ally, action.pair, s.engineVersion)
       if (!second || halfIsTome(second) === halfIsTome(first)) return invalid(previous, 'invalid-skill')
       halves.push(second)
@@ -1219,12 +1219,12 @@ export function applyBattleAction(previous: BattleState, action: BattleAction): 
     if (actor.mp < mp) return invalid(previous, 'insufficient-mp')
     actor.mp -= mp
     if (hands15) {
-      // v15 (D183): the leading half (her hand's `lead`, H126: a Spell Blade's Arms, a Summoner's Tome) resolves first,
+      // v15: the leading half (her hand's `lead`, H126: a Spell Blade's Arms, a Summoner's Tome) resolves first,
       // whatever order the action names, after her lingering summon's farewell.
       if (halfIsTome(halves[0]!) !== (hand.lead === 'tome')) halves.reverse()
       linger(s, actor, ally, target, cues)
     }
-    // Each half at its own power (D179): `arms` or `tome`, both her `power` before v15.
+    // Each half at its own power: `arms` or `tome`, both her `power` before v15.
     halves.forEach((h, i) => resolveHalf(s, actor, ally, target, h, halfIsTome(h) ? hand.tome : hand.arms, cues, i ? 'pair' : 'random'))
     // v17 (WP21, H75): her Bell rings once after an act with an Attack in it, either half of a pair.
     if (rpgRework('economy', s.engineVersion) && ally.bell && halves.some((h) => h.kind === 'attack')) ring(s, actor, ally, hand, target, cues)

@@ -1,6 +1,6 @@
-// The ranks (docs/archive/design/progression.md, D102): beside her Uma Level, each Uma has a Class Rank for every class (1–50), a
+// The ranks (docs/game.md, Growth): beside her Uma Level, each Uma has a Class Rank for every class (1–50), a
 // Weapon Rank for each of the ten weapons, an Armor Rank for each of the ten armor kinds and an Accessory Rank for each of
-// the four accessory kinds (1–10, D124). Winning fights fills them; past a max rank, EXP banks at half rate as Marks for
+// the four accessory kinds (1–10). Winning fights fills them; past a max rank, EXP banks at half rate as Marks for
 // the whole world. Nothing is trained and no token is spent.
 import { BATTLE_ENGINE_VERSION, rpgRework, rpgV2 } from '../rpg/battle/caps'
 import { RPG_CLASSES, RPG_DAMAGE_KINDS, RPG_TOMES, RPG_WEAPONS, rpgIsTier0, type RpgClass, type RpgDamageKind, type RpgWeapon } from '../rpg/kinds'
@@ -9,11 +9,11 @@ import { RPG_TIER0_BANK, RPG_TIER0_MAX_RANK, RPG_WEAPON_SLOTS, rpgTier0ExpToNext
 export const CLASS_MAX_RANK = 50
 export const GEAR_MAX_RANK = 10
 
-/** The ten weapons are the ten gear weapon types (D86). */
+/** The ten weapons are the ten gear weapon types. */
 export const WEAPON_TYPES = RPG_WEAPONS
 export type WeaponType = RpgWeapon
 
-/** The five armor slots, each holding its physical or its magical piece (D103, D124: feet replace the accessory). */
+/** The five armor slots, each holding its physical or its magical piece (feet replace the accessory). */
 export const ARMOR_SLOTS = ['head', 'body', 'legs', 'arms', 'feet'] as const
 export type ArmorSlot = typeof ARMOR_SLOTS[number]
 export const ARMOR_SLOT_KINDS = {
@@ -31,10 +31,10 @@ export const armorSlotOf = (kind: ArmorKind): ArmorSlot => ARMOR_SLOTS.find((s) 
 export const isMagicalArmor = (kind: ArmorKind): boolean => ARMOR_SLOT_KINDS[armorSlotOf(kind)][1] === kind
 /** A slot's physical or magical piece. */
 export const armorKindFor = (slot: ArmorSlot, half: 'physical' | 'magical'): ArmorKind => ARMOR_SLOT_KINDS[slot][half === 'magical' ? 1 : 0]
-/** Each slot's defensive stat, +1 a grade on either of its pieces (D124). */
+/** Each slot's defensive stat, +1 a grade on either of its pieces. */
 export const ARMOR_SLOT_STAT = { head: 'def', body: 'hp', legs: 'mp', arms: 'mdef', feet: 'speed' } as const satisfies Record<ArmorSlot, string>
 
-/** Her two accessory slots (D124): any two different accessory types. Classes v2 (C10, H57) types them by the same keys,
+/** Her two accessory slots: any two different accessory types. Classes v2 (C10, H57) types them by the same keys,
  * so no save renames: `accessory-1` is the Damage slot (an Orb), `accessory-2` the Support slot (a Talisman or an Amulet). */
 export const ACCESSORY_SLOTS = ['accessory-1', 'accessory-2'] as const
 export type AccessorySlot = typeof ACCESSORY_SLOTS[number]
@@ -156,15 +156,15 @@ export function withTrack(ranks: Ranks, ref: RankRef, track: RankTrack): Ranks {
   return { ...ranks, accessories: set(ranks.accessories ?? {}, ref.id) }
 }
 
-// --- EXP per win and Marks (D102) ---------------------------------------------------------------------------------------
+// --- EXP per win and Marks ---------------------------------------------------------------------------------------
 
 /** For each win worth `E` Uma EXP: her class earns 2E, her weapons share E a weapon (a weapon she used counts double), each
- * of her five armor kinds earns E, and each accessory she wears earns E for its kind (D124). */
+ * of her five armor kinds earns E, and each accessory she wears earns E for its kind. */
 export const CLASS_EXP_SHARE = 2
-/** E a weapon she fights with (H64, D200): five weapons share today's 5E, three from v16 share 3E, so each weapon's rank
+/** E a weapon she fights with (H64): five weapons share today's 5E, three from v16 share 3E, so each weapon's rank
  * keeps today's pace. */
 export const WEAPON_EXP_PER_WEAPON = 1
-/** Her weapons' total in the live generation, E a weapon: 3E over her three since H72 (D210; 5E over five to v15). The
+/** Her weapons' total in the live generation, E a weapon: 3E over her three since H72 (5E over five to v15). The
  * manual prints it. */
 export const WEAPON_EXP_SHARE = WEAPON_EXP_PER_WEAPON * RPG_WEAPON_SLOTS
 export const ARMOR_EXP_SHARE = 1
@@ -176,7 +176,7 @@ export const MANUAL_EXP = 1000
 export const MANUAL_PRICE = 1000
 
 /** Weapon EXP for one win: E a weapon she fights with, shared over her weapons, two parts for each one she used and one for
- * the rest (H64, D200): five weapons share today's 5E exactly, three share 3E. */
+ * the rest (H64): five weapons share today's 5E exactly, three share 3E. */
 export function weaponExpShares(weapons: readonly WeaponType[], used: ReadonlySet<WeaponType>, exp: number): Partial<Record<WeaponType, number>> {
   const parts = weapons.reduce((n, w) => n + (used.has(w) ? 2 : 1), 0)
   const out: Partial<Record<WeaponType, number>> = {}

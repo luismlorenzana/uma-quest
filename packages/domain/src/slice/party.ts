@@ -1,4 +1,4 @@
-// The slice's party in a fight (Q9, D20; Q19): batch 1's five (SL3) as the Tier 1 classes of their callings, on curve at a
+// The slice's party in a fight (Q9; Q19): batch 1's five (SL3) as the Tier 1 classes of their callings, on curve at a
 // level (growth's build, the spec's SP30: the average outfit, all JP into her class, weapons and armor at the band's
 // grades), carrying HP and MP from the run (DN12). Save v4 (Q20) puts each traveler on her own outfit, level and class.
 // And the acts a player picks, made valid for the engine, pairs included (a Spell Blade's and a Summoner's act is one

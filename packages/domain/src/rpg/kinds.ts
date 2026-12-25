@@ -1,5 +1,5 @@
-// RPG vocabulary (D86, docs/archive/design/class-rework.md): ten weapons, ten damage kinds, five classes (six from classes v2,
-// D179; thirteen from Classes v3, engine v19, D240). Arms deal their own kind; a Tome deals its element. Every kind has one
+// RPG vocabulary: ten weapons, ten damage kinds, five classes (six from classes v2,
+// thirteen from Classes v3, engine v19). Arms deal their own kind; a Tome deals its element. Every kind has one
 // shape in every class: Greatsword and Fire hit one foe hard, Axe and Ice every foe, Lance and Lightning random foes, Bow
 // and Light one foe many times, Katana and Dark twice. From engine v19 (CV12, CV13; H128) Katana and Light are a double
 // and Bow and Dark a volley, so the twins re-pair to Katana–Light and Bow–Dark.
@@ -20,14 +20,14 @@ export type RpgWeapon = typeof RPG_WEAPONS[number]
 /** The ten kinds a hit can carry and a foe can be weak to. */
 export type RpgDamageKind = RpgWeaponKind | RpgElement
 export const RPG_DAMAGE_KINDS: readonly RpgDamageKind[] = [...RPG_WEAPON_KINDS, ...RPG_ELEMENTS]
-/** Classes v2's six (engine v15–v18, D179): the halls' classes, whose seats are the Limit Breaks' ids until Halls v2. */
+/** Classes v2's six (engine v15–v18): the halls' classes, whose seats are the Limit Breaks' ids until Halls v2. */
 export const RPG_V2_CLASSES = ['brawler', 'mage', 'spellblade', 'cleric', 'summoner', 'paladin'] as const
 export type RpgV2Class = typeof RPG_V2_CLASSES[number]
 /** Classes v3's Tier 0 (CV3, CV5–CV7; engine v19): five introductory classes, in the tree's order (the Warrior root's
- * Warrior, the All-Rounder root's Spellblade, Healer and Summoner, the Mage root's Mage; D259's names, the ids stay). Each promotes at Class Rank 10. */
+ * Warrior, the All-Rounder root's Spellblade, Healer and Summoner, the Mage root's Mage; the names, the ids stay). Each promotes at Class Rank 10. */
 export const RPG_TIER0_CLASSES = ['recruit', 'duelist', 'acolyte', 'caller', 'apprentice'] as const
 export type RpgTier0Class = typeof RPG_TIER0_CLASSES[number]
-/** Every class of every generation (D179): classes v2 (engine v15) adds the Paladin, last, and Classes v3 (engine v19, D240)
+/** Every class of every generation: classes v2 (engine v15) adds the Paladin, last, and Classes v3 (engine v19)
  * the five Tier 0 and its two new hybrids, the Arms Summoner and the Tome Spellblade, after her, so no list's order moves.
  * Ids, trees and nodes cover all thirteen; what the game shows reads the live `RPG_CLASSES`. */
 export const RPG_ALL_CLASSES = [...RPG_V2_CLASSES, ...RPG_TIER0_CLASSES, 'armsummoner', 'tomeblade'] as const
@@ -38,8 +38,8 @@ const RPG_V1_CLASSES: readonly RpgClass[] = RPG_V2_CLASSES.filter((c) => c !== '
 /** Classes v3's thirteen in the tree's order (§1): the Tier 0 left to right, then the Tier 1 left to right (Brawler, Arms
  * Spellblade, Arms Summoner, Paladin, Cleric, Tome Summoner, Tome Spellblade, Sorcerer). */
 const RPG_V3_CLASSES: readonly RpgClass[] = [...RPG_TIER0_CLASSES, 'brawler', 'spellblade', 'armsummoner', 'paladin', 'cleric', 'summoner', 'tomeblade', 'mage']
-/** The classes of an engine's generation: classes v1's five to v14, classes v2's six v15–v18 (D179), Classes v3's thirteen
- * from v19 (D240). */
+/** The classes of an engine's generation: classes v1's five to v14, classes v2's six v15–v18, Classes v3's thirteen
+ * from v19. */
 export function rpgClasses(engine: number = BATTLE_ENGINE_VERSION): readonly RpgClass[] {
   return rpgRework('classes', engine) ? RPG_V3_CLASSES : rpgV2(engine) ? RPG_V2_CLASSES : RPG_V1_CLASSES
 }
@@ -50,7 +50,7 @@ export const RPG_CLASSES: readonly RpgClass[] = rpgClasses()
 export const rpgIsTier0 = (classId: RpgClass): classId is RpgTier0Class => (RPG_TIER0_CLASSES as readonly RpgClass[]).includes(classId)
 /** Classes v2's healers (C7, C8): at most one fights in a party. Classes v3 keeps them (CV22): a Tier 0 is no healer. */
 export const RPG_HEALERS: readonly RpgClass[] = ['paladin', 'cleric']
-/** A healer of this generation: only from v15, since a v1 Cleric shares the support with the Summoner (D179). */
+/** A healer of this generation: only from v15, since a v1 Cleric shares the support with the Summoner. */
 export const rpgIsHealer = (classId: RpgClass, engine: number = BATTLE_ENGINE_VERSION): boolean => rpgV2(engine) && RPG_HEALERS.includes(classId)
 /** A class's tree for one weapon: `brawler-greatsword`, `mage-tome-fire`. */
 export type RpgTreeId = `${RpgClass}-${RpgWeapon}`
@@ -67,7 +67,7 @@ export const rpgWeaponKind = (w: RpgWeapon): RpgDamageKind => (isRpgTome(w) ? (w
 export const rpgTomeOf = (element: RpgElement): RpgTome => `tome-${element}` as RpgTome
 /** An Arm and the element that shares its shape. */
 export type RpgKindPair = readonly [RpgWeaponKind, RpgElement]
-/** Each Arm and the element that shares its shape (D86), engines v6–v18: the Bow with Light, the Katana with Dark. */
+/** Each Arm and the element that shares its shape, engines v6–v18: the Bow with Light, the Katana with Dark. */
 export const RPG_KIND_PAIRS: readonly RpgKindPair[] = [
   ['greatsword', 'fire'], ['axe', 'ice'], ['lance', 'lightning'], ['bow', 'light'], ['katana', 'dark'],
 ]
@@ -88,7 +88,7 @@ export function rpgElementBeats(element: 'fire' | 'ice' | 'lightning'): 'fire' |
   return ({ fire: 'ice', ice: 'lightning', lightning: 'fire' } as const)[element]
 }
 
-// --- Twins (the Tier rework, CP5, D202; class-progression.md §4.1) ------------------------------------------------------
+// --- Twins (the Tier rework, CP5; class-progression.md §4.1) ------------------------------------------------------
 
 /** A twin set: an element and its twin Arm, named by the element, or Twilight (the Bow and the Katana, Light + Dark's). */
 export type RpgTwinSet = RpgElement | 'twilight'
@@ -137,7 +137,7 @@ export function rpgAnsweredTwinSets(kinds: readonly (RpgDamageKind | RpgWeapon)[
   return RPG_TWIN_SET_IDS.filter((set) => sets[set].some((k) => held.has(k)))
 }
 
-/** Statuses on foes (from allies) and on allies (from the Cleric and summons), plus the foes' own D265 statuses. */
+/** Statuses on foes (from allies) and on allies (from the Cleric and summons), plus the foes' own statuses. */
 export type RpgStatusKind =
   | 'burn' | 'enfeeble' | 'shock' | 'armor-break' | 'mind-break' | 'hex'
   | 'brave' | 'faith' | 'breaker' | 'aegis'

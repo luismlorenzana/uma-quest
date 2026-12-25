@@ -314,7 +314,7 @@ describe('engine v15: Auto with one healer (H56)', () => {
   /** A Tier 1 region boss stage, a party of Brawlers and Mages with one healer, played on Auto. */
   function play(healer: RpgClass): { healerCues: BattleCue[]; hurtMended: number } {
     const CAST = Array.from({ length: 30 }, (_, i) => ({ id: `c${i}`, name: `Rival ${i}` }))
-    // uma-quest (Q8, D13): this input is frozen from uma-rpg's world (frozen-world.fixture.ts).
+    // uma-quest (Q8): this input is frozen from uma-rpg's world (frozen-world.fixture.ts).
     const node = frozenStage(3)
     const level = Math.min(50, node.level)
     const allies = ['brawler', 'mage', 'brawler', healer, 'mage'].map((c, i) => {

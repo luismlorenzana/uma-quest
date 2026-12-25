@@ -10,7 +10,7 @@ import { BATTLE_WARD_FACTOR, battleChannel } from './skills'
 import type { BattleAction, BattleAlly, BattleChannel, BattleHalf, BattleState, BattleUnit } from './types'
 
 /** How good a skill or Attack is against a foe now: power, weakness, every-foe reach and a small status premium. From
- * v14 (D169) a foe's ward discounts it by the share of its power in the channel she wards, so a party prefers the other
+ * v14 a foe's ward discounts it by the share of its power in the channel she wards, so a party prefers the other
  * channel and still acts when it has only the warded one. From v19 (H128) a splash counts once on each other living foe,
  * so she aims a volley at a crowd. */
 function score(state: BattleState, def: RpgSkillDef, foe: BattleUnit, foes: readonly BattleUnit[]): number {
@@ -33,7 +33,7 @@ function wardedShare(def: RpgSkillDef, channel: BattleChannel): number {
   }
   return all > 0 ? warded / all : 0
 }
-/** v12 (D141): what a skill's support is worth beside its hits. A support that restores or shields its whole share is
+/** v12: what a skill's support is worth beside its hits. A support that restores or shields its whole share is
  * worth 1.5 casts of its depth's damage, so a Cleric or Summoner mends the hurt and shields the threatened. From v15 the
  * healers' `support15` (classes v2 §3.3), its Barrier on every Uma, Aegis and Regen valued by `battleSupportValue`. */
 function supportScore(state: BattleState, actorId: string, def: RpgSkillDef, depth: number): number {
@@ -44,7 +44,7 @@ function supportScore(state: BattleState, actorId: string, def: RpgSkillDef, dep
   return (value / full) * 1.5 * RPG_SKILL_POWER[Math.max(0, Math.min(4, depth - 1))]!
 }
 
-/** The Limit Break to fire: a Hero's own (D106); from v10 a Learner's strongest Bond (D112); before, her class's first,
+/** The Limit Break to fire: a Hero's own; from v10 a Learner's strongest Bond; before, her class's first,
  * else her first Hero's. */
 function firstLimitChoice(state: BattleState, actor: BattleAlly): BattleLimitChoice | null {
   if (actor.hero) return { hero: actor.hero }
@@ -119,11 +119,11 @@ function bestHalf(state: BattleState, actor: BattleAlly, unit: BattleUnit, foes:
   return pick
 }
 
-/** A pair class's leading half: her hand's `lead` (H126; a Spell Blade's Arms, from v15 a Summoner's Tome, D183). */
+/** A pair class's leading half: her hand's `lead` (H126; a Spell Blade's Arms, from v15 a Summoner's Tome). */
 const tomeLeads = (hand: RpgHand): boolean => hand.pair && hand.lead === 'tome'
 
 /** Her best act: one half, or for a pair class (her hand's `pair`) her best leading half, then her best other half
- * within the MP left, named lead first (D86; from v15 the Summoner too, D183). */
+ * within the MP left, named lead first (from v15 the Summoner too). */
 function bestAction(state: BattleState, actor: BattleAlly, unit: BattleUnit, foes: readonly BattleUnit[]): BattleAction | null {
   const hand = rpgHand(actor, state.engineVersion)
   if (!hand.pair) {
@@ -142,7 +142,7 @@ function bestAction(state: BattleState, actor: BattleAlly, unit: BattleUnit, foe
     : { kind: 'attack', actorId: unit.id, targetId: lead.foe.id, weapon: lead.half.weapon, pair: other.half }
 }
 
-/** An Attack with her first weapon; a pair class (from v15 the Summoner too, D183) pairs it with her first weapon of the
+/** An Attack with her first weapon; a pair class (from v15 the Summoner too) pairs it with her first weapon of the
  * other kind, and the engine resolves the leading one first. */
 function firstAttack(state: BattleState, actor: BattleAlly, targetId: string): BattleAction {
   const weapon = actor.weapons[0]

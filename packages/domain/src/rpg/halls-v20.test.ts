@@ -1,4 +1,4 @@
-// The owner's trim of the halls (D261), engine v20, live: sixteen seats. The Warrior Dojo and the Mage Tower keep seats 1–2,
+// The owner's trim of the halls, engine v20, live: sixteen seats. The Warrior Dojo and the Mage Tower keep seats 1–2,
 // the Salle and the Circle keep their four, and the Healer Sanctum's seats are Lance + Light, Greatsword + Dark, Lightning +
 // Light and Fire + Dark. Every kept seat that didn't change kinds is v19's own Limit Break, and v19's fights keep the twenty.
 import { describe, expect, it } from 'vitest'
@@ -28,7 +28,7 @@ function onOne(l: HeroLimit, weak: readonly RpgDamageKind[] = [], curse = true):
   return total
 }
 
-describe('the sixteen seats (D261)', () => {
+describe('the sixteen seats', () => {
   it('is live: two seats in the Dojo and the Tower, four in the other three, in seat order', () => {
     expect(HERO_LIMIT_IDS).toEqual(heroLimitIds(V20))
     expect(HERO_LIMITS.map((l) => l.id)).toEqual(heroLimitIds(V20))

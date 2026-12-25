@@ -1,7 +1,7 @@
 // The whole game in one document (SP63, Q20): 100 travelers in 20 parties, each party with an open run, its Springs
 // recharging and every chest it could open; every dungeon claimed, registered and mapped; the materials and flags full,
 // every weapon at G10. Band 1 complete (Phase 5's ten dungeons, Lv 10, two classes each) measures about 105 KB and the whole
-// game maxed (Lv 50, every class of her Way with its loadout, all 50 dungeons on her path) about 255 KB (D31): both far
+// game maxed (Lv 50, every class of her Way with its loadout, all 50 dungeons on her path) about 255 KB: both far
 // under Firestore's 1 MB document and the API's 1 MB body. Invented data only.
 import { chestBit, newSave, parseSave, wayClasses, WAYS, type Save, type Traveler } from '@quest/domain'
 import { describe, expect, it } from 'vitest'

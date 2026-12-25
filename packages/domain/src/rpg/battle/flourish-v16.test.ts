@@ -1,4 +1,4 @@
-// Engine v16's Flourish, dark (H68, D204; uma-templates.md §3.3, UT6, UT18): explicit inputs. 4% of her max HP a fight,
+// Engine v16's Flourish, dark (H68; uma-templates.md §3.3, UT6, UT18): explicit inputs. 4% of her max HP a fight,
 // in her stride's shape: Clean break a Barrier at the start that lapses at round 1's end, Even pace 1% at each round's
 // end, Late reserve 2% from round 3's end. Not a heal skill: no healing scale, never past her max HP, nothing once she has
 // fallen; once a fight, whatever its waves.
@@ -138,7 +138,7 @@ describe('the Flourish, engine v16, dark (H68)', () => {
   it('mends after armor’s Regen and before her MP comes back', () => {
     const s = withHp(createBattle(input(16, { 1: { flourish: 'even-pace', regen: 5, mp: 100 } })).state, 'a2', 500)
     const end = round(s).cues.filter(onUnit).filter((c) => c.targetId === 'a2' && ['status', 'heal', 'mp'].includes(c.kind))
-    // Her MP last: the base regen (0.9% a depth since H71, D207).
+    // Her MP last: the base regen (0.9% a depth since H71).
     expect(end.map((c) => [c.kind, amountOf(c)])).toEqual([['status', 5], ['heal', 10], ['mp', 9]])
   })
 

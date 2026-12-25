@@ -1,4 +1,4 @@
-// The adult travelers in fights (Q45, D38, D42): each traveler's key set from uma-quest's private pack, built from the
+// The adult travelers in fights (Q45): each traveler's key set from uma-quest's private pack, built from the
 // owner-approved sets (Q44's pilot, Q46's batches) by `tools/traveler-keys/pack.mjs` and served to the signed-in owner at
 // /api/content/traveler-keys/…. The index names each set and the shared weapons with their length and SHA-256, so every
 // file is checked as it arrives (uma-kit's pack loader) and cached on the device by its hashed name.
@@ -13,7 +13,7 @@ export interface KeyPose {
   foot: KeyPoint
   hit: KeyPoint | null
   cast: KeyPoint | null
-  /** A locked head takes the standard expressions (D38 call 7). */
+  /** A locked head takes the standard expressions (call 7). */
   locked: boolean
   /** Her weapon behind her body or before it (her fingers then drawn again over the handle). */
   hold: 'before' | 'behind'
@@ -25,7 +25,7 @@ export interface KeyPose {
 
 export interface KeyPage { path: string; width: number; height: number; bytes: number; sha256: string }
 
-/** Her baseline stills for menus and other places outside fights (Q53, D47): her approved ready key as the owner approved
+/** Her baseline stills for menus and other places outside fights (Q53): her approved ready key as the owner approved
  * it, no weapon, her default face and ears; each its own hash-named WebP. */
 export interface KeyStills {
   /** Her whole figure, 1024 px tall; `foot` in its pixels. */
@@ -40,7 +40,7 @@ export interface KeySet {
   schema: 1
   outfitId: number
   revision: string
-  /** Her personality (D38 call 8): her blinks, her ears at rest, her face as she strikes. */
+  /** Her personality (call 8): her blinks, her ears at rest, her face as she strikes. */
   archetype: string
   /** The review weapon her set was drawn with. */
   weapon: string

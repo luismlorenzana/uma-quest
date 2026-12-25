@@ -1,4 +1,4 @@
-// Engine v17's accessories (H75, D212; weapon-progression §2.4 WP31, §5.4–§5.5 WP20–WP23, §5.10 WP33): `flat` and
+// Engine v17's accessories (H75; weapon-progression §2.4 WP31, §5.4–§5.5 WP20–WP23, §5.10 WP33): `flat` and
 // `signature` in a hit's offense (step 1), the Insignia after the weak step (step 4), and the Bell's follow-up after an act
 // with an Attack. Fixed seeds, v17 inputs built directly; no switch mock (the engine reads the fight's version).
 import { describe, expect, it } from 'vitest'

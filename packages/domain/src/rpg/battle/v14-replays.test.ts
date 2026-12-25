@@ -1,6 +1,6 @@
-// v6–v14 fights replay exactly, whatever classes v2 builds (H53, D179): the frozen fixture's v14 fights, generated on the
-// engine before classes v2, replayed under the live engine. Since H61 (D188) every class rule's default reads classes v2,
-// since H72 (D210) the Tier rework's fight (engine v16) and since H82 (D218) its economy (engine v17): a rules call in the
+// v6–v14 fights replay exactly, whatever classes v2 builds (H53): the frozen fixture's v14 fights, generated on the
+// engine before classes v2, replayed under the live engine. Since H61 every class rule's default reads classes v2,
+// since H72 the Tier rework's fight (engine v16) and since H82 its economy (engine v17): a rules call in the
 // engine that leaned on its default instead of the fight's version would move them; since H134 (engine v19) Classes v3.
 // (Until H61, H72, H82 and H134 twin files replayed them with `caps.ts` mocked to 15, 16, 17 and 19; this is now that
 // case, live.)

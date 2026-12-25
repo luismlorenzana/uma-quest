@@ -1,5 +1,5 @@
 // Test-only (excluded from the build): the frozen v16 replays that pin engine v16 (R1, the Tier rework's fight, live from
-// H72 to H82) under R2's economy (engine v17, H82, D218; R2's build decision 3, D208). `v16-replays.fixture.json` holds
+// H72 to H82) under R2's economy (engine v17, H82; R2's build decision 3). `v16-replays.fixture.json` holds
 // seven engine v16 fights played on Auto, generated on the live v16 engine before H82 flipped it:
 // - one world stage per Tier 1 continent: R1's balance party on curve on today's gear (`BALANCE_KIT_V16`: the Brawler's
 //   and the Spell Blade's Vampire Talisman, the Cleric's Spring Amulet, the Paladin's Thorn Talisman, two Siphon Amulets,
@@ -13,7 +13,7 @@
 // The file regenerates only with `UPDATE_V16=1 npx vitest run src/rpg/battle/v16-replays.test.ts`, which should never be
 // needed: a v16 fight replays forever. To pin another fight, add a `V16Spec` to `V16_SPECS` and regenerate once, on a
 // commit where the existing fights still pass, so their entries come back byte for byte.
-// uma-quest (Q8, D13): copied from uma-rpg at 35b4477 without its regeneration code, which builds these fights from
+// uma-quest (Q8): copied from uma-rpg at 35b4477 without its regeneration code, which builds these fights from
 // uma-rpg's world, balance party and Rift. The JSON is frozen; it replays under uma-quest's copy of the engine.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// v18 fights replay exactly under Classes v3 and Halls v2 (engine v19, live since H134; D240–D241): the frozen fixture's
+// v18 fights replay exactly under Classes v3 and Halls v2 (engine v19, live since H134): the frozen fixture's
 // fights were generated on the live v18 engine before H126 touched it. Every rules call in the engine reads the fight's
 // version, so they replay whatever v19 adds: the thirteen classes, the hands' lead half from data, Tier 0, the weapon
 // shapes and the twenty Limit Breaks leave every older fight as it was. (Until H134 `v18-replays-live19.test.ts`
@@ -28,7 +28,7 @@ const halves = (a: BattleAction): string[] =>
   a.kind === 'guard' || a.kind === 'limit' ? [] : [...(a.kind === 'skill' ? [a.skill.id] : []), ...(a.pair?.skill ? [a.pair.skill.id] : [])]
 
 describe('the frozen v18 replays (H126)', () => {
-  it('runs Classes v3 live: engine 20, the classes stage on, thirteen classes (H134, D261)', () => {
+  it('runs Classes v3 live: engine 20, the classes stage on, thirteen classes (H134)', () => {
     expect(BATTLE_ENGINE_VERSION).toBe(21)
     expect([rpgRework('weak'), rpgRework('classes'), rpgRework('halls'), rpgRework('t2Weapons')]).toEqual([true, true, true, false])
     expect(RPG_CLASSES).toHaveLength(13)

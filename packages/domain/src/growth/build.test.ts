@@ -21,7 +21,7 @@ function auto(input: BattleInput): BattleState {
 }
 
 describe("the build (SP26–SP29)", () => {
-  it("reproduces uma-rpg's balance member at Lv 1–10 exactly, Class Rank aside (the slice's frozen table, D20)", () => {
+  it("reproduces uma-rpg's balance member at Lv 1–10 exactly, Class Rank aside (the slice's frozen table)", () => {
     for (let lv = 1; lv <= 10; lv++) {
       for (const frozen of BALANCE_MEMBER_FIXTURE[String(lv)]!) {
         const built = onCurveAlly(frozen.classId as never, lv, frozen.id)
@@ -62,8 +62,8 @@ describe("the build (SP26–SP29)", () => {
 describe('the balance bar (SP30)', () => {
   // Measured on the forest's bestiary standing in for every biome (Q19): an on-curve party of the five starting classes at a
   // dungeon's level against its floors' foes (SP32). Random fights won 100% at Lv 5, 25 and 45, in 2.7, 1.7 and 1.5 rounds
-  // on average; the mini-boss in 4, 3 and 3 rounds and the boss in 6, 4 and 4 (the boss's HP grows with the party's reach,
-  // uma-rpg's D282). Fights shorten as skills deepen: Phase 6's band bestiaries and the climb's balance (SP79) answer it.
+  // on average; the mini-boss in 4, 3 and 3 rounds and the boss in 6, 4 and 4 (the boss's HP grows with the party's
+  // reach). Fights shorten as skills deepen: Phase 6's band bestiaries and the climb's balance (SP79) answer it.
   for (const L of [5, 25, 45]) {
     it(`holds at a Lv ${L} dungeon: 80% of random fights won on Auto, the mini-boss and the boss beaten`, () => {
       let wins = 0

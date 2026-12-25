@@ -2,7 +2,7 @@ import { REGIONS } from '@quest/domain'
 import { describe, expect, it } from 'vitest'
 import { discLayout, MIN_TAP, sectorMiddle, sectorSize, zoneAt } from './disc'
 
-// The turned stage's 844 × 390 (D14).
+// The turned stage's 844 × 390.
 const d = discLayout(844, 390)
 
 describe('the world map’s disc (Q22, SP1)', () => {

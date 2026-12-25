@@ -1,5 +1,5 @@
-// Test-only (excluded from the build): the frozen v14 replays that pin classes v1 while classes v2 is built dark (H53,
-// D179). `v14-replays.fixture.json` holds seven engine v14 fights played on Auto: one world stage per Tier 1 continent
+// Test-only (excluded from the build): the frozen v14 replays that pin classes v1 while classes v2 is built dark
+// (H53). `v14-replays.fixture.json` holds seven engine v14 fights played on Auto: one world stage per Tier 1 continent
 // (the balance party on curve with inherited Limit Breaks and the presets' Orbs: Clerics' and Summoners' supports, Spell
 // Blade pairs, Orb kinds and Limit Breaks all run), a Rift Duel champion (a third act, mixed locks) and a Rift Iron stage
 // (the ward). Each keeps its input, its action log, its final `battleStateHash` and a digest of its cues. It was generated
@@ -9,7 +9,7 @@
 // The file regenerates only with `UPDATE_V14=1 npx vitest run src/rpg/battle/v14-replays.test.ts`, which should never be
 // needed: a v14 fight replays forever. To pin another fight, add a `V14Spec` to `V14_SPECS` and regenerate once, on a
 // commit where the existing fights still pass, so their entries come back byte for byte.
-// uma-quest (Q8, D13): copied from uma-rpg at 35b4477 without its regeneration code, which builds these fights from
+// uma-quest (Q8): copied from uma-rpg at 35b4477 without its regeneration code, which builds these fights from
 // uma-rpg's world, balance party and Rift. The JSON is frozen; it replays under uma-quest's copy of the engine.
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'

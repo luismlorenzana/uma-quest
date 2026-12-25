@@ -40,7 +40,7 @@ describe('the two new hybrids\' trees (CV17)', () => {
     expect([RPG_BRANCH_B_NAME.armsummoner.axe, RPG_BRANCH_B_NAME.armsummoner['tome-dark']]).toEqual(['Oath', 'Pack'])
   })
 
-  it('names the Tome Spellblade\'s skills with the Spellblade family\'s words (D298): a word a tree, the ladder, an Edge capstone', () => {
+  it('names the Tome Spellblade\'s skills with the Spellblade family\'s words: a word a tree, the ladder, an Edge capstone', () => {
     expect(RPG_TOMEBLADE_DEPTHS).toEqual(['Edged', 'Honed', 'Whetted', 'Gleaming', 'Sovereign'])
     expect(RPG_TOMEBLADE_SPELLS).toEqual({ fire: 'Pyre', ice: 'Frost', lightning: 'Volt', light: 'Lumen', dark: 'Umbra' })
     expect(rpgTreeNodes('tomeblade-tome-lightning').map((n) => n.name)).toEqual(['Volt', 'Greater Volt', 'Grand Volt', 'Supreme Volt',

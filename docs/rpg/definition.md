@@ -1,7 +1,7 @@
 # Uma Quest's RPG · the definition
 
 > **Status: milestone 1, 21 December 2026. A proposal for the owner to react to; nothing here is built.** This is track 7
-> of [the rebuild](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/program.md). The visual page,
+> of [the rebuild](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md). The visual page,
 > with a battle you can play, is [definition.html](definition.html). Every number is a starting point. Calls are QR1–QR40,
 > at the end.
 
@@ -61,7 +61,7 @@ Other games worth stealing from:
 ## The first ten minutes
 
 The live game's first fight is one foe with 12 HP against five women. Four Strikes win it before she's moved. This one can be
-lost, and it's won with the game's own trick. The bar is [the program's](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/program.md#the-first-ten-minutes).
+lost, and it's won with the game's own trick. The bar is [the program's](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md#the-first-ten-minutes).
 
 | Minute | What happens | Whose |
 |---|---|---|
@@ -134,7 +134,7 @@ A road is one party's trip to one castle. It takes 75 to 90 minutes, and it can 
 | **The crowning** | 5 | The five swear, you hold the Crown, the narrator finally shuts up | A Law, and a home |
 | **The castle defended** | 10 | Later in the story, the power comes back for it. Hold the walls | Its friendship with the castle next door |
 
-**How it follows the acts** ([the canon's ladder](https://github.com/luismlorenzana/uma-platform/blob/main/docs/canon/pages/structure.md)):
+**How it follows the acts** ([the canon's ladder](http://127.0.0.1:4328/#/bonds)):
 
 | Act | The battle half | New in play |
 |---|---|---|
@@ -344,7 +344,7 @@ more in the real rules.
 
 ### The narrator
 
-One line at the top of the screen says what happened, in the voice of [the tavern storyteller](https://github.com/luismlorenzana/uma-platform/blob/main/docs/canon/pages/voice.md).
+One line at the top of the screen says what happened, in the voice of [the tavern storyteller](http://127.0.0.1:4328/#/voice).
 It's the battle log and most of the comedy, and it never makes you wait.
 
 | When | It might say |
@@ -685,7 +685,7 @@ sound at three pitches), `hit.dull`, `hit.weak`, `shield.chip`, `foe.windup`, `f
 each woman has one. Here there are ten kinds, and every foe hides a different few. There, one round in any order with a shared
 pool; here, a line you can read and five bars.
 
-**One change to the canon's words.** The [combat page](https://github.com/luismlorenzana/uma-platform/blob/main/docs/canon/pages/combat.md) says Quest shares a pool of three Focus and has
+**One change to the canon's words.** The [combat page](http://127.0.0.1:4328/#/combat) says Quest shares a pool of three Focus and has
 three weapon kinds. If the owner agrees with this page, the main session updates it once the slice plays.
 
 ## How it's built

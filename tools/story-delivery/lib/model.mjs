@@ -53,14 +53,14 @@ export function triggerProblem(t) {
 }
 /** The game's eight starting classes (spec SP21, SP22) a story class maps to. */
 export const STARTING_CLASSES = ['Brawler', 'Arms Spellblade', 'Tome Spellblade', 'Sorcerer', 'Tome Summoner', 'Arms Summoner', 'Cleric', 'Paladin']
-/** The game's eight face types (D38) a personality maps to. */
+/** The game's eight face types a personality maps to. */
 export const FACE_TYPES = ['cheery', 'timid', 'serious', 'proud', 'laid-back', 'fiery', 'gentle', 'mischievous']
 /** The three tag sets (SC5): each Uma has one tag in each. */
 export const TAG_SETS = ['class', 'personality', 'story']
 /** No town hosts more than this many stories' chapters, so the stories spread over the whole world (SB16). */
 export const TOWN_LIMIT = 4
-/** A story's shape (SB20): `racing` is the D36–D44 drafts, whose chapters follow the real careers race by race;
- *  `tourney` is the shape since D45: chapter 1 the junior circuit, chapter 2 the career's climax as a great
+/** A story's shape (SB20): `racing` is the first drafts, whose chapters follow the real careers race by race;
+ *  `tourney` is the shape: chapter 1 the junior circuit, chapter 2 the career's climax as a great
  *  tourney, chapters 3–5 new stories. A bundle without a shape is a racing draft. */
 export const SHAPES = ['racing', 'tourney']
 /** Where a tourney is held: a town of the setting, or beyond the rim, sailing from a band-5 port. */

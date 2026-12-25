@@ -183,7 +183,7 @@ export const HEALER_TOWN: TownDesign = town({
 })
 
 /** Every built town by id (Q12, Q23): its design, kit, townsfolk (four a town from uma-platform's T2 and T3, UA13 and UA14,
- * from the Ranker's Uma NPCs board in TA2's order, P153; stand-ins until each set is published), its extra markers and its
+ * from the Ranker's Uma NPCs board in TA2's order; stand-ins until each set is published), its extra markers and its
  * townsfolk's lines. */
 export const TOWNS: Readonly<Record<string, TownEntry>> = {
   'warrior-1': { design: WARRIOR_TOWN, kit: 'warrior', folk: WARRIOR_TOWNSFOLK, extras: [],

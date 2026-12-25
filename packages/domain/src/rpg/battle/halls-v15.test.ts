@@ -1,4 +1,4 @@
-// Engine v15's six halls, built dark (H56, classes-v2.md §5; C3) and live from H61 (D188; v16's two kinds since H72) to v18
+// Engine v15's six halls, built dark (H56, classes-v2.md §5; C3) and live from H61 (v16's two kinds since H72) to v18
 // (Halls v2's twenty from v19, live since H134: `rpg/halls-v19.test.ts`): 24 Limit Breaks, the Chapel's seats 3–4 moved to the
 // Paladin Bastion, two new Limit Breaks in each of those halls, Sunfire Edge and Moon Fox reshaped, the hybrids' power at
 // 2.2×, a Limit Break's support at its strength, and a Learner's inherited hits at her higher offense.
@@ -68,7 +68,7 @@ describe('the six halls’ table (H56, §5)', () => {
     expect(table(14).every((l) => l.hall === heroLimitHall(l.id))).toBe(true)
     expect(sha(table(14).map(({ hall: _, ...l }) => l))).toBe('72cb9b8facbc49012c92684942f1c9ae')
     expect(sha(table(14).map((l) => heroLimitSkills(l, 10)))).toBe('6f6d2c3e98ed23205d012a1319da59a8')
-    // v16's table since H72 (D210), to v18: v15's but Choir of Angels and Rampart Charge (H65, `trees-v16.test.ts`).
+    // v16's table since H72, to v18: v15's but Choir of Angels and Rampart Charge (H65, `trees-v16.test.ts`).
     const v18 = heroLimitIds(18).map((id) => heroLimitFor(id, 18)!)
     expect(table(16)).toEqual(v18)
     expect(v18.filter((l) => l !== heroLimitFor(l.id, 15)).map((l) => l.id)).toEqual(['cleric-1', 'paladin-3'])

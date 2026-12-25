@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Uploads the built key pack (Q45, D42) to the private content bucket that quest-api serves at /api/content/…: the
+// Uploads the built key pack (Q45) to the private content bucket that quest-api serves at /api/content/…: the
 // hash-named sets and pages first, never overwriting one already there, then the index, then reads the index back.
 // Nothing is deleted, so a phone holding an older index still finds its files. Uses the scoped gcloud (never `config set`).
 //

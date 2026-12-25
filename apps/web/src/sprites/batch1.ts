@@ -24,7 +24,7 @@ export async function loadConcordFieldSet<Image>(
   }, manifest, art, outfitId, decode)
 }
 
-/** The slice's party (SL3, D5): wave 1, uma-platform's batch 1, the Warrior first since she leads (SL4). */
+/** The slice's party (SL3): wave 1, uma-platform's batch 1, the Warrior first since she leads (SL4). */
 export const BATCH_1 = [106801, 106701, 112901, 111501, 113401] as const
 
 export const BATCH_SETS = new SetCache<LoadedSet<HTMLImageElement> | null>(async (id) => {

@@ -1,4 +1,4 @@
-// The trim of the halls in a fight (D261), engine v20: the closed seats are refused, an open v19 fight keeps them, and the
+// The trim of the halls in a fight, engine v20: the closed seats are refused, an open v19 fight keeps them, and the
 // Sanctum's three new seats strike as they read.
 import { describe, expect, it } from 'vitest'
 import { rpgFoe } from '../campaign/enemies'
@@ -33,7 +33,7 @@ function cast(seat: HeroLimitId, classId: RpgClass, version: BattleInput['versio
 }
 const kinds = (step: ReturnType<typeof cast>) => step.cues.flatMap((c) => (c.kind === 'hit' ? [c.element] : []))
 
-describe('the trim in a fight (D261)', () => {
+describe('the trim in a fight', () => {
   it.each(['brawler-3', 'brawler-4', 'mage-3', 'mage-4'] as const)('refuses %s on engine v20 and takes it on v19', (seat) => {
     expect(() => createBattle(input({ hero: seat }, 20))).toThrow(/Invalid battle ally/)
     expect(() => createBattle(input({ inherits: [{ limit: seat, bond: 4, from: 'x9' }] }, 20))).toThrow(/Invalid battle ally/)

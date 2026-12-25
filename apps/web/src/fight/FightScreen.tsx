@@ -66,7 +66,7 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
   wave?: 1 | 2
   /** What a win pays, shown on its Victory (Q26): its gold and any materials. */
   reward?: { gold: number; items: string[] }
-  /** Whether the party may flee (random fights; never a mini-boss or a boss, D21). */
+  /** Whether the party may flee (random fights; never a mini-boss or a boss). */
   canFlee?: boolean
   /** Auto on from the start (a run remembers it between fights, Q11), and told when it changes. */
   autoStart?: boolean
@@ -220,7 +220,7 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
 
       {banner && <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-4 py-1.5 font-display text-base font-bold text-white" style={{ top: inset.top + 12 }}>{banner}</div>}
 
-      {/* The fight's own pause (D21): resume, or flee a random fight with the HP the party has now. */}
+      {/* The fight's own pause: resume, or flee a random fight with the HP the party has now. */}
       <button type="button" aria-label="Pause" onClick={() => setPaused(true)}
         className="absolute flex size-11 items-center justify-center rounded-full bg-black/45 text-lg font-bold text-white"
         style={{ left: inset.left + 10, top: inset.top + 10 }}>II</button>
@@ -264,7 +264,7 @@ export default function FightScreen({ layout, renderer, party, kind, level, seed
         })}
       </div>
 
-      {/* The commands for the Uma whose turn it is (Q45, D42): one short strip along the bottom, so the party's feet show;
+      {/* The commands for the Uma whose turn it is (Q45): one short strip along the bottom, so the party's feet show;
           her skills open above it. */}
       {phase === 'choose' && !auto && ally && (
         <div className="absolute flex flex-col items-end gap-1.5" style={{ right: inset.right + 10, bottom: inset.bottom + 10 }}>

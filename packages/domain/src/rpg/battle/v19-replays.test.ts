@@ -1,5 +1,5 @@
-// v19 fights replay exactly under the owner's trim of the halls (engine v20, D261): the frozen fixture's fights were
-// generated on the live v19 engine before D261 touched it. Every rules call in the engine reads the fight's version, so the
+// v19 fights replay exactly under the owner's trim of the halls (engine v20): the frozen fixture's fights were
+// generated on the live v19 engine before the v20 rules touched it. Every rules call in the engine reads the fight's version, so the
 // four closed seats and the three re-kinded ones still play as they did for any fight that started on them.
 import { describe, expect, it } from 'vitest'
 import { heroLimitFor } from '../heroes'
@@ -19,7 +19,7 @@ function steps(r: V19Replay): { action: BattleAction; cues: BattleCue[] }[] {
   })
 }
 
-describe('the frozen v19 replays (D261)', () => {
+describe('the frozen v19 replays', () => {
   it.each(replays.map((r) => [r.name, r] as const))('%s replays byte for byte under the live engine', (_, r) => {
     expect(r.input.version).toBe(19)
     expect(replayV19(r.input, r.actions)).toEqual({ outcome: r.outcome, rounds: r.rounds, hash: r.hash, cues: r.cues, cueDigest: r.cueDigest })
@@ -34,7 +34,7 @@ describe('the frozen v19 replays (D261)', () => {
     expect(replays.some((r) => r.outcome === 'victory')).toBe(true)
   })
 
-  it('fires every seat D261 closes or re-kinds, as its Hero or its Learner, with v19\'s kinds', () => {
+  it('fires every seat closes or re-kinds, as its Hero or its Learner, with v19\'s kinds', () => {
     const fired = new Map<string, string>()
     for (const r of replays) for (const s of steps(r)) {
       const a = s.action

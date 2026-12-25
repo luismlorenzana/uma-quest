@@ -1,5 +1,5 @@
-// Engine v16, the Tier rework's fight, accepted dark (H64, D200): three weapons by channel, no side skills (`tree`) and no
-// legacy skills, every class rule read by the fight's own version. Every new fight runs on v16 since H72 (D210); H65 adds the
+// Engine v16, the Tier rework's fight, accepted dark (H64): three weapons by channel, no side skills (`tree`) and no
+// legacy skills, every class rule read by the fight's own version. Every new fight runs on v16 since H72; H65 adds the
 // branch picks, the equipped-slot count and Skill Ranks, H68 the base MP regen and the Flourish.
 import { describe, expect, it } from 'vitest'
 import { rpgFoe } from '../campaign/enemies'
@@ -35,7 +35,7 @@ const FOE: BattleEnemy = (() => {
 })()
 const input = (allies: BattleAlly[], version: Version): BattleInput => ({ version, seed: 1616, allies, enemies: [FOE] })
 
-describe('battle engine v16: the Tier rework’s fight, dark (D200)', () => {
+describe('battle engine v16: the Tier rework’s fight, dark', () => {
   it.each(['paladin', 'cleric'] as const)('plays two rounds on Auto with one Uma of each class, three weapons each, and a %s', (healer) => {
     const allies = party(16, healer)
     expect(allies.map((a) => a.weapons.length)).toEqual([3, 3, 3, 3, 3])
