@@ -4,17 +4,16 @@ A personal, never-distributed HD-2D travelers RPG played on the owner's iPhone a
 a Home Screen web app, in landscape. Live at https://uma-quest.web.app (owner sign-in only).
 
 **Where it stands:** band 1 is built and every system works (travel, towns, ten dungeons, fights, growth, parties,
-classes, the shop and the smith, the synced save); foes and the story are still stand-ins. The
-[roadmap](docs/roadmap.md) takes it from this sandbox to a full game.
+classes, the shop and the smith, the synced save); foes and the story are still stand-ins. What comes next is
+[its issues](https://github.com/luismlorenzana/uma-quest/issues), in the order [uma-platform's roadmap](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md) gives.
 
 ## Docs
 
 | Doc | What |
 |---|---|
-| [docs/roadmap.md](docs/roadmap.md) ([page](docs/roadmap.html)) | **Start here:** what "a full game" means, milestones M1–M5 and their work |
+| [Issues](https://github.com/luismlorenzana/uma-quest/issues) | **Start here:** what's being built now, in the order [uma-platform's roadmap](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md) gives |
 | [docs/game.md](docs/game.md) ([page](docs/game.html)) | The game as built: every rule, written from the code |
 | [docs/technical/](docs/technical/) | How it's built: architecture and the save, the stage, the world, sprites, fights, dungeon generation, the story runner, the art pack, infrastructure |
-| [docs/tasks/](docs/tasks/README.md) | The live packets, one per roadmap item |
 | [docs/design/](docs/design/) | Live design notes: the enemy art review, the retired Story Sandbox's design, the story cast |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | How to work here |
 

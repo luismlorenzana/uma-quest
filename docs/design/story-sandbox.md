@@ -128,7 +128,7 @@ page itself, and images served only when the pack lists them.
 `inn`, `shop`, `world-map`), `{kind: arrive}`, or `{kind: boss}` in a dungeon. With none, the export picks one: a
 chapter's first town scene opens at the town's chapter marker, a dungeon scene with a `boss` step plays at the boss, and
 any other scene plays on arriving. A chapter marked `scripted: true` goes to the game: `pnpm stories:export-game` writes
-it as [Q89](../tasks/Q89-story-chapters.md)'s chapter file, with id `<hero>-<n>`, her outfit as the lead, the chapter's
+it as [Q89](https://github.com/luismlorenzana/uma-quest/issues/73)'s chapter file, with id `<hero>-<n>`, her outfit as the lead, the chapter's
 number as its order, its town, its dungeon (the chapter's `dungeon`, else its first dungeon scene's place) and its boss.
 An Uma speaks by her outfit id; a boss or an extra keeps her sandbox id with her name beside it (`speakerId`,
 `speakerName`). Bubbles take the game's names, and a `boss` step carries the boss's name and epithet. The sandbox checks
@@ -207,7 +207,7 @@ shape.
 | SB11 | **The script format gains eight sandbox-first steps** (title, narrate, thought, flashback, letter, choice, boss, stage) beside the game's seven; the game adopts the ones the owner likes in a later packet, `title`, `narrate` and `boss` first |
 | SB12 | **Three story modes:** solo, dual and party, with six first proposals drawn from real races |
 | SB13 | **The owner's read is saved in the sandbox:** each story's Review tab writes a status (liked, rework, question) and a note to `content/stories/reviews.json`, which the next writing session reads first |
-| SB15 | **This feeds [Q40](../tasks/Q40-careers.md) (careers):** with the SS boards, a career is exactly five boss-board bosses, one from each board ("five, one a power"). Tales are an optional shape (`tale`), and wave 1's private bibles stand until the owner picks between them and the bundle format |
+| SB15 | **This feeds [Q40](https://github.com/luismlorenzana/uma-quest/issues/73) (careers):** with the SS boards, a career is exactly five boss-board bosses, one from each board ("five, one a power"). Tales are an optional shape (`tale`), and wave 1's private bibles stand until the owner picks between them and the bundle format |
 | SB16 | **The outline layer is checked, and the stories share the world evenly**: at outline and up, chapter N is in a band-N town, chapter 1 in her Way's first town, each chapter has the boss placed in it, a career beat from her real record and three to six beats, and every crossing is checked against its race. Across the stories, no town hosts more than four stories' chapters (`TOWN_LIMIT`), and once every road is drawn, every regional town hosts at least one: with twenty stories, exactly four a town. A race two heroes really shared is run in one town in both stories |
 | SB17 | **The world has no horse racing, and no horses**: the Umas are the knights. Every race of the real careers is a tournament under its real name, the G1s above all; in the world they are old-tongue names nobody translates |
 | SB18 | **Every great tournament is a pass of arms:** a holder holds a passage for the tourney's days, comers fight through her retinue, and whoever beats her at its end takes the crown. In the game the passage is a dungeon and the holder its boss; a tourney's patron chooses its holder, so any power's champion can hold one |
@@ -226,17 +226,17 @@ shape.
 | SB31 | **The whole cast's ring** (Q60): every Uma on one ring, era by era and circle by circle (each era's sisters last), with every relationship drawn across it; hover a face to light her ties, and keep only the major ties or only those from the record. It takes the Crossings page's place, whose crossings are relationships now; the dual and party proposals move under it. The 22 circle graphs stay as its close-ups |
 | SB32 | **The Counts page** (Q60; story-cast's SC17): Umas per class, Way, personality, face type, story type, era and circle, each with the Umas behind it; every Uma ranked by her ties, those under four and those with no major tie flagged; the face-set candidates; and the private read of what looks unbalanced (`content/stories/counts-notes.json`), a recommendation each. Balancing waited for the owner's read (SC18); the notes now show each recommendation with the owner's answer and what was done (SC24) |
 | SB33 | **The game's files** (story-cast's SC25; the owner, 2026-11-13: launch first): `content/stories/game/` holds what the game reads, written by the story session: `cast.json` (an intro and a recruit line for every Uma, by hero id), `opening.json` (the opening at Concord, narration only, seven lines ending on the choice of five) and `world.json` (the 76 place names, approved by the owner on 2026-11-13, with the circuit's tourneys on the towns that hold them). `pnpm stories:export-game` builds the pack and `stories:publish-game` sends it to the game, which reads it the next time it opens |
-| SB34 | **Chapters to the game** (Q89's story side, the owner, 2026-11-13): a scene names its chapter, its place (one of the 76) and, if it likes, its trigger; a chapter marked `scripted` is exported as Q89's chapter file, with Umas by outfit id and everyone else by name (the script format, above). The sandbox checks the places and triggers. What the game still needs to play them well is asked in [Q89](../tasks/Q89-story-chapters.md#what-the-story-session-sends-and-asks) |
+| SB34 | **Chapters to the game** (Q89's story side, the owner, 2026-11-13): a scene names its chapter, its place (one of the 76) and, if it likes, its trigger; a chapter marked `scripted` is exported as Q89's chapter file, with Umas by outfit id and everyone else by name (the script format, above). The sandbox checks the places and triggers. What the game still needs to play them well is asked in [Q89](https://github.com/luismlorenzana/uma-quest/issues/73) |
 ## Open work
 
 | Step | What | Who | Needs |
 |---|---|---|---|
 | ST6b | **Your read of the World page and the prototype's new road** | The owner | — |
 | ST6d | **Your play of the launch pack** (SB33): a New game, its opening and Choose five's intros, and a recruit on the map | The owner | — |
-| ST7 | [Q54](../tasks/Q54-wave-1-tournament-shape.md): wave 1's other four rewritten on the tournament shape, and the band-2 spread planned | Claude | — (the counts are balanced) |
+| ST7 | [Q54](https://github.com/luismlorenzana/uma-quest/issues/73): wave 1's other four rewritten on the tournament shape, and the band-2 spread planned | Claude | — (the counts are balanced) |
 | ST8 | The other fifteen rewritten on the tournament shape, by wave | Claude | ST7 |
-| ST9 | Scenes on the new shape, chapter by chapter: [Q91](../tasks/Q91-wave-1-chapter-1s.md) first (wave 1's chapter 1s, marked `scripted` and sent to the game, SB34), then each next chapter the same way | Claude | ST7 |
-| ST10 | The world pack into the game. **Data done 2026-11-13:** the owner approved all 76 names as proposed; `game/world.json` (names, epithets, abouts, and the circuit's 48 tourneys on the towns that hold them) is live in the story pack. On screen: [Q55](../tasks/Q55-world-pack-into-the-game.md), game code | The game session | — |
+| ST9 | Scenes on the new shape, chapter by chapter: [Q91](https://github.com/luismlorenzana/uma-quest/issues/73) first (wave 1's chapter 1s, marked `scripted` and sent to the game, SB34), then each next chapter the same way | Claude | ST7 |
+| ST10 | The world pack into the game. **Data done 2026-11-13:** the owner approved all 76 names as proposed; `game/world.json` (names, epithets, abouts, and the circuit's 48 tourneys on the towns that hold them) is live in the story pack. On screen: [Q55](https://github.com/luismlorenzana/uma-quest/issues/74), game code | The game session | — |
 | ST5 | The dual stories, then a party | Claude | ST9's first wave |
 
-The plan beyond these is in [roadmap.md](../roadmap.md).
+What's next is in [the issues](https://github.com/luismlorenzana/uma-quest/issues).

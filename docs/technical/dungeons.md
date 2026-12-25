@@ -4,7 +4,7 @@
 > room reachable) and how a run is put on the screen: the world map → any of band 1's ten (`/dungeon/:id`), each on its
 > biome's kit from uma-art 2.28.0 (the forest's two on the painted forest kit; the meadow, ruins, marsh and coast on
 > their code-drawn kits). A run's rules are in [game.md](../game.md#dungeon-runs). Foes are stand-ins until
-> [Q16](../tasks/Q16-baseline-enemies.md) and [Q25](../tasks/Q25-band-1-encounters.md) land. Visual page:
+> [Q16](https://github.com/luismlorenzana/uma-quest/issues/74) and [Q25](https://github.com/luismlorenzana/uma-quest/issues/74) land. Visual page:
 > [previews/dungeons.html](previews/dungeons.html).
 
 ## The short answer
@@ -101,7 +101,7 @@ Each has one seed for good and its level, weapon kind, biome and name from the w
   prompts and the cleared dialog name it (**Leave the meadow**, **The meadow is cleared**); measurements' scenes are
   `<id>-<floor>`. An unbuilt id goes to the map, and a party with a run open in another dungeon goes back to that run (one
   run a party); **End the run** in the pause menu closes one.
-- **Foes until [Q25](../tasks/Q25-band-1-encounters.md):** every dungeon fields the forest's fights at its floors' levels
+- **Foes until [Q25](https://github.com/luismlorenzana/uma-quest/issues/74):** every dungeon fields the forest's fights at its floors' levels
   (*L* − 1, *L*, *L* + 1), on stand-in bodies. **The balance bar** holds at all ten levels: a party on curve wins at least
   80% of 200 random fights and its mini-boss and boss on three seeds.
 - **On the map:** all ten are built; each is one tap from its region's zone-1 town, which is one tap from the Hub.

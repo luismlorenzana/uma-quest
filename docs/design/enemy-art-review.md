@@ -4,9 +4,9 @@
 > style), **Key enemies** (right-facing, escorting bosses and leading regular groups) and **Regulars**; a contract per
 > tier (sizes, keys, animation, anchors); and how the tiers fill a fight. Calls EN1–EN13. The enemy-key format is
 > uma-platform's [enemy-keys.md](https://github.com/luismlorenzana/uma-platform/blob/main/docs/sprites/enemy-keys.md).
-> The foe packets carry it out: [Q16](../tasks/Q16-baseline-enemies.md) takes the forest's baseline cast through master
-> data, the art and the game; [Q39](../tasks/Q39-enemy-pipeline.md) makes it a pipeline;
-> [Q34](../tasks/Q34-band-1-enemies.md) draws band 1's batches; [Q25](../tasks/Q25-band-1-encounters.md) fields them.
+> The foe packets carry it out: [Q16](https://github.com/luismlorenzana/uma-quest/issues/74) takes the forest's baseline cast through master
+> data, the art and the game; [Q39](https://github.com/luismlorenzana/uma-quest/issues/74) makes it a pipeline;
+> [Q34](https://github.com/luismlorenzana/uma-quest/issues/74) draws band 1's batches; [Q25](https://github.com/luismlorenzana/uma-quest/issues/74) fields them.
 > Until they land, fights use code-drawn stand-ins. Visual page: [previews/enemy-art-review.html](previews/enemy-art-review.html).
 
 ## The short answer
@@ -87,7 +87,7 @@ A Key is an art tier, not an engine rank; the slot sets her rank:
 | The floor-5 boss | A Boss with two Keys | boss; the Keys as guard-role regulars (as uma-rpg's D141 measured) |
 
 uma-rpg's fourth tier, the Sub-boss, folds into the Key here: both escort bosses and lead groups.
-[Q25](../tasks/Q25-band-1-encounters.md) re-runs the balance bar on these slots.
+[Q25](https://github.com/luismlorenzana/uma-quest/issues/74) re-runs the balance bar on these slots.
 
 ## 5. Calls
 
@@ -105,7 +105,7 @@ uma-rpg's fourth tier, the Sub-boss, folds into the Key here: both escort bosses
 | EN10 | **Right-facing authored keys only,** never mirrored; the battle key also serves as the field's visible foe card. The study's front and rear views aren't needed here |
 | EN11 | **Detail is the study's direction:** HD-2D pixel-cluster drawing, adult proportions (regulars about 6 heads, bosses 6.5–7), stepped highlights, selective outlines, warm and cool light |
 | EN12 | **Until the keys land, fights keep their code stand-ins:** the forest's beetle, wolf, sprout, boar and guardian, in every dungeon. The kits are unaffected |
-| EN13 | **The packets:** [Q16](../tasks/Q16-baseline-enemies.md) carries the forest's baseline cast end to end (the format, the roster and `enemy-keys` in master data, the cast's keys, the key-pose player and the forest's slots); [Q39](../tasks/Q39-enemy-pipeline.md) turns it into a pipeline for adding Regulars, Keys and Bosses; [Q34](../tasks/Q34-band-1-enemies.md) draws band 1's keys batch by batch; [Q25](../tasks/Q25-band-1-encounters.md) fields them in band 1's encounters |
+| EN13 | **The packets:** [Q16](https://github.com/luismlorenzana/uma-quest/issues/74) carries the forest's baseline cast end to end (the format, the roster and `enemy-keys` in master data, the cast's keys, the key-pose player and the forest's slots); [Q39](https://github.com/luismlorenzana/uma-quest/issues/74) turns it into a pipeline for adding Regulars, Keys and Bosses; [Q34](https://github.com/luismlorenzana/uma-quest/issues/74) draws band 1's keys batch by batch; [Q25](https://github.com/luismlorenzana/uma-quest/issues/74) fields them in band 1's encounters |
 
 ## 6. Notes
 
