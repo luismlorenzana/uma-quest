@@ -16,7 +16,7 @@ phone play on real foes**
 > **The picks come from the owner's tier boards** (uma-platform's TA4, P113–P116), read from the private
 > `content/authoring/tiers/plan.json`: Bosses from the boss boards, Keys from Key enemies, Regulars from Regular enemies.
 > The old `enemies` set was generated from seven boss boards and the Key and Regular boards, with no group quota per
-> slot. Use the [current Uma authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story) for any work
+> slot. Use the [current Uma authoring rule](http://127.0.0.1:4328/#/heroines/original-art-and-story) for any work
 > carried forward.
 
 ## Why

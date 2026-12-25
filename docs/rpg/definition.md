@@ -5,6 +5,10 @@
 > with a battle you can play, is [definition.html](definition.html). Every number is a starting point. Calls are QR1–QR40,
 > at the end.
 
+> **This page is the game's rules.** Elarion, the five kingdoms, the ten powers and the women are Quest's own canon in
+> the private uma-canon workspace: `games/quest/index.md`, `homes.md`, `peoples.md`, `foes.md` and `power.md`. Where the
+> two meet, the canon wins.
+
 <!-- visual: play -->
 
 ## The short answer
@@ -69,7 +73,7 @@ lost, and it's won with the game's own trick. The bar is [the program's](https:/
 
 ### The first fight: her own street
 
-She's alone, as every opening is (UC54). It works with any Heroine you start with, because the foe is sized to her and weak
+She's alone, as every opening is. It works with any Heroine you start with, because the foe is sized to her and weak
 to **the kind her Way doesn't reach for first.**
 
 <!-- visual: first -->
@@ -141,7 +145,7 @@ A road is one party's trip to one castle. It takes 75 to 90 minutes, and it can 
 
 - **You travel with one five at a time,** and change at any inn. A party's five fight their own story battles. On free roads
   and dungeons, any five Heroines who've joined can go.
-- **No clock** (UC32). A road never costs a day and never has a deadline. What runs down is [Vow](#bonds-in-battle).
+- **No clock**. A road never costs a day and never has a deadline. What runs down is [Vow](#bonds-in-battle).
 
 ## The road
 
@@ -449,6 +453,9 @@ Concord's Limit Break is dropped: its bar, its cut-in and its place are the Flou
 
 ## The ten powers
 
+Who each power is, its land, its rule and its Queen are in the canon (`games/quest/foes.md`). Here are their hooks in a
+fight.
+
 **One hook, one shape.** Each power flirts in one way, and the flirt is a rule. Each lines up in one way, so you know who
 you're fighting before the names appear. A Lieutenant twists the hook, a Herald twists it twice, and a Queen builds a whole
 fight on it.
@@ -470,8 +477,8 @@ fight on it.
 
 - **Hands off.** Foes flirt with you too; you're the one with the Crown. When one does, **the Heroine who loves you gains 1
   Focus.** She isn't jealous. She'd just like that noted.
-- **Every foe takes no with good grace.** She's an adult, so is everybody, and nothing's explicit (UC10). Beaten, she's won
-  over, sent home or offered a job (UC11). A Lieutenant can turn up in your castle's kitchen later, as a guest.
+- **Every foe takes no with good grace.** She's an adult, so is everybody, and nothing's explicit. Beaten, she's won
+  over, sent home or offered a job. A Lieutenant can turn up in your castle's kitchen later, as a guest.
 - **The Dimmed have no hook.** Nobody flirts, nobody jokes, and the music drops to one instrument. After thirty hours of
   this, silence is the scariest thing in the game.
 
@@ -496,7 +503,7 @@ first half of the fight as you: the Crownbearer, whom nobody has ever seen.
 
 ## Bonds in battle
 
-The Life track owns what a bond is. This is what it does here, on the canon's [four perks](https://github.com/luismlorenzana/uma-platform/blob/main/docs/canon/pages/player.md#romance-and-battle) (UC34, UC55).
+The Life track owns what a bond is. This is what it does here, on the canon's four perks (`games/quest/power.md`, under Vow).
 
 | Tier | Perk | In battle | Lit while Vow is |
 |---|---|---|---|
