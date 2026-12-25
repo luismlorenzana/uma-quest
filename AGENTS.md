@@ -4,7 +4,8 @@ uma-quest is a personal HD-2D travelers RPG, played on the owner's iPhone as a l
 
 ## Read first
 
-1. `docs/roadmap.md`: where the game stands, the milestones and their work. Your task is a packet in `docs/tasks/`.
+1. Your GitHub issue, and uma-platform's roadmap (`../uma-platform/docs/ecosystem/roadmap.md`): what's being built now,
+   and in what order. Every task is an issue in this repo.
 2. `docs/game.md`: every rule the game plays by today. Look a rule up there first; a rule change updates it in the same
    change.
 3. `docs/technical/`: how it's built. The cross-game plan is uma-platform's `docs/architecture.md`.

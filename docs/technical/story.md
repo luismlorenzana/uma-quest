@@ -53,7 +53,7 @@ content bucket, served at `/api/content/story/…` to the signed-in player.
 | `story/cast.<hash16>.json` | The travelers the game offers: `outfitId` and `way` needed; `name`, `startClass`, `intro`, `waitsAt`, `recruit`, `sameAs` optional | `parseCast` | The ten known travelers |
 | `story/opening.<hash16>.json` | The opening's scenes | `parseOpening` | Three narrated lines |
 | `story/world.<hash16>.json` | Place names (`places: { <id>: { name, about? } }`) | `parseWorldNames` | The game's own names |
-| `story/chapters/<id>.<hash16>.json` | One chapter each ([Q89](../tasks/Q89-story-chapters.md)) | Listed now; played by [Q63](../tasks/Q63-chapters-and-quest-log.md) | "Not written yet" |
+| `story/chapters/<id>.<hash16>.json` | One chapter each ([Q89](https://github.com/luismlorenzana/uma-quest/issues/73)) | Listed now; played by [Q63](https://github.com/luismlorenzana/uma-quest/issues/74) | "Not written yet" |
 
 - **The web reads it once a session** (`apps/web/src/story/pack.ts`): the index, then each file through the content
   client, which checks its hash. `castOf`, `openingOf` and `placeNameOf` answer each slot with the pack's content or its
@@ -72,8 +72,8 @@ content bucket, served at `/api/content/story/…` to the signed-in player.
 - **Live since 2026-11-13:** the cast (all 100 travelers, each with an intro, a recruit line and her starting class) and
   the opening (seven narrated lines at Concord). The place names too (all 76, approved by the owner, with an epithet, an
   about and the circuit's tourneys on the towns that hold them), read but not on screen until the game session builds
-  [Q55](../tasks/Q55-world-pack-into-the-game.md); chapters wait for
-  [Q63](../tasks/Q63-chapters-and-quest-log.md).
+  [Q55](https://github.com/luismlorenzana/uma-quest/issues/74); chapters wait for
+  [Q63](https://github.com/luismlorenzana/uma-quest/issues/74).
 
 ## The scene runner
 
@@ -103,5 +103,5 @@ there. Leaving a dungeon comes here, and so does a town's south gate.
 `story: { flags, places }`: every flag set and the places reached (the Warrior town, `warrior-1`, from the start; each
 other place once visited). **A chapter's state is read from its flags** (`chapterState`): done once its ending flag is
 set, open once its opening one is; v3's `chapters` became exactly that. Character chapters will keep their flags per
-lead, as `<outfitId>/<flag>` ([roadmap.md](../roadmap.md)). Beside it, `gold`, the `bag` and each party's leader
+lead, as `<outfitId>/<flag>` . Beside it, `gold`, the `bag` and each party's leader
 ([architecture.md](architecture.md#the-save)).

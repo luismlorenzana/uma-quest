@@ -79,7 +79,7 @@
 <body>
 <main>
   <h1>uma-quest: fights</h1>
-  <p>As built · 2026-11-13 (<a href="../fights.md">fights.md</a>): uma-rpg's engine copied at 35b4477, engine v21, in <code>@quest/domain/fight</code>. The rules produce events and the screen only plays them back. Two uma-quest rules on top: HP carries between a dungeon's fights, and heals and revives can be cast outside a fight. The foes are stand-ins until <a href="../../tasks/Q16-baseline-enemies.md">Q16</a> lands.</p>
+  <p>As built · 2026-11-13 (<a href="../fights.md">fights.md</a>): uma-rpg's engine copied at 35b4477, engine v21, in <code>@quest/domain/fight</code>. The rules produce events and the screen only plays them back. Two uma-quest rules on top: HP carries between a dungeon's fights, and heals and revives can be cast outside a fight. The foes are stand-ins until <a href="https://github.com/luismlorenzana/uma-quest/issues/74">Q16</a> lands.</p>
   <nav><a href="#round">A round</a><a href="#screen">The screen</a><a href="#carry">Carried HP</a><a href="#field">Healing outside</a><a href="#events">The events</a><a href="#copy">The copy</a></nav>
 
   <section class="card" id="round">
@@ -193,7 +193,7 @@
       <tr><td>Guard · hurt · down · victory</td><td>guard held · hurt 240 with a recoil · ready → hurt → down, held (a revive backwards) · ready → victory, held</td></tr>
       <tr><td>Rest · weary</td><td>ready with a breath (2.4 s) · seated weary with a slower one (3.6 s), under a quarter of her HP</td></tr>
       <tr><td>Face</td><td>On a locked head: <code>focus</code> winding up and charging (<code>shout</code> if fiery or proud), <code>weary</code> seated, <code>smile</code> at victory; blinks on her default face at her personality's rate. Ears baked per pose</td></tr>
-      <tr><td>Weapon</td><td>The pack's review greatsword, katana or tome by her weapon's kind, at each key's grip, behind or before her, her fingers over the handle; dropped beside her when down. A lance or a bow none until <a href="../../tasks/Q61-adult-weapons.md">Q61</a></td></tr>
+      <tr><td>Weapon</td><td>The pack's review greatsword, katana or tome by her weapon's kind, at each key's grip, behind or before her, her fingers over the handle; dropped beside her when down. A lance or a bow none until <a href="https://github.com/luismlorenzana/uma-quest/issues/74">Q61</a></td></tr>
       <tr><td>Where from</td><td>uma-quest's private key pack (owner-approved sets only), <code>/api/content/traveler-keys/…</code>, each file hash-checked; her sprite set if the keys don't arrive in 8 s</td></tr>
       <tr><td>Review</td><td>The test room's <b>Party: Wave 1 / Wave 2</b></td></tr>
     </table>
@@ -205,7 +205,7 @@
       <tr><td>break · recover · phase · wave · result</td><td><code>break</code> loop · back to idle · <code>phase</code> · the next wave enters · <code>victory</code></td></tr>
       <tr><td>Numbers</td><td>Damage (weak in amber), heals, MP, Break, statuses, where they land</td></tr>
     </table>
-    <p class="note">In a run each Uma fights as her traveler: her own outfit's stats from master data, her own level, class, Class Rank and equipped skills, her weapons' and armor's grades, by growth's build (uma-rpg's formulas, Extra Stats folded in, one armor suit, weapon might, her class's Limit from Lv 5). New travelers at Lv 1 and G0 win every forest fight on Auto: the boss in 12–13 rounds. The test room's five stand on curve, exactly the old frozen table at Lv 1–10, Class Rank aside; the forest's foes are a beetle, a wolf, a sprout, the boar (mini-boss) and the guardian (boss), fielded in every dungeon until <a href="../../tasks/Q25-band-1-encounters.md">Q25</a>. On sprites, weapons are uma-art’s held art: the bow drawn while she shoots, a tome open while she casts. The battle set is the dungeon's biome kit's; the foes are stand-ins until <a href="../../tasks/Q16-baseline-enemies.md">Q16</a>. 1×, 2×, 4×, Auto and Skip.</p>
+    <p class="note">In a run each Uma fights as her traveler: her own outfit's stats from master data, her own level, class, Class Rank and equipped skills, her weapons' and armor's grades, by growth's build (uma-rpg's formulas, Extra Stats folded in, one armor suit, weapon might, her class's Limit from Lv 5). New travelers at Lv 1 and G0 win every forest fight on Auto: the boss in 12–13 rounds. The test room's five stand on curve, exactly the old frozen table at Lv 1–10, Class Rank aside; the forest's foes are a beetle, a wolf, a sprout, the boar (mini-boss) and the guardian (boss), fielded in every dungeon until <a href="https://github.com/luismlorenzana/uma-quest/issues/74">Q25</a>. On sprites, weapons are uma-art’s held art: the bow drawn while she shoots, a tome open while she casts. The battle set is the dungeon's biome kit's; the foes are stand-ins until <a href="https://github.com/luismlorenzana/uma-quest/issues/74">Q16</a>. 1×, 2×, 4×, Auto and Skip.</p>
   </section>
 
   <section class="card" id="copy">

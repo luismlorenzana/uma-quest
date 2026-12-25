@@ -1,8 +1,8 @@
 # The game
 
 > **As built, 2026-11-13.** Every rule the game plays by today, written from the code. When a rule changes, this page
-> changes in the same commit. How it's built is in [technical/](technical/); what comes next is the
-> [roadmap](roadmap.md). Visual page: [game.html](game.html). Elarion, its kingdoms, the ten powers and the women are
+> changes in the same commit. How it's built is in [technical/](technical/); what comes next is in
+> [the issues](https://github.com/luismlorenzana/uma-quest/issues). Visual page: [game.html](game.html). Elarion, its kingdoms, the ten powers and the women are
 > Quest's own canon, in `games/quest/` of the private uma-canon workspace; this page is the rules the game plays by.
 
 ## At a glance
@@ -24,7 +24,7 @@ form parties, clear five-floor dungeons in turn-based fights, grow, and spend wh
 
 ## Elarion
 
-The canon build opens **Play** from the title. Choose the unseen Crownbearer’s name and pronouns, then read the accepted opening in Mirrorgate. The Hub links to Calendar, Heroines and Chapters. Continue resumes the saved location, scene or battle on its recorded release. An idle save can adopt a compatible update and keeps the previous checkpoint and replay pins. The [canon cutover](tasks/Q99-elarion-canon-cutover.md) tracks the acceptance and publication gates.
+The canon build opens **Play** from the title. Choose the unseen Crownbearer’s name and pronouns, then read the accepted opening in Mirrorgate. The Hub links to Calendar, Heroines and Chapters. Continue resumes the saved location, scene or battle on its recorded release. An idle save can adopt a compatible update and keeps the previous checkpoint and replay pins. The [canon cutover](https://github.com/luismlorenzana/uma-quest/issues/68) tracks the acceptance and publication gates.
 
 Each Uma has a personal gift, one weapon kit and one equipped technique. The five act once per round in any order, enemies show their targets, and a Break interrupts that round’s enemy intent. Techniques use shared Focus. Some battles protect a gate or convoy for a fixed number of rounds. A lost defense can be retried or carried forward through a recovery mission. The journal replays the recorded dialogue branch. See the [Elarion rules and implementation](technical/elarion.md).
 
@@ -329,7 +329,7 @@ real play is measured.
   can't be read is skipped and the slot keeps its placeholder, so a half-written pack never breaks the game. A step the
   game doesn't play yet plays as narration when it has text. The test room's **Story pack** page shows what landed.
 - **Today one stand-in chapter** plays end to end: opening scenes in the Warrior town, the forest and its boss, closing
-  scenes back in town. Chapters from the pack play once [Q63](tasks/Q63-chapters-and-quest-log.md) lands.
+  scenes back in town. Chapters from the pack play once [Q63](https://github.com/luismlorenzana/uma-quest/issues/74) lands.
 
 ## The save and the app
 
@@ -353,11 +353,11 @@ Encounters, Sweeps and Battery saver are kept on the phone, never in the save.
 
 ## Stand-ins
 
-What still stands in for the real thing, and what the [roadmap](roadmap.md) replaces:
+What still stands in for the real thing, and what replaces it ([Concord's retirement](https://github.com/luismlorenzana/uma-quest/issues/74)):
 
 | Stand-in | Today | The real thing |
 |---|---|---|
-| **Foes** | Uma-rpg's tuned foe builder on generic cards, the forest's fights in every dungeon | Each dungeon's own cast, drawn, with dealt weaknesses ([Q16](tasks/Q16-baseline-enemies.md), [Q25](tasks/Q25-band-1-encounters.md), [Q34](tasks/Q34-band-1-enemies.md)) |
+| **Foes** | Uma-rpg's tuned foe builder on generic cards, the forest's fights in every dungeon | Each dungeon's own cast, drawn, with dealt weaknesses ([Q16](https://github.com/luismlorenzana/uma-quest/issues/74), [Q25](https://github.com/luismlorenzana/uma-quest/issues/74), [Q34](https://github.com/luismlorenzana/uma-quest/issues/74)) |
 | **Story** | The pack's cast and opening, or their placeholders; one stand-in chapter | Chapters, names and lines from the story pack as they're written |
 | **Roster** | The cast's placeholder is the ten known travelers until the story pack's cast lands; travelers without field sprites walk as stand-in figures | The story's cast of 100, each with her art |
 | **World** | Band 1 open, bands 2–5 closed; band 1's working names | Five bands, named |

@@ -1,20 +1,20 @@
 # uma-quest — working notes for Claude
 
 - Before working here, read the cross-game plan in the sibling repo: `../uma-platform/docs/architecture.md`,
-  `roadmap.md` and `decisions.md` (also on GitHub at `luismlorenzana/uma-platform`).
-- **The game is built whole and content lands into it as data** (the roadmap's principle): story packs from the story
+  `docs/ecosystem/roadmap.md` and `docs/decisions.md` (also on GitHub at `luismlorenzana/uma-platform`).
+- **The game is built whole and content lands into it as data** (the plan's principle): story packs from the story
   session, enemies and traveler art as they're published, each slot on a placeholder until then. The story session owns
-  the story entirely; the game only says which files it reads ([Q87](docs/tasks/Q87-story-opening.md)–[Q89](docs/tasks/Q89-story-chapters.md)).
-- **Three docs say what this game is and where it's going:**
+  the story entirely; the game only says which files it reads ([story](docs/technical/story.md)).
+- **Two docs and the issues say what this game is and where it's going:**
   - [docs/game.md](docs/game.md): every rule the game plays by today, written from the code. A rule change updates it in
     the same commit.
-  - [docs/roadmap.md](docs/roadmap.md): from sandbox to a full game, milestones M1–M5 and their work. Start here.
+  - [The issues](https://github.com/luismlorenzana/uma-quest/issues): what's being built now, in the order [uma-platform's roadmap](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md) gives. Start here.
   - [docs/technical/](docs/technical/): how it's built (architecture, stage, world, sprites, fights, dungeons, story,
     album, infrastructure).
-- **Packets** live in [docs/tasks/](docs/tasks/README.md), one per roadmap item, written ahead of the milestone. Ids continue
-  the roadmap's; the next new id is Q90.
-- **There is no decision log.** A rule lives in game.md, a plan call in the roadmap, a packet's choices in its packet and
-  its commit message. Old ids in code comments (D, SP, CM, DN, NG, SL, R and finished Q ids) point at retired docs in git
+- **Tasks are GitHub issues.** A packet still being worked is quoted in its issue. New work is a new issue here, with a
+  track, a game and a size label.
+- **There is no decision log.** A rule lives in game.md, a plan call in its issue, and a change's reasons in its commit
+  message. Old ids in code comments (D, SP, CM, DN, NG, SL, R and finished Q ids) point at retired docs in git
   history: drop them when you touch that code.
 - This game stands alone: its own save, rules and economy. It reads master data from uma-platform by stable IDs only,
   and never imports from uma-rpg, uma-racer or uma-farm at runtime.
@@ -102,8 +102,7 @@ The owner gave every session full autonomy to commit, publish and deploy (2026-1
   - list every HTML page and doc as a clickable link;
   - present every call (its id and one line), not highlights.
 - **Docs:** clear, visual, full depth, each with a desktop HTML page. uma-rpg's
-  `docs/design/tier-rework/class-progression.md` is the bar. game.md and the roadmap have `docs/game.html` and
-  `docs/roadmap.html`; each technical page has one in `docs/technical/previews/`.
+  `docs/design/tier-rework/class-progression.md` is the bar. game.md has `docs/game.html`; each technical page has one in `docs/technical/previews/`.
 - **Lean assets:** features first, and the cheapest art that looks fine; no heavy pipelines.
 - **Cloud cost up front:** a free-tier cost table whenever a cloud resource is added.
 - **Production saves:**
