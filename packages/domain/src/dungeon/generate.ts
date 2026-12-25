@@ -4,7 +4,7 @@
 import { gridOf, reachable, socketTile, type RoomDesign, type Side, type SpotKind, type Tile } from '../world/design'
 import { mix, rng, type Rng } from './rng'
 
-/** What each floor holds (D18). */
+/** What each floor holds. */
 export const FLOOR_PLAN = [
   { rooms: 6, spring: true, miniboss: false, boss: false, chests: 2 },
   { rooms: 7, spring: false, miniboss: false, boss: false, chests: 2 },

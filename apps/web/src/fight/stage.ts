@@ -23,8 +23,8 @@ const ALLY_SLOTS: readonly [number, number][] = [[3.6, -0.6], [6.0, -1.5], [6.4,
 /** Where foes stand, a big one first in the middle of their side. */
 const FOE_SLOTS: readonly [number, number][] = [[-4.2, -0.8], [-4.4, 0.9], [-6.6, -1.6], [-6.8, 0.2], [-6.6, 1.8], [-8.8, -0.8], [-8.8, 1.0], [-10.2, 0]]
 const BIG_SLOT: [number, number] = [-6.0, -0.2]
-/** Where adult travelers stand (Q45, D42): the same order and sides at a Key's size, the front pair and the back three
- * each on a diagonal one body apart, so every figure reads (Q44's layout findings, D41), heads clear of the speed buttons
+/** Where adult travelers stand (Q45): the same order and sides at a Key's size, the front pair and the back three
+ * each on a diagonal one body apart, so every figure reads (Q44's layout findings), heads clear of the speed buttons
  * and feet clear of the command strip on the 844 × 390 stage. */
 const ADULT_SLOTS: readonly [number, number][] = [[2.2, 0.0], [4.6, -0.6], [5.8, 1.0], [7.0, 2.6], [3.4, 2.4]]
 
@@ -308,7 +308,7 @@ export class FightStage {
     }
   }
 
-  /** A melee act's lunge (Q45, D41): to just short of her target by her weapon's reach, part of the way across in depth,
+  /** A melee act's lunge (Q45): to just short of her target by her weapon's reach, part of the way across in depth,
    * and back; a spell, a heal or a guard stays home. */
   private approach(g: Extract<Group, { kind: 'act' }>, actor: KeyActor): [number, number] {
     if (!['swing', 'thrust', 'shoot'].includes(g.action) || g.side !== 'ally') return [0, 0]

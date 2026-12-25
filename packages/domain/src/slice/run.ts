@@ -18,9 +18,9 @@ import { LEVEL_MAX } from '../growth/exp'
 /** A dungeon's floors. */
 export const RUN_FLOORS = 5
 export { SPRING_RECHARGE_MS }
-/** Tiles walked to fill the danger meter on Normal (D22). */
+/** Tiles walked to fill the danger meter on Normal. */
 export const DANGER_TILES = 28
-/** Dashing fills the meter faster for the same distance (D22). */
+/** Dashing fills the meter faster for the same distance. */
 export const DASH_DANGER = 1.5
 /** Auto-explore stops when any Uma is under this share of her HP (DN26). */
 export const LOW_HP = 0.25

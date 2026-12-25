@@ -1,4 +1,4 @@
-// Engine v17 accepts R2's stat-and-Might projection and retires every legacy support input (H74, D209).
+// Engine v17 accepts R2's stat-and-Might projection and retires every legacy support input (H74).
 import { describe, expect, it } from 'vitest'
 import { rpgFoe } from '../campaign/enemies'
 import { projectRpgStats, rpgActiveSlots, rpgBaseMpRegen, rpgDefaultWeapons, type RpgClass, type RpgProfile } from '../rules'

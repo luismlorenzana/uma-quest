@@ -1,4 +1,4 @@
-// How an adult traveler moves in a fight (Q45, D38 call 9: motion is code on keys). Each fight action is a run of her
+// How an adult traveler moves in a fight (Q45, motion is code on keys). Each fight action is a run of her
 // twelve poses with the timings of Q44's and Q46's approved animatics (q46-motion.mjs), the format's events on its frames,
 // and the small moves code adds: a breath at rest, the lunge to her target and back, the step into a spell, the recoil.
 // Her face on a locked head follows the moment and her personality. Pure, so the timings are tested.
@@ -20,7 +20,7 @@ export const KEY_ACTIONS: Record<string, KeyAction> = {
   idle: { loop: true, frames: [['ready', 2400]] },
   weary: { loop: true, frames: [['weary', 3600]] },
   swing: SWING,
-  // The thrust and shot families are Q46's still to draw (D38 call 6): a lance or a bow swings until then.
+  // The thrust and shot families are Q46's still to draw (call 6): a lance or a bow swings until then.
   thrust: SWING,
   shoot: SWING,
   cast: { frames: [['cast-charge', 300], ['cast-release', 220], ['ready', 200]], release: 1 },
@@ -78,7 +78,7 @@ export function sampleMotion(action: string, index: number, progress: number, ti
   }
 }
 
-/** Her face on a locked pose (D38 call 7): the moment's expression, her personality's at the strike. */
+/** Her face on a locked pose (call 7): the moment's expression, her personality's at the strike. */
 export function keyExpression(pose: string, archetype: string): string {
   switch (pose) {
     case 'windup': return archetype === 'fiery' || archetype === 'proud' ? 'shout' : 'focus'

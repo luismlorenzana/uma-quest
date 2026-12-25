@@ -1,5 +1,5 @@
 // Frozen data, test-only (Q19): uma-rpg's balance member, on curve, engine v21, for the slice's five classes at Lv 1–10,
-// generated once from uma-rpg's own source at 78235c6 by a one-off script (Q9, D20). The slice fought on it until Q19; now
+// generated once from uma-rpg's own source at 78235c6 by a one-off script (Q9). The slice fought on it until Q19; now
 // growth's build (`growth/build.ts`) must reproduce it exactly, Class Rank aside (uma-quest's comes from Job Points).
 // Invented ids, numbers only, out of the build.
 import type { BattleAlly } from '../rpg/battle/types'

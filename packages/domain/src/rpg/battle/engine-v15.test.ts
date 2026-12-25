@@ -1,4 +1,4 @@
-// Engine v15, classes v2's validation, built dark (H53, D179): the Paladin fights only from v15, one healer a party,
+// Engine v15, classes v2's validation, built dark (H53): the Paladin fights only from v15, one healer a party,
 // no Orb kinds, the Cleric's v2 slots, and every class rule read by the fight's own version. Nothing starts a v15 fight
 // until H61; the Summoner stays out of these parties, since her v2 pair and its Auto are H55's.
 import { describe, expect, it } from 'vitest'
@@ -35,7 +35,7 @@ const FOE: BattleEnemy = (() => {
 })()
 const input = (allies: BattleAlly[], version: 14 | 15 = 15): BattleInput => ({ version, seed: 1515, allies, enemies: [FOE] })
 
-describe('battle engine v15: classes v2, dark (D179)', () => {
+describe('battle engine v15: classes v2, dark', () => {
   it('plays a round on Auto with a Paladin of her spread and a side skill learned in a Paladin tree', () => {
     const allies = party(paladin())
     expect(allies[3]!.weapons).toEqual(['greatsword', 'axe', 'lance', 'tome-ice', 'tome-fire'])

@@ -1,5 +1,5 @@
-// Test-only (excluded from the build): the frozen v18 replays that pin engine v18 (weaknesses v2, live since H116, D237)
-// while Classes v3 and Halls v2 are built dark at engine v19 (H126, D240–D241). `v18-replays.fixture.json` holds eight
+// Test-only (excluded from the build): the frozen v18 replays that pin engine v18 (weaknesses v2, live since H116)
+// while Classes v3 and Halls v2 are built dark at engine v19 (H126). `v18-replays.fixture.json` holds eight
 // engine v18 fights played on Auto, generated on the live v18 engine before H126 touched it:
 // - one world stage per Tier 1 continent: R2's balance party on curve on graded gear, with a Paladin in two and a
 //   Cleric in three; the Brawler's preset Bell, and an Insignia on the Mage in w3;
@@ -15,7 +15,7 @@
 // The file regenerates only with `UPDATE_V18=1 npx vitest run src/rpg/battle/v18-replays.test.ts`, which should never be
 // needed: a v18 fight replays forever. To pin another fight, add a `V18Spec` and regenerate only after confirming every
 // existing entry returns byte for byte.
-// uma-quest (Q8, D13): copied from uma-rpg at 35b4477 without its regeneration code, which builds these fights from
+// uma-quest (Q8): copied from uma-rpg at 35b4477 without its regeneration code, which builds these fights from
 // uma-rpg's world, balance party and Rift. The JSON is frozen; it replays under uma-quest's copy of the engine.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

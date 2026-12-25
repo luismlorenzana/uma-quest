@@ -1,4 +1,4 @@
-// Test-only (excluded from the build): the one switch mocked to an engine (H64, D200). A rule's default `engine` closes over
+// Test-only (excluded from the build): the one switch mocked to an engine (H64). A rule's default `engine` closes over
 // `caps.ts`'s own BATTLE_ENGINE_VERSION, so a mock overrides the constant and every predicate that reads it as a default.
 // A test file mocks the switch in a file of its own; `vi.mock` is hoisted above the imports, so its factory imports this
 // module itself:

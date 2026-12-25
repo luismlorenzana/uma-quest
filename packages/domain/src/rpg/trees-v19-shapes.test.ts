@@ -22,7 +22,7 @@ const coreHits = (tree: string, v: number) => DEPTHS.map((d) => def(`${tree}.${d
 /** A line B node's id at a depth. */
 const lineB = (c: RpgClass, w: RpgWeapon, d: number) => rpgBranchNode(c, w, d, 'B')
 const digest = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex')
-/** The three moved B lines' factors (H131, D249: the Light Pierce 0.9 → 0.85, the Barrages 1). */
+/** The three moved B lines' factors (H131, the Light Pierce 0.9 → 0.85, the Barrages 1). */
 const BOW_B = RPG_LINE_B_POWER_V19.brawler!.bow!, LIGHT_B = RPG_LINE_B_POWER_V19.mage!['tome-light']!, DARK_B = RPG_LINE_B_POWER_V19.mage!['tome-dark']!
 
 /** A volley at depth `d`: `n` hits sharing `RPG_VOLLEY.target` × `scale` × the depth's power on one foe, one splash hit at
@@ -57,7 +57,7 @@ describe('§4.2 at engine v19 against v18', () => {
     for (const d of [3, 4, 5]) {
       expect(lineB('brawler', 'bow', d)).toBe(`brawler-bow.${d}b`)
       expect(def(`brawler-bow.${d}b`, V18).splash, 'v18 Rain').toBeDefined()
-      // The old core at H131's tuned factor (D249).
+      // The old core at H131's tuned factor.
       expect(def(`brawler-bow.${d}b`, V19)).toEqual(rpgRankedSkill(def(`brawler-bow.${d}`, V18), BOW_B))
       expect(def(`brawler-bow.${d}b`, V19)).toMatchObject({ target: 'one', mp: MP(d) })
       expect(def(`brawler-bow.${d}b`, V19).hits).toHaveLength([4, 4, 6][d - 3]!)
@@ -184,7 +184,7 @@ describe('§4.2 at engine v19 against v18', () => {
 })
 
 describe('the B lines at v19 (CV14)', () => {
-  it('moves the Sorcerer\'s Pierce from her Dark B to her Light B (0.85 since H131, D249); the Barrages stay at 1', () => {
+  it('moves the Sorcerer\'s Pierce from her Dark B to her Light B (0.85 since H131); the Barrages stay at 1', () => {
     expect(RPG_LINE_B_POWER_V19).toEqual({ brawler: { lance: 0.95, katana: 0.9, bow: 1 }, mage: { 'tome-light': 0.85, 'tome-ice': 1.1, 'tome-dark': 1 } })
     expect(RPG_LINE_B_POWER_V16).toEqual({ brawler: { lance: 0.95, katana: 0.9 }, mage: { 'tome-dark': 0.9, 'tome-ice': 1.1 } })
     // The lines that kept their factor play v16's tuned def.
@@ -197,7 +197,7 @@ describe('the B lines at v19 (CV14)', () => {
     expect([rpgBranchBName('brawler', 'bow', V18), rpgBranchBName('mage', 'tome-light', V18), rpgBranchBName('mage', 'tome-dark', V18)])
       .toEqual(['Rain', 'Cascade', 'Pierce'])
     expect([RPG_BRANCH_B_NAME.brawler.bow, RPG_BRANCH_B_NAME.mage['tome-light'], RPG_BRANCH_B_NAME.mage['tome-dark']]).toEqual(['Barrage', 'Pierce', 'Barrage'])
-    // Every other line keeps its name but the two the skill names rename (D298, SN6), and the side letters never move.
+    // Every other line keeps its name but the two the skill names rename (SN6), and the side letters never move.
     const renamed: Readonly<Record<string, string>> = { Bonded: 'Oath', Heavy: 'Surge' }
     for (const c of rpgClasses(V19)) for (const w of rpgClassWeapons(c)) {
       const moved = (c === 'brawler' && w === 'bow') || (c === 'mage' && (w === 'tome-light' || w === 'tome-dark'))
@@ -260,7 +260,7 @@ describe('three generations on one id', () => {
     }
   })
 
-  it('names the live catalog by the skill names since D298 (names are presentation): the Salvo, the Barrages and the Pierces', () => {
+  it('names the live catalog by the skill names (names are presentation): the Salvo, the Barrages and the Pierces', () => {
     const name = (id: string) => rpgNode(id)!.name
     expect(['brawler-bow.1', 'brawler-bow.4', 'brawler-bow.5'].map(name)).toEqual(['Salvo', 'Supreme Salvo', 'Starfall'])
     expect([3, 4, 5].map((d) => name(`brawler-bow.${d}b`))).toEqual(['Grand Salvo Barrage', 'Supreme Salvo Barrage', 'Starfall Barrage'])

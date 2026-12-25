@@ -1,4 +1,4 @@
-// Every class tree, node and number (D86, docs/archive/design/class-rework.md). One rule per class builds each tree, so a
+// Every class tree, node and number (docs/game.md, Growth). One rule per class builds each tree, so a
 // rebalance changes a rule here, not a table of cells. Powers are full-turn units (a Brawler's Attack = 1.0) before the
 // class's hand (rules.ts) scales them. Every tree is one line of five depths: a core skill and two side skills (A, B)
 // at each. Each kind keeps one shape in every class: Greatsword and Fire hit one foe hard, Axe and Ice every foe, Lance
@@ -8,7 +8,7 @@
 // Pierce, and the Paladin's revive moves to her Light tree; R1's balance (H71) adds a B line's tuned power where it set
 // one (`RPG_LINE_B_POWER_V16`). Names and summaries are presentation: they follow the live
 // generation at module load, so an old fight may show a new name.
-// Classes v3 (engine v19, D240; H126) adds 210 nodes on new ids, so no older def moves: the Tome Spellblade's and the Arms
+// Classes v3 (engine v19; H126) adds 210 nodes on new ids, so no older def moves: the Tome Spellblade's and the Arms
 // Summoner's ten trees of eight line nodes each (`addLineTree`), and the five Tier 0 classes' ten trees of one node each
 // (`addTier0Tree`). 960 in all, the live list since H134 (750 to v18).
 // Engine v19's weapon shapes (CV12–CV14; H128) play new data on old ids, kept apart in `skill19` as v16 did: Katana and
@@ -16,7 +16,7 @@
 // Spell Blade's Light and Dark cores and the Summoner's Bow, Dark and Light summons; the Brawler's Bow B becomes Barrage, the
 // Sorcerer's Light B Pierce and her Dark B Barrage (`RPG_LINE_B_POWER_V19`). The two new hybrids' trees play v19's shapes
 // in their `skill`: they have no older generation.
-// The combat pass (engine v21, D282) plays new data on old ids as well, kept apart in `skill21` and built after every tree
+// The combat pass (engine v21) plays new data on old ids as well, kept apart in `skill21` and built after every tree
 // by one rule (`passSkill`), so no older def moves.
 import {
   isRpgTome, RPG_CLASSES, RPG_TIER0_CLASSES, RPG_TOMES, RPG_WEAPON_KINDS, RPG_WEAPONS, rpgWeaponKind,
@@ -42,7 +42,7 @@ export const RPG_VOLLEY_MP = 2
  * Spell Blade's branch B (on v15's Flurry ids, depths 3–5; on an Arms tree her extra hit still lands, and pierces), and from
  * v19 the Tome Spellblade's and the Sorcerer's Light B (CV14). */
 export const RPG_PIERCE_SCALE = 1.15
-/** v12 (D141): a mend's or a Barrier's share of the target's max HP by depth, before her Heal; on every Uma it is ×0.4. */
+/** v12: a mend's or a Barrier's share of the target's max HP by depth, before her Heal; on every Uma it is ×0.4. */
 export const RPG_SUPPORT_SHARE = [0.14, 0.16, 0.18, 0.2, 0.22] as const
 export const RPG_SUPPORT_ALL = 0.4
 /** v15 (classes v2 §3.3, C8): one healer a party, so her shares double; before her ATK or M.ATK, ×0.4 on every Uma. */
@@ -51,10 +51,10 @@ export interface RpgPart { kind: RpgDamageKind; share: number }
 /** `follow` (Halls v2, HV-A; H129): a random double's second hit, which from v19 strikes the foe the hit before it aimed at
  * while she stands. Only Halls v2's Limit Breaks carry it (`heroLimitSkills`); a `one` or `all` cast never reads it. */
 export interface RpgHit { power: number; parts: RpgPart[]; follow?: true
-  /** v21 (D282): a Spellblade's extra hit, which her bound familiar lands (`battleExtraHit`). */
+  /** v21: a Spellblade's extra hit, which her bound familiar lands (`battleExtraHit`). */
   familiar?: true }
 export type RpgSkillTarget = 'one' | 'all' | 'random'
-/** A Cleric skill's status (D86): an Arms blow debuffs the foe, a Tome spell buffs every ally. */
+/** A Cleric skill's status: an Arms blow debuffs the foe, a Tome spell buffs every ally. */
 export type RpgStatusKey = 'armor-break' | 'mind-break' | 'enfeeble' | 'shatter' | 'hex' | 'brave' | 'faith' | 'aegis' | 'breaker' | 'clarity'
 export interface RpgSkillStatus { key: RpgStatusKey; stacks: number; turns: number; to: 'foe' | 'foes' | 'allies' }
 export interface RpgSkillDef {
@@ -77,11 +77,11 @@ export interface RpgSkillDef {
   special?: 'pierce' | 'vs-broken' | 'vs-wounded'
   /** The Cleric's status: on the foe hit, on every foe, or on every ally. */
   status?: RpgSkillStatus
-  /** v21 (D282): a second status with it, Faith beside Brave on the blessing trees. */
+  /** v21: a second status with it, Faith beside Brave on the blessing trees. */
   also?: RpgSkillStatus
-  /** A summon: it stays on the field and acts again at this share when its Summoner next summons (D86). */
+  /** A summon: it stays on the field and acts again at this share when its Summoner next summons. */
   summon?: { linger: number }
-  /** v12 (D141): what it does for the party besides its hits. Older engines ignore it, so old fights replay unchanged. */
+  /** v12: what it does for the party besides its hits. Older engines ignore it, so old fights replay unchanged. */
   support?: RpgSupport
   /** v15 (classes v2 §3.3, §4): the healers' support, read from v15 instead of `support` (which v15 never reads). Only
    * Cleric and Paladin nodes and the halls' healing Limit Breaks have one: from v15 the Summoner only strikes. */
@@ -120,7 +120,7 @@ export interface RpgNode {
   depth: number
   variant: 'a' | 'b' | null
   name: string
-  /** Side skills cost their depth in points; core skills come free as their depth opens (D86). */
+  /** Side skills cost their depth in points; core skills come free as their depth opens. */
   cost: number
   /** The def engines v6–v15 play, kept as it was so their fights replay. */
   skill: RpgSkillDef
@@ -130,7 +130,7 @@ export interface RpgNode {
   /** The def engine v19 plays where it differs from v16–v18's (H128): the weapon shapes (CV12) and the moved B lines (CV14).
    * The two new hybrids' nodes have none: their `skill` is v19's. */
   skill19?: RpgSkillDef
-  /** The def engine v21 plays where it differs (D282), built by `passSkill`. */
+  /** The def engine v21 plays where it differs, built by `passSkill`. */
   skill21?: RpgSkillDef
   /** One line for the tree screen: the live generation's def. */
   summary: string
@@ -163,7 +163,7 @@ function describe(skill: RpgSkillDef): string {
   if (skill.splash && LIVE19) parts.push(`${round(skill.splash.power)} on every other foe`)
   if (skill.status) parts.push(`${STATUS_TEXT[skill.status.key]}${skill.also ? ` and ${STATUS_TEXT[skill.also.key]}` : ''} ${skill.status.stacks} ${skill.status.to === 'allies' ? 'on every ally' : skill.status.to === 'foes' ? 'on every foe' : 'on the foe'}`)
   if (skill.summon) parts.push(`lingers at ${skill.summon.linger}`)
-  // The live generation's support (D179): the summaries move at the switch.
+  // The live generation's support: the summaries move at the switch.
   const sup = rpgV2() ? skill.support15 : skill.support
   if (sup) {
     const pct = (n: number) => `${Math.round(n * 100)}%`
@@ -185,7 +185,7 @@ function describe(skill: RpgSkillDef): string {
 const LIVE16 = rpgRework('fight')
 /** Whether the live generation is Classes v3's (v19, H128): the weapon shapes' names and summaries. */
 const LIVE19 = rpgRework('classes')
-/** Whether the live generation is the combat pass (v21, D282). */
+/** Whether the live generation is the combat pass (v21). */
 const LIVE21 = rpgRework('pass')
 const NODES: RpgNode[] = []
 interface TreeSpec {
@@ -225,7 +225,7 @@ export const RPG_LINE_B_POWER_V16: Readonly<Partial<Record<RpgClass, Readonly<Pa
  * v19 (CV14, H128): the B lines' power factor, read from v19 as `RPG_LINE_B_POWER_V16` is v16–v18. The Sorcerer's Pierce
  * moves from her Dark tree to her Light tree with its measured 0.9; the three moved lines (the Brawler's Bow Barrage, the
  * Sorcerer's Light Pierce and Dark Barrage) are the balance's knobs (H131, within 0.85–1.15), the Barrages starting at 1.
- * H131 (D249) measured each alone on B against line A (H71's Target 4 at v19, 32 seeds; her damage a turn B ÷ A on the
+ * H131 measured each alone on B against line A (H71's Target 4 at v19, 32 seeds; her damage a turn B ÷ A on the
  * sub-bosses and bosses, or on the shielded sub-bosses, then elsewhere; Lv 30 · 50). Her Light Pierce 0.9 → 0.85: at 0.875
  * (and 0.9) Auto casts it three times as often as A and it leads everywhere (1.09 · 1.17 in context, 1.10 · 1.10 elsewhere)
  * while the party's sub-boss fights run 0.3–0.5 rounds longer; at the band's floor it ties A (0.96 · 0.99 in context, 1.02 ·
@@ -396,10 +396,10 @@ const MAGE: Readonly<Record<string, Omit<TreeSpec, 'classId' | 'weapon'>>> = {
 }
 for (const weapon of RPG_TOMES) addTree({ classId: 'mage', weapon, ...MAGE[weapon]! })
 
-// --- Summoner: one summon per weapon, growing every depth, lingering after (D86) ---------------------------------------
+// --- Summoner: one summon per weapon, growing every depth, lingering after ---------------------------------------
 
 const LINGER = 0.3
-/** Each summon line's job (D141): Fire, Lightning, Bow and Katana strike; Light mends, Ice shields, Dark drains, the
+/** Each summon line's job: Fire, Lightning, Bow and Katana strike; Light mends, Ice shields, Dark drains, the
  * Greatsword's knights guard (Aegis), the Axe's brutes intimidate (Enfeeble) and the Lance's Valkyries raise the fallen. */
 const SUMMONS: Readonly<Record<RpgWeapon, readonly string[]>> = {
   'tome-fire': ['Ember Sprites', 'Salamander', 'Fire Drake', 'Infernal Wyrm', 'Phoenix'],
@@ -407,7 +407,7 @@ const SUMMONS: Readonly<Record<RpgWeapon, readonly string[]>> = {
   'tome-lightning': ['Spark Sprites', 'Thunderbird', 'Storm Roc', 'Thunder Kirin', 'Raijin'],
   'tome-light': ['Cherub', 'Mending Angel', 'Seraph Choir', 'Dominion Host', "Heaven's Legion"],
   'tome-dark': ['Leech Imp', 'Night Bat', 'Vampire Knight', 'Blood Countess', 'Abyssal Overlord'],
-  // From v15 "Paladin" is a class, so her depth-3 knight is the Knight Captain (tier2-classes §5.7, D183): the live
+  // From v15 "Paladin" is a class, so her depth-3 knight is the Knight Captain (tier2-classes §5.7): the live
   // generation's name, as names are presentation; the id stays `summoner-greatsword.3`.
   greatsword: ['Squire', 'Shield Knight', rpgV2() ? 'Knight Captain' : 'Paladin', 'Aegis Champion', 'Sword Saint'],
   // From v16 the depth-2 and depth-5 brutes are the Marauder and the Jotun King (CP21: "Berserker" and "Warlord" name the
@@ -417,7 +417,7 @@ const SUMMONS: Readonly<Record<RpgWeapon, readonly string[]>> = {
   bow: ['Slinger', 'Archer', 'Ranger', 'Sylph Archer', 'Sagittarius'],
   katana: ['Ronin', 'Samurai', 'Kensei', 'Blade Shogun', 'Sword Spirit'],
 }
-/** A summon line's support (D141), by depth, on every Uma: Light mends at half a Cleric's share, Ice shields at 35%. */
+/** A summon line's support, by depth, on every Uma: Light mends at half a Cleric's share, Ice shields at 35%. */
 function summonSupport(kind: RpgDamageKind, d: number): RpgSupport | undefined {
   const share = (k: number) => Math.round(k * at(RPG_SUPPORT_SHARE, d) * 1000) / 1000
   switch (kind) {
@@ -479,7 +479,7 @@ for (const weapon of RPG_WEAPONS) {
     lineB19: (d) => ({ skill: isRpgTome(weapon) ? bonded(summon(weapon, d, 0, 1, true)) : summon(weapon, d, 1, 0.95, true) }) })
 }
 
-// --- Spell Blade: single-target halves, an Arm and a Tome every act (D86) ----------------------------------------------
+// --- Spell Blade: single-target halves, an Arm and a Tome every act ----------------------------------------------
 
 const BLADE_HITS: Readonly<Record<RpgDamageKind, readonly number[]>> = {
   greatsword: [1, 1, 1, 2, 2], fire: [1, 1, 1, 2, 2], axe: [1, 1, 2, 2, 2], ice: [1, 1, 2, 2, 2],
@@ -510,7 +510,7 @@ for (const weapon of RPG_WEAPONS) {
     sideB16: (d) => (d >= 3 ? { skill: { ...one(d, 1, RPG_PIERCE_SCALE, 2), special: 'pierce' }, name: `Piercing ${at(names, d)}` } : undefined) })
 }
 
-// --- Cleric: a blow that weakens, a spell that blesses (D86) -----------------------------------------------------------
+// --- Cleric: a blow that weakens, a spell that blesses -----------------------------------------------------------
 
 /** Each Arm's debuff and its mirror Tome's buff. */
 export const RPG_CLERIC_STATUS: Readonly<Record<RpgWeapon, RpgStatusKey>> = {
@@ -530,7 +530,7 @@ const CLERIC_NAMES: Readonly<Record<RpgWeapon, readonly string[]>> = {
   'tome-dark': ['Calm', 'Focus', 'Clarity', 'Insight', 'Enlightenment'],
 }
 const CLERIC_STACKS = [1, 1, 2, 2, 3]
-/** Her spells mend and cleanse, her blows put up a Barrier (D141): on the one who needs it, on everyone at depth 5. The
+/** Her spells mend and cleanse, her blows put up a Barrier: on the one who needs it, on everyone at depth 5. The
  * Light tree's depth-3 side B is Rebirth: it also raises the fallen. `shares`: v12–v14's, or v15's doubled ones. */
 function clericSupport(weapon: RpgWeapon, d: number, revive = false, shares: readonly number[] = RPG_SUPPORT_SHARE): RpgSupport {
   const sup: RpgSupport = isRpgTome(weapon) ? { share: at(shares, d), mend: d === 5 ? 'all' : 'hurt', cleanse: true }
@@ -538,7 +538,7 @@ function clericSupport(weapon: RpgWeapon, d: number, revive = false, shares: rea
   if (revive) sup.revive = true
   return sup
 }
-/** v15 (classes v2 §4): the Paladin's Blizzard spells also shield every Uma at this share of their share (H60, D186: 0.5,
+/** v15 (classes v2 §4): the Paladin's Blizzard spells also shield every Uma at this share of their share (H60, 0.5,
  * was 0.35), and her Greatsword blows give each Uma they shield Aegis this many stacks at every depth (H60: 1, was 2 at
  * depth 5). Healing and Barriers per round then sit within 10% of the Cleric's. */
 export const RPG_PALADIN_SHIELD_SHARE = 0.5
@@ -555,7 +555,7 @@ function healerSupport(weapon: RpgWeapon, d: number, revive: boolean, paladin: b
   if (!paladin && weapon === 'tome-dark') sup.drain = 0.3
   return sup
 }
-/** A Cleric's skill, or with `paladin` the Paladin's (D179): the same hits, status, stacks, turns and MP, her Axe's status
+/** A Cleric's skill, or with `paladin` the Paladin's: the same hits, status, stacks, turns and MP, her Axe's status
  * on every foe from depth 4, and no `support` (v12–v14's field: the Paladin has only v15's, `support15`). */
 function cleric(weapon: RpgWeapon, d: number, turns = 2, more = 0, extraMp = 0, revive = false, paladin = false): RpgSkillDef {
   const kind = rpgWeaponKind(weapon)
@@ -564,7 +564,7 @@ function cleric(weapon: RpgWeapon, d: number, turns = 2, more = 0, extraMp = 0, 
     status: { key: RPG_CLERIC_STATUS[weapon], stacks: at(CLERIC_STACKS, d) + more, turns, to },
     ...(paladin ? {} : { support: clericSupport(weapon, d, revive) }), support15: healerSupport(weapon, d, revive, paladin) }
 }
-/** The one side skill that isn't Lasting or Heavy: the Light tree's depth-3 B, Rebirth (D141). */
+/** The one side skill that isn't Lasting or Heavy: the Light tree's depth-3 B, Rebirth. */
 export const RPG_REBIRTH_NODE = 'cleric-tome-light.3b'
 for (const weapon of RPG_WEAPONS) {
   const names = CLERIC_NAMES[weapon]
@@ -574,7 +574,7 @@ for (const weapon of RPG_WEAPONS) {
     sideB: (d) => cleric(weapon, d, 2, 1, 4, weapon === 'tome-light' && d === 3) })
 }
 
-// --- Paladin (classes v2, engine v15, D179): the Cleric's kit and names, her other half ---------------------------------
+// --- Paladin (classes v2, engine v15): the Cleric's kit and names, her other half ---------------------------------
 
 /** The Paladin's one side skill not named Lasting or Heavy, Valkyrie's Oath: in the Heavy shape, whose support also
  * revives (§4). To v15 it is her Lance tree's depth-4 B, her Light 3B Heavy Devotion, since Rebirth stays the Cleric's;
@@ -659,16 +659,16 @@ function addTier0Tree(classId: RpgTier0Class, weapon: RpgWeapon): void {
 }
 for (const classId of RPG_TIER0_CLASSES) for (const weapon of RPG_WEAPONS) addTier0Tree(classId, weapon)
 
-// --- The combat pass (engine v21, D282) ----------------------------------------------------------------------------------
+// --- The combat pass (engine v21) ----------------------------------------------------------------------------------
 
-/** The five buffs and debuffs a tree can still carry (D3, D282): each tree's, with Faith beside Brave. */
+/** The five buffs and debuffs a tree can still carry: each tree's, with Faith beside Brave. */
 const TREE_STATUS: Readonly<Partial<Record<RpgWeapon, readonly [RpgStatusKey, RpgStatusKey?]>>> = {
   greatsword: ['armor-break'], lance: ['mind-break'], 'tome-fire': ['brave', 'faith'],
   katana: ['armor-break'], bow: ['enfeeble'], 'tome-dark': ['mind-break'], 'tome-light': ['brave', 'faith'],
 }
-/** The secondary weapons (D2): the Twilight pair and the Light and Dark Tomes. */
+/** The secondary weapons: the Twilight pair and the Light and Dark Tomes. */
 export const RPG_SECONDARY_WEAPONS: readonly RpgWeapon[] = ['katana', 'bow', 'tome-light', 'tome-dark']
-/** The main weapons only a healer's trees carry a status on (D1). */
+/** The main weapons only a healer's trees carry a status on. */
 export const RPG_HEALER_STATUS_WEAPONS: readonly RpgWeapon[] = ['greatsword', 'lance', 'tome-fire']
 const healerClass = (classId: RpgClass): boolean => classId === 'paladin' || classId === 'cleric'
 const pathClass = (classId: RpgClass): boolean => ['spellblade', 'tomeblade', 'summoner', 'armsummoner'].includes(classId)
@@ -683,7 +683,7 @@ export function rpgStatusPath(classId: RpgClass, weapon: RpgWeapon, engine: numb
 }
 /** A Spellblade's or a Summoner's path: its stacks at depths 3, 4 and 5. A healer's are `CLERIC_STACKS`, which go higher. */
 const PATH_STACKS = [1, 1, 2]
-/** What losing a depth-5 rider gives back to the skill's power (S1, D282), so a class gains no damage from the status it
+/** What losing a depth-5 rider gives back to the skill's power (S1), so a class gains no damage from the status it
  * lost and loses none it had. Measured against v20 (`balance-v21.test.ts`). */
 export const RPG_PURE_POWER_V21: Readonly<Partial<Record<RpgClass, number>>> = {
   brawler: 1.1, mage: 1, spellblade: 1.26, tomeblade: 1.15, summoner: 1.16, armsummoner: 1.08,
@@ -740,7 +740,7 @@ for (const node of NODES) {
   node.skill21 = skill
   if (LIVE21) node.summary = describe(skill)
 }
-// The skill names (D298): every live tree's trunk and lines read one grammar. A node has one name, the live one, so an
+// The skill names: every live tree's trunk and lines read one grammar. A node has one name, the live one, so an
 // older fight replayed shows today's names; its defs never move.
 if (LIVE19) {
   for (const node of NODES) {
@@ -750,14 +750,14 @@ if (LIVE19) {
   }
 }
 
-/** Every node of every generation (960: 750 to v18, D179; Classes v3's 210 from v19, H126): `rpgNode` finds any of them. */
+/** Every node of every generation (960: 750 to v18; Classes v3's 210 from v19, H126): `rpgNode` finds any of them. */
 export const RPG_ALL_NODES: readonly RpgNode[] = NODES
 /** The live generation's nodes: the five classes' 600 until H61, 750 to v18; 960 since H134. */
 export const RPG_NODES: readonly RpgNode[] = NODES.filter((n) => RPG_CLASSES.includes(n.classId))
 const BY_ID = new Map(NODES.map((n) => [n.id, n]))
 export const rpgNode = (id: string): RpgNode | undefined => BY_ID.get(id)
 export const rpgTreeNodes = (tree: RpgTreeId): RpgNode[] => NODES.filter((n) => n.tree === tree)
-/** The def a node plays in a fight of an engine's version (H65, H128, D282): from v21 its `skill21` where it has one, from
+/** The def a node plays in a fight of an engine's version (H65, H128): from v21 its `skill21` where it has one, from
  * v19 its `skill19`, then from v16 its `skill16`, else `skill`. The engine, Limit Breaks, Auto and a summon's farewell read nodes through this, with the
  * fight's version. */
 export const rpgNodeSkill = (node: RpgNode, version: number): RpgSkillDef =>

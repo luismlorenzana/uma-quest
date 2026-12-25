@@ -1,4 +1,4 @@
-// Engine v15's hands, built dark (H55, D183; classes-v2 §3.1–§3.2) and live since H61 (D188): each half at its own power,
+// Engine v15's hands, built dark (H55; classes-v2 §3.1–§3.2) and live since H61: each half at its own power,
 // the leading half first, the Spell Blade's extra Arms hit, and the Summoner's mirrored pair with her lingering Tome
 // summon's farewell on every foe. v6–v14 act as before, which `v14-replays.test.ts` proves.
 import { describe, expect, it } from 'vitest'
@@ -12,7 +12,7 @@ import { BATTLE_FAREWELL_FACTOR } from './skills'
 import type { BattleAction, BattleAlly, BattleCue, BattleEnemy, BattleInput, BattleState, BattleStep } from './types'
 
 type Version = 14 | 15
-/** The v15 hybrids' hands (H60 set them: D186). */
+/** The v15 hybrids' hands (H60 set them:). */
 const SB = rpgHand({ classId: 'spellblade' }, 15), SU = rpgHand({ classId: 'summoner' }, 15)
 /** An invented Uma of a class, built by the fight's generation: her spread, her stats, her side skills and loadout. */
 function member(id: string, classId: RpgClass, version: Version, options: { sides?: string[]; loadout?: string[]; weapons?: RpgWeapon[]; level?: number } = {}): BattleAlly {
@@ -69,7 +69,7 @@ const unitOf = (s: BattleState, id: string) => s.units.find((u) => u.id === id)!
 const ref = (id: string) => ({ tier: 1, id })
 const total = (def: Pick<RpgSkillDef, 'hits'>) => def.hits.reduce((sum, h) => sum + h.power, 0)
 
-describe('engine v15: the Spell Blade, 70/30 with an extra Arms hit (classes-v2 §3.1, D183)', () => {
+describe('engine v15: the Spell Blade, 70/30 with an extra Arms hit (classes-v2 §3.1)', () => {
   it('lands an Attack pair as two Arms hits and one Tome hit: three shield points, at her v15 Arms and Tome hands of v14’s 0.45', () => {
     // The same Uma, stats and all, in a v14 fight and a v15 fight; her offense high so rounding stays small.
     const a3 = (version: Version) => { const a = blade(version); return { ...a, stats: { ...a.stats, atk: 2000, matk: 2000 } } }
@@ -144,7 +144,7 @@ describe('engine v15: the Spell Blade, 70/30 with an extra Arms hit (classes-v2 
   })
 })
 
-describe('engine v15: the Summoner, the Spell Blade’s mirror (classes-v2 §3.2, D183)', () => {
+describe('engine v15: the Summoner, the Spell Blade’s mirror (classes-v2 §3.2)', () => {
   const three = () => [foe('f1', WEAK), foe('f2', WEAK), foe('f3', { weapons: ['axe'], elements: ['ice'] })]
   const s0 = (a5 = caller(), enemies = three(), waves?: BattleEnemy[][]) => start(input(15, party(15, blade(15), a5), enemies, waves))
   const pair = (tome: string | RpgWeapon, arms: string | RpgWeapon, targetId = 'f1'): BattleAction => {
@@ -269,13 +269,13 @@ describe('engine v15: the Summoner, the Spell Blade’s mirror (classes-v2 §3.2
     expect(ok(down, pair('tome-fire', 'bow')).cues.some((c) => c.kind === 'summon')).toBe(false)
   })
 
-  it('names the Greatsword tree’s summons by the skill names (D298): the Knight a depth, its line B off the live side unnamed', () => {
+  it('names the Greatsword tree’s summons by the skill names: the Knight a depth, its line B off the live side unnamed', () => {
     expect(['summoner-greatsword.3', 'summoner-greatsword.3a', 'summoner-greatsword.3b'].map((id) => rpgNode(id)!.name))
       .toEqual(['Grand Knight', 'Grand Knight Pack', 'Bonded Knight Captain'])
     expect(rpgNode('summoner-greatsword.4')!.name).toBe('Supreme Knight')
   })
 
-  // H56 moved every support to `support15`, which no Summoner node has (D181); H55 landed second and turns this on.
+  // H56 moved every support to `support15`, which no Summoner node has; H55 landed second and turns this on.
   it('heals, shields, drains, blesses or revives nothing with any Summoner skill in v15: arriving, saying farewell or at the round’s end', () => {
     const TOMES: RpgWeapon[] = ['tome-fire', 'tome-ice', 'tome-lightning', 'tome-light', 'tome-dark']
     const ARMS: RpgWeapon[] = ['greatsword', 'axe', 'lance', 'bow', 'katana']
@@ -303,10 +303,10 @@ describe('engine v15: the Summoner, the Spell Blade’s mirror (classes-v2 §3.2
   })
 })
 
-describe('engine v15: Auto with the hybrids’ hands (D183)', () => {
+describe('engine v15: Auto with the hybrids’ hands', () => {
   it('plays a world stage to its end with a Summoner and a Spell Blade, every act accepted and every Summoner act a pair', () => {
     const cast = Array.from({ length: 30 }, (_, i) => ({ id: `c${i}`, name: `Rival ${i}` }))
-    // uma-quest (Q8, D13): this input is frozen from uma-rpg's world (frozen-world.fixture.ts).
+    // uma-quest (Q8): this input is frozen from uma-rpg's world (frozen-world.fixture.ts).
     const node = frozenStage(2)
     const level = node.level
     const learner = (classId: RpgV2Class) => ({ inherits: [{ limit: `${classId}-1` as const, bond: 5, from: `hero-${classId}` }] })
@@ -341,7 +341,7 @@ describe('engine v15: Auto with the hybrids’ hands (D183)', () => {
   })
 })
 
-describe('engine v15: the guard rail with the new hands (classes-v2 §3.1, D176, D183)', () => {
+describe('engine v15: the guard rail with the new hands (classes-v2 §3.1)', () => {
   /** A Duel-like foe weak to every kind, her shield at the engine's cap, HP no act can take. */
   const rail = (): BattleEnemy => foe('f1', { weapons: ['greatsword', 'axe', 'lance', 'bow', 'katana'], elements: ['fire', 'ice', 'lightning', 'light', 'dark'] },
     20, 10_000_000)

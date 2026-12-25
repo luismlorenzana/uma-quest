@@ -149,7 +149,7 @@ export class RunDirector {
     if (ws && reachOf(ws, info.at) <= WAYSTONE_TOUCH) this.touchWaystone(false)
     const foe = this.foesStanding().find((p) => reachOf(p, info.at) <= FOE_TOUCH)
     if (foe) { this.startFight(foe.kind); return }
-    // The start room is safe: the meter doesn't fill there (D22).
+    // The start room is safe: the meter doesn't fill there.
     if (info.moved > 0 && room !== 0) {
       const d = fillDanger(this.danger, info.moved, info.dash, this.encounters)
       this.danger = d.meter
@@ -247,7 +247,7 @@ export class RunDirector {
     this.ui.say('The Spring restores everyone')
   }
 
-  /** Takes the stairs: down to the next floor's entrance (touching its waystone beside it, D22) or up to the stairs down
+  /** Takes the stairs: down to the next floor's entrance (touching its waystone beside it) or up to the stairs down
    * of the floor before. */
   goFloor(n: number, arrive: 'entrance' | 'exit'): void {
     this.stopExplore(null)

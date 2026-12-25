@@ -6,7 +6,7 @@
 import type { Way } from '../growth/ways'
 import { BATCH_1 } from './batch1'
 
-/** Wave 2's leads by Way (Q46's second batch, the owner's board, D62). */
+/** Wave 2's leads by Way (Q46's second batch, the owner's board). */
 export const WAVE_2: Readonly<Record<Way, number>> = { warrior: 108101, healer: 111801, mage: 111601, summoner: 111401, spellblade: 113301 }
 
 /** The Ways this game already knows from the owner's board: batch 1's and wave 2's. */

@@ -1,9 +1,9 @@
-// Halls of Heroes (D106, D107): each hall seats four Heroes, and each seat teaches one unique Limit Break. A Hero always
+// Halls of Heroes: each hall seats four Heroes, and each seat teaches one unique Limit Break. A Hero always
 // uses her seat's Limit Break at full strength; a Learner under her inherits it at half, plus 5% a Bond Level, and keeps
 // its shape: its weapons and elements (worn or not), its hits and its statuses. Classes v2 (engine v15, §5) adds the
-// Paladin Bastion: 24 Limit Breaks, read by generation like every class rule (D179). Engine v16 (the Tier rework's fight,
-// H65) changes two seats' kinds (CP35). Halls v2 (engine v19, D241; H129, built dark) rebuilds them as five halls by
-// family and twenty Limit Breaks, each with a power of its own. The owner's trim (engine v20, D261) closes the Warrior
+// Paladin Bastion: 24 Limit Breaks, read by generation like every class rule. Engine v16 (the Tier rework's fight,
+// H65) changes two seats' kinds (CP35). Halls v2 (engine v19; H129, built dark) rebuilds them as five halls by
+// family and twenty Limit Breaks, each with a power of its own. The owner's trim (engine v20) closes the Warrior
 // Dojo's and the Mage Tower's seats 3–4 and changes three Healer Sanctum seats' kinds: sixteen. A Limit Break never takes
 // a Skill Rank (CP28): its power is her open depth's.
 import { BATTLE_ENGINE_VERSION, RPG_REWORK_ENGINE, rpgRework, rpgV2 } from './battle/caps'
@@ -14,7 +14,7 @@ export * from './hero-id'
 
 /**
  * Her Limit Break's power in single-target casts at her depth, by the class she fights as: what her class's own Limit
- * Break deals (D311, D86), engines v10–v18. A Hero's Limit Break at 100% matches it; at Bond 0 it is half, about one
+ * Break deals, engines v10–v18. A Hero's Limit Break at 100% matches it; at Bond 0 it is half, about one
  * turn's damage. From v15 (§5) the hybrids' rise to 2.2×. From v19 each Limit Break carries its own (`HeroLimit.power`,
  * Halls v2 §3) × her class's scale (`heroLimitScale`).
  */
@@ -31,7 +31,7 @@ export const HERO_LIMIT_SUPPORT_SHARE = 0.66
 /** Halls v2's class scale (HV5): her Limit Break's power × this, 1 for every class but the two healers (a Tier 0 is no
  * healer, CV22), who act at half power and carry the party's support: a healer on a Healer seat lands today's 1.5×. The
  * v19 table, for the screens and the manual; the engine reads `heroLimitScale(classId, version)`.
- * H131 (D249) measured each class's Limit Break damage a fight against v18's on the balance party's world stages (Halls v2's
+ * H131 measured each class's Limit Break damage a fight against v18's on the balance party's world stages (Halls v2's
  * HV-D, H1; 32 seeds) against §3.5's change at her casts (HV5's formula at the foes standing when she cast) and moved each
  * scale to its band's edge toward it (the drafts 1 and 0.75; the bands 0.95–1.05 and 0.70–0.80). Measured ÷ the formula at
  * the drafts, then at these: the Brawler 108% → 105% (met), the Sorcerer 115% → 111%, the Arms Spellblade 149% → 142%, the Tome
@@ -122,7 +122,7 @@ const LIMITS: readonly HeroLimit[] = inHalls([
     casts: [{ target: 'one', hits: [], status: { key: 'armor-break', stacks: 3, turns: 2, to: 'foe' } },
       { target: 'one', hits: [], status: { key: 'mind-break', stacks: 3, turns: 2, to: 'foe' } },
       { target: 'one', hits: Array.from({ length: 3 }, () => fused('katana', 'dark', 1 / 3)) }] },
-  // Summoner: four beasts, each an Arm and its element (D86's pairs), struck in turn.
+  // Summoner: four beasts, each an Arm and its element (the pairs), struck in turn.
   { id: 'summoner-1', classId: 'summoner', name: 'Cinder Wyrm', blurb: 'A Greatsword-and-Fire bite on one foe, then Fire breath on every foe',
     casts: [{ target: 'one', hits: [fused('greatsword', 'fire', 0.5)] }, { target: 'all', hits: [one('fire', 0.5)] }] },
   { id: 'summoner-2', classId: 'summoner', name: 'Frost Behemoth', blurb: 'Two Axe-and-Ice stomps on every foe',
@@ -169,7 +169,7 @@ BY_V16.set('paladin-3', { ...BY_V2.get('paladin-3')!, blurb: 'One Axe charge on 
   casts: [{ target: 'one', hits: [one('axe', 1)], support: heal({ shield: 'all' }) }] })
 BY_V16.set('cleric-1', { ...BY_V2.get('cleric-1')!, blurb: 'Light on every foe, then Lightning on every foe, then Aegis 2 on every ally',
   casts: [{ target: 'all', hits: [one('light', 0.5), one('lightning', 0.5)], status: { key: 'aegis', stacks: 2, turns: 2, to: 'allies' } }] })
-// --- Halls v2 (engine v19, D241; halls-v2.md §0, §2–§4; H129) ------------------------------------------------------------
+// --- Halls v2 (engine v19; halls-v2.md §0, §2–§4; H129) ------------------------------------------------------------
 // Five halls, four seats each, twenty Limit Breaks, each with its own power (HV5, HV6): the Ultimates 2.9, the tri attacks
 // 2.5, the doubles, volleys and the Circle's sweeps 2.2, the pacts 1.9 at random (2.0 with the bonus), the healers' 2.0
 // and one stack. A double (a Katana or Light strike) lands twice at half its share, the second on the same foe; a volley
@@ -251,7 +251,7 @@ const HALLS_V2: readonly HeroLimit[] = [
 ]
 /** v19's twenty, in seat order (`heroLimitIds(19)`). */
 const BY_V19 = new Map(HALLS_V2.map((l) => [l.id, l]))
-/** v20 (D261): the Dojo and the Tower keep seats 1–2, and the Sanctum's seats match the Paladin's and the Cleric's kinds as
+/** v20: the Dojo and the Tower keep seats 1–2, and the Sanctum's seats match the Paladin's and the Cleric's kinds as
  * the owner set them: Lance + Light (Archangel's Judgment, unchanged), Greatsword + Dark, Lightning + Light and Fire + Dark.
  * Each keeps its shape, its power and its stack; a Light strike lands twice, as Archangel's Judgment's does. */
 const BY_V20 = new Map([...BY_V19].filter(([id]) => heroLimitIds(RPG_REWORK_ENGINE.halls).includes(id)))
@@ -270,15 +270,15 @@ BY_V20.set('healer-4', seat('healer-4', 'Cinder Fiend’s Barrage', 2, 'Mind Bre
 const byVersion = (version: number) =>
   (rpgRework('halls', version) ? BY_V20 : rpgRework('classes', version) ? BY_V19 : rpgRework('fight', version) ? BY_V16 : rpgV2(version) ? BY_V2 : BY_V1)
 const LIVE = byVersion(BATTLE_ENGINE_VERSION)
-/** The live generation's Limit Breaks, in seat order: the trim's sixteen since D261 (Halls v2's twenty from H134). Screens
+/** The live generation's Limit Breaks, in seat order: the trim's sixteen (Halls v2's twenty from H134). Screens
  * and the manual read these; the engine reads `heroLimitFor(id, version)`. */
 export const HERO_LIMITS: readonly HeroLimit[] = [...LIVE.values()]
 export const heroLimit = (id: HeroLimitId): HeroLimit => LIVE.get(id)!
-/** A seat's Limit Break in an engine's generation (D179): the engine always asks with the fight's version. Undefined only
+/** A seat's Limit Break in an engine's generation: the engine always asks with the fight's version. Undefined only
  * for a seat its generation lacks (a Paladin seat before v15 or from v19, a Healer seat before v19, `brawler-3` from v20:
  * the engine refuses them). */
 export const heroLimitFor = (id: HeroLimitId, version: number): HeroLimit | undefined => byVersion(version).get(id)
-/** Her class's Limit Break power in engines v10–v18 (D179): the hybrids' 2.2× from v15 (§5). From v19 the Limit Break's
+/** Her class's Limit Break power in engines v10–v18: the hybrids' 2.2× from v15 (§5). From v19 the Limit Break's
  * own `power` × `heroLimitScale` replaces it. */
 export const heroLimitPower = (classId: RpgClass, version: number): number => (rpgV2(version) ? POWER_V2 : POWER_V1)[classId]
 /** A hall's Limit Breaks in an engine's generation, in seat order: none for a hall that generation lacks. */
@@ -293,7 +293,7 @@ export function heroLimitKinds(limit: HeroLimit): RpgDamageKind[] {
 
 /**
  * The casts a hero Limit Break makes, as skills: `total` is her Limit Break's power at full strength (single-target casts
- * at her depth). Every-foe hits and splashes deal the area share; random hits the random bonus, like any skill (D86).
+ * at her depth). Every-foe hits and splashes deal the area share; random hits the random bonus, like any skill.
  * v19's shapes (Halls v2): a volley's hits deal `RPG_VOLLEY.target` and its splash `RPG_VOLLEY.splash`; a double becomes
  * two hits at half its share, the second carrying `follow` (a random cast strikes it on the first one's foe).
  */

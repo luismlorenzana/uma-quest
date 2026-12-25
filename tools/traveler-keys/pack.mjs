@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the adult traveler key pack (Q45, D42) from uma-platform's private authoring folder: every owner-approved set
+// Builds the adult traveler key pack (Q45) from uma-platform's private authoring folder: every owner-approved set
 // (Q44's pilot, Q46's batches) at one pack texel a device pixel, its twelve poses trimmed onto WebP pages, the locked
 // heads' expressions as patches, the finger layers over the handle, and the shared review weapons. The pack is private:
 // it's written to the ignored `content/traveler-keys/`, uploaded to `gs://uma-quest-content` by `publish.mjs`, and served
@@ -100,7 +100,7 @@ async function writeStill(outfit, kind, pipeline) {
 }
 
 /**
- * Her baseline stills for menus and other places outside fights (Q53, D47), from her approved ready key exactly as the
+ * Her baseline stills for menus and other places outside fights (Q53), from her approved ready key exactly as the
  * owner approved it (no weapon, her default face and ears): `stand`, her whole figure 1024 px tall on a clear border;
  * `head`, a 384 px square bust from the top of her ears to below her chin; `face`, a 192 px square face, as master
  * data's `outfit-faces`.
@@ -139,7 +139,7 @@ async function buildSet({ outfit, manifest, dir }) {
     const trim = alphaBounds(base.data, base.width, base.height, 2)
     const at = (pt) => (pt ? { x: +(pt.x * s - trim.x).toFixed(1), y: +(pt.y * s - trim.y).toFixed(1) } : null)
     const pose = { cell: cell(crop(base, trim), trim), foot: at(plan.foot), hit: at(plan.hit), cast: at(plan.cast), locked: plan.locked, hold: plan.hold }
-    // Her expressions on a locked head: each one's pixels where any expression differs from the default (D38 call 7).
+    // Her expressions on a locked head: each one's pixels where any expression differs from the default (call 7).
     if (plan.locked) {
       const file = (e) => plan.auditions?.[e]?.file ?? `exports/set/${id}-face-${e}.png`
       const def = await scaled(locate(outfit, file('default')), s)

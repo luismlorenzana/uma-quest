@@ -1,5 +1,5 @@
 // Test-only (excluded from the build): the frozen v15 replays that pin engine v15 under the Tier rework's fight (engine
-// v16, R1: built dark from H64, D200, live since H72, D210). `v15-replays.fixture.json` holds eight engine v15 fights played on Auto:
+// v16, R1: built dark from H64, live since H72). `v15-replays.fixture.json` holds eight engine v15 fights played on Auto:
 // - one world stage per Tier 1 continent: the v15 balance party on curve with inherited Limit Breaks, healed by a
 //   Paladin in two of them and a Cleric in three, so both kits run (Barriers on every Uma, Aegis, Regen, drain);
 // - a Rift Duel champion (a third act, mixed locks) and a Rift Iron stage (the ward) on v15's tuning;
@@ -15,7 +15,7 @@
 // The file regenerates only with `UPDATE_V15=1 npx vitest run src/rpg/battle/v15-replays.test.ts`, which should never be
 // needed: a v15 fight replays forever. To pin another fight, add a `V15Spec` to `V15_SPECS` and regenerate once, on a
 // commit where the existing fights still pass, so their entries come back byte for byte.
-// uma-quest (Q8, D13): copied from uma-rpg at 35b4477 without its regeneration code, which builds these fights from
+// uma-quest (Q8): copied from uma-rpg at 35b4477 without its regeneration code, which builds these fights from
 // uma-rpg's world, balance party and Rift. The JSON is frozen; it replays under uma-quest's copy of the engine.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,11 +1,11 @@
-// An Uma's battle profile: class, weapons, stats, EXP and skill trees (D86, docs/archive/design/class-rework.md). Every class
+// An Uma's battle profile: class, weapons, stats, EXP and skill trees (docs/game.md, Growth). Every class
 // wields five weapons to v15, three from v16 (the Tier rework's fight), and has a tree per weapon; its Class Rank opens
-// the depths and, to v15, pays the points for side skills (D102), her Uma Level her stats and skill slots, and a hand per
+// the depths and, to v15, pays the points for side skills, her Uma Level her stats and skill slots, and a hand per
 // class scales power and MP. From v16 a tree is a trunk and one free fork into line A or B, with no points, and every
-// skill she holds has a Skill Rank (H65, class-progression.md §6.1–§6.2).
-// Class rules answer by generation (D179): classes v1 to engine v14, classes v2 (docs/archive/design/classes-v2.md) from v15, and
-// from v16 the Tier rework's fight (D200, docs/design/tier-rework/class-progression.md §3), a third row where it differs;
-// from v19 Classes v3 (D240, docs/design/classes-v3/classes-v3.md; live since H134): thirteen classes, five of them Tier 0
+// skill she holds has a Skill Rank (H65).
+// Class rules answer by generation: classes v1 to engine v14, classes v2 from v15, and
+// from v16 the Tier rework's fight, a third row where it differs;
+// from v19 Classes v3 (live since H134): thirteen classes, five of them Tier 0
 // (any three weapons, one skill, Class Rank 1–10) and two new hybrids, a fourth row where it differs.
 // Each takes `engine`, defaulting to the live BATTLE_ENGINE_VERSION (`battle/caps.ts`, the one switch), so the game
 // follows the switch; the engine always passes the fight's own version. The `RPG_CLASS_*` tables are the live
@@ -31,10 +31,10 @@ export {
 } from './node-identity'
 
 export const RPG_TIER_MAX_LEVEL = 50
-/** Points buy side skills only (D86): one a Class Rank, per class (D102). Core skills cost nothing. Engines v6–v15: from v16
+/** Points buy side skills only: one a Class Rank, per class. Core skills cost nothing. Engines v6–v15: from v16
  * no node costs anything (CP14). */
 export const RPG_SIDE_POINTS_PER_LEVEL = 1
-/** Class Ranks that open depths 1–5 (D102; Uma levels before). */
+/** Class Ranks that open depths 1–5 (Uma levels before). */
 export const RPG_DEPTH_GATES = [1, 10, 20, 30, 40] as const
 /** Three skill slots at Lv1, one more at each of her generation's gates (`rpgActiveSlots`). */
 export const RPG_BASE_ACTIVE_SLOTS = 3
@@ -42,9 +42,9 @@ export const RPG_BASE_ACTIVE_SLOTS = 3
 export const RPG_MAX_LEGACY_SLOTS = 2
 /** Side skills one class may hold: one per depth in each of ten trees. */
 export const RPG_MAX_TREE_NODES = 50
-/** The weapons every class wields in an engine's generation: five to v15 (D86), three from v16 (CP2, D200). */
+/** The weapons every class wields in an engine's generation: five to v15, three from v16 (CP2). */
 export const rpgWeaponSlots = (engine: number = BATTLE_ENGINE_VERSION): number => (rpgRework('fight', engine) ? 3 : 5)
-/** The live generation's weapon slots: three since H72 turned on the Tier rework's fight (D210). */
+/** The live generation's weapon slots: three since H72 turned on the Tier rework's fight. */
 export const RPG_WEAPON_SLOTS = rpgWeaponSlots()
 
 /** A learned node of one tier. */
@@ -55,7 +55,7 @@ export interface RpgProfile {
   baseStats: Stats
   growthRates: Stats
   classId: RpgClass
-  /** The weapons the class wields now, in slot order: five to v15 (D86), three from v16 (CP2). */
+  /** The weapons the class wields now, in slot order: five to v15, three from v16 (CP2). */
   weapons: RpgWeapon[]
   tier: number
   level: number
@@ -64,7 +64,7 @@ export interface RpgProfile {
    * Empty from v16 (no side skills, CP14). */
   tree: RpgNodeRef[]
   legacy: RpgNodeRef[]
-  /** Her rank in this class (1–50): it opens the trees' depths, to v15 pays their side points (D102), and from v16 sets
+  /** Her rank in this class (1–50): it opens the trees' depths, to v15 pays their side points, and from v16 sets
    * every held skill's Skill Rank (CP32). */
   classRank: number
   /** From v16, her line on each weapon's tree (CP14, CP18): a weapon listed is on B, any other on A, the default. */
@@ -76,21 +76,21 @@ export interface RpgCoreStats extends Stats {
   initiative: number
   pdef: number
   mdef: number
-  /** Her Heal (D141): Guts × her class's heal lean. Mends and Barriers grow ×(1 + Heal ÷ 300). Kept under its old name so
-   * frozen fights still parse. From v15 (D179) it is 0: Heal retires, and a healer's mends scale from her ATK or M.ATK
+  /** Her Heal: Guts × her class's heal lean. Mends and Barriers grow ×(1 + Heal ÷ 300). Kept under its old name so
+   * frozen fights still parse. From v15 it is 0: Heal retires, and a healer's mends scale from her ATK or M.ATK
    * (`BATTLE_HEAL_OFFENSE_SCALE`). */
   dexterity: number
   hp: number
   mp: number
 }
 
-// --- Classes and weapons (D86) -----------------------------------------------------------------------------------------
+// --- Classes and weapons -----------------------------------------------------------------------------------------
 
-// Each class rule's generations are rows of data (D179). A Paladin row in a v1 table holds her v2 values: the type needs
+// Each class rule's generations are rows of data. A Paladin row in a v1 table holds her v2 values: the type needs
 // it, and no v1 fight or save has a Paladin. Likewise a row for one of Classes v3's seven new classes in an older table
 // holds its v19 values (H126): no fight or save before v19 has her.
 const byGeneration = <T>(v1: T, v2: T) => (engine: number): T => (rpgV2(engine) ? v2 : v1)
-/** A rule with a third row (D200): classes v1's and v2's as `byGeneration`, the Tier rework's fight's from v16. */
+/** A rule with a third row: classes v1's and v2's as `byGeneration`, the Tier rework's fight's from v16. */
 const byRework = <T>(v1: T, v2: T, v16: T) => {
   const older = byGeneration(v1, v2)
   return (engine: number): T => (rpgRework('fight', engine) ? v16 : older(engine))
@@ -136,7 +136,7 @@ export const rpgClassSlots = (classId: RpgClass, engine: number = BATTLE_ENGINE_
 /** The live generation's slots. */
 export const RPG_CLASS_SLOTS: Readonly<Record<RpgClass, readonly RpgSlotKind[]>> = slotsOf(BATTLE_ENGINE_VERSION)
 /**
- * Which half of each armor slot a class starts in (classes v2 §7, D160): a new Uma's five slots all hold her starting
+ * Which half of each armor slot a class starts in (classes v2 §7): a new Uma's five slots all hold her starting
  * class's kind. Magical for the Tome-led classes, physical for the rest.
  */
 export const RPG_CLASS_ARMOR: Readonly<Record<RpgClass, 'physical' | 'magical'>> = {
@@ -186,7 +186,7 @@ const WEAPONS_V16: Readonly<Record<RpgClass, readonly RpgWeapon[]>> = {
   paladin: ['greatsword', 'axe', 'tome-light'],
   ...WEAPONS_V19_NEW,
 }
-/** Classes v2 (D179): the Cleric's Light, Dark and Thunder Tomes with Katana and Bow serve the Arcane party's shields, as
+/** Classes v2: the Cleric's Light, Dark and Thunder Tomes with Katana and Bow serve the Arcane party's shields, as
  * the Paladin's Greatsword, Axe and Lance with Blizzard and Fire Tomes serve the physical one. Classes v3 (CV16): the Tome
  * Summoner's Dark, Blizzard and Axe. */
 const weaponsOf = byClasses(byRework(WEAPONS_V1, { ...WEAPONS_V1, cleric: ['tome-light', 'tome-dark', 'tome-lightning', 'katana', 'bow'] }, WEAPONS_V16),
@@ -196,7 +196,7 @@ const weaponsOf = byClasses(byRework(WEAPONS_V1, { ...WEAPONS_V1, cleric: ['tome
 export function rpgDefaultWeapons(classId: RpgClass, engine: number = BATTLE_ENGINE_VERSION): RpgWeapon[] {
   return [...weaponsOf(engine)[classId]]
 }
-/** The owner's weapon presets (D263), in slot order, the first the lead: the Paladin and the Cleric hold the Lance and Light,
+/** The owner's weapon presets, in slot order, the first the lead: the Paladin and the Cleric hold the Lance and Light,
  * both Spellblades the Katana and Thunder, both Summoners Dark and the Bow, and the middle slot flexes. Two parties hold all
  * ten kinds: Brawler, Sorcerer, Arms Spellblade, Tome Summoner, Paladin; and Brawler, Sorcerer, Tome Spellblade, Arms
  * Summoner, Cleric. Apart from the defaults, which stay what a class holds until she picks and what the sims measure. */
@@ -213,7 +213,7 @@ export const RPG_WEAPON_PRESETS: Readonly<Record<RpgTier1Class, readonly RpgWeap
 /** A Tier 1 class's preset weapons in an engine's generation: the table from `presets`, its defaults before. */
 export const rpgPresetWeapons = (classId: RpgTier1Class, engine: number = BATTLE_ENGINE_VERSION): RpgWeapon[] =>
   (rpgRework('presets', engine) ? [...RPG_WEAPON_PRESETS[classId]] : rpgDefaultWeapons(classId, engine))
-/** The presets a class offers (D263): a Tier 1 class its own, a Tier 0 one for each class it promotes into, kin too (D290). */
+/** The presets a class offers: a Tier 1 class its own, a Tier 0 one for each class it promotes into, kin too. */
 export const rpgPresetClasses = (classId: RpgClass): readonly RpgTier1Class[] => (rpgIsTier0(classId) ? RPG_CLASS_CHILDREN[classId] : [classId])
 /** Different weapons of her class's trees, one a slot, in this engine's generation: to v15 five, as many Tomes and Arms as
  * the class's slots say; from v16 three, each in a slot of its channel by position (CP2: her first slot is always her
@@ -271,8 +271,8 @@ export const rpgClassTrees = (classId: RpgClass): RpgTreeId[] => rpgClassWeapons
 export const rpgProfileTrees = (p: Pick<RpgProfile, 'classId' | 'weapons'>): RpgTreeId[] => p.weapons.map((w) => rpgTreeOf(p.classId, w))
 
 /**
- * How a class acts (D86): once a turn for everyone. `arms` and `tome` are the power of a skill or Attack of that half
- * (D179) and `mp` scales every skill's MP. `power` is a one-half class's power, or a pair class's leading half (in v1
+ * How a class acts: once a turn for everyone. `arms` and `tome` are the power of a skill or Attack of that half
+ * and `mp` scales every skill's MP. `power` is a one-half class's power, or a pair class's leading half (in v1
  * each half's: there `arms` = `tome` = `power`). A Summoner's summon lingers at `linger`. A `pair` class acts with one
  * Arms half and one Tome half: the Spell Blade, and from v15 the Summoner too, her Tome half leading.
  * From v15 her lead half is data (H126, classes-v3 §13): `lead` names the half that resolves first and whose summon stays
@@ -303,17 +303,17 @@ const HANDS_V1: Readonly<Record<RpgClass, RpgHand>> = {
  * set them with the balance simulation so the two deal the same damage a turn on the world's stages, each 70/30 her way:
  * the Spell Blade Arms 0.72 + Tome 0.44 (1.16 a turn), the Summoner Tome 0.58 + Arms 0.56 (1.14) with her farewell
  * (`BATTLE_FAREWELL_FACTOR`) on top. Her Tome summons carry her areas and her kit is all magic, so her Arms summon sits
- * near her Tome summon for a 70% magical split; her Tome stays the stronger hand, so it still leads (H60, D186, had
+ * near her Tome summon for a 70% magical split; her Tome stays the stronger hand, so it still leads (H60, had
  * 0.68 + 0.32 and 0.58 + 0.32). */
 const HANDS_V2: Readonly<Record<RpgClass, RpgHand>> = {
   ...HANDS_V1, spellblade: hand(0.72, 0.72, 0.44, 0.5, 0, true, 'arms', true), summoner: hand(0.58, 0.56, 0.58, 0.5, 0.3, true, 'tome'),
 }
 /** The Tier rework's fight (v16, SB11, CP9): v2's hands, the Summoner's Arms hand 0.50 (her Tome 0.58 still leads), the
- * mirror's knob on the new maps: SB11's 0.48, set by R1's balance (H71, D207) to the top of SB11's 0.46–0.50, which brings
+ * mirror's knob on the new maps: SB11's 0.48, set by R1's balance (H71) to the top of SB11's 0.46–0.50, which brings
  * her split inside 70/30 ± 5 at Lv 50. Her Arms half is about a quarter of her damage, so the hand moves the mirror little
  * (0.48 → 0.56: Lv 50 92% → 94% of the Spell Blade, Lv 10 102% → 105%); R2 (H81) re-measures it on Prowess. */
 const handsV16 = byRework(HANDS_V1, HANDS_V2, { ...HANDS_V2, summoner: hand(0.58, 0.5, 0.58, 0.5, 0.3, true, 'tome') })
-/** Weaknesses v2 (v18, D235, H115): the Summoner's Tome 0.58 → 0.62. Her Tome summons strike every foe, which paid most when
+/** Weaknesses v2 (v18, H115): the Summoner's Tome 0.58 → 0.62. Her Tome summons strike every foe, which paid most when
  * a stage's foes shared one list; with each foe her own, the Spell Blade's single-target hits find the weak foe and the
  * mirror fell to 84–85% at Lv 30 and 50 (106% at Lv 10). 0.62 centres it, about 99% over Lv 10–50, her split still 70/30;
  * her Arms hand would cost the split (0.60: 55–62% magical). */
@@ -321,7 +321,7 @@ const handsV18 = (engine: number): Readonly<Record<RpgClass, RpgHand>> => {
   const older = handsV16(engine)
   return rpgRework('weak', engine) ? { ...older, summoner: hand(0.62, 0.5, 0.62, 0.5, 0.3, true, 'tome') } : older
 }
-/** Classes v3's balance (v19, H131, D249; classes-v3 §12's S3–S5, measured on the world's regular stages against the Arms
+/** Classes v3's balance (v19, H131; classes-v3 §12's S3–S5, measured on the world's regular stages against the Arms
  * Spellblade, 32 seeds): the Tome Spellblade's Arms hand 0.44 → 0.48 (S3: her magical share 75–76% at Lv 10–20 at 0.44, her
  * damage already 100% of the Arms Spellblade's; now 68–74%, 102–103%); the Arms Summoner's Tome hand 0.50 → 0.46 (S4: 107% of
  * the Tome Summoner at Lv 40 at 0.50; now 96–103%); the Summoners' lead hand 0.62 → 0.57, both (S5: the Summoners 106–117% of
@@ -372,7 +372,7 @@ export function rpgLifetimeLevels(tier: number, level: number): number {
   return lifetime
 }
 
-/** HP a point of Guts adds (classes v2 C1, D179): none in v1, 1 from v15, where Heal retires. */
+/** HP a point of Guts adds (classes v2 C1): none in v1, 1 from v15, where Heal retires. */
 const gutsHp = byGeneration(0, 1)
 
 export function projectRpgStats(profile: Pick<RpgProfile, 'baseStats' | 'growthRates' | 'tier' | 'level' | 'classId'>,
@@ -389,7 +389,7 @@ export function projectRpgStats(profile: Pick<RpgProfile, 'baseStats' | 'growthR
     core[key] = projected
   }
   // Campaign MP: a pool worth a few skills that carries between fights; Wit buys more casts. HP stays under a thousand
-  // at Lv 50 (D104: 5 × Stamina, was 6 ×); from v15 Guts adds to it (C1). Her Heal is 0 from v15, as its lean is.
+  // at Lv 50 (5 × Stamina, was 6 ×); from v15 Guts adds to it (C1). Her Heal is 0 from v15, as its lean is.
   const hp = Math.round((100 + 5 * core.stamina + 2 * core.power + gutsHp(engine) * core.guts) * lean.hp)
   const mp = Math.round((20 + 1.5 * core.wit) * lean.mp)
   requireSafe(hp, 'projected HP')
@@ -415,7 +415,7 @@ export function grantRpgExp(profile: Pick<RpgProfile, 'tier' | 'level' | 'exp'>,
   return { level, exp, levelsCrossed }
 }
 
-// --- Trees (D77, D86; from v16 the Tier rework's, H65) -----------------------------------------------------------------
+// --- Trees (from v16 the Tier rework's, H65) -----------------------------------------------------------------
 
 /** Side points a class has earned: one per Class Rank. Engines v6–v15: from v16 nothing costs points (CP14). */
 export function rpgTreePointsEarned(classRank: number): number {
@@ -428,7 +428,7 @@ const SLOT_GATES_V1: readonly number[] = [10, 15, 20, 25, 30, 35, 40]
 const slotGatesOf = byRework(SLOT_GATES_V1, SLOT_GATES_V1, [10, 20, 30, 40] as readonly number[])
 /** An engine's generation's slot gates. */
 export const rpgActiveSlotGates = (engine: number = BATTLE_ENGINE_VERSION): readonly number[] => slotGatesOf(engine)
-/** The live generation's gates and most slots: seven since H72 turned on the Tier rework's fight (D210). */
+/** The live generation's gates and most slots: seven since H72 turned on the Tier rework's fight. */
 export const RPG_ACTIVE_SLOT_GATES: readonly number[] = slotGatesOf(BATTLE_ENGINE_VERSION)
 export const RPG_MAX_ACTIVE_SLOTS = RPG_BASE_ACTIVE_SLOTS + RPG_ACTIVE_SLOT_GATES.length
 
@@ -446,7 +446,7 @@ export function rpgTreePointsSpent(tree: readonly RpgNodeRef[]): number {
 export const rpgNodeKey = (ref: RpgNodeRef): string => `${ref.tier}:${ref.id}`
 
 type DepthGated = Pick<RpgProfile, 'classRank'>
-/** Why a depth is closed, or null: depth d opens at Class Rank 1, 10, 20, 30 or 40 (D102). */
+/** Why a depth is closed, or null: depth d opens at Class Rank 1, 10, 20, 30 or 40. */
 export function rpgDepthBlock(profile: DepthGated, depth: number): string | null {
   return profile.classRank < RPG_DEPTH_GATES[depth - 1]! ? `Opens at Class Rank ${RPG_DEPTH_GATES[depth - 1]}` : null
 }
@@ -464,7 +464,7 @@ export function rpgOpenPower(p: RpgClassRankOf, engine: number = BATTLE_ENGINE_V
   if (rpgRework('classes', engine) && rpgIsTier0(p.classId)) return rpgTier0Power(p.classRank)
   return RPG_SKILL_POWER[Math.max(1, rpgOpenDepthOf(p, engine)) - 1]!
 }
-/** Engine v16's base MP regen (SB18, D204): the MP she regains at each round's end, 0.8% of her max MP for each depth her
+/** Engine v16's base MP regen (SB18): the MP she regains at each round's end, 0.8% of her max MP for each depth her
  * Class Rank opens, five at most (4% from Class Rank 40), rounded, at least 1; 0 before v16. A Spring Amulet's adds to it.
  * The engine reads it from her frozen input, the sheet from her stats: one number. From v19 her open depth is her class's
  * (`rpgOpenDepthOf`: a Tier 0's depth 1, 1% at every rank). */

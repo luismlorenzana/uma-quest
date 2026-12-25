@@ -84,7 +84,7 @@ A Key is an art tier, not an engine rank; the slot sets her rank:
 | A random fight, floors 1–2 | 2–3 Regulars | regular |
 | A random fight, floors 3–5 | 2–3 Regulars, one fight in three led by a Key | regular; the Key as a captain-role regular |
 | The floor-3 visible foe | A Key leading two Regulars | the Key sub-boss, the Regulars regular |
-| The floor-5 boss | A Boss with two Keys | boss; the Keys as guard-role regulars (as uma-rpg's D141 measured) |
+| The floor-5 boss | A Boss with two Keys | boss; the Keys as guard-role regulars (as uma-rpg's combat balance measured) |
 
 uma-rpg's fourth tier, the Sub-boss, folds into the Key here: both escort bosses and lead groups.
 [Q25](https://github.com/luismlorenzana/uma-quest/issues/74) re-runs the balance bar on these slots.

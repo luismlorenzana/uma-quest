@@ -1,4 +1,4 @@
-// Classes v3's class tree (D240; docs/design/classes-v3/classes-v3.md §1, §2, §7; engine v19, built dark in H126): three
+// Classes v3's class tree (engine v19, built dark in H126): three
 // roots, five Tier 0 classes that promote at Class Rank 10 into eight Tier 1 classes, and the hybrids' two parents. Its
 // tables are data the rules, the save and the screens share: parents and children, families, the suggested promotion,
 // the Tier 0 ladder and skill, the display names by generation and the gates. In the main bundle (the save's rules and
@@ -26,7 +26,7 @@ export const RPG_CLASS_OWN: Readonly<Record<RpgTier0Class, readonly RpgTier1Clas
   caller: ['armsummoner', 'summoner'],
   apprentice: ['mage', 'tomeblade', 'summoner'],
 }
-/** Each Tier 0's children, in the promotion sheet's order: its own and, since the reclass (D290, D291), its kin, so every
+/** Each Tier 0's children, in the promotion sheet's order: its own and, since the reclass, its kin, so every
  * Tier 0 promotes into three or more. The pure roots stay pure; the Spellblade and the Summoner open one of each other's
  * (pacts with familiars) and a healer each, the Spellblade the Paladin and the Summoner the Cleric; the Healer opens both
  * hybrids' other halves. */
@@ -38,7 +38,7 @@ export const RPG_CLASS_CHILDREN: Readonly<Record<RpgTier0Class, readonly RpgTier
   apprentice: ['mage', 'tomeblade', 'summoner'],
 }
 /** Each Tier 1 class's parents, in its gate text's order ("Opens with Warrior R10 or Summoner R10"): its own Tier 0s
- * (a hybrid's All-Rounder and its channel's root, CV1), then its kin's (D290). */
+ * (a hybrid's All-Rounder and its channel's root, CV1), then its kin's. */
 export const RPG_CLASS_PARENTS: Readonly<Record<RpgTier1Class, readonly RpgTier0Class[]>> = {
   brawler: ['recruit'],
   spellblade: ['recruit', 'duelist', 'acolyte'],
@@ -77,7 +77,7 @@ export const RPG_TIER0_SKILL: Readonly<Record<RpgTier0Class, string>> = {
 }
 /** §2.2's draft power by Class Rank 1–10: depth 1's first rank to depth 2's middle. */
 const TIER0_POWER_DRAFT = [1.52, 1.6, 1.67, 1.75, 1.82, 1.9, 1.97, 2.05, 2.12, 2.2] as const
-/** The one factor on the draft (classes-v3 §12's S1 knob, inside ×0.9–1.1): H131 (D249) set ×1 → ×1.05. At ×1 the five Tier
+/** The one factor on the draft (classes-v3 §12's S1 knob, inside ×0.9–1.1): H131 set ×1 → ×1.05. At ×1 the five Tier
  * 0s on defaults took 1.07 rounds longer than v18's balance party on continent 1's boss stages (9.58 against 8.51, 32 seeds;
  * the target ±1); at ×1.05 0.83 longer (its fights 0.57, its sub-bosses −0.05, the capital's Finals 0.38), every win 100%. */
 export const RPG_TIER0_POWER_FACTOR = 1.05
@@ -110,7 +110,7 @@ const NAME_V2: Readonly<Record<RpgClass, string>> = {
   armsummoner: 'Arms Summoner', tomeblade: 'Tome Spellblade',
 }
 /** Classes v3's names (§0): today's Mage is the Sorcerer, the Spell Blade the Arms Spellblade, the Summoner the Tome
- * Summoner. D259: the five Tier 0s show their halls' family names (`apprentice` is the Mage, `mage` the Sorcerer). Ids stay. */
+ * Summoner. The five Tier 0s show their halls' family names (`apprentice` is the Mage, `mage` the Sorcerer). Ids stay. */
 const NAME_V3: Readonly<Record<RpgClass, string>> = { ...NAME_V2, mage: 'Sorcerer', spellblade: 'Arms Spellblade', summoner: 'Tome Summoner' }
 /** A class's player-facing name in an engine's generation: v3's from v19, today's before (a new class's row holds its v3
  * name, unreachable before v19). Every screen reads this; no screen shows a v3 name before H134. */
@@ -130,7 +130,7 @@ export const rpgHoldsTier1 = (ranks: RpgClassRanks, classId: RpgTier1Class): boo
 /** A Tier 1 class's closed gate (CV9 R4): "Opens with Warrior R10 or Summoner R10", her parents in the table's order. */
 export function rpgClassClosedText(classId: RpgTier1Class): string {
   const names = RPG_CLASS_PARENTS[classId].map((p) => NAME_V3[p])
-  // Three parents (D290) share one rank, so the line keeps to six words: "Opens with Summoner, Mage or Healer R10".
+  // Three parents share one rank, so the line keeps to six words: "Opens with Summoner, Mage or Healer R10".
   if (names.length > 2) return `Opens with ${names.slice(0, -1).join(', ')} or ${names.at(-1)} R${RPG_TIER0_MAX_RANK}`
   return `Opens with ${names.map((n) => `${n} R${RPG_TIER0_MAX_RANK}`).join(' or ')}`
 }

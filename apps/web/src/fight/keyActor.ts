@@ -1,4 +1,4 @@
-// An adult traveler on the fight stage (Q45, D38): her key for each moment from her pack's pages, at one texel a device
+// An adult traveler on the fight stage (Q45): her key for each moment from her pack's pages, at one texel a device
 // pixel with linear filtering (EN4), her weapon at the pose's grip behind or before her with her fingers drawn again over
 // the handle, her face's expression and blinks on a locked head, and the code motion of keyMotion.ts: the breath, the
 // lunge to her target and back, the recoil. The fight stage drives her as it drives a sprite (format.md §7.1's names).
@@ -140,7 +140,7 @@ export class KeyActor {
     this.body.position.y = this.face.position.y = this.hand.position.y = this.weapon.position.y = m.dy * k * st
     for (const mesh of [this.body, this.face, this.hand, this.weapon]) mesh.material.opacity = m.alpha
     this.draw(this.body, this.pages, this.set.pages, pose.cell, pose, { x: 0, y: 0 })
-    // Her face: the moment's expression, or a blink on her default face (format.md §5's patches, D38's standard ids).
+    // Her face: the moment's expression, or a blink on her default face (format.md §5's patches, the standard ids).
     const blink = this.blinker.tick(ms * blinkRate(this.set.archetype))
     const expression = pose.locked ? keyExpression(frame.pose, this.set.archetype) : 'default'
     const name = expression === 'default' ? blink : expression

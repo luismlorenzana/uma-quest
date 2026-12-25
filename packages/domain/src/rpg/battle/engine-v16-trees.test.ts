@@ -1,4 +1,4 @@
-// Engine v16's trees, dark (H65, D201; class-progression.md §6.1, §6.2, §8.3; CP14, CP18, CP22, CP28, CP32, CP35, CP37,
+// Engine v16's trees, dark (H65; class-progression.md §6.1, §6.2, §8.3; CP14, CP18, CP22, CP28, CP32, CP35, CP37,
 // CP42): explicit v16 inputs against v15's on the live switch. Her `lines` pick each tree's line, her loadout holds only
 // her held skills within seven slots, her Class Rank ranks every tree skill, the Spell Blade's B pierces, the Paladin's
 // revive sits on her Light tree, and two halls' Limit Breaks change kind. Limit Breaks never rank.
@@ -181,7 +181,7 @@ describe('engine v16’s trees, dark (H65)', () => {
   })
 
   it('builds the balance party as v16 Umas: three weapons, no sides, line A, seven skills, and plays them on Auto', () => {
-    // uma-quest (Q8, D13): this input is frozen from uma-rpg's world (frozen-world.fixture.ts).
+    // uma-quest (Q8): this input is frozen from uma-rpg's world (frozen-world.fixture.ts).
     const allies = frozenBalanceParty40(16)
     for (const a of allies) {
       expect(a.weapons, a.classId).toEqual(rpgDefaultWeapons(a.classId, 16))

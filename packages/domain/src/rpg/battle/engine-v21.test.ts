@@ -1,4 +1,4 @@
-// The combat pass (engine v21, D282): healing, foe guards, the five statuses' paths, the pure damage classes and a
+// The combat pass (engine v21): healing, foe guards, the five statuses' paths, the pure damage classes and a
 // Spellblade's bound familiar.
 import { describe, expect, it } from 'vitest'
 import { rpgFoe } from '../campaign/enemies'
@@ -16,7 +16,7 @@ const foe = (id: string, role: 'striker' | 'guard' = 'striker', engine = V21): B
   rpgFoe({ id, castId: `cast-${id}`, element: 'fire', role, rank: 'regular', level: 40, shield: 3, weaknesses: { weapons: ['bow'], elements: ['ice'] } }, engine)
 const PARTY: readonly RpgTier1Class[] = ['brawler', 'mage', 'spellblade', 'summoner', 'cleric']
 const party = (level = 40, healer: RpgTier1Class = 'cleric', loadout?: string[]): BattleAlly[] => PARTY.map((c, i) => {
-  // uma-quest (Q8, D13): this input is frozen from uma-rpg's world (frozen-world.fixture.ts).
+  // uma-quest (Q8): this input is frozen from uma-rpg's world (frozen-world.fixture.ts).
   const member = frozenV21Party(level, healer)[i]!
   return c === 'cleric' && loadout ? { ...member, loadout: loadout.map((id) => ({ tier: 1, id })) } : member
 })
@@ -95,7 +95,7 @@ describe('foes no longer guard (B1)', () => {
   })
 })
 
-describe('where buffs and debuffs live (D1, D2, D3)', () => {
+describe('where buffs and debuffs live', () => {
   const statusesOf = (d: RpgSkillDef) => [d.status?.key, d.also?.key, d.rider?.status].filter(Boolean)
   const damageTrees = (classId: RpgClass) => allNodes(classId).map((n) => [n, def(n.id)] as const)
 
@@ -128,7 +128,7 @@ describe('where buffs and debuffs live (D1, D2, D3)', () => {
     expect(rpgStatusPath('cleric', 'greatsword', 20)).toBeNull()
   })
 
-  it('uses only the five statuses left (D3)', () => {
+  it('uses only the five statuses left', () => {
     const left = new Set(['armor-break', 'mind-break', 'enfeeble', 'brave', 'faith'])
     for (const n of RPG_ALL_NODES) if (line(n.id)) for (const key of statusesOf(def(n.id))) expect(left.has(key!), `${n.id} ${key}`).toBe(true)
   })

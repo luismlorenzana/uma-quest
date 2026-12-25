@@ -1,4 +1,4 @@
-// v16 fights replay exactly under R2's economy (H82, D218; R2's build decision 3): the frozen fixture's v16 fights,
+// v16 fights replay exactly under R2's economy (H82; R2's build decision 3): the frozen fixture's v16 fights,
 // generated on the live v16 engine before the flip, replayed under the live engine.
 import { describe, expect, it } from 'vitest'
 import { RPG_V2_CLASSES } from '../rules'

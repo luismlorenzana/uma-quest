@@ -1,4 +1,4 @@
-// Halls v2 in the domain (H129; halls-v2.md §0, §2–§5, HV1–HV17, HV20), engine v19 (live H134 to D261, and still every v19
+// Halls v2 in the domain (H129; halls-v2.md §0, §2–§5, HV1–HV17, HV20), engine v19 (live from H134 to the v20 rules, and still every v19
 // fight's): five halls, their seat ids by generation, the twenty Limit Breaks with their own power, kinds, shapes and statuses,
 // the class scale and the hit cap, checked against the design's tables. The numbers are §3.3's at 100%, scale 1 and an open
 // power of 1, before stats. The live trim is `halls-v20.test.ts`.
@@ -207,7 +207,7 @@ describe('the twenty Limit Breaks (HV5–HV16, §4)', () => {
     }
   })
 
-  it('scales by class from v19: H131\'s (D249) 0.95 for the six Tier 1 damage classes and 0.8 for the healers, 1 for a Tier 0', () => {
+  it('scales by class from v19: H131\'s 0.95 for the six Tier 1 damage classes and 0.8 for the healers, 1 for a Tier 0', () => {
     // The drafts were 1 and 0.75 (HV5); H1 moved each to its band's edge (0.95–1.05, 0.70–0.80).
     expect(Object.entries(HERO_LIMIT_SCALE).filter(([, s]) => s !== 1)).toEqual([['brawler', 0.95], ['mage', 0.95], ['spellblade', 0.95],
       ['cleric', 0.8], ['summoner', 0.95], ['paladin', 0.8], ['armsummoner', 0.95], ['tomeblade', 0.95]])

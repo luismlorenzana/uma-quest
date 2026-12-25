@@ -14,7 +14,7 @@ const ranks = (classes: Partial<Record<RpgClass, number>>) =>
   ({ classes: Object.fromEntries(Object.entries(classes).map(([c, rank]) => [c, { rank, exp: 0 }])) })
 
 describe('the class tree (CV1, §1)', () => {
-  it('draws the parent matrix: a hybrid\'s All-Rounder Tier 0 and its channel\'s root, then its kin (D290)', () => {
+  it('draws the parent matrix: a hybrid\'s All-Rounder Tier 0 and its channel\'s root, then its kin', () => {
     const matrix = Object.fromEntries(RPG_TIER1_CLASSES.map((c) => [c, RPG_TIER0_CLASSES.map((p) => (RPG_CLASS_PARENTS[c].includes(p) ? '●' : ''))]))
     // Columns: Warrior, Spellblade, Healer, Summoner, Mage.
     expect(matrix).toEqual({
@@ -32,7 +32,7 @@ describe('the class tree (CV1, §1)', () => {
       brawler: ['recruit'], spellblade: ['recruit', 'duelist', 'acolyte'], armsummoner: ['recruit', 'caller', 'duelist'], paladin: ['acolyte', 'duelist'],
       cleric: ['acolyte', 'caller'], summoner: ['caller', 'apprentice', 'acolyte'], tomeblade: ['duelist', 'apprentice', 'caller'], mage: ['apprentice'],
     })
-    // The reclass (D290, D291): three for the Warrior and the Mage, four for the hybrids; the pure roots stay their own.
+    // The reclass: three for the Warrior and the Mage, four for the hybrids; the pure roots stay their own.
     expect(RPG_CLASS_CHILDREN).toEqual({
       recruit: ['brawler', 'spellblade', 'armsummoner'], duelist: ['spellblade', 'tomeblade', 'armsummoner', 'paladin'],
       acolyte: ['paladin', 'spellblade', 'cleric', 'summoner'], caller: ['armsummoner', 'summoner', 'tomeblade', 'cleric'],
@@ -78,7 +78,7 @@ describe('Tier 0 (CV5, CV6)', () => {
     expect(3_600 + 2 * RPG_TIER0_BANK).toBe(50_960)
   })
 
-  it('casts one skill a class, its power by Class Rank §2.2\'s 1.52 → 2.20 × H131\'s 1.05 (D249), 10 MP', () => {
+  it('casts one skill a class, its power by Class Rank §2.2\'s 1.52 → 2.20 × H131\'s 1.05, 10 MP', () => {
     expect(RPG_TIER0_POWER_FACTOR).toBe(1.05)
     expect(RPG_TIER0_POWER).toEqual([1.596, 1.68, 1.754, 1.838, 1.911, 1.995, 2.069, 2.153, 2.226, 2.31])
     expect([rpgTier0Power(1), rpgTier0Power(10), rpgTier0Power(14), rpgTier0Power(0)]).toEqual([1.596, 2.31, 2.31, 1.596])

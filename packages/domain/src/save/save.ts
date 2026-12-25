@@ -1,6 +1,6 @@
-// uma-quest's save (NG8, Q14): local first in Dexie, synced through `quest-api`. Nothing carries over from uma-rpg (P4).
+// uma-quest's save (NG8, Q14): local first in Dexie, synced through `quest-api`. Nothing carries over from uma-rpg.
 // The shape, its parse and the conflict rule are copied from uma-rpg's `packages/domain/src/save/save.ts` at 30a322a
-// (its D32, D45, D260), cut to one account. Every change to the shape is a new version with its migration and tests
+// cut to one account. Every change to the shape is a new version with its migration and tests
 // (N7, SL11): `parseSave` takes any version this game ever wrote and returns the current one, and never moves
 // `account.updatedAt`. Save v4 (Q20; the spec's part 6, SP62–SP68) holds the whole game: each traveler's growth, up to 20
 // parties each with its own run, Springs and chests, the materials, and each dungeon's shared state.
@@ -197,7 +197,7 @@ export interface SaveEnvelope {
 export interface SavePut {
   baseRevision: number
   save: Save
-  /** The API refuses a version older than what it stores (uma-rpg D45). */
+  /** The API refuses a version older than what it stores. */
   sentVersion: number
 }
 
@@ -293,7 +293,7 @@ export function touched(save: Save, now: string): Save {
   return { ...save, account: { ...save.account, updatedAt: now } }
 }
 
-/** The conflict rule (uma-rpg D32): when two devices both changed the save, the one changed last wins whole, and a tie
+/** The conflict rule: when two devices both changed the save, the one changed last wins whole, and a tie
  * keeps this device's. The loser is kept, never dropped: a safety copy on the device, or `saveRescues` on the server. */
 export function resolveConflict(local: Save, remote: Save): Save {
   return Date.parse(local.account.updatedAt) >= Date.parse(remote.account.updatedAt) ? local : remote

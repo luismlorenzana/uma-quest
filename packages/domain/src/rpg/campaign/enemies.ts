@@ -1,9 +1,9 @@
-// Campaign foes: roles and level scaling (docs/archive/design/battles.md), ported from uma-racer where a campaign sim tuned them.
+// Campaign foes: roles and level scaling (docs/technical/fights.md), ported from uma-racer where a campaign sim tuned them.
 import { BATTLE_ENGINE_VERSION, rpgRework } from '../battle/caps'
 import { RPG_TIER_MAX_LEVEL, type RpgElement } from '../rules'
 import type { BattleEnemy, BattleEnemyMove, BattleWeaknesses, EnemyRank } from '../battle/types'
 
-// uma-quest (Q8, D13): uma-rpg's `economy/grades.ts` constant, copied in place so the foe builder needs none of its economy.
+// uma-quest (Q8): uma-rpg's `economy/grades.ts` constant, copied in place so the foe builder needs none of its economy.
 const TIER_SCALE_TENTHS = { 1: 10, 2: 18, 3: 26 } as const
 
 /** Average enrolled outfit core stat at a lifetime level: base ≈ 110 / 5 plus 1.5 × (1 + 0.06) per level. Her stats grow
@@ -14,22 +14,22 @@ export const RPG_FOE_ROLES = ['striker', 'caster', 'guard', 'skirmisher'] as con
 export type RpgFoeRole = typeof RPG_FOE_ROLES[number] | 'captain' | 'champion'
 export const RPG_FOE_TUNING = {
   hpBase: 40, hpPerStat: 4.2, defense: 0.8,
-  /** Offense (D141): a 100% hit on an average Uma of her level, with no gear or Extra Stats, takes this share of her HP,
+  /** Offense: a 100% hit on an average Uma of her level, with no gear or Extra Stats, takes this share of her HP,
    * raised by the expected gear budget below, so an Uma built on curve takes about this share. */
   hitShare: 0.28,
   /** A tier's first levels teach: the share starts here at tier Lv 1 and reaches `hitShare` at tier Lv `hitShareFull`. */
   hitShareStart: 0.2, hitShareFull: 10,
   subBossHp: 3.5, bossHp: 5.5,
-  /** Expected gear and Extra Stats by level (§7.3, D59, D141): what a built party's damage calls for in foe HP and
+  /** Expected gear and Extra Stats by level (§7.3): what a built party's damage calls for in foe HP and
    * defense, and in offense, so a built Uma takes about `hitShare` a hit. Gear and Extra Stats grow slowly at first and
    * fast late (grade-10 Might, high-grade nodes), so the budget follows the square of the level: `1 + rate × (L − 1)² ÷ 49`,
    * ×2.7 HP and ×1.5 offense at Lv 50. It restarts at each tier's Lv 1, scaled to her stats (`rpgFoeTierBudget`, Z3). */
   budgetPerLevel: 0.035, offenseBudgetPerLevel: 0.01, budgetFrom: 1,
-  /** Break shields (D279): regular foes 2 early and 3 from Senior Year, sub-bosses 6, champions 8. */
+  /** Break shields: regular foes 2 early and 3 from Senior Year, sub-bosses 6, champions 8. */
   regularShield: 2, lateRegularShield: 3, subBossShield: 6, bossShield: 8,
 } as const
 
-/** Tier 1's shields from v16 (CP8, SB6, D202; tuned by R1's balance, H71, D207): with twins a foe has fewer answers (2.47
+/** Tier 1's shields from v16 (CP8, SB6; tuned by R1's balance, H71): with twins a foe has fewer answers (2.47
  * a foe on the default party), which the drafts (5 and 6) priced, but at the real Class Rank pace the party opens deeper,
  * many-hit skills sooner, and with the drafts the sub-boss and the boss broke 0.7–0.9 rounds sooner than today's from
  * Lv 30. Today's 6 and 8 keep the rounds to the first Break closest to today's (the sub-boss +0.8, −0.7, −0.5 at Lv 10,
@@ -64,12 +64,12 @@ function moves(role: RpgFoeRole, element: RpgElement, second: RpgElement = eleme
       m('heavy', 'damage', 'physical', second, 130, 'seeded', `${e2} blow`)] }
     case 'caster': return { moves: [m('bolt', 'damage', 'magical', element, 110, 'lowest-hp', `${e} bolt at the weakest`),
       m('hex', 'debuff', 'magical', second, 0, 'seeded', 'Hex: weaken', 'weaken')] }
-    // v21 (D282): foes no longer cover each other, so a guard only bashes. Covering is pinned for special boss fights.
+    // v21: foes no longer cover each other, so a guard only bashes. Covering is pinned for special boss fights.
     case 'guard': return { moves: [m('bash', 'damage', 'physical', null, 80, 'front', 'Shield bash'),
       ...(rpgRework('pass', engine) ? [] : [m('cover', 'guard', 'physical', null, 0, 'ally', 'Guard an ally')])] }
     case 'skirmisher': return { moves: [m('cut', 'damage', 'physical', element, 90, 'seeded', `${e} cut + mark`, 'mark'),
       m('strike', 'damage', 'physical', null, 100, 'front', 'Strike the front')] }
-    // Captains and champions each carry a charged move (D141): shown a round early with locks, answered by Breaks.
+    // Captains and champions each carry a charged move: shown a round early with locks, answered by Breaks.
     case 'captain': return {
       moves: [m('smash', 'damage', 'physical', element, 150, 'front', `${e} smash`),
         m('rally', 'buff', 'physical', null, 0, 'self', 'Rally: power up', 'power-up'),
@@ -91,7 +91,7 @@ function moves(role: RpgFoeRole, element: RpgElement, second: RpgElement = eleme
 }
 
 /**
- * The level a foe's curve reads (tier2-world Z3, D170): her tier level, 1–50, from a lifetime level. The build the foes
+ * The level a foe's curve reads (tier2-world Z3): her tier level, 1–50, from a lifetime level. The build the foes
  * expect (gear, Extra Stats), the hit-share ramp, the world's regular-foe HP step and acting twice all restart at each
  * tier's Lv 1, as a freshly ascended Uma's build does; her stats don't (`rpgReferenceStat`). In Tier 1 it is the lifetime
  * level. Computed here, not with `rpgTierLevel`, because `chapters.ts` imports this file.
@@ -100,15 +100,15 @@ export function rpgFoeCurveLevel(lifetime: number): number {
   return ((lifetime - 1) % RPG_TIER_MAX_LEVEL) + 1
 }
 
-/** The share of an Uma's HP a 100% hit takes at a curve level, before the build budget (D141): it ramps up over a tier's
- * first levels, so a fresh party's first fights stay gentle. Foes read it at `rpgFoeCurveLevel` (Z3, D170). */
+/** The share of an Uma's HP a 100% hit takes at a curve level, before the build budget: it ramps up over a tier's
+ * first levels, so a fresh party's first fights stay gentle. Foes read it at `rpgFoeCurveLevel` (Z3). */
 export function rpgFoeHitShare(level: number): number {
   const t = RPG_FOE_TUNING
   const k = Math.min(1, Math.max(0, (level - 1) / (t.hitShareFull - 1)))
   return t.hitShareStart + (t.hitShare - t.hitShareStart) * k
 }
 
-/** The expected-build curve at a level (D141): `1 + rate × (L − 1)² ÷ 49`. Foes read it through `rpgFoeTierBudget`. */
+/** The expected-build curve at a level: `1 + rate × (L − 1)² ÷ 49`. Foes read it through `rpgFoeTierBudget`. */
 export function rpgFoeBudget(level: number, rate: number): number {
   const past = Math.max(0, level - RPG_FOE_TUNING.budgetFrom)
   return 1 + (rate * past * past) / 49
@@ -118,11 +118,11 @@ export function rpgFoeBudget(level: number, rate: number): number {
 export const rpgLifetimeTier = (lifetime: number): 1 | 2 | 3 => Math.min(3, Math.max(1, Math.ceil(lifetime / RPG_TIER_MAX_LEVEL))) as 1 | 2 | 3
 
 /**
- * The expected-build budget a foe at a lifetime level carries (tier2-world Z3, D170): the curve restarts at each tier's
+ * The expected-build budget a foe at a lifetime level carries (tier2-world Z3): the curve restarts at each tier's
  * Lv 1, and its build part scales by her stats' growth, since gear and Extra Stats points are flat while her stats keep
  * climbing: `1 + (rpgFoeBudget(ℓ) − 1) × rpgReferenceStat(ℓ) ÷ rpgReferenceStat(L)`, ℓ the tier level. ×1.96 HP and
  * defense and ×1.27 offense at Tier 2 Lv 50. In Tier 1, ℓ = L, so it is `rpgFoeBudget(L)` exactly. From engine v17 (R2,
- * EP16, SB1; H76, D213) the build is Tier 1's × the tier (gear and Extra Stats × 1, 1.8, 2.6), so the build part is ×
+ * EP16, SB1; H76) the build is Tier 1's × the tier (gear and Extra Stats × 1, 1.8, 2.6), so the build part is ×
  * the lifetime level's tier's multiplier m too: `1 + (rpgFoeBudget(ℓ) − 1) × m × rpgReferenceStat(ℓ) ÷
  * rpgReferenceStat(L)`, which lands each tier's Lv 50 on Tier 1's curve (×2.715, ×2.719, ×2.721 HP and defense; ×1.49,
  * ×1.491, ×1.492 offense). Tier 1 doesn't move (m = 1, ℓ = L); v16 and older are byte for byte as before.
@@ -136,7 +136,7 @@ export function rpgFoeTierBudget(lifetime: number, rate: number, engine: number 
   return 1 + ((curve - 1) * tenths * rpgReferenceStat(level)) / (10 * rpgReferenceStat(lifetime))
 }
 
-/** The offense that makes a 100% hit take `share` of an average Uma's HP at a lifetime level (D141): an average Uma has
+/** The offense that makes a 100% hit take `share` of an average Uma's HP at a lifetime level: an average Uma has
  * core stats of the reference, so HP 100 + 7 × it and DEF and M.DEF of it, and a hit is offense² ÷ (offense + defense). */
 export function rpgFoeOffense(level: number, share: number = rpgFoeHitShare(rpgFoeCurveLevel(level))): number {
   const s = rpgReferenceStat(level)
@@ -152,11 +152,11 @@ export function rpgFoe(input: { id: string; castId: string; element: RpgElement;
   const t = RPG_FOE_TUNING
   const s = rpgReferenceStat(input.level)
   const shape = ROLE[input.role]
-  // Sub-bosses and champions also grow with the skill depth the party can reach (D282): that is where its MP goes.
+  // Sub-bosses and champions also grow with the skill depth the party can reach: that is where its MP goes.
   const scale = (input.rank === 'boss' ? t.bossHp : input.rank === 'sub-boss' ? t.subBossHp : 1) * (input.rank === 'regular' ? 1 : input.reach ?? 1)
   const kit = moves(input.role, input.element, input.element2, engine)
-  // The party's expected gear and Extra Stats at this level, given to the foe's HP and defense (§7.3, D59); her offense is
-  // set by the share of an Uma's HP a hit takes (D141). Both read the tier level, scaled to her lifetime stats (Z3, D170).
+  // The party's expected gear and Extra Stats at this level, given to the foe's HP and defense (§7.3); her offense is
+  // set by the share of an Uma's HP a hit takes. Both read the tier level, scaled to her lifetime stats (Z3).
   const budget = rpgFoeTierBudget(input.level, t.budgetPerLevel, engine)
   const offense = rpgFoeOffense(input.level, rpgFoeHitShare(rpgFoeCurveLevel(input.level)) * rpgFoeTierBudget(input.level, t.offenseBudgetPerLevel, engine))
   return {

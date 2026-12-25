@@ -1,5 +1,5 @@
-// Tier 1's trees on engine v16 (H65, D201; class-progression.md §6.1, §6.2, §6.5, §6.10, §8.3; CP13–CP18, CP21–CP23,
-// CP32, CP35, CP37, CP42, CP43), live from H72 (D210) to v18, so the live lists, names and summaries are v16's but the
+// Tier 1's trees on engine v16 (H65; class-progression.md §6.1, §6.2, §6.5, §6.10, §8.3; CP13–CP18, CP21–CP23,
+// CP32, CP35, CP37, CP42, CP43), live from H72 to v18, so the live lists, names and summaries are v16's but the
 // lines Classes v3 renamed (v19 since H134): a trunk and one free fork into line A or B, no points, Skill Ranks, Pierce,
 // the Paladin's revive on her Light tree, the Summoner's renamed brutes and the halls' two kinds. (R1's packets ran it
 // with the switch mocked to 16.)
@@ -28,7 +28,7 @@ const name = (id: string) => rpgNode(id)!.name
 const TREES = RPG_V2_CLASSES.flatMap((c) => rpgClassWeapons(c).map((w) => [c, w] as const))
 
 describe('Tier 1’s trees on engine v16, the switch at 16 (H65)', () => {
-  it('runs with the Tier rework’s fight live (on 20 since D261): seven equipped slots at most', () => {
+  it('runs with the Tier rework’s fight live (on 20): seven equipped slots at most', () => {
     expect(BATTLE_ENGINE_VERSION).toBe(21)
     expect(RPG_ACTIVE_SLOT_GATES).toEqual([10, 20, 30, 40])
     expect(RPG_MAX_ACTIVE_SLOTS).toBe(7)
@@ -41,7 +41,7 @@ describe('Tier 1’s trees on engine v16, the switch at 16 (H65)', () => {
     for (const [c, w] of TREES) {
       const id = rpgBranchNode(c, w, 3, 'B')
       expect(id, `${c} ${w}`).toBe(`${rpgTreeOf(c, w)}.3${RPG_BRANCH_B[c][w]}`)
-      // Names are presentation: the live catalog's, by the skill names' grammar (D298), on every generation's ids.
+      // Names are presentation: the live catalog's, by the skill names' grammar, on every generation's ids.
       expect(name(id), id).toBe(rpgSkillName(c as RpgTier1Class, w, 3, 'B'))
       expect(rpgBranchNode(c, w, 3, 'A'), id).toBe(`${rpgTreeOf(c, w)}.3`)
     }
@@ -51,7 +51,7 @@ describe('Tier 1’s trees on engine v16, the switch at 16 (H65)', () => {
     expect(name(rpgBranchNode('summoner', 'tome-fire', 5, 'B'))).toBe('Phoenix Oath')
     expect(name(rpgBranchNode('summoner', 'bow', 5, 'B'))).toBe('Sylph Lord Pack')
     // The lines' names for the branch sheet, the live generation's: the Mage's Dark B is a Barrage from v19 (CV14), the
-    // Summoners' Bonded Oath and the healers' Heavy Surge (D298).
+    // Summoners' Bonded Oath and the healers' Heavy Surge.
     expect([RPG_BRANCH_B_NAME.brawler.greatsword, RPG_BRANCH_B_NAME.brawler.lance, rpgBranchBName('mage', 'tome-dark', 18),
       RPG_BRANCH_B_NAME.spellblade.bow, RPG_BRANCH_B_NAME.summoner['tome-ice'], RPG_BRANCH_B_NAME.summoner.axe, RPG_BRANCH_B_NAME.cleric.katana])
       .toEqual(['Combo', 'Impale', 'Pierce', 'Pierce', 'Oath', 'Pack', 'Surge'])
@@ -95,7 +95,7 @@ describe('Tier 1’s trees on engine v16, the switch at 16 (H65)', () => {
     }
     expect(count).toBe(30)
     expect([3, 4, 5].map((d) => rpgNodeSkill(rpgNode(`spellblade-katana.${d}b`)!, 16).hits[0]!.power)).toEqual([3.335, 4.255, 5.29])
-    // 44 nodes play new data in v16: Pierce's 30, the Paladin's two, and four B lines' tuned power (H71, D207).
+    // 44 nodes play new data in v16: Pierce's 30, the Paladin's two, and four B lines' tuned power (H71).
     expect(RPG_NODES.filter((n) => n.skill16)).toHaveLength(44)
     const lines = ['brawler-lance', 'brawler-katana', 'mage-tome-ice', 'mage-tome-dark'].flatMap((t) => [3, 4, 5].map((d) => `${t}.${d}a`))
     expect(RPG_NODES.filter((n) => n.skill16).map((n) => n.id).filter((id) => !id.startsWith('spellblade-')).sort())
@@ -122,7 +122,7 @@ describe('Tier 1’s trees on engine v16, the switch at 16 (H65)', () => {
     expect(RPG_LINE_B_POWER_V16).toEqual({ brawler: { lance: 0.95, katana: 0.9 }, mage: { 'tome-dark': 0.9, 'tome-ice': 1.1 } })
   })
 
-  it('names v16’s nodes by the live grammar (D298): Pierce, the revive on the Light tree, the Minotaur and the Mountain King (CP21, CP37)', () => {
+  it('names v16’s nodes by the live grammar: Pierce, the revive on the Light tree, the Minotaur and the Mountain King (CP21, CP37)', () => {
     expect(name('spellblade-greatsword.3b')).toBe('Grand Sever Pierce')
     expect(name('spellblade-tome-dark.5b')).toBe('Dusk Edge Pierce')
     expect(rpgNode('spellblade-greatsword.3b')!.summary).toBe('one foe · 1 hit · 3.335')

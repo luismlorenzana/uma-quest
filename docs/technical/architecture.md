@@ -115,7 +115,7 @@ shared state.
 
 ## How it syncs
 
-The rules are uma-rpg's (its D32, D45, D260), copied at commit 30a322a.
+The rules are uma-rpg's, copied at commit 30a322a.
 
 1. **Boot:** the phone's save opens at once and a sync starts behind it. A phone with no save reads the server's; with
    none there either, it starts the account (`newSave`) and uploads it as revision 1.

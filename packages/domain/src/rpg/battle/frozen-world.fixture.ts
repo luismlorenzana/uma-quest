@@ -1,4 +1,4 @@
-// Test-only (excluded from the build): inputs frozen from uma-rpg's world, balance party and Rift at 35b4477 (Q8, D13).
+// Test-only (excluded from the build): inputs frozen from uma-rpg's world, balance party and Rift at 35b4477 (Q8).
 // uma-rpg's engine tests build a few fights from those modules, which hold thousands of lines of uma-rpg's economy that
 // uma-quest doesn't copy. Each input here is exactly what those calls returned, generated once from uma-rpg's own source
 // by a one-off script, so the copied tests keep their bodies and check the same fights. Invented ids only, no names.

@@ -1,5 +1,5 @@
-// The Tier rework's fight by generation (H64, D200): classes v2's rules to engine v15, the rework's from v16 behind
-// `rpgRework('fight')`, the live game since H72 (D210). The v16 rows are class-progression.md §3 (CP2, CP3, CP12) and
+// The Tier rework's fight by generation (H64): classes v2's rules to engine v15, the rework's from v16 behind
+// `rpgRework('fight')`, the live game since H72. The v16 rows are class-progression.md §3 (CP2, CP3, CP12) and
 // SB11; every v15 row is the game before H72 exactly, which a v15 fight still replays on.
 import { describe, expect, it } from 'vitest'
 import {
@@ -40,7 +40,7 @@ const V16_ROWS = {
 describe('the Tier rework’s switch (H64)', () => {
   it('opens each release at its engine, the combat pass live on 21 and Tier 2\'s weapons dark', () => {
     expect(BATTLE_ENGINE_VERSION).toBe(21)
-    // H126 (D244): Classes v3's stage at 19, live since H134; D261's halls at 20; R3–R5's stale stages gone, Tier 2's weapons at no engine.
+    // H126: Classes v3's stage at 19, live since H134; the halls at 20; R3–R5's stale stages gone, Tier 2's weapons at no engine.
     expect(RPG_REWORK_ENGINE).toEqual({ fight: 16, economy: 17, weak: 18, classes: 19, halls: 20, presets: 20, pass: 21, t2Weapons: Infinity })
     const stages = Object.keys(RPG_REWORK_ENGINE) as RpgReworkStage[]
     expect(stages.map((s) => rpgRework(s))).toEqual([true, true, true, true, true, true, true, false])

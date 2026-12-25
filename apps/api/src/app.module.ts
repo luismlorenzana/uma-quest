@@ -13,7 +13,7 @@ import { MeasurementsModule } from './measurements/measurements.module'
 import { SaveModule } from './save/save.module'
 import { FarmCheckController, httpPost, metadataToken, POSTER, TOKEN_SOURCE } from './farm-check.controller'
 
-// Every route sits behind the shared owner guard (uma-platform P54): a Firebase ID token for the owner's email, or the
+// Every route sits behind the shared owner guard: a Firebase ID token for the owner's email, or the
 // fixed local user with AUTH_MODE=disabled. `@Public()` opens a route (only /api/health).
 // The installed Quest edition serves the owner-authenticated Elarion release and canon wardrobe.
 export const PACK_ALLOW = [

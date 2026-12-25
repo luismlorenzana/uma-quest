@@ -1,6 +1,6 @@
-// v6–v15 fights replay exactly, whatever the Tier rework builds (H64, D200): the frozen fixture's v15 fights, generated on
-// the engine before H64, replayed under the live engine. Since H72 (D210) every rule's default reads the Tier rework's
-// fight (three weapons, the Summoner's Arms hand 0.50), and since H82 (D218) its economy (engine v17): a rules call in the
+// v6–v15 fights replay exactly, whatever the Tier rework builds (H64): the frozen fixture's v15 fights, generated on
+// the engine before H64, replayed under the live engine. Since H72 every rule's default reads the Tier rework's
+// fight (three weapons, the Summoner's Arms hand 0.50), and since H82 its economy (engine v17): a rules call in the
 // engine that leaned on its default instead of the fight's version would move them; since H134 (engine v19) Classes v3.
 // (Until H72, H82 and H134 twin files replayed them with `caps.ts` mocked to 16, 17 and 19; this is now that case, live.)
 import { describe, expect, it } from 'vitest'

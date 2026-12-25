@@ -1,4 +1,4 @@
-// The initial JS budget (the platform's 180 KB rule, copied from uma-rpg's check, H16/D56). It measures the HTML entry and
+// The initial JS budget (the platform's 180 KB rule, copied from uma-rpg's check, H16). It measures the HTML entry and
 // its static imports, not the largest asset: scenes and big libraries load on demand and are listed in LAZY_MODULES once
 // they exist, so they can never render in the initial JS.
 import { readFile } from 'node:fs/promises'

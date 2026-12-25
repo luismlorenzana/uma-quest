@@ -1,4 +1,4 @@
-// Skill names (D298; docs/design/skill-names/skill-names.md, SN1–SN15): one grammar for every Tier 1 tree. A tree has one
+// Skill names: one grammar for every Tier 1 tree. A tree has one
 // word; depths 2–4 put the same ladder before it, depth 5 is the tree's own capstone, and line B is line A's name with the
 // line's word after it. Mirrored classes share their family's words. Names are presentation: ids, saves and fights never
 // read them.
