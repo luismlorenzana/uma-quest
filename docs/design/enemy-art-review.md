@@ -12,7 +12,7 @@
 ## The short answer
 
 - **Enemies have three tiers**, Regular, Key and Boss. The earlier study used the owner's tier boards in uma-platform.
-  The keys live in private content. Use the [current Uma authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story)
+  The keys live in private content. Use the [current Uma authoring rule](http://127.0.0.1:4328/#/heroines/original-art-and-story)
   and the current Quest roster for new work.
 - **Big against the party:** a Regular 1.6× a chibi traveler, a Key 2×, a Boss 2.6× (4–5× with its rigging), the
   targets the private enemy study set. In fights the travelers are adults at a Key's size, facing left; the chibi

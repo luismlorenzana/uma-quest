@@ -2,7 +2,8 @@
 
 > **As built, 2026-11-13.** Every rule the game plays by today, written from the code. When a rule changes, this page
 > changes in the same commit. How it's built is in [technical/](technical/); what comes next is the
-> [roadmap](roadmap.md). Visual page: [game.html](game.html).
+> [roadmap](roadmap.md). Visual page: [game.html](game.html). Elarion, its kingdoms, the ten powers and the women are
+> Quest's own canon, in `games/quest/` of the private uma-canon workspace; this page is the rules the game plays by.
 
 ## At a glance
 
