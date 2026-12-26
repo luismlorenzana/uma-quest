@@ -1,0 +1,135 @@
+# Uma Quest · the ten powers
+
+> Who you fight, and the one rule each power flirts by. The canon is uma-canon's `games/quest/foes.md` and `pages/antagonists.md`, and it
+> wins where they differ. The fight itself is [the battle](rpg/definition.md). The desktop page is [foes.html](foes.html).
+
+<!-- visual: hooks -->
+
+## The short answer
+
+- **Every power has one hook, and the hook is a real rule.** An orc dares you, a succubus puts it in writing, a dragon picks somebody up
+  and keeps her. You learn it on the road, and meet it with a twist on a Lieutenant, two on a Herald, and as the whole fight on a Queen.
+- **Every hook has at least two answers,** and one of them is always something anybody can do: Break her, or guard.
+- **Every hook gives you something too.** Take the dare and she gains Focus. Sign the contract at the right moment and it's free.
+- **A boss asks one question,** shows it early, and changes it once, at half her health. She has two turns a round.
+- **Nobody's killed.** Beaten, a foe is won over, sent home, or joins a queen's court, and some come back to help. Only the Dimmed come
+  apart, and they have no hook at all.
+
+## The ten hooks
+
+| Power | Hook | What happens | How you answer it |
+|---|---|---|---|
+| **The Iron Horde** | **The dare** | One Heroine can only aim at whoever dared her, for 2 rounds. She gains 1 Focus on the spot | Break the one who dared her, and her ring fills. Or let her hit everyone at once, which was never forbidden |
+| **The Brass Covenant** | **The offer** | A clause locks one of a friend's weaknesses. A contract offers a Heroine 3 Focus now. If she signs, the clerk's strongest friend collects at the end of the round: one hard blow that can't be guarded | Break the clerk, and every clause is struck out. *Read Her Like a Book* strikes one. Sign while her friend is Broken, and nobody collects |
+| **The Ember Throne** | **Treasure** | She says who she wants, and a round later she takes her. The Heroine is out of the fight, safe, and gains 1 Focus a round | Take three points off her shield, or Break her, and she drops her |
+| **The Velvet Houses** | **The dance** | They fight in pairs. While a pair is dancing, half of every hit on one lands on the other | Guard, and somebody has cut in: there's no dance until that Heroine's next turn. Or hit them both |
+| **The Fang Thrones** | **The chase** | The pack picks one Heroine each round, and all of them go for her. Each blow on her is a quarter harder than the last | Guard her. Break the leader, and there's no chase next round. Or throw your lunch, and they stop to eat it |
+| **The Thorn Court** | **The swap** | Two Heroines trade skills until whoever did it is Broken. Each still hits with her own arm and art | Use it. Or Break her |
+| **The Umbral Court** | **Hide and seek** | You can't see what she means to do, and nothing counts as a weakness, until somebody finds her. She hides again three rounds later | Any hit with **light**, or *Read Her Like a Book* |
+| **The Rime Court** | **The proposal** | She proposes, and there are three rounds to object. Then the Heroine sits out, admiring the ring | One hit she's weak to stops the wedding. Afterwards, a Break ends the engagement |
+| **The Coral Dominion** | **The song** | One rule for everybody while it lasts: **the slow go first**, or **nothing heals**. She changes the tune every two rounds | Break the singer. Or use the tune, since it holds for her side too |
+| **The Gilded Tails** | **The faces** | She and her copies wear your own five's faces, and one is real. Each copy you hit is gone, and gives her another tail: she hits a tenth harder | Look for the one who's got your friend wrong: she's holding the wrong arm. One hit on her ends it |
+
+**Four rules hold for all of them:**
+
+- **She shows it first.** A hook is a move like any other: it's over her head before it happens.
+- **It never stops you playing for a whole round.** A foe never takes the last Heroine who can act.
+- **She takes no with good grace.** A Break ends a hook at once, whatever it is.
+- **When a foe flirts,** the ring of whoever she's flirting with fills by a quarter. If it's you she's flirting with, the Heroine who
+  loves you gains 1 Focus.
+
+## Who lines up
+
+| Power | Lines up as | A road fight |
+|---|---|---|
+| **The Iron Horde** | A few big slow ones | Two bruisers, one who dares |
+| **The Brass Covenant** | Clerks behind somebody dangerous | A bailiff and a clerk |
+| **The Ember Throne** | One enormous, and servants | A dragon and two servants |
+| **The Velvet Houses** | Elegant pairs | Two pairs |
+| **The Fang Thrones** | Six to eight, with small shields | A leader and five |
+| **The Thorn Court** | Gardeners, behind flowers that heal them | A gardener and two flowers |
+| **The Umbral Court** | Fast, thin, never where you looked | Three, all hidden |
+| **The Rime Court** | A procession | A bride and two maids |
+| **The Coral Dominion** | A choir | A singer and three |
+| **The Gilded Tails** | Copies of your own five | One, and her faces |
+
+**The first foe on each kingdom's street** is the outer power's, and she fights exactly as the orc with the pub's door does. Only the
+shield and the threat change ([the first fight](rpg/definition.md)).
+
+## Bosses
+
+| Rule | |
+|---|---|
+| **Two turns a round** | Both on the ribbon. A Break takes them all |
+| **One question** | It's the hook, with one thing about it that makes you choose |
+| **Half her health** | The question changes once. She says so, and it starts next round |
+| **She can always be beaten by playing well** | A five that plays well wins about three times in four, and nobody wins with one button |
+
+### The first release's
+
+By slot. Her name, her words and her fate come from the pack.
+
+| Who | The question | The answers | At half her health |
+|---|---|---|---|
+| **The bridge** · a Horde champion and a Covenant clerk, on the first road | The clerk's clauses lock the champion's weaknesses. Who do you Break first? | The clerk, and every clause goes. Read one away. Or sign while the champion's down | The champion lifts the Toll Hammer: a round's warning, then everybody |
+| **The Horde's Lieutenant** · `arclight.outer.lieutenant-1`, five 1's | She dares **the one who can't hurt her.** How do you make her the right woman? | Lend her an Edge. Name a Weakness. Or let the other four Break the Lieutenant, which fills the dared one's ring | She dares two at once |
+| **The Covenant's Lieutenant** · `arclight.inner.lieutenant-1`, five 2's | She writes **her own clauses,** and offers every round. What do you sign? | Break either notary, and that notary's clauses go. Sign when nobody's left to collect | The small print: whoever's signed is Unbuckled too |
+| **The pair's Herald** · `arclight.outer.herald-1` | The dare with two twists: she dares two, and **every hit that doesn't count makes her stronger.** Who should be hitting her at all? | Send the wrong women to guard and heal. Break her, and her Might goes too | The hammer, every third round |
+
+**In Act III** the Herald comes with both Lieutenants beside her, against ten. That's [the siege's packet](https://github.com/luismlorenzana/uma-quest/issues/87).
+
+## Fates and threads
+
+- **Her fate is in the pack,** from the canon's list: an ally, won over, sent home, a queen's court, or waiting for a later five.
+  Beating her reports her slot as `freed`, and her fate happens when her story's done.
+- **An ally can be called on** in Act IV: she comes as a guest does, and helps at the end of each round.
+- **A thread** ties a Heroine to one woman her five faces: blood, debt, wrong, love, rivalry or a secret. When the two meet, that foe
+  goes for her Heroine first, and the Heroine's ring starts half full. It's personal.
+- **The Dimmed** have no hook, no flirt and no thread. The narrator stops.
+
+## What a pack says about a foe
+
+A piece of kind `foe-sheet`, id `foe-sheet/<slot>`, beside the `foe` piece that has her name and title.
+
+| Field | What |
+|---|---|
+| `weak` | What she's weak to: three to five kinds |
+| `fate` | `ally`, `won-over`, `sent-home`, `court` or `waits` |
+| `threads` | Whose, and what kind |
+
+Until she has one, she's dealt one from her slot, always the same. **The power, the hook and the rank are in the slot itself,** so a pack
+can't get them wrong.
+
+## What the numbers say
+
+Simple players fought each of them 500 times on the real rules, with what a five knows by the end of its first road: five skills
+and two Habits each, at level 1, with no bonds and nothing from town.
+
+| Boss | One button | Spends Focus as it comes | **Plays well** |
+|---|---|---|---|
+| **The bridge** | Never wins | 13% | **71%, in 8 rounds** |
+| **The Horde's Lieutenant** | Never wins | 63% | **78%, in 10 rounds** |
+| **The Covenant's Lieutenant** | Never wins | Never wins | **72%, in 11 rounds** |
+| **The pair's Herald** | Never wins | Never wins | **74%, in 7 rounds** |
+
+- **Every road fight is won by playing well, in three or four rounds.** With one button, the pairs who dance never lose, and the faces
+  win nearly four times in five.
+- **The answer is most of the fight.** Until the good player learned to lend the dared woman an Edge, the Lieutenant was a coin toss.
+  Afterwards the same fight was won 96 times in 100, so she was made tougher.
+- **Cracks, sashes, bonds and lunch aren't in these numbers.** They're how a player who's stuck gets unstuck.
+
+## Settled while building the hooks
+
+Calls made on 26 December 2026, with [#85](https://github.com/luismlorenzana/uma-quest/issues/85), where the canon or the battle spec left the
+rule open. The owner can change any of them.
+
+| Call | Why |
+|---|---|
+| **A contract gives 3 Focus, and what's owed is one hard blow that can't be guarded** | "Pay for it this round" needed a price you can see coming and plan round |
+| **Signing is free when nobody's left to collect** | It's the clever answer, and it makes the order you Break them in matter |
+| **A guard cuts in on every dance** | Anybody can do it, and the ribbon shows how long it lasts |
+| **The real face is holding the wrong arm** | The clue has to be on the screen, and fair. Where she's standing changes every time |
+| **She drops her treasure after three shields** | So you can choose between that and a Break |
+| **A boss's second turn is a plain blow** | The question stays readable: one trick a round |
+| **The Lieutenant dares whoever can't hurt her** | It turns the dare from a gift into a question |
+| **A thread starts the Heroine's ring half full, and draws the foe to her** | It's personal for both of them |

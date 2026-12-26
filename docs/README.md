@@ -6,6 +6,7 @@ record id.
 | Page | What it settles |
 |---|---|
 | [The battle](rpg/definition.md) ([desktop](rpg/definition.html), with a fight you can play) | Fights, foes, roads, towns, dungeons and castles |
+| [The ten powers](foes.md) ([desktop](foes.html)) | The hooks and their answers, the bosses, fates and threads |
 | [The look and the words](look.md) ([desktop](look.html)) | The title, the theme, and what Quest calls things |
 
 - **A page opens with "The short answer":** what the system is and what it's for, in a few lines a player would understand. The

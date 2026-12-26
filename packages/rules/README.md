@@ -27,7 +27,8 @@ import { prepare, step, result } from '@quest/rules/battle'
 | `moves.ts` | `refusal` says why not, `movesOf` lists every move she has, and `actorOf` says whose turn it is |
 | `skills.ts`, `gifts.ts`, `habits.ts`, `kinds.ts`, `sheets.ts` | The data: forty skills, 25 Gifts, 15 Habits, and a Heroine's sheet, dealt or read from the pack |
 | `numbers.ts` | Every number, in one place |
-| `encounters.ts`, `foes.ts` | Who's there and how she thinks. `yard.*` is the training yard, where the numbers are checked |
+| `encounters.ts`, `foes.ts` | Who's there and how she thinks. `road.*` has each power's road fight, `boss.*` a lead foe by her slot, and `yard.*` the training yard, where the numbers are checked |
+| `powers.ts`, `hooks.ts` | The ninety slots and a lead foe's sheet; how each hook catches somebody, and how it lets go |
 | `advice.ts` | A sensible move: Auto, and the one that glows after two losses. `{ big: true }` plays the big moves too |
 | `narrator.ts` | Which moment gets the storyteller's line. The words are the story's |
 | `growth.ts` | What a skill costs to learn |
@@ -37,15 +38,15 @@ import { prepare, step, result } from '@quest/rules/battle'
 
 | Section of the definition | Here | Still to build |
 |---|---|---|
-| **The first ten minutes** | The three lessons, with moves refused until they're taught | The other four kingdoms' first foes ([#85](https://github.com/luismlorenzana/uma-quest/issues/85)) |
+| **The first ten minutes** | The three lessons, with moves refused until they're taught, and each kingdom's first foe | |
 | **The battle, moment by moment** | **Whole:** the order, shields and Breaks, Focus, the Crown's light, buffs, six statuses, guarding, and which moment the narrator tells | |
 | **The five Ways, sashes and Habits** | **Whole:** forty skills, fifteen Habits, five sashes | |
 | **Big moves** | **Whole:** the Flourish, the Crowned Strike and the party crown | Counting it once a road ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |
 | **Two hundred women, one sheet each** | **Whole:** Way, arm, art, Gift, Manner and build, read from the pack or dealt | Their real sheets, from the story |
 | **Bonds in battle** | **Whole:** the four perks as the shared contract lights them, what a fight costs, and the moments it reports | |
 | **Growing, spending and resting** | One level, and what skills cost | The armoury, food, gold and more charms ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |
-| **Losing, and how hard it is** | **Whole:** the same fight again, paid for once, and Kindly. `how-she-tells-it` is in the order for a boss to read | A boss's second trick ([#85](https://github.com/luismlorenzana/uma-quest/issues/85)) |
-| **The ten powers**, **Bosses** | | [#85](https://github.com/luismlorenzana/uma-quest/issues/85) |
+| **Losing, and how hard it is** | **Whole:** the same fight again, paid for once, and Kindly. `how-she-tells-it` is in the order for a boss to read | A boss's second trick on the hardest telling |
+| **The ten powers**, **Bosses** (`docs/foes.md`) | **Ten hooks,** a road fight for each, the ninety slots, fates and threads, and the first release's four bosses | The other lead foes, as their stories are written. Queens, and the Herald against ten ([#87](https://github.com/luismlorenzana/uma-quest/issues/87)) |
 | **The road** | One road: foes that see you, how a fight opens, a chest, a bad idea, a campfire | The talker ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |
 | **Towns and path actions** | One town of eight: five actions, both ways, the odds, Scandal, sashes, a shop, three cracks | More towns ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |
 | **Dungeons** | One of two floors and one trick, Patch up, and HP and SP that carry over | The third floor and the boss ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |

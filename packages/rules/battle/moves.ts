@@ -1,6 +1,7 @@
 // What she can do now: why a move can't be made, and every one that can.
 import { costOf } from './acts'
 import { giftOf } from './gifts'
+import { openTo, PACK } from './hooks'
 import { handsOf, type Kind } from './kinds'
 import { BOND, CROWN, FOCUS, RING } from './numbers'
 import { heroineIn, foeIn, teaches, toCome, up } from './run'
@@ -10,12 +11,12 @@ import type { Fight, Foe, Heroine, Move, UnitId } from './types'
 /** The Heroine whose turn it is; null once it's over. */
 export const actorOf = (s: Fight): Heroine | null => (s.over ? null : heroineIn(s, s.turns[s.turn] ?? '') ?? null)
 /** Whether you can be sure this kind counts on her: it's been found, or she's Soaked and it's ice or lightning. */
-export const counts = (f: Pick<Foe, 'known' | 'soaked'>, kind: Kind): boolean => f.known.includes(kind) || (f.soaked && (kind === 'ice' || kind === 'lightning'))
+export const counts = (f: Pick<Foe, 'known' | 'soaked' | 'weak' | 'hidden' | 'locked'>, kind: Kind): boolean => (f.known.includes(kind) && openTo(f).includes(kind)) || (f.soaked && (kind === 'ice' || kind === 'lightning'))
 /** The most Focus she can put into one move. */
 export const purseOf = (her: Heroine): number => (her.is.flustered ? 0 : Math.min(her.next.purse ? FOCUS.purse : FOCUS.spend, her.focus))
 
 /** Why a move can't be made, in a word for the screen; null when it can. */
-export type Why = 'over' | 'not-yet-taught' | 'no-target' | 'not-hers' | 'focus' | 'sp' | 'flustered' | 'smitten' | 'nobody-with-you' | 'nothing-raised' | 'no-light' | 'ring' | 'used'
+export type Why = 'over' | 'not-yet-taught' | 'no-target' | 'not-hers' | 'focus' | 'sp' | 'flustered' | 'smitten' | 'nobody-with-you' | 'nothing-raised' | 'no-light' | 'ring' | 'used' | 'dared' | 'nothing-to-sign' | 'no-lunch'
 export function refusal(s: Fight, move: Move): Why | null {
   const her = actorOf(s)
   if (!her) return 'over'
@@ -23,7 +24,9 @@ export function refusal(s: Fight, move: Move): Why | null {
   const foe = (id: UnitId | undefined) => { const f = id === undefined ? undefined : foeIn(s, id); return f && up(f) ? f : undefined }
   const friend = (id: UnitId | undefined) => (id === undefined ? undefined : heroineIn(s, id))
   // She won't lift a hand to whoever she's Smitten with, unless there's nobody else.
-  const wont = (id: UnitId) => her.fancies === id && s.foes.some((f) => up(f) && f.id !== id)
+  const wont = (id: UnitId) => her.dared?.by !== id && her.fancies === id && s.foes.some((f) => up(f) && f.id !== id)
+  // Dared, she'll have nobody else.
+  const elsewhere = (id: UnitId) => !!her.dared && her.dared.by !== id && s.foes.some((f) => up(f) && f.id === her.dared!.by)
   switch (move.do) {
     case 'guard': return null
     case 'crown': {
@@ -40,12 +43,14 @@ export function refusal(s: Fight, move: Move): Why | null {
     case 'strike':
       if (!her.perks.trueLove || !s.crown) return 'not-hers'
       if (her.had.strike) return 'used'
-      return !foe(move.target) ? 'no-target' : wont(move.target) ? 'smitten' : her.is.flustered ? 'flustered' : her.focus < BOND.strike.focus ? 'focus' : null
+      return !foe(move.target) ? 'no-target' : elsewhere(move.target) ? 'dared' : wont(move.target) ? 'smitten' : her.is.flustered ? 'flustered' : her.focus < BOND.strike.focus ? 'focus' : null
     case 'party-crown': return s.partyCrown ? null : 'used'
+    case 'sign': return her.offer ? null : 'nothing-to-sign'
+    case 'lunch': return !s.lunch ? 'no-lunch' : s.foes.some((f) => PACK(f) && up(f) && !f.broken && !f.eating) ? null : 'no-target'
   }
   if (!Number.isInteger(move.focus) || move.focus < 0) return 'focus'
   if (move.focus > purseOf(her)) return her.is.flustered ? 'flustered' : 'focus'
-  if (move.do === 'attack') return !handsOf(her).includes(move.kind) ? 'not-hers' : !foe(move.target) ? 'no-target' : wont(move.target) ? 'smitten' : null
+  if (move.do === 'attack') return !handsOf(her).includes(move.kind) ? 'not-hers' : !foe(move.target) ? 'no-target' : elsewhere(move.target) ? 'dared' : wont(move.target) ? 'smitten' : null
   if (!her.skills.includes(move.skill)) return 'not-hers'
   const skill = SKILLS[move.skill], h = friend(move.target)
   if (skill.guest && (s.guest || !s.order.guest)) return 'nobody-with-you'
@@ -54,10 +59,10 @@ export function refusal(s: Fight, move: Move): Why | null {
   if (costOf(her, move.skill) > her.sp) return 'sp'
   if (skill.to === 'foe') {
     const f = foe(move.target)
-    return !f ? 'no-target' : skill.needs === 'raised' && !f.raised ? 'nothing-raised' : wont(f.id) ? 'smitten' : null
+    return !f ? 'no-target' : skill.needs === 'raised' && !f.raised ? 'nothing-raised' : elsewhere(f.id) ? 'dared' : wont(f.id) ? 'smitten' : null
   }
   if (skill.to === 'friend') return h && up(h) && !(skill.does === 'pep' && h === her) ? null : 'no-target'
-  if (skill.to === 'fallen') return h && !up(h) ? null : 'no-target'
+  if (skill.to === 'fallen') return h && h.hp <= 0 ? null : 'no-target'
   if (skill.to === 'two') return move.target !== move.other && [move.target, move.other].every((id) => { const x = friend(id); return x && up(x) && x !== her && toCome(s, x.id) }) ? null : 'no-target'
   return null
 }
@@ -68,7 +73,7 @@ export function movesOf(s: Fight): Move[] {
   if (!her) return []
   const foes = s.foes.filter(up).map((f) => f.id), all = s.heroines.map((h) => h.id), focuses = Array.from({ length: purseOf(her) + 1 }, (_, i) => i)
   const moves: Move[] = [
-    { do: 'guard' }, { do: 'party-crown' }, { do: 'flourish' },
+    { do: 'guard' }, { do: 'party-crown' }, { do: 'flourish' }, { do: 'sign' }, { do: 'lunch' },
     ...all.map((to): Move => ({ do: 'crown', to })),
     ...[...foes, ...all].map((target): Move => ({ do: 'flourish', target })),
     ...foes.map((target): Move => ({ do: 'strike', target })),

@@ -4,6 +4,7 @@ import type { GiftId } from './gifts'
 import type { HabitId } from './habits'
 import type { Arm, Art, Kind, Sheet, Way } from './kinds'
 import type { Stats, Telling } from './numbers'
+import type { FoeSheet, Power, Rank } from './powers'
 import type { SkillId } from './skills'
 
 export type FoeId = string
@@ -32,6 +33,10 @@ export interface QuestOrder extends BattleOrder {
   /** A crowned five has its party crown, and hasn't used it on this road. */
   partyCrown?: boolean
   telling?: Telling
+  /** What the pack says about a lead foe, by slot. */
+  foes?: Readonly<Record<string, FoeSheet>>
+  /** Lunches in the bag: a pack will stop for one. */
+  lunch?: number
   /** This is another try, and the first one paid: it takes no Vow. */
   paid?: boolean
 }
@@ -40,6 +45,12 @@ export type Charm = 'wet-towel' | 'garter'
 export type UnitId = HeroineId | FoeId
 /** Who draws her and how she thinks. */
 export type FoeLook = 'bruiser' | 'hand' | 'sergeant' | 'brewer' | 'champion'
+  // The ten powers' own, two or three each.
+  | 'darer' | 'bailiff' | 'clerk' | 'dragon' | 'servant' | 'dancer' | 'leader' | 'pack' | 'gardener' | 'flower' | 'shade' | 'bride' | 'maid' | 'singer' | 'chorus' | 'face'
+  // The first release's bosses.
+  | 'toll' | 'horde-lieutenant' | 'covenant-lieutenant' | 'notary' | 'horde-herald'
+/** The Dominion's two tunes: the slow go first, and nothing heals. */
+export type Song = 'slow-first' | 'nothing-heals'
 
 /** The three stats that go up and down. `ward` is the one the screen calls Guard. */
 export type Stat = 'might' | 'ward' | 'haste'
@@ -98,6 +109,15 @@ export interface Heroine extends Omit<Sheet, 'gift'>, Body {
   last: Kind | null
   next: Next
   had: Had
+  /** Somebody's got her: on a pile of treasure, or admiring a ring. She's safe, and out of the fight. */
+  away: { by: FoeId; why: 'treasure' | 'ring' } | null
+  /** She can only aim at whoever dared her. */
+  dared: { by: FoeId; rounds: number } | null
+  /** A contract in front of her, and one she's signed this round. */
+  offer: FoeId | null
+  signed: FoeId | null
+  /** Her own skills, while somebody else has them. */
+  own: SkillId[] | null
 }
 /** What's waiting for her next hit, attack, heal or turn. */
 export interface Next { sure?: true; heavy?: true; arms?: true; wide?: true; crits?: number; heals?: true; purse?: true }
@@ -123,6 +143,20 @@ export type Intent =
   | { move: 'hammer'; power: number }
   /** She's going for the Crown. */
   | { move: 'grab' }
+  /** The powers' hooks (hooks.ts). */
+  | { move: 'dare'; target: HeroineId; other?: HeroineId }
+  | { move: 'clause'; on: FoeId }
+  | { move: 'offer'; target: HeroineId }
+  /** She says who she wants, and then she takes her. */
+  | { move: 'claim'; target: HeroineId }
+  | { move: 'carry'; target: HeroineId }
+  | { move: 'propose'; target: HeroineId }
+  | { move: 'wed'; target: HeroineId }
+  | { move: 'trade'; target: HeroineId; other: HeroineId }
+  | { move: 'sing'; song: Song }
+  | { move: 'tend'; on: FoeId }
+  | { move: 'hide' }
+  | { move: 'faces' }
 
 export interface Foe extends Body {
   id: FoeId
@@ -147,6 +181,29 @@ export interface Foe extends Body {
   planned: Intent | null
   /** Her door's been kicked in: she only ever gets 1 shield back. */
   bare: boolean
+  power: Power | null
+  /** One of the canon's ninety, and which rank; null for everybody else. */
+  slot: string | null
+  rank: Rank | null
+  /** The Heroine her thread's tied to. */
+  thread: HeroineId | null
+  /** A boss: she has two turns a round, and her question's changed once `phase` is 2. `then` is what she'll do with the second. */
+  boss: { phase: 1 | 2 } | null
+  then: Intent | null
+  /** Weaknesses a clause has locked, and who wrote it. */
+  locked: { kind: Kind; by: FoeId }[]
+  partner: FoeId | null
+  leader: boolean
+  /** Nobody can see what she means to do, and nothing counts. `seen` is the rounds since somebody found her. */
+  hidden: boolean
+  seen: number
+  /** Whose face she has on, and the arm she's holding. A copy's `fake`, which only the rules know. */
+  guise: { who: HeroineId; arm: Arm } | null
+  fake: boolean
+  /** Shields left to take before she puts somebody down. */
+  hoard: number
+  /** Tails, or temper: each makes her hit harder. */
+  stacks: number
 }
 
 export type Move =
@@ -160,6 +217,9 @@ export type Move =
   /** The Crowned Strike, and the party crown. Each is her turn. */
   | { do: 'strike'; target: FoeId }
   | { do: 'party-crown' }
+  /** She signs what's in front of her, or somebody throws the pack a lunch. Neither costs a turn. */
+  | { do: 'sign' }
+  | { do: 'lunch' }
 
 /** What happened, in order: the screen plays these and works nothing out for itself. */
 export type BattleEvent =
@@ -167,7 +227,7 @@ export type BattleEvent =
   /** The Crown arrives, and Focus with it. */
   | { kind: 'crown' }
   | { kind: 'turn'; id: HeroineId; focus: number }
-  | { kind: 'act'; id: HeroineId; do: Exclude<Move['do'], 'crown'>; with?: Kind; skill?: SkillId; sp?: number; focus: number }
+  | { kind: 'act'; id: HeroineId; do: Exclude<Move['do'], 'crown' | 'sign' | 'lunch'>; with?: Kind; skill?: SkillId; sp?: number; focus: number }
   | { kind: 'hit'; id: FoeId; by: HeroineId; amount: number; with: Kind; weak: boolean; broken: boolean; shield: number; /** It counted because she was Soaked. */ soaked?: true; /** It jumped here from somebody else. */ jumped?: true; crit?: true }
   | { kind: 'break'; id: FoeId; by: UnitId; raised: boolean }
   | { kind: 'move'; id: FoeId; intent: Intent }
@@ -204,6 +264,33 @@ export type BattleEvent =
   | { kind: 'ring'; id: HeroineId }
   | { kind: 'focus'; id: HeroineId; by: HeroineId; focus: number }
   | { kind: 'moves'; id: UnitId; to: 'next' | 'last' }
+  /** The hooks, as they catch and as they let go. */
+  | { kind: 'dared'; id: HeroineId; by: FoeId; rounds: number }
+  | { kind: 'answered'; id: HeroineId; by: FoeId }
+  | { kind: 'clause'; id: FoeId; by: FoeId; weak: Kind }
+  | { kind: 'struck'; id: FoeId; weak: Kind[] }
+  | { kind: 'offered'; id: HeroineId; by: FoeId }
+  | { kind: 'signed'; id: HeroineId; by: FoeId }
+  /** The clerk's friend collects, or there's nobody to. */
+  | { kind: 'collects'; id: HeroineId; by: FoeId | null }
+  | { kind: 'taken'; id: HeroineId; by: FoeId; why: 'treasure' | 'ring' }
+  | { kind: 'freed'; id: HeroineId; from: FoeId }
+  | { kind: 'objected'; id: FoeId; by: HeroineId }
+  | { kind: 'shares'; id: FoeId; with: FoeId; amount: number }
+  | { kind: 'chase'; id: HeroineId }
+  | { kind: 'lunch'; foes: FoeId[] }
+  | { kind: 'traded'; ids: [HeroineId, HeroineId] }
+  | { kind: 'untraded'; ids: HeroineId[] }
+  | { kind: 'song'; song: Song | null; by: FoeId }
+  | { kind: 'tended'; id: FoeId; by: FoeId; amount: number }
+  | { kind: 'hides'; id: FoeId }
+  | { kind: 'spotted'; id: FoeId; by: HeroineId }
+  | { kind: 'faces'; ids: FoeId[] }
+  /** That one was a copy. */
+  | { kind: 'gone'; id: FoeId; by: HeroineId }
+  | { kind: 'unmasked'; id: FoeId; by: HeroineId }
+  /** A boss has changed her question. */
+  | { kind: 'changes'; id: FoeId }
   | { kind: 'shown'; id: FoeId; weak: Kind[] }
   | { kind: 'found'; by: HeroineId; id: string }
   /** Every foe who was aiming at a friend now aims at her. */
@@ -239,6 +326,11 @@ export interface Fight {
   first: UnitId[]
   late: UnitId[]
   found: { id: string; count: number }[]
+  /** Who the pack's after this round, and how often it's hit her. `calm` is rounds without a chase. */
+  quarry: { who: HeroineId; hits: number } | null
+  calm: number
+  song: { id: Song; by: FoeId; rounds: number } | null
+  lunch: number
   /** The generator's state. */
   dice: number
   round: number
