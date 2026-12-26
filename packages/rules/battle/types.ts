@@ -228,26 +228,31 @@ export type BattleEvent =
   | { kind: 'crown' }
   | { kind: 'turn'; id: HeroineId; focus: number }
   | { kind: 'act'; id: HeroineId; do: Exclude<Move['do'], 'crown' | 'sign' | 'lunch'>; with?: Kind; skill?: SkillId; sp?: number; focus: number }
-  | { kind: 'hit'; id: FoeId; by: HeroineId; amount: number; with: Kind; weak: boolean; broken: boolean; shield: number; /** It counted because she was Soaked. */ soaked?: true; /** It jumped here from somebody else. */ jumped?: true; crit?: true }
+  /** `hp` is always what's left after it. */
+  | { kind: 'hit'; id: FoeId; by: HeroineId; amount: number; hp: number; with: Kind; weak: boolean; broken: boolean; shield: number; /** It counted because she was Soaked. */ soaked?: true; /** It jumped here from somebody else. */ jumped?: true; crit?: true }
   | { kind: 'break'; id: FoeId; by: UnitId; raised: boolean }
   | { kind: 'move'; id: FoeId; intent: Intent }
-  | { kind: 'hurt'; id: HeroineId; by: FoeId; amount: number; guarded: boolean; /** What her cushion took of it. */ soft?: number }
+  | { kind: 'hurt'; id: HeroineId; by: FoeId; amount: number; hp: number; guarded: boolean; /** What her cushion took of it. */ soft?: number }
   | { kind: 'kneel'; id: HeroineId }
   /** Up again, and how she comes to be. */
-  | { kind: 'stand'; id: HeroineId; by: HeroineId }
+  | { kind: 'stand'; id: HeroineId; by: HeroineId; hp: number }
   /** It should have put her on her knees, and she's still up. */
   | { kind: 'still-up'; id: HeroineId }
   | { kind: 'skip'; id: UnitId; why: 'broken' | 'eating' | 'flustered' | 'smitten' | 'dozing' }
-  | { kind: 'heal'; id: HeroineId; by: HeroineId; amount: number }
+  | { kind: 'heal'; id: HeroineId; by: HeroineId; amount: number; hp: number }
   /** More of a stat, or less when `rounds` is negative: what she has left of it now. */
   | { kind: 'shift'; id: UnitId; by: UnitId; stat: Stat; rounds: number }
   | { kind: 'trouble'; id: UnitId; by: UnitId; is: Trouble; rounds: number }
   /** It didn't take: she's Clean Living, or somebody is for her. */
   | { kind: 'shrugs'; id: UnitId; is: Trouble }
   | { kind: 'cleared'; id: HeroineId; by: HeroineId }
+  /** Blows land on this before her. */
+  | { kind: 'cushioned'; id: HeroineId; by: HeroineId; cushion: number }
   /** A point or more off a shield without a hit. */
   | { kind: 'chip'; id: FoeId; by: HeroineId; shield: number }
-  | { kind: 'spill'; id: FoeId; by: HeroineId; amount: number }
+  /** Not Now, Dear: her big move waits, for this many rounds in all. */
+  | { kind: 'delayed'; id: FoeId; by: HeroineId; rounds: number }
+  | { kind: 'spill'; id: FoeId; by: HeroineId; amount: number; hp: number }
   /** The Crown's light: what it holds now; who you gave it to; who went for it; and who kept it. */
   | { kind: 'light'; light: number }
   | { kind: 'gives'; to: HeroineId; focus: number }
@@ -276,13 +281,13 @@ export type BattleEvent =
   | { kind: 'taken'; id: HeroineId; by: FoeId; why: 'treasure' | 'ring' }
   | { kind: 'freed'; id: HeroineId; from: FoeId }
   | { kind: 'objected'; id: FoeId; by: HeroineId }
-  | { kind: 'shares'; id: FoeId; with: FoeId; amount: number }
+  | { kind: 'shares'; id: FoeId; with: FoeId; amount: number; hp: number }
   | { kind: 'chase'; id: HeroineId }
   | { kind: 'lunch'; foes: FoeId[] }
   | { kind: 'traded'; ids: [HeroineId, HeroineId] }
   | { kind: 'untraded'; ids: HeroineId[] }
   | { kind: 'song'; song: Song | null; by: FoeId }
-  | { kind: 'tended'; id: FoeId; by: FoeId; amount: number }
+  | { kind: 'tended'; id: FoeId; by: FoeId; amount: number; hp: number }
   | { kind: 'hides'; id: FoeId }
   | { kind: 'spotted'; id: FoeId; by: HeroineId }
   | { kind: 'faces'; ids: FoeId[] }
@@ -302,7 +307,7 @@ export type BattleEvent =
   /** The eel isn't on anybody's side: it took a point off one of hers. */
   | { kind: 'zapped'; id: FoeId; shield: number }
   /** Your guest's towel, at the end of a round. */
-  | { kind: 'towel'; id: FoeId; amount: number; left: number }
+  | { kind: 'towel'; id: FoeId; amount: number; hp: number; left: number }
   | { kind: 'beaten'; id: FoeId; by: HeroineId }
   | { kind: 'over'; won: boolean }
 

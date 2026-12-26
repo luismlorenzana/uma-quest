@@ -1,11 +1,13 @@
 // Her own street: the set of the first fight, on uma-stage's look path. Built in code at the figures' pixel scale until the
 // kingdoms' kits land: a pub with its door off, houses, a lane out to the hills and the castle nobody's taken back yet.
 import {
-  BoxGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, NearestFilter, PlaneGeometry, PointLight,
+  BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, NearestFilter, PlaneGeometry, PointLight,
   RepeatWrapping, SRGBColorSpace, type Material, type Object3D, type Texture,
 } from 'three'
-import type { SceneLight } from '@luismlorenzana/uma-stage/look'
-import { TEXELS } from './figures'
+import { batchStatic, type SceneLight } from '@luismlorenzana/uma-stage/look'
+
+/** Texels a metre, for everything built here. */
+const TEXELS = 38
 
 type G = CanvasRenderingContext2D
 export const seeded = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
@@ -133,6 +135,7 @@ export function house(o: Front & { x: number; z: number; depth?: number; roof: s
 
 export function barrel(x: number, z: number, h = 0.95): Mesh {
   const staves = drawn(48, 32, (g) => { for (let i = 0; i < 48; i += 6) { g.fillStyle = i % 12 ? '#8f6038' : '#7d5230'; g.fillRect(i, 0, 6, 32); g.fillStyle = 'rgba(25,8,5,.5)'; g.fillRect(i, 0, 1, 32) } g.fillStyle = '#4d4a50'; g.fillRect(0, 5, 48, 3); g.fillRect(0, 24, 48, 3); g.fillStyle = '#8d8a94'; g.fillRect(0, 5, 48, 1); g.fillRect(0, 24, 48, 1) })
+  staves.name = 'staves'
   const m = new Mesh(new CylinderGeometry(0.34, 0.34, h, 12), [flat(staves), flat(null, '#9a6b40'), flat(null, '#6b4526')])
   m.position.set(x, h / 2, z); m.castShadow = m.receiveShadow = true
   return m
@@ -146,15 +149,25 @@ export function lamp(x: number, z: number, lights: PointLight[] | null): Group {
   g.position.set(x, 0, z)
   return g
 }
-export function bunting(from: readonly [number, number, number], to: readonly [number, number, number]): Group {
-  const g = new Group(), n = 13, colours = ['#c23a46', '#e8b545', '#3f6fb0', '#4b8f58', '#efe2c4']
-  const materials = colours.map((c) => new MeshStandardMaterial({ map: drawn(12, 14, (x) => { x.clearRect(0, 0, 12, 14); x.fillStyle = c; for (let i = 0; i < 14; i++) { const w = Math.round(12 * (1 - i / 14)); x.fillRect((12 - w) / 2, i, w, 1) } }), alphaTest: 0.5, side: DoubleSide, roughness: 1 }))
-  for (let i = 0; i < n; i++) {
-    const t = i / (n - 1), flag = new Mesh(new PlaneGeometry(0.34, 0.4), materials[i % 5])
-    flag.position.set(from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t - Math.sin(t * Math.PI) * 0.75, from[2] + (to[2] - from[2]) * t)
-    flag.castShadow = true; flag.userData['sway'] = i
-    g.add(flag)
+/** Strings of flags, each turning on its own. One mesh a colour, however many strings there are. */
+export function bunting(...strings: readonly (readonly [from: readonly [number, number, number], to: readonly [number, number, number]])[]): Group {
+  const g = new Group(), n = 13, flags = strings.flatMap(([from, to]) => Array.from({ length: n }, (_, i) => { const t = i / (n - 1); return { x: from[0] + (to[0] - from[0]) * t, y: from[1] + (to[1] - from[1]) * t - Math.sin(t * Math.PI) * 0.75, z: from[2] + (to[2] - from[2]) * t, i } }))
+  const all = ['#c23a46', '#e8b545', '#3f6fb0', '#4b8f58', '#efe2c4'].map((colour, c) => {
+    const mine = flags.filter((f) => f.i % 5 === c), shape = new BufferGeometry(), at = new BufferAttribute(new Float32Array(mine.length * 9), 3), facing = new BufferAttribute(new Float32Array(mine.length * 9), 3)
+    for (let k = 0; k < mine.length * 3; k++) facing.setXYZ(k, 0, 0, 1)
+    shape.setAttribute('position', at); shape.setAttribute('normal', facing)
+    const mesh = new Mesh(shape, flat(null, colour, { side: DoubleSide, roughness: 1 }))
+    mesh.frustumCulled = false
+    g.add(mesh)
+    return { mine, at }
+  })
+  g.userData['sways'] = (t: number) => {
+    for (const { mine, at } of all) {
+      mine.forEach(({ x, y, z, i }, k) => { const turn = 0.35 * Math.sin(t * 1.7 + i * 0.8), c = Math.cos(turn) * 0.17, s = Math.sin(turn) * 0.17; at.setXYZ(k * 3, x - c, y + 0.2, z + s); at.setXYZ(k * 3 + 1, x, y - 0.2, z); at.setXYZ(k * 3 + 2, x + c, y + 0.2, z - s) })
+      at.needsUpdate = true
+    }
   }
+  ;(g.userData['sways'] as (t: number) => void)(0)
   return g
 }
 
@@ -176,7 +189,42 @@ export function distance(castle = true, tint = '#ffffff'): Group {
   return g
 }
 
-/** A place to fight in: what's there, and what in it moves. */
+/** One material for everything that looks the same. A barrel's staves are the same staves on every barrel. */
+const sameAs = (m: MeshStandardMaterial): string => [m.color.getHex(), m.roughness, m.metalness, m.emissive.getHex(), m.emissiveIntensity, m.alphaTest, m.side, m.map?.name || m.map?.uuid, m.emissiveMap?.uuid].join('|')
+/** Everything that never moves, drawn a material at a time instead of a barrel at a time: a phone has a budget for how many things it
+ * draws. `moving` is what's left as it is. */
+export function settles(root: Group, moving: readonly Object3D[]): void {
+  for (const o of moving) o.userData['batch'] = false
+  const kept = new Map<string, MeshStandardMaterial>(), still: Mesh[] = [], moves = (o: Object3D | null): boolean => !!o && (o.userData['batch'] === false || moves(o.parent))
+  root.traverse((o) => { if ((o as Mesh).isMesh && !moves(o)) still.push(o as Mesh) })
+  const one = (m: Material): Material => {
+    if (!(m instanceof MeshStandardMaterial)) return m
+    const key = sameAs(m), had = kept.get(key)
+    if (!had) kept.set(key, m)
+    else if (had !== m) { if (m.map !== had.map) m.map?.dispose(); m.dispose() }
+    return had ?? m
+  }
+  for (const mesh of still) {
+    if (!Array.isArray(mesh.material)) { mesh.material = one(mesh.material); mesh.userData['static'] = true; continue }
+    // A box or a barrel with a material a side becomes a mesh a material.
+    const whole = mesh.geometry.toNonIndexed(), sides = mesh.material
+    for (const { start, count, materialIndex = 0 } of mesh.geometry.groups) {
+      const part = new BufferGeometry()
+      for (const name of ['position', 'normal', 'uv']) { const from = whole.getAttribute(name); part.setAttribute(name, new BufferAttribute((from.array as Float32Array).slice(start * from.itemSize, (start + count) * from.itemSize), from.itemSize)) }
+      const side = new Mesh(part, one(sides[materialIndex]!))
+      side.position.copy(mesh.position); side.quaternion.copy(mesh.quaternion); side.scale.copy(mesh.scale)
+      side.castShadow = mesh.castShadow; side.receiveShadow = mesh.receiveShadow; side.userData['static'] = true
+      mesh.parent!.add(side)
+    }
+    mesh.removeFromParent(); mesh.geometry.dispose(); whole.dispose()
+  }
+  batchStatic(root)
+}
+
+/** One thing made of several, drawn a material at a time. It moves as one from here on. */
+export function whole<T extends Object3D>(thing: T): T { thing.traverse((o) => { if ((o as Mesh).isMesh) o.userData['static'] = true }); batchStatic(thing); return thing }
+
+/** A place to fight in: what's there, and what in it moves. A flag either turns, or `sways` by itself. */
 export interface FightSet { root: Group; light: SceneLight; /** Each lamp and how bright it is before it flickers. */ lamps: { light: PointLight; steady: number }[]; flags: Object3D[]; sign: Object3D | null }
 /** Where the pub's trough stands. */
 export const TROUGH_AT = [-6.0, 0.3, -2.35] as const
@@ -206,8 +254,8 @@ export function buildStreet(): FightSet {
   const board = box(1.05, 0.8, 0.08, flat(drawn(40, 30, (g) => { g.fillStyle = '#4b2a22'; g.fillRect(0, 0, 40, 30); g.strokeStyle = '#e0b355'; g.strokeRect(1.5, 1.5, 37, 27); g.fillStyle = '#f0c25a'; g.fillRect(12, 9, 13, 15); g.fillStyle = '#fff4dc'; g.fillRect(10, 6, 17, 5); g.fillStyle = '#f0c25a'; g.fillRect(26, 12, 4, 2); g.fillRect(28, 12, 2, 8); g.fillRect(26, 18, 4, 2) })), 0, -0.55, 0)
   sign.add(board); sign.position.set(-6.9, 3.35, -3.6)
   root.add(sign, box(0.09, 0.09, 0.9, flat(null, '#2f2a35'), -6.9, 3.4, -3.95))
-  const line = bunting([-8.4, 4.8, -2.2], [-0.2, 4.7, -3.4]), other = bunting([-0.2, 4.7, -3.4], [6.6, 4.9, -2.4])
-  root.add(line, other)
+  const flags = bunting([[-8.4, 4.8, -2.2], [-0.2, 4.7, -3.4]], [[-0.2, 4.7, -3.4], [6.6, 4.9, -2.4]])
+  root.add(flags)
   // Something close to the lens on either side, for the focus to soften.
   const near = new Group()
   near.add(barrel(8.0, 5.6, 1.1), barrel(-8.2, 6.0, 1.0))
@@ -216,7 +264,8 @@ export function buildStreet(): FightSet {
   root.add(near, distance())
   const hearth = new PointLight('#ff9a4a', 4, 5, 1.8)
   hearth.position.set(-3.65, 1.3, -3.6); root.add(hearth); lights.push(hearth)
-  return { root, light: EVENING, lamps: lights.map((light) => ({ light, steady: light === hearth ? 4 : 1.6 })), flags: [...line.children, ...other.children], sign }
+  settles(root, [flags, sign])
+  return { root, light: EVENING, lamps: lights.map((light) => ({ light, steady: light === hearth ? 4 : 1.6 })), flags: [flags], sign }
 }
 
 /** Late sun over your left shoulder, a cool sky in the shadows. */

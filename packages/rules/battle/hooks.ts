@@ -117,7 +117,7 @@ export function hooks(s: Fight, f: Foe, now: Intent): boolean {
       if (!friend || !up(friend) || s.song?.id === 'nothing-heals') return true
       const amount = Math.min(friend.maxHp - friend.hp, Math.round(friend.maxHp * HOOK.tend))
       friend.hp += amount
-      say(s, { kind: 'tended', id: friend.id, by: f.id, amount })
+      say(s, { kind: 'tended', id: friend.id, by: f.id, amount, hp: friend.hp })
       return true
     }
     case 'hide': f.hidden = true; say(s, { kind: 'hides', id: f.id }); return true

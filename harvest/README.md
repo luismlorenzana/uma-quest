@@ -8,7 +8,7 @@ against the spec and the canon, and deletes its folder. `harvest/` is empty by l
 
 | Folder | What it is | Who takes it |
 |---|---|---|
-| [`rpg/`](rpg/README.md) | The fight, the road, the town and the dungeon, on the HD-2D stage | [#84](https://github.com/luismlorenzana/uma-quest/issues/84), then [#86](https://github.com/luismlorenzana/uma-quest/issues/86) |
+| [`rpg/`](rpg/README.md) | The road, the town and the dungeon, on the HD-2D stage. The fight's in the app | [#86](https://github.com/luismlorenzana/uma-quest/issues/86) |
 
 The game's entry, its words, its icon and its sign-in config are in `apps/web` now, with
 [#80](https://github.com/luismlorenzana/uma-quest/issues/80).

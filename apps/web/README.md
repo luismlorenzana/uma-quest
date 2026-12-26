@@ -8,7 +8,8 @@ uma-kit's shell with this game's look, words and parts. `pnpm --filter web dev` 
 | `src/settings.ts` | The game's words, and its parts in order: the title's picture, Life, the battle, pictures drawn by code |
 | `src/look.css` | What Quest adds to uma-engine's Quest theme: the title's lettering ([the look](../../docs/look.md)) |
 | `src/title/` | The picture behind the title and a new game. `scripts/title-picture.mjs` draws it |
-| `src/battle/extension.tsx` | Where the battle plugs in, once it's there |
+| `src/battle/` | The fight, and how a story opens it ([its README](src/battle/README.md)). Its rules load as the game opens, and stay out of the first load |
+| `scripts/check-words.mjs`, `scripts/check-feel.mjs` | uma-platform's [one feel](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ux.md), held: every word a player could see, and every screen in a real Chrome, the fights included. They run with `lint` and `build` |
 | `src/Game.tsx` | The shell, dressed |
 | `src/firebase.ts`, `.env.production` | Sign-in. The values are the web app's public ones |
 | `public/icons/` | The app's icon, exported by `scripts/make-icons.mjs` from its private master |

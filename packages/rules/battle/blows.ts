@@ -50,7 +50,7 @@ export function heals(s: Fight, by: Heroine, her: Heroine, part: number): void {
   if (!up(her)) return
   const amount = s.song?.id === 'nothing-heals' ? 0 : Math.min(her.maxHp - her.hp, Math.round(her.maxHp * part * (1 + by.love) * (by.habits.includes('clean-hands') ? 1.15 : 1)))
   her.hp += amount
-  say(s, { kind: 'heal', id: her.id, by: by.id, amount })
+  say(s, { kind: 'heal', id: her.id, by: by.id, amount, hp: her.hp })
   if (by.gift === 'warm-hands') clears(s, by, her, false)
 }
 
@@ -116,7 +116,7 @@ export function hurt(s: Fight, f: Foe, meant: Heroine, b: Strike): void {
   if (stays && !s.nobody) her.had.stubborn = true
   rings(s, her, RING.hurt + Math.round((RING.share * Math.min(her.hp, amount - soft)) / her.maxHp))
   her.hp = stays ? 1 : Math.max(0, after)
-  say(s, { kind: 'hurt', id: her.id, by: f.id, amount, guarded: her.guard, ...(soft && { soft }) })
+  say(s, { kind: 'hurt', id: her.id, by: f.id, amount, hp: her.hp, guarded: her.guard, ...(soft && { soft }) })
   if (stays) say(s, { kind: 'still-up', id: her.id })
   if (!up(her)) return kneels(s, f, her)
   if (her.riposte) { her.riposte = false; hit(s, her, f, her.arm, 1.6) }
@@ -126,7 +126,7 @@ function kneels(s: Fight, f: Foe, her: Heroine): void {
   Object.assign(her, { focus: 0, ready: false, guard: false, might: 0, ward: 0, haste: 0, dares: 0, is: {}, fancies: null, dared: null, offer: null, signed: null, cushion: 0, mends: 0, holds: 0, showing: 0, edge: null, riposte: false, heat: false, covers: false, dodges: false, extra: 0, next: {} })
   say(s, { kind: 'kneel', id: her.id })
   const spare = !s.spare ? undefined : s.heroines.find((h) => up(h) && h.habits.includes('keeps-a-spare'))
-  if (spare) { s.spare = false; her.hp = Math.round(her.maxHp * 0.1); return say(s, { kind: 'stand', id: her.id, by: spare.id }) }
+  if (spare) { s.spare = false; her.hp = Math.round(her.maxHp * 0.1); return say(s, { kind: 'stand', id: her.id, by: spare.id, hp: her.hp }) }
   // Whoever was after her looks for somebody else.
   for (const other of s.foes) if (other !== f || other.then) aims(s, other, her.id, undefined, her.id)
   if (!s.heroines.some(up)) finish(s, false)
@@ -176,8 +176,8 @@ export function hit(s: Fight, her: Heroine, foe: Foe, kind: Kind, power: number,
   const had = foe.shield, first = weak && had > 0 && her.gift === 'heavy-hand' && !her.had.heavy
   if (first) her.had.heavy = true
   foe.shield = Math.max(0, had - (heavy ? 3 : how.chip ?? (weak ? (first ? 2 : 1) : 0)))
-  say(s, { kind: 'hit', id: foe.id, by: her.id, amount, with: kind, weak, broken, shield: foe.shield, ...(wet && { soaked: true as const }), ...(how.jumped && { jumped: true as const }), ...(crit && { crit: true as const }) })
-  if (partner) { partner.hp = Math.max(0, partner.hp - shared); say(s, { kind: 'shares', id: partner.id, with: foe.id, amount: shared }) }
+  say(s, { kind: 'hit', id: foe.id, by: her.id, amount, hp: foe.hp, with: kind, weak, broken, shield: foe.shield, ...(wet && { soaked: true as const }), ...(how.jumped && { jumped: true as const }), ...(crit && { crit: true as const }) })
+  if (partner) { partner.hp = Math.max(0, partner.hp - shared); say(s, { kind: 'shares', id: partner.id, with: foe.id, amount: shared, hp: partner.hp }) }
   if (crit && her.gift === 'show-off') rings(s, her, RING.crit)
   slips(s, foe, had - foe.shield)
   if (weak) objects(s, her, foe)
@@ -186,7 +186,7 @@ export function hit(s: Fight, her: Heroine, foe: Foe, kind: Kind, power: number,
   if (!up(foe)) {
     beaten(s, her, foe)
     const next = her.gift === 'follow-through' && spill > 0 && standingFoes(s)[0]
-    if (next) { next.hp = Math.max(0, next.hp - spill); say(s, { kind: 'spill', id: next.id, by: her.id, amount: spill }); if (!up(next)) beaten(s, her, next) }
+    if (next) { next.hp = Math.max(0, next.hp - spill); say(s, { kind: 'spill', id: next.id, by: her.id, amount: spill, hp: next.hp }); if (!up(next)) beaten(s, her, next) }
   }
   if (partner && !up(partner)) beaten(s, her, partner)
   // Lightning goes looking for everybody else who's wet.

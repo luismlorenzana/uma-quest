@@ -539,7 +539,7 @@ describe('the narrator', () => {
     const broke = step(turn(foes(s, { shield: 1, weak: ['axe'], hp: 9e5 }), W), swing(W))
     expect(cueOf(broke)).toEqual({ line: 'break', who: W, whom: 'hand-1' })
     expect(cueOf(step(turn(foes(s, { broken: 2, shield: 0, hp: 9e5 }), W), swing(W, 3)))).toEqual({ line: 'big-turn', who: W, whom: 'hand-1' })
-    expect(cueOf({ events: [{ kind: 'kneel', id: M }, { kind: 'hurt', id: M, by: 'hand-1', amount: 9, guarded: false }] })).toEqual({ line: 'kneel', who: M })
+    expect(cueOf({ events: [{ kind: 'kneel', id: M }, { kind: 'hurt', id: M, by: 'hand-1', amount: 9, hp: 0, guarded: false }] })).toEqual({ line: 'kneel', who: M })
     expect(cueOf({ events: [{ kind: 'turn', id: W, focus: 1 }] })).toBeNull()
   })
   test('and none at all once the Dimmed arrive, or at a crowning', () => {
