@@ -11,14 +11,9 @@ export const ICONS = {
   'uma-quest-v1-maskable-512.png': 512,
 }
 
-export const LEGACY_ICONS = {
-  'uma-quest-v1-64.png': 'icon-64.png',
-  'uma-quest-v1-touch-180.png': 'apple-touch-icon.png',
-  'uma-quest-v1-192.png': 'icon-192.png',
-  'uma-quest-v1-512.png': 'icon-512.png',
-}
-
-const out = fileURLToPath(new URL('../apps/web/public/icons/', import.meta.url))
+/** Where the icons live. They move into the web app with the new game's scaffold (harvest/next/README.md). */
+export const ICONS_DIR = new URL('../harvest/next/icons/', import.meta.url)
+const out = fileURLToPath(ICONS_DIR)
 const MASKABLE_ICON = 'uma-quest-v1-maskable-512.png'
 const MASKABLE_PADDING = 38
 
@@ -43,12 +38,10 @@ async function renderIcons(source) {
     if (padding) image.extend({ top: padding, right: padding, bottom: padding, left: padding, extendWith: 'copy' })
     const bytes = await image.png({ compressionLevel: 9 }).toBuffer()
     await writeFile(join(out, name), bytes)
-    const legacy = LEGACY_ICONS[name]
-    if (legacy) await writeFile(join(out, legacy), bytes)
   }
 }
 
 if (process.argv[1] && await realpath(process.argv[1]) === await realpath(fileURLToPath(import.meta.url))) {
   await renderIcons(process.argv[2])
-  console.log('Exported the Uma Quest icons and their legacy aliases.')
+  console.log('Exported the Uma Quest icons.')
 }

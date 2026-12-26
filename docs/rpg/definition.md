@@ -1,13 +1,15 @@
 # Uma Quest's RPG · the definition
 
-> **Status: milestone 1, 21 December 2026. A proposal for the owner to react to; nothing here is built.** This is track 7
-> of [the rebuild](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md). The visual page,
-> with a battle you can play, is [definition.html](definition.html). Every number is a starting point. Calls are QR1–QR40,
-> at the end.
+> **The battle spec of the new Uma Quest,** accepted by the owner on 25 December 2026. The packets build from it: the rules
+> ([#83](https://github.com/luismlorenzana/uma-quest/issues/83)), the screen ([#84](https://github.com/luismlorenzana/uma-quest/issues/84)),
+> the ten powers ([#85](https://github.com/luismlorenzana/uma-quest/issues/85)), the road ([#86](https://github.com/luismlorenzana/uma-quest/issues/86))
+> and the siege ([#87](https://github.com/luismlorenzana/uma-quest/issues/87)). What's built so far is in [How it's built](#how-its-built).
+> Every number is a starting point. The visual page, with a battle you can play, is [definition.html](definition.html).
 
 > **This page is the game's rules.** Elarion, the five kingdoms, the ten powers and the women are Quest's own canon in
-> the private uma-canon workspace: `games/quest/index.md`, `homes.md`, `peoples.md`, `foes.md` and `power.md`. Where the
-> two meet, the canon wins.
+> the private uma-canon workspace: `games/quest/index.md`, `homes.md`, `peoples.md`, `foes.md`, `power.md` and `battle.md`, and
+> `pages/combat.md`. Where the two meet, the canon wins. **One thing still to write in, with #83:** in the canon the player
+> chooses who the Crown gives Focus to, and the foes go for the Crown (`games/quest/power.md`, `games/quest/player.md`).
 
 <!-- visual: play -->
 
@@ -42,7 +44,7 @@ What we take, what we change, and why. Where a rule of theirs isn't confirmed by
 | **Turn order on screen** | You Break a foe *before* she acts, so timing is a skill and not luck | **Whole:** this round and the next |
 | **Path actions** | Townsfolk become a puzzle with prizes, and each traveler does it her own way | **Kept and joined to the castles.** Each has a proper way and a cheeky way |
 | **Second jobs** | The same eight people make many different parties | **Kept:** five sashes, one woman each |
-| **Latent powers** (the second game) | One moment that's only hers | **Kept,** as her Flourish. It replaces Concord's Limit Break |
+| **Latent powers** (the second game) | One moment that's only hers | **Kept,** as her Flourish |
 | **Eight fighters in two rows** (Octopath 0 and the phone game) | Swapping partners is a choice every turn | **Only when two sister fives fight side by side,** ten in all |
 | **Bosses that change the rules** | Locked weaknesses, guards, a second act | **Whole,** and every trick has a silly reason |
 | **Random fights** | Critics found the first game grindy, and these are the grind | **Dropped:** foes stand on the road, and you see them |
@@ -60,8 +62,7 @@ Other games worth stealing from:
 
 ## The first ten minutes
 
-The live game's first fight is one foe with 12 HP against five women. Four Strikes win it before she's moved. This one can be
-lost, and it's won with the game's own trick. The bar is [the program's](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md#the-first-ten-minutes).
+The first fight can be lost, and it's won with the game's own trick. The bar is [the roadmap's](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md#the-first-ten-minutes).
 
 | Minute | What happens | Whose |
 |---|---|---|
@@ -220,7 +221,7 @@ somebody on her, or the barkeep has told you.
 
 ## Dungeons
 
-- **Three floors, fifteen minutes,** about a room a minute. Concord's five-floor generator stays for free dungeons.
+- **Three floors, fifteen minutes,** about a room a minute.
 - **One trick each,** taught on the first floor, twisted on the second and used by the boss on the third. A brewery where
   the floor's wet. A vault where every door wants a signature. A ballroom where the statues follow you if you're alone.
 - **HP and SP carry over** between fights. One button, **Patch up,** spends the Healer's SP and then your food to get
@@ -263,7 +264,9 @@ siege.
 - Hold the gate for five to seven rounds, against waves of up to eight.
 - Everyone you invited on that road can stand on the wall. Each guest does one thing a round.
 - **Losing is allowed.** You can try again, or let the gate go and win it back in a short fight. The story goes on either way.
-  The live edition's rules have this already, but no chapter in its book reaches them.
+- **How a hold works:** a foe can mean her blow for the gate instead of a woman, and shows it like any other. A Heroine can
+  guard the gate as she'd guard herself. It has its own HP: at zero the wall's lost, and if it's standing when the last round
+  ends, you've held.
 
 **The crowning.** The five each swear in one line. The jokes stop, and the joke-teller stops too. Then the castle's yours:
 
@@ -309,9 +312,8 @@ Five Heroines on the right, up to eight foes on the left. The road's own light, 
 | On an attack | One more hit for each. Four hits take four shields |
 | On a skill | 1.9, 2.8 or 3.7 times as strong, or a longer effect |
 
-**Why each Heroine has her own bar.** The live game's pool of three is shared, and so is the Farm's. Your own bar makes
-five small stories: who's loaded, who's empty, who's been waiting since round one. It's also the clearest line between the
-two games.
+**Why each Heroine has her own bar.** It makes five small stories: who's loaded, who's empty, who's been waiting since round
+one.
 
 **Does saving pay?** Simple bots played a small version of these fights 500 times each:
 
@@ -389,7 +391,7 @@ Each kingdom's academy teaches one Way to anyone, and gives **one sash** for it.
 - A sash gives her that Way's skills, path action and Habits, and one more kind of hit. She keeps what she's learned.
 - **One sash, one woman, and never her own Way.** With one of each Way in the party, there are 44 ways to deal the five.
   Change them at any inn or campfire.
-- This is the choice the slice is built around: the Healer who hits hard, or the Warrior who can stand her up?
+- This is the choice the first road is built around: the Healer who hits hard, or the Warrior who can stand her up?
 
 ### Big moves: the Flourish and the party crown
 
@@ -400,15 +402,13 @@ Each kingdom's academy teaches one Way to anyone, and gives **one sash** for it.
 | **The Crowned Strike** | A Heroine who loves you | Once a battle, 3 Focus, enough Vow | Below, in [bonds](#bonds-in-battle) |
 | **The party crown** | A crowned five | Once a road | All five at once, one hit of every kind they have |
 
-Concord's Limit Break is dropped: its bar, its cut-in and its place are the Flourish's now.
-
 ## Two hundred women, one sheet each
 
 <!-- visual: sheet -->
 
 | Part of her sheet | How many | Where it comes from | What it changes |
 |---|---|---|---|
-| **Way** | 5 | Her fighting style. The game owns it (QN7) | Her skills and her path action |
+| **Way** | 5 | Her fighting style. The game owns it | Her skills and her path action |
 | **Arm** and **art** | 5 × 5 | Her weapon and her colours | Which foes she Breaks |
 | **Gift** | 25 | Her character, picked from a list | The one thing people remember about her |
 | **Manner** | 6 | Her temperament, the same in every world | Who falls for her in town, how she fights, what she shouts |
@@ -487,7 +487,7 @@ fight on it.
 Every boss asks **one question**, shows it early, and has a joke for a reason. Three rules for all of them: she acts twice a
 round, she never stops you from playing for a whole round, and at half health the question changes once.
 
-| Boss, from the slice | |
+| Boss, on the first road | |
 |---|---|
 | **Who** | *The Bridge and the Small Print:* a Horde Champion holding a toll bridge, and the Covenant Clerk who does her paperwork |
 | **The question** | The clerk's clauses lock the Champion's weaknesses. ("Clause four: the undersigned is not weak to swords.") Who do you Break first? |
@@ -503,7 +503,7 @@ first half of the fight as you: the Crownbearer, whom nobody has ever seen.
 
 ## Bonds in battle
 
-The Life track owns what a bond is. This is what it does here, on the canon's four perks (`games/quest/power.md`, under Vow).
+[Life's definition](https://github.com/luismlorenzana/uma-platform/blob/main/docs/life/definition.md) owns what a bond is. This is what it does here, on the canon's four perks (`games/quest/power.md`, under Vow).
 
 | Tier | Perk | In battle | Lit while Vow is |
 |---|---|---|---|
@@ -611,10 +611,10 @@ Made for 844 × 390 and 667 × 375, both thumbs, notch on either side.
 
 ### The moments that need a sound
 
-> **Set aside for now** (the owner, 21 December 2026): no music or sound yet, so everything has to read without it. What follows is
-> the plan for when it comes back.
+> **Parked** ([uma-platform #253](https://github.com/luismlorenzana/uma-platform/issues/253)): the game ships silent, and every moment
+> has to read without sound. What follows is the plan for when it comes back.
 
-The engine plays them and Stand-in Art makes them. "First" means the slice needs it. Where a moment is the same as the Farm's,
+uma-engine plays them and `uma-stand-in-art/sound` makes them. "First" means the first road needs it. Where a moment is the same as the Farm's,
 it has the same name.
 
 - **One set of notes.** Every chime is from G major pentatonic, and fight music is in E minor, which shares those five notes. So
@@ -672,69 +672,56 @@ it has the same name.
 **If only twelve can be first,** the first fight needs these: `music.street`, `music.fight`, `turn.confirm`, `focus.1` to `focus.3` (one
 sound at three pitches), `hit.dull`, `hit.weak`, `shield.chip`, `foe.windup`, `foe.blow`, `break`, `crown.ring` and `music.won`.
 
-## What we keep, and what we drop
+## What it keeps, and what it leaves out
 
-| From | Keep | Drop | Why |
-|---|---|---|---|
-| **The live edition** (Elarion) | Shields, Breaks and weaknesses. Foes that show what they'll do. Guarding a place for some rounds. Losing a defence and going on. The Vow perks' order. Pure rules that replay | The shared pool of three Focus. Three weapon kinds. One hit per turn in any order. Districts and castles as menus. Provisions, projects and companies (built, and never reached in the live book) | Too small to make a choice hard: today's toughest foe has 22 HP and one shield. Guests, cracks and Laws do the companies' job, with faces |
-| **Concord** (the older game) | The five Ways. Ten kinds of hit. SP that carries between fights. Visible bosses, waystones as campfires, chests. The dungeon generator and rooms, for free dungeons. Frozen fights that replay | Its engine (21 versions deep). Eight classes, ranks and 50-level ladders. Random fights and the danger meter. Limit Breaks. Casting heals from a menu (Patch up does it). One level for each traveler. Weapon grades by material | Built for a game about repeating dungeons. Here a road is played once, and 200 women need one sheet each |
-| **The canon** | The Crownbearer who never fights. Four perks, Vow, the Crowned Strike. Nobody dies. The ten powers and their ranks. No clock. The narrator's voice. Everyone an adult, nothing explicit | Nothing | |
-| **Octopath** | Everything in the first table | Random fights, chapters all one shape | |
+| From | Kept | Left out |
+|---|---|---|
+| **The canon** | The Crownbearer who never fights. Four perks, Vow, the Crowned Strike. Nobody dies. The ten powers and their ranks. No clock. The narrator's voice. Everyone an adult, nothing explicit | Nothing |
+| **Octopath** | Everything in the first table | Random fights, chapters all one shape |
+| **Other RPGs** | Foes that show what they'll do | Limit Breaks, a class for each woman, ranks and 50-level ladders, a level for each traveler, random dungeons to repeat, healing from a menu (Patch up does it) |
 
 **Not the Farm's fight.** A weakness there gives you another move; here it breaks a shield. There, elements come in pairs and
-each woman has one. Here there are ten kinds, and every foe hides a different few. There, one round in any order with a shared
-pool; here, a line you can read and five bars.
-
-**One change to the canon's words.** The [combat page](http://127.0.0.1:4328/#/combat) says Quest shares a pool of three Focus and has
-three weapon kinds. If the owner agrees with this page, the main session updates it once the slice plays.
+each woman has one. Here there are ten kinds, and every foe hides a different few.
 
 ## How it's built
 
 | Piece | Where | Notes |
 |---|---|---|
-| **Battle rules** | `packages/domain/src/battle` | Written new and small: a frozen setup, a seed and a list of commands. `prepare`, `step` and `result` as in [the contracts](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/contracts.md). Tests replay whole fights, and the bots above become a balance test |
-| **Roads, towns, path actions** | The same folder, as data and pure rules | A town is a list of people: what they hold, their type, what they can't stand |
-| **Screens** | `apps/web/src/rpg` | On the stage, loaded on demand at `/next/rpg` |
-| **Copied from Concord** | Walking and pathfinding, the room and dungeon generator, seeded random | With their tests |
+| **The rules** | [`packages/rules/battle`](https://github.com/luismlorenzana/uma-quest/blob/main/packages/rules/README.md) | A frozen setup, a seed and a list of commands: `prepare`, `step` and `result`. Tests replay whole fights, and bots check the balance. Its README says what's built and what isn't, section by section |
+| **The road, the town and the dungeon** | The same package, as data and pure rules | A town is a list of people: what they hold, their type, what they can't stand |
+| **The screens** | [`harvest/rpg`](https://github.com/luismlorenzana/uma-quest/blob/main/harvest/rpg/README.md) | Waiting for their packets ([#84](https://github.com/luismlorenzana/uma-quest/issues/84), [#86](https://github.com/luismlorenzana/uma-quest/issues/86)). Not in the game yet |
 
-**What this needs from the other tracks:**
+**What it needs from the shared libraries:**
 
-| Track | What |
+| From | What |
 |---|---|
-| **Engine** | The `/next` shell, saves and packs. Sounds by name, loaded before a fight opens, and music in layers. The slice keeps its own small state until then |
+| **The shell, saves and packs** | A story scene opens a fight and hears how it went. A fight is plain data, so a save holds one |
 | **Life** | `BondView` in, `barSpent` and `moments` out. The four perks' names on her page |
-| **Stand-in story** | Townsfolk (two or three lines for each action), barks by Manner, narrator lines, ten powers' losing scenes. The slice's own I write myself |
-| **Stand-in art** | Five Heroines in battle poses, an orc, a clerk, eight townsfolk. Simple shapes until then |
+| **The story** | Townsfolk (two or three lines for each action), barks by Manner, narrator lines, ten powers' losing scenes. The golden stories stand in until they're written |
+| **The art** | Five Heroines in battle poses, an orc, a clerk, eight townsfolk. Simple shapes until then |
 
-## Milestone 2: the slice
+## The first road
 
-> **Built so far, 21 December 2026:** the first fight, the Toll Road through to the third fight, the town by the bridge, and the
-> brewery under it, down to the door of the boss. Real rules (`packages/domain/src/battle`) and screens (`apps/web/src/rpg`). To
-> play it: start `quest-web` and open http://localhost:5184/src/rpg/dev/. Add `?start=road`, `?start=gate`, `?start=town`,
-> `?start=cellar` or `?start=eel` to begin further in, or `?battle=opening` for the first fight as a story scene opens it. It moves
-> to `/next/rpg` when the engine session opens that route here. The boss comes next, and the three cracks change her. The road's
-> talker is still to come.
+About twenty-five minutes, on stand-in art, with the first released party's five. Names load from the private pack and never go
+in git.
 
-About twenty-five minutes at `/next/rpg`, on stand-in art, with the first released party's five. Names load from the private
-pack and never go in git.
+| Part | What's in it | Built |
+|---|---|---|
+| **Her own street** | The first fight, whole, for whichever of the five you start with | Yes |
+| **The Toll Road** | Three screens, four groups of foes (the second and third lessons first), one talker, one hidden path, one bad idea | Two groups of foes, the hidden chest, the bad idea and the campfire. Not the talker |
+| **One small town** | Eight people, all five path actions both ways, Scandal, an inn, a shop. Three cracks | Yes |
+| **The dungeon** | A brewery under the bridge: two floors, one trick (wet floors, and what lightning does to them), a campfire | Yes |
+| **The boss** | The Bridge and the Small Print, whole, with the three cracks changing it | No |
+| **Choices** | Two sashes for five women. Two Heroines have bonds, so the perks show | The sashes. Not the perks |
 
-| Part | What's in it |
-|---|---|
-| **Her own street** | The first fight, whole, for whichever of the five you start with |
-| **The Toll Road** | Three screens, four groups of foes (the second and third lessons first), one talker, one hidden path, one bad idea |
-| **One small town** | Eight people, all five path actions both ways, Scandal, an inn, a shop. Three cracks |
-| **The cellar** | A brewery under the bridge: two floors, one trick (wet floors, and what lightning does to them), a campfire |
-| **The boss** | The Bridge and the Small Print, whole, with the three cracks changing it |
-| **Choices** | Two sashes for five women. Two Heroines have bonds, so the perks show |
-
-**Done when:** somebody who's never played one of these wins the first fight inside five minutes, and gets through the road
-without a manual. A road fight takes under a minute and the boss four to six. The saving bot beats the spending one by 25 points
-or more. Every fight replays from its seed. It holds 30 frames a second on the owner's phone, both sizes fit, and the live
-game's first load doesn't grow. And the owner laughs at least once.
+**It's good enough when** somebody who's never played one of these wins the first fight inside five minutes, and gets through the
+road without a manual. A road fight takes under a minute and the boss four to six. The saving bot beats the spending one by 25
+points or more. Every fight replays from its seed. It holds 30 frames a second on the owner's phone, and both sizes fit. And the
+owner laughs at least once.
 
 ## The calls
 
-Decided, unless the owner says otherwise.
+Accepted by the owner on 25 December 2026.
 
 | Call | |
 |---|---|
@@ -746,7 +733,7 @@ Decided, unless the owner says otherwise.
 | **QR6** | Second jobs are five sashes, one from each academy. One woman each, never her own Way |
 | **QR7** | Every Heroine is one sheet: Way, arm, art, Gift, Manner, lean, and her words |
 | **QR8** | 25 Gifts, each with an always and a Flourish |
-| **QR9** | The Flourish replaces Limit Breaks |
+| **QR9** | The Flourish is each Heroine's own big move. There are no Limit Breaks |
 | **QR10** | Each power has one hook and one line-up. The flirt is the rule |
 | **QR11** | When a foe flirts with you, the Heroine who loves you gains 1 Focus |
 | **QR12** | The Dimmed have no hook, no jokes and no narrator |
@@ -757,7 +744,7 @@ Decided, unless the owner says otherwise.
 | **QR17** | Town people hold a castle's cracks, and the siege is planned at the tavern table |
 | **QR18** | A castle is a gate, a yard and a throne, then a crowning, then one defence |
 | **QR19** | A crowned castle gives a Law, a party crown and a home |
-| **QR20** | Guests replace the live edition's companies |
+| **QR20** | Guests from town join your road, your battles and your walls |
 | **QR21** | The four perks as above, lit above 0, 25, 50 and 75 Vow (Life's levels) |
 | **QR22** | A fight costs 1 Vow, a hard one 2, a boss 4. Paid once, and trying again is free |
 | **QR23** | Ten fight side by side only when sister fives meet a Herald |
@@ -767,25 +754,27 @@ Decided, unless the owner says otherwise.
 | **QR27** | Three difficulties that change numbers and tricks, never the story |
 | **QR28** | The look path's perspective stage for roads, towns, dungeons and fights |
 | **QR29** | Slide up to add Focus; three taps at most for anything |
-| **QR30** | New battle rules, not Concord's engine or the live one's |
+| **QR30** | Battle rules written new and small for this game |
 | **QR31** | The first fight is one Heroine, alone, against one foe she can lose to. It's won by saving Focus for the Break |
 | **QR32** | Focus comes from the Crown. She has none until you arrive |
 | **QR33** | One new idea a fight, and nothing on screen before it's taught |
 | **QR34** | The moments that need a sound, by name. Chimes in G major pentatonic, fights in E minor, no recorded voices |
 | **QR35** | One cheeky try for each thing somebody holds. The proper way never closes |
 | **QR36** | At three Scandal, a round for the tavern clears it, and the washing-up takes it down one for nothing |
-| **QR37** | The slice's three cracks: clause four, the Toll Hammer and the Champion's mum |
+| **QR37** | The first town's three cracks: clause four, the Toll Hammer and the Champion's mum |
 | **QR38** | Lightning on somebody Soaked jumps to everybody else on her side who is |
 | **QR39** | The brewery floods both ways: the tap is yours to use, the plug is yours to pull, and the eel is on nobody's side |
 | **QR40** | A lost dungeon fight starts again with everybody well. Whoever knelt in a won one gets up at a fifth of her health |
 
-## What needs the owner's taste
+## Three picks of taste
 
-| Question | My pick | The other way |
-|---|---|---|
-| **How much may a flirt cost you?** | A lot. A dragon can take your healer for two rounds, and a bride can take your Mage | Hooks only tempt you, and never take a Heroine out of a fight |
-| **One level for all 200?** | Yes. Use anyone, any time | Each Heroine levels on her own, as in Octopath, with fast catching up |
-| **When does the joking stop?** | Only for crownings and the Dimmed. Every other boss is funny to the end | Every boss turns serious at half health |
+Accepted by the owner on 25 December 2026, with the calls above.
+
+| Question | The pick |
+|---|---|
+| **How much may a flirt cost you?** | A lot. A dragon can take your healer for two rounds, and a bride can take your Mage |
+| **One level for all 200?** | Yes. Use anyone, any time |
+| **When does the joking stop?** | Only for crownings and the Dimmed. Every other boss is funny to the end |
 
 ## Sources
 

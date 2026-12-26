@@ -2,7 +2,7 @@
 
 A personal, never-distributed HD-2D travelers RPG for the owner's iPhone, played as a Home Screen web app in landscape.
 
-**Where it stands (25 December 2026): offline, and restarting.** https://uma-quest.web.app serves a placeholder that
+**Where it stands (26 December 2026): offline, and restarting.** https://uma-quest.web.app serves a placeholder that
 clears any old copy from a device. The old game's server and saves are gone, and nothing old is supported. The new game
 is built from the shared canon and the packets in [its issues](https://github.com/luismlorenzana/uma-quest/issues), in
 the waves [uma-platform's roadmap](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md)
@@ -15,16 +15,14 @@ a session takes one.
 |---|---|
 | [Issues](https://github.com/luismlorenzana/uma-quest/issues) | **Start here:** the packets, wave by wave |
 | [docs/rpg/definition.md](docs/rpg/definition.md) | The battle spec: the new game's fights, foes, roads, towns and castles |
+| [packages/rules/](packages/rules/README.md) | The rules: the battle, the road, the town and the dungeon, pure and tested |
+| [harvest/](harvest/README.md) | Screens and wiring kept from the old game, not built, until their packets take them |
 | [apps/placeholder/](apps/placeholder/README.md) | What the site serves until the launch packet replaces it |
+| [infra/](infra/README.md) | What this game has in the cloud |
+| `scripts/` | Checks for the size of the first load, private content and the hosting site, and the icon maker |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | How to work here |
 
-## The old game, until the harvest
-
-The rest of the tree is the old game: `apps/web`, `apps/api`, `packages/domain`, `tools/`, `scripts/`, `infra/`, and
-every doc outside `docs/rpg/` (`docs/game.md`, `docs/technical/`, `docs/design/`). It stays only until the harvest
-([#79](https://github.com/luismlorenzana/uma-quest/issues/79)) keeps what passes its four-part test, in
-`packages/rules` and `harvest/`, and deletes the rest. Read it as prior art, never as the spec. The draft pull request
-[#51](https://github.com/luismlorenzana/uma-quest/pull/51) is a harvest source: never merge it.
+The old game is gone from this repo. What was worth keeping is in `packages/rules` and `harvest/`.
 
 ## The other Uma repos
 

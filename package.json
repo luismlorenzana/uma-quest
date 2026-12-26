@@ -2,21 +2,16 @@
   "name": "uma-quest",
   "private": true,
   "version": "0.1.0",
-  "description": "Personal HD-2D travelers RPG: monorepo (web + api + domain).",
+  "description": "A personal HD-2D travelers RPG, restarting: the new game's rules, the harvest and the placeholder.",
   "packageManager": "pnpm@10.33.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
-    "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
-    "test": "node --test scripts/check-size.test.mjs scripts/chunk-modules.test.mjs scripts/check-private-content.test.mjs scripts/check-hosting-site.test.mjs scripts/make-icons.test.mjs tools/story-delivery/lib/model.test.mjs tools/story-delivery/lib/game-pack.test.mjs tools/story-delivery/lib/quest-neutral.test.mjs tools/traveler-keys/lib.test.mjs && turbo run test",
-    "test:ci": "node --test scripts/check-size.test.mjs scripts/chunk-modules.test.mjs scripts/check-private-content.test.mjs scripts/check-hosting-site.test.mjs scripts/make-icons.test.mjs tools/story-delivery/lib/model.test.mjs tools/story-delivery/lib/game-pack.test.mjs tools/story-delivery/lib/quest-neutral.test.mjs tools/traveler-keys/lib.test.mjs && turbo run test --concurrency=1",
-    "web": "pnpm --filter @quest/web dev",
-    "api": "pnpm --filter @quest/api dev",
-    "stories:import-ranker": "node tools/story-delivery/import-ranker.mjs",
-    "stories:stage-elarion": "pnpm --filter @quest/domain build && node tools/story-delivery/stage-elarion.mjs"
+    "test": "node --test scripts/check-size.test.mjs scripts/chunk-modules.test.mjs scripts/check-private-content.test.mjs scripts/check-hosting-site.test.mjs scripts/make-icons.test.mjs && turbo run test",
+    "test:ci": "node --test scripts/check-size.test.mjs scripts/chunk-modules.test.mjs scripts/check-private-content.test.mjs scripts/check-hosting-site.test.mjs scripts/make-icons.test.mjs && turbo run test --concurrency=1"
   },
   "devDependencies": {
     "sharp": "0.34.5",
@@ -24,11 +19,7 @@
   },
   "pnpm": {
     "onlyBuiltDependencies": [
-      "esbuild",
-      "@nestjs/core",
-      "protobufjs",
-      "@firebase/util",
-      "@tailwindcss/oxide"
+      "esbuild"
     ]
   }
 }

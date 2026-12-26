@@ -13,9 +13,8 @@ anything.
    this game's own canon in `games/quest/`. `content/story-authoring/CANON.md` (a link into the Quest book) says how to
    read it. Never commit or copy from either. Where a packet and the canon differ, the canon wins.
 3. `docs/rpg/definition.md`: the battle spec.
-4. The old game's code and docs (`docs/game.md`, `docs/technical/`, `docs/design/`), as prior art only, until the
-   harvest ([#79](https://github.com/luismlorenzana/uma-quest/issues/79)) sorts them. The map of the whole workspace is
-   uma-platform's `docs/ecosystem/README.md`.
+4. `packages/rules/README.md` (what's built of the spec, and what isn't) and `harvest/README.md` (the screens and wiring
+   waiting for their packets). The map of the whole workspace is uma-platform's `docs/ecosystem/README.md`.
 
 ## Hard rules
 
@@ -29,9 +28,9 @@ anything.
 - **Owner-authorized agent delivery:** use `gh` only for GitHub. After CI passes, merge the pull request and publish any
   needed uma-art release; no further owner approval is needed. Never bypass repository protection. Use worktrees outside
   `~/workspace`, and remove them after merging, preserving unfinished work.
-- **Don't touch production infrastructure** unless your task says so: `.github/workflows/`, `infra/`, `firebase.json`,
-  `.env.production` and `apps/api/Dockerfile`. Never run `infra/bootstrap.sh`: it sets up the old API, which was taken
-  down. GCP project `uma-rpg` also runs other apps: never touch their pieces.
+- **Don't touch production infrastructure** unless your task says so: `.github/workflows/`, `infra/` and `firebase.json`.
+  Never run `infra/bootstrap.sh`: it changes accounts and grants, and the new game's scaffold replaces it. GCP project `uma-rpg` also runs
+  other apps: never touch their pieces.
 - **Never import from uma-rpg, uma-racer or uma-farm.**
 - **No server ever writes into a save.**
 - **Write it in the doc it changes:** a rule change updates its spec page in the same commit. A packet's issue closes
@@ -46,17 +45,17 @@ Node 22.18 or newer and pnpm 10. The `@luismlorenzana/*` packages come from GitH
 |---|---|
 | `pnpm install` | Install the workspace |
 | `pnpm lint` | Type-check every package |
-| `pnpm test` | The script checks (size, private content, hosting site, icons) and the tools' tests, then every package's Vitest |
-| `pnpm build` | Build everything; the web build ends with the 180 KB size check |
-| `pnpm api`, `pnpm web` | The old game's API (:8091, auth off) and web app (:5184), to try a piece before the harvest keeps it |
+| `pnpm test` | The script checks (size, private content, hosting site, icons), then every package's Vitest |
+| `pnpm build` | Build every package that has a build. None does until the scaffold |
 
-The new game's commands come with its scaffold ([#80](https://github.com/luismlorenzana/uma-quest/issues/80)).
+`harvest/` isn't part of any of them. The new game's commands come with its scaffold ([#80](https://github.com/luismlorenzana/uma-quest/issues/80)).
 
 ## Conventions
 
 - TypeScript strict with `noUncheckedIndexedAccess`; Vitest next to the code; no network in tests.
 - **Landscape throughout, on the turned stage:** the scene draws in landscape and turns itself when the phone is in
   portrait. Targets are 44 pt, with safe areas and `h-dvh`.
-- **Main JS ≤ 180 KB gzip.** three.js and every scene load on demand.
+- **Main JS ≤ 180 KB gzip.** three.js and every scene load on demand. `scripts/check-size.mjs` checks it, with the chunk map
+  `scripts/chunk-modules.mjs` writes.
 - **Player-facing text is short:** labels, counts, buttons and plain empty states. Explanations go behind a help button.
 - Conventional Commits; the body explains why.

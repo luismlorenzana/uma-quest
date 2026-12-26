@@ -1,4 +1,4 @@
-// The initial JS budget (the platform's 180 KB rule, copied from uma-rpg's check, H16). It measures the HTML entry and
+// The initial JS budget (the platform's 180 KB rule). It measures the HTML entry and
 // its static imports, not the largest asset: scenes and big libraries load on demand and are listed in LAZY_MODULES once
 // they exist, so they can never render in the initial JS.
 import { readFile } from 'node:fs/promises'
@@ -7,23 +7,10 @@ import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
 export const MAIN_JS_BUDGET = 180_000
-/** Modules that must load on demand (N1): three.js and the stage (Q4), the fight engine (Q8), the dungeon (Q11), the town, the map and scenes (Q12). */
+/** Modules that must load on demand: three.js today. Add each screen and scene here as it's built. */
 export const LAZY_MODULES = [
   'three/build/three.core.js',
   'three/build/three.module.js',
-  'src/stage/engine.ts',
-  'src/stage/TestRoom.tsx',
-  'src/stage/TurnedStage.tsx',
-  'src/stage/world/build.ts',
-  'src/sprites/actor.ts',
-  'src/fight/stage.ts',
-  'src/fight/FightScreen.tsx',
-  'src/dungeon/DungeonScreen.tsx',
-  'src/dungeon/director.ts',
-  'src/town/TownScreen.tsx',
-  'src/map/WorldMap.tsx',
-  'src/story/useScenes.tsx',
-  'packages/domain/src/rpg/battle/engine.ts',
 ]
 
 export function entrySrc(html) {
@@ -76,7 +63,7 @@ export async function checkSize(distDir, budget = MAIN_JS_BUDGET, lazy = LAZY_MO
   try {
     chunks = JSON.parse(await readFile(resolve(distDir, '.vite/chunks.json'), 'utf8'))
   } catch {
-    throw new Error('Missing .vite/chunks.json (the chunkModules plugin in apps/web/vite.config.ts)')
+    throw new Error('Missing .vite/chunks.json (add scripts/chunk-modules.mjs to the Vite config)')
   }
   const leaked = lazyInInitial(chunks, files, lazy)
   if (leaked.length > 0) throw new Error(`Initial JS renders modules that load on demand: ${leaked.join(', ')}`)
