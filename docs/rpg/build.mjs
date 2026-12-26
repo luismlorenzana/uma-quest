@@ -2,7 +2,8 @@
 // visuals/<name>.html, and the playable sketch's rules, screen and style go in whole: the page is one file.
 //   node docs/rpg/build.mjs
 import { readFileSync, writeFileSync } from 'node:fs'
-const read = p => readFileSync(new URL(p, import.meta.url), 'utf8')
+// The rules below read line by line, so a CRLF checkout is read as LF.
+const read = p => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 const esc = s => s.replace(/&(?!\w+;)/g, '&amp;').replace(/</g, '&lt;')
 const inline = s => esc(s)
   .replace(/`([^`]+)`/g, '<code>$1</code>')
