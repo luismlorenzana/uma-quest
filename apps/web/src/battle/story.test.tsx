@@ -1,14 +1,15 @@
 // A story's fight, in the real shell: lost, left halfway, won, and the scene goes on. There's no canvas here, so it's the flat stage,
 // which takes no time. It runs as a browser would, with no `act`: that would chase a screen that's still loading for ever.
 import 'fake-indexeddb/auto'
-import { buildPack, memoryFiles, type Piece } from '@luismlorenzana/uma-engine'
-import { samplePack } from '@luismlorenzana/uma-engine/sample'
+import type { Scene } from '@luismlorenzana/uma-engine'
 import { GameShell } from '@luismlorenzana/uma-kit/game'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { FIREBASE } from '../firebase'
+import { openingPack, openingPieces } from '../opening'
 import { EXTENSIONS, GAME, WORDS } from '../settings'
+import { win } from './testing'
 
 let root: Root | undefined
 beforeEach(() => {
@@ -29,17 +30,22 @@ async function wait<T>(what: string, look: () => T | undefined | null | false): 
 const button = (label: RegExp) => all<HTMLButtonElement>('button').find((b) => !b.disabled && label.test(b.getAttribute('aria-label') ?? b.textContent ?? ''))
 const press = async (label: RegExp) => { const b = await wait(String(label), () => button(label)); b.click(); await settle(5) }
 
-/** The invented opening, with a fight in the middle of it. */
-async function pack() {
-  const { files } = await samplePack(GAME), pieces: Piece[] = []
-  for (const bytes of files.values()) { const read = JSON.parse(new TextDecoder().decode(bytes)) as Piece[] | { pieces?: Piece[] }; const found = Array.isArray(read) ? read : read.pieces; if (Array.isArray(found) && found[0]?.id) pieces.push(...found) }
-  const fought = pieces.map((p) => (p.kind === 'scene' && p.id.endsWith('/met') ? { ...p, data: { ...(p.data as { steps: object[] }), steps: [{ narrate: 'There’s somebody on the toll gate.' }, { battle: 'opening' }, { narrate: 'And they shook on it.' }, { earn: 'tier/met' }] } } : p)) as Piece[]
-  const built = await buildPack({ game: GAME, source: 'stand-in', release: 'fight-1', pieces: fought })
-  return { ref: built.ref, read: memoryFiles(built.files) }
+/** On through the scene, with its first answer to whatever it asks, until something's there. */
+async function readOn<T>(what: string, there: () => T | undefined | null | false) {
+  for (let i = 0; i < 60 && !there(); i++) { (document.querySelector<HTMLButtonElement>('.ue-choices button') ?? button(/^(Next|Show the whole)/))?.click(); await settle(30) }
+  return wait(what, there)
 }
 
+it('is in the invented opening once, after the choice, with her name still to come', () => {
+  const fought = openingPieces().filter((p) => p.kind === 'scene' && JSON.stringify(p.data).includes('"battle"'))
+  expect(fought.map((p) => p.id.split('/').at(-1))).toEqual(['met'])
+  const steps = (fought[0]!.data as Scene).steps.map((step) => Object.keys(step)[0]), at = steps.indexOf('battle')
+  expect(steps.indexOf('choice')).toBeLessThan(at)
+  expect(steps.slice(at)).toEqual(['battle', 'say', 'when', 'earn'])
+})
+
 it('opens in its scene, is lost and tried again, waits while the game’s closed, and is won once', async () => {
-  const sample = await pack()
+  const sample = await openingPack()
   const open = async () => {
     root?.unmount()
     document.body.innerHTML = '<div id="root"></div>'
@@ -54,7 +60,7 @@ it('opens in its scene, is lost and tried again, waits while the game’s closed
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Rook'); input.dispatchEvent(new Event('input', { bubbles: true })); await settle(5)
   await press(/^That’s me/)
   await wait('Her first scene', () => document.querySelector('.ue-scene'))
-  for (let i = 0; i < 6 && !document.querySelector('.qf'); i++) { button(/^(Next|Show the whole)/)?.click(); await settle(5); await settle(30) }
+  await readOn('The fight', () => document.querySelector('.qf'))
 
   // One button: it's lost, and the scene never hears of it.
   for (let i = 0; i < 12; i++) { await wait('Her turn, or the end', () => turn() ?? document.querySelector('.qf-end')); if (document.querySelector('.qf-end')) break; all<HTMLButtonElement>('.qf-row button')[0]!.click(); await settle(5) }
@@ -73,17 +79,10 @@ it('opens in its scene, is lost and tried again, waits while the game’s closed
   await wait('Her turn', turn)
   expect([plate(), pips(), document.querySelector('.qf-card')?.getAttribute('aria-label')]).toEqual(left)
 
-  // Then the trick: hold it until it's about to land, take the last of it off at once, and give her everything.
-  for (let i = 0; i < 12; i++) {
-    await wait('Her turn, or the end', () => turn() ?? document.querySelector('.qf-end'))
-    if (document.querySelector('.qf-end')) break
-    const rows = all<HTMLButtonElement>('.qf-row button'), good = rows.find((b) => b.classList.contains('good')), broken = plate() === 'Broken', now = /trough!/.test(document.querySelector('.qf-intent.hot')?.textContent ?? ''), wants = broken ? 3 : now ? Number(plate()) - 1 : 0
-    for (let n = 0; n < Math.min(wants, pips(), 3); n++) { document.querySelector<HTMLButtonElement>('.qf-chip.focus')!.click(); await settle(5) }
-    ;(good ?? rows[0]!).click(); await settle(5)
-  }
+  // Then the trick.
+  await win(settle)
   expect(document.querySelector('.qf-end [role=dialog]')?.getAttribute('aria-label')).toBe('Won, and wet')
   const on = button(/^Go on/)!; on.click(); on.click(); await settle(5)
-  await wait('The rest of the scene', () => document.querySelector('.ue-line')?.textContent?.includes('shook on it') || document.querySelector('.ue-hear')?.textContent?.includes('shook on it'))
-  for (let i = 0; i < 8 && !button(/met/i) && document.querySelector('.ue-scene'); i++) { button(/^(Next|Show the whole)/)?.click(); await settle(5); await settle(30) }
-  await wait('What it gave', () => document.body.textContent?.includes(WORDS.tiers.met))
+  await wait('Who she is', () => all('.ue-line, .ue-hear').some((line) => line.textContent?.includes('I’m Bryn')))
+  await readOn('What it gave', () => document.body.textContent?.includes(WORDS.tiers.met))
 }, 60_000)

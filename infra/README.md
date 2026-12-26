@@ -2,11 +2,40 @@
 
 ## The short answer
 
-- **Today the site serves a placeholder, and no API is running.** The old API and its database were deleted on 25 December
-  2026 ([uma-platform #267](https://github.com/luismlorenzana/uma-platform/issues/267)).
-- **The new API is written, and not deployed.** The scripts here make its cloud pieces, on the owner's word. They wait for the
-  deploys ([uma-platform #288](https://github.com/luismlorenzana/uma-platform/issues/288)).
+- **The game goes live by hand,** at each milestone's stop and on the owner's yes, with [live.yml](../.github/workflows/live.yml). A
+  merge to `main` deploys nothing.
+- **It goes up without an API first.** The site alone needs nothing new in the cloud: the game plays its invented opening, and saves on
+  the device. Until the first time, the site keeps [the placeholder](../apps/placeholder/README.md).
+- **The API, staging and previews are written, and wait.** They need cloud pieces, so they need the owner's word
+  ([uma-platform #288](https://github.com/luismlorenzana/uma-platform/issues/288)).
 - **One person playing costs nothing, or cents** ([the table](#what-the-new-api-costs)).
+
+## Going live
+
+```bash
+gh workflow run live.yml -R luismlorenzana/uma-quest -f what=M1 -f owners_yes="what the owner said, 2026-12-26"
+```
+
+| Step | What happens |
+|---|---|
+| **1** | It reads what it's for (`M1`, `launch` or `fix`) and the owner's yes, in their words and with its day. Without them it stops |
+| **2** | It checks `main` in full: types, words, tests, the build, the first load, every screen, and the game played from its title to a won fight |
+| **3** | With `API_ENABLED` set to `true` in the repository's variables, the API goes up. Without it this step is left out, and everything under `/api` answers 404, which the game takes as being offline |
+| **4** | The build it checked goes on the site, and the site has to answer with it |
+| **5** | It's tagged `live-<day>-<n>`, with notes from the pull requests since the last time |
+
+**To go back,** run it again with `-f back_to=live-<day>-<n>`: that build goes live, and nothing's tagged. The first time, there's no
+tag to go back to. Firebase's console keeps the site's earlier versions, the placeholder among them.
+
+| When | Where it goes | Now |
+|---|---|---|
+| **A pull request** | [check.yml](../.github/workflows/check.yml) checks it, then puts it on an address of its own for a week | Only checked, until `STAGING_ENABLED` is `true` |
+| **A merge to `main`** | The `staging` address, on the `dev` API and pack | Nothing runs, until `STAGING_ENABLED` is `true` |
+| **A milestone's stop, and launch** | The live site | `live.yml`, the site alone |
+
+**Two things in `check.yml` are Quest's own,** because this repo is private and its CI minutes are a monthly allowance. A merge to
+`main` isn't checked a second time while there's no staging to put it on: its pull request was, and `live.yml` checks everything
+again. Nor is one that only changes docs.
 
 ## What's there now
 
@@ -14,17 +43,18 @@ In the shared Google Cloud project `uma-rpg`, listed on 26 December 2026.
 
 | Piece | Value |
 |---|---|
-| **Site** | https://uma-quest.web.app, Hosting site `uma-quest`. It serves [the placeholder](../apps/placeholder/README.md) |
+| **Site** | https://uma-quest.web.app, Hosting site `uma-quest` |
 | **Firebase web app** | *Uma Quest web*. Its public config is `apps/web/.env.production` |
-| **Deployer** | `quest-deploy`: Hosting admin, writes to the `quest` images. Hosting admin covers the whole project, so every deploy names its site and `scripts/check-hosting-site.mjs` checks it |
+| **Deployer** | `quest-deploy`: Hosting admin, writes to the `quest` images. Hosting admin covers the whole project, so every deploy names its site and `scripts/hosting-site.test.mjs` checks it |
 | **Deploy sign-in** | Provider `uma-quest` in the pool `github-actions`, for this repo's `main` only |
 | **Runtime account** | `quest-api-runtime`: reads master data and `gs://uma-quest-content`. The new API reuses it |
 | **Images** | Artifact Registry `quest`, empty, keeps the last 3 |
 | **Private content** | `gs://uma-quest-content`: private, versioned, `us-central1` |
-| **Repository variables** | `GCP_PROJECT_ID`, `HOSTING_SITE`, `WIF_PROVIDER`, `DEPLOY_SA` and `DEPLOY_ENABLED` run the deploy. `CONTENT_BUCKET`, `MASTER_BUCKET` and `ALLOWED_EMAIL` wait for the new API |
+| **Repository variables** | `WIF_PROVIDER` and `DEPLOY_SA` are the way in for going live. `ALLOWED_EMAIL` waits for the new API |
 
-**Left over, and harmless:** the variables `FIRESTORE_DATABASE` and `FARM_API_URL`, and the runtime account's grant on the deleted
-database (`quest-database-only`). They can go when the new API is deployed.
+**Left over, and harmless:** the variables `GCP_PROJECT_ID`, `HOSTING_SITE`, `DEPLOY_ENABLED`, `CONTENT_BUCKET`, `MASTER_BUCKET`,
+`FIRESTORE_DATABASE` and `FARM_API_URL`, which no workflow reads now, and the runtime account's grant on the deleted database
+(`quest-database-only`).
 
 **Shared with the other games:** Google sign-in and the one allowed email, the `github-actions` pool, the $5 budget alert, and
 read-only access to `gs://uma-platform-master-data`.
@@ -39,17 +69,17 @@ every piece `game=quest`.
 | **API** | Cloud Run `quest-api` and `quest-api-dev`, in `us-central1` | One for each channel, `prod` and `dev`. Nothing runs while nobody plays, and never more than one instance |
 | **Content** | `gs://uma-quest-content`, there already | The API reads `release/<channel>/` and nothing else. The runtime account's wider grant on this bucket goes when `bootstrap.sh` first runs |
 | **Saves** | `gs://uma-quest-saves` | `saves/<channel>/<account>.json.gz`. Every older copy is kept |
+| **Previewer** | `quest-preview` | Puts a pull request on an address of its own. It has Hosting and nothing else |
 
 | Script | What it does | Who runs it |
 |---|---|---|
-| [bootstrap.sh](bootstrap.sh) | Makes what's missing. It deletes nothing | Nobody, until the owner says so: it creates cloud pieces and changes grants |
-| [deploy-api.sh](deploy-api.sh) | Puts an image on one channel, then checks that the right build answers and that strangers get a 401 | The deploy workflow, once it's here. `prod` is the launch workflow's alone |
+| [bootstrap.sh](bootstrap.sh) | Makes what's missing in the table above. It deletes nothing | Nobody, until the owner says so: it creates cloud pieces and changes grants |
+| [site.sh](site.sh) | Makes what's around the site: the web app's sign-in, and GitHub's two ways in, `main`'s for the deployer and pull requests' for the previewer. What's there is left as it is | Nobody, until the owner says so, and after `bootstrap.sh` |
+| [push-image.sh](push-image.sh) | Builds the API's image and pushes it | The workflows |
+| [deploy-api.sh](deploy-api.sh) | Puts an image on one channel, then checks that the right build answers and that strangers get a 401 | The workflows. `prod` is `live.yml`'s alone |
+| [deploy-web.sh](deploy-web.sh) | Puts the built game on a preview, on staging or live, then checks what answers | The workflows. `live` is `live.yml`'s alone |
 
 Cloud Run's settings are in one place, [names.sh](names.sh).
-
-**The workflows wait for the same packet.** [deploy.yml](../.github/workflows/deploy.yml) runs the types, the tests, the build and
-the first load's budget on every pull request already. So the skeleton's `check.yml` isn't here yet: the two together would spend
-this private repo's CI minutes twice. `firebase.json` still serves only the placeholder.
 
 ## What the new API costs
 
@@ -66,4 +96,5 @@ One person playing stays inside the free tier, which the whole project shares.
 - **Never change the active gcloud account.** Scope every command:
   `CLOUDSDK_ACTIVE_CONFIG_NAME=default CLOUDSDK_CORE_PROJECT=uma-rpg gcloud …`, and never `gcloud config set`.
 - **Never touch another app's pieces** in this project, or `art-private/` in any bucket.
-- **Never run `bootstrap.sh`.** It makes cloud pieces and changes grants, so it waits for the owner's word.
+- **Never run `bootstrap.sh` or `site.sh`.** They make cloud pieces and change grants, so they wait for the owner's word.
+- **Never run `live.yml` without the owner's yes.** It's the only way to production.

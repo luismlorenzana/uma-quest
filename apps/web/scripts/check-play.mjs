@@ -3,21 +3,18 @@
 // anything is gone afterwards. It runs with `build`, on a build of its own with nobody signed in.
 //   pnpm --filter web play [--tell] [--minutes] [--packs <folder>] [--record <folder>]
 // `--tell` says every press and its minute. `--minutes` stops once the first ten are kept or missed. `--packs` plays real packs in
-// place of the invented scene, which is given a fight here, as a book's opening has. `--record` keeps a picture of every screen, for the
-// atlas, and of the whole first fight. Keep those out of git: they show private art. What it all means: uma-platform's docs/ux.md, "The
-// playthrough".
+// place of the invented scene (src/opening.ts), which is what the live site plays until it has an API. `--record` keeps a picture of every
+// screen, for the atlas, and of the whole first fight. Keep those out of git: they show private art. What it all means: uma-platform's
+// docs/ux.md, "The playthrough".
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildPack } from '@luismlorenzana/uma-engine'
-import { writePack } from '@luismlorenzana/uma-engine/node'
-import { samplePieces } from '@luismlorenzana/uma-engine/sample'
 import { checkPlaythrough, findChrome, sayPlayed } from '@luismlorenzana/uma-kit/checks'
 import { build } from 'vite'
 import { fight } from './fight.mjs'
 
 const option = (name) => { const at = process.argv.indexOf(name); return at < 0 ? undefined : resolve(process.env.INIT_CWD ?? '.', process.argv[at + 1]) }
-const web = resolve(dirname(fileURLToPath(import.meta.url)), '..'), dist = resolve(web, 'node_modules/.cache/play'), record = option('--record') ?? process.env.PLAY_RECORD
+const web = resolve(dirname(fileURLToPath(import.meta.url)), '..'), dist = resolve(web, 'node_modules/.cache/play'), record = option('--record') ?? process.env.PLAY_RECORD, packs = option('--packs')
 const tell = process.argv.includes('--tell') ? console.log : undefined, only = process.argv.includes('--minutes') ? 'minutes' : undefined
 
 /** What this game can't do yet, and the packet that brings it. The day it can, the check says to take it out of here. */
@@ -42,19 +39,11 @@ const STEPS = {
   },
 }
 
-/** The invented scene has no fight of its own. Hers has, as her book's does: after the choice, with a word still to say afterwards. */
-async function withFight(folder) {
-  const pieces = samplePieces('quest').map((piece) => (piece.kind === 'scene' && piece.id.endsWith('/met') ? { ...piece, data: { ...piece.data, steps: piece.data.steps.toSpliced(-2, 0, { battle: 'opening' }) } } : piece))
-  await writePack(folder, (await buildPack({ game: 'quest', source: 'stand-in', release: 'play-1', pieces })).files)
-  return folder
-}
-
 if (!findChrome() && !process.env.CI) console.log('Play: skipped, there’s no Chrome on this machine. CI has one.')
 else {
   // Nobody's settings: a real build won't start without some, and this one never signs anybody in.
   Object.assign(process.env, { VITE_FIREBASE_API_KEY: 'check', VITE_FIREBASE_AUTH_DOMAIN: 'check.invalid', VITE_FIREBASE_PROJECT_ID: 'check', VITE_FIREBASE_APP_ID: 'check' })
   await build({ root: web, logLevel: 'warn', build: { outDir: dist, emptyOutDir: true } })
-  const packs = option('--packs') ?? await withFight(resolve(web, 'node_modules/.cache/play-packs'))
   const played = await checkPlaythrough({ dist, record, packs, tell, only, notYet: NOT_YET, ...STEPS })
   console.log(sayPlayed(played).join('\n'))
   if (record) {
