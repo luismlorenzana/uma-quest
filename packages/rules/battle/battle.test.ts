@@ -1,3 +1,4 @@
+import { viewBond } from '@luismlorenzana/uma-engine'
 import { describe, expect, test } from 'vitest'
 import {
   actorOf, advise, FOCUS, foeIn, leadKind, narratorJokes, otherKind, prepare, refusal, replay, result, sheetOf, STAND_INS, step, WAYS,
@@ -80,7 +81,7 @@ describe('the rules', () => {
     expect({ over: s.over, round: s.round, hers: s.heroines[0]!.hp, focus: s.heroines[0]!.focus, turns: s.moves.length }).toMatchInlineSnapshot(`
       {
         "focus": 0,
-        "hers": 378,
+        "hers": 408,
         "over": "won",
         "round": 5,
         "turns": 5,
@@ -126,8 +127,7 @@ describe('the rules', () => {
   test('the report says who fought, and takes Vow only from a bond', () => {
     expect(result(prepare(order(1)))).toBeNull()
     expect(result(play(PLAYERS.oneButton, 1))).toEqual({ encounter: 'first.aldenmark', won: false, fought: ['stand-in-warrior'], barSpent: {}, moments: [] })
-    const perks = { friend: true, trusted: false, dating: false, trueLove: false }
-    const bonded = { ...order(1), bonds: [{ heroine: 'stand-in-warrior', tier: 'friend' as const, bar: 40, perks }] }
+    const bonded = { ...order(1), bonds: [viewBond('stand-in-warrior', { tier: 'friend', bar: 40 })] }
     expect(result(replay(bonded, play(PLAYERS.savesForTheBreak, 1).moves))?.barSpent).toEqual({ 'stand-in-warrior': 1 })
   })
 })

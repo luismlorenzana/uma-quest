@@ -4,7 +4,7 @@
 import type { HeroineId } from './contracts'
 import type { Opening } from './encounters'
 import { sheetOf } from './kinds'
-import { statsAt } from './numbers'
+import { statsOf } from './numbers'
 import type { Box, Point, Post } from './road'
 import { SKILLS } from './skills'
 import { townStep, type Town, type TownCommand } from './town'
@@ -55,7 +55,7 @@ export type CellarCommand =
   | { do: 'won'; fight: CellarFight; vitals: Record<HeroineId, Vitals> } | { do: 'lost'; fight: CellarFight }
   | Extract<TownCommand, { do: 'sash' }>
 
-const fresh = (id: HeroineId): Vitals => { const { hp, sp } = statsAt(sheetOf(id).way, 1); return { hp, sp } }
+const fresh = (id: HeroineId): Vitals => { const { hp, sp } = statsOf(sheetOf(id)); return { hp, sp } }
 const allFresh = (party: readonly HeroineId[]): Cellar['vitals'] => Object.fromEntries(party.map((id) => [id, fresh(id)]))
 export const startCellar = (town: Town): Below => ({ town, cellar: { floor: 1, vitals: allFresh(town.party), tap: false, plug: 'in', chest: false, won: [], losses: {}, rested: false } })
 /** How full her bar is, 0 to 1. */

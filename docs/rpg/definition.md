@@ -8,8 +8,7 @@
 
 > **This page is the game's rules.** Elarion, the five kingdoms, the ten powers and the women are Quest's own canon in
 > the private uma-canon workspace: `games/quest/index.md`, `homes.md`, `peoples.md`, `foes.md`, `power.md` and `battle.md`, and
-> `pages/combat.md`. Where the two meet, the canon wins. **One thing still to write in, with #83:** in the canon the player
-> chooses who the Crown gives Focus to, and the foes go for the Crown (`games/quest/power.md`, `games/quest/player.md`).
+> `pages/combat.md`. Where the two meet, the canon wins.
 
 <!-- visual: play -->
 
@@ -20,6 +19,7 @@
   dungeon, take a castle and crown the five who took it.
 - **Battles are Octopath's, whole:** a turn order you can see, shields that Break when you hit a weakness, and **Focus**
   each Heroine saves for one big turn. Focus becomes her own, not a shared pool.
+- **You hold the Crown, and that's your part in a fight.** It gathers light, and you choose who gets it. The foes want it too.
 - **The foes flirt with rules.** Each of the ten powers has one hook, and it's a real mechanic: an orc's dare, a succubus's
   contract, a frost bride's proposal. Answering it well is how you win, and it's where most of the jokes are.
 - **Town and castle are one plan.** People in town each hold a crack in the castle's defence. Your five talk, trade, brawl
@@ -118,8 +118,8 @@ on any word or mark to hear it again.
 | **2 · The road,** two against two | Hit the same one, together. The ribbon says who's next | Two foes, each weak to one kind from each of you. Two who team up win 96% of bot fights. Two who split up win 3% |
 | **3 · All five,** against four | Skills, SP and Guard | More foes than hits, and one skill reaches them all. A barrel with somebody's name on it lands a round later: Break the sergeant, or Guard. Skills take careful bots from 76% to 93% |
 | **The town** | Sending the right woman | A porter who's having a bad day |
-| **The dungeon** | A power's hook, small | A junior clerk, with one clause |
-| **The boss** | All of it | |
+| **The dungeon** | **The Crown's light:** you give it, and foes go for it. Then a power's hook, small | It fills while the day shift watches, and one of them comes for it. Then a junior clerk, with one clause |
+| **The boss** | Her Gift, and the ring that fills round her face. Then all of it | |
 | **The academy** | Sashes | You're given one, and somebody has to wear it |
 
 ## A road, from start to finish
@@ -287,8 +287,9 @@ Five Heroines on the right, up to eight foes on the left. The road's own light, 
 1. The ribbon along the top shows everyone's turn, this round and next. It's hers.
 2. She gains 1 Focus, unless she spent some last turn.
 3. You see what each foe is about to do, and to whom.
-4. You choose: **attack** with her arm or her art, use a **skill**, or **guard**. Slide up to add Focus.
-5. She does it. The narrator has a comment.
+4. If you like, you give the Crown's light to somebody first. It costs nobody's turn.
+5. You choose: **attack** with her arm or her art, use a **skill**, or **guard**. Slide up to add Focus.
+6. She does it. The narrator has a comment.
 
 ### Shields and Breaks
 
@@ -315,34 +316,67 @@ Five Heroines on the right, up to eight foes on the left. The road's own light, 
 **Why each Heroine has her own bar.** It makes five small stories: who's loaded, who's empty, who's been waiting since round
 one.
 
-**Does saving pay?** Simple bots played a small version of these fights 500 times each:
+### The Crown's light
+
+You never fight. You stand at the five's back with the Crown, and it lends one of them the Focus for her biggest turn. (The
+canon's `games/quest/power.md` and `games/quest/player.md`.)
+
+| Rule | |
+|---|---|
+| **It gathers** | 1 light a round, 3 at most |
+| **You give it** | All of it, to one woman, on anybody's turn. She gains that much Focus at once. It costs no turn |
+| **Foes want it** | With 2 in it, a foe may go for the Crown instead of a woman. With 3, one always does. She shows it like any other move |
+| **If she gets there** | She shoulders somebody aside, keeps the light as Might, and it gathers nothing next round |
+| **What stops her** | Somebody guarding, who takes the blow instead. A Break. **Come At Me.** Or giving the light away before she comes |
+
+- **So it's a question every round:** spend it now, or guard it for a bigger turn.
+- **You're never hurt and never drawn.** She's after the Crown, not you.
+- **It has to cost something to ignore.** In the first version a foe who went for the Crown only wasted her turn, and never touching it
+  was the best plan. That's why she comes away stronger.
+
+### Does saving pay?
+
+Simple bots played the real rules 500 times each, in **the training yard:** plain foes with no hook, used only to check the numbers.
+Five Heroines who know their first two skills, at level 1.
 
 <!-- visual: bots -->
 
-| Bot | Road fight, 3 foes | Eight foes | The boss below |
+| Bot | Three foes | Eight foes | A champion |
 |---|---|---|---|
-| **Only attacks** | Wins, 3.4 rounds | Wins 30% | **Never wins** |
-| **Spends Focus as it comes** | Wins, 2.0 rounds | Wins, 3.0 rounds | Wins 55%, 9.3 rounds |
-| **Saves it for Breaks** | Wins, 2.4 rounds | Wins, 4.9 rounds | **Wins 98%, 8.3 rounds** |
+| **Only attacks** | Wins, 5.4 rounds | Never wins | **Never wins** |
+| **Spends Focus as it comes** | Wins, 2.4 rounds | Wins, 5.0 rounds | Wins 63%, 11.6 rounds |
+| **Saves it for Breaks** | Wins, 3.1 rounds | Wins 98%, 4.3 rounds | **Wins, 9.4 rounds** |
 
-So small fights reward speed and big ones reward patience, which is what we want. Two things aren't right yet: taking the
-contract makes almost no difference to a bot (97% against 98%), and neither does the Crowned Strike. Both need to be worth
-more in the real rules.
+- **Small fights reward speed and big ones reward patience,** which is what we want.
+- **A bond is worth having.** With one Heroine at True Love and her bar full, even the bot who spends too soon beats the champion every
+  time, and the one who saves needs 8 rounds instead of 9.4. In the first sketch the Crowned Strike made almost no difference.
+- **Kindly** takes the careless bot from 63% to 99%.
 
 ### Statuses, buffs and guarding
 
-- **Three stats go up or down:** Might, Guard and Haste, for three rounds. Using it again adds time, never size.
-- **Guard** halves damage until her next turn, and she goes early in the next round.
+- **Three stats go up or down:** Might, Guard and Haste, for three rounds. Using it again adds time, never size, up to six rounds.
+  The other way takes time off.
+
+| Stat | Up | Down |
+|---|---|---|
+| **Might** | Hits a quarter harder | A fifth softer |
+| **Guard** | Takes a fifth less | A quarter more |
+| **Haste** | Comes round sooner | Later |
+
+- **Guarding** halves damage until her next turn, she goes early in the next round, and she gets a little SP back. It also keeps
+  the Crown.
 - **Six statuses,** and both sides can have them:
 
-| Status | What it does | How it looks |
-|---|---|---|
-| **Flustered** | Can't spend Focus on her next turn | Red to the ears |
-| **Smitten** | Won't aim at whoever did it, for two rounds | Little hearts, denied |
-| **Tipsy** | Hits a third harder, at anybody | Leans |
-| **Unbuckled** | Takes a quarter more | Holding something up with one hand |
-| **Soaked** | The next ice or lightning always counts as a weakness. Lightning then jumps to everybody else on that side who's Soaked | Drips |
-| **Dozing** | Misses turns until she's hit | A bubble |
+| Status | What it does | How long | How it looks |
+|---|---|---|---|
+| **Flustered** | Can't spend Focus on her next turn. A foe's big move waits a turn, and her plain blow is half of itself | Her next turn | Red to the ears |
+| **Smitten** | Won't aim at whoever did it, unless there's nobody else | 2 rounds | Little hearts, denied |
+| **Tipsy** | Hits a third harder, at anybody on the other side | 2 rounds | Leans |
+| **Unbuckled** | Takes a quarter more | 3 rounds | Holding something up with one hand |
+| **Soaked** | The next ice or lightning always counts as a weakness. Lightning then jumps to everybody else on that side who's Soaked | Until it's used | Drips |
+| **Dozing** | Misses turns until she's hit | 3 rounds at most, so nobody waits forever | A bubble |
+
+- **One hit in sixteen is critical,** and half again as strong. That starts with Gifts, never in a lesson.
 
 ### The narrator
 
@@ -356,7 +390,10 @@ It's the battle log and most of the comedy, and it never makes you wait.
 | A miss | "She'd meant to do that. She told everyone so." |
 | A Heroine kneels | "She sat down for a moment. She had earned it." |
 | Three Focus into a Broken foe | "And *that*," the innkeeper says every time, "is why we have a new bridge." |
+| Somebody gets to the Crown | "She only wanted a look at it. That's what she said." |
 | **The Dimmed arrive** | Nothing. The narrator stops, and stays stopped. That's how you know |
+
+It picks the biggest thing that happened and says one line about it. The rules choose the moment, and the words are the story's.
 
 ## The five Ways
 
@@ -372,9 +409,18 @@ arm or art fills it:** Haymaker is an axe blow from one Warrior and a punch from
 | **Healer** | Keeps them standing, hands out Focus | **Mend** one · **Round of Drinks** everyone · **Up You Get** stands a friend up · **Pep Talk** gives a friend Focus · **Bubble Bath** clears statuses, heals over time · **Stern Word** a hit that lowers Might · **Kiss It Better** heals and shields · *Last:* **Not On My Watch**, nobody kneels for two rounds |
 
 - **SP** pays for skills (4 to 40). It comes back at rest, with food, and a little each turn she guards.
-- **Habits** are small things always on: three for each Way, at two, five and eight skills. She wears any three. For
-  example, a Warrior's *Sleeps in Her Armour* starts each fight guarded, and a Mage's *Reads Ahead* shows every foe's
-  first move a round early.
+- **After You costs none of her turn,** or nobody would ever use it. **The Bill** counts eight blows at most.
+- **A clause** is the Covenant's hook, so striking one out comes with [the ten powers](#the-ten-powers). Until then *Read Her Like a
+  Book* shows a foe's weaknesses.
+- **Habits** are small things always on: three for each Way, at two, five and eight skills. She wears any three.
+
+| Way | At two skills | At five | At eight |
+|---|---|---|---|
+| **Warrior** | **Sleeps in Her Armour:** starts each fight guarded | **Holds a Grudge:** a quarter more to whoever hit her last | **Front of the Queue:** while she's up, her friends take a tenth less |
+| **Spellblade** | **Light on Her Feet:** a sixth faster | **Both Hands:** 15% more when she changes her kind of hit | **Last Orders:** beating a foe gives her 1 Focus |
+| **Mage** | **Reads Ahead:** shows every foe's second move in round one | **Reads the Small Print:** her skills cost a fifth less | **Big Finish:** 15% more from a skill with 3 Focus or more |
+| **Summoner** | **Brings Snacks:** everyone gets a little SP back each round | **Good Company:** her guests stay a round longer | **Knows Everybody:** her guest is there from the start, for a round |
+| **Healer** | **Clean Hands:** her heals are 15% better | **Carries Plasters:** whoever's worst off gets a little back each round | **Keeps a Spare:** once a fight, the first friend to kneel gets straight up |
 
 ### Sashes: the second job
 
@@ -400,7 +446,10 @@ Each kingdom's academy teaches one Way to anyone, and gives **one sash** for it.
 | **Three Focus on a skill** | Everyone | Any turn | The big turn you planned |
 | **Her Flourish** | Everyone | Her ring's full: it fills when she's hit, when she Breaks someone, and when somebody flirts with her | Her Gift, turned right up. It costs no turn |
 | **The Crowned Strike** | A Heroine who loves you | Once a battle, 3 Focus, enough Vow | Below, in [bonds](#bonds-in-battle) |
-| **The party crown** | A crowned five | Once a road | All five at once, one hit of every kind they have |
+| **The party crown** | A crowned five | Once a road | All five at once, one hit of every kind they have, on every foe. It's the turn of whoever calls it |
+
+**Her ring** fills by about a fifth for an ordinary blow, more for a bad one, and by a third for a Break. What's in it comes along to
+the next fight.
 
 ## Two hundred women, one sheet each
 
@@ -412,28 +461,38 @@ Each kingdom's academy teaches one Way to anyone, and gives **one sash** for it.
 | **Arm** and **art** | 5 × 5 | Her weapon and her colours | Which foes she Breaks |
 | **Gift** | 25 | Her character, picked from a list | The one thing people remember about her |
 | **Manner** | 6 | Her temperament, the same in every world | Who falls for her in town, how she fights, what she shouts |
-| **Lean** | 6 | Her build | Two stats up, one down |
+| **Lean** | 6 | Her build | Two stats up and one down, by 8% |
 | **Her own words** | About 20 lines | Her story, stand-in first | Barks, her Crowned Strike, her perk lines |
 
 - **There's room.** A test deal gave sheets to 200 invented women in 40 parties. Nobody shared her Way, her kinds *and* her
   Gift with anybody. At most three share a Way and both kinds, and every party covered all ten kinds.
 - **The real deal starts from who she is,** so it'll be less even. Nearly half of the 40 fighters live today use a blade. Her
   arm stays true to her, and her art and Gift do the balancing.
-- **A new Heroine is one row of data,** and she's playable the same day.
+- **A new Heroine is one row of data,** and she's playable the same day. Her row comes in the story pack, as a piece of kind `sheet`
+  with the id `sheet/<her id>`. Until she has one, she's dealt one from her id, and it's always the same one.
+
+| Build | More | Less |
+|---|---|---|
+| **Sturdy** | HP, defence | Speed |
+| **Quick** | Speed, arm | Defence |
+| **Sharp** | Art, speed | HP |
+| **Steady** | Defence, resistance | Arm |
+| **Fierce** | Arm, art | Resistance |
+| **Tireless** | SP, HP | Art |
 
 **The 25 Gifts.** One line always on, and one when her ring is full. Each party gets five from five different families.
 
 | Family | Gift | Always | Flourish |
 |---|---|---|---|
 | **Starters** | Early Riser | Acts first in round one | Acts again at the end of this round |
-| | Packed Lunch | Starts with 2 Focus | Gains 3 Focus |
+| | Packed Lunch | Starts with 1 more Focus | Gains 3 Focus |
 | | Sharp Eye | Shows one weakness on every foe | Shows them all, and her next hit always counts |
 | | Borrowed Blade | Picks her arm at the start of each fight | Her next attack hits once with every arm |
 | | Good Boots | Starts with Haste | All five go before the foes next round |
 | **Breakers** | Heavy Hand | Her first weak hit takes 2 shields | Her next hit takes 3, whatever its kind |
 | | Domino | A Break takes 1 shield from the foes beside her | 1 shield from everyone |
 | | Kick Her While She's Down | A quarter more to the Broken | A Broken foe stays down a round longer |
-| | Door Kicker | A third more to a full shield | A foe's shield can't come back this fight |
+| | Door Kicker | A third more to a full shield | A foe only gets 1 shield back, all fight, so every right hit Breaks her |
 | | Follow-Through | Leftover damage hits the next foe | Her next attack hits everyone |
 | **Keepers** | Thick Skin | A fifth less damage | Takes every hit for the party until her next turn |
 | | Stubborn | Once a fight, stays up at 1 HP | Back to full, statuses gone |
@@ -444,9 +503,9 @@ Each kingdom's academy teaches one Way to anyone, and gives **one sash** for it.
 | | Lucky Coin | One skill in four is free | Rolls a die and hits that many times |
 | | Bad Idea | Under half HP, a third more damage | Trades half her HP for 3 Focus |
 | | Show-Off | Criticals fill her ring | Her next three hits are criticals |
-| | Double Dare | More damage when outnumbered | Every foe aims at her, and each miss gives 1 Focus |
+| | Double Dare | More damage when outnumbered | Every foe aims at her until her next turn. Half of them miss, and each miss gives 1 Focus |
 | **Charmers** | Heartbreaker | The first foe to aim at her is Smitten | Every foe is Flustered |
-| | Light Fingers | Her Breaks steal something | Steals a foe's buff and wears it |
+| | Light Fingers | Her Breaks steal something | Steals a foe's buff and wears it, or her Might if she has none |
 | | Muse | Whoever acts after her hits 15% harder | Gives a friend her whole ring |
 | | Loud | Foes prefer her | Foes who aimed at her this round lose Might |
 | | Bad Influence | Her statuses last a round longer | Everyone's Tipsy. Everyone |
@@ -507,16 +566,16 @@ first half of the fight as you: the Crownbearer, whom nobody has ever seen.
 
 | Tier | Perk | In battle | Lit while Vow is |
 |---|---|---|---|
-| **Friend** | **Got Your Back** | Once a round, she follows up when a friend Breaks a foe. A Warrior or a Healer instead steps in front of a friend about to kneel | Above 0 |
-| **Trusted** | **Shared Break** | When she Breaks a foe, she picks a friend: that friend goes next, with 1 more Focus | Above 25 |
-| **Dating** | **Head Over Heels** | She starts with 2 Focus, and hits, heals and moves 10% better, or 5% at 75 Vow and under | Above 50 |
+| **Friend** | **Got Your Back** | Once a round, she follows up when a friend Breaks a foe. A Warrior or a Healer instead steps in front of a friend about to kneel, and takes half | Above 0 |
+| **Trusted** | **Shared Break** | When she Breaks a foe, she picks a friend: that friend goes next, with 1 more Focus. She picks somebody close to her, then whoever's saved the most | Above 25 |
+| **Dating** | **Head Over Heels** | She starts with 1 more Focus, and hits and heals 10% better, or 5% at 75 Vow and under | Above 50 |
 | **True Love** | **The Crowned Strike** | Once a battle, for 3 Focus: both her kinds at once, always a weakness, three shields. The Crown rings, and your hand's on her shoulder | Above 75 |
 
 <!-- visual: vow -->
 
 - **The four levels are Life's,** the same in all three games. This game reads which perks are lit and never works it out.
-- **What battles cost:** a fight takes 1 Vow, a hard one 2, a boss 4. It's paid once for each encounter, and trying again
-  is free. A bar that's full at the start of a road reaches the throne room at 83, with everything still lit. A whole
+- **What battles cost:** a fight takes 1 Vow, a hard one 2, a boss 4. It's paid once for each encounter, won or lost, and trying
+  again is free. A bar that's full at the start of a road reaches the throne room at 83, with everything still lit. A whole
   road costs a Heroine 25, so one night together lasts about one road.
 - **Empty costs nothing** but the perks. She's never weaker than her base, and she never mentions it.
 - **You don't lose the finisher by using it.** It's paid in Focus, not in Vow.
@@ -537,7 +596,7 @@ In Act III, sister fives fight a Herald together. Each Heroine has a **partner**
 |---|---|---|
 | **Level** | **One level for everybody, the Crown's,** 1 to 50. The whole cast has it, whoever fought | With 200 Heroines, separate levels would mean using five and forgetting the rest |
 | **Skill points** | Her own. She earns them by fighting; everyone at camp gets half | Her skills are hers. A favourite is ahead in choices, not in numbers |
-| **Learning** | A Way's skills cost 10, 20, 40, 70, 110, 160, 220 and 300, in any order. One road pays about 230 | Four or five skills on her first road, and her last one by the fourth |
+| **Learning** | A Way's skills cost 10, 20, 40, 70, 110, 160, 220 and 300, in any order. She starts with the first two. One road pays about 230 | Five skills by the end of her first road, and her last one by the fourth |
 | **The armoury** | Ten kinds of weapon and one of armour, grades 1 to 10, **shared by everybody** | Raise your axes, and every axe-woman hits harder. No 200 inventories |
 | **Charms** | Two each. Small, odd, and they change how she plays: *Wet Towel* (the first foe starts Soaked), *Garter of Office* (1 more Focus at the start; the town notices), *Somebody's Lucky Spoon* | This is where finding things is fun |
 | **Gold** | From fights, chests and jobs. It buys armoury grades, charms, food, tolls, proper path actions, and rounds for the tavern | Something to spend it on in every beat |
@@ -687,7 +746,7 @@ each woman has one. Here there are ten kinds, and every foe hides a different fe
 
 | Piece | Where | Notes |
 |---|---|---|
-| **The rules** | [`packages/rules/battle`](https://github.com/luismlorenzana/uma-quest/blob/main/packages/rules/README.md) | A frozen setup, a seed and a list of commands: `prepare`, `step` and `result`. Tests replay whole fights, and bots check the balance. Its README says what's built and what isn't, section by section |
+| **The fight's rules** | [`packages/rules/battle`](https://github.com/luismlorenzana/uma-quest/blob/main/packages/rules/README.md) | A frozen setup, a seed and a list of commands: `prepare`, `step` and `result`. Tests replay whole fights, and bots check the balance. Its README says what's built and what isn't, section by section |
 | **The road, the town and the dungeon** | The same package, as data and pure rules | A town is a list of people: what they hold, their type, what they can't stand |
 | **The screens** | [`harvest/rpg`](https://github.com/luismlorenzana/uma-quest/blob/main/harvest/rpg/README.md) | Waiting for their packets ([#84](https://github.com/luismlorenzana/uma-quest/issues/84), [#86](https://github.com/luismlorenzana/uma-quest/issues/86)). Not in the game yet |
 
@@ -718,6 +777,24 @@ in git.
 road without a manual. A road fight takes under a minute and the boss four to six. The saving bot beats the spending one by 25
 points or more. Every fight replays from its seed. It holds 30 frames a second on the owner's phone, and both sizes fit. And the
 owner laughs at least once.
+
+## Settled while building the rules
+
+Calls made on 26 December 2026, with [#83](https://github.com/luismlorenzana/uma-quest/issues/83), where this page or the canon left
+something open. The owner can change any of them.
+
+| Call | Why |
+|---|---|
+| **You give the Crown's light, all of it at once, for nobody's turn** | The canon says you choose who gets it. One tap keeps it quick |
+| **A foe who reaches the Crown keeps its light as Might** | If she gained nothing, ignoring the Crown would be the best plan |
+| **The Crown is taught in the dungeon, and Gifts with the boss** | One new idea a fight. The five lessons before are full |
+| **A Flustered foe's big move waits, and her blow is halved** | Foes have no Focus, so the status needed a meaning for them |
+| **Dozing ends after three rounds** | Otherwise a fight could wait forever |
+| **Critical hits exist, one in sixteen** | Two Gifts need them. Chance still lives in the towns most of all |
+| **Half the blows miss a Double Dare** | Her Flourish pays for misses, and nothing else in a fight misses |
+| **Light Fingers takes Might when there's no buff to steal** | Foes rarely have one, so she could hardly ever use her Flourish |
+| **After You is free** | Spending a turn to swap two others is never worth it |
+| **The other thirteen Habits** | This page named two. The table above has them all |
 
 ## The calls
 
@@ -785,4 +862,5 @@ Accepted by the owner on 25 December 2026, with the calls above.
 - **The others:** [Kotaku on Shin Megami Tensei V](https://kotaku.com/shin-megami-tensei-vs-demons-are-cheeky-little-bastards-1848092492), [Inverse on Like a Dragon](https://www.inverse.com/gaming/yakuza-like-a-dragon-review), [PC Gamer on Chained Echoes](https://www.pcgamer.com/chained-echoes-is-a-jrpg-throwback-that-isnt-scared-to-throw-out-old-ideas), [RPGamer on Sea of Stars](https://rpgamer.com/review/sea-of-stars-review/).
 - These are guides and reviews, mostly read as search excerpts. Claude wrote this page from them, and hasn't played the
   games.
-- **The numbers:** `node docs/rpg/sketch/sim.mjs` (the bots) and `node docs/rpg/sketch/deal.mjs` (the 200 sheets).
+- **The numbers:** the fights are the real rules' (`packages/rules/battle/bots.ts` plays them, and `whole.test.ts` holds them). The first
+  fight's four bots and the 200 dealt sheets are the sketch's: `node docs/rpg/sketch/sim.mjs` and `node docs/rpg/sketch/deal.mjs`.
