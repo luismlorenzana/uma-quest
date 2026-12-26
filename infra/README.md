@@ -4,8 +4,8 @@
 
 - **The game goes live by hand,** at each milestone's stop and on the owner's yes, with [live.yml](../.github/workflows/live.yml). A
   merge to `main` deploys nothing.
-- **It goes up without an API first.** The site alone needs nothing new in the cloud: the game plays its invented opening, and saves on
-  the device. Until the first time, the site keeps [the placeholder](../apps/placeholder/README.md).
+- **It's been live since M1's stop,** on 26 December 2026, as `live-2026-12-26-1`. There's no API behind it yet: the game plays its
+  invented opening, and saves on the device.
 - **The API is written, and waits.** It needs cloud pieces, so it needs the owner's word
   ([uma-platform #288](https://github.com/luismlorenzana/uma-platform/issues/288)).
 - **One person playing costs nothing, or cents** ([the table](#what-the-new-api-costs)).
@@ -24,12 +24,11 @@ gh workflow run live.yml -R luismlorenzana/uma-quest -f what=M1 -f owners_yes="w
 | **4** | The build it checked goes on the site, and the site has to answer with it |
 | **5** | It's tagged `live-<day>-<n>`, with notes from the pull requests since the last time |
 
-**To go back,** run it again with `-f back_to=live-<day>-<n>`: that build goes live, and nothing's tagged. The first time, there's no
-tag to go back to. Firebase's console keeps the site's earlier versions, the placeholder among them.
+**To go back,** run it again with `-f back_to=live-<day>-<n>`: that build goes live, and nothing's tagged. The
+first tag is `live-2026-12-26-1`.
 
 **It's the only deploy.** There's no staging and there are no previews (the owner, 26 December). A pull request runs
-[check.yml](../.github/workflows/check.yml), which deploys nothing, and a merge to `main` runs nothing at all. That also saves this
-private repo's monthly CI minutes.
+[check.yml](../.github/workflows/check.yml), which deploys nothing, and a merge to `main` runs nothing at all.
 
 ## What's there now
 
@@ -55,12 +54,12 @@ read-only access to `gs://uma-platform-master-data`.
 
 ## What the new API adds
 
-The scripts are uma-platform's skeleton's, without its staging and previews. They take the game's name from
-[game.env](../apps/api/game.env), and label every piece `game=quest`.
+The scripts are uma-platform's skeleton's, unchanged. They take the game's name from [game.env](../apps/api/game.env), and label
+every piece `game=quest`.
 
 | Piece | Name | Notes |
 |---|---|---|
-| **API** | Cloud Run `quest-api`, in `us-central1` | The `prod` channel. Nothing runs while nobody plays, and never more than one instance. The scripts still know a second one, `quest-api-dev`, which was staging's and has no use now |
+| **API** | Cloud Run `quest-api`, in `us-central1` | The `prod` channel. Nothing runs while nobody plays, and never more than one instance |
 | **Content** | `gs://uma-quest-content`, there already | The API reads `release/<channel>/` and nothing else. The runtime account's wider grant on this bucket goes when `bootstrap.sh` first runs |
 | **Saves** | `gs://uma-quest-saves` | `saves/<channel>/<account>.json.gz`. Every older copy is kept |
 

@@ -1,9 +1,8 @@
 # The placeholder
 
-What uma-quest.web.app serves until the new Uma Quest first goes live: one static page at every path, and a `sw.js` that
-replaces the old game's service worker and removes itself. The page clears what the old game left on a device (its
-service worker, caches, IndexedDB and local storage), and the hosting headers ask the browser to do the same.
+What uma-quest.web.app served until the new Uma Quest first went live, on 26 December 2026: one static page at every path,
+and a `sw.js` that replaced the old game's service worker and removed itself. The page cleared what the old game left on a
+device (its service worker, caches, IndexedDB and local storage), and the hosting headers asked the browser to do the same.
 
-Nothing here makes a network call or asks for a sign-in. It's on the site already, and nothing deploys it any more: the first
-run of `live.yml` puts the game in its place ([how](../../infra/README.md#going-live)). This folder can go once that has
-happened.
+Nothing deploys it any more ([what goes live now](../../infra/README.md#going-live)), and nothing else uses it, so this
+folder can go.
