@@ -9,31 +9,44 @@ import { prepare, step, result } from '@quest/rules/battle'
 
 - **A fight is an order and a list of moves.** The same two always make the same fight, so a save can hold one and a test can
   replay it. A move the rules won't take returns the same state, and `refusal` says why.
+- **Everything about the five is in the order** (`QuestOrder`): their sheets, the Crown's level, what each has learned and wears, how
+  they are, their bonds and who came along.
+- **What hasn't been taught isn't there.** An encounter's `allows` lists the moves it knows. A Gift, a ring or the Crown's light only
+  exists in a fight that lists it, so a lesson never has to hide anything.
 - **The road, the town and the cellar work the same way:** a map as data, a small plain state, and `roadStep`, `townStep` and
   `cellarStep`.
-- `pnpm --filter @quest/rules test` runs it all, the bots' balance checks included.
+- `pnpm --filter @quest/rules test` runs it all, the bots' balance checks and 80 random fights included.
+
+## The files of a fight
+
+| File | What |
+|---|---|
+| `battle.ts` | `prepare`, `step`, `result` and `again`: rounds, turns and foes' moves |
+| `blows.ts` | What a blow does, either way: damage, Breaks, statuses, friends who step in |
+| `acts.ts` | What each move does: attacks, skills, Flourishes, the Crown's light, the strike and the party crown |
+| `moves.ts` | `refusal` says why not, `movesOf` lists every move she has, and `actorOf` says whose turn it is |
+| `skills.ts`, `gifts.ts`, `habits.ts`, `kinds.ts`, `sheets.ts` | The data: forty skills, 25 Gifts, 15 Habits, and a Heroine's sheet, dealt or read from the pack |
+| `numbers.ts` | Every number, in one place |
+| `encounters.ts`, `foes.ts` | Who's there and how she thinks. `yard.*` is the training yard, where the numbers are checked |
+| `advice.ts` | A sensible move: Auto, and the one that glows after two losses. `{ big: true }` plays the big moves too |
+| `narrator.ts` | Which moment gets the storyteller's line. The words are the story's |
+| `growth.ts` | What a skill costs to learn |
+| `bots.ts` | Careless and careful players, for the tests |
 
 ## What's here, against the spec
 
-| Section of the definition | Here | Still to build, in [#83](https://github.com/luismlorenzana/uma-quest/issues/83) unless it says otherwise |
+| Section of the definition | Here | Still to build |
 |---|---|---|
-| **The first ten minutes** | The three lessons, with moves refused until they're taught | The other four kingdoms' first foes |
-| **Shields and Breaks**, **Focus** | Whole | One thing to settle, below |
-| **Statuses, buffs and guarding** | Guard, Might and Soaked | Two more buffs, five more statuses |
-| **The five Ways** | Each Way's first two skills, and Call a Friend | The other 29 skills, and Habits |
-| **Sashes** | The kind of hit, the first two skills and the path action | |
-| **Two hundred women, one sheet each** | Way, arm, art and Manner. An unknown id gets a sheet dealt from it | Gifts, leans, sheets from the pack |
-| **Big moves** | | The Flourish, the party crown and the Crowned Strike |
-| **Bonds in battle** | What a fight costs in Vow, and the moments it reports | The four perks |
+| **The first ten minutes** | The three lessons, with moves refused until they're taught | The other four kingdoms' first foes ([#85](https://github.com/luismlorenzana/uma-quest/issues/85)) |
+| **The battle, moment by moment** | **Whole:** the order, shields and Breaks, Focus, the Crown's light, buffs, six statuses, guarding, and which moment the narrator tells | |
+| **The five Ways, sashes and Habits** | **Whole:** forty skills, fifteen Habits, five sashes | |
+| **Big moves** | **Whole:** the Flourish, the Crowned Strike and the party crown | Counting it once a road ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |
+| **Two hundred women, one sheet each** | **Whole:** Way, arm, art, Gift, Manner and build, read from the pack or dealt | Their real sheets, from the story |
+| **Bonds in battle** | **Whole:** the four perks as the shared contract lights them, what a fight costs, and the moments it reports | |
+| **Growing, spending and resting** | One level, and what skills cost | The armoury, food, gold and more charms ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |
+| **Losing, and how hard it is** | **Whole:** the same fight again, paid for once, and Kindly. `how-she-tells-it` is in the order for a boss to read | A boss's second trick ([#85](https://github.com/luismlorenzana/uma-quest/issues/85)) |
 | **The ten powers**, **Bosses** | | [#85](https://github.com/luismlorenzana/uma-quest/issues/85) |
 | **The road** | One road: foes that see you, how a fight opens, a chest, a bad idea, a campfire | The talker ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |
 | **Towns and path actions** | One town of eight: five actions, both ways, the odds, Scandal, sashes, a shop, three cracks | More towns ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |
 | **Dungeons** | One of two floors and one trick, Patch up, and HP and SP that carry over | The third floor and the boss ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |
 | **Castles**, **Ten side by side** | | [#87](https://github.com/luismlorenzana/uma-quest/issues/87) |
-
-**To settle against the canon in #83:** here every Heroine gains 1 Focus a turn once the Crown arrives. In the canon
-(`games/quest/power.md`, "Shields, Breaks and Focus", and `games/quest/player.md`, "What you do") the player also chooses who
-the Crown gives Focus to, and the foes go for the Crown. Neither is in these rules or in the definition yet.
-
-`battle/contracts.ts` is a copy of the shapes the three games share, until the bar contract
-([uma-platform #283](https://github.com/luismlorenzana/uma-platform/issues/283)) replaces it.

@@ -29,6 +29,13 @@ The fight, the road, the town and the brewery under it, on uma-stage's look path
 - From the old app, nothing.
 - `rpg.css` reads the shell's theme tokens (`--ue-*`), with its own fallbacks.
 
+**What the rules have changed since** ([#83](https://github.com/luismlorenzana/uma-quest/issues/83))
+- More Might is a `shift` event now, with the stat and the rounds left. It was `might`.
+- New events: the Crown's light (`light`, `gives`, `knocked`, `kept`), `trouble` and `cleared` for statuses, `covers`, `follows` and `sends`
+  for bonds, `ring`, `stand`, `miss`, and more in `types.ts`. A foe's `skip` has five reasons.
+- New moves: `crown`, `flourish`, `strike` and `party-crown`. `movesOf` lists what she can do, and `cueOf` picks the narrator's moment.
+- After a loss, `again(fight)` gives the next order. The brewery's fights have the Crown's light, so its screens need it too.
+
 **Good to know**
 - **Not here:** the boss, the road's talker, and sound. Sound is parked
   ([uma-platform #253](https://github.com/luismlorenzana/uma-platform/issues/253)), so `sound.ts` holds only the names.

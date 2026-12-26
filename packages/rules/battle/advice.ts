@@ -1,18 +1,48 @@
-// A sensible move from what the player can see, and nothing more. It's the move that glows after two losses, and what the
+// A sensible move from what the player can see, and nothing more. It's Auto, the move that glows after two losses, and what the
 // balance tests play as a careful player.
-import { actorOf, counts, refusal } from './battle'
 import { encounterOf } from './encounters'
+import { giftOf } from './gifts'
 import { handsOf } from './kinds'
+import { actorOf, counts, movesOf, purseOf, refusal } from './moves'
 import { FOCUS } from './numbers'
 import { up } from './run'
 import { SKILLS } from './skills'
-import type { Fight, Foe, Move } from './types'
+import type { Fight, Foe, Heroine, Move } from './types'
 
-export function advise(s: Fight): Move | null {
+/** Who the Crown's light goes to: her, when it makes her turn a Break or a big one, or when somebody's about to take it. */
+function lights(s: Fight, her: Heroine, standing: readonly Foe[], hand: number): Move | null {
+  if (!s.light) return null
+  const more = Math.min(FOCUS.spend, her.focus + s.light), mine = handsOf(her)
+  const reach = standing.some((f) => !f.broken && mine.some((k) => counts(f, k)) && f.shield - 1 > hand && f.shield - 1 <= more)
+  const burst = standing.some((f) => f.broken) && hand < FOCUS.spend, going = standing.some((f) => f.intent?.move === 'grab' && s.turns.indexOf(f.id) > s.turn) && !s.heroines.some((h) => up(h) && h.guard)
+  if (reach || burst) return { do: 'crown', to: her.id }
+  if (!going) return null
+  const to = [...s.heroines].filter(up).sort((a, b) => a.focus - b.focus)[0]!
+  return to.focus < FOCUS.max ? { do: 'crown', to: to.id } : null
+}
+/** Her Flourish when it's any use, the strike on whoever it Breaks, and the party crown on a crowd. */
+function wholly(s: Fight, her: Heroine, standing: readonly Foe[]): Move | null {
+  const can = movesOf(s), low = her.hp < her.maxHp * 0.5
+  const target = [...standing].sort((a, b) => b.broken - a.broken || b.maxHp - a.maxHp)[0]!
+  if (her.gift && !(her.gift === 'stubborn' && !low) && !(her.gift === 'bad-idea' && low)) {
+    const at = giftOf(her.gift).at, best = can.filter((m) => m.do === 'flourish')
+    const move = best.find((m) => m.do === 'flourish' && (at === 'friend' || m.target === undefined || m.target === target.id)) ?? best[0]
+    if (move) return move
+  }
+  const strike = can.find((m) => m.do === 'strike' && m.target === target.id && (target.broken || target.shield <= 3))
+  return strike ?? (standing.length > 2 || target.maxShield > 4 ? can.find((m) => m.do === 'party-crown') ?? null : null)
+}
+
+/** Auto leaves the big moves, a Flourish, a Crowned Strike and the party crown, to the player. With `big` it plays them too. */
+export function advise(s: Fight, { big: whole = false } = {}): Move | null {
   const her = actorOf(s), standing = s.foes.filter(up)
   if (!her || !standing.length) return null
-  const { allows } = encounterOf(s.order), hand = Math.min(FOCUS.spend, her.focus), mine = handsOf(her)
+  const { allows } = encounterOf(s.order), hand = purseOf(her), mine = handsOf(her)
   const can = (move: Move) => (refusal(s, move) ? null : move)
+  const light = s.crown && allows.includes('crown') && her.focus < FOCUS.max ? lights(s, her, standing, hand) : null
+  if (light) return light
+  const now = whole ? wholly(s, her, standing) : null
+  if (now) return now
 
   // What she's tried on whom: a kind that bounced isn't worth trying again.
   const tried = new Set(s.moves.flatMap((m) => (m.do === 'attack' ? [`${m.target}:${m.kind}`] : [])))
