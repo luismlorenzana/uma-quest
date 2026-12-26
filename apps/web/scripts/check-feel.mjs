@@ -13,7 +13,13 @@ const ALLOW = []
 /** The way everybody starts, and then this game's own screens. */
 const walk = async (page) => {
   const HER_TURN = '.qf-row', looks = { 1: 'the first fight', 3: 'the first fight, with the Crown' }
-  await opening(page)
+  // Her first scene opens the fight, and it goes on once that's won.
+  await opening({ ...page, async press(selector) {
+    if (!await page.has('.ue-fight')) return page.press(selector)
+    if ((await fight(page, 'well')).end !== 'won') throw new Error('The trick it teaches didn’t win the scene’s own fight')
+    await page.press('.qf-end .main'); await page.until('.ue-root:not(:has(.qf-end))')
+    return true
+  } })
   await page.go('/rpg/fight/first.aldenmark?dev=1'); await page.until(HER_TURN); await page.tap('Twice the speed')
   // One button never wins it, and the trick it teaches does.
   const lost = await fight(page, 'badly', async (turn) => { if (looks[turn]) await page.look(looks[turn]) })

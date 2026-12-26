@@ -1,10 +1,11 @@
-// The game as a player starts it: its title, a new game, the first scene, a reload in the middle, the day and the menu.
+// The game as a player starts it: its title, a new game, the first scene and its fight, a reload in the middle, the day and the menu.
 import 'fake-indexeddb/auto'
 import { playOpening } from '@luismlorenzana/uma-engine/testing'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { win } from './battle/testing'
 import Game from './Game'
 import { GAME, WORDS } from './settings'
 
@@ -14,9 +15,11 @@ beforeEach(() => {
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
   // No server: the invented scene plays, and the save stays on the device.
   vi.stubGlobal('fetch', async () => { throw new TypeError('offline') })
+  // There's no canvas here, so the fight is on its flat stage, which takes no time.
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   Object.defineProperty(HTMLImageElement.prototype, 'decode', { value: async () => {}, configurable: true })
 })
-afterEach(async () => { await act(async () => root?.unmount()); vi.unstubAllGlobals() })
+afterEach(async () => { await act(async () => root?.unmount()); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
 const settle = async (ms = 0) => { for (let i = 0; i < 4; i++) await act(async () => { await new Promise((r) => setTimeout(r, i ? 0 : ms)) }) }
 const open = async () => {
@@ -37,12 +40,21 @@ it('opens on its own title, in its own words and picture', async () => {
   expect([...document.querySelectorAll('.ue-title-art img')].map((img) => img.getAttribute('src'))).toEqual([expect.stringContaining('market')])
 })
 
+/** Her opening has a fight in it, which is won wherever it comes up. */
+const throughTheFight = async (ms?: number) => {
+  await settle(ms)
+  if (!document.querySelector('.ue-fight')) return
+  await win(settle)
+  await act(async () => { document.querySelector<HTMLButtonElement>('.qf-end[data-end=won] .main')!.click() })
+  await settle()
+}
+
 it('plays its opening, survives a reload in the middle, and comes to the day and the menu', async () => {
-  const played = await playOpening({ open, settle, act: async (work) => { await act(async () => work()) } })
+  const played = await playOpening({ open, settle: throughTheFight, act: async (work) => { await act(async () => work()) } })
   expect(played.leftAt).toBeGreaterThan(0)
   expect(played.cameBackAt).toBe(played.leftAt)
   expect(played.end).toBe(WORDS.tiers.met)
   expect(played.menu).toEqual(expect.arrayContaining(['Everyone', 'Journal', 'Settings', 'Title']))
   expect(played.menu).toContain('Crownwheel')
   expect((await indexedDB.databases()).map((db) => db.name)).toEqual([`uma-${GAME}-v1`])
-})
+}, 60_000)

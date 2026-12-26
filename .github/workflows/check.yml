@@ -1,0 +1,36 @@
+name: Check
+
+# Every pull request: types, words, tests, the build, the first load's budget, and the game played at a phone's size. It deploys nothing,
+# and a merge to main runs nothing. The one deploy is live.yml's, by hand, and it checks all of this again first (infra/README.md).
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # @luismlorenzana/* packages (uma-platform) on GitHub Packages.
+  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test:ci
+      - name: Build, and check the first load's budget
+        run: pnpm build
