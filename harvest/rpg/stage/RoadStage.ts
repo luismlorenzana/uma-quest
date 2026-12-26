@@ -1,0 +1,71 @@
+// The road you walk, on the HD-2D stage: the country, whoever's walking, whoever's watching, and a camera that keeps up.
+import { Vector3 } from 'three'
+import { STAND_INS, TOLL_ROAD, type FightId, type Road } from '@quest/rules/battle'
+import type { Walk } from '../walk'
+import { buildCountry, type Country } from './country'
+import { heroineAtlas, HEROINE_HEIGHT } from './figures'
+import { out, soft, type TheatreOptions } from './theatre'
+import { Wander, type CrewPlace } from './wander'
+
+const CREWS: Readonly<Record<FightId, readonly CrewPlace[]>> = {
+  hands: [{ id: 'hand-1', dx: -0.55, dz: 0.25 }, { id: 'hand-2', dx: 0.6, dz: -0.35 }],
+  gate: [{ id: 'hand-3', dx: -0.4, dz: 1.5 }, { id: 'sergeant', dx: 0.1, dz: 0.1 }, { id: 'hand-1', dx: -0.2, dz: -1.35 }, { id: 'hand-2', dx: 1.3, dz: 0.9 }],
+}
+/** Round the fire, for whoever's waiting there. */
+const SEATS = [[53.5, -1.1], [56.4, -1.0], [55.7, -2.1]] as const
+
+export interface RoadStageOptions extends TheatreOptions { road: Road; walk: Walk }
+
+export class RoadStage extends Wander {
+  private readonly country: Country
+  private readonly waiting: string[] = []
+
+  constructor(options: RoadStageOptions) {
+    const { road, walk } = options, country = buildCountry({ from: 0, to: TOLL_ROAD.end + 8, night: road.party.length === 5, road })
+    super(options, country, walk, road.party)
+    this.country = country
+    this.post(walk.crews, CREWS)
+    if (road.party.length < 5) STAND_INS.filter((s) => !road.party.includes(s.id)).forEach((s, i) => { const [x, z] = SEATS[i]!; this.waiting.push(s.id); this.turn(this.add(s.id, heroineAtlas(s.way), new Vector3(x, 0, z), HEROINE_HEIGHT(s.way) + 0.05).figure, x < 55 ? 1 : -1) })
+  }
+  private get walk(): Walk { return (this.options as RoadStageOptions).walk }
+
+  protected tick(t: number, d: number): void {
+    this.onTick?.(d)
+    const { walk } = this, { road } = walk
+    this.walkers(road.party)
+    this.prowls(t, walk.crews, CREWS)
+    const { fire, chest, pie } = this.country
+    fire?.flames.forEach((f, i) => { f.scale.set(1 + 0.12 * Math.sin(t * 11 + i * 2), 1 + 0.16 * Math.sin(t * 9 + i), 1) })
+    if (fire && Math.random() < d * 9) this.glow.burst(fire.at, { colours: ['#ffb35a', '#ff7a3a', '#ffe08a'], count: 1, speed: 0.4, up: 1.6, gravity: -0.6, life: 1.4, spread: 0.3 })
+    if (chest && !road.opened.includes('chest') && Math.random() < d * 5) this.glow.burst([chest.position.x + (Math.random() - 0.5), 0.6 + Math.random() * 1.2, chest.position.z], { colours: ['#fff6cf', '#ffd35e'], count: 1, speed: 0.15, up: 0.5, gravity: 0, life: 0.9 })
+    if (pie?.visible && Math.random() < d * 4) this.glow.burst([pie.position.x, 1.3, pie.position.z], { colours: ['#b9b2a4'], count: 1, speed: 0.08, up: 0.6, gravity: -0.2, life: 1.3 })
+    if (Math.random() < d * 2.5) this.glow.burst([walk.her.x + (Math.random() - 0.5) * 16, 0.6 + Math.random() * 2.6, -2 + Math.random() * 5], { colours: [road.party.length === 5 ? '#c8f27a' : '#ffe9b0'], count: 1, speed: 0.4, gravity: 0, life: 2.2 })
+    this.follow(d, walk.her.z < -3.1)
+  }
+
+  /** Where something that isn't a person is on the screen. */
+  spot(x: number, y: number, z: number): { x: number; y: number } { return this.on(x, y, z) }
+
+  spotted(fight: FightId): Promise<void> { return this.spots(this.walk.crews[fight]!) }
+  meets(fight: FightId): Promise<void> { return this.closes(this.walk.crews[fight]!) }
+  async opensChest(): Promise<void> {
+    const lid = this.country.chest?.getObjectByName('lid'), at = this.country.chest?.position
+    if (!lid || !at) return
+    await this.tween(420, (k) => { lid.rotation.x = -1.9 * k }, out)
+    this.glow.burst([at.x, 0.8, at.z], { colours: ['#fff6cf', '#ffd35e', '#ffb03a'], count: 60, speed: 2.4, up: 2, gravity: 4, life: 1.1 })
+  }
+  takesPie(): void { const { pie } = this.country; if (pie) pie.visible = false }
+  async sits(): Promise<void> {
+    this.held = true
+    for (const id of this.waiting) { const a = this.actors.get(id)!; a.still = true; this.show(a, 'win') }
+    await this.camera({ target: [55, 1.2, -0.7], elevation: 10, azimuth: 0, distance: 10 }, 900)
+    for (const id of this.waiting) this.show(this.actors.get(id)!, 'ready')
+  }
+  async gateRises(): Promise<void> {
+    const { beam } = this.country
+    if (!beam) return
+    beam.rotation.x = 0
+    await this.wait(500)
+    await this.tween(1100, (k) => { beam.rotation.x = -1.15 * k }, soft)
+  }
+}
