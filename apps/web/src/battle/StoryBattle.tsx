@@ -44,5 +44,6 @@ export function Fought({ word, encounter, party, onDone, onLater }: { word: stri
 
 export default function StoryBattle({ encounter, heroine, onDone }: StoryBattleProps) {
   const { go } = useGame(), [party] = useState(() => [heroine ?? STAND_INS[0]!.id])
-  return <Fought word={encounter} party={party} onDone={onDone} onLater={() => { go('home') }} />
+  // The day would come straight back here, to the scene that's open. The title's Continue does it when they're ready.
+  return <Fought word={encounter} party={party} onDone={onDone} onLater={() => { go('') }} />
 }

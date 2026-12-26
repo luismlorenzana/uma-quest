@@ -34,9 +34,10 @@ const STEPS = {
     const picture = async (name) => { if (record) await page.at(`fight-${name}`) }
     const { end } = await fight(page, how, async (turn) => { if (how === 'well' && turn > 1) await picture(`turn-${turn}`) })
     await picture(end)
-    // Won, the scene goes on. Lost, it would start again right here, so it's left for later.
-    await page.touch(end === 'won' ? '.qf-end .main' : '.qf-end button:not(.main)')
-    await page.until('.ue-root:not(:has(.qf-end))')
+    // Won, the scene goes on.
+    if (end === 'won') { await page.touch('.qf-end .main'); await page.until('.ue-root:not(:has(.qf-end))'); return end }
+    // Lost, it can be left for later, and Continue comes back to it.
+    await page.touch('.qf-end button:not(.main)'); await page.until('.ue-title'); await page.tap(/^Continue/); await page.until('.qf-end', '.qf-row')
     return end
   },
 }

@@ -814,7 +814,7 @@ Calls made on 26 December 2026, with [#84](https://github.com/luismlorenzana/uma
 | **Each street has its own fight to look at:** plates and a breath, a cart wheel and a run-up, an umbrella and a vanishing, a boat and a long note | The rules are one fight. The joke has to be five |
 | **A new idea holds the screen once, ever,** and the save remembers | A second Heroine's first fight shouldn't explain planks again |
 | **However many tries a fight takes, the story hears of it once,** with what the first try cost | "Paid once, and trying again is free" |
-| **After a loss there's a second button,** *Come back to it later* | Nobody should be stuck in front of a fight |
+| **After a loss there's a second button,** *Come back to it later* | Nobody should be stuck in front of a fight. It goes to the title, and Continue comes back to the fight |
 | **A story's word with no fight behind it yet is a fight on her own street** | A scene never stops at a fight that isn't there. The road's packets give each its own |
 | **The neighbours come out to watch when she's alone, and go in when there are five of you** | There isn't room on the kerb |
 | **The first fight's lost at the trough and won on it** | So the shield, the wind-up and the Focus are all one lesson |
