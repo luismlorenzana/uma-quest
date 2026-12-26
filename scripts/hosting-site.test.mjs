@@ -21,8 +21,9 @@ test('the site never clears a save, and a new version is always asked for', () =
 })
 
 test('there’s one deploy: it names the site, and it’s live.yml’s, by hand', () => {
-  const deploys = read('infra/deploy-web.sh').split('\n').filter((line) => /\bfirebase (?:deploy|hosting:)/.test(line))
-  assert.deepEqual(deploys, ['firebase deploy --only "hosting:${SITE}" >&2'])
+  const deploys = read('infra/deploy-web.sh').split('\n').filter((line) => /\bfirebase(?:-tools\S*)? (?:deploy|hosting:)/.test(line))
+  assert.equal(deploys.length, 1)
+  assert.match(deploys[0], / deploy --only "hosting:\$\{SITE\}" /)
   const workflows = Object.fromEntries(readdirSync(new URL('../.github/workflows', import.meta.url)).map((name) => [name, read(`.github/workflows/${name}`)]))
   // Anything that could deploy, or be let into the cloud. A pull request and a merge do neither.
   assert.deepEqual(Object.keys(workflows).filter((name) => /infra\/\w[\w-]*\.sh|firebase|gcloud|google-github-actions|id-token/.test(workflows[name])), ['live.yml'])
