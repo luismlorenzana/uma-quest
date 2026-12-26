@@ -1,40 +1,38 @@
 # uma-quest
 
-A personal, never-distributed HD-2D travelers RPG played on the owner's iPhone as
-a Home Screen web app, in landscape. Live at https://uma-quest.web.app (owner sign-in only).
+A personal, never-distributed HD-2D travelers RPG for the owner's iPhone, played as a Home Screen web app in landscape.
 
-**Where it stands:** band 1 is built and every system works (travel, towns, ten dungeons, fights, growth, parties,
-classes, the shop and the smith, the synced save); foes and the story are still stand-ins. What comes next is
-[its issues](https://github.com/luismlorenzana/uma-quest/issues), in the order [uma-platform's roadmap](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md) gives.
+**Where it stands (25 December 2026): offline, and restarting.** https://uma-quest.web.app serves a placeholder that
+clears any old copy from a device. The old game's server and saves are gone, and nothing old is supported. The new game
+is built from the shared canon and the packets in [its issues](https://github.com/luismlorenzana/uma-quest/issues), in
+the waves [uma-platform's roadmap](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md)
+gives. [The dispatch guide](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/dispatch.md) says how
+a session takes one.
 
-## Docs
-
-| Doc | What |
-|---|---|
-| [Issues](https://github.com/luismlorenzana/uma-quest/issues) | **Start here:** what's being built now, in the order [uma-platform's roadmap](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md) gives |
-| [docs/game.md](docs/game.md) ([page](docs/game.html)) | The game as built: every rule, written from the code |
-| [docs/technical/](docs/technical/) | How it's built: architecture and the save, the stage, the world, sprites, fights, dungeon generation, the story runner, the art pack, infrastructure |
-| [docs/design/](docs/design/) | Live design notes: the enemy art review, the retired Story Sandbox's design, the story cast |
-| [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | How to work here |
-
-## Layout
+## Where things are
 
 | Path | What |
 |---|---|
-| `apps/web` | `@quest/web`: Vite, React 19, uma-kit and uma-stage; every screen of the game |
-| `apps/api` | `@quest/api`: NestJS 11 behind uma-server's owner guard: health, the save, measurements, master data and the private content pack |
-| `packages/domain` | `@quest/domain`: the game's rules, pure, no I/O; `@quest/domain/fight` for the fight engine and everything that reads it |
-| `tools/story-delivery` | The story release: stage, inspect, promote and roll back an edition built from the book (`pnpm stories:stage-elarion`) |
-| `tools/traveler-keys` | Packs, checks and publishes the approved adult traveler art (private) |
-| `scripts/` | The 180 KB size check, the private-content guard, the hosting-site check and the icon maker, each with tests |
-| `infra/bootstrap.sh`, `firebase.json`, `.github/workflows/deploy.yml` | The cloud's setup and the deploy on every push to `main` |
+| [Issues](https://github.com/luismlorenzana/uma-quest/issues) | **Start here:** the packets, wave by wave |
+| [docs/rpg/definition.md](docs/rpg/definition.md) | The battle spec: the new game's fights, foes, roads, towns and castles |
+| [apps/placeholder/](apps/placeholder/README.md) | What the site serves until the launch packet replaces it |
+| [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | How to work here |
+
+## The old game, until the harvest
+
+The rest of the tree is the old game: `apps/web`, `apps/api`, `packages/domain`, `tools/`, `scripts/`, `infra/`, and
+every doc outside `docs/rpg/` (`docs/game.md`, `docs/technical/`, `docs/design/`). It stays only until the harvest
+([#79](https://github.com/luismlorenzana/uma-quest/issues/79)) keeps what passes its four-part test, in
+`packages/rules` and `harvest/`, and deletes the rest. Read it as prior art, never as the spec. The draft pull request
+[#51](https://github.com/luismlorenzana/uma-quest/pull/51) is a harvest source: never merge it.
 
 ## The other Uma repos
 
-- **uma-platform:** the cross-game plan, master data, and the shared packages uma-data, uma-kit, uma-work, uma-server,
-  uma-art and uma-stage.
-- **uma-rpg:** the frozen party RPG whose GCP project hosts uma-quest's cloud, and whose fight engine uma-quest copied.
-- **uma-farm:** the farm, which will send uma-quest its consumables as one-way parcels.
+- **uma-platform:** the shared libraries (uma-data, uma-kit, uma-stage, uma-server, uma-art and the rest), the Uma
+  Platform app, the tools and the cross-game roadmap.
+- **uma-farm** and **uma-cyberpunk:** the other two games, restarting the same way.
+- **uma-canon** and **uma-story:** private sibling folders, not git: the shared canon and the three books.
+- uma-rpg, uma-racer and uma-puzzle are dormant.
 
 ## Reading the story
 
