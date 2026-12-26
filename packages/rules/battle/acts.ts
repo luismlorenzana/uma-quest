@@ -1,5 +1,6 @@
 // What each move does: her attacks, the forty skills, the 25 Flourishes, and the three big things the Crown brings.
 import { aimOf, aims, chips, clears, gains, heals, hit, rings, shifts, troubles, type How } from './blows'
+import { feeds, signs, spots, strikes as strikesOut } from './hooks'
 import { ARMS, ARTS, handsOf, leadKind, type Kind } from './kinds'
 import { BOND, FOCUS, HIT, PARTY_CROWN, RING, STAT, TROUBLE } from './numbers'
 import { foeIn, heroineIn, roll, say, spread, toCome, unitIn, up } from './run'
@@ -89,9 +90,10 @@ const TO_FOE: Partial<Record<Does, (s: Fight, her: Heroine, foe: Foe, focus: num
     if (toCome(s, foe.id)) { s.turns.splice(s.turns.indexOf(foe.id, s.turn + 1), 1); s.turns.push(foe.id) } else s.late.push(foe.id)
     say(s, { kind: 'moves', id: foe.id, to: 'last' })
   },
-  read: (s, _, foe) => shows(s, foe, foe.weak),
+  // It strikes out a clause, too, and there's no hiding from it.
+  read: (s, her, foe) => { spots(s, her, foe); strikesOut(s, foe); shows(s, foe, foe.weak) },
   name: (s, her, foe) => { if (!foe.weak.includes(her.art)) foe.weak.push(her.art); shows(s, foe, [her.art]) },
-  delay: (s, _, foe, focus) => { foe.raised += 1 + focus; foe.intent = { move: 'hold', rounds: foe.raised - 1 }; foe.planned = null },
+  delay: (_, __, foe, focus) => { foe.raised += 1 + focus; foe.intent = { move: 'hold', rounds: foe.raised - 1 }; foe.planned = null },
 }
 const TO_FRIEND: Partial<Record<Does, (s: Fight, her: Heroine, friend: Heroine, focus: number) => void>> = {
   edge: (_, her, friend, focus) => { friend.edge = { kind: her.art, rounds: 3 + focus } },
@@ -197,3 +199,5 @@ export function flourishes(s: Fight, her: Heroine, target?: UnitId): void {
     case 'bad-influence': for (const u of [...foes, ...friends]) troubles(s, her, u, 'tipsy', TROUBLE.rounds.tipsy); break
   }
 }
+
+export { feeds, signs }

@@ -1,4 +1,5 @@
 // What a blow does, either way, and everything that answers one: Breaks, friends who step in, and getting back up.
+import { fiercer, danceOf, flirtsWithYou, letsGo, objects, openTo, slips, spots, unmasks } from './hooks'
 import { isArm, leadKind, type Kind } from './kinds'
 import { BOND, BREAK_ROUNDS, CROWN, FOCUS, HIT, RING, STAT, TELLINGS, TROUBLE } from './numbers'
 import { armour, roll, say, share, spread, teaches, toCome, up } from './run'
@@ -47,7 +48,7 @@ export function clears(s: Fight, by: Heroine, her: Heroine, all = true): void {
 }
 export function heals(s: Fight, by: Heroine, her: Heroine, part: number): void {
   if (!up(her)) return
-  const amount = Math.min(her.maxHp - her.hp, Math.round(her.maxHp * part * (1 + by.love) * (by.habits.includes('clean-hands') ? 1.15 : 1)))
+  const amount = s.song?.id === 'nothing-heals' ? 0 : Math.min(her.maxHp - her.hp, Math.round(her.maxHp * part * (1 + by.love) * (by.habits.includes('clean-hands') ? 1.15 : 1)))
   her.hp += amount
   say(s, { kind: 'heal', id: her.id, by: by.id, amount })
   if (by.gift === 'warm-hands') clears(s, by, her, false)
@@ -57,23 +58,27 @@ export function heals(s: Fight, by: Heroine, her: Heroine, part: number): void {
 
 export const aimOf = (f: Pick<Foe, 'intent' | 'aim'>): UnitId | null => (f.intent && 'target' in f.intent ? f.intent.target : f.aim)
 /** She looks for somebody else: whoever dares her, or whoever's first and isn't who she's after now. */
-export function aims(s: Fight, f: Foe, not?: UnitId, at?: UnitId): void {
+export function aims(s: Fight, f: Foe, not?: UnitId, at?: UnitId, /** Only if she was after this one. */ was?: UnitId): void {
+  const after = (i: Foe['intent']) => !!i && 'target' in i && (was === undefined || i.target === was)
   const may = s.heroines.filter((h) => up(h) && h.id !== not && h.id !== f.fancies)
   const next = at ?? (may.find((h) => h.dares) ?? may[0] ?? s.heroines.find((h) => up(h) && h.id !== not))?.id
   if (!next) return
-  if (f.intent && 'target' in f.intent) f.intent = { ...f.intent, target: next }
-  if (f.intent?.move === 'grab' && at) f.intent = { move: 'swing', target: at, power: 1 }
-  if (f.aim) f.aim = next
+  for (const turn of ['intent', 'then'] as const) {
+    const i = f[turn]
+    if (i && 'target' in i && after(i)) f[turn] = { ...i, target: next }
+    if (i?.move === 'grab' && at) f[turn] = { move: 'swing', target: at, power: 1 }
+  }
+  if (f.aim && (was === undefined || f.aim === was)) f.aim = next
 }
 
 // --- a foe's blow --------------------------------------------------------------------------------------------------------
 
 /** A share of her HP, or the foe's own strength. `everyone` is a blow that nobody can take for anybody else. */
-export interface Strike { share?: number; power?: number; art?: true; everyone?: true }
+export interface Strike { share?: number; power?: number; art?: true; everyone?: true; /** A contract's collected whether she's guarding or not. */ unguarded?: true }
 function lands(s: Fight, f: Foe, her: Heroine, b: Strike): number {
   const friends = s.heroines.filter((h) => h !== her && up(h)), low = her.hp < her.maxHp / 3
   const raw = b.share ? her.maxHp * b.share : f.atk * (b.power ?? 1) * armour(b.art ? her.res : her.def)
-  return Math.round(raw * spread(s) * (her.guard ? HIT.guard : 1) * (her.dares ? HIT.dares : 1)
+  return Math.round(raw * spread(s) * fiercer(s, f, her) * (her.guard && !b.unguarded ? HIT.guard : 1) * (her.dares ? HIT.dares : 1)
     * share(f, 'might') * share(her, 'ward') * (f.is.tipsy ? TROUBLE.tipsy : 1) * (f.is.flustered ? TROUBLE.flustered : 1) * (her.is.unbuckled ? TROUBLE.unbuckled : 1)
     * (her.riposte ? HIT.guard : 1) * (her.gift === 'thick-skin' ? 0.8 : 1) * (low && friends.some((h) => h.gift === 'mother-hen') ? 0.75 : 1)
     * (friends.some((h) => h.habits.includes('front-of-the-queue')) ? 0.9 : 1) * TELLINGS[s.order.telling ?? 'as-it-happened'])
@@ -90,6 +95,7 @@ export function hurt(s: Fight, f: Foe, meant: Heroine, b: Strike): void {
   }
   if (her.dodges && roll(s) < 0.5) { say(s, { kind: 'miss', id: her.id, by: f.id }); return gains(s, her, 1, her.id) }
   let amount = lands(s, f, her, b)
+  if (f.power === 'fang' && s.quarry?.who === her.id) s.quarry.hits++
   // Got Your Back: a Warrior or a Healer gets in front of a friend who's about to kneel.
   if (amount >= her.hp + her.cushion && !s.nobody) {
     const friend = s.heroines.find((h) => h !== her && up(h) && h.perks.friend && !h.had.back && stepsIn(h))
@@ -117,18 +123,19 @@ export function hurt(s: Fight, f: Foe, meant: Heroine, b: Strike): void {
 }
 
 function kneels(s: Fight, f: Foe, her: Heroine): void {
-  Object.assign(her, { focus: 0, ready: false, guard: false, might: 0, ward: 0, haste: 0, dares: 0, is: {}, fancies: null, cushion: 0, mends: 0, holds: 0, showing: 0, edge: null, riposte: false, heat: false, covers: false, dodges: false, extra: 0, next: {} })
+  Object.assign(her, { focus: 0, ready: false, guard: false, might: 0, ward: 0, haste: 0, dares: 0, is: {}, fancies: null, dared: null, offer: null, signed: null, cushion: 0, mends: 0, holds: 0, showing: 0, edge: null, riposte: false, heat: false, covers: false, dodges: false, extra: 0, next: {} })
   say(s, { kind: 'kneel', id: her.id })
   const spare = !s.spare ? undefined : s.heroines.find((h) => up(h) && h.habits.includes('keeps-a-spare'))
   if (spare) { s.spare = false; her.hp = Math.round(her.maxHp * 0.1); return say(s, { kind: 'stand', id: her.id, by: spare.id }) }
   // Whoever was after her looks for somebody else.
-  for (const other of s.foes) if (other !== f && other.intent && 'target' in other.intent && other.intent.target === her.id) aims(s, other, her.id)
+  for (const other of s.foes) if (other !== f || other.then) aims(s, other, her.id, undefined, her.id)
   if (!s.heroines.some(up)) finish(s, false)
 }
 
 /** She goes for the Crown. Whoever's guarding gets in the way, and takes the blow. If nobody is, she shoulders somebody aside and
  * keeps its light, as Might. */
 export function grabs(s: Fight, f: Foe): void {
+  flirtsWithYou(s, f)
   const guard = s.heroines.find((h) => up(h) && (h.guard || h.holds || h.covers))
   if (guard) {
     say(s, { kind: 'kept', id: guard.id, from: f.id })
@@ -147,10 +154,12 @@ export function grabs(s: Fight, f: Foe): void {
 export interface How { jumped?: true; /** It counts, whatever she's weak to. */ sure?: true; /** Points it takes off a shield. */ chip?: number; /** Focus behind a skill. */ focus?: number; /** The All In she's holding, before she spent any. */ held?: number }
 
 export function hit(s: Fight, her: Heroine, foe: Foe, kind: Kind, power: number, how: How = {}): void {
-  if (!up(foe)) return
+  if (!up(foe) || unmasks(s, her, foe)) return
+  if (kind === 'light') spots(s, her, foe)
+  const open = openTo(foe)
   const arm = isArm(kind), broken = foe.broken > 0, wet = foe.soaked && (kind === 'ice' || kind === 'lightning')
   // A friend's art on her blade counts too.
-  const found = foe.weak.includes(kind) ? kind : her.edge && foe.weak.includes(her.edge.kind) ? her.edge.kind : null
+  const found = open.includes(kind) ? kind : her.edge && open.includes(her.edge.kind) ? her.edge.kind : null
   const sure = !!(how.sure || her.next.sure), heavy = !!her.next.heavy, weak = !!found || wet || sure
   delete her.next.sure
   delete her.next.heavy
@@ -160,25 +169,32 @@ export function hit(s: Fight, her: Heroine, foe: Foe, kind: Kind, power: number,
   if (lucky && !--her.next.crits!) delete her.next.crits
   const crit = lucky || (teaches(s, 'flourish') && roll(s) < HIT.crit.chance)
   const amount = Math.round((arm ? her.atk : her.mag) * power * armour(arm ? foe.def : foe.res) * spread(s) * (weak ? HIT.weak : 1) * (broken ? HIT.broken : 1) * (crit ? HIT.crit.more : 1) * better(s, her, foe, kind, how))
-  const spill = amount - foe.hp
-  foe.hp = Math.max(0, foe.hp - amount)
+  // In a dance, half of it's her partner's.
+  const partner = danceOf(s, foe), shared = partner ? Math.floor(amount / 2) : 0, spill = amount - shared - foe.hp
+  foe.hp = Math.max(0, foe.hp - (amount - shared))
   delete foe.is.dozing
   const had = foe.shield, first = weak && had > 0 && her.gift === 'heavy-hand' && !her.had.heavy
   if (first) her.had.heavy = true
   foe.shield = Math.max(0, had - (heavy ? 3 : how.chip ?? (weak ? (first ? 2 : 1) : 0)))
   say(s, { kind: 'hit', id: foe.id, by: her.id, amount, with: kind, weak, broken, shield: foe.shield, ...(wet && { soaked: true as const }), ...(how.jumped && { jumped: true as const }), ...(crit && { crit: true as const }) })
+  if (partner) { partner.hp = Math.max(0, partner.hp - shared); say(s, { kind: 'shares', id: partner.id, with: foe.id, amount: shared }) }
   if (crit && her.gift === 'show-off') rings(s, her, RING.crit)
+  slips(s, foe, had - foe.shield)
+  if (weak) objects(s, her, foe)
+  else if (foe.look === 'horde-herald' && !broken) foe.stacks++
   if (had && !foe.shield && up(foe)) broke(s, her, foe)
   if (!up(foe)) {
     beaten(s, her, foe)
     const next = her.gift === 'follow-through' && spill > 0 && standingFoes(s)[0]
     if (next) { next.hp = Math.max(0, next.hp - spill); say(s, { kind: 'spill', id: next.id, by: her.id, amount: spill }); if (!up(next)) beaten(s, her, next) }
   }
+  if (partner && !up(partner)) beaten(s, her, partner)
   // Lightning goes looking for everybody else who's wet.
   if (wet && kind === 'lightning' && !how.jumped) for (const other of s.foes) if (other !== foe && other.soaked) hit(s, her, other, kind, power * HIT.jump, { ...how, jumped: true })
 }
 function beaten(s: Fight, her: Heroine, foe: Foe): void {
   say(s, { kind: 'beaten', id: foe.id, by: her.id })
+  letsGo(s, foe, true)
   if (her.habits.includes('last-orders')) gains(s, her, 1, her.id)
 }
 
@@ -194,8 +210,9 @@ function better(s: Fight, her: Heroine, foe: Foe, kind: Kind, how: How): number 
 /** Down she sits. Says whether she was in the middle of something. */
 export function breaks(s: Fight, foe: Foe, by: UnitId): boolean {
   const raised = foe.raised > 0
-  Object.assign(foe, { broken: BREAK_ROUNDS, raised: 0, aim: null, eating: 0, intent: null, planned: null })
+  Object.assign(foe, { broken: BREAK_ROUNDS, raised: 0, aim: null, eating: 0, intent: null, then: null, planned: null })
   say(s, { kind: 'break', id: foe.id, by, raised })
+  letsGo(s, foe, true)
   return raised
 }
 /** A Break that's hers, and everything her friends and her Gift make of it. */
@@ -215,9 +232,11 @@ function broke(s: Fight, her: Heroine, foe: Foe): void {
 }
 /** Points off a shield without a hit. */
 export function chips(s: Fight, her: Heroine, foe: Foe, points: number): void {
-  if (!up(foe) || foe.broken || !foe.shield) return
-  foe.shield = Math.max(0, foe.shield - points)
+  if (!up(foe) || foe.broken || !foe.shield || unmasks(s, her, foe)) return
+  const had = foe.shield
+  foe.shield = Math.max(0, had - points)
   say(s, { kind: 'chip', id: foe.id, by: her.id, shield: foe.shield })
+  slips(s, foe, had - foe.shield)
   if (!foe.shield) broke(s, her, foe)
 }
 function steals(s: Fight, her: Heroine): void {

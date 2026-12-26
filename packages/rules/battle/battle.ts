@@ -1,15 +1,16 @@
 // The fight (docs/rpg/definition.md): a turn order you can see, shields that Break, and Focus each Heroine saves for one big
 // turn, with the Crown's light to add to it. Pure and seeded: an order and a list of moves always make the same fight. A move the
 // rules won't take returns the same state, untouched.
-import { attacks, crownsAll, flourishes, gives, helps, shows, strikes, uses } from './acts'
-import { aims, breaks, finish, grabs, heals, hurt, troubles } from './blows'
+import { attacks, crownsAll, feeds, flourishes, gives, helps, shows, signs, strikes, uses } from './acts'
+import { aims, breaks, finish, grabs, heals, hurt, rings, troubles } from './blows'
 import type { Battle, BattleReport } from './contracts'
 import { encounterOf } from './encounters'
-import { think } from './foes'
+import { pick, second, think } from './foes'
 import { earnedHabits, WORN } from './habits'
+import { chases, collects, hooks, locks, masks, turnsOver } from './hooks'
 import { sheetOf, type Way } from './kinds'
 import { actorOf, refusal } from './moves'
-import { BOND, CROWN, FOCUS, GUARD_SP, HIT, ORDER_DICE, statsOf, TROUBLE, VOW_COST } from './numbers'
+import { BOND, CROWN, FOCUS, GUARD_SP, HIT, ORDER_DICE, RING, SECOND_TURN, statsOf, TROUBLE, VOW_COST } from './numbers'
 import { foeIn, heroineIn, roll, say, share, teaches, up } from './run'
 import { FIRST_SKILLS, SKILLS, type SkillId } from './skills'
 import type { Fight, Foe, Heroine, Move, QuestOrder, Trouble, UnitId, Vitals } from './types'
@@ -43,24 +44,34 @@ export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
       might: 0, ward: 0, haste: gift === 'good-boots' ? 3 : 0, is: {}, fancies: null, soaked: false, dares: 0,
       perks: { ...perks }, love: perks.dating ? ((bond?.bar ?? 0) > BOND.love.above ? BOND.love.more : BOND.love.less) : 0,
       ring: Math.max(0, Math.min(100, is?.ring ?? 0)), cushion: 0, mends: 0, holds: 0, showing: 0, edge: null, riposte: false, heat: false, covers: false, dodges: false,
-      extra: 0, blows: 0, grudge: null, last: null, next: {}, had: {},
+      extra: 0, blows: 0, grudge: null, last: null, next: {}, had: {}, away: null, dared: null, offer: null, signed: null, own: null,
       ...(is && { hp: Math.max(1, Math.min(stats.hp, is.hp)), sp: Math.max(0, Math.min(stats.sp, is.sp)) }),
     }
   })
-  const foes = encounter.foes(heroines)
+  const foes = encounter.foes(heroines, order)
   if (order.charms?.includes('wet-towel')) foes[0]!.soaked = true
   const s: Fight = {
     order, guest: heroines.some((h) => h.habits.includes('knows-everybody')) && order.guest ? 1 : 0, decoy: false, light: 0, out: 0, nobody: 0, clean: 0, inspired: false,
-    partyCrown: !!order.partyCrown, spare: true, first: [], late: [], found: [],
+    partyCrown: !!order.partyCrown, spare: true, first: [], late: [], found: [], quarry: null, calm: 0, song: null, lunch: order.lunch ?? 0,
     dice: order.seed | 0, round: 0, turn: 0, turns: [], upcoming: [], heroines, foes, crown, moves: [], events: [], moments: [], over: null,
   }
   if (heroines.some((h) => h.gift === 'sharp-eye')) for (const f of foes) shows(s, f, f.weak.slice(0, 1))
+  // It's personal: whoever's thread leads here comes in half ready.
+  for (const f of foes) { const her = f.thread === null ? undefined : heroineIn(s, f.thread); if (her) rings(s, her, RING.full / 2) }
+  if (foes.some((f) => f.power === 'tails')) masks(s, foes.filter((f) => f.power === 'tails'))
+  // What the clerks had ready before you got here.
+  for (const f of foes) if (f.look === 'clerk' || f.look === 'notary') for (let i = 0; i < encounter.clauses; i++) locks(s, f, foes.find((x) => x.boss) ?? foes.find((x) => x !== f))
   nextRound(s)
   return settle(s)
 }
 
 const speed = (u: Heroine | Foe): number => u.spd * share(u, 'haste') * ('habits' in u && u.habits.includes('light-on-her-feet') ? 7 / 6 : 1)
-const rollOrder = (s: Fight): UnitId[] => [...s.heroines, ...s.foes].map((u) => ({ id: u.id, at: speed(u) + roll(s) * ORDER_DICE })).sort((a, b) => b.at - a.at).map((u) => u.id)
+/** A boss is in it twice. While the slow go first, it's the other way up. */
+function rollOrder(s: Fight): UnitId[] {
+  const at = [...s.heroines, ...s.foes].flatMap((u) => [{ id: u.id, at: speed(u) + roll(s) * ORDER_DICE }, ...('boss' in u && u.boss ? [{ id: u.id, at: speed(u) * SECOND_TURN + roll(s) * ORDER_DICE }] : [])])
+  const order = at.sort((a, b) => b.at - a.at).map((u) => u.id)
+  return s.song?.id === 'slow-first' ? order.reverse() : order
+}
 
 /** A round older: everything that lasts a while lasts one less. */
 function ages(s: Fight): void {
@@ -83,7 +94,7 @@ function nextRound(s: Fight): void {
   s.turn = 0
   say(s, { kind: 'round', round: s.round })
   const rolled = s.upcoming.length ? s.upcoming : rollOrder(s), encounter = encounterOf(s.order)
-  if (s.round > 1) ages(s)
+  if (s.round > 1) { ages(s); turnsOver(s) }
   for (const f of s.foes) {
     f.back = false
     if (f.broken && --f.broken === 0 && up(f)) { f.shield = f.bare ? 1 : f.maxShield; f.back = true; say(s, { kind: 'back', id: f.id }) }
@@ -97,7 +108,8 @@ function nextRound(s: Fight): void {
     if (opening !== 'face') return (opening === 'behind') === !foe ? 0 : 4
     return foe?.back ? 0 : s.first.includes(id) ? 1 : her?.guard ? 2 : s.late.includes(id) ? 4 : 3
   }
-  s.turns = rolled.map((id, i) => ({ id, i })).sort((a, b) => rank(a.id) - rank(b.id) || a.i - b.i).map((x) => x.id)
+  // A boss's second turn stays where it was rolled.
+  s.turns = rolled.map((id, i) => ({ id, i, rank: rolled.indexOf(id) === i ? rank(id) : 3 })).sort((a, b) => a.rank - b.rank || a.i - b.i).map((x) => x.id)
   s.first = []
   s.late = []
   s.upcoming = rollOrder(s)
@@ -118,10 +130,14 @@ function nextRound(s: Fight): void {
 /** What each foe means to do, shown before she does it. */
 function intends(s: Fight): void {
   const minds = (f: Foe) => up(f) && !f.broken && !f.eating
+  if (s.foes.some((f) => f.leader)) chases(s, (f) => pick(s, f))
   for (const f of s.foes) {
+    // Half of her's gone, so she tries something else.
+    if (f.boss?.phase === 1 && up(f) && f.hp < f.maxHp / 2) { f.boss.phase = 2; say(s, { kind: 'changes', id: f.id }) }
     const plan = f.planned
     f.planned = null
     f.intent = !minds(f) ? null : plan && !f.raised && !('target' in plan && !up(heroineIn(s, plan.target)!)) ? plan : think(s, f)
+    f.then = f.boss && f.intent ? second(s, f) : null
     // The first to aim at a Heartbreaker thinks better of it.
     const her = f.intent && 'target' in f.intent ? heroineIn(s, f.intent.target) : undefined
     if (her?.gift === 'heartbreaker' && !her.had.heart) { her.had.heart = true; troubles(s, her, f, 'smitten', TROUBLE.rounds.smitten) }
@@ -166,6 +182,7 @@ function settle(s: Fight): Fight {
 /** The end of a round: your guest, and whoever brought plasters and snacks. */
 function ends(s: Fight): void {
   if (s.guest) { s.guest--; helps(s) }
+  collects(s)
   const standing = s.heroines.filter(up)
   for (const h of standing) {
     if (h.habits.includes('brings-snacks')) for (const x of standing) x.sp = Math.min(x.maxSp, x.sp + 3)
@@ -174,7 +191,8 @@ function ends(s: Fight): void {
   }
 }
 
-const BIG: readonly NonNullable<Foe['intent']>['move'][] = ['lift', 'hold', 'trough', 'heave', 'barrel', 'fish', 'eel', 'raise', 'hammer', 'grab']
+/** Everything else is a big move, or a hook. */
+const PLAIN: readonly NonNullable<Foe['intent']>['move'][] = ['swing', 'shove', 'tend']
 function foeTurn(s: Fight, f: Foe): void {
   const skips = (why: 'broken' | 'eating' | 'dozing' | 'flustered' | 'smitten') => say(s, { kind: 'skip', id: f.id, why })
   if (f.broken) return skips('broken')
@@ -182,18 +200,20 @@ function foeTurn(s: Fight, f: Foe): void {
   if (f.is.dozing) return skips('dozing')
   const { flustered } = f.is
   // Flustered, a foe can't start a big move or land one. It waits for her next turn, and a plain blow is half of itself.
-  if (flustered && f.intent && BIG.includes(f.intent.move)) skips('flustered')
+  if (flustered && f.intent && !PLAIN.includes(f.intent.move)) skips('flustered')
   else if (f.intent && 'target' in f.intent && f.intent.target === f.fancies) skips('smitten')
   else foeActs(s, f)
   if (flustered && f.is.flustered) { f.is.flustered--; if (!f.is.flustered) delete f.is.flustered }
+  if (f.then) { f.intent = f.then; f.then = null }
 }
 function foeActs(s: Fight, f: Foe): void {
   const intent = f.intent
   if (!intent) return
   // Tipsy, she'll swing at anybody.
-  if (f.is.tipsy && 'target' in intent && intent.move !== 'heave') { const any = s.heroines.filter(up); aims(s, f, undefined, any[Math.floor(roll(s) * any.length)]!.id) }
+  if (f.is.tipsy && 'power' in intent && 'target' in intent) { const any = s.heroines.filter(up); aims(s, f, undefined, any[Math.floor(roll(s) * any.length)]!.id) }
   const now = f.intent!
   say(s, { kind: 'move', id: f.id, intent: now })
+  if (hooks(s, f, now)) return
   switch (now.move) {
     case 'lift': f.raised = now.rounds; return
     case 'hold': f.raised--; return
@@ -213,12 +233,13 @@ function foeActs(s: Fight, f: Foe): void {
       return
     case 'trough': case 'barrel': f.raised = 0; f.aim = null
   }
+  if (!('target' in now) || !('share' in now || 'power' in now)) return
   const her = heroineIn(s, now.target)
   if (her && up(her)) hurt(s, f, her, 'share' in now ? { share: now.share } : { power: now.power })
 }
 
 /** Moves that cost nobody's turn. */
-const free = (move: Move): boolean => move.do === 'crown' || move.do === 'flourish' || (move.do === 'skill' && !!SKILLS[move.skill].free)
+const free = (move: Move): boolean => ['crown', 'flourish', 'sign', 'lunch'].includes(move.do) || (move.do === 'skill' && !!SKILLS[move.skill].free)
 
 export function step(state: Fight, move: Move): Fight {
   if (refusal(state, move)) return state
@@ -238,12 +259,16 @@ export function step(state: Fight, move: Move): Fight {
     case 'crown': gives(s, heroineIn(s, move.to)!); break
     case 'flourish': flourishes(s, her, move.target); break
     case 'strike': strikes(s, her, move.target); break
-    case 'party-crown': crownsAll(s, her)
+    case 'party-crown': crownsAll(s, her); break
+    case 'sign': signs(s, her); break
+    case 'lunch': feeds(s)
   }
   if (!s.foes.some(up)) finish(s, true)
   if (free(move)) return s
   s.inspired = her.gift === 'muse'
   delete her.is.flustered
+  // She's had her chance to sign.
+  her.offer = null
   // Two turns in one: she isn't done.
   if (her.extra && !s.over) { her.extra--; say(s, { kind: 'again', id: her.id, left: her.extra }); return s }
   her.ready = false
@@ -255,7 +280,8 @@ export function result(s: Fight): BattleReport | null {
   if (!s.over) return null
   const cost = s.order.paid ? 0 : VOW_COST[encounterOf(s.order).weight]
   const barSpent = Object.fromEntries(s.order.bonds.filter((b) => s.order.party.includes(b.heroine)).map((b) => [b.heroine, Math.min(cost, b.bar)]))
-  return { encounter: s.order.encounter, won: s.over === 'won', fought: [...s.order.party], barSpent, moments: s.moments, ...(s.found.length && s.over === 'won' && { found: s.found }) }
+  const freed = s.over === 'won' ? s.foes.flatMap((f) => (f.slot ? [f.slot] : [])) : []
+  return { encounter: s.order.encounter, won: s.over === 'won', fought: [...s.order.party], barSpent, moments: s.moments, ...(s.found.length && s.over === 'won' && { found: s.found }), ...(freed.length && { freed }) }
 }
 /** The same fight again, as it began, on new dice. The Crown's there from the start of her first one, and it's already paid for. */
 export function again(s: Fight): QuestOrder {

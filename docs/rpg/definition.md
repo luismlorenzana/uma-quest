@@ -513,7 +513,8 @@ the next fight.
 ## The ten powers
 
 Who each power is, its land, its rule and its Queen are in the canon (`games/quest/foes.md`). Here are their hooks in a
-fight.
+fight. **The exact rules, the bosses and the numbers are in
+[the ten powers](https://github.com/luismlorenzana/uma-quest/blob/main/docs/foes.md).**
 
 **One hook, one shape.** Each power flirts in one way, and the flirt is a rule. Each lines up in one way, so you know who
 you're fighting before the names appear. A Lieutenant twists the hook, a Herald twists it twice, and a Queen builds a whole

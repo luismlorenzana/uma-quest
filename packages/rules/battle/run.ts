@@ -3,7 +3,8 @@ import { encounterOf } from './encounters'
 import { HIT, STAT } from './numbers'
 import type { BattleEvent, Body, Fight, Foe, Heroine, Move, Stat, UnitId } from './types'
 
-export const up = (u: { hp: number }): boolean => u.hp > 0
+/** Standing, and in the fight: a Heroine on somebody's pile of treasure isn't. */
+export const up = (u: { hp: number; away?: Heroine['away'] }): boolean => u.hp > 0 && !u.away
 export const heroineIn = (s: Fight, id: UnitId): Heroine | undefined => s.heroines.find((h) => h.id === id)
 export const foeIn = (s: Fight, id: UnitId): Foe | undefined => s.foes.find((f) => f.id === id)
 export const unitIn = (s: Fight, id: UnitId): Heroine | Foe | undefined => heroineIn(s, id) ?? foeIn(s, id)

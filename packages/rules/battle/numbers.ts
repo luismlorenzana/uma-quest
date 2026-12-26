@@ -56,6 +56,24 @@ export const BOND = {
 } as const
 /** The party crown: every kind each of the five has, on every foe. */
 export const PARTY_CROWN = 0.6
+/** The ten powers' hooks (docs/foes.md). */
+export const HOOK = {
+  dare: { rounds: 2, focus: 1 },
+  /** What signing gives, and how hard the clerk's friend collects. */
+  offer: { focus: 3, collects: 1.7 },
+  /** Shields to take before she puts somebody down. */
+  treasure: 3,
+  /** How much harder each blow of a chase is than the last. */
+  chase: 0.25,
+  /** What each tail adds, what each hit that doesn't count adds to a Herald's temper, and what a copy's blow is worth. */
+  tail: 0.1, temper: 0.05, copy: 0.35,
+  /** Rounds before she hides again, or puts another face on; and how long a tune lasts, and a proposal waits. */
+  hides: 3, song: 2, propose: 3,
+  /** What a flower heals. */
+  tend: 0.08,
+} as const
+/** A boss's second turn comes later in the round, at this share of her Speed. */
+export const SECOND_TURN = 0.45
 /** What guarding gives back of her SP. */
 export const GUARD_SP = 0.08
 /** How the story's told: what it does to a foe's blows. `how-she-tells-it` gives a boss her second trick as well. */

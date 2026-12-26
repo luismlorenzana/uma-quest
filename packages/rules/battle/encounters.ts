@@ -3,7 +3,8 @@
 import type { BattleOrder } from './contracts'
 import { isArm, leadKind, otherKind, type Kind } from './kinds'
 import { VOW_COST } from './numbers'
-import type { Foe, Heroine, Move } from './types'
+import { foeSheetOf, slotOf, type Power } from './powers'
+import type { Foe, Heroine, Move, QuestOrder } from './types'
 
 /** You touched them first, they caught you, or neither. */
 export type Opening = 'face' | 'behind' | 'caught'
@@ -16,7 +17,9 @@ export interface Encounter {
   opening: Opening
   /** There's beer all over it: everybody standing in it is Soaked again each round. `foes` is only their end of the room. */
   floor: 'dry' | 'foes' | 'everybody'
-  foes(party: readonly Heroine[]): Foe[]
+  /** Clauses a clerk has ready before you get there. */
+  clauses: number
+  foes(party: readonly Heroine[], order: Pick<QuestOrder, 'foes'>): Foe[]
 }
 
 /** The orc with the pub's door. She's sized to the Heroine in front of her, whoever that is: `toughness` counts that
@@ -46,20 +49,44 @@ export const YARD = {
   champion: { toughness: 215, shield: 9, atk: 470, /** Her hammer, on everybody. */ hammer: 1.2 },
 } as const
 
-const plain = { sp: 0, mag: 0, might: 0, ward: 0, haste: 0, broken: 0, back: false, raised: 0, aim: null, eating: 0, soaked: false, intent: null, fancies: null, planned: null, bare: false }
+/** One road fight for each power (docs/foes.md, "Who lines up"): `lead` is whoever has the hook. */
+export const LINES = {
+  horde: { lead: { toughness: 17, shield: 3, atk: 250 }, rest: { toughness: 15, shield: 3, atk: 235 } },
+  covenant: { lead: { toughness: 14, shield: 3, atk: 175 }, rest: { toughness: 42, shield: 4, atk: 320 } },
+  ember: { lead: { toughness: 34, shield: 6, atk: 330 }, rest: { toughness: 8, shield: 2, atk: 160 } },
+  velvet: { lead: { toughness: 14, shield: 3, atk: 205 }, rest: { toughness: 14, shield: 3, atk: 205 } },
+  fang: { lead: { toughness: 12, shield: 2, atk: 135 }, rest: { toughness: 7, shield: 1, atk: 105 } },
+  thorn: { lead: { toughness: 28, shield: 4, atk: 340 }, rest: { toughness: 9, shield: 2, atk: 130 } },
+  umbral: { lead: { toughness: 11, shield: 2, atk: 250 }, rest: { toughness: 11, shield: 2, atk: 250 } },
+  rime: { lead: { toughness: 24, shield: 4, atk: 270 }, rest: { toughness: 12, shield: 3, atk: 210 } },
+  dominion: { lead: { toughness: 13, shield: 3, atk: 180 }, rest: { toughness: 11, shield: 2, atk: 195 } },
+  tails: { lead: { toughness: 92, shield: 6, atk: 300 }, rest: { toughness: 92, shield: 6, atk: 300 } },
+} as const satisfies Record<Power, Record<'lead' | 'rest', { toughness: number; shield: number; atk: number }>>
+/** The first release's bosses. */
+export const BOSS = {
+  /** Every boss's second blow of a round. */
+  second: 0.8,
+  bridge: { her: { toughness: 140, shield: 6, atk: 485 }, clerk: { toughness: 34, shield: 4, atk: 180 }, hammer: 1.2, clauses: 2 },
+  horde: { her: { toughness: 218, shield: 8, atk: 470 } },
+  covenant: { her: { toughness: 142, shield: 6, atk: 482 }, notary: { toughness: 28, shield: 3, atk: 300 }, clauses: 1 },
+  herald: { her: { toughness: 172, shield: 9, atk: 402 }, hammer: 1.1 },
+} as const
+
+const plain = { sp: 0, mag: 0, might: 0, ward: 0, haste: 0, broken: 0, back: false, raised: 0, aim: null, eating: 0, soaked: false, intent: null, fancies: null, planned: null, bare: false,
+  power: null, slot: null, rank: null, thread: null, boss: null, then: null, partner: null, leader: false, hidden: false, seen: 0, guise: null, fake: false, hoard: 0, stacks: 0 }
 function hitOf(her: Heroine, kind: Kind, def: number, res: number): number {
   return isArm(kind) ? her.atk * (100 / (100 + def)) : her.mag * (100 / (100 + res))
 }
 
 function bruiser(her: Heroine): Foe {
   const kind = otherKind(her), def = 40, res = 40, hp = Math.round(DOOR.toughness * hitOf(her, kind, def, res))
-  return { ...plain, known: [], is: {}, id: 'bruiser', look: 'bruiser', hp, maxHp: hp, atk: 0, def, res, spd: 20, shield: DOOR.planks, maxShield: DOOR.planks, weak: [kind] }
+  return { ...plain, known: [], is: {}, locked: [], id: 'bruiser', look: 'bruiser', hp, maxHp: hp, atk: 0, def, res, spd: 20, shield: DOOR.planks, maxShield: DOOR.planks, weak: [kind] }
 }
 function tollHand(id: string, look: Exclude<Foe['look'], 'bruiser'>, party: readonly Heroine[], o: { toughness: number; shield: number; atk: number }, weak: readonly Kind[], spd: number): Foe {
   const def = 30, res = 30
   const mean = party.reduce((n, h) => n + (hitOf(h, h.arm, def, res) + hitOf(h, h.art, def, res)) / 2, 0) / party.length
   const hp = Math.round(o.toughness * mean)
-  return { ...plain, known: [], is: {}, id, look, hp, maxHp: hp, atk: o.atk, def, res, spd, shield: o.shield, maxShield: o.shield, weak: [...new Set(weak)] }
+  return { ...plain, known: [], is: {}, locked: [], id, look, hp, maxHp: hp, atk: o.atk, def, res, spd, shield: o.shield, maxShield: o.shield, weak: [...new Set(weak)] }
 }
 
 /** Two against two. Each foe has one weakness for each of your two, so together they Break her in a round, and apart they
@@ -103,12 +130,60 @@ const yard = (n: number, o: { toughness: number; shield: number; atk: number }) 
   Array.from({ length: n }, (_, i) => tollHand(`hand-${i + 1}`, 'hand', party, o, [party[i % party.length]!.arm, party[(i + 2) % party.length]!.arm, party[(i + 1) % party.length]!.art], 40 + ((i * 7) % 16)))
 const champion = (party: readonly Heroine[]): Foe[] => [tollHand('champion', 'champion', party, YARD.champion, [...party.map((h, i) => (i % 2 ? h.art : h.arm))], 45)]
 
+/** What each of a power's foes is weak to: two arms and an art that the five have between them, a different few for each. */
+const kindsFor = (party: readonly Heroine[], i: number): Kind[] => [party[i % party.length]!.arm, party[(i + 2) % party.length]!.arm, party[(i + 1) % party.length]!.art, party[(i + 3) % party.length]!.art]
+type Line = readonly [id: string, look: Exclude<Foe['look'], 'bruiser'>, more?: Partial<Foe>]
+/** Who's in each power's road fight. The first has the hook. */
+const LINE_UPS: Readonly<Record<Power, (n: number) => readonly Line[]>> = {
+  horde: () => [['darer', 'darer'], ['bruiser-1', 'hand'], ['bruiser-2', 'hand']],
+  covenant: () => [['clerk', 'clerk'], ['bailiff', 'bailiff']],
+  ember: () => [['dragon', 'dragon'], ['servant-1', 'servant'], ['servant-2', 'servant']],
+  velvet: () => [['dancer-1', 'dancer', { partner: 'dancer-2' }], ['dancer-2', 'dancer', { partner: 'dancer-1' }], ['dancer-3', 'dancer', { partner: 'dancer-4' }], ['dancer-4', 'dancer', { partner: 'dancer-3' }]],
+  fang: () => [['leader', 'leader', { leader: true }], ...[1, 2, 3, 4, 5].map((i): Line => [`pack-${i}`, 'pack'])],
+  thorn: () => [['gardener', 'gardener'], ['flower-1', 'flower'], ['flower-2', 'flower']],
+  umbral: () => [1, 2, 3].map((i): Line => [`shade-${i}`, 'shade', { hidden: true }]),
+  rime: () => [['bride', 'bride'], ['maid-1', 'maid'], ['maid-2', 'maid']],
+  dominion: () => [['singer', 'singer'], ...[1, 2, 3].map((i): Line => [`chorus-${i}`, 'chorus'])],
+  // As many faces as there are of you. Which is real is dealt when the fight begins.
+  tails: (n) => Array.from({ length: n }, (_, i): Line => [`face-${i + 1}`, 'face', { fake: i > 0 }]),
+}
+const lineUp = (power: Power) => (party: readonly Heroine[]): Foe[] => LINE_UPS[power](party.length).map(([id, look, more], i) => {
+  // Every face has the same shield and the same weaknesses, so only the arm gives her away.
+  const same = power === 'tails'
+  return { ...tollHand(id, look, party, i ? LINES[power].rest : LINES[power].lead, kindsFor(party, same ? 0 : i), power === 'umbral' ? 62 + i : 46 + ((i * 5) % 12)), power, ...more }
+})
+
+/** A lead foe, by her slot: what she's weak to is the pack's, and so is whoever she has a thread with. */
+function lead(slot: string, look: Exclude<Foe['look'], 'bruiser'>, party: readonly Heroine[], order: Pick<QuestOrder, 'foes'>, o: { toughness: number; shield: number; atk: number }): Foe {
+  const who = slotOf(slot)
+  if (!who) throw new RangeError(`No slot ${slot}`)
+  const { weak, threads } = foeSheetOf(slot, order.foes)
+  return { ...tollHand('boss', look, party, o, weak, 48), power: who.power, slot, rank: who.rank, boss: { phase: 1 }, thread: threads.find((t) => party.some((h) => h.id === t.heroine))?.heroine ?? null }
+}
+const notary = (i: number, party: readonly Heroine[]): Foe => ({ ...tollHand(`notary-${i}`, 'notary', party, BOSS.covenant.notary, kindsFor(party, i), 50 + i), power: 'covenant' })
+/** The champion on her bridge, and the clerk who does her paperwork. */
+const bridge = (party: readonly Heroine[]): Foe[] => [
+  { ...tollHand('boss', 'toll', party, BOSS.bridge.her, kindsFor(party, 0), 46), power: 'horde', boss: { phase: 1 } },
+  { ...tollHand('clerk', 'clerk', party, BOSS.bridge.clerk, kindsFor(party, 1).slice(1), 57), power: 'covenant' },
+]
+
 const LESSONS: Encounter['allows'] = ['attack', 'skill', 'guard']
 /** The brewery is where the Crown's own light is taught: you give it, and foes go for it. */
 const WITH_CROWN: Encounter['allows'] = [...LESSONS, 'crown']
 const EVERYTHING: Encounter['allows'] = [...WITH_CROWN, 'flourish', 'strike', 'party-crown']
 
-const ENCOUNTERS: Readonly<Record<string, Omit<Encounter, 'opening' | 'floor'>>> = {
+const HOOKED: Encounter['allows'] = [...EVERYTHING, 'sign', 'lunch']
+type Entry = Omit<Encounter, 'opening' | 'floor' | 'clauses'> & { clauses?: number }
+/** The other four streets: the outer power's own, with her own silly shield, on the orc's rules. */
+const street = (id: string, power: Power): [string, Entry][] => [[id, 2], [`${id}.again`, 1]].map(([at, crownAt]) => [at as string, { allows: ['attack'], crownAt: crownAt as number, weight: 'fight', foes: (p) => [{ ...bruiser(p[0]!), power }] }])
+
+const ENCOUNTERS: Readonly<Record<string, Entry>> = {
+  ...Object.fromEntries([...street('first.sunreach', 'ember'), ...street('first.sylvane', 'fang'), ...street('first.northmarch', 'umbral'), ...street('first.corvenna', 'dominion')]),
+  ...Object.fromEntries((Object.keys(LINE_UPS) as Power[]).map((power) => [`road.${power}`, { allows: HOOKED, crownAt: 1, weight: 'fight', foes: lineUp(power), clauses: power === 'covenant' ? 1 : 0 }])),
+  'boss.bridge': { allows: HOOKED, crownAt: 1, weight: 'boss', foes: bridge, clauses: BOSS.bridge.clauses },
+  'boss.arclight.outer.lieutenant-1': { allows: HOOKED, crownAt: 1, weight: 'boss', foes: (p, o) => [lead('arclight.outer.lieutenant-1', 'horde-lieutenant', p, o, BOSS.horde.her)] },
+  'boss.arclight.inner.lieutenant-1': { allows: HOOKED, crownAt: 1, weight: 'boss', foes: (p, o) => [lead('arclight.inner.lieutenant-1', 'covenant-lieutenant', p, o, BOSS.covenant.her), notary(1, p), notary(2, p)], clauses: BOSS.covenant.clauses },
+  'boss.arclight.outer.herald-1': { allows: HOOKED, crownAt: 1, weight: 'boss', foes: (p, o) => [lead('arclight.outer.herald-1', 'horde-herald', p, o, BOSS.herald.her)] },
   // Her own street, in Aldenmark. `.again` is another try, with the Crown there from the start.
   'first.aldenmark': { allows: ['attack'], crownAt: 2, weight: 'fight', foes: (p) => [bruiser(p[0]!)] },
   'first.aldenmark.again': { allows: ['attack'], crownAt: 1, weight: 'fight', foes: (p) => [bruiser(p[0]!)] },
@@ -128,8 +203,8 @@ export function encounterOf(order: Pick<BattleOrder, 'encounter'>): Encounter {
   if (!found) throw new RangeError(`No encounter ${order.encounter}`)
   const opening = tags.includes('behind') ? 'behind' : tags.includes('caught') ? 'caught' : 'face'
   return {
-    ...found, opening, floor: tags.includes('flooded') ? 'everybody' : tags.includes('wet') ? 'foes' : 'dry',
-    foes: (party) => found.foes(party).map((f) => ({
+    clauses: 0, ...found, opening, floor: tags.includes('flooded') ? 'everybody' : tags.includes('wet') ? 'foes' : 'dry',
+    foes: (party, o) => found.foes(party, o).map((f) => ({
       ...f,
       // From behind, each has a point less for the first round.
       shield: opening === 'behind' ? Math.max(1, f.shield - 1) : f.shield,
