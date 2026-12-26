@@ -408,7 +408,7 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
 <script>
 // The definition page's battle sketch: the smallest version of docs/rpg/definition.md that still asks its questions.
 // Pure and seeded: (state, command) → a new state with the events the screen plays. It is a sketch to react to and to
-// test numbers with (sim.mjs); the real rules are packages/domain/src/battle, written fresh with replay tests.
+// test numbers with (sim.mjs); the real rules are packages/rules/battle, with replay tests.
 // A plain script, so the page works from a file and Node can load it: it leaves `Sketch` on globalThis.
 (() => {
   const ARMS = ['sword', 'axe', 'lance', 'bow', 'fist']
