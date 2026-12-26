@@ -50,7 +50,7 @@ Node 22, at 22.18 or later, and pnpm 10. On a newer Node, let pnpm bring 22 a co
 | `pnpm install` | Install the workspace |
 | `pnpm lint` | Type-check every package |
 | `pnpm test` | The script checks (size, private content, shared versions, hosting site, icons, the title's picture), then every package's Vitest |
-| `pnpm build` | Build the app, then check its first load against the budget |
+| `pnpm build` | Build the app, check its first load against the budget, then play it in a real Chrome: every screen at each size, and the first ten minutes from the title |
 | `pnpm dev` | The app on http://127.0.0.1:5184, and its API on 8091. `pnpm --filter web dev` is the app alone, which plays offline |
 | `node docs/build.mjs` | Build the desktop pages in `docs/` from their Markdown. `node docs/rpg/build.mjs` does the battle's |
 
