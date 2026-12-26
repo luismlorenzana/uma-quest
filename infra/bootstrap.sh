@@ -1,21 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# uma-quest's cloud inside the shared `uma-rpg` project (Q2; uma-rpg's cloud plan, IN1–IN26). Idempotent: every
-# piece is described before it's created, and grants are re-applied as they are. Run it with the owner's login, never
-# changing the active configuration:
+# uma-quest's cloud inside the shared `uma-rpg` project: what's left while the game is offline (infra/README.md). The new game's
+# scaffold adds its service and its save bucket (luismlorenzana/uma-platform#273). Idempotent: every piece is described before
+# it's created, and grants are re-applied as they are. It changes accounts and grants, so a session never runs it (AGENTS.md). The
+# owner's login runs it, never changing the active configuration:
 #
 #   CLOUDSDK_ACTIVE_CONFIG_NAME=default bash infra/bootstrap.sh
 #
-# It never touches uma-rpg's or the other app's pieces: `(default)`, `rpg-*`, `github-deployer`, the uma-rpg site, and
-# the other app's database, services, accounts and site. Every piece it makes is labeled app=quest where labels apply.
+# It never touches another app's pieces. Every piece it makes is labeled app=quest where labels apply.
 
 APP="quest"
 PROJECT_ID="${PROJECT_ID:-uma-rpg}"
 REGION="us-central1"
 REPOSITORY="luismlorenzana/uma-quest"
-DB="quest"
-SERVICE="quest-api"
 AR_REPO="quest"
 SITE="uma-quest"
 POOL_ID="github-actions"
@@ -44,22 +42,12 @@ rest() {
     -H "x-goog-user-project: ${PROJECT_ID}" -H "Content-Type: application/json" "$@"
 }
 
-# --- 1. Database, with delete protection and point-in-time recovery ---------------------------------------------------
-if gcloud firestore databases describe --database="${DB}" >/dev/null 2>&1; then say "database ${DB} exists"
-else
-  gcloud firestore databases create --database="${DB}" --location="${REGION}" --type=firestore-native \
-    --delete-protection --enable-pitr >/dev/null
-  say "created database ${DB}"
-fi
-
-# --- 2. Runtime account: its own database only, and reading master data -----------------------------------------------
+# --- 1. Runtime account: reading master data ----------------------------------------------------------------------------
 ensure_sa "${RUNTIME_SA_ID}" "Uma Quest API runtime"
-gcloud projects add-iam-policy-binding "${PROJECT_ID}" --member="serviceAccount:${RUNTIME_SA}" --role="roles/datastore.user" \
-  --condition='expression=resource.name == "projects/'"${PROJECT_ID}"'/databases/'"${DB}"'",title=quest-database-only,description=uma-quest only (IN5)' >/dev/null
 CLOUDSDK_CORE_PROJECT="${MASTER_PROJECT}" gcloud storage buckets add-iam-policy-binding "gs://${MASTER_BUCKET}" \
   --member="serviceAccount:${RUNTIME_SA}" --role="roles/storage.objectViewer" >/dev/null
 
-# --- 3. Images: keep the last 3 --------------------------------------------------------------------------------------
+# --- 2. Images: keep the last 3 --------------------------------------------------------------------------------------
 if gcloud artifacts repositories describe "${AR_REPO}" --location="${REGION}" >/dev/null 2>&1; then say "images ${AR_REPO} exist"
 else
   gcloud artifacts repositories create "${AR_REPO}" --location="${REGION}" --repository-format=docker \
@@ -76,22 +64,10 @@ JSON
 gcloud artifacts repositories set-cleanup-policies "${AR_REPO}" --location="${REGION}" --policy="${POLICY_FILE}" --no-dry-run >/dev/null
 rm -f "${POLICY_FILE}"
 
-# --- 4. The API, created once from Google's sample image (IN8); the workflow replaces the image -----------------------
-if gcloud run services describe "${SERVICE}" --region="${REGION}" >/dev/null 2>&1; then say "service ${SERVICE} exists"
-else
-  gcloud run deploy "${SERVICE}" --region="${REGION}" --image=us-docker.pkg.dev/cloudrun/container/hello \
-    --service-account="${RUNTIME_SA}" --min-instances=0 --max-instances=1 --memory=512Mi --cpu=1 \
-    --allow-unauthenticated --labels="app=${APP}" >/dev/null
-  say "created service ${SERVICE}"
-fi
-API_URL="$(gcloud run services describe "${SERVICE}" --region="${REGION}" --format='value(status.url)')"
-
-# --- 5. Deployer: its own service and images; Hosting and service usage on the project, as uma-rpg's has ---------------
+# --- 3. Deployer: its own images; Hosting and service usage on the project ----------------------------------------------
 ensure_sa "${DEPLOY_SA_ID}" "Uma Quest deployer (GitHub Actions)"
 gcloud artifacts repositories add-iam-policy-binding "${AR_REPO}" --location="${REGION}" \
   --member="serviceAccount:${DEPLOY_SA}" --role="roles/artifactregistry.writer" >/dev/null
-gcloud run services add-iam-policy-binding "${SERVICE}" --region="${REGION}" --member="serviceAccount:${DEPLOY_SA}" \
-  --role="roles/run.admin" >/dev/null
 gcloud iam service-accounts add-iam-policy-binding "${RUNTIME_SA}" --member="serviceAccount:${DEPLOY_SA}" \
   --role="roles/iam.serviceAccountUser" >/dev/null
 for role in roles/firebasehosting.admin roles/serviceusage.serviceUsageConsumer roles/serviceusage.apiKeysViewer; do
@@ -99,7 +75,7 @@ for role in roles/firebasehosting.admin roles/serviceusage.serviceUsageConsumer 
     --condition=None >/dev/null
 done
 
-# --- 6. Deploy sign-in: this repo's main branch only, in the shared pool ------------------------------------------------
+# --- 4. Deploy sign-in: this repo's main branch only, in the shared pool ------------------------------------------------
 PROVIDER_FLAGS=(
   --location=global
   --workload-identity-pool="${POOL_ID}"
@@ -118,7 +94,7 @@ fi
 gcloud iam service-accounts add-iam-policy-binding "${DEPLOY_SA}" --role="roles/iam.workloadIdentityUser" \
   --member="principalSet://iam.googleapis.com/${POOL_NAME}/attribute.repository/${REPOSITORY}" >/dev/null
 
-# --- 7. Site, web app and sign-in domain --------------------------------------------------------------------------------
+# --- 5. Site, web app and sign-in domain --------------------------------------------------------------------------------
 HOSTING="https://firebasehosting.googleapis.com/v1beta1"
 if [[ "$(rest -o /dev/null -w '%{http_code}' "${HOSTING}/projects/${PROJECT_ID}/sites/${SITE}")" == "200" ]]; then say "site ${SITE} exists"
 elif [[ "$(rest -o /dev/null -w '%{http_code}' -X POST "${HOSTING}/projects/${PROJECT_ID}/sites?siteId=${SITE}" -d '{}')" == "200" ]]; then
@@ -150,7 +126,7 @@ else
   say "authorized domain ${NEW_DOMAIN}"
 fi
 
-# --- 8. Private stories bucket (CM16): versioned, uniform access, never public -------------------------------------
+# --- 6. Private content bucket: versioned, uniform access, never public -------------------------------------
 if gcloud storage buckets describe "gs://${CONTENT_BUCKET}" >/dev/null 2>&1; then say "bucket ${CONTENT_BUCKET} exists"
 else
   gcloud storage buckets create "gs://${CONTENT_BUCKET}" --location="${REGION}" --uniform-bucket-level-access \
@@ -161,16 +137,13 @@ gcloud storage buckets update "gs://${CONTENT_BUCKET}" --versioning --update-lab
 gcloud storage buckets add-iam-policy-binding "gs://${CONTENT_BUCKET}" --member="serviceAccount:${RUNTIME_SA}" \
   --role="roles/storage.objectViewer" >/dev/null
 
-# --- 9. The repository variables ------------------------------------------------------------------------------------
+# --- 7. The repository variables ------------------------------------------------------------------------------------
 ALLOWED_EMAIL="$(gh variable get ALLOWED_EMAIL -R luismlorenzana/uma-rpg 2>/dev/null || echo '<copy uma-rpg ALLOWED_EMAIL>')"
-FARM_API_URL="$(gcloud run services describe farm-api --region="${REGION}" --format='value(status.url)' 2>/dev/null || true)"
 echo
 echo "GCP_PROJECT_ID=${PROJECT_ID}"
 echo "WIF_PROVIDER=${PROVIDER_NAME}"
 echo "DEPLOY_SA=${DEPLOY_SA}"
 echo "ALLOWED_EMAIL=${ALLOWED_EMAIL}"
 echo "MASTER_BUCKET=${MASTER_BUCKET}"
-echo "FIRESTORE_DATABASE=${DB}"
 echo "HOSTING_SITE=${SITE}"
 echo "CONTENT_BUCKET=${CONTENT_BUCKET}"
-echo "FARM_API_URL=${FARM_API_URL}"

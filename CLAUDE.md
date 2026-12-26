@@ -1,6 +1,6 @@
 # uma-quest — working notes for Claude
 
-## Where the game stands (25 December 2026)
+## Where the game stands (26 December 2026)
 
 - **Offline, and restarting.** https://uma-quest.web.app serves `apps/placeholder/`, which clears any old copy from a
   device. The old game's API and save database are deleted, and so are its saves. Nothing old is supported.
@@ -13,15 +13,14 @@
   from and the spec page it writes. Where they differ, the canon wins, and the owner decides what the canon says.
 - **The game is built whole and content lands into it as data:** story packs from the books, enemies and traveler art
   as they're published, each slot on a stand-in until then. The story sessions own the story entirely.
-- **The old code is prior art, not the spec.** `apps/web`, `apps/api`, `packages/domain`, `tools/` and every doc outside
-  `docs/rpg/` stay only until the harvest ([#79](https://github.com/luismlorenzana/uma-quest/issues/79)) keeps what
-  passes its test and deletes the rest. The draft pull request #51 is a harvest source: never merge it.
+- **The old game is gone from this repo.** What implements the spec was kept: the rules in `packages/rules`, tested in CI, and
+  the screens and the shell wiring in `harvest/`, which isn't built. The packet that takes a piece moves it, checks it against
+  the spec and the canon, and deletes its folder. `harvest/` is empty by launch.
 
 ## Rules
 
 - **There is no decision log.** A rule lives in its spec page, a plan call in its issue, and a change's reasons in its
-  commit message. Old ids in code comments (D, SP, CM, DN, NG, SL, R and finished Q ids) point at retired docs in git
-  history: drop them when you touch that code.
+  commit message. Code and tests cite the spec, never a record id.
 - This game stands alone: its own save, rules and economy. It reads master data from uma-platform by stable IDs only,
   and never imports from uma-rpg, uma-racer or uma-farm at runtime.
 - Shared changes (master data schema, shared packages, uma-kit's frame and a landscape layout, original art) happen in a
@@ -98,8 +97,8 @@ The owner gave every session full autonomy to commit, publish and deploy (2026-1
 - **Claim, then close:** claim a packet on its issue before you start, as the dispatch guide says, and close it with the
   pull request that finishes it.
 - **Merge your own pull requests,** and review ChatGPT's with must-fixes only. Take a ChatGPT code packet that blocks you.
-- **Read the cloud freely** with the scoped gcloud (logs, describes). Never run `infra/bootstrap.sh`: it sets up the old
-  API, which was taken down. A packet that needs a cloud piece lists it.
+- **Read the cloud freely** with the scoped gcloud (logs, describes). Never run `infra/bootstrap.sh`: it changes
+  accounts and grants, and the new game's scaffold replaces it. A packet that needs a cloud piece lists it.
 - **Sibling repos** sit beside this one in the workspace: the other seven Uma folders (see Where a session may read).
   Read them freely. Change one only for a step a packet names (for example a "Both apps" request to uma-platform),
   following that repo's CLAUDE.md. If this session can't reach it, say in one line which session should take it.
@@ -138,18 +137,16 @@ touch the dormant uma-rpg, uma-racer and uma-puzzle.
 ## Building and running
 
 `AGENTS.md` has the commands (`NODE_AUTH_TOKEN=$(gh auth token) pnpm install`, then `pnpm lint`, `pnpm test`,
-`pnpm build`). Until the harvest, `.claude/launch.json` starts the old game's `quest-api` (:8091, auth off) and
-`quest-web` (:5184, `/api` proxied), only to try a piece before keeping it. The new game's run setup comes with its
-scaffold ([#80](https://github.com/luismlorenzana/uma-quest/issues/80)). The preview pane can't screenshot WebGL: check
-scenes through `?debug` hooks, stepping frames by hand in a hidden pane, and leave the real look to the owner's phone
+`pnpm build`). There's no app to run until the new game's scaffold
+([#80](https://github.com/luismlorenzana/uma-quest/issues/80)) brings its run setup. The preview pane can't screenshot WebGL:
+check scenes through `?debug` hooks, stepping frames by hand in a hidden pane, and leave the real look to the owner's phone
 check.
 
 ## The cloud
 
-The old game's setup is described in [docs/technical/infrastructure.md](docs/technical/infrastructure.md), kept until
-the harvest. What's left in GCP project `uma-rpg`: the Firebase Hosting site `uma-quest`, serving the placeholder; the
-empty image repository `quest`; and the bucket `uma-quest-content`. Cloud Run `quest-api` and the Firestore database
-`quest` were deleted on 25 December. The deploy workflow deploys only the placeholder.
+[infra/README.md](infra/README.md) lists what this game has in GCP project `uma-rpg`: the Firebase Hosting site `uma-quest`, serving
+the placeholder; the deploy and runtime accounts; the empty image repository `quest`; and the private bucket
+`uma-quest-content`. The deploy workflow deploys only the placeholder.
 
 **Never change the active gcloud account.** Scope commands with
 `CLOUDSDK_ACTIVE_CONFIG_NAME=default CLOUDSDK_CORE_PROJECT=uma-rpg`, and never run `gcloud config set`. Never touch
