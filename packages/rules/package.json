@@ -1,0 +1,19 @@
+{
+  "name": "@quest/rules",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "description": "Uma Quest's own rules: pure, seeded and tested, with no I/O and no React. The battle, the road, the town and the dungeon are in battle/ (docs/rpg/definition.md).",
+  "exports": {
+    "./battle": "./battle/index.ts"
+  },
+  "scripts": {
+    "lint": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
