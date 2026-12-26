@@ -12,7 +12,8 @@ The fight, the road, the town and the brewery under it, on uma-stage's look path
 | `Fight.tsx`, `marks.tsx` | The ribbon, the narrator, shields and weaknesses, the cards, and the commands you slide up on to add Focus | The screen, on a phone |
 | `director.ts` | Plays the rules' events in order, on the stage, in words and in sound | Camera, hits and sound |
 | `stage/FightStage.ts`, `stage/theatre.ts`, `stage/sparks.ts` | A fight's figures, camera and effects | Camera, hits and sound |
-| `StoryBattle.tsx`, `extension.tsx`, `contracts.ts` | How a story scene opens a fight, and how the shell finds these screens | How it's built |
+| `StoryBattle.tsx`, `extension.tsx`, `contracts.ts` | How a story scene opens a fight, and how the shell finds these screens. In the app it's `apps/web/src/battle/extension.tsx`, which the game picks up by itself | How it's built |
+| `names.tsx` | Gives the fight her real name, from the pack: wrap the extension in `withNames` | How it's built |
 | `RoadScreen.tsx`, `walk.ts`, `stage/RoadStage.ts`, `stage/country.ts` | The road, with foes that see you | The road |
 | `TownScreen.tsx`, `town-walk.ts`, `stage/TownStage.ts`, `stage/town.ts` | The town, and picking who steps up | Towns and path actions |
 | `CellarScreen.tsx`, `cellar-walk.ts`, `stage/CellarStage.ts`, `stage/cellar.ts` | Two floors and the wet floor trick | Dungeons |

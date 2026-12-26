@@ -4,7 +4,8 @@ A personal, never-distributed HD-2D travelers RPG for the owner's iPhone, played
 
 **Where it stands (26 December 2026): offline, and restarting.** https://uma-quest.web.app serves a placeholder that
 clears any old copy from a device. The old game's server and saves are gone, and nothing old is supported. The new game
-is built from the shared canon and the packets in [its issues](https://github.com/luismlorenzana/uma-quest/issues), in
+has begun, in `apps/web`: a title in its own look, a first scene and the days after it, on stand-in story and pictures. It's
+built from the shared canon and the packets in [its issues](https://github.com/luismlorenzana/uma-quest/issues), in
 the waves [uma-platform's roadmap](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md)
 gives. [The dispatch guide](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/dispatch.md) says how
 a session takes one.
@@ -14,15 +15,23 @@ a session takes one.
 | Path | What |
 |---|---|
 | [Issues](https://github.com/luismlorenzana/uma-quest/issues) | **Start here:** the packets, wave by wave |
-| [docs/rpg/definition.md](docs/rpg/definition.md) | The battle spec: the new game's fights, foes, roads, towns and castles |
+| [apps/web/](apps/web/README.md) | The game, as an app you install |
+| `apps/api/` | Its API: sign-in, saves and released content. The game's name is in `game.env` |
+| [docs/](docs/README.md) | A spec page for each system: [the battle](docs/rpg/definition.md), [the look and the words](docs/look.md) |
 | [packages/rules/](packages/rules/README.md) | The rules: the battle, the road, the town and the dungeon, pure and tested |
-| [harvest/](harvest/README.md) | Screens and wiring kept from the old game, not built, until their packets take them |
+| [harvest/](harvest/README.md) | The road's screens, kept from the old game and not built, until their packets take them |
 | [apps/placeholder/](apps/placeholder/README.md) | What the site serves until the launch packet replaces it |
-| [infra/](infra/README.md) | What this game has in the cloud |
-| `scripts/` | Checks for the size of the first load, private content and the hosting site, and the icon maker |
+| [infra/](infra/README.md) | What this game has in the cloud, and what the new API will cost |
+| `scripts/` | Checks for the first load's size, private content, shared versions and the hosting site, and what draws the icon and the title |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | How to work here |
 
 The old game is gone from this repo. What was worth keeping is in `packages/rules` and `harvest/`.
+
+```bash
+NODE_AUTH_TOKEN=$(gh auth token) pnpm install
+pnpm lint && pnpm test && pnpm build
+pnpm dev            # http://127.0.0.1:5184, with the API on 8091
+```
 
 ## The other Uma repos
 

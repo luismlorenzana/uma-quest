@@ -9,12 +9,16 @@
   gives. [The dispatch guide](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/dispatch.md) says
   how a session sets up and claims one. **Start with your issue.** New work is a new issue here, with a wave, a track, a
   game and a size label.
-- **The spec is the canon and `docs/rpg/definition.md`** (the battle spec). Each packet names the canon pages it builds
-  from and the spec page it writes. Where they differ, the canon wins, and the owner decides what the canon says.
+- **It has begun:** `apps/web` opens on its own title, on the shell all three games share, and `apps/api` is its server. Both
+  came from uma-platform's game skeleton. Neither is deployed yet: that's
+  [uma-platform #288](https://github.com/luismlorenzana/uma-platform/issues/288).
+- **The spec is the canon and [docs/](docs/README.md):** `docs/rpg/definition.md` is the battle, and `docs/look.md` the look
+  and the words. Each packet names the canon pages it builds from and the spec page it writes. Where they differ, the canon
+  wins, and the owner decides what the canon says.
 - **The game is built whole and content lands into it as data:** story packs from the books, enemies and traveler art
   as they're published, each slot on a stand-in until then. The story sessions own the story entirely.
 - **The old game is gone from this repo.** What implements the spec was kept: the rules in `packages/rules`, tested in CI, and
-  the screens and the shell wiring in `harvest/`, which isn't built. The packet that takes a piece moves it, checks it against
+  the road's screens in `harvest/`, which isn't built. The packet that takes a piece moves it, checks it against
   the spec and the canon, and deletes its folder. `harvest/` is empty by launch.
 
 ## Rules
@@ -97,8 +101,8 @@ The owner gave every session full autonomy to commit, publish and deploy (2026-1
 - **Claim, then close:** claim a packet on its issue before you start, as the dispatch guide says, and close it with the
   pull request that finishes it.
 - **Merge your own pull requests,** and review ChatGPT's with must-fixes only. Take a ChatGPT code packet that blocks you.
-- **Read the cloud freely** with the scoped gcloud (logs, describes). Never run `infra/bootstrap.sh`: it changes
-  accounts and grants, and the new game's scaffold replaces it. A packet that needs a cloud piece lists it.
+- **Read the cloud freely** with the scoped gcloud (logs, describes). Never run `infra/bootstrap.sh`: it makes
+  cloud pieces and changes grants, so it waits for the owner's word. A packet that needs a cloud piece lists it.
 - **Sibling repos** sit beside this one in the workspace: the other seven Uma folders (see Where a session may read).
   Read them freely. Change one only for a step a packet names (for example a "Both apps" request to uma-platform),
   following that repo's CLAUDE.md. If this session can't reach it, say in one line which session should take it.
@@ -137,9 +141,8 @@ touch the dormant uma-rpg, uma-racer and uma-puzzle.
 ## Building and running
 
 `AGENTS.md` has the commands (`NODE_AUTH_TOKEN=$(gh auth token) pnpm install`, then `pnpm lint`, `pnpm test`,
-`pnpm build`). There's no app to run until the new game's scaffold
-([#80](https://github.com/luismlorenzana/uma-quest/issues/80)) brings its run setup. The preview pane can't screenshot WebGL:
-check scenes through `?debug` hooks, stepping frames by hand in a hidden pane, and leave the real look to the owner's phone
+`pnpm build`). `.claude/launch.json` starts the app (`web`, http://127.0.0.1:5184) and its API (`api`, port 8091). Look at a
+screen at 844×390, and at the largest text too. The preview pane can't screenshot WebGL: check scenes through `?debug` hooks, stepping frames by hand in a hidden pane, and leave the real look to the owner's phone
 check.
 
 ## The cloud

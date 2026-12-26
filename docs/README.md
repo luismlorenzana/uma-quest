@@ -1,0 +1,16 @@
+# Uma Quest's specs
+
+One page for each system: `docs/<system>.md`, with a desktop page beside it. Code and tests cite these pages by path, never a
+record id.
+
+| Page | What it settles |
+|---|---|
+| [The battle](rpg/definition.md) ([desktop](rpg/definition.html), with a fight you can play) | Fights, foes, roads, towns, dungeons and castles |
+| [The look and the words](look.md) ([desktop](look.html)) | The title, the theme, and what Quest calls things |
+
+- **A page opens with "The short answer":** what the system is and what it's for, in a few lines a player would understand. The
+  detail comes after.
+- **It cites the canon by path,** such as `games/quest/index.md` in uma-canon, and never copies canon or story text. Where they
+  differ, the canon wins.
+- **It changes in the same commit as the rule it describes.** There's no decision log.
+- **Its desktop page is built:** `node docs/build.mjs`, or `node docs/rpg/build.mjs` for the battle. Commit both.

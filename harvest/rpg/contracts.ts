@@ -1,5 +1,5 @@
 // How the road plugs into the shared shell, copied from uma-engine's `Extension` so these screens could be built before that package
-// was here. In the new game `Extension` comes from uma-engine, and `Host` is filled from the shell (harvest/next/street.tsx).
+// was here. In the new game `Extension` comes from uma-engine, and `Host` is filled from the shell (names.tsx).
 import { createContext, useContext, type ComponentType } from 'react'
 import type { BattleReport, HeroineId } from '@quest/rules/battle'
 

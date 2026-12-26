@@ -1,0 +1,19 @@
+/* Uma Quest's own touches, on top of uma-engine's Quest theme and uma-life's (docs/look.md). */
+
+/* The title: gold leaf on a dark sign, and the tavern's voice under it. */
+.ue-frame[data-game='quest'] .ue-title h1 {
+  letter-spacing: .01em; color: transparent; text-shadow: none; padding-bottom: .16em; margin-bottom: -.16em;
+  background: linear-gradient(#fff6cf 18%, #ffd76e 44%, #b86f22 56%, #f3b64c 78%, #ffe9a8) text;
+  filter: drop-shadow(0 1px 0 #4b1d0c) drop-shadow(0 .035em 0 #4b1d0c) drop-shadow(0 .07em .16em rgb(20 5 10 / .75));
+}
+.ue-frame[data-game='quest'] .ue-title header p { margin-top: .35em; font-size: 1.22em; color: #ffe9c4; }
+/* A line of gold thread that runs out, as the plan did. */
+.ue-frame[data-game='quest'] .ue-title header::after { content: ''; display: block; width: 15em; height: 2px; margin-top: .55em; background: linear-gradient(to right, var(--ue-accent) 30%, transparent); }
+/* The picture is a dusk already, so the dark behind the words can be thinner, and wine-coloured. */
+.ue-frame[data-game='quest'] .ue-title-shade { background: linear-gradient(to right, rgb(28 9 20 / .82), rgb(28 9 20 / .42) 42%, transparent 66%); }
+.ue-frame[data-game='quest'] .ue-title nav { width: min(20em, 46cqw); }
+/* With bigger words, the room comes out of the gaps and never out of the words. */
+.ue-frame[data-game='quest']:is([data-size='large'], [data-size='largest']) .ue-title header p { margin-top: .15em; font-size: 1.05em; }
+.ue-frame[data-game='quest']:is([data-size='large'], [data-size='largest']) .ue-title header::after { display: none; }
+.ue-frame[data-game='quest']:is([data-size='large'], [data-size='largest']) .ue-title nav { width: min(20em, 52cqw); bottom: calc(var(--edge-y) + .1em); gap: .35em; }
+.ue-frame[data-game='quest']:is([data-size='large'], [data-size='largest']) .ue-title .ue-plate { min-height: 48px; padding-block: .15em !important; }
