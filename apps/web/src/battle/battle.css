@@ -1,0 +1,125 @@
+/* A fight, over its stage: dark leather and gold thread, on the shell's own colours and type (docs/look.md). It's a picture, so its words
+   grow with the player's text size only until the picture's full. Everything pressed is 44 px or more, whatever the size. */
+.qf { --panel: rgb(34 19 15 / .9); --edge: rgb(from var(--ue-accent) r g b / .55); --red: #a32c36; --pale: #ffe9c4;
+  position: absolute; inset: 0; overflow: hidden; background: var(--ue-night); color: var(--ue-ink); font: 500 min(1em, 4.6cqh)/1.3 var(--ue-body); touch-action: manipulation; }
+.qf-stage, .qf-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.qf-stage { animation: qf-in .28s both; } @keyframes qf-in { from { opacity: 0; } }
+.qf-over { position: absolute; inset: 0; }
+.qf img { image-rendering: pixelated; pointer-events: none; -webkit-user-drag: none; }
+.ue-root .qf button { font: inherit; }
+.qf-wait { position: absolute; inset: 46% 0 auto; text-align: center; color: var(--ue-soft); }
+
+/* Who's next. It gives way before the buttons in the corner do. */
+.qf-ribbon { position: absolute; top: max(.5em, var(--inset-top)); left: var(--edge-x); right: calc(var(--edge-x) + 164px); display: flex; align-items: center; justify-content: center; }
+.qf-ribbon > i { flex: none; margin: 0 .5em; font: 600 .74em var(--ue-body); color: var(--pale); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.qf-face { flex: 0 1 30px; min-width: 9px; height: 30px; margin-left: -2px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #4a2f3c; border: 2px solid var(--ue-accent); }
+.qf-face img { width: 28px; height: 28px; flex: none; } .qf-face b { font-size: 14px; }
+/* Hers are round. Theirs are square, so it reads without the colour. */
+.qf-face.foe { border-color: #ef8a6a; border-radius: 6px; background: #3b2a35; }
+.qf-face.first { flex-basis: 38px; height: 38px; margin-right: 5px; box-shadow: 0 0 0 2px rgb(20 8 8 / .6), 0 0 10px rgb(255 210 110 / .8); } .qf-face.first img { width: 36px; height: 36px; }
+.qf-face.later { flex-basis: 24px; height: 24px; opacity: .72; } .qf-face.later img { width: 22px; height: 22px; }
+.qf-face.out { position: relative; filter: grayscale(1) brightness(.6); } .qf-face.out::after { content: ''; position: absolute; inset: 0; background: linear-gradient(45deg, transparent 45%, #ff8a7a 45%, #ff8a7a 55%, transparent 55%); }
+
+.qf-tools { position: absolute; z-index: 3; top: max(.3em, var(--inset-top)); right: calc(var(--edge-x) + 54px); display: flex; gap: 6px; }
+.qf-tools button { min-width: 48px; height: 44px; padding: 0 .5em; border-radius: var(--ue-round); background: rgb(24 12 10 / .74); border: 1px solid rgb(255 255 255 / .16); font-weight: 700; font-size: .86em; }
+.qf-tools button[aria-pressed='true'] { background: var(--ue-accent); color: var(--ue-on-accent); }
+
+/* The storyteller has one line, under the order. */
+.qf .qf-say { position: absolute; z-index: 1; top: calc(max(.5em, var(--inset-top)) + 46px); left: 50%; translate: -50% 0; width: max-content; max-width: min(70cqw, 40em); min-height: 1.4em; padding: .28em 1em .34em; border-radius: .6em; background: var(--panel); border: 1px solid rgb(from var(--ue-accent) r g b / .3); text-align: center; text-wrap: balance; line-height: 1.32; pointer-events: none; }
+.qf-say:empty { visibility: hidden; } .qf-say em { color: #ffdc8c; font-style: italic; }
+.qf .qf-title { position: absolute; z-index: 2; left: 0; right: 0; top: 36%; display: flex; align-items: center; justify-content: center; gap: .6em; padding: .25em 0; background: linear-gradient(to right, transparent, rgb(20 8 10 / .82) 22%, rgb(20 8 10 / .82) 78%, transparent); pointer-events: none; animation: qf-title .3s var(--ue-ease) both; }
+.qf-title img { width: 58px; height: 58px; } .qf-title b { font: 700 2.1em/1.1 var(--ue-display); color: #ffe08a; text-shadow: 0 2px 0 #3a160c; }
+@keyframes qf-title { from { opacity: 0; transform: translateX(-3cqw); } }
+
+/* Whatever's written about somebody goes where she goes. */
+.qf-at { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; pointer-events: none; }
+.qf .qf-body { position: absolute; left: -32px; top: 2px; width: 64px; height: 84px; pointer-events: auto; border-radius: 12px; }
+.qf-body.aimed::before { content: ''; position: absolute; left: 50%; top: -9px; translate: -50% 0; border: 8px solid transparent; border-top: 11px solid #ffe08a; filter: drop-shadow(0 1px 1px #000); }
+.lone .qf-body.aimed::before { display: none; }
+.tight .qf-body { left: -24px; width: 48px; height: 46px; }
+.qf-intent { position: absolute; left: 0; bottom: 7px; translate: -50% 0; display: inline-flex; align-items: center; gap: .3em; padding: .18em .55em .22em; border-radius: .55em; white-space: nowrap; background: var(--panel); border: 1px solid rgb(255 255 255 / .2); font-weight: 700; font-size: .8em; }
+.qf-intent.hot { background: var(--red); border-color: #ffb3a0; } .qf-intent.hot::before { content: '!'; font-weight: 900; }
+/* Over whatever she's holding up. */
+.qf-intent.high { bottom: 54px; }
+.qf-intent img { width: 20px; height: 20px; border-radius: 50%; background: #4a2f3c; } .qf-intent u { text-decoration: none; opacity: .9; }
+.qf-plate { position: absolute; left: 0; top: 5px; translate: -50% 0; width: max-content; min-width: 84px; display: grid; justify-items: center; gap: 3px; }
+.qf-plate .qf-bar { width: 84px; } .qf-plate > div { display: flex; align-items: center; justify-content: center; gap: 2px; }
+.qf-plate b { min-width: 22px; padding: 0 5px 2px; border-radius: 4px 4px 11px 11px; background: #eef1f7; color: #2a1b20; text-align: center; font-weight: 800; font-size: 14px; line-height: 19px; }
+.qf-plate b.broken { background: #ffd35e; border-radius: 5px; padding: 1px 7px; font-size: 12px; letter-spacing: .02em; }
+.qf-plate i { position: relative; width: 18px; height: 19px; display: grid; place-items: center; border-radius: 4px; background: var(--panel); color: var(--pale); font: 700 12px var(--ue-body); }
+.qf-plate i.shut::after { content: ''; position: absolute; inset: 2px; background: linear-gradient(45deg, transparent 44%, #ff9d8a 44%, #ff9d8a 56%, transparent 56%); }
+.qf-plate.aimed .qf-bar { outline: 1.5px solid #ffe08a; }
+.crowd .qf-plate { min-width: 66px; } .crowd .qf-plate .qf-bar { width: 66px; }
+.tight .qf-plate { min-width: 54px; top: 2px; } .tight .qf-plate .qf-bar { width: 54px; } .tight .qf-plate i { width: 15px; } .tight .qf-plate .broken { font-size: 11px; }
+.qf s { text-decoration: none; padding: 0 4px; border-radius: 4px; background: #34405c; color: #fff; font: 700 11px/16px var(--ue-body); } .qf s.up { background: #2f6b3d; } .qf s.less { background: #6d4a16; } .qf s.matter { background: #6a3a86; }
+.qf-drop { flex: none; }
+.qf-bar { display: block; height: 5px; border-radius: 3px; overflow: hidden; background: rgb(12 6 8 / .8); box-shadow: 0 0 0 1px rgb(0 0 0 / .4); } .qf-bar i { display: block; height: 100%; background: #7fd18c; transition: width .25s; } .qf-bar.foe i { background: #ff8a66; } .qf-bar.sp { height: 3px; } .qf-bar.sp i { background: #7ab8ff; }
+
+/* Words and numbers on the hit: everything a sound would have said. */
+.qf-pop { position: absolute; white-space: nowrap; font: 800 19px/1 var(--ue-body); color: #fff; text-shadow: 0 2px 0 #2a1620, 0 0 7px #2a1620, 0 0 2px #2a1620; animation: qf-pop .95s ease-out both; translate: -50% 0; }
+.qf-pop.weak { color: #ffe27a; font-size: 25px; } .qf-pop.big { color: #ffab62; font-size: 32px; } .qf-pop.sum { color: #fff3b8; font-size: 42px; animation-duration: 1.3s; } .qf-pop.hurt { color: #ffb0a8; font-size: 24px; } .qf-pop.heal { color: #b4f5bc; } .qf-pop.held { color: #b8dfff; }
+.qf-pop.word { font: 800 21px/1 var(--ue-display); }
+.qf-pop.break { top: 26px !important; left: 0 !important; font: 800 46px/1 var(--ue-display); letter-spacing: .04em; color: #fff; text-shadow: 0 3px 0 #7a1c22, 0 0 14px #2a1620, 0 0 3px #2a1620; animation-duration: 1.25s; } .tight .qf-pop.break { font-size: 28px; }
+@keyframes qf-pop { 0% { transform: translateY(12px) scale(.5); opacity: 0; } 18% { transform: translateY(-10px) scale(1.15); opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(-36px); opacity: 0; } }
+.qf-says { position: absolute; z-index: 2; left: 0; bottom: 30px; translate: -50% 0; width: max-content; max-width: 15em; padding: .4em .8em .5em; border-radius: .8em; background: #f8eed8; color: #38261a; quotes: none; font-weight: 600; line-height: 1.25; box-shadow: 0 4px 14px rgb(0 0 0 / .45); animation: qf-title .2s both; }
+.qf-says::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px; translate: -50% 0; rotate: 45deg; background: inherit; }
+
+/* Under your thumbs: the cards on the left, and her commands on the right. */
+.qf-foot { position: absolute; z-index: 2; left: var(--edge-x); right: var(--edge-x); bottom: max(.6em, var(--inset-bottom)); display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; pointer-events: none; }
+.qf-foot > * { pointer-events: auto; }
+.qf-cards { flex: 0 1 auto; min-width: 0; display: flex; gap: 5px; }
+.qf .qf-card { position: relative; flex: 0 1 104px; min-width: 58px; min-height: 56px; padding: 5px 6px 6px; display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 3px 5px; border-radius: 10px; background: var(--panel); border: 1.5px solid rgb(255 255 255 / .16); text-align: left; }
+.qf-over:not(.crowd) .qf-card { flex-basis: 168px; grid-template-columns: 42px minmax(0, 1fr); padding: 7px 10px 8px; }
+.qf-card.now { border-color: var(--ue-accent); box-shadow: 0 0 0 1.5px var(--ue-accent), 0 -3px 14px rgb(from var(--ue-accent) r g b / .4); }
+.qf-card.pick { border-color: #a5efae; box-shadow: 0 0 0 2px #a5efae, 0 0 14px rgb(134 220 146 / .7); } [data-asking] .qf-card:not(.pick) { opacity: .45; }
+.qf-card.down { filter: grayscale(.9) brightness(.8); }
+.qf-who { position: relative; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#ff9db0 calc(var(--ring) * 360deg), rgb(255 255 255 / .14) 0); } .qf-who > * { width: 26px; height: 26px; border-radius: 50%; background: #4a2f3c; display: grid; place-items: center; }
+.qf-who[data-full] { box-shadow: 0 0 8px 1px #ff9db0; } .qf-who[data-full]::after { content: '★'; position: absolute; right: -4px; top: -5px; font-size: 13px; color: #ffd0da; text-shadow: 0 0 3px #000; }
+.qf-over:not(.crowd) .qf-who { width: 42px; height: 42px; } .qf-over:not(.crowd) .qf-who > * { width: 36px; height: 36px; }
+.qf-nums { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; line-height: 1.12; } .qf-nums b { font-size: 16px; font-weight: 800; } .qf-nums small { font-size: 12px; color: var(--ue-soft); } .qf-nums .sp { color: #b4dcff; }
+.qf-nums .qf-name { flex: 0 0 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .crowd .qf-name { font-size: 11px; }
+.qf-card > .qf-bar, .qf-pips { grid-column: 1 / -1; }
+/* A pip is a lozenge: hollow, full, or about to be spent and standing up. */
+.qf-pips { display: flex; gap: 3px; height: 8px; align-items: center; } .qf-pips i { flex: 1; height: 5px; border-radius: 3px; background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .34); } .qf-pips .on { background: #ffd35e; box-shadow: none; } .qf-pips .use { height: 9px; background: #ff8a4f; box-shadow: 0 0 7px #ff7a45; }
+.qf-card > u { position: absolute; left: 50%; top: -9px; translate: -50% 0; padding: 0 7px 1px; border-radius: 6px; background: #ffd35e; color: #2a1b10; font: 700 11.5px/16px var(--ue-body); text-decoration: none; white-space: nowrap; } .qf-card > u.named { background: var(--red); color: #fff; }
+.qf-signs { position: absolute; left: 4px; right: 4px; bottom: calc(100% + 9px); display: flex; flex-wrap: wrap; gap: 2px; }
+
+.qf-hand { position: relative; flex: none; display: grid; justify-items: end; gap: 7px; }
+.qf-row, .qf-extra { display: flex; justify-content: flex-end; gap: 6px; }
+.qf .qf-command { width: 60px; height: 58px; display: grid; place-content: center; justify-items: center; gap: 2px; border-radius: 13px; background: rgb(52 29 20 / .95); border: 1.5px solid var(--edge); font-weight: 700; touch-action: none; } .qf-command small { font-size: 13px; }
+.qf-over:not(.crowd) .qf-command { width: 74px; height: 64px; }
+.qf-command:active { background: #6a3f22; } .qf .qf-command.open, .qf .qf-command.open small { background: var(--ue-accent); color: var(--ue-on-accent); }
+/* It counts: a tick as well as the green. */
+.qf-command.good { position: relative; border-color: #a5efae; } .qf-command.good::after { content: '✓'; position: absolute; right: 4px; top: 1px; font-size: 13px; color: #b8f7c0; }
+.qf .qf-chip { min-width: 48px; height: 44px; padding: 0 .75em; border-radius: 11px; display: grid; place-items: center; background: rgb(52 29 20 / .95); border: 1.5px solid var(--edge); font-weight: 700; font-size: .9em; white-space: nowrap; }
+.qf-chip.focus { min-width: 98px; border-color: #ffd35e; color: #ffe08a; } .qf-chip.gold { background: #6b4710; border-color: #ffd35e; } .qf-chip.rose { background: #7c2743; border-color: #ffb3c4; } .qf-chip.warm { background: #6d2c1c; border-color: #ffb48a; } .qf-chip.crown { padding: 0 .4em; }
+.qf [aria-disabled='true'] { filter: grayscale(.8) brightness(.72); }
+.qf .tip { animation: qf-tip 1s ease-in-out infinite alternate; } @keyframes qf-tip { from { box-shadow: 0 0 0 2px rgb(255 220 130 / .75); } to { box-shadow: 0 0 0 5px rgb(255 220 130 / .85), 0 0 20px rgb(255 210 110 / .9); } }
+.qf-ask { display: flex; align-items: center; gap: 8px; } .qf .qf-ask p { padding: .6em 1em; border-radius: 10px; background: #a5efae; color: #12260f; font-weight: 700; max-width: 17em; }
+
+/* Her skills open over the commands, and scroll when a sash has given her a second set. */
+.qf-skills { position: absolute; z-index: 3; right: 0; bottom: calc(100% + 6px); width: min(20em, 46cqw); max-height: calc(100cqh - 190px); overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 5px; padding: 6px; border-radius: 14px; background: rgb(20 10 10 / .92); border: 1px solid var(--edge); }
+.qf-skills:has(> :nth-child(5)) { width: min(34em, 66cqw); grid-template-columns: 1fr 1fr; }
+/* A list that's all there slides for Focus, like any command. A longer one scrolls, and Focus has its button. */
+.qf .qf-skills:has(> :nth-child(9)) .skill { touch-action: pan-y; }
+.qf .qf-command.skill { position: relative; width: 100%; height: auto; min-height: 48px; padding: 5px 2.4em 6px .8em; place-content: center start; justify-items: start; text-align: left; border-radius: 10px; }
+.skill b { display: flex; align-items: center; gap: 5px; font-size: .95em; } .qf-command.skill small { font-weight: 500; font-size: .8em; line-height: 1.22; color: var(--pale); } .skill em { position: absolute; right: .7em; top: 50%; translate: 0 -50%; font: 800 1em var(--ue-body); color: #b4dcff; }
+
+.qf-note { position: absolute; z-index: 5; top: calc(max(.5em, var(--inset-top)) + 46px); left: 50%; translate: -50% 0; width: min(31em, 74cqw); padding: .6em 1em .7em; border-radius: .7em; background: #f8eed8; color: #38261a; box-shadow: 0 10px 30px rgb(0 0 0 / .5); pointer-events: none; animation: qf-in .16s both; }
+.qf-note b { font: 700 1.1em var(--ue-display); } .qf .qf-note p { margin-top: .15em; line-height: 1.35; font-size: .95em; }
+
+.qf-end { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: rgb(20 10 12 / .5); animation: qf-in .3s both; }
+.qf-end > div { width: min(27em, 82cqw); max-height: calc(100cqh - 16px); overflow-y: auto; padding: 1em 1.3em 1.1em; border-radius: 6px; background: #f6ead0; color: #38261a; box-shadow: 0 14px 40px rgb(0 0 0 / .55); text-align: center; }
+.qf-end h2 { font: 700 1.5em/1.2 var(--ue-display); } .qf .qf-end p { margin-top: .45em; line-height: 1.4; } .qf .qf-end .hint { padding-top: .5em; border-top: 1px dashed rgb(90 50 30 / .35); color: #7a2c1c; font-weight: 600; font-size: .94em; }
+.qf-end div div { display: flex; gap: 9px; margin-top: .9em; } .ue-root .qf-end button { flex: 1; min-height: 48px; padding: .3em .8em; border-radius: 9px; border: 1.5px solid #9a6a36; background: #fff8e8; color: #38261a; font-weight: 700; } .ue-root .qf-end .main { background: #a02c44; border-color: #a02c44; color: #fff; }
+
+/* The smallest phone: five cards and four commands still fit side by side. */
+@container (max-width: 760px) {
+  .qf-foot { gap: 7px; } .qf .qf-card { padding: 4px 5px 5px; grid-template-columns: 26px minmax(0, 1fr); gap: 3px 3px; } .qf-cards { gap: 4px; }
+  .crowd .qf-who { width: 26px; height: 26px; } .crowd .qf-who > * { width: 21px; height: 21px; } .crowd .qf-nums b { font-size: 14px; } .crowd .qf-nums small { font-size: 11px; }
+  .crowd .qf-command { width: 54px; } .crowd .qf-row { gap: 5px; }
+}
+/* Less movement: what was moving holds still, and says the same thing. */
+.qf[data-still] :is(.qf-pop) { animation: qf-still 1s both; } @keyframes qf-still { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.qf[data-still] .tip { animation: none; box-shadow: 0 0 0 4px rgb(255 220 130 / .8); } .qf[data-still] :is(.qf-title, .qf-says, .qf-note, .qf-end) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .qf .tip { animation: none; box-shadow: 0 0 0 4px rgb(255 220 130 / .8); } }

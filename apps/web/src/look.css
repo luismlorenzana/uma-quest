@@ -2,7 +2,7 @@
 
 /* The title: gold leaf on a dark sign, and the tavern's voice under it. */
 .ue-frame[data-game='quest'] .ue-title h1 {
-  letter-spacing: .01em; color: transparent; text-shadow: none; padding-bottom: .16em; margin-bottom: -.16em;
+  letter-spacing: .01em; color: #ffd76e; -webkit-text-fill-color: transparent; text-shadow: none; padding-bottom: .16em; margin-bottom: -.16em;
   background: linear-gradient(#fff6cf 18%, #ffd76e 44%, #b86f22 56%, #f3b64c 78%, #ffe9a8) text;
   filter: drop-shadow(0 1px 0 #4b1d0c) drop-shadow(0 .035em 0 #4b1d0c) drop-shadow(0 .07em .16em rgb(20 5 10 / .75));
 }

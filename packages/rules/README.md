@@ -31,6 +31,8 @@ import { prepare, step, result } from '@quest/rules/battle'
 | `powers.ts`, `hooks.ts` | The ninety slots and a lead foe's sheet; how each hook catches somebody, and how it lets go |
 | `advice.ts` | A sensible move: Auto, and the one that glows after two losses. `{ big: true }` plays the big moves too |
 | `narrator.ts` | Which moment gets the storyteller's line. The words are the story's |
+| `follow.ts` | The screen's copy of a fight, moved on one event at a time. A test plays 22 kinds of fight at random and checks it always ends where the rules did, so nothing on the screen is ever worked out twice |
+| `rpg.ts` | The fight in the save, as the shell's module `rpg`: begun, moved, tried again and told once. `encounterFor` says which fight a story's word means |
 | `growth.ts` | What a skill costs to learn |
 | `bots.ts` | Careless and careful players, for the tests |
 

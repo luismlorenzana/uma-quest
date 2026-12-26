@@ -1,0 +1,11 @@
+// Uma Quest's battles, as the shell finds them: the rules and their slice of the save, loaded as the game opens, and the fight a
+// story scene opens. `settings.ts` picks this file up by itself.
+import type { Extension } from '@luismlorenzana/uma-engine/react'
+
+export default {
+  id: 'rpg',
+  module: () => import('@quest/rules/battle').then((m) => m.rpg),
+  screens: [{ path: 'rpg', title: 'The road', menu: false, load: () => import('./RpgScreen') }],
+  // The story's word is passed on as it is: which street her opening's on depends on who she is (`encounterFor`).
+  battle: { load: () => import('./StoryBattle') },
+} satisfies Extension

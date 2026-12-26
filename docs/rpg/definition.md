@@ -636,17 +636,21 @@ Made for 844 × 390 and 667 × 375, both thumbs, notch on either side.
 
 | Part | Where | Size |
 |---|---|---|
-| **The ribbon** | Top middle: this round, then the next one, fainter | 28 pt faces |
-| **The narrator** | Under the ribbon, one line | 13 pt |
-| **Foes** | The left half, two rows. A shield number and weakness marks sit under each; the one you're aiming at shows everything | Tap area at least 44 pt |
+| **The ribbon** | Along the top: this round, then the next one, fainter. Yours are round and theirs are square. Somebody Broken stays on it, crossed out, so you see what the Break cost her | 30 pt faces |
+| **The narrator** | Under the ribbon, one line, or two when it's worth it | 16 pt |
+| **Foes** | The left half: up to four in a line, and more in two rows. What she's about to do is over her head, and her shield and weaknesses are under her feet. A question mark is one you haven't found | Tap area at least 44 pt |
 | **Your five** | The right third, on a diagonal | |
-| **Five cards** | Along the bottom left: face, HP, SP, five Focus pips. Her Flourish is a ring round her face | 92 × 48 pt |
-| **Commands** | Bottom right, under the thumb: her arm, her art, Skills, Guard, and a fifth that appears when she has something big | 48 pt |
+| **Five cards** | Along the bottom left: face, HP, SP, five Focus pips. Her Flourish is a ring round her face, with a star when it's full | Up to 104 pt wide, and 74 on the smallest phone |
+| **Commands** | Bottom right, under the thumb: her arm, her art, Skills, Guard. Over them, Focus and the Crown, and anything big the moment she has it | 54 to 74 pt, and never under 44 |
+| **Auto and 2×** | Top right, beside the shell's own menu | 48 × 44 pt |
 
 - **One tap** attacks the foe you're already aiming at. **Two** use a skill. Nothing takes more than three.
+- **A command that gets through to her has a tick on it,** once you've found out that it does.
 - **Slide up on any command to add Focus,** and let go to do it. Slide back down to change your mind. There's a button for it
   too.
-- **Hold a finger on anything** to see what it is.
+- **Give the Crown's light in two taps:** the Crown, then her card. The light crosses the street to her, and her pips fill.
+- **Hold a finger on anything** to see what it is. Tapping her card, or the foe you're aiming at, does the same.
+- **A move she can't make says why,** and what to do instead.
 - **2× speed and Auto** are always there. Auto plays sensibly and never uses a Flourish or a Crowned Strike without you.
 - Stop halfway and come back tomorrow: the fight's waiting on the same turn, from the same seed.
 
@@ -659,7 +663,7 @@ Made for 844 × 390 and 667 × 375, both thumbs, notch on either side.
 | **Choosing** | A slow sway, so it's never a still picture | — | The music's quieter by a little |
 | **A hit** | Nothing | 0.9 s | 60 ms freeze, a small shake, the number jumps. A weak hit rings like a bell |
 | **Adding Focus** | Leans in a little with each point | — | A rising note: one, two, three. The third hums |
-| **A big skill** | Drops low, looks up, lit from below | 1.6 s | 120 ms freeze, dust, the ground lights up |
+| **A big turn,** three Focus | Drops low, looks up, lit from below | 1.6 s | What she's doing is named across the screen, she says something of her own, every hit lands in one flurry, and one number says what it came to |
 | **A Break** | Snaps to her and holds | 1.1 s | Everything stops for a third of a second. Colour drains, glass breaks, the music ducks, then comes back with drums |
 | **A Flourish** | Close on her face | 1.4 s | Her own colour, her own line |
 | **The Crowned Strike** | Behind her, over your shoulder, then the sky | 3.5 s, tap to skip | A bell. The only one like it in the game |
@@ -748,8 +752,9 @@ each woman has one. Here there are ten kinds, and every foe hides a different fe
 | Piece | Where | Notes |
 |---|---|---|
 | **The fight's rules** | [`packages/rules/battle`](https://github.com/luismlorenzana/uma-quest/blob/main/packages/rules/README.md) | A frozen setup, a seed and a list of commands: `prepare`, `step` and `result`. Tests replay whole fights, and bots check the balance. Its README says what's built and what isn't, section by section |
+| **The fight's screen** | [`apps/web/src/battle`](https://github.com/luismlorenzana/uma-quest/blob/main/apps/web/src/battle/README.md) | Every fight the rules have, on uma-stage's look path. A story scene opens one by a word. Without WebGL the same fight plays on a flat street |
 | **The road, the town and the dungeon** | The same package, as data and pure rules | A town is a list of people: what they hold, their type, what they can't stand |
-| **The screens** | [`harvest/rpg`](https://github.com/luismlorenzana/uma-quest/blob/main/harvest/rpg/README.md) | Waiting for their packets ([#84](https://github.com/luismlorenzana/uma-quest/issues/84), [#86](https://github.com/luismlorenzana/uma-quest/issues/86)). Not in the game yet |
+| **The road's, the town's and the dungeon's screens** | [`harvest/rpg`](https://github.com/luismlorenzana/uma-quest/blob/main/harvest/rpg/README.md) | Waiting for their packet ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)). Not in the game yet |
 
 **What it needs from the shared libraries:**
 
@@ -796,6 +801,23 @@ something open. The owner can change any of them.
 | **Light Fingers takes Might when there's no buff to steal** | Foes rarely have one, so she could hardly ever use her Flourish |
 | **After You is free** | Spending a turn to swap two others is never worth it |
 | **The other thirteen Habits** | This page named two. The table above has them all |
+
+## Settled while building the screen
+
+Calls made on 26 December 2026, with [#84](https://github.com/luismlorenzana/uma-quest/issues/84). The owner can change any of them.
+
+| Call | Why |
+|---|---|
+| **In the first fight the Crown *rings* in round two. Nobody says you've just arrived** | Her opening may have you at her back already, or coming round the corner. One line suits both |
+| **The first fight's lines are the game's own. Everywhere else, the pack's come first** | They teach the trick in order, so they can't be swapped one at a time |
+| **Outside the first fight, the narrator tells one thing a turn:** the biggest | It's a crowd, and a line you can't finish reading isn't a joke |
+| **Each street has its own fight to look at:** plates and a breath, a cart wheel and a run-up, an umbrella and a vanishing, a boat and a long note | The rules are one fight. The joke has to be five |
+| **A new idea holds the screen once, ever,** and the save remembers | A second Heroine's first fight shouldn't explain planks again |
+| **However many tries a fight takes, the story hears of it once,** with what the first try cost | "Paid once, and trying again is free" |
+| **After a loss there's a second button,** *Come back to it later* | Nobody should be stuck in front of a fight |
+| **A story's word with no fight behind it yet is a fight on her own street** | A scene never stops at a fight that isn't there. The road's packets give each its own |
+| **The neighbours come out to watch when she's alone, and go in when there are five of you** | There isn't room on the kerb |
+| **The first fight's lost at the trough and won on it** | So the shield, the wind-up and the Focus are all one lesson |
 
 ## The calls
 

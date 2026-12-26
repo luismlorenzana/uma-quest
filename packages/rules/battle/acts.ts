@@ -66,7 +66,7 @@ export function uses(s: Fight, her: Heroine, move: Extract<Move, { do: 'skill' }
   const friends = all ? s.heroines.filter(up) : skill.to === 'friend' || skill.to === 'fallen' ? [heroineIn(s, move.target!)!] : skill.to === 'herself' ? [her] : []
   if (all && skill.to === 'friend') delete her.next.heals
   for (const friend of friends) {
-    if (skill.to === 'fallen') { friend.hp = 1; say(s, { kind: 'stand', id: friend.id, by: her.id }) }
+    if (skill.to === 'fallen') { friend.hp = 1; say(s, { kind: 'stand', id: friend.id, by: her.id, hp: 1 }) }
     if (skill.heals) heals(s, her, friend, skill.heals * (1 + HEAL_BOOST * n))
     for (const [stat, rounds] of Object.entries(skill.shifts ?? {}) as [Stat, number][]) shifts(s, her.id, friend, stat, rounds + n)
     if (skill.does) TO_FRIEND[skill.does]?.(s, her, friend, n)
@@ -83,6 +83,11 @@ function dares(s: Fight, her: Heroine, rounds: number): void {
   if (foes.length) s.moments.push({ kind: 'stood-in-front', by: her.id })
 }
 
+function cushions(s: Fight, her: Heroine, friend: Heroine, part: number): void {
+  friend.cushion = Math.max(friend.cushion, Math.round(friend.maxHp * part))
+  say(s, { kind: 'cushioned', id: friend.id, by: her.id, cushion: friend.cushion })
+}
+
 type Does = NonNullable<Skill['does']>
 const TO_FOE: Partial<Record<Does, (s: Fight, her: Heroine, foe: Foe, focus: number) => void>> = {
   'cut-in': (s, _, foe) => {
@@ -93,13 +98,13 @@ const TO_FOE: Partial<Record<Does, (s: Fight, her: Heroine, foe: Foe, focus: num
   // It strikes out a clause, too, and there's no hiding from it.
   read: (s, her, foe) => { spots(s, her, foe); strikesOut(s, foe); shows(s, foe, foe.weak) },
   name: (s, her, foe) => { if (!foe.weak.includes(her.art)) foe.weak.push(her.art); shows(s, foe, [her.art]) },
-  delay: (_, __, foe, focus) => { foe.raised += 1 + focus; foe.intent = { move: 'hold', rounds: foe.raised - 1 }; foe.planned = null },
+  delay: (s, her, foe, focus) => { foe.raised += 1 + focus; foe.intent = { move: 'hold', rounds: foe.raised - 1 }; foe.planned = null; say(s, { kind: 'delayed', id: foe.id, by: her.id, rounds: foe.raised }) },
 }
 const TO_FRIEND: Partial<Record<Does, (s: Fight, her: Heroine, friend: Heroine, focus: number) => void>> = {
   edge: (_, her, friend, focus) => { friend.edge = { kind: her.art, rounds: 3 + focus } },
   pep: (s, her, friend, focus) => gains(s, friend, 2 + focus, her.id),
   bath: (s, her, friend, focus) => { clears(s, her, friend); friend.mends = 3 + focus },
-  cushion: (_, __, friend, focus) => { friend.cushion = Math.max(friend.cushion, Math.round(friend.maxHp * (0.2 + 0.08 * focus))) },
+  cushion: (s, her, friend, focus) => cushions(s, her, friend, 0.2 + 0.08 * focus),
   hold: (_, her, __, focus) => { her.holds = 2 + focus },
   first: (s, her) => { s.first.push(her.id); say(s, { kind: 'moves', id: her.id, to: 'next' }) },
   riposte: (_, her) => { her.riposte = true },
@@ -130,7 +135,7 @@ export function helps(s: Fight): void {
   const amount = Math.min(foe.hp - 1, Math.round(HIT.towel * spread(s)))
   foe.hp -= amount
   foe.soaked = true
-  say(s, { kind: 'towel', id: foe.id, amount, left: s.guest })
+  say(s, { kind: 'towel', id: foe.id, amount, hp: foe.hp, left: s.guest })
   say(s, { kind: 'soaked', ids: [foe.id], by: 'towel' })
 }
 
@@ -180,7 +185,7 @@ export function flourishes(s: Fight, her: Heroine, target?: UnitId): void {
     case 'thick-skin': her.covers = true; break
     case 'stubborn': clears(s, her, her); heals(s, her, her, 1); break
     case 'warm-hands': her.next.heals = true; break
-    case 'mother-hen': for (const h of friends) h.cushion = Math.max(h.cushion, Math.round(h.maxHp * 0.15)); break
+    case 'mother-hen': for (const h of friends) cushions(s, her, h, 0.15); break
     case 'clean-living': s.clean = 3; for (const h of friends) { delete h.is.tipsy; delete h.is.flustered } break
     case 'all-in': her.next.purse = true; break
     case 'lucky-coin': for (let i = 1 + Math.floor(roll(s) * 6); i > 0; i--) hit(s, her, foe, leadKind(her), 0.7); break

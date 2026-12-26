@@ -1,14 +1,14 @@
 // What the road and the fights share: a set on uma-stage's look path, the people on it, sparks, time, and a camera that moves.
 import { Group, PointLight, Vector3, type Material, type Mesh, type Texture } from 'three'
-import { atlasFigure, LookStage, type CameraPreset, type LookAssets, type LookScene, type TierName } from '@luismlorenzana/uma-stage/look'
-import { CELL, FOOT, type FigureAtlas } from './figures'
+import { SceneStage, type CameraPreset, type LookScene, type TierName } from '@luismlorenzana/uma-stage/look'
+import { Fighter, POSES, type Drawn, type Pose } from './fighters'
 import { Sparks } from './sparks'
 import type { FightSet } from './street'
 
 export type Ease = (k: number) => number
 export const linear: Ease = (k) => k, out: Ease = (k) => 1 - (1 - k) ** 3, into: Ease = (k) => k * k, soft: Ease = (k) => k * k * (3 - 2 * k)
 export interface Shot { target: readonly [number, number, number]; elevation: number; azimuth: number; distance: number }
-export interface Actor { figure: ReturnType<typeof atlasFigure>; atlas: FigureAtlas<string>; home: Vector3; height: number; breath: number; /** She holds her pose: no breathing, and nobody puts her back to ready. */ still: boolean }
+export interface Actor { figure: Fighter; home: Vector3; height: number; breath: number; /** She holds her pose, and nobody puts her back to ready. */ still: boolean }
 export interface TheatreOptions { canvas: HTMLCanvasElement; tier?: TierName; /** Reduced motion: no shakes, freezes or camera moves. */ still?: boolean }
 
 /** A shorter screen stands back and looks a little to the left, so nobody's under her card or her commands. */
@@ -19,7 +19,7 @@ export abstract class Theatre {
   speed = 1
   /** Called after each frame, so the overlay's marks can follow. */
   onFrame: (() => void) | null = null
-  protected readonly look: LookStage
+  protected readonly look: SceneStage
   protected readonly root = new Group()
   protected readonly actors = new Map<string, Actor>()
   protected readonly solid = new Sparks(520, 0.075, false)
@@ -38,7 +38,7 @@ export abstract class Theatre {
 
   protected constructor(protected readonly options: TheatreOptions, protected readonly set: FightSet, wide: Shot) {
     this.shot = { ...wide, target: [...wide.target] }
-    this.look = new LookStage({ canvas: options.canvas, assets: null as unknown as LookAssets })
+    this.look = new SceneStage({ canvas: options.canvas })
     this.root.add(set.root, this.solid.points, this.glow.points, this.flash)
     const preset: CameraPreset = { label: 'Quest', target: wide.target, elevation: wide.elevation, azimuth: wide.azimuth, distance: wide.distance, fov: 24 }
     const scene: LookScene = { id: 'quest', title: 'Uma Quest', root: this.root, figures: [], light: set.light, cameras: { front: preset, tactics: preset, high: preset }, layers: {}, update: (t, dt) => this.update(t, dt), dispose: () => {} }
@@ -55,7 +55,7 @@ export abstract class Theatre {
   place(id: string): { x: number; foot: number; head: number } | null {
     const a = this.actors.get(id)
     if (!a) return null
-    const p = a.figure.sprite.position, foot = this.on(p.x, 0, p.z), head = this.on(p.x, a.height, p.z)
+    const p = a.figure.root.position, foot = this.on(p.x, 0, p.z), head = this.on(p.x, a.height, p.z)
     return { x: foot.x, foot: foot.y, head: head.y }
   }
   protected on(x: number, y: number, z: number): { x: number; y: number } {
@@ -99,9 +99,12 @@ export abstract class Theatre {
     this.clock += d * 1000
     for (const r of [...this.running]) { const k = Math.min(1, (this.clock - r.from) / r.ms); if (k >= 1) r.end(); else r.step(r.ease(k)) }
     this.solid.step(d); this.glow.step(d)
-    for (const a of this.actors.values()) if (!a.still) a.figure.actor.scale.y = 1 + 0.014 * Math.sin(t * 2.4 + a.breath)
-    for (const f of this.set.flags) f.rotation.y = 0.35 * Math.sin(t * 1.7 + (f.userData['sway'] as number) * 0.8)
-    if (this.set.sign) this.set.sign.rotation.z = 0.05 * Math.sin(t * 1.3)
+    // Reduced motion: a pose is held, and changes when something happens.
+    for (const a of this.actors.values()) if (!this.options.still || POSES[a.figure.pose][1] === 'once') a.figure.step(d * 1000)
+    if (!this.options.still) {
+      for (const f of this.set.flags) { const sways = f.userData['sways'] as ((t: number) => void) | undefined; if (sways) sways(t); else f.rotation.y = 0.35 * Math.sin(t * 1.7 + (f.userData['sway'] as number) * 0.8) }
+      if (this.set.sign) this.set.sign.rotation.z = 0.05 * Math.sin(t * 1.3)
+    }
     this.set.lamps.forEach(({ light, steady }, i) => { light.intensity = steady * (1 + 0.08 * Math.sin(t * 9 + i * 3) + 0.05 * Math.sin(t * 23 + i)) })
     if (this.begun) this.tick(t, d)
     const s = this.shot, jolt = this.shaking * (this.options.still ? 0 : 1), { canvas } = this.options, short = canvas.clientWidth / Math.max(1, canvas.clientHeight) < 1.95
@@ -138,16 +141,15 @@ export abstract class Theatre {
   protected sharpAt(metres: number): void { Object.assign(this.look.look, { focus: metres }); this.look.post.set(this.look.look) }
   protected light(at: Vector3, colour: string, strength: number): void { this.flash.color.set(colour); this.flash.position.copy(at).setZ(at.z + 0.8); void this.tween(240, (k) => { this.flash.intensity = strength * (1 - k) }) }
 
-  protected add(id: string, atlas: FigureAtlas<string>, home: Vector3, height: number): Actor {
-    const figure = atlasFigure(atlas.image, { width: CELL, height: CELL }, { width: atlas.image.width, height: CELL }, FOOT, atlas.height)
-    const actor: Actor = { figure, atlas, home: home.clone(), height, breath: this.actors.size * 1.7, still: false }
-    figure.sprite.position.copy(home)
+  protected add(id: string, who: Drawn, home: Vector3, height: number): Actor {
+    const breath = this.actors.size * 1.7, figure = new Fighter(who, { tall: height, head: (this.actors.size * 137) % 400 })
+    const actor: Actor = { figure, home: home.clone(), height: height + 0.06, breath, still: false }
+    figure.root.position.copy(home)
     this.actors.set(id, actor)
-    this.show(actor, 'ready')
-    this.root.add(figure.sprite)
+    this.root.add(figure.root)
     return actor
   }
   protected remove(id: string): void { const a = this.actors.get(id); if (a) { a.figure.dispose(); this.actors.delete(id) } }
-  protected show(a: Actor, pose: string): void { const f = a.atlas.frame[pose]; if (f) a.figure.frame(f) }
-  protected move(a: Actor, to: Vector3, ms: number, ease: Ease): Promise<void> { const from = a.figure.sprite.position.clone(); return this.tween(ms, (k) => { a.figure.sprite.position.lerpVectors(from, to, k) }, ease) }
+  protected show(a: Actor, pose: Pose): void { a.figure.play(pose) }
+  protected move(a: Actor, to: Vector3, ms: number, ease: Ease): Promise<void> { const from = a.figure.root.position.clone(); return this.tween(ms, (k) => { a.figure.root.position.lerpVectors(from, to, k) }, ease) }
 }

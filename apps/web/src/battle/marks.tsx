@@ -15,3 +15,12 @@ const SHAPE: Readonly<Record<Kind, string>> = {
 }
 export const KIND_COLOUR: Readonly<Record<Kind, string>> = { sword: '#dfe6f0', axe: '#dfe6f0', lance: '#dfe6f0', bow: '#dfe6f0', fist: '#dfe6f0', fire: '#ff9560', ice: '#9fe0ff', lightning: '#ffe566', light: '#fff2bf', dark: '#cfa6ff' }
 export const Mark = ({ kind, size = 14 }: { kind: Kind; size?: number }) => <svg viewBox="0 0 16 16" width={size} height={size} aria-hidden="true"><path d={SHAPE[kind]} fill={KIND_COLOUR[kind]} /></svg>
+/** Soaked: the next ice or lightning counts. */
+export const Drop = () => <svg className="qf-drop" viewBox="0 0 12 16" width="12" height="16" role="img" aria-label="Soaked"><path d="M6 .8C8 4.6 11 7.4 11 10.6a5 5 0 01-10 0C1 7.4 4 4.6 6 .8z" fill="#7cc8ff" stroke="#0f2436" strokeWidth="1.2" /><path d="M3.4 10.4c0 1.6.9 2.7 2.2 3" fill="none" stroke="#e8f8ff" strokeWidth="1.3" /></svg>
+/** The Crown, and a stone for each light in it: full ones are filled, so it reads without its colour. */
+export const CrownMark = ({ light }: { light: number }) => (
+  <svg viewBox="0 0 34 26" width="34" height="26" aria-hidden="true">
+    <path d="M3 21V6l7 6 7-10 7 10 7-6v15z" fill="#e8a93a" stroke="#4b2a10" strokeWidth="1.4" strokeLinejoin="round" />
+    {[0, 1, 2].map((i) => <circle key={i} cx={9 + i * 8} cy={17} r={3} fill={i < light ? '#fffbe0' : '#5a3412'} stroke="#4b2a10" strokeWidth="1.2" />)}
+  </svg>
+)
