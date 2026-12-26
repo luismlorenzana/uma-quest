@@ -1,0 +1,48 @@
+// The game as a player starts it: its title, a new game, the first scene, a reload in the middle, the day and the menu.
+import 'fake-indexeddb/auto'
+import { playOpening } from '@luismlorenzana/uma-engine/testing'
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import Game from './Game'
+import { GAME, WORDS } from './settings'
+
+let root: Root | undefined
+beforeEach(() => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
+  // No server: the invented scene plays, and the save stays on the device.
+  vi.stubGlobal('fetch', async () => { throw new TypeError('offline') })
+  Object.defineProperty(HTMLImageElement.prototype, 'decode', { value: async () => {}, configurable: true })
+})
+afterEach(async () => { await act(async () => root?.unmount()); vi.unstubAllGlobals() })
+
+const settle = async (ms = 0) => { for (let i = 0; i < 4; i++) await act(async () => { await new Promise((r) => setTimeout(r, i ? 0 : ms)) }) }
+const open = async () => {
+  await act(async () => root?.unmount())
+  document.body.innerHTML = '<div id="root"></div>'
+  root = createRoot(document.getElementById('root')!)
+  await act(async () => { root!.render(<MemoryRouter><Routes><Route path="/*" element={<Game />} /></Routes></MemoryRouter>) })
+  await settle(20)
+}
+
+it('opens on its own title, in its own words and picture', async () => {
+  await open()
+  await vi.waitFor(() => expect(document.querySelector('h1')?.textContent).toBe('Uma Quest'))
+  expect(document.querySelector('header p')?.textContent).toBe(WORDS.tagline)
+  expect([...document.querySelectorAll('nav button')].map((b) => b.textContent)).toEqual(['New game', 'Settings'])
+  // Ours from the first moment, and no stand-in takes its place once those have loaded.
+  await settle(200)
+  expect([...document.querySelectorAll('.ue-title-art img')].map((img) => img.getAttribute('src'))).toEqual([expect.stringContaining('market')])
+})
+
+it('plays its opening, survives a reload in the middle, and comes to the day and the menu', async () => {
+  const played = await playOpening({ open, settle, act: async (work) => { await act(async () => work()) } })
+  expect(played.leftAt).toBeGreaterThan(0)
+  expect(played.cameBackAt).toBe(played.leftAt)
+  expect(played.end).toBe(WORDS.tiers.met)
+  expect(played.menu).toEqual(expect.arrayContaining(['Everyone', 'Journal', 'Settings', 'Title']))
+  expect(played.menu).toContain('Crownwheel')
+  expect((await indexedDB.databases()).map((db) => db.name)).toEqual([`uma-${GAME}-v1`])
+})

@@ -18,5 +18,5 @@ test('the authored icons are opaque 8-bit RGB PNGs at their declared sizes', asy
 })
 
 test('the maskable icon is its own export, with room for the mask', async () => {
-  assert.notDeepEqual(await icon('uma-quest-v1-512.png'), await icon('uma-quest-v1-maskable-512.png'))
+  assert.notDeepEqual(await icon('icon-512.png'), await icon('maskable-512.png'))
 })

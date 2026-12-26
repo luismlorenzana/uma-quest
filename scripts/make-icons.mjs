@@ -4,17 +4,16 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 export const ICONS = {
-  'uma-quest-v1-64.png': 64,
-  'uma-quest-v1-touch-180.png': 180,
-  'uma-quest-v1-192.png': 192,
-  'uma-quest-v1-512.png': 512,
-  'uma-quest-v1-maskable-512.png': 512,
+  'touch-180.png': 180,
+  'icon-192.png': 192,
+  'icon-512.png': 512,
+  'maskable-512.png': 512,
 }
 
-/** Where the icons live. They move into the web app with the new game's scaffold (harvest/next/README.md). */
-export const ICONS_DIR = new URL('../harvest/next/icons/', import.meta.url)
+/** Where the app reads them, by the names uma-kit's `gamePwa` and index.html ask for. */
+export const ICONS_DIR = new URL('../apps/web/public/icons/', import.meta.url)
 const out = fileURLToPath(ICONS_DIR)
-const MASKABLE_ICON = 'uma-quest-v1-maskable-512.png'
+const MASKABLE_ICON = 'maskable-512.png'
 const MASKABLE_PADDING = 38
 
 /** Export the approved artwork from its private full-resolution master. */

@@ -2,18 +2,20 @@
   "name": "uma-quest",
   "private": true,
   "version": "0.1.0",
-  "description": "A personal HD-2D travelers RPG, restarting: the new game's rules, the harvest and the placeholder.",
+  "description": "Uma Quest: the game, its API and its rules.",
   "packageManager": "pnpm@10.33.0",
   "engines": {
     "node": ">=22.18.0"
   },
   "scripts": {
-    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "build": "turbo run build && node scripts/check-size.mjs apps/web/dist",
     "lint": "turbo run lint",
-    "test": "node --test scripts/check-size.test.mjs scripts/chunk-modules.test.mjs scripts/check-private-content.test.mjs scripts/check-hosting-site.test.mjs scripts/make-icons.test.mjs && turbo run test",
-    "test:ci": "node --test scripts/check-size.test.mjs scripts/chunk-modules.test.mjs scripts/check-private-content.test.mjs scripts/check-hosting-site.test.mjs scripts/make-icons.test.mjs && turbo run test --concurrency=1"
+    "test": "node --test scripts/*.test.mjs && turbo run test",
+    "test:ci": "node --test scripts/*.test.mjs && turbo run test --concurrency=1"
   },
   "devDependencies": {
+    "@luismlorenzana/uma-engine": "1.2.0",
     "sharp": "0.34.5",
     "turbo": "^2.10.13"
   },
