@@ -1,7 +1,7 @@
 // Plays the game in a real Chrome the way a person does, from the title with a new save: her first scene, the first fight, her page, a
 // day on the calendar, then the app closed and opened. It fails when one of the first ten minutes' promises comes too late, and when
 // anything is gone afterwards. It runs with `build`, on a build of its own with nobody signed in.
-//   pnpm --filter web play [--tell] [--minutes] [--packs <folder>] [--record <folder>]
+//   pnpm --filter web play [--tell] [--minutes | --three] [--packs <folder>] [--record <folder>]
 // `--tell` says every press and its minute. `--minutes` stops once the first ten are kept or missed. `--packs` plays real packs in
 // place of the invented scene (src/opening.ts), which is what the live site plays until it has an API. `--record` keeps a picture of every
 // screen, for the atlas, and of the whole first fight. Keep those out of git: they show private art. What it all means: uma-platform's
@@ -16,7 +16,8 @@ import { week, weddings } from './week.mjs'
 
 const option = (name) => { const at = process.argv.indexOf(name); return at < 0 ? undefined : resolve(process.env.INIT_CWD ?? '.', process.argv[at + 1]) }
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..'), dist = resolve(web, 'node_modules/.cache/play'), record = option('--record') ?? process.env.PLAY_RECORD, packs = option('--packs')
-const tell = process.argv.includes('--tell') ? console.log : undefined, only = process.argv.includes('--minutes') ? 'minutes' : undefined
+const three = process.argv.includes('--three')
+const tell = process.argv.includes('--tell') ? console.log : undefined, only = three || process.argv.includes('--minutes') ? 'minutes' : undefined
 
 /** What this game can't do yet, and the packet that brings it. The day it can, the check says to take it out of here. */
 const NOT_YET = {}
@@ -100,7 +101,21 @@ const STEPS = {
   async fight(page, how) {
     // A record has all of the fight: each of her turns, and both the ways it ends.
     const picture = async (name) => { if (record) await page.at(`fight-${name}`) }
-    const { end } = await fight(page, how, async (turn) => { if (how === 'well' && turn > 1) await picture(`turn-${turn}`) })
+    const taught = new Set()
+    const { end, turns, broke, spent } = await fight(page, how, async (turn, now) => {
+      if (how !== 'well') return
+      if (turn > 1) await picture(`turn-${turn}`)
+      if (/shield/.test(now.guide) && /misses/.test(now.guide)) taught.add('shield')
+      if (/Focus/.test(now.guide) && /extra hits/.test(now.guide)) taught.add('focus')
+      if (now.broken && /double/.test(now.guide)) taught.add('break')
+    })
+    if (how === 'well' && end === 'won') {
+      if (page.minutes() > 10) throw new Error('The first lessons ran past minute ten')
+      if (!broke || !spent) throw new Error('Missed the Break or spent no Focus')
+      for (const term of ['shield', 'focus', 'break']) if (!taught.has(term)) throw new Error('Unexplained: ' + term)
+      console.log(`Fight: ${turns} turns, ${spent} Focus, shield, Focus and Break explained by minute ${page.minutes()}`)
+    }
+    if (how === 'badly') console.log('One-button result: ' + end + ' in ' + turns + ' turns')
     await picture(end)
     // Won, the scene goes on.
     if (end === 'won') { await page.touch('.qf-end .main'); await page.until('.ue-root:not(:has(.qf-end))'); return end }
@@ -126,6 +141,7 @@ async function readChapter(page) {
   throw new Error('The chapter never ended')
 }
 
+if (three && !findChrome()) throw new Error('Three runs need Chrome')
 if (!findChrome() && !process.env.CI) console.log('Play: skipped, there’s no Chrome on this machine. CI has one.')
 else {
   // Nobody's settings: a real build won't start without some, and this one never signs anybody in.
@@ -153,12 +169,18 @@ else {
   }
   if (process.argv.includes('--week') || process.argv.includes('--wedding')) process.exit(0)
   // The door checks need the moving camera and marks. CI uses Chrome's software renderer.
-  const played = await checkPlaythrough({ dist, record, packs, tell, only, threeD: true, notYet: NOT_YET, ...STEPS })
-  console.log(sayPlayed(played).join('\n'))
+  for (let run = 1; run <= (three ? 3 : 1); run++) {
+    if (three) console.log('Fresh save ' + run + '/3')
+    const played = await checkPlaythrough({ dist, record, packs, tell, only, threeD: true, notYet: NOT_YET, ...STEPS })
+    console.log(sayPlayed(played).join('\n'))
+    if (played.faults.length) {
+      process.exitCode = 1
+      break
+    }
+  }
   if (record) {
     // The atlas has one route for a fight. The rest of it is only there to look at.
     const file = join(record, 'run.json'), run = JSON.parse(readFileSync(file, 'utf8'))
     writeFileSync(file, `${JSON.stringify({ ...run, routes: run.routes.filter(({ id }) => !id.startsWith('fight-')) }, null, 1)}\n`)
   }
-  if (played.faults.length) process.exitCode = 1
 }

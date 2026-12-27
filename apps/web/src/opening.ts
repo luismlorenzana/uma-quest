@@ -26,7 +26,11 @@ export function openingPieces(): Piece[] {
   }
   pieces.push({ id: CALENDAR_PIECE, kind: 'calendar', source: 'stand-in', data: year })
   const choice = steps.findIndex(s => 'choice' in s)
-  add(FIRST, steps.slice(0, 3), scene.cast)
+  // Let the first press change the very next line, before either part of her chapter.
+  add(FIRST, [steps[0]!, { choice: 'first', options: [
+    { id: 'her', label: 'Hear her first', then: [steps[2]!, steps[1]!] },
+    { id: 'him', label: 'Hear him first', then: [steps[1]!, steps[2]!] },
+  ] }], scene.cast)
   pieces.push({ id: 'release/parties', kind: 'release', source: 'stand-in', data: { parties: [1, 2] } })
   for (const number of [1, 2, 3]) {
     const members = Array.from({ length: 5 }, (_, i) => number === 1 && i === 0 ? lead : `visitor-${number}-${i + 1}`)
@@ -71,6 +75,6 @@ export function openingPieces(): Piece[] {
 }
 
 export async function openingPack() {
-  const { ref, files } = await buildPack({ game: GAME, source: 'stand-in', release: 'week-1', pieces: openingPieces() })
+  const { ref, files } = await buildPack({ game: GAME, source: 'stand-in', release: 'first-1', pieces: openingPieces() })
   return { ref, files, read: memoryFiles(files) }
 }

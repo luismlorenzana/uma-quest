@@ -11,6 +11,21 @@ The pack's `release/parties` supplies the starting cards. A released five contri
 the player through `story/first-day` into `heroine/<id>/opening-1` and `opening-2`. The first fight uses the same rules,
 retry and Continue as the phone battle. Her page and the calendar use Life's own save.
 
+## The first minutes
+
+On a fresh save, the first scene answers a choice by minute two. In the sample the answer picks which voice you hear
+first. The stand-in comes from the engine. A released pack supplies the whole scene. The first fight can be won by
+minute five. Try another hit if a shield holds. A Break costs the foe a turn and doubles damage. Focus buys extra
+hits. These reminders stay until you press. Hold a command for its details.
+
+Her page comes up by minute eight. The day opens after her chapter. The phone must find the week, make a plan and
+find something to do with her today by minute twenty. By minute ten each new term should have made sense where it
+appeared. The word check reads the local labels. The phone follows the teaching through the fight.
+
+Run `pnpm --filter web play --three` for three consecutive fresh saves. Each press and each decision counts, as do
+the words at 200 a minute. The clock takes the longer of that and the actual wait for a screen. The full build also
+plays a loss, closes the game and checks the save again.
+
 ## Completing a five
 
 Chapters lists the fives by number and then each member by name. Each of the other four can go next.

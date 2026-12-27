@@ -30,6 +30,18 @@ it('offers only the released ten at the title but reads the whole cast later', a
   }
 })
 
+it('answers both first-day choices before the chapter, without giving away the meeting', async () => {
+  const scene = (await library.find(firstDay, 'scene'))!.data
+  const first = readScene(scene, { first: 'her' })
+  const other = readScene(scene, { first: 'him' })
+  expect(readScene(scene, {}).whole).toBe(false)
+  expect(first.whole && other.whole).toBe(true)
+  expect(first.beats[2]).toMatchObject({ kind: 'say' })
+  expect(other.beats[2]).toMatchObject({ kind: 'say' })
+  expect(first.beats[2]).not.toEqual(other.beats[2])
+  expect([...first.earned, ...other.earned]).toEqual([])
+})
+
 it('continues halfway through, reopens from the start after finishing and joins only a complete five', async () => {
   const [one, two] = group.members
   const half = opening(one!, 1), last = opening(one!, 2)
