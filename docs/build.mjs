@@ -7,7 +7,7 @@ import { toPage } from './page.mjs'
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 // Inside the page, so it's one file that opens anywhere.
 const picture = `data:image/webp;base64,${readFileSync(PICTURE).toString('base64')}`
-const PAGES = { look: 'The look and the words', foes: 'The ten powers', world: 'The map and the walk', story: 'Chapters' }
+const PAGES = { look: 'The look and the words', foes: 'The ten powers', world: 'The map and the walk', story: 'Chapters', life: 'The week' }
 
 for (const [page, name] of Object.entries(PAGES)) {
 const { body, nav, sections } = toPage(read(`${page}.md`), {

@@ -9,9 +9,10 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkPlaythrough, findChrome, sayPlayed } from '@luismlorenzana/uma-kit/checks'
+import { checkPlaythrough, findChrome, openGame, sayPlayed } from '@luismlorenzana/uma-kit/checks'
 import { build } from 'vite'
 import { fight } from './fight.mjs'
+import { week } from './week.mjs'
 
 const option = (name) => { const at = process.argv.indexOf(name); return at < 0 ? undefined : resolve(process.env.INIT_CWD ?? '.', process.argv[at + 1]) }
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..'), dist = resolve(web, 'node_modules/.cache/play'), record = option('--record') ?? process.env.PLAY_RECORD, packs = option('--packs')
@@ -129,7 +130,26 @@ if (!findChrome() && !process.env.CI) console.log('Play: skipped, there’s no C
 else {
   // Nobody's settings: a real build won't start without some, and this one never signs anybody in.
   Object.assign(process.env, { VITE_FIREBASE_API_KEY: 'check', VITE_FIREBASE_AUTH_DOMAIN: 'check.invalid', VITE_FIREBASE_PROJECT_ID: 'check', VITE_FIREBASE_APP_ID: 'check' })
-  await build({ root: web, logLevel: 'warn', build: { outDir: dist, emptyOutDir: true } })
+  // A separate offline harness opens its own throwaway game. The shipped bundle has no fixture route.
+  const fixture = {
+    name: 'quest-phone-fixture', enforce: 'pre',
+    transform(code, id) {
+      if (!id.endsWith('/src/Game.tsx')) return
+      return code.replace('extensions={EXTENSIONS}', "extensions={[...EXTENSIONS, { id: 'fixture', screens: [{ path: 'fixture', menu: false, title: 'Week', load: () => import('../scripts/fixture') }] }]}")
+    },
+  }
+  await build({ root: web, plugins: packs ? [] : [fixture], logLevel: 'warn', build: { outDir: dist, emptyOutDir: true } })
+  if (!packs && !only) {
+    const phone = await openGame({ dist, still: true, threeD: true })
+    try {
+      await week({ ...phone.page, touch: async selector => {
+        await phone.page.until(selector)
+        if (!await phone.page.press(selector)) throw new Error('Out of reach: ' + selector)
+      } })
+      if (phone.trouble.length) throw new Error(phone.trouble[0])
+    } finally { await phone.close() }
+  }
+  if (process.argv.includes('--week')) process.exit(0)
   // The door checks need the moving camera and marks. CI uses Chrome's software renderer.
   const played = await checkPlaythrough({ dist, record, packs, tell, only, threeD: true, notYet: NOT_YET, ...STEPS })
   console.log(sayPlayed(played).join('\n'))

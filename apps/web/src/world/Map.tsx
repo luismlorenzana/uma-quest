@@ -29,7 +29,8 @@ export default function MapScreen() {
     go('home')
   }
   return <section className="qw-atlas">
-    <header><button type="button" onClick={back}>Back</button><h2>Map</h2></header>
+    <header><button type="button" onClick={back}>Back</button><h2>Map</h2>
+      <button type="button" onClick={() => go('week')}>Week</button></header>
     <div className="qw-roads">
       {MAPS.quest.areas.map(({ id }) => <button type="button" key={id} data-stop={id}
         disabled={!day || !!day.fair || day.part === 'evening' || !!day.at && day.at !== id}
