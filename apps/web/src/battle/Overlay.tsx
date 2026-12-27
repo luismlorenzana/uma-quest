@@ -37,6 +37,14 @@ export function Overlay({ director, lines, faces, mark, losses, quick, onMove, o
   // After two losses, the right move glows.
   const tip = losses >= HINT_AFTER && her ? advise(fight) : null
 
+  // Keep the lesson at the decision, even if the animation was fast. Leave the action lines to the pack.
+  const learning = her && !busy && !losses && fight.order.encounter.startsWith('first.')
+  const hint = learning && aim && !spend && !open && !asking
+    ? aim.broken ? 'Break! She misses a turn and takes double. Spend Focus now.'
+      : fight.crown ? 'Tap Focus for extra hits. Save some for the Break.'
+        : 'Try each hit. A weak spot costs her a shield. At zero she misses a turn.'
+    : undefined
+
   const act = (move: Move): void => {
     const why = refusal(fight, move)
     if (why) { setNote({ title: 'Not now', text: WHY[why](fight, name) }); return }
@@ -87,7 +95,7 @@ export function Overlay({ director, lines, faces, mark, losses, quick, onMove, o
   return (
     <div className={`qf-over ${crowd ? 'crowd' : ''} ${tight ? 'tight' : ''} ${standing.length === 1 ? 'lone' : ''}`} {...about.on} data-asking={asking ? true : undefined}>
       <Ribbon fight={fight} faces={faces} name={name} hold={about.hold(tell({ title: 'Who’s next', text: ABOUT.order }))} />
-      <p className="qf-say" role="status">{loud(shown.line)}</p>
+      <p className="qf-say" role="status">{loud(hint ?? shown.line)}</p>
       {shown.title && <p className="qf-title" aria-hidden>{shown.title.by && faces[shown.title.by] && <img src={faces[shown.title.by]} alt="" />}<b>{shown.title.text}</b></p>}
 
       {fight.foes.map((foe) => foe.hp > 0 && (
