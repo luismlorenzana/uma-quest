@@ -1,7 +1,8 @@
 # AGENTS.md — guide for AI coding agents
 
 uma-quest is a personal HD-2D travelers RPG, played on the owner's iPhone as a landscape Home Screen app. **The site is
-offline:** it serves a placeholder while the new game is built from the packets, in `apps/web`. Read this before changing
+live since M1's stop:** it serves the new game as far as the milestones have taken it, and the rest is built from the
+packets, in `apps/web`. Read this before changing
 anything.
 
 ## Read first
@@ -25,7 +26,8 @@ anything.
   - Screenshots showing original art stay local.
   - `scripts/check-private-content.test.mjs` runs in CI.
 - **Don't push to `main`.** Work on `feat/<issue>-<slug>`, `fix/…` or `docs/…` and open a pull request. CI must pass.
-  This repo is private, so its CI runs on a monthly allowance: check locally first, and watch one run.
+  This repo is public, so no canon or story text, names or art goes in a commit, an issue or a pull request. Check
+  locally first, and watch one run.
 - **Owner-authorized agent delivery:** use `gh` only for GitHub. After CI passes, merge the pull request and publish any
   needed uma-art release; no further owner approval is needed. Never bypass repository protection. Use worktrees outside
   `~/workspace`, and remove them after merging, preserving unfinished work.

@@ -2,8 +2,9 @@
 
 ## Where the game stands (26 December 2026)
 
-- **Offline, and restarting.** https://uma-quest.web.app serves `apps/placeholder/`, which clears any old copy from a
-  device. The old game's API and save database are deleted, and so are its saves. Nothing old is supported.
+- **Live since M1's stop, and restarting.** https://uma-quest.web.app has served the new game since M1's stop on 26 December 2026
+  (`live-2026-12-26-1`), from the title to a won fight. It changes only at a milestone's stop, through `live.yml`.
+  The old game's API and save database are deleted, and so are its saves. Nothing old is supported.
 - **The new game is built from the packets:** [this repo's issues](https://github.com/luismlorenzana/uma-quest/issues),
   in the waves [uma-platform's roadmap](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md)
   gives. [The dispatch guide](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/dispatch.md) says
@@ -41,7 +42,8 @@
   `@luismlorenzana/uma-stage`, pinned exact. This repo keeps its content. A change to the stage is a "Both apps"
   request to uma-platform, never a fork.
 - **Work on a branch and a pull request,** in Conventional Commits style, never a push to `main`. Merge your own once
-  CI passes. This repo is private, so its CI runs on a monthly allowance: check locally first, and watch one run. When
+  CI passes. This repo is public (the owner, 26 December), so no canon or story text, names, places,
+  plot or art goes in a commit, an issue or a pull request. Check locally first, and watch one run. When
   Claude reviews a ChatGPT pull request, it sends back only must-fixes (a broken rule, original-game content, a failing
   check, a real bug).
 - **Art is split by kind:** **ChatGPT draws only character art,** end to end (Uma sprites and adult
@@ -96,8 +98,8 @@
 
 The owner gave every session full autonomy to commit, publish and deploy (2026-11-08). Do the work end to end:
 - **Branch, pull request, CI, merge** (Conventional Commits; `git status` first). Watch one CI run at a time with
-  `gh pr checks <n> --watch`, and fix forward on the branch if it fails. Until the launch packet
-  ([#92](https://github.com/luismlorenzana/uma-quest/issues/92)), every merge to `main` deploys only the placeholder.
+  `gh pr checks <n> --watch`, and fix forward on the branch if it fails. A merge to `main` runs the check and deploys nothing:
+  production changes only at a milestone's stop.
 - **Claim, then close:** claim a packet on its issue before you start, as the dispatch guide says, and close it with the
   pull request that finishes it.
 - **Merge your own pull requests,** and review ChatGPT's with must-fixes only. Take a ChatGPT code packet that blocks you.
@@ -122,8 +124,10 @@ touch the dormant uma-rpg, uma-racer and uma-puzzle.
 - **Plain answers:** answer the literal question first. Prefer the smallest fix over a redesign, and use a task table
   when work spreads.
 - **Scope:** build the owner's spec literally, with no inherited filters. Deferred topics are discussion only.
-- **The owner runs nothing:** never hand them a command. Their steps are only what needs their hands: a phone check, a
-  review, a play, or a console entry with no API. Ask for one in one line, with the link.
+- **The owner runs nothing:** never hand them a command. Their steps are only what needs their hands: a
+  review, a play of the live game, or a console entry with no API. Ask for one in one line, with the link.
+- **The owner tests only the live production games** (the owner, 26 December): never ask for a phone check, a preview
+  or staging. What a session can't check goes under "Not checked" in its report.
 - **Reviews and status messages:**
   - list every HTML page and doc as a clickable link;
   - present every call (its issue and one line), not highlights.
@@ -142,14 +146,15 @@ touch the dormant uma-rpg, uma-racer and uma-puzzle.
 
 `AGENTS.md` has the commands (`NODE_AUTH_TOKEN=$(gh auth token) pnpm install`, then `pnpm lint`, `pnpm test`,
 `pnpm build`). `.claude/launch.json` starts the app (`web`, http://127.0.0.1:5184) and its API (`api`, port 8091). Look at a
-screen at 844×390, and at the largest text too. The preview pane can't screenshot WebGL: check scenes through `?debug` hooks, stepping frames by hand in a hidden pane, and leave the real look to the owner's phone
-check.
+screen at 844×390, and at the largest text too. The preview pane can't screenshot WebGL: check scenes through `?debug` hooks, stepping frames by hand in a hidden pane, and put the real look on a phone under
+"Not checked".
 
 ## The cloud
 
 [infra/README.md](infra/README.md) lists what this game has in GCP project `uma-rpg`: the Firebase Hosting site `uma-quest`, serving
-the placeholder; the deploy and runtime accounts; the empty image repository `quest`; and the private bucket
-`uma-quest-content`. The deploy workflow deploys only the placeholder.
+the game; the deploy and runtime accounts; the empty image repository `quest`; and the private bucket
+`uma-quest-content`. `live.yml` is the only deploy, run at a milestone's stop on the owner's yes; there's no staging and
+no preview.
 
 **Never change the active gcloud account.** Scope commands with
 `CLOUDSDK_ACTIVE_CONFIG_NAME=default CLOUDSDK_CORE_PROJECT=uma-rpg`, and never run `gcloud config set`. Never touch
