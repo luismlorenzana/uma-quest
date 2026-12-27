@@ -1,6 +1,7 @@
 // Uma Quest's own words, and the parts it's made of. Both are docs/look.md's.
 import type { Extension, GameWords } from '@luismlorenzana/uma-engine/react'
 import { lifeWith } from '@luismlorenzana/uma-life/react'
+import { createElement } from 'react'
 import title from './title/extension'
 
 export const GAME = 'quest'
@@ -31,10 +32,29 @@ const standIns: Extension = {
   },
 }
 
-/** In order: the first that has a picture or a screen gives it. */
+const life = lifeWith({ place: () => import('./world/Walk') })
+const chapters: Extension = {
+  id: 'chapters',
+  menu: [{ at: 'record', title: 'Chapters', path: 'chapters' }],
+  screens: [{ path: 'chapters', title: 'Chapters', menu: false, load: () => import('./chapters/Chapters') }],
+  heroineTabs: [{ id: 'chapter', title: 'Chapter', load: () => import('./chapters/Chapters').then(m => ({ default: m.HerChapter })) }],
+}
+
 const world: Extension = {
   id: 'world',
   menu: [{ at: 'map', title: 'Map', path: 'world' }],
   screens: [{ path: 'world', title: 'Map', menu: false, load: () => import('./world/Map') }],
 }
-export const EXTENSIONS: readonly Extension[] = [title, lifeWith({ place: () => import('./world/Walk') }), world, ...Object.values(battle).map((file) => file.default), standIns]
+const days: Extension = {
+  ...life,
+  screens: life.screens!.map(screen => screen.home ? {
+    ...screen,
+    load: async () => {
+      const [{ default: Day }, { Together }] = await Promise.all([screen.load(), import('./chapters/Chapters')])
+      return { default: () => createElement(Together, { children: createElement(Day) }) }
+    },
+  } : screen),
+}
+
+/** In order: the first that has a picture or a screen gives it. */
+export const EXTENSIONS: readonly Extension[] = [title, days, chapters, world, ...Object.values(battle).map((file) => file.default), standIns]

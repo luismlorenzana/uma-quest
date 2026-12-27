@@ -73,6 +73,28 @@ const STEPS = {
     await page.touch('[data-place] button[aria-label^="Go to"]')
     await arrive(page, `[data-place][data-ready]:not([data-place="${town}"])`)
     page.did('town')
+    await page.go('/menu')
+    await page.tap('Chapters')
+    await page.until('[data-five]')
+    await page.at('chapters')
+    await page.touch('[data-five="1"]')
+    await page.until('[data-chapter]')
+    const members = await page.eval('Array.from(document.querySelectorAll("[data-chapter]"), b => b.dataset.chapter)')
+    if (members.length !== 5) throw new Error('An opening needs five chapters')
+    for (const i of [3, 1, 4, 2]) {
+      await page.touch(`[data-chapter="${members[i]}"]`)
+      await readChapter(page)
+      await page.go('/chapters/1')
+      await page.until('[data-chapter]')
+    }
+    page.did('chapters')
+    await page.go('/life/her/' + members[1])
+    await page.tap('Chapter')
+    await page.touch('.qc-page button')
+    await page.until('.ue-scene')
+    await page.at('chapter')
+    await readChapter(page)
+    page.did('chapter')
   },
   async fight(page, how) {
     // A record has all of the fight: each of her turns, and both the ways it ends.
@@ -85,6 +107,22 @@ const STEPS = {
     await page.touch('.qf-end button:not(.main)'); await page.until('.ue-title'); await page.tap(/^Continue/); await page.until('.qf-end', '.qf-row')
     return end
   },
+}
+
+async function readChapter(page) {
+  await page.until('.ue-scene')
+  let won = false
+  for (let i = 0; i < 900; i++) {
+    const next = await page.until('.ue-fight', '.ue-choices button', '.ue-tap', '.ue-earned', '.ul-tier', '.ul-day', '.ul-page')
+    if (next === '.ue-fight') {
+      if (won || await STEPS.fight(page, 'well') !== 'won') throw new Error('Expected one win in her chapter')
+      won = true
+    } else if (next === '.ul-day' || next === '.ul-page') {
+      if (!won) throw new Error('Her opening missed its fight')
+      return
+    } else await page.touch(next)
+  }
+  throw new Error('The chapter never ended')
 }
 
 if (!findChrome() && !process.env.CI) console.log('Play: skipped, there’s no Chrome on this machine. CI has one.')
