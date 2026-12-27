@@ -150,13 +150,15 @@ else {
   const fixture = {
     name: 'quest-phone-fixture', enforce: 'pre',
     transform(code, id) {
+      // The test card is deliberately different from Life's plain default. Production gets both labels from the pack.
+      if (id.endsWith('/src/opening.ts')) return code.replace('const year = { ...calendar,', "const year = { ...calendar, years: { before: 'A', after: 'B', offset: 1, afterWhen: 'test' },")
       if (!id.endsWith('/src/Game.tsx')) return
       return code.replace('extensions={EXTENSIONS}', "extensions={[...EXTENSIONS, { id: 'fixture', screens: [{ path: 'fixture', menu: false, title: 'Week', load: () => import('../scripts/fixture') }] }]}")
     },
   }
-  await build({ root: web, plugins: packs ? [] : [fixture], logLevel: 'warn', build: { outDir: dist, emptyOutDir: true } })
-  if (!packs && !only) {
-    const phone = await openGame({ dist, still: true, threeD: true })
+  await build({ root: web, plugins: packs && !process.argv.includes('--week') ? [] : [fixture], logLevel: 'warn', build: { outDir: dist, emptyOutDir: true } })
+  if ((!packs || process.argv.includes('--week')) && !only) {
+    const phone = await openGame({ dist, packs, still: true, threeD: true })
     try {
       const controls = { ...phone.page, touch: async selector => {
         await phone.page.until(selector)

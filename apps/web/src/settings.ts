@@ -56,8 +56,10 @@ const days: Extension = {
   screens: life.screens!.map(screen => screen.home ? {
     ...screen,
     load: async () => {
-      const [{ default: Day }, { Together }] = await Promise.all([screen.load(), import('./chapters/Chapters')])
-      return { default: () => createElement(Together, { children: createElement(Day) }) }
+      const [{ default: Day }, { Together }, { PlanYear }] = await Promise.all([
+        screen.load(), import('./chapters/Chapters'), import('./world/PlanYear'),
+      ])
+      return { default: () => createElement(Together, { children: createElement(PlanYear, null, createElement(Day)) }) }
     },
   } : screen),
 }

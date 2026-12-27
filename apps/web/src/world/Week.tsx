@@ -1,25 +1,17 @@
 // docs/life.md. Open from the map. Trips, visits and supper promises all go through the shared rules.
 import type { StoryState } from '@luismlorenzana/uma-engine'
 import { useGame } from '@luismlorenzana/uma-engine/react'
-import { CALENDAR_PIECE, calendarOf, dateOf, festivalOn, MAPS, mayCallOn, nextWith, plainName, whoIsAt, type LifeCommand, type LifeState } from '@luismlorenzana/uma-life'
-import { useEffect, useState } from 'react'
-import { marksOn, yearLabel, type Wheel } from './year'
+import { calendarOf, dateOf, festivalOn, MAPS, mayCallOn, nextWith, plainName, whoIsAt, type LifeState } from '@luismlorenzana/uma-life'
+import { useState } from 'react'
+import { marksOn, yearLabel, type Era } from './year'
 import './world.css'
 import './week.css'
 
 export default function Week() {
-  const { state, person, place, go, send, back, library } = useGame()
+  const { state, person, place, go, back } = useGame()
   const day = state<LifeState>('life')!
-  const [error, complain] = useState('')
   const [town, setTown] = useState(day.at ?? MAPS.quest.areas[0]!.id)
-  const [calendar, setCalendar] = useState<Wheel>(() => calendarOf('quest'))
-  useEffect(() => {
-    let current = true
-    void library.find(CALENDAR_PIECE, 'calendar').then(card => {
-      if (current && card?.data) setCalendar(card.data)
-    }).catch(() => complain('Using the local calendar.'))
-    return () => { current = false }
-  }, [library])
+  const calendar = calendarOf('quest')
   const date = dateOf('quest', day.day)
   const fair = festivalOn('quest', day.day, day.days)
   const roster = Object.keys(day.bonds).filter(id => day.bonds[id]?.tier)
@@ -27,12 +19,6 @@ export default function Week() {
   const party = roster.filter(id => five !== undefined && day.cast[id]?.party === five)
   const names = (id: string) => person(id)?.name ?? 'Someone'
   const townName = (id: string) => place(id)?.name ?? plainName(id)
-  const plan = (id: string) => {
-    const command: LifeCommand = { type: 'life/plan', plan: { as: 'supper', day: day.day, heroine: id } }
-    const result = send(command)
-    if (!result.ok) complain(result.reason)
-    else go('home')
-  }
   const journal = state<StoryState>('story')!.played
   const home = MAPS.quest.areas[0]!.id
   const married = roster.filter(id => day.bonds[id]?.tier === 'true-love')
@@ -45,7 +31,7 @@ export default function Week() {
   return <section className="qw-atlas qd-days" data-day={day.day}>
     <header><button type="button" onClick={back}>Back</button>
       <h2>{calendar.seasons[date.season]} {date.day}</h2>
-      <span>{calendar.parts[day.part]} · {yearLabel(day.day, calendar, state<{ sworn?: number }>('wheel')?.sworn)}</span>
+      <span>{calendar.parts[day.part]} · <time>{yearLabel(day.day, state<Era>('wheel'))}</time></span>
       <button type="button" onClick={() => go('life/calendar')}>Plan</button>
     </header>
     <nav className="qd-week" aria-label="This week">
@@ -57,7 +43,6 @@ export default function Week() {
         </div>
       })}
     </nav>
-    {error && <p role="alert">{error}</p>}
     {fair && !day.at && day.part === 'first' && !day.fair && <button type="button" onClick={() => go('home')}>{fair.name}</button>}
     {calendar.rest === date.weekday && !day.fair && !day.evening && <Tourney key={day.day} day={day.day} />}
     {setting && <div className="qw-roads">{MAPS.quest.areas.map(({ id }) =>
@@ -91,12 +76,6 @@ export default function Week() {
       {!day.fair && !day.evening && day.part !== 'evening' && <section><h3>{setting ? 'Take the road' : 'Alongside'}</h3>
         {roster.filter(id => mayCallOn(day, 'quest', id, setting ? town : undefined)).map(id =>
           <button key={id} type="button" data-walk={id} onClick={() => visit(id)}>{names(id)}</button>)}
-      </section>}
-      {!!Object.keys(day.owes ?? {}).length && <section><h3>Supper</h3>
-        {Object.entries(day.owes ?? {}).map(([id, owes]) => <button key={id} type="button" data-owed={id}
-          disabled={!!day.evening || !!day.fair || day.plans.some(p => p.day === day.day)} onClick={() => plan(id)}>
-          {names(id)} · {owes === 'you' ? 'Your treat' : 'Her treat'}
-        </button>)}
       </section>}
     </div>
   </section>

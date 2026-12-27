@@ -20,7 +20,6 @@ export function openingPieces(): Piece[] {
   // Offline cards have no private names or book text. Life reads the same slots in a full release.
   const calendar = calendarOf(GAME)
   const year = { ...calendar,
-    years: { before: 'Old count', after: 'New count', offset: 6 },
     festivals: [...calendar.festivals.filter(f => !f.small), ...[[1, 6], [2, 8], [2, 26], [3, 12]].map(([season, day], i) =>
       ({ season: season!, day: day!, name: 'Local fair ' + (i + 1), id: 'local-' + (i + 1), small: true as const }))],
   }

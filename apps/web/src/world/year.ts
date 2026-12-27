@@ -1,35 +1,37 @@
-// docs/life.md. The calendar belongs to Life. Only the label beside the year changes at the last oath.
-import { DAYS_A_YEAR, dateOf, type Calendar, type LifeState } from '@luismlorenzana/uma-life'
+// docs/life.md. The pack names the years. The save tracks when the second count can start.
+import { calendarOf, calendarYearLabel, type LifeState } from '@luismlorenzana/uma-life'
 import type { Module } from '@luismlorenzana/uma-engine'
 
-interface Era { seats: number[]; sworn?: number }
+export interface Era { seats: number[]; sealed?: boolean; changedOn?: number }
 
 /** See the campaign contract in uma-platform/packages/stand-in-story/src/campaign.ts.
  * Keep the actual day. A later replay or a change of pack mustn't move New Year. */
 export const clock: Module<Era> = {
   id: 'wheel',
-  version: 1,
+  version: 2,
+  upgrade: old => ({ seats: (old as Pick<Era, 'seats'>).seats }),
   start: () => ({ seats: [] }),
   apply: state => ({ state }),
   hear(state, event, world) {
-    if (event.type !== 'story/done' || event.again || state.sworn) return state
-    const number = Number(/^party\/(\d+)\/crowning\/end$/.exec(event.scene)?.[1])
-    if (!Number.isInteger(number) || number < 1 || number > 40 || state.seats.includes(number)) return state
-    const seats = [...state.seats, number]
+    if (event.type !== 'story/done' || event.again || state.changedOn) return state
+    let next: Era
+    if (event.scene === 'story/finale/end') {
+      if (state.sealed) return state
+      next = { ...state, sealed: true }
+    } else {
+      const seat = Number(/^party\/(\d+)\/crowning\/end$/.exec(event.scene)?.[1])
+      if (!Number.isInteger(seat) || seat < 1 || seat > 40 || state.seats.includes(seat)) return state
+      next = { ...state, seats: [...state.seats, seat] }
+    }
+    if (!next.sealed || next.seats.length !== 40) return next
     const day = world.read<LifeState>('life')?.day
-    return { seats, ...(seats.length === 40 && day && { sworn: day }) }
+    return day ? { ...next, changedOn: day } : next
   },
 }
 
-export type Wheel = Calendar & {
-  years?: { before: string; after: string; offset?: number }
-}
-
-export function yearLabel(day: number, calendar: Wheel, sworn?: number) {
-  const crowned = sworn !== undefined && sworn > 0 && day >= sworn
-  const year = crowned ? 1 + Math.floor((day - sworn) / DAYS_A_YEAR) : dateOf('quest', day).year + (calendar.years?.offset ?? 0)
-  const era = crowned ? calendar.years?.after : calendar.years?.before
-  return era ? `${era} · ${year}` : `Year ${year}`
+export function yearLabel(day: number, era?: Era) {
+  const counts = calendarOf('quest').years
+  return calendarYearLabel('quest', day, counts?.afterWhen ? era?.changedOn : undefined)
 }
 
 // The training board uses the day's number so a return to the map can't change the draw.

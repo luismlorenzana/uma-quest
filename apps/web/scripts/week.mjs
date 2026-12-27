@@ -6,7 +6,8 @@ export async function week(page) {
   await page.go('/fixture')
   const initial = await page.until('.ul-day[data-setting]', '.ul-fair', '[data-test-error]')
   if (initial === '[data-test-error]') throw new Error(await page.eval('document.querySelector("[data-test-error]").innerText'))
-  const { day: start, party, walker } = await life()
+  const { day: start, party, walker, years } = await life()
+  if (!years?.before || !years.after || !years.afterWhen) throw new Error('Missing calendar counts')
   let wager = false, stayed = false, supper = false, fair = false, town = false, rest = false
   for (let day = start; day < start + 6; day++) {
     console.log('Day', day)
@@ -25,6 +26,17 @@ export async function week(page) {
       await page.touch('.ue-menu-button')
       await page.tap('Week')
       await page.until('.qd-days')
+      if (day === start) {
+        const label = years.before + ' · ' + (1 + (years.offset ?? 0) + Math.floor((day - 1) / 120))
+        if (await page.eval('document.querySelector(".qd-days time")?.innerText') !== label) throw new Error('Week missed the pack year')
+        await page.touch('.qd-days header button:last-child')
+        await page.until('.ul-hub time')
+        if (await page.eval('document.querySelector(".ul-hub time").innerText') !== label) throw new Error('Plan missed the pack year')
+        await page.touch('.ul-wheel .ul-back')
+        await page.touch('.ue-menu-button')
+        await page.tap('Week')
+        await page.until('.qd-days')
+      }
       if (await page.has('.qd-ring')) {
         for (let n = 1; n <= 5; n++) await page.touch('[data-mark="' + n + '"]')
         await page.until('.qd-ring [data-mark="5"]:disabled')
@@ -35,22 +47,21 @@ export async function week(page) {
       await page.touch('[data-walk="' + her + '"]')
       await page.touch('.ul-ways button')
       const end = await page.until('.ul-after', '.qw-map', '.ue-scene')
-      if (end === '.ul-after') await page.touch(end)
-      if (end === '.ue-scene') await read(page, '.qw-map')
+      if (end === '.ul-after') {
+        if (day === start) {
+          await page.until('.ul-after .ul-extra')
+          await tick(900)
+          const held = await page.eval('document.querySelector(".ul-after .ul-extra")?.innerText.trim().length')
+          if (!held || !(await life()).debt?.[her]) throw new Error('The wager vanished before continuing')
+          wager = true
+        }
+        await page.touch(end)
+      } else if (day === start) throw new Error('Travel closed the wager')
+      if (await page.until('.ue-scene', '.qw-map') === '.ue-scene') await read(page, '.qw-map')
       await page.until('.qw-map')
-      await page.touch('.ue-menu-button')
-      await page.tap('Week')
-      await page.until('.qd-days')
       const now = await life()
       if (!now.town || now.beside !== her) throw new Error('The companion did not arrive')
       town = true
-      if (!supper && now.debt?.[her]) {
-        wager = true
-        await page.touch('[data-owed="' + her + '"]')
-      } else {
-        await page.touch('.qd-days header button')
-        await page.touch('.ue-menu header button')
-      }
       await page.touch('.ul-ticket')
       await page.touch('.ul-day[data-part=second] .ul-ticket')
       await page.touch('.ul-turn')
@@ -80,7 +91,7 @@ export async function week(page) {
   const after = await life()
   if (!wager || !supper || !stayed || !fair || !town || !rest || !after.played.some(s => s.endsWith('/morning')))
     throw new Error('Week missed a stop: ' + JSON.stringify({ wager, supper, stayed, fair, town, rest, morning: !!after.morning, parts: after.played.map(s => s.split('/').at(-1)).slice(-9) }))
-  console.log('Week: six days, town, wager, supper, date, night, morning, fair and rest day')
+  console.log('Week: six days, pack year, town, visible wager, supper, date, night, morning, fair and rest day')
 }
 
 // The calendar and visits use the real rules. Skip only the empty days between appointments.

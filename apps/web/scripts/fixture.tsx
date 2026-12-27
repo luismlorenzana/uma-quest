@@ -6,7 +6,7 @@ import { MAPS, placeOf, nextWith, type LifeState, type LifeCommand } from '@luis
 import { useEffect, useRef, useState } from 'react'
 
 export default function Fixture() {
-  const { session, sample, view, library, go, person, path } = useGame()
+  const { session, view, library, go, person, path } = useGame()
   const [error, fail] = useState('')
   const started = useRef(false)
   const life = () => session.view().save!.state.life as LifeState
@@ -85,10 +85,12 @@ export default function Fixture() {
       return
     }
     // Use the next full calendar week with a festival. Nobody owes a meal at the start.
-    const { calendarOf, dateOf, festivalOn, life: rules } = await import('@luismlorenzana/uma-life')
+    const { calendarOf, dateOf, festivalOn, life: rules, CALENDAR_PIECE } = await import('@luismlorenzana/uma-life')
+    const card = await library.find(CALENDAR_PIECE, 'calendar')
     const year = calendarOf('quest')
     const week = year.weekdays.length
     // Preview a legal talk with the same seed. Test the actual wager through the UI.
+    // Use the first supper guest so the shared table can settle it without a booking.
     let walker: string | undefined
     for (let i = 0; i < 240; i++) {
       const d = life().day
@@ -97,9 +99,10 @@ export default function Fixture() {
         continue
       }
       if (Array.from({ length: week - 1 }, (_, k) => festivalOn('quest', d + k)).some(Boolean)) {
-        walker = members.find(her => rules.apply(life(), {
-          type: 'life/visit', as: 'talk', with: [her], to: MAPS.quest.areas[1]!.id,
-        }, { game: 'quest' } as import('@luismlorenzana/uma-engine').World).state.owes?.[her])
+        const preview = rules.apply(life(), {
+          type: 'life/visit', as: 'talk', with: [id], to: MAPS.quest.areas[1]!.id,
+        }, { game: 'quest' } as import('@luismlorenzana/uma-engine').World)
+        if (preview.state.owes?.[id]) walker = id
         if (walker) break
       }
       act({ type: 'life/quiet-day' })
@@ -107,7 +110,7 @@ export default function Fixture() {
     if (!walker) throw new Error('No festival week with a supper bet')
     const view = () => {
       const s = life()
-      return { day: s.day, part: s.part, town: s.at, debt: s.owes, night: s.evening?.stage, dates: s.bonds[id]?.dates,
+      return { years: card?.data.years, day: s.day, part: s.part, town: s.at, debt: s.owes, night: s.evening?.stage, dates: s.bonds[id]?.dates,
         morning: !!s.morning, fair: s.fair?.stops.length, date: s.bonds[id]?.night, beside: s.beside, id, walker, party: members,
         played: (session.view().save!.state.story as StoryState).played.map(r => r.scene) }
     }
@@ -116,9 +119,9 @@ export default function Fixture() {
   }
   const here = view.ready
   useEffect(() => {
-    if (!sample || !here || started.current) return
+    if (!here || started.current) return
     started.current = true
     void prepare().catch(e => fail(String(e)))
-  }, [sample, here])
+  }, [here])
   return <p data-test-error={error || undefined} role="status">{error || 'Opening the week'}</p>
 }
