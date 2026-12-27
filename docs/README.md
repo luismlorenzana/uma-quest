@@ -5,6 +5,7 @@ record id.
 
 | Page | What it settles |
 |---|---|
+| [The map and the walk](world.md) ([desktop](world.html)) | Travel, places, doors and visits |
 | [The battle](rpg/definition.md) ([desktop](rpg/definition.html), with a fight you can play) | Fights, foes, roads, towns, dungeons and castles |
 | [The ten powers](foes.md) ([desktop](foes.html)) | The hooks and their answers, the bosses, fates and threads |
 | [The look and the words](look.md) ([desktop](look.html)) | The title, the theme, and what Quest calls things |

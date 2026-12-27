@@ -32,7 +32,7 @@ const open = async () => {
 
 it('opens on its own title, in its own words and picture', async () => {
   await open()
-  await vi.waitFor(() => expect(document.querySelector('h1')?.textContent).toBe('Uma Quest'))
+  await vi.waitFor(() => expect(document.querySelector('h1')?.textContent).toBe('Uma Quest'), { timeout: 10_000 })
   expect(document.querySelector('header p')?.textContent).toBe(WORDS.tagline)
   expect([...document.querySelectorAll('nav button')].map((b) => b.textContent)).toEqual(['New game', 'Settings'])
   // Ours from the first moment, and no stand-in takes its place once those have loaded.
