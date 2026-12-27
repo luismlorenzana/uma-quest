@@ -26,6 +26,43 @@ const NOT_YET = {}
  *   `page.did('hub')` once it did what it's for.
  */
 const STEPS = {
+  async more(page) {
+    await page.go('/world')
+    await page.until('.qw-roads')
+    await page.at('map')
+    await page.touch('.qw-coast nav button:last-child')
+    await page.until('.qw-coast nav button:last-child[aria-pressed=true]')
+    await page.touch('.qw-roads button:first-child')
+    await page.until('[data-place][data-ready]')
+    if (await page.has('.ul-ribbon [aria-expanded=true]')) await page.touch('.ul-ribbon button')
+    await page.at('hub')
+    const street = await page.eval('document.querySelector("[data-place]").dataset.place')
+    await page.touch('[data-place] button[aria-label^="Go to"]')
+    await page.until(`[data-place][data-ready]:not([data-place="${street}"])`)
+    await page.touch('[data-place] button[aria-label^="Go to"]')
+    await page.until(`[data-place="${street}"][data-ready]`)
+    page.did('hub')
+    await page.touch('.qw-map')
+    await page.until('.qw-roads [aria-current]:first-child')
+    page.did('map')
+    // Only the next day opens a second road. Let the evening play in full.
+    await page.touch('.qw-roads [aria-current]')
+    for (let step = 0; step < 60 && !await page.has('.ul-towns'); step++) {
+      const next = await page.until('.ul-towns', '.ul-ticket', '.ul-evening .ul-main', '.ul-turn', '.ue-choices button', '.ue-tap', '.ul-done', '.ul-after', '.ul-main')
+      if (next === '.ul-towns') break
+      await page.touch(next)
+    }
+    await page.touch('.ue-menu-button')
+    await page.tap('Map')
+    await page.touch('.qw-roads button:nth-child(2):enabled')
+    await page.until(`[data-place][data-ready]:not([data-place="${street}"])`)
+    if (await page.has('.ul-ribbon [aria-expanded=true]')) await page.touch('.ul-ribbon button')
+    await page.at('town')
+    const town = await page.eval('document.querySelector("[data-place]").dataset.place')
+    await page.touch('[data-place] button[aria-label^="Go to"]')
+    await page.until(`[data-place][data-ready]:not([data-place="${town}"])`)
+    page.did('town')
+  },
   async fight(page, how) {
     // A record has all of the fight: each of her turns, and both the ways it ends.
     const picture = async (name) => { if (record) await page.at(`fight-${name}`) }

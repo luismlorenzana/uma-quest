@@ -1,0 +1,19 @@
+.ue-root .qw-map, .ue-root .qw-atlas button {
+  min-height: 44px; padding: .5em 1em; color: #fff1cb; background: #321c1b; border: 1px solid #bf935b;
+  border-radius: .5em; font: 700 1em/1.2 var(--ue-display); box-shadow: 0 3px 8px #21121b55;
+}
+.qw-map { position: absolute; bottom: var(--b); left: var(--l); max-width: 38%; }
+.qw-atlas {
+  position: absolute; inset: 0; padding: max(12px,var(--inset-top)) max(16px,var(--inset-right)) max(16px,var(--inset-bottom)) max(16px,var(--inset-left));
+  overflow: auto; color: #ffedc6; background: radial-gradient(ellipse at 32% 50%, #265362, #142832 65%, #171822);
+}
+.qw-atlas header, .qw-roads, .qw-coast { display: flex; align-items: center; gap: .6em; margin: auto auto .65em; max-width: 58em; }
+.qw-roads { flex-wrap: wrap; }
+.qw-roads button { flex: 1 1 auto; }
+.qw-coast nav { display: grid; gap: .35em; flex: 1; }
+.qw-coast > div { background: #ffedc6; color: #47241e; padding: .8em 1em; border: 4px double #936436; flex: 2; }
+.qw-coast ol { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); padding: 0; gap: .45em; margin-top: .6em; }
+.qw-coast li { border-top: 1px solid #b9976b; padding: .32em 0; }
+.qw-coast b { color: #872c33; margin-right: .35em; }
+.ue-root .qw-atlas :is([aria-pressed=true], [aria-current]) { background: #ffda85; color: #311621; }
+.ue-root .qw-atlas button:disabled { color: #e3c5ab; background: #372f30; }

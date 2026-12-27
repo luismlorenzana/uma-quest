@@ -1,6 +1,6 @@
 // Uma Quest's own words, and the parts it's made of. Both are docs/look.md's.
 import type { Extension, GameWords } from '@luismlorenzana/uma-engine/react'
-import { lifeExtension } from '@luismlorenzana/uma-life/react'
+import { lifeWith } from '@luismlorenzana/uma-life/react'
 import title from './title/extension'
 
 export const GAME = 'quest'
@@ -32,4 +32,9 @@ const standIns: Extension = {
 }
 
 /** In order: the first that has a picture or a screen gives it. */
-export const EXTENSIONS: readonly Extension[] = [title, lifeExtension, ...Object.values(battle).map((file) => file.default), standIns]
+const world: Extension = {
+  id: 'world',
+  menu: [{ at: 'map', title: 'Map', path: 'world' }],
+  screens: [{ path: 'world', title: 'Map', menu: false, load: () => import('./world/Map') }],
+}
+export const EXTENSIONS: readonly Extension[] = [title, lifeWith({ place: () => import('./world/Walk') }), world, ...Object.values(battle).map((file) => file.default), standIns]
