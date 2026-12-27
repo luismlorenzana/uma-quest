@@ -81,7 +81,8 @@ else {
   // Nobody's settings: a real build won't start without some, and this one never signs anybody in.
   Object.assign(process.env, { VITE_FIREBASE_API_KEY: 'check', VITE_FIREBASE_AUTH_DOMAIN: 'check.invalid', VITE_FIREBASE_PROJECT_ID: 'check', VITE_FIREBASE_APP_ID: 'check' })
   await build({ root: web, logLevel: 'warn', build: { outDir: dist, emptyOutDir: true } })
-  const played = await checkPlaythrough({ dist, record, packs, tell, only, notYet: NOT_YET, ...STEPS })
+  // The door checks need the moving camera and marks. CI uses Chrome's software renderer.
+  const played = await checkPlaythrough({ dist, record, packs, tell, only, threeD: true, notYet: NOT_YET, ...STEPS })
   console.log(sayPlayed(played).join('\n'))
   if (record) {
     // The atlas has one route for a fight. The rest of it is only there to look at.
