@@ -17,7 +17,13 @@ export async function win(settle: (ms?: number) => Promise<void>) {
     const lands = /trough!/.test(document.querySelector('.qf-intent.hot')?.textContent ?? ''), wants = shield === 'Broken' ? 3 : lands ? Number(shield) - 1 : 0
     // What gets through, or whichever hasn't been tried.
     const button = rows.find((b) => b.classList.contains('good')) ?? rows[turn % rows.length]!
-    for (let n = Math.min(wants, pips(), 3); n > 0; n--) { document.querySelector<HTMLButtonElement>('.qf-chip.focus')!.click(); await settle(5) }
+    const cost = Math.min(wants, pips(), 3)
+    const focus = document.querySelector<HTMLButtonElement>('.qf-chip.focus')
+    if (cost && !focus) throw new Error('Missing Focus control')
+    const taps = focus?.textContent === `Use ${cost} Focus` ? 1 : cost
+    if (cost > 1 && taps !== 1) throw new Error('The first fight needs a single Focus tap')
+    for (let n = 0; n < taps; n++) { focus!.click(); await settle(5) }
+    if (all('.qf-pips .use').length !== cost) throw new Error('The chosen hits did not light up')
     button.click(); await settle(5)
   }
   throw new Error('The fight never ended')

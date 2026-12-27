@@ -15,16 +15,23 @@ retry and Continue as the phone battle. Her page and the calendar use Life's own
 
 On a fresh save, the first scene answers a choice by minute two. In the sample the answer picks which voice you hear
 first. The stand-in comes from the engine. A released pack supplies the whole scene. The first fight can be won by
-minute five. Try another hit if a shield holds. A Break costs the foe a turn and doubles damage. Focus buys extra
-hits. These reminders stay until you press. Hold a command for its details.
+minute five. Find the weak hit to remove a shield point. At zero the foe misses a turn and takes double damage.
+The first fight keeps these lessons at the buttons until you act. Focus adds hits. During the first fight, if a heavy hit is
+coming, the button offers enough to remove the remaining shield with the right move. Once the foe is down, it offers
+all you can spend. Tap to arm the number shown, then choose a move. Tap again to cancel. Sliding a command still sets
+an exact amount. Repeating the first button loses. A hold explains a command.
+On that first win, the result card gives the verdict and her chapter takes over the telling immediately.
+The loss keeps the lesson, retry and exit.
 
 Her page comes up by minute eight. The day opens after her chapter. The phone must find the week, make a plan and
 find something to do with her today by minute twenty. By minute ten each new term should have made sense where it
 appeared. The word check reads the local labels. The phone follows the teaching through the fight.
 
-Run `pnpm --filter web play --three` for three consecutive fresh saves. Each press and each decision counts, as do
-the words at 200 a minute. The clock takes the longer of that and the actual wait for a screen. The full build also
-plays a loss, closes the game and checks the save again.
+Build a fresh pack with `pnpm pack:build quest --out <folder>` in uma-platform. Use an ignored local folder.
+Run `pnpm --filter web play --three --packs <folder>` for three consecutive fresh saves. Check the saved pack hash
+against the built release on every run. Offline runs check the controls only.
+At 200 words a minute, the clock counts new words plus each press and decision or the actual wait for a screen,
+whichever takes longer. The full build also plays a loss, closes the game and checks the save again.
 
 ## Completing a five
 
