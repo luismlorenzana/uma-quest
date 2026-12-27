@@ -82,7 +82,7 @@ function square(area: Area, index: number): PlaceDesign[] {
     ],
     doors: rooms.map(({ id }, i) => ({ id, x: 4 + i * 10, z: 6, wide: 2, side: 'n', to: { place: id, door: 'exit' } })),
     // Keep the nearest sign clear of the date ribbon, even with a long destination name.
-    start: { x: hub ? 13 : 5, z: hub ? 10 : 8, faces: 'back' },
+    start: { x: 5, z: 8, faces: 'back' },
     spots: area.spots.filter(s => !s.indoors).map(({ id }, i) => ({ id, x: [14, 20, 11][i]!, z: [16, 10, 8][i]!, faces: 'front' })),
   }
   return [street, ...rooms]

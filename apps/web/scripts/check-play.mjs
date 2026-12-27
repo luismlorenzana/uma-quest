@@ -25,6 +25,16 @@ const NOT_YET = {}
  * - `more(page)` goes to its own screens, for the atlas: `await page.touch('.map-button'); await page.at('hub', '/rpg/map')`, then
  *   `page.did('hub')` once it did what it's for.
  */
+// The stage caps a frame's movement at 50ms. A crossing on software WebGL takes many real seconds.
+async function arrive(page, selector) {
+  for (let i = 0; i < 5; i++) {
+    try { return await page.until(selector) }
+    catch (error) {
+      if (i === 4 || !error.message.includes('never came') || error.message.includes('It broke:')) throw error
+    }
+  }
+}
+
 const STEPS = {
   async more(page) {
     await page.go('/world')
@@ -38,9 +48,9 @@ const STEPS = {
     await page.at('hub')
     const street = await page.eval('document.querySelector("[data-place]").dataset.place')
     await page.touch('[data-place] button[aria-label^="Go to"]')
-    await page.until(`[data-place][data-ready]:not([data-place="${street}"])`)
+    await arrive(page, `[data-place][data-ready]:not([data-place="${street}"])`)
     await page.touch('[data-place] button[aria-label^="Go to"]')
-    await page.until(`[data-place="${street}"][data-ready]`)
+    await arrive(page, `[data-place="${street}"][data-ready]`)
     page.did('hub')
     await page.touch('.qw-map')
     await page.until('.qw-roads [aria-current]:first-child')
@@ -60,7 +70,7 @@ const STEPS = {
     await page.at('town')
     const town = await page.eval('document.querySelector("[data-place]").dataset.place')
     await page.touch('[data-place] button[aria-label^="Go to"]')
-    await page.until(`[data-place][data-ready]:not([data-place="${town}"])`)
+    await arrive(page, `[data-place][data-ready]:not([data-place="${town}"])`)
     page.did('town')
   },
   async fight(page, how) {
