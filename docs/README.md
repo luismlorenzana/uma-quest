@@ -5,6 +5,7 @@ record id.
 
 | Page | What it settles |
 |---|---|
+| [Chapters](story.md) ([desktop](story.html)) | Starting choices, chapters and the calendar |
 | [The map and the walk](world.md) ([desktop](world.html)) | Travel, places, doors and visits |
 | [The battle](rpg/definition.md) ([desktop](rpg/definition.html), with a fight you can play) | Fights, foes, roads, towns, dungeons and castles |
 | [The ten powers](foes.md) ([desktop](foes.html)) | The hooks and their answers, the bosses, fates and threads |

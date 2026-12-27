@@ -37,11 +37,16 @@ async function readOn<T>(what: string, there: () => T | undefined | null | false
 }
 
 it('is in the invented opening once, after the choice, with her name still to come', () => {
-  const fought = openingPieces().filter((p) => p.kind === 'scene' && JSON.stringify(p.data).includes('"battle"'))
-  expect(fought.map((p) => p.id.split('/').at(-1))).toEqual(['met'])
-  const steps = (fought[0]!.data as Scene).steps.map((step) => Object.keys(step)[0]), at = steps.indexOf('battle')
-  expect(steps.indexOf('choice')).toBeLessThan(at)
-  expect(steps.slice(at)).toEqual(['battle', 'say', 'when', 'earn'])
+  const pieces = openingPieces()
+  const chapters = pieces.filter(p => p.id.endsWith('/opening-1'))
+  expect(chapters).toHaveLength(15)
+  for (const part of chapters) {
+    const rest = pieces.find(p => p.id === part.id.replace(/1$/, '2'))!
+    const steps = [part, rest].flatMap(p => (p.data as Scene).steps.map(step => Object.keys(step)[0]))
+    expect(steps).toContain('choice')
+    expect(steps.indexOf('choice')).toBeLessThan(steps.indexOf('battle'))
+    expect(steps.slice(steps.indexOf('battle'))).toEqual(['battle', 'say', 'when', 'earn'])
+  }
 })
 
 it('opens in its scene, is lost and tried again, waits while the game’s closed, and is won once', async () => {
@@ -50,7 +55,7 @@ it('opens in its scene, is lost and tried again, waits while the game’s closed
     root?.unmount()
     document.body.innerHTML = '<div id="root"></div>'
     root = createRoot(document.getElementById('root')!)
-    root!.render(<MemoryRouter><Routes><Route path="/*" element={<GameShell game={GAME} words={WORDS} extensions={EXTENSIONS} firebase={FIREBASE} sample={sample} />} /></Routes></MemoryRouter>); await settle(5)
+    root!.render(<MemoryRouter><Routes><Route path="/*" element={<GameShell game={GAME} opening="story/first-day/scene" words={WORDS} extensions={EXTENSIONS} firebase={FIREBASE} sample={sample} />} /></Routes></MemoryRouter>); await settle(5)
     await settle(20)
   }
   const plate = () => document.querySelector('.qf-plate b')?.textContent, turn = () => document.querySelector('.qf-row'), pips = () => all('.qf-pips .on').length
@@ -59,6 +64,9 @@ it('opens in its scene, is lost and tried again, waits while the game’s closed
   const input = await wait('The name', () => document.querySelector('input'))
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Rook'); input.dispatchEvent(new Event('input', { bubbles: true })); await settle(5)
   await press(/^That’s me/)
+  await wait('Released starters', () => document.querySelector('.ue-cards button'))
+  expect(all('.ue-cards button')).toHaveLength(10)
+  all<HTMLButtonElement>('.ue-cards button')[0]!.click()
   await wait('Her first scene', () => document.querySelector('.ue-scene'))
   await readOn('The fight', () => document.querySelector('.qf'))
 

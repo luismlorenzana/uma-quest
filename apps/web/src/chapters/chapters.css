@@ -1,0 +1,13 @@
+.qc-book {
+  position: absolute; inset: 0; overflow: auto; color: #fff2d9;
+  padding: var(--edge-y) var(--edge-x); background: radial-gradient(ellipse at top, #572629, #21131b);
+}
+.qc-book header { display: flex; align-items: center; gap: 1em; margin: .5em auto 1em; max-width: 56em; }
+.qc-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(14em,100%),1fr)); margin: auto; max-width: 56em; gap: .65em; padding-bottom: 1em; }
+.ue-root .qc-list button {
+  display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: .6em 1em; gap: .6em;
+  background: #ffedc9; color: #421f1d; border: 4px double #a56e3b; border-radius: .35em; text-align: left;
+}
+.qc-list small { color: #832735; white-space: nowrap; font-weight: 700; }
+.qc-page { padding: 1em; }
+.qc-page button { min-height: 44px; }

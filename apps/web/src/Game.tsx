@@ -13,5 +13,5 @@ import { EXTENSIONS, GAME, WORDS } from './settings'
 const sample = import('./opening').then(({ openingPack }) => openingPack())
 
 export default function Game({ registerSW }: Pick<GameShellProps, 'registerSW'>) {
-  return <GameShell game={GAME} words={WORDS} extensions={EXTENSIONS} firebase={FIREBASE} sample={use(sample)} {...(registerSW && { registerSW })} />
+  return <GameShell game={GAME} opening="story/first-day/scene" words={WORDS} extensions={EXTENSIONS} firebase={FIREBASE} sample={use(sample)} {...(registerSW && { registerSW })} />
 }
