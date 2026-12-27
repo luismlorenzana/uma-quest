@@ -13,8 +13,8 @@ export function openingPieces(): Piece[] {
   const lead = original.heroine!
   const actor = sample.find(p => p.id === `person/${lead}`)!.data as { name: string }
   const pieces: Piece[] = sample.filter(p => p.kind !== 'scene' && p.id !== `person/${lead}`)
-  const add = (id: string, steps: Scene['steps'], cast: string[], heroine?: string) => {
-    pieces.push({ id, kind: 'scene', source: 'stand-in', ...(heroine && { heroine }), data: { ...scene, cast, steps } })
+  const add = (id: string, steps: Scene['steps'], cast: string[], heroine?: string, title = scene.title) => {
+    pieces.push({ id, kind: 'scene', source: 'stand-in', ...(heroine && { heroine }), data: { ...scene, cast, steps, title } })
   }
   const { steps } = scene
   // Offline cards have no private names or book text. Life reads the same slots in a full release.
@@ -37,11 +37,19 @@ export function openingPieces(): Piece[] {
       const cast = scene.cast.map(who => who === lead ? id : who)
       const own = (key: string, data: Scene) => add(`heroine/${id}/${key}`, data.steps, data.cast.map(who => who === lead ? id : who), id)
       for (const piece of sample) if (piece.kind === 'scene') own(piece.id.split('/').at(-1)!, piece.data as Scene)
-      const beat = (key: string, then: Scene['steps'] = []) => add(`heroine/${id}/${key}`, [steps[0]!, ...then], cast, id)
+      const beat = (key: string, then: Scene['steps'] = [], title = scene.title) =>
+        add(`heroine/${id}/${key}`, [steps[0]!, ...then], cast, id, title)
       beat('friend-2')
       beat('friend-3')
       beat('trusted', [{ earn: 'tier/trusted' }])
-      beat('courtship', [{ earn: 'tier/dating' }])
+      for (const [key, tier, title] of [['courtship', 'dating', 'Dating'], ['true-love', 'true-love', 'Wedding']] as const) {
+        beat(key, [{ choice: 'answer', options: [
+          { id: 'yes', label: 'Yes', then: [{ earn: `tier/${tier}` }] },
+          { id: 'not-yet', label: 'Not yet' },
+        ] }], title)
+      }
+      beat('ending', [{ earn: 'ending' }], 'Her ending')
+      for (const n of [1, 2, 3]) beat('after/' + n, [steps[1]!], 'Together ' + n)
       const house = MAPS.quest.areas[(number - 1) % MAPS.quest.areas.length]!.spots.find(s => s.table)?.id ?? 'here'
       for (const [i, kind] of DATE_KINDS.entries()) {
         const at = `date/${i + 1}`
@@ -63,6 +71,6 @@ export function openingPieces(): Piece[] {
 }
 
 export async function openingPack() {
-  const { ref, files } = await buildPack({ game: GAME, source: 'stand-in', release: 'opening-2', pieces: openingPieces() })
+  const { ref, files } = await buildPack({ game: GAME, source: 'stand-in', release: 'week-1', pieces: openingPieces() })
   return { ref, files, read: memoryFiles(files) }
 }

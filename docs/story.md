@@ -21,6 +21,19 @@ The saved scene receipts decide which part comes next. A chapter left open resum
 All five complete opens the gathering and then the shared chat. After the chat the ordinary day continues.
 Going through a chapter leaves the relationship ladder to the rewards in the pack.
 
+## Together
+
+The Week page shows a wedding when Life says it is ready. Walk together to open her own scene. The choice to wait
+leaves Dating in place. Only the agreed answer in her scene can earn the last tier. The game reads her vows from
+`heroine/<id>/true-love` and opens `heroine/<id>/ending` immediately on that tier. It needs no further dates.
+
+The home list on Week shows every marriage together. Her ending is her own Journal entry. Read it there with the
+original answers, without spending a visit or earning another reward. A later marriage changes none of the others.
+Ordinary meetings can play `heroine/<id>/after/<n>` after the ending. Visits and dates keep their ordinary cost.
+
+Sources in uma-canon are `pages/bonds.md`, `pages/index.md` and `games/quest/player.md`.
+The pack slots are in uma-platform's `packages/stand-in-story/docs/pieces.md`.
+
 ## Reading the pack
 
 The game follows each chapter's ordered scene references. Accepted pieces take precedence over borrowed ones through

@@ -83,6 +83,69 @@ export async function week(page) {
   console.log('Week: six days, town, wager, supper, date, night, morning, fair and rest day')
 }
 
+// The calendar and visits use the real rules. Skip only the empty days between appointments.
+export async function weddings(page) {
+  await page.go('/fixture/wedding')
+  if (await page.until('.qd-days', '[data-test-error]') === '[data-test-error]')
+    throw new Error(await page.eval('document.querySelector("[data-test-error]").innerText'))
+  const check = () => page.eval('window.weddingCheck()')
+  const later = async n => {
+    await page.eval('window.later(' + n + ')')
+    await page.until('.qd-days')
+  }
+  const visit = async (id, wait = false) => {
+    await page.touch('[data-together="' + id + '"]')
+    await page.touch('.ul-road')
+    await page.until('.ue-scene')
+    if (wait) {
+      await read(page, '.ue-choices')
+      for (let i = 0; i < 8 && await page.has('.ue-choices'); i++) {
+        await page.touch('.ue-choices button:last-child')
+        await tick(220)
+      }
+    }
+    await read(page, '.ul-day', '.qd-days')
+  }
+  const { people: [one, two] } = await check()
+  await visit(one, true)
+  if ((await check()).tiers[0] !== 'dating') throw new Error('Waiting earned a wedding')
+  await later(1)
+  await visit(one)
+  const day = (await check()).day
+  await later(1)
+  await visit(one)
+  await later(6)
+  const week = await check()
+  if (week.day !== day + 7 || !week.played.includes('heroine/' + one + '/ending')) throw new Error('Her ending or week is missing')
+  await page.touch('[data-ending="' + one + '"]')
+  await page.until('.ue-tap')
+  await read(page, '.ue-journal')
+  await later(0)
+  if ((await check()).played.length !== week.played.length) throw new Error('Replay wrote a receipt')
+  await visit(two)
+  await later(1)
+  await visit(two)
+  await later(1)
+  const after = await check()
+  if (after.tiers.some(t => t !== 'true-love')) throw new Error('Missing marriage')
+  for (const her of after.people) {
+    if (!await page.has('[data-ending="' + her + '"]')) throw new Error('Her journal link is missing')
+  }
+  // Set out alone first. The visit happens in town.
+  await page.eval('window.map()')
+  await page.touch('[data-stop="' + after.area + '"]')
+  await page.until('.qw-map')
+  await page.touch('.ue-menu-button')
+  await page.tap('Week')
+  await page.touch('[data-walk="' + one + '"]')
+  await page.touch('.ul-ways button')
+  await page.touch('.ul-after')
+  await page.until('.ue-scene')
+  await read(page, '.ul-day', '.qd-days')
+  if (!(await check()).played.some(s => s.startsWith('heroine/' + one + '/after/'))) throw new Error('No scene after her ending')
+  console.log('Home: waited, married twice, two endings, journal replay, a week and a visit after')
+}
+
 async function read(page, ...stops) {
   for (let i = 0; i < 90; i++) {
     const next = await page.until(...stops, '.ue-choices button', '.ue-tap', '.ue-earned', '.ul-tier')
@@ -90,5 +153,5 @@ async function read(page, ...stops) {
     await page.touch(next)
     await tick(100)
   }
-  throw new Error('The evening did not finish')
+  throw new Error('The scene did not finish')
 }

@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 import { checkPlaythrough, findChrome, openGame, sayPlayed } from '@luismlorenzana/uma-kit/checks'
 import { build } from 'vite'
 import { fight } from './fight.mjs'
-import { week } from './week.mjs'
+import { week, weddings } from './week.mjs'
 
 const option = (name) => { const at = process.argv.indexOf(name); return at < 0 ? undefined : resolve(process.env.INIT_CWD ?? '.', process.argv[at + 1]) }
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..'), dist = resolve(web, 'node_modules/.cache/play'), record = option('--record') ?? process.env.PLAY_RECORD, packs = option('--packs')
@@ -142,14 +142,16 @@ else {
   if (!packs && !only) {
     const phone = await openGame({ dist, still: true, threeD: true })
     try {
-      await week({ ...phone.page, touch: async selector => {
+      const controls = { ...phone.page, touch: async selector => {
         await phone.page.until(selector)
         if (!await phone.page.press(selector)) throw new Error('Out of reach: ' + selector)
-      } })
+      } }
+      if (!process.argv.includes('--wedding')) await week(controls)
+      if (!process.argv.includes('--week')) await weddings(controls)
       if (phone.trouble.length) throw new Error(phone.trouble[0])
     } finally { await phone.close() }
   }
-  if (process.argv.includes('--week')) process.exit(0)
+  if (process.argv.includes('--week') || process.argv.includes('--wedding')) process.exit(0)
   // The door checks need the moving camera and marks. CI uses Chrome's software renderer.
   const played = await checkPlaythrough({ dist, record, packs, tell, only, threeD: true, notYet: NOT_YET, ...STEPS })
   console.log(sayPlayed(played).join('\n'))

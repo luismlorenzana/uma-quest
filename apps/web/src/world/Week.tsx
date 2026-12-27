@@ -1,6 +1,7 @@
 // docs/life.md. Open from the map. Trips, visits and supper promises all go through the shared rules.
+import type { StoryState } from '@luismlorenzana/uma-engine'
 import { useGame } from '@luismlorenzana/uma-engine/react'
-import { CALENDAR_PIECE, calendarOf, dateOf, festivalOn, MAPS, mayCallOn, plainName, whoIsAt, type LifeCommand, type LifeState } from '@luismlorenzana/uma-life'
+import { CALENDAR_PIECE, calendarOf, dateOf, festivalOn, MAPS, mayCallOn, nextWith, plainName, whoIsAt, type LifeCommand, type LifeState } from '@luismlorenzana/uma-life'
 import { useEffect, useState } from 'react'
 import { marksOn, yearLabel, type Wheel } from './year'
 import './world.css'
@@ -32,6 +33,13 @@ export default function Week() {
     if (!result.ok) complain(result.reason)
     else go('home')
   }
+  const journal = state<StoryState>('story')!.played
+  const home = MAPS.quest.areas[0]!.id
+  const married = roster.filter(id => day.bonds[id]?.tier === 'true-love')
+  const ready = roster.filter(id => {
+    const next = nextWith(day, 'quest', id)
+    return next?.ready && (next.step === 'true-love' || next.step === 'ending')
+  })
   const setting = !day.at && !day.fair && !day.evening && day.part !== 'evening'
   const visit = (id: string) => go('life/visit/' + id + (setting ? '/' + town : ''))
   return <section className="qw-atlas qd-days" data-day={day.day}>
@@ -55,6 +63,22 @@ export default function Week() {
     {setting && <div className="qw-roads">{MAPS.quest.areas.map(({ id }) =>
       <button type="button" key={id} aria-pressed={town === id} onClick={() => setTown(id)}>{townName(id)}</button>)}</div>}
     <div className="qd-seats">
+      {ready.length > 0 && <section><h3>Together</h3>
+        {ready.map(id => <button type="button" key={id} data-together={id}
+          disabled={!mayCallOn(day, 'quest', id, setting ? home : undefined)}
+          onClick={() => go('life/visit/' + id + (setting ? '/' + home : ''))}>
+          {names(id)} · {married.includes(id) ? 'Her ending' : 'Wedding'}
+        </button>)}
+      </section>}
+      {married.length > 0 && <section><h3>At home</h3>
+        {married.map(id => {
+          const entry = journal.findIndex(p => p.heroine === id && p.earned.includes('ending'))
+          return <div key={id} data-home={id}>
+            <button type="button" onClick={() => go('life/her/' + id)}>{names(id)} · Married</button>
+            {entry >= 0 && <button type="button" data-ending={id} onClick={() => go('journal/' + entry)}>Read again</button>}
+          </div>
+        })}
+      </section>}
       <section><h3>Walking five</h3>
         {party.length === 0 && <p>Meet someone first.</p>}
         {party.map(id => <button type="button" key={id} onClick={() => go('life/her/' + id)}>{names(id)}{day.beside === id ? ' · With you' : ''}</button>)}
