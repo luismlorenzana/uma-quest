@@ -44,8 +44,12 @@ const chapters: Extension = {
 
 const world: Extension = {
   id: 'world',
-  menu: [{ at: 'map', title: 'Map', path: 'world' }],
-  screens: [{ path: 'world', title: 'Map', menu: false, load: () => import('./world/Map') }],
+  module: () => import('./world/year').then(m => m.clock),
+  menu: [{ at: 'map', title: 'Map', path: 'world' }, { at: 'more', title: 'Week', path: 'week' }],
+  screens: [
+    { path: 'world', title: 'Map', menu: false, load: () => import('./world/Map') },
+    { path: 'week', title: 'Week', menu: false, load: () => import('./world/Week') },
+  ],
 }
 const days: Extension = {
   ...life,

@@ -1,6 +1,7 @@
 // docs/story.md. The offline fixture uses the engine's invented material only. A signed-in pack supplies its own scenes.
 import { buildPack, memoryFiles, type Piece, type Scene } from '@luismlorenzana/uma-engine'
 import { samplePieces } from '@luismlorenzana/uma-engine/sample'
+import { CALENDAR_PIECE, DATE_KINDS, MAPS, calendarOf } from '@luismlorenzana/uma-life'
 import { GAME } from './settings'
 
 export const FIRST = 'story/first-day/scene'
@@ -16,6 +17,14 @@ export function openingPieces(): Piece[] {
     pieces.push({ id, kind: 'scene', source: 'stand-in', ...(heroine && { heroine }), data: { ...scene, cast, steps } })
   }
   const { steps } = scene
+  // Offline cards have no private names or book text. Life reads the same slots in a full release.
+  const calendar = calendarOf(GAME)
+  const year = { ...calendar,
+    years: { before: 'Old count', after: 'New count', offset: 6 },
+    festivals: [...calendar.festivals.filter(f => !f.small), ...[[1, 6], [2, 8], [2, 26], [3, 12]].map(([season, day], i) =>
+      ({ season: season!, day: day!, name: 'Local fair ' + (i + 1), id: 'local-' + (i + 1), small: true as const }))],
+  }
+  pieces.push({ id: CALENDAR_PIECE, kind: 'calendar', source: 'stand-in', data: year })
   const choice = steps.findIndex(s => 'choice' in s)
   add(FIRST, steps.slice(0, 3), scene.cast)
   pieces.push({ id: 'release/parties', kind: 'release', source: 'stand-in', data: { parties: [1, 2] } })
@@ -28,6 +37,22 @@ export function openingPieces(): Piece[] {
       const cast = scene.cast.map(who => who === lead ? id : who)
       const own = (key: string, data: Scene) => add(`heroine/${id}/${key}`, data.steps, data.cast.map(who => who === lead ? id : who), id)
       for (const piece of sample) if (piece.kind === 'scene') own(piece.id.split('/').at(-1)!, piece.data as Scene)
+      const beat = (key: string, then: Scene['steps'] = []) => add(`heroine/${id}/${key}`, [steps[0]!, ...then], cast, id)
+      beat('friend-2')
+      beat('friend-3')
+      beat('trusted', [{ earn: 'tier/trusted' }])
+      beat('courtship', [{ earn: 'tier/dating' }])
+      const house = MAPS.quest.areas[(number - 1) % MAPS.quest.areas.length]!.spots.find(s => s.table)?.id ?? 'here'
+      for (const [i, kind] of DATE_KINDS.entries()) {
+        const at = `date/${i + 1}`
+        pieces.push({ id: `heroine/${id}/${at}`, kind: 'date', source: 'stand-in', heroine: id,
+          data: { title: 'Evening ' + (i + 1), place: house, anyDay: true, kind } })
+        beat(at + '/together')
+        beat(at + '/invite', [steps[1]!, { choice: 'answer', options: [{ id: 'stay', label: 'Stay' }, { id: 'not-tonight', label: 'Not tonight' }] }])
+        beat(at + '/night', [{ door: true }])
+        beat(at + '/morning')
+        beat(at + '/not-tonight')
+      }
       add(`heroine/${id}/opening-1`, steps.slice(3, choice + 1), cast, id)
       add(`heroine/${id}/opening-2`, [{ battle: 'opening' }, ...steps.slice(-3)], cast, id)
     }

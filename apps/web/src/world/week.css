@@ -1,0 +1,16 @@
+.qd-days { --gold: #f4d492; }
+.qd-days button[aria-pressed=true] { color: #301515; background: var(--gold); }
+.qd-week small { color: inherit; font-size: .9em; }
+.qd-days header { flex-wrap: wrap; }
+.qd-days header span { flex: 1; }
+.qd-week, .qd-ring, .qd-seats { display: flex; align-items: stretch; gap: .5em; max-width: 56em; margin: 0 auto .65em; }
+.qd-week > div { flex: 1; text-align: center; padding: .4em; overflow-wrap: anywhere; background: #39252a; color: #ffedc8; border-top: 2px solid #99784d; }
+.qd-week b, .qd-week small { display: block; color: inherit; }
+.qd-week [aria-current] { color: #301515; background: var(--gold); }
+.qd-ring { align-items: center; justify-content: center; }
+.qd-ring .ue-button, .ue-root .qd-ring button { min-width: 46px; }
+.qd-seats { flex-wrap: wrap; }
+.qd-seats section { flex: 1 1 10em; }
+.qd-seats h3 { color: var(--gold); margin: .5em 0; }
+.qd-seats button { display: block; width: 100%; margin: .3em 0; text-align: start; }
+.qd-days button:disabled { opacity: .8; }

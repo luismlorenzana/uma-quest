@@ -1,0 +1,39 @@
+# Uma Quest · the week
+
+## The short answer
+
+Pick a destination and company in the morning. Visit people on the way and in the streets. Keep the evening free for
+a meal or a date. The sixth day brings everybody back for a tourney. A festival can take a whole day.
+
+## The wheel
+
+Life owns the clock. A year is four seasons of thirty days, a week runs straight through the seasons and the last of
+six weekdays is free. Two visits before noon, two after, then the evening. A battle never turns the day.
+
+Read the names and festivals from `calendar/year`. Four major days and four smaller ones are eight whole days. The
+season counts from zero, the day from one. On a missing pack the fixture uses the same dates with neutral labels.
+Read the era labels from the pack. Until the last five takes its oath, show the elapsed years from the old epoch.
+From that day, each 120 days adds one to the new reign. The change belongs to the save's final oath.
+
+## The road
+
+The morning board offers the women who can walk. A call on the way costs one visit. Pick her next scene or talk.
+A wager on that talk leaves one supper to settle. The book and map can show the debt until the evening pays it.
+Going alone costs nothing. The map follows the same lock through the second bell. The five come from the pack's
+party membership and the save. Only the people Life offers can start visits. A stop at home and the day's destination
+share the list with those walking beside you.
+
+## The sixth day and the fairs
+
+A rest day offers a short tourney of five marks. It spends no time, gives no bond and doesn't start a battle.
+A festival replaces ordinary visits when you choose to attend. Pick company, make up to four stops, then answer
+at dusk together. Life keeps the stalls, the party and the dusk in the save. A major festival can play her own scene.
+
+## Evenings
+
+Call at the house or her local inn. Supper seats four. A date takes the evening. Her card chooses the activity and
+her invitation gives both answers. The little game never settles her answer. Stop at the door and pick up her morning
+on the next day. A festival takes precedence when it has been accepted. Another plan stays possible tomorrow.
+
+Sources are `pages/duality.md`, `pages/bonds.md` and `games/quest/hub.md` in uma-canon, plus
+`docs/life/definition.md` and `packages/stand-in-story/docs/pieces.md` in uma-platform.
