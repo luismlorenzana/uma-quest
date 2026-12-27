@@ -2,11 +2,11 @@
 // No save editor: the engine, library, visits, tier rewards and clock all run as they do on a real device.
 import { useGame } from '@luismlorenzana/uma-engine/react'
 import type { StoryState } from '@luismlorenzana/uma-engine'
-import { MAPS, nextWith, type LifeState, type LifeCommand } from '@luismlorenzana/uma-life'
+import { MAPS, placeOf, nextWith, type LifeState, type LifeCommand } from '@luismlorenzana/uma-life'
 import { useEffect, useRef, useState } from 'react'
 
 export default function Fixture() {
-  const { session, sample, view, library, go, person } = useGame()
+  const { session, sample, view, library, go, person, path } = useGame()
   const [error, fail] = useState('')
   const started = useRef(false)
   const life = () => session.view().save!.state.life as LifeState
@@ -28,26 +28,62 @@ export default function Fixture() {
   }
   const prepare = async () => {
     const id = library.released()[0]!
-    const started = session.begin({ name: 'Check', pronouns: 'they' })
-    if (!started.ok) throw new Error(started.reason)
+    const begun = session.begin({ name: 'Check', pronouns: 'they' })
+    if (!begun.ok) throw new Error(begun.reason)
     const members = (await library.find('party/' + person(id)!.party, 'party'))!.data.members
     for (const her of members) {
       act({ type: 'life/know', heroine: her, entry: { party: person(id)!.party, dates: [{ n: 1, kind: 'quiet' }] } })
       await story('met', her)
     }
-    // Follow her road before this week's first morning. The checks themselves start at breakfast.
-    for (let n = 0; n < 32 && life().bonds[id]?.tier !== 'dating'; n++) {
-      const next = nextWith(life(), 'quest', id)
-      if (next?.ready) {
-        act({ type: 'life/visit', as: 'road', with: [id], to: MAPS.quest.areas[0]!.id })
-        await story(next.step, id)
-      } else act({ type: 'life/visit', as: 'talk', with: [id], to: MAPS.quest.areas[0]!.id })
-      act({ type: 'life/turn' })
-      act({ type: 'life/turn' })
-      act({ type: 'life/evening', as: 'supper', with: [id] })
-      act({ type: 'life/turn' })
+    const court = async (her: string) => {
+      for (let n = 0; n < 32 && life().bonds[her]?.tier !== 'dating'; n++) {
+        const next = nextWith(life(), 'quest', her)
+        if (next?.ready) {
+          act({ type: 'life/visit', as: 'road', with: [her], to: MAPS.quest.areas[0]!.id })
+          await story(next.step, her)
+        } else act({ type: 'life/visit', as: 'talk', with: [her], to: MAPS.quest.areas[0]!.id })
+        act({ type: 'life/turn' })
+        act({ type: 'life/turn' })
+        act({ type: 'life/evening', as: 'supper', with: [her] })
+        act({ type: 'life/turn' })
+      }
+      if (life().bonds[her]?.tier !== 'dating') throw new Error('Courtship never opened')
     }
-    if (life().bonds[id]?.tier !== 'dating') throw new Error('Courtship never opened')
+    await court(id)
+    if (path.includes('wedding')) {
+      const other = members[1]!
+      await court(other)
+      // Exercise the date receipts, including the next morning. Only the UI can marry them.
+      for (const her of [id, other]) {
+        for (let n = 0; n < 12 && !nextWith(life(), 'quest', her)?.ready; n++) {
+          act({ type: 'life/turn' })
+          act({ type: 'life/turn' })
+          act({ type: 'life/evening', as: 'date', with: [her], date: 1 })
+          await story('date/1/together', her)
+          act({ type: 'life/played' })
+          await story('date/1/invite', her)
+          await story('date/1/night', her)
+          act({ type: 'life/turn' })
+          if (life().morning) {
+            await story('date/1/morning', her)
+            act({ type: 'life/morning-done' })
+          }
+        }
+        if (!nextWith(life(), 'quest', her)?.ready) throw new Error('The last step never opened')
+      }
+      const check = () => ({
+        day: life().day, people: [id, other], area: placeOf(life(), 'quest', id).area,
+        tiers: [id, other].map(her => life().bonds[her]?.tier),
+        played: (session.view().save!.state.story as StoryState).played.map(p => p.scene),
+      })
+      const later = (days: number) => {
+        for (let i = 0; i < days; i++) act({ type: 'life/quiet-day' })
+        go('week')
+      }
+      Object.assign(window, { weddingCheck: check, later, map: () => go('world') })
+      go('week')
+      return
+    }
     // Use the next full calendar week with a festival. Nobody owes a meal at the start.
     const { calendarOf, dateOf, festivalOn, life: rules } = await import('@luismlorenzana/uma-life')
     const year = calendarOf('quest')

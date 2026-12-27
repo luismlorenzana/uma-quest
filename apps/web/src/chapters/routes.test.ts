@@ -1,6 +1,6 @@
 // docs/story.md. These are real in-memory packs and save receipts, including the stand-ins.
 import { beforeAll, expect, it } from 'vitest'
-import { openLibrary, openLayer, type Library, type Party, type StoryState } from '@luismlorenzana/uma-engine'
+import { readScene, openLibrary, openLayer, type Library, type Party, type StoryState } from '@luismlorenzana/uma-engine'
 import { openingPack } from '../opening'
 import { GAME } from '../settings'
 import { firstDay, opening, partiesOf, finale, nextPart } from './routes'
@@ -45,4 +45,18 @@ it('continues halfway through, reopens from the start after finishing and joins 
   expect(chat?.scene).toBe(`party/${group.number}/chat/scene`)
   expect(await library.find(chat!.scene, 'scene')).toBeDefined()
   expect(await finale(library, progress(...done, meeting!.scene, chat!.scene), group)).toBeUndefined()
+})
+
+it('leaves the last two answers open and puts each ending and later visit in her own pack slots', async () => {
+  for (const her of library.heroines()) {
+    const find = async (key: string) => (await library.find('heroine/' + her + '/' + key, 'scene'))!.data
+    for (const [step, tier] of [['courtship', 'dating'], ['true-love', 'true-love']] as const) {
+      const scene = await find(step)
+      expect(readScene(scene, {}, her).whole).toBe(false)
+      expect(readScene(scene, { answer: 'not-yet' }, her).earned).toEqual([])
+      expect(readScene(scene, { answer: 'yes' }, her).earned).toEqual(['tier/' + tier])
+    }
+    expect(readScene(await find('ending'), {}, her).earned).toEqual(['ending'])
+    for (const n of [1, 2, 3]) expect(readScene(await find('after/' + n), {}, her).whole).toBe(true)
+  }
 })
