@@ -58,7 +58,8 @@ const STEPS = {
     // Only the next day opens a second road. Let the evening play in full.
     await page.touch('.qw-roads [aria-current]')
     for (let step = 0; step < 60 && !await page.has('.ul-towns'); step++) {
-      const next = await page.until('.ul-towns', '.ul-ticket', '.ul-evening .ul-main', '.ul-turn', '.ue-choices button', '.ue-tap', '.ul-done', '.ul-after', '.ul-main')
+      const next = await page.until('.ul-towns', '.ul-turn', '.ul-done', '.ul-door', '.ul-after', '.ul-stay',
+        '.ue-choices button', '.ue-tap', '.ul-ticket', '.ul-evening .ul-main', '.ul-early', '.ul-main')
       if (next === '.ul-towns') break
       await page.touch(next)
     }
