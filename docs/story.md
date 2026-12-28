@@ -66,3 +66,12 @@ again without recording a completion.
 
 Sources in uma-canon are `pages/bonds.md`, `games/quest/index.md` and `games/quest/player.md`.
 Discovery follows uma-platform's `docs/life/definition.md`.
+
+## The two sides of the shared record
+
+See the canon, `pages/soul.md` (the six sides), and the Platform contract for the shared record. In the first release:
+
+- **Heart** follows the closest bond. Each earned tier adds one fifth. True Love with any one companion fills it. The player can choose whom to get close to.
+- **Deed** takes three different battle wins. Each distinct battle address reported by the story counts once, for a third. A loss, a retreat and another win at the same address add nothing. The quest log keeps the addresses when a fight concludes. Saves from before it started counting keep their bonds and begin counting victories with the next win.
+
+The shared shell keeps the best progress for the signed-in account. It waits for a free moment at home to offer a side scene. The true ending requires the ordinary ending here and both sides from all three games.

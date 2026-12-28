@@ -56,6 +56,7 @@ describe('a fight in the save', () => {
     expect(heard).toEqual([])
     s = send(s, { type: 'rpg/done' })
     expect(slice(s).fight).toBeNull()
+    expect(slice(s).won).toEqual([report.encounter])
     expect(heard).toEqual([{ type: 'battle/done', report }])
   })
   test('it can be left, and what’s been explained stays explained', () => {

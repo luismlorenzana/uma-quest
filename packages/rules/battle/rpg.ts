@@ -19,6 +19,8 @@ export interface Running {
   moments: readonly Moment[]
 }
 export interface RpgState {
+  /** Distinct victory receipts for the shared record. Earlier saves have no ledger. */
+  won?: readonly string[]
   /** The Crown's level, which is everybody's. */
   level: number
   fight: Running | null
@@ -86,7 +88,9 @@ export const rpg: Module<RpgState, RpgCommand> = {
       case 'rpg/done': {
         const report = fight && reportOf(fight)
         if (!report) refuse('It isn’t over yet.', 'not-over')
-        return { state: { ...state, fight: null }, events: [{ type: 'battle/done', report: report! }] }
+        const next: RpgState = { ...state, fight: null }
+        if (report!.won && !state.won?.includes(report!.encounter)) next.won = [...(state.won ?? []), report!.encounter]
+        return { state: next, events: [{ type: 'battle/done', report: report! }] }
       }
       case 'rpg/taught': {
         const taught = [...new Set([...state.taught, ...command.what])]
