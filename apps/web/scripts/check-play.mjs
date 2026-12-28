@@ -17,6 +17,40 @@ import { week, weddings } from './week.mjs'
 const option = (name) => { const at = process.argv.indexOf(name); return at < 0 ? undefined : resolve(process.env.INIT_CWD ?? '.', process.argv[at + 1]) }
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..'), dist = resolve(web, 'node_modules/.cache/play'), record = option('--record') ?? process.env.PLAY_RECORD, packs = option('--packs')
 const three = process.argv.includes('--three')
+if (three && process.argv.some(k => ['--week', '--wedding'].includes(k))) throw new Error('Use --three on its own with --packs')
+if (three && !packs) throw new Error('Three timed runs require --packs <folder>')
+const expected = packs && JSON.parse(readFileSync(join(packs, 'stand-in.json'), 'utf8')).pack.sha256
+if (packs && !/^[a-f0-9]{64}$/.test(expected)) throw new Error('Missing release digest')
+
+// A build that falls back to the invented opening cannot certify a story run.
+// Compare the first scene receipt and the live battle's run to the manifest, without reading any lines.
+async function checkSource(page) {
+  const match = await page.eval(`(async () => {
+    const name = (await indexedDB.databases()).map(d => d.name).find(n => /^uma-\\w+-v\\d+$/.test(n))
+    if (!name) return false
+    const db = await new Promise((ok, fail) => {
+      const req = indexedDB.open(name)
+      req.onsuccess = () => ok(req.result)
+      req.onerror = () => fail(req.error)
+    })
+    try {
+      const rows = await new Promise((ok, fail) => {
+        const req = db.transaction('saves').objectStore('saves').getAll()
+        req.onsuccess = () => ok(req.result)
+        req.onerror = () => fail(req.error)
+      })
+      const save = rows.map(r => r.save).sort((a,b) => b.savedAt - a.savedAt)[0]
+      const story = save?.state.story
+      const sha = ${JSON.stringify(expected)}
+      return save?.packs.standIn.sha256 === sha && story.played.some(p => p.scene === 'story/first-day/scene' && p.pack.sha256 === sha)
+        && story.played.some(p => p.scene.endsWith('/opening-1') && p.pack.sha256 === sha)
+        && story.run?.scene.endsWith('/opening-2') && story.run.pack.sha256 === sha
+    } finally { db.close() }
+  })()`)
+  if (!match) throw new Error('The loaded opening did not match the supplied story pack')
+  console.log('Pack: verified ' + expected.slice(0, 12) + ' on the first day and both opening parts')
+}
+let firstFight = true
 const tell = process.argv.includes('--tell') ? console.log : undefined, only = three || process.argv.includes('--minutes') ? 'minutes' : undefined
 
 /** What this game can't do yet, and the packet that brings it. The day it can, the check says to take it out of here. */
@@ -101,19 +135,27 @@ const STEPS = {
   async fight(page, how) {
     // A record has all of the fight: each of her turns, and both the ways it ends.
     const picture = async (name) => { if (record) await page.at(`fight-${name}`) }
+    const opening = firstFight && how === 'well'
+    firstFight = false
     const taught = new Set()
+    let learned
+    if (opening) {
+      console.log('Fight opens at minute ' + page.minutes())
+      if (packs) await checkSource(page)
+    }
     const { end, turns, broke, spent } = await fight(page, how, async (turn, now) => {
       if (how !== 'well') return
       if (turn > 1) await picture(`turn-${turn}`)
-      if (/shield/.test(now.guide) && /misses/.test(now.guide)) taught.add('shield')
+      if (/shield/.test(now.guide) && /weak/.test(now.guide)) taught.add('shield')
       if (/Focus/.test(now.guide) && /extra hits/.test(now.guide)) taught.add('focus')
-      if (now.broken && /double/.test(now.guide)) taught.add('break')
+      if (now.broken && /double/i.test(now.guide) && /misses/.test(now.guide)) taught.add('break')
+      if (taught.size === 3 && learned === undefined) learned = page.minutes()
     })
     if (how === 'well' && end === 'won') {
-      if (page.minutes() > 10) throw new Error('The first lessons ran past minute ten')
+      if (opening && learned > 10) throw new Error('The first lessons ran past minute ten')
       if (!broke || !spent) throw new Error('Missed the Break or spent no Focus')
       for (const term of ['shield', 'focus', 'break']) if (!taught.has(term)) throw new Error('Unexplained: ' + term)
-      console.log(`Fight: ${turns} turns, ${spent} Focus, shield, Focus and Break explained by minute ${page.minutes()}`)
+      if (opening) console.log(`Fight: ${turns} turns, ${spent} Focus, shield, Focus and Break explained by minute ${learned}`)
     }
     if (how === 'badly') console.log('One-button result: ' + end + ' in ' + turns + ' turns')
     await picture(end)
@@ -173,6 +215,7 @@ else {
   // The door checks need the moving camera and marks. CI uses Chrome's software renderer.
   for (let run = 1; run <= (three ? 3 : 1); run++) {
     if (three) console.log('Fresh save ' + run + '/3')
+    firstFight = true
     const played = await checkPlaythrough({ dist, record, packs, tell, only, threeD: true, notYet: NOT_YET, ...STEPS })
     console.log(sayPlayed(played).join('\n'))
     if (played.faults.length) {

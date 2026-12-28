@@ -33,16 +33,23 @@ export function Overlay({ director, lines, faces, mark, losses, quick, onMove, o
   const her = herTurn(shown), over = !busy && fight.over !== null, allows = useMemo<ReadonlySet<Move['do']>>(() => new Set(encounterOf(fight.order).allows), [fight.order])
   const standing = fight.foes.filter((f) => f.hp > 0), crowd = fight.heroines.length > 1, tight = standing.length > 4
   const aim = standing.find((f) => f.id === aimed) ?? standing.find((f) => f.id === her?.dared?.by) ?? standing.find((f) => f.broken) ?? standing[0]
-  const spend = her ? Math.min(focus, purseOf(her)) : 0
+  const limit = her ? purseOf(her) : 0
+  const spend = Math.min(focus, limit)
+  // The first fight offers the cost of a timely Break, then a full follow-up.
+  // No attack is automatic. Sliding the move still picks any legal amount.
+  const street = fight.order.encounter.startsWith('first.')
+  const ready = aim?.broken ? limit : aim?.raised === 1 ? aim.shield - 1 : 0
+  const offer = street && ready <= limit ? ready : 0
+  const nextFocus = offer > 1 ? (spend ? 0 : offer) : spend >= limit ? 0 : spend + 1
   // After two losses, the right move glows.
   const tip = losses >= HINT_AFTER && her ? advise(fight) : null
 
   // Keep the lesson at the decision, even if the animation was fast. Leave the action lines to the pack.
-  const learning = her && !busy && !losses && fight.order.encounter.startsWith('first.')
+  const learning = her && !busy && !losses && street
   const hint = learning && aim && !spend && !open && !asking
-    ? aim.broken ? 'Break! She misses a turn and takes double. Spend Focus now.'
-      : fight.crown ? 'Tap Focus for extra hits. Save some for the Break.'
-        : 'Try each hit. A weak spot costs her a shield. At zero she misses a turn.'
+    ? aim.broken ? 'Break: she misses a turn. Double damage!'
+      : fight.crown ? 'Focus adds extra hits.'
+        : 'Hit a weak spot: −1 shield. Zero: she misses a turn.'
     : undefined
 
   const act = (move: Move): void => {
@@ -141,7 +148,14 @@ export function Overlay({ director, lines, faces, mark, losses, quick, onMove, o
                   {her.perks.trueLove && !her.had.strike && allows.has('strike') && <button type="button" className="qf-chip gold" aria-disabled={her.focus < BOND.strike.focus || undefined} onClick={() => { if (aim) act({ do: 'strike', target: aim.id }) }} {...about.hold(tell({ title: 'The Crowned Strike', text: ABOUT.strike }))}>Strike</button>}
                   {her.gift && her.ring >= 100 && <button type="button" className="qf-chip rose" onClick={flourish} {...about.hold(tell({ title: GIFTS[her.gift].name, text: `${GIFTS[her.gift].flourish}.` }))}>Flourish</button>}
                   {fight.crown && allows.has('crown') && <button type="button" className={`qf-chip crown ${tip?.do === 'crown' ? 'tip' : ''}`} aria-disabled={fight.light < 1 || undefined} aria-label={`The Crown’s light: ${fight.light} of ${CROWN.holds}`} onClick={lend} {...about.hold(tell({ title: 'The Crown’s light', text: ABOUT.crown }))}><CrownMark light={fight.light} /></button>}
-                  {fight.crown && <button type="button" className={`qf-chip focus ${tip && 'focus' in tip && tip.focus > spend ? 'tip' : ''}`} aria-label={`Focus to spend: ${spend}`} aria-disabled={purseOf(her) < 1 || undefined} onClick={() => { if (purseOf(her)) setFocus(spend >= purseOf(her) ? 0 : spend + 1); else setNote({ title: 'Focus', text: ABOUT.focus }) }} {...about.hold(tell({ title: 'Focus', text: ABOUT.focus }))}>Focus {spend ? `+${spend}` : '0'}</button>}
+                  {fight.crown && (
+                    <button type="button" className={`qf-chip focus ${tip && 'focus' in tip && tip.focus > spend ? 'tip' : ''}`}
+                      aria-label={`Focus to spend: ${spend}. Tap for ${nextFocus}`} aria-disabled={!limit || undefined}
+                      onClick={() => { if (limit) setFocus(nextFocus); else setNote({ title: 'Focus', text: ABOUT.focus }) }}
+                      {...about.hold(tell({ title: 'Focus', text: ABOUT.focus }))}>
+                      {offer > 1 && !spend ? `Use ${offer} Focus` : `Focus ${spend ? '+' + spend : '0'}`}
+                    </button>
+                  )}
                 </div>
                 <div className="qf-row">
                   {kindsNow(her).map((kind) => (
@@ -300,7 +314,8 @@ function End({ fight, lines, losses, onAgain, onDone, onLater }: { fight: Fight;
       <div role="dialog" aria-label={won ? ending.won : ending.lost}>
         <h2>{won ? ending.won : ending.lost}</h2>
         {hers && <p>“{loud(hers)}”</p>}
-        <p>{loud(won ? ending.wonText : ending.lostText)}</p>
+        {/* The opening scene picks up the win in her own words. Keep the retry advice in full. */}
+        {(!won || !fight.order.encounter.startsWith('first.')) && <p>{loud(won ? ending.wonText : ending.lostText)}</p>}
         {hint && <p className="hint">{loud(hint)}</p>}
         <div>
           {!won && onLater && <button type="button" onClick={onLater}>Come back to it later</button>}
