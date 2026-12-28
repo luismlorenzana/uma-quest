@@ -8,7 +8,7 @@ const heard: unknown[] = []
 const bonds = { id: 'life', version: 1, start: () => null, apply: () => ({ state: null }), hear: (s: null, e: unknown) => { heard.push(e); return s },
   bond: (_: null, heroine: string) => ({ heroine, tier: 'friend' as const, bar: 60, lights: 3 as const, earned: { friend: true, trusted: false, dating: false, trueLove: false }, perks: { friend: true, trusted: false, dating: false, trueLove: false }, ties: [] }) }
 const rules = createRules('quest', [bonds, rpg])
-const fresh = (): Save => rules.begin({ owner: 'me', player: { name: 'Rook', pronouns: 'they' } as never, packs: [], id: 'one', seed: 'seed', at: 0 } as never)
+const fresh = (): Save => rules.begin({ owner: 'me', player: { name: 'Rook' } as never, packs: [], id: 'one', seed: 'seed', at: 0 } as never)
 const slice = (s: Save) => s.state['rpg'] as RpgState
 const send = (s: Save, c: RpgCommand): Save => rules.send(s, c, 1)
 const HER = STAND_INS[0]!.id
@@ -82,4 +82,14 @@ describe('which fight a story means', () => {
     expect(encounterFor('opening', undefined)).toBe('first.aldenmark')
     expect(encounterFor('road.five', 'northmarch')).toBe('road.five')
   })
+})
+
+test('opens an older profile with the same name, day and game progress', () => {
+  const current = fresh()
+  const saved = { ...current, player: { name: current.player.name, pronouns: 'they' } }
+  const opened = rules.open(saved)
+  expect(opened.changed).toBe(true)
+  expect(opened.save).toEqual(current)
+  expect(opened.save.player).toStrictEqual({ name: current.player.name })
+  expect(rules.open(opened.save).changed).toBe(false)
 })
