@@ -10,11 +10,12 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { playRuns, findChrome, openGame, sayPlayed } from '@luismlorenzana/uma-kit/checks'
+import * as checks from '@luismlorenzana/uma-kit/checks'
 import { build } from 'vite'
 import { fight } from './fight.mjs'
 import { week, weddings } from './week.mjs'
 
+const { findChrome, openGame, sayPlayed } = checks
 const option = (name) => {
   const at = process.argv.indexOf(name)
   if (at < 0) return undefined
@@ -158,6 +159,7 @@ async function readChapter(page) {
 }
 
 if (three && !findChrome()) throw new Error('Three runs need Chrome')
+if (packs && !checks.playRuns) throw new Error('Packed runs require the Uma Kit release with pack verification')
 if (!findChrome() && !process.env.CI) console.log('Play: skipped, there’s no Chrome on this machine. CI has one.')
 else {
 
@@ -188,7 +190,9 @@ else {
   if (process.argv.includes('--week') || process.argv.includes('--wedding')) process.exit(0)
   // The door checks need the moving camera and marks. CI uses Chrome's software renderer.
   let run = 0
-  for await (const played of playRuns({ dist, record, packs, tell, only, threeD: true, notYet: NOT_YET, ...STEPS }, three)) {
+  const options = { dist, record, packs, tell, only, threeD: true, notYet: NOT_YET, ...STEPS }
+  const runs = packs ? checks.playRuns(options, three) : [await checks.checkPlaythrough(options)]
+  for await (const played of runs) {
     if (three) console.log('Fresh save ' + (++run) + '/3')
     firstFight = true
     console.log(sayPlayed(played).join('\n'))
