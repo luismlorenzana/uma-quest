@@ -28,7 +28,7 @@ export default function Fixture() {
   }
   const prepare = async () => {
     const id = library.released()[0]!
-    const begun = session.begin({ name: 'Check', pronouns: 'they' })
+    const begun = session.begin({ name: 'Check' })
     if (!begun.ok) throw new Error(begun.reason)
     const members = (await library.find('party/' + person(id)!.party, 'party'))!.data.members
     for (const her of members) {
