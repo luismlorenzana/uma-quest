@@ -186,8 +186,8 @@ async function readChapter(page) {
 if (three && !findChrome()) throw new Error('Three runs need Chrome')
 if (!findChrome() && !process.env.CI) console.log('Play: skipped, there’s no Chrome on this machine. CI has one.')
 else {
-  // Nobody's settings: a real build won't start without some, and this one never signs anybody in.
-  Object.assign(process.env, { VITE_FIREBASE_API_KEY: 'check', VITE_FIREBASE_AUTH_DOMAIN: 'check.invalid', VITE_FIREBASE_PROJECT_ID: 'check', VITE_FIREBASE_APP_ID: 'check' })
+
+
   // A separate offline harness opens its own throwaway game. The shipped bundle has no fixture route.
   const fixture = {
     name: 'quest-phone-fixture', enforce: 'pre',
@@ -198,7 +198,7 @@ else {
       return code.replace('extensions={EXTENSIONS}', "extensions={[...EXTENSIONS, { id: 'fixture', screens: [{ path: 'fixture', menu: false, title: 'Week', load: () => import('../scripts/fixture') }] }]}")
     },
   }
-  await build({ root: web, plugins: packs && !process.argv.includes('--week') ? [] : [fixture], logLevel: 'warn', build: { outDir: dist, emptyOutDir: true } })
+  await build({ root: web, mode: 'phone-check', plugins: packs && !process.argv.includes('--week') ? [] : [fixture], logLevel: 'warn', build: { outDir: dist, emptyOutDir: true } })
   if ((!packs || process.argv.includes('--week')) && !only) {
     const phone = await openGame({ dist, packs, still: true, threeD: true })
     try {

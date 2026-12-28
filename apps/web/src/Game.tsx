@@ -6,12 +6,12 @@ import '@luismlorenzana/uma-life/quest.css'
 import './look.css'
 import { GameShell, type GameShellProps } from '@luismlorenzana/uma-kit/game'
 import { use } from 'react'
-import { FIREBASE } from './firebase'
+import { FIREBASE, LOCAL_OPENING } from './firebase'
 import { EXTENSIONS, GAME, WORDS } from './settings'
 
-/** An invented scene and its fight, played until a first pack is released. It's asked for at once, but stays out of the first load. */
-const sample = import('./opening').then(({ openingPack }) => openingPack())
+// Phone tests and local development are the only callers of the sample.
+const sample = LOCAL_OPENING ? import('./opening').then(({ openingPack }) => openingPack()) : undefined
 
 export default function Game({ registerSW }: Pick<GameShellProps, 'registerSW'>) {
-  return <GameShell game={GAME} opening="story/first-day/scene" words={WORDS} extensions={EXTENSIONS} firebase={FIREBASE} sample={use(sample)} {...(registerSW && { registerSW })} />
+  return <GameShell game={GAME} opening="story/first-day/scene" words={WORDS} extensions={EXTENSIONS} firebase={FIREBASE} {...(sample && { sample: use(sample) })} {...(registerSW && { registerSW })} />
 }
