@@ -11,8 +11,6 @@ export const WORDS: GameWords = {
   tagline: 'Five kingdoms, one crown, no plan',
   // What other people call the player, to their face as well: no "the".
   office: 'Crownbearer',
-  askName: 'What name goes in the song?',
-  askHeroine: 'Who do you go and find?',
   begin: 'New game',
   // Under her name, once a scene earns it. Never the bar's name: that's Life's to show.
   tiers: { met: 'You’ve met, loudly', friend: 'Friends', trusted: 'She trusts you', dating: 'Courting, and not quietly', 'true-love': 'Sworn to each other' },
