@@ -2,6 +2,7 @@
 // day on the calendar, then the app closed and opened. It fails when one of the first ten minutes' promises comes too late, and when
 // anything is gone afterwards. It runs with `build`, on a build of its own with nobody signed in.
 //   pnpm --filter web play [--tell] [--minutes | --three] [--packs <folder>] [--record <folder>]
+// For three fresh saves use --three --packs <folder>. Each first fight must prove the supplied digest.
 // `--tell` says every press and its minute. `--minutes` stops once the first ten are kept or missed. `--packs` plays real packs in
 // place of the invented scene (src/opening.ts), which is what the live site plays until it has an API. `--record` keeps a picture of every
 // screen, for the atlas, and of the whole first fight. Keep those out of git: they show private art. What it all means: uma-platform's
@@ -9,47 +10,23 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkPlaythrough, findChrome, openGame, sayPlayed } from '@luismlorenzana/uma-kit/checks'
+import { playRuns, findChrome, openGame, sayPlayed } from '@luismlorenzana/uma-kit/checks'
 import { build } from 'vite'
 import { fight } from './fight.mjs'
 import { week, weddings } from './week.mjs'
 
-const option = (name) => { const at = process.argv.indexOf(name); return at < 0 ? undefined : resolve(process.env.INIT_CWD ?? '.', process.argv[at + 1]) }
+const option = (name) => {
+  const at = process.argv.indexOf(name)
+  if (at < 0) return undefined
+  const folder = process.argv[at + 1]
+  if (!folder || folder.startsWith('--')) throw new Error(name + ' needs a folder')
+  return resolve(process.env.INIT_CWD ?? '.', folder)
+}
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..'), dist = resolve(web, 'node_modules/.cache/play'), record = option('--record') ?? process.env.PLAY_RECORD, packs = option('--packs')
 const three = process.argv.includes('--three')
 if (three && process.argv.some(k => ['--week', '--wedding'].includes(k))) throw new Error('Use --three on its own with --packs')
 if (three && !packs) throw new Error('Three timed runs require --packs <folder>')
-const expected = packs && JSON.parse(readFileSync(join(packs, 'stand-in.json'), 'utf8')).pack.sha256
-if (packs && !/^[a-f0-9]{64}$/.test(expected)) throw new Error('Missing release digest')
-
-// A build that falls back to the invented opening cannot certify a story run.
-// Compare the first scene receipt and the live battle's run to the manifest, without reading any lines.
-async function checkSource(page) {
-  const match = await page.eval(`(async () => {
-    const name = (await indexedDB.databases()).map(d => d.name).find(n => /^uma-\\w+-v\\d+$/.test(n))
-    if (!name) return false
-    const db = await new Promise((ok, fail) => {
-      const req = indexedDB.open(name)
-      req.onsuccess = () => ok(req.result)
-      req.onerror = () => fail(req.error)
-    })
-    try {
-      const rows = await new Promise((ok, fail) => {
-        const req = db.transaction('saves').objectStore('saves').getAll()
-        req.onsuccess = () => ok(req.result)
-        req.onerror = () => fail(req.error)
-      })
-      const save = rows.map(r => r.save).sort((a,b) => b.savedAt - a.savedAt)[0]
-      const story = save?.state.story
-      const sha = ${JSON.stringify(expected)}
-      return save?.packs.standIn.sha256 === sha && story.played.some(p => p.scene === 'story/first-day/scene' && p.pack.sha256 === sha)
-        && story.played.some(p => p.scene.endsWith('/opening-1') && p.pack.sha256 === sha)
-        && story.run?.scene.endsWith('/opening-2') && story.run.pack.sha256 === sha
-    } finally { db.close() }
-  })()`)
-  if (!match) throw new Error('The loaded opening did not match the supplied story pack')
-  console.log('Pack: verified ' + expected.slice(0, 12) + ' on the first day and both opening parts')
-}
+if (three && (record || process.argv.includes('--tell'))) throw new Error('Use --three with --packs alone')
 let firstFight = true
 const tell = process.argv.includes('--tell') ? console.log : undefined, only = three || process.argv.includes('--minutes') ? 'minutes' : undefined
 
@@ -139,10 +116,7 @@ const STEPS = {
     firstFight = false
     const taught = new Set()
     let learned
-    if (opening) {
-      console.log('Fight opens at minute ' + page.minutes())
-      if (packs) await checkSource(page)
-    }
+    if (opening) console.log('Fight opens at minute ' + page.minutes())
     const { end, turns, broke, spent } = await fight(page, how, async (turn, now) => {
       if (how !== 'well') return
       if (turn > 1) await picture(`turn-${turn}`)
@@ -213,10 +187,10 @@ else {
   }
   if (process.argv.includes('--week') || process.argv.includes('--wedding')) process.exit(0)
   // The door checks need the moving camera and marks. CI uses Chrome's software renderer.
-  for (let run = 1; run <= (three ? 3 : 1); run++) {
-    if (three) console.log('Fresh save ' + run + '/3')
+  let run = 0
+  for await (const played of playRuns({ dist, record, packs, tell, only, threeD: true, notYet: NOT_YET, ...STEPS }, three)) {
+    if (three) console.log('Fresh save ' + (++run) + '/3')
     firstFight = true
-    const played = await checkPlaythrough({ dist, record, packs, tell, only, threeD: true, notYet: NOT_YET, ...STEPS })
     console.log(sayPlayed(played).join('\n'))
     if (played.faults.length) {
       process.exitCode = 1

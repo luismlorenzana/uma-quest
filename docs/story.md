@@ -29,6 +29,8 @@ appeared. The word check reads the local labels. The phone follows the teaching 
 
 Build a fresh pack with `pnpm pack:build quest --out <folder>` in uma-platform. Use an ignored local folder.
 Run `pnpm --filter web play --three --packs <folder>` for three consecutive fresh saves. Check the saved pack hash
+Use the golden pack built outside every repo. Each save, both completed scenes and the active opening must match
+the supplied digest at the first fight. Keep the three verified digests and the four times per run.
 against the built release on every run. Offline runs check the controls only.
 At 200 words a minute, the clock counts new words plus each press and decision or the actual wait for a screen,
 whichever takes longer. The full build also plays a loss, closes the game and checks the save again.
