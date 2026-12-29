@@ -57,9 +57,10 @@ export default function Week() {
       </section>}
       {married.length > 0 && <section><h3>At home</h3>
         {married.map(id => {
-          const entry = journal.findIndex(p => p.heroine === id && p.earned.includes('ending'))
+          const entry = journal.findIndex(p => p.heroine === id && p.scene === `heroine/${id}/ending` && p.earned.includes('ending'))
           return <div key={id} data-home={id}>
             <button type="button" onClick={() => go('life/her/' + id)}>{names(id)} · Married</button>
+            {day.cast[id]?.endingAfter && !day.milestones?.includes(day.cast[id]!.endingAfter!) && <span role="status">Her ending waits for one event. Visits are open.</span>}
             {entry >= 0 && <button type="button" data-ending={id} onClick={() => go('journal/' + entry)}>Read again</button>}
           </div>
         })}

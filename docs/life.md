@@ -1,5 +1,9 @@
 # Uma Quest · the week
 
+## The shared calendar
+
+The Week reads the shared road for each partner separately. Her town's defence can hold her ending only if the accepted scene requires it. Her page and ordinary visits stay open. Shared Life checks the actual invitation separately from the activity. See `apps/web/src/relationship.test.ts` and the shared contracts in Platform.
+
 ## The short answer
 
 Pick a destination and company in the morning. Visit people on the way and in the streets. Keep the evening free for
