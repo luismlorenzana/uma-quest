@@ -69,6 +69,9 @@ importers:
       '@luismlorenzana/uma-stand-in-art':
         specifier: 4.0.1
         version: 4.0.1
+      '@quest/rules':
+        specifier: workspace:*
+        version: link:../../packages/rules
       dexie:
         specifier: ^4.4.7
         version: 4.4.7
@@ -1359,6 +1362,13 @@ packages:
       dexie: ^4.4.6
       react: ^19.3.0
       react-router: ^7.18.3
+    peerDependenciesMeta:
+      dexie:
+        optional: true
+      react:
+        optional: true
+      react-router:
+        optional: true
 
   '@luismlorenzana/uma-kit@2.0.0':
     resolution: {integrity: sha512-u4xeT3LYiyhQBTXvVe/aUmSbWINETQxwHUVWAJqAbTc6YcDdUkcyTwnoE8o0IOflgAAYTkDj8CWl40DqJS7VlQ==, tarball: https://npm.pkg.github.com/download/@luismlorenzana/uma-kit/2.0.0/e8cb63dfc8f4cea804ff68cefde848d7fa2bf6d9}
@@ -5217,6 +5227,7 @@ snapshots:
       '@fontsource-variable/fraunces': 5.3.2
       '@fontsource-variable/nunito': 5.3.1
       '@fontsource/chakra-petch': 5.3.1
+    optionalDependencies:
       dexie: 4.4.7
       react: 19.3.1
       react-router: 7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
