@@ -6,7 +6,7 @@ import { useGame } from '@luismlorenzana/uma-engine/react'
 import { plainName } from '@luismlorenzana/uma-life'
 import { districtId, kingdomOf, realmOf, REALM_ORDER, type Realm, type RealmFive, type RealmSeat, type RpgState } from '@quest/rules/battle'
 import { partiesOf } from '../chapters/routes'
-import { lawText, readLaws, type Law } from '../road/laws'
+import { LAW_WORDS, lawText, readLaws, type Law } from '../road/laws'
 import './world.css'
 
 export const REALM_WORDS = {
@@ -43,7 +43,7 @@ export const seatLine = (seat: RealmSeat, law: string | undefined): string => {
   const w = REALM_WORDS
   if (seat.is === 'waiting') return seat.five === null ? w.nobody : w.waiting
   if (seat.is === 'road') return w.beats[seat.beat]
-  return [w.crowned + (seat.siege === 'let-go' ? ` (${w.letGo})` : ''), law, w.defence[seat.defence]].filter(Boolean).join(' · ')
+  return [w.crowned + (seat.siege === 'let-go' ? ` (${w.letGo})` : ''), law, seat.kind && LAW_WORDS[seat.kind].name, w.defence[seat.defence]].filter(Boolean).join(' · ')
 }
 
 /** One kingdom's ten districts, with tabs for the five kingdoms. */

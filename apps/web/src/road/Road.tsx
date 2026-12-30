@@ -8,10 +8,11 @@ import type { Party, StoryState } from '@luismlorenzana/uma-engine'
 import { MAPS, type LifeState } from '@luismlorenzana/uma-life'
 import { drawnKit, PlaceView, type PlaceDesign, type PlaceDoor, type PlaceStage, type PlaceViewPerson } from '@luismlorenzana/uma-stage/place'
 import {
-  ACTIONS, beaten, cracksIn, healthOf, KINGDOMS, kingdomOf, kingdomOfTrip, ROADS, openingOf, partsOf, patchUp, peopleOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wayOnFrom,
-  type HeroineId, type How, type PersonId, type RoadFight, type RpgCommand, type RpgState, type Telling as TellingId, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
+  ACTIONS, beaten, cracksIn, healthOf, KINGDOMS, kingdomOf, kingdomOfTrip, lawKindOf, lawsInForce, lawsOffered, realmOf, seatOf, ROADS, openingOf, partsOf, patchUp, peopleOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wayOnFrom,
+  type HeroineId, type How, type PersonId, type RealmFive, type RoadFight, type RpgCommand, type RpgState, type Telling as TellingId, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
 } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
+import { partiesOf } from '../chapters/routes'
 import { Fought } from '../battle/StoryBattle'
 import { standingIn, type Standing } from './cast'
 import { figureOf } from './figures'
@@ -22,7 +23,7 @@ import { Crowning } from './Crowning'
 import { Growing } from './Growing'
 import { Shop } from './Shop'
 import { GROWING } from './words-growing'
-import { lawsFor, lawText, readLaws, type Law } from './laws'
+import { LAW_WORDS, lawsFor, lawText, readLaws, type Law } from './laws'
 import { Acted, Paper, Telling, Townswoman } from './Panels'
 import { SiegeScreen, ThroneRoom } from './Siege'
 import { CASTLE, CROWNING, DEFENDED, HOME_WORDS } from './words-siege'
@@ -84,9 +85,12 @@ export default function Road() {
   const story = state<StoryState>('story'), rpg = state<RpgState>('rpg')
   const [fives, setFives] = useState<Party[] | null>(null), [chosen, choose] = useState<string | null>(null), [line, setLine] = useState('')
   const entry = useRef<Entry | null>(null), said = useRef(new Set<string>())
-  const [laws, setLaws] = useState<Law[]>([]), [roadLines, setRoadLines] = useState<RoadLines>({})
+  const [laws, setLaws] = useState<Law[]>([]), [roadLines, setRoadLines] = useState<RoadLines>({}), [allFives, setAllFives] = useState<RealmFive[] | undefined>()
   useEffect(() => { let live = true; void fivesReady(library, story).then((f) => { if (live) setFives(f) }); return () => { live = false } }, [library, story])
-  useEffect(() => { void readLaws(library).then(setLaws); void readRoadLines(library).then(setRoadLines) }, [library])
+  useEffect(() => {
+    void readLaws(library).then(setLaws); void readRoadLines(library).then(setRoadLines)
+    void partiesOf(library).then((p) => { if (p.length) setAllFives(p.map((five) => ({ number: five.number, kingdom: kingdomOf(five.home) }))) }).catch(() => {})
+  }, [library])
   const begun = Object.keys(rpg?.trips ?? {})
   // Whoever's building the game can try any kingdom's road with the stand-ins: `?dev=1&kingdom=northmarch`.
   const asked = dev ? KINGDOMS.find((k) => new RegExp(`[?&]kingdom=${k}\\b`).test(location.search)) : undefined, trial = asked ? `${TRIAL}/${asked}` : TRIAL
@@ -149,10 +153,14 @@ export default function Road() {
       onFace={() => { const order: RpgCommand = { type: 'rpg/road-fight', road: trip.id, fight: 'lieutenant', opening: 'face' }, reply = send(order); if (!reply.ok) setLine(reply.reason) }} />
   }
   if (trip.beat === 'crowning') {
-    return <Crowning party={trip.road.party} sheets={trip.road.sheets} laws={lawsFor(laws, trip.id)} name={name} onCrown={(law) => { entry.current = { place: 'town' }; said.current.add('town'); tell({ do: 'crown', law }); setLine(`${CROWNING.done} · ${lawText(laws, law) ?? ''}`) }} />
+    // Its seat deals two kinds of Law, never one already in force in the kingdom while there are two left (docs/realm.md).
+    const seat = seatOf(realmOf(rpg?.trips ?? {}, allFives), Number(/party\/(\d+)$/.exec(trip.id)?.[1]) || 1)?.seat ?? 1
+    const offered = lawsFor(laws, lawsOffered(seat, lawsInForce(rpg?.trips ?? {}, kingdomOfTrip(trip))))
+    return <Crowning party={trip.road.party} sheets={trip.road.sheets} laws={offered} name={name} onCrown={(law) => { entry.current = { place: 'town' }; said.current.add('town'); tell({ do: 'crown', law: law.id, ...(law.does && { kind: law.does }) }); setLine(`${CROWNING.done} · ${law.text}`) }} />
   }
   entry.current ??= entryOf(trip)
-  return <Walking key={trip.id} trip={trip} entry={entry.current} onEntry={(e) => { entry.current = e }} line={line} setLine={setLine} said={said.current} law={lawText(laws, trip.law)} roadLines={roadLines} />
+  const kind = lawKindOf(trip), lawLine = lawText(laws, trip.law) && [lawText(laws, trip.law), kind && `${LAW_WORDS[kind].name}: ${LAW_WORDS[kind].does}`].filter(Boolean).join(' · ')
+  return <Walking key={trip.id} trip={trip} entry={entry.current} onEntry={(e) => { entry.current = e }} line={line} setLine={setLine} said={said.current} law={lawLine || undefined} roadLines={roadLines} />
 }
 
 const fightWon = (f: TripFight, below: BelowWords): string => (f === 'bout' ? '' : f === 'bridge' ? CASTLE.bridge.won : f === 'lieutenant' ? CASTLE.throne.won : f === 'defend' ? DEFENDED.held : f === 'winback' ? DEFENDED.wonBack : f in WON ? WON[f as RoadFight] : below.won[f as keyof BelowWords['won']])
@@ -411,7 +419,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
       )}
       {shown?.on === 'growing' && rpg && (
         <Growing party={party} sheets={sheets} rpg={rpg} name={name} {...(shown.teacher && { teacher: true })}
-          onLearn={(her, way, skill) => { const reply = order({ type: 'rpg/learn', her, way, skill, ...(shown.teacher && { at: trip.id }) }); if (!reply.ok) setLine(reply.reason) }}
+          onLearn={(her, way, skill) => { const reply = order({ type: 'rpg/learn', her, way, skill, road: trip.id, ...(shown.teacher && { at: trip.id }) }); if (!reply.ok) setLine(reply.reason) }}
           onWear={(her, way, habits) => { const reply = order({ type: 'rpg/wear', her, way, habits }); if (!reply.ok) setLine(reply.reason) }}
           onCharms={(her, charms) => { const reply = order({ type: 'rpg/charms', her, charms }); if (!reply.ok) setLine(reply.reason) }}
           onClose={() => show({ on: shown.from })} />
