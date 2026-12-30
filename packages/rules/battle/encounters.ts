@@ -2,6 +2,8 @@
 // brought: `road.five+behind+pie`.
 import type { BattleOrder } from './contracts'
 import { isArm, leadKind, otherKind, type Kind } from './kinds'
+import { hooksTaught, type Lesson } from './lessons'
+import type { Trick } from './roads'
 import { VOW_COST } from './numbers'
 import { foeSheetOf, slotOf, type Power } from './powers'
 import type { Foe, Heroine, Move, QuestOrder } from './types'
@@ -17,9 +19,13 @@ export interface Encounter {
   opening: Opening
   /** There's beer all over it: everybody standing in it is Soaked again each round. `foes` is only their end of the room. */
   floor: 'dry' | 'foes' | 'everybody'
+  /** What's on the floor, in this dungeon (docs/road.md, "The dungeon"): beer, rum, heat, the dark or spores. */
+  trick: Trick
   /** Clauses a clerk has ready before you get there. */
   clauses: number
-  foes(party: readonly Heroine[], order: Pick<QuestOrder, 'foes'>): Foe[]
+  /** The one new idea it teaches (QR33), if it's one of the lessons. A road puts it where it belongs in the order. */
+  lesson?: Lesson
+  foes(party: readonly Heroine[], order: Pick<QuestOrder, 'foes' | 'taught'>): Foe[]
 }
 
 /** The orc with the pub's door. She's sized to the Heroine in front of her, whoever that is: `toughness` counts that
@@ -40,7 +46,7 @@ export const CELLAR = {
   shift: { toughness: 11, shield: 3, atk: 255 },
   nap: { toughness: 19, shield: 4, atk: 280 },
   /** The cellarmen on the second floor, up to their knees in it. */
-  wade: { toughness: 13, shield: 3, atk: 255 },
+  wade: { toughness: 15, shield: 3, atk: 270 },
   eel: { toughness: 21, shield: 5, atk: 225, /** The eel, on anyone Soaked. */ power: 1.1, mates: { toughness: 13, shield: 3 } },
 } as const
 
@@ -119,10 +125,11 @@ const shift = (party: readonly Heroine[]): Foe[] => {
 }
 /** Two of them, asleep on a chest. */
 const nap = (party: readonly Heroine[]): Foe[] => { const arm = armsOf(party); return [tollHand('cooper', 'sergeant', party, CELLAR.nap, [arm(1), arm(3)], 38), tollHand('hand-2', 'hand', party, CELLAR.nap, [arm(2), arm(4)], 42)] }
-/** Three cellarmen in the flood. Whoever wades in after them is standing in it too. */
+/** Two cellarmen in the flood, and a junior clerk from the brewery's office with one clause: the first power's hook, small. Whoever
+ * wades in after them is standing in it too. */
 const wade = (party: readonly Heroine[]): Foe[] => {
   const arm = armsOf(party)
-  return [tollHand('hand-1', 'hand', party, CELLAR.wade, [arm(1), arm(3)], 45), tollHand('cooper', 'sergeant', party, CELLAR.wade, [arm(0), arm(2), arm(4)], 41), tollHand('hand-3', 'hand', party, CELLAR.wade, [arm(4), arm(1)], 48)]
+  return [tollHand('hand-1', 'hand', party, CELLAR.wade, [arm(1), arm(3)], 45), tollHand('cooper', 'sergeant', party, CELLAR.wade, [arm(0), arm(2), arm(4)], 41), { ...tollHand('clerk', 'clerk', party, CELLAR.wade, [arm(4), arm(1)], 48), power: 'covenant' }]
 }
 /** The brewer, her eel, and two who've learned to stand well back. */
 const eel = (party: readonly Heroine[]): Foe[] => {
@@ -180,7 +187,7 @@ const WITH_CROWN: Encounter['allows'] = [...LESSONS, 'crown']
 const EVERYTHING: Encounter['allows'] = [...WITH_CROWN, 'flourish', 'strike', 'party-crown']
 
 const HOOKED: Encounter['allows'] = [...EVERYTHING, 'sign', 'lunch']
-type Entry = Omit<Encounter, 'opening' | 'floor' | 'clauses'> & { clauses?: number }
+type Entry = Omit<Encounter, 'opening' | 'floor' | 'trick' | 'clauses'> & { clauses?: number }
 /** The other four streets: the outer power's own, with her own silly shield, on the orc's rules. */
 const street = (id: string, power: Power): [string, Entry][] => [[id, 2], [`${id}.again`, 1]].map(([at, crownAt]) => [at as string, { allows: ['attack'], crownAt: crownAt as number, weight: 'fight', foes: (p) => [{ ...bruiser(p[0]!), power }] }])
 
@@ -199,24 +206,40 @@ const ENCOUNTERS: Readonly<Record<string, Entry>> = {
   'town.bout': { allows: LESSONS, crownAt: 1, weight: 'fight', foes: bout },
   'cellar.shift': { allows: WITH_CROWN, crownAt: 1, weight: 'fight', foes: shift },
   'cellar.nap': { allows: WITH_CROWN, crownAt: 1, weight: 'fight', foes: nap },
-  'cellar.wade': { allows: WITH_CROWN, crownAt: 1, weight: 'fight', foes: wade },
+  'cellar.wade': { allows: [...WITH_CROWN, 'sign'], crownAt: 1, weight: 'fight', foes: wade, clauses: 1 },
   'cellar.eel': { allows: WITH_CROWN, crownAt: 1, weight: 'hard', foes: eel },
   'yard.three': { allows: EVERYTHING, crownAt: 1, weight: 'fight', foes: yard(3, YARD.three) },
   'yard.eight': { allows: EVERYTHING, crownAt: 1, weight: 'fight', foes: yard(8, YARD.eight) },
   'yard.champion': { allows: EVERYTHING, crownAt: 1, weight: 'boss', foes: champion },
 }
+/** Each dungeon's tags: on their end of the room, and on everybody's. */
+export const TRICK_TAGS: Readonly<Record<Trick, readonly [foes: string, everybody: string]>> = {
+  water: ['wet', 'flooded'], rum: ['rum', 'rum-all'], heat: ['hot', 'hot-all'], dark: ['dark', 'dark-all'], spores: ['drowsy', 'drowsy-all'],
+}
+const FLOOR_TAGS: Readonly<Record<string, readonly [Trick, 'foes' | 'everybody']>> = Object.fromEntries(
+  (Object.entries(TRICK_TAGS) as [Trick, readonly [string, string]][]).flatMap(([trick, [foes, all]]) => [[foes, [trick, 'foes']], [all, [trick, 'everybody']]]))
+/** The one new idea each teaching fight brings, in the definition's order ("One new idea a fight"). */
+function lessonOf(id: string): Lesson | undefined {
+  if (id.startsWith('first.')) return 'street'
+  if (id.startsWith('boss.')) return 'all'
+  return ({ 'road.two': 'road', 'road.five': 'five', 'cellar.shift': 'crown', 'cellar.wade': 'hook' } as const satisfies Record<string, Lesson>)[id as 'road.two']
+}
 export function encounterOf(order: Pick<BattleOrder, 'encounter'>): Encounter {
   const [id = '', ...tags] = order.encounter.split('+')
   const found = Object.hasOwn(ENCOUNTERS, id) ? ENCOUNTERS[id] : undefined
   if (!found) throw new RangeError(`No encounter ${order.encounter}`)
-  const opening = tags.includes('behind') ? 'behind' : tags.includes('caught') ? 'caught' : 'face'
+  const opening = tags.includes('behind') ? 'behind' : tags.includes('caught') ? 'caught' : 'face', lesson = lessonOf(id)
+  // A floor tag is its trick's: `wet` only their end of the room, `flooded` (or `rum-all`, `hot-all`…) everybody.
+  const floorTag = tags.map((t) => FLOOR_TAGS[t]).find(Boolean)
   return {
-    clauses: 0, ...found, opening, floor: tags.includes('flooded') ? 'everybody' : tags.includes('wet') ? 'foes' : 'dry',
+    clauses: 0, ...found, opening, floor: floorTag?.[1] ?? 'dry', trick: floorTag?.[0] ?? 'water', ...(lesson && { lesson }),
     foes: (party, o) => found.foes(party, o).map((f) => ({
       ...f,
       // From behind, each has a point less for the first round.
       shield: opening === 'behind' ? Math.max(1, f.shield - 1) : f.shield,
       eating: tags.includes('pie') && f.id === 'hand-2' ? ROAD.pie : 0,
+      // Before a hook's been taught, nobody dances, hides, leads a chase or wears a borrowed face (QR33).
+      ...(!hooksTaught(o.taught) && { partner: null, hidden: false, leader: false, fake: false }),
     })),
   }
 }

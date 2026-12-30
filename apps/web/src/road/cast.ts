@@ -1,6 +1,6 @@
 // docs/road.md. Who's standing where on the road, as the trip has it now: the foes nobody's settled, the townsfolk, and the
 // things you can touch. Everything here is read from the trip; nothing's decided twice.
-import { PERSON_IDS, settled, talks, THE_ROAD, type Foe, type Power, type PersonId, type RoadFight, type Trip, type TripFight } from '@quest/rules/battle'
+import { kingdomOfTrip, PERSON_IDS, ROADS, settled, talks, THE_ROAD, type Foe, type Power, type PersonId, type RoadFight, type Trip, type TripFight } from '@quest/rules/battle'
 import { floorOf } from './places'
 
 export type Thing = 'pie' | 'chest' | 'fire' | 'inn' | 'well' | 'hatch' | 'ladder' | 'tap' | 'plug' | 'kettle' | 'gate' | 'law'
@@ -10,7 +10,7 @@ export type Who =
   | { kind: 'thing'; thing: Thing }
 export interface Standing { id: string; spot: string; who: Who; quiet?: boolean }
 
-/** How each group looks from the road, and what it's doing. */
+/** How each group looks from the road, and what it's doing. The road's two power groups are its kingdom's (`groupOf`). */
 const GROUPS: Readonly<Record<TripFight, { look: Foe['look']; power: Power; asleep: boolean; watchful: boolean }>> = {
   toll: { look: 'sergeant', power: 'horde', asleep: true, watchful: false },
   talker: { look: 'darer', power: 'horde', asleep: false, watchful: false },
@@ -21,10 +21,18 @@ const GROUPS: Readonly<Record<TripFight, { look: Foe['look']; power: Power; asle
   wade: { look: 'sergeant', power: 'horde', asleep: false, watchful: true },
   eel: { look: 'brewer', power: 'horde', asleep: false, watchful: false },
 }
-const foe = (fight: TripFight, spot: string = fight): Standing => ({ id: `foe:${fight}`, spot, who: { kind: 'foe', fight, ...GROUPS[fight] } })
+/** Who leads each power's line-up, as she's drawn. */
+const LEADS: Readonly<Record<Power, Foe['look']>> = {
+  horde: 'darer', covenant: 'clerk', ember: 'dragon', velvet: 'dancer', fang: 'leader', thorn: 'gardener', umbral: 'shade', rime: 'bride', dominion: 'singer', tails: 'face',
+}
+function groupOf(trip: Trip, fight: TripFight) {
+  const def = ROADS[kingdomOfTrip(trip)], power = fight === 'talker' ? def.outer : fight === 'cards' ? def.inner : null
+  return power ? { ...GROUPS[fight], power, look: LEADS[power] } : GROUPS[fight]
+}
 const thing = (what: Thing, spot: string = what): Standing => ({ id: `thing:${what}`, spot, who: { kind: 'thing', thing: what } })
 
 export function standingIn(trip: Trip, place: string): Standing[] {
+  const foe = (fight: TripFight, spot: string = fight): Standing => ({ id: `foe:${fight}`, spot, who: { kind: 'foe', fight, ...groupOf(trip, fight) } })
   const { road, below } = trip, onRoad = (f: RoadFight) => (settled(road, f) ? [] : [foe(f)])
   switch (place) {
     case 'road-1': return [...(road.pie === 'there' ? [thing('pie')] : []), ...onRoad('toll')]

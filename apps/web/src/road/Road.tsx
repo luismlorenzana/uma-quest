@@ -8,8 +8,8 @@ import type { Party, StoryState } from '@luismlorenzana/uma-engine'
 import { MAPS, type LifeState } from '@luismlorenzana/uma-life'
 import { drawnKit, PlaceView, type PlaceDesign, type PlaceDoor, type PlaceStage, type PlaceViewPerson } from '@luismlorenzana/uma-stage/place'
 import {
-  ACTIONS, CRACKS, GOODS, healthOf, openingOf, patchUp, PEOPLE, priceOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wayOnFrom,
-  type HeroineId, type How, type PersonId, type RoadFight, type RpgCommand, type RpgState, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
+  ACTIONS, cracksIn, GOODS, healthOf, KINGDOMS, kingdomOf, kingdomOfTrip, ROADS, openingOf, patchUp, peopleOf, priceOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wayOnFrom,
+  type HeroineId, type How, type PersonId, type RoadFight, type RpgCommand, type RpgState, type Telling as TellingId, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
 } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
 import { Fought } from '../battle/StoryBattle'
@@ -20,13 +20,13 @@ import { fivesReady, roadOf, sheetsOf } from './fives'
 import { readRoadLines, readTownLines, roadLine, townLinesFor, type RoadLines, type TownLines } from './lines'
 import { Crowning } from './Crowning'
 import { lawsFor, lawText, readLaws, type Law } from './laws'
-import { Acted, Paper, Townswoman } from './Panels'
+import { Acted, Paper, Telling, Townswoman } from './Panels'
 import { SiegeScreen } from './Siege'
 import { CROWNING } from './words-siege'
 import { floorOf, roadPlaces } from './places'
-import { ARRIVING_BELOW, CELLAR_CHEST, DOWN_AGAIN, FINE, GATE, KETTLE, LADDER, LAW, NAPPING, patched, PLUG, SPENT, TAPPED, WON_BELOW } from './words-cellar'
+import { BELOW, CELLAR_CHEST, DOWN_AGAIN, FINE, GATE, LADDER, LAW, NAPPING, patched, SPENT, type BelowWords } from './words-cellar'
 import { ARRIVING, CHEST, FIRE, NOTICED, PIE, TALKER, WON, type ByWay } from './words-road'
-import { ARRIVING_TOWN, CELLAR_SHUT, CRACK, DUG, FOLK, got, HANDED, INN, SCANDAL, SHOP, TALK } from './words-town'
+import { ARRIVING_TOWN, CELLAR_SHUT, crackSaid, DUG, folkOf, got, handedOf, INN, SCANDAL, SHOP, TALK } from './words-town'
 
 const HUB = MAPS.quest.areas[0]!.id
 const kits = () => drawnKit('kingdom')
@@ -71,22 +71,27 @@ export default function Road() {
   useEffect(() => { let live = true; void fivesReady(library, story).then((f) => { if (live) setFives(f) }); return () => { live = false } }, [library, story])
   useEffect(() => { void readLaws(library).then(setLaws); void readRoadLines(library).then(setRoadLines) }, [library])
   const begun = Object.keys(rpg?.trips ?? {})
+  // Whoever's building the game can try any kingdom's road with the stand-ins: `?dev=1&kingdom=northmarch`.
+  const asked = dev ? KINGDOMS.find((k) => new RegExp(`[?&]kingdom=${k}\\b`).test(location.search)) : undefined, trial = asked ? `${TRIAL}/${asked}` : TRIAL
   // One road to go on: straight on to it.
   useEffect(() => {
     if (chosen || !fives) return
-    const ready = fives.map(roadOf), only = ready.length === 1 ? ready[0] : begun.length === 1 && !ready.length && begun[0] === TRIAL ? TRIAL : null
+    const jump = /[?&]jump=gate\b/.test(location.search)
+    const ready = fives.map(roadOf), only = ready.length === 1 ? ready[0] : !ready.length && (asked || jump || begun.includes(trial)) ? trial : null
     if (only && (ready.length === 1 || dev)) void setOut(only)
   }, [fives]) // eslint-disable-line react-hooks/exhaustive-deps -- once, when it's known who's ready
 
   async function setOut(road: string) {
     if (!rpg?.trips?.[road]) {
-      const party = road === TRIAL ? STAND_INS.map((s) => s.id) : fives?.find((f) => roadOf(f) === road)?.members ?? []
-      const command: RpgCommand = { type: 'rpg/set-out', road, party, sheets: await sheetsOf(library, party) }, reply = send(command)
+      const five = fives?.find((f) => roadOf(f) === road), party = road === trial ? STAND_INS.map((s) => s.id) : five?.members ?? []
+      // A five takes its own kingdom's road, by its home in the pack.
+      const kingdom = road === trial ? asked ?? 'aldenmark' : kingdomOf(five?.home)
+      const command: RpgCommand = { type: 'rpg/set-out', road, party, sheets: await sheetsOf(library, party), kingdom }, reply = send(command)
       if (!reply.ok) return setLine(reply.reason)
     }
     entry.current = null
     // Whoever's building the game can go straight to the gate, before anything on the road opens.
-    if (road === TRIAL && dev && /[?&]jump=gate\b/.test(location.search)) {
+    if (road === trial && dev && /[?&]jump=gate\b/.test(location.search)) {
       if (rpg?.fight) send({ type: 'rpg/leave' })
       for (const command of TO_THE_GATE) { const order: RpgCommand = { type: 'rpg/trip', road, command }; send(order) }
       entry.current = { place: 'gate' }
@@ -100,7 +105,7 @@ export default function Road() {
   // (`look:`, for whoever's building the game) doesn't count.
   if (running && !tripFightOf(running.word) && !running.word.startsWith('look:')) return <div className="ue-center qr-empty"><p>A fight’s waiting in the story. Finish it first.</p><button type="button" className="ue-button" data-main onClick={() => go('home')}>Back</button></div>
   if (!trip) {
-    const roads = [...fives.map((f) => ({ id: roadOf(f), who: f.members })), ...(dev && !fives.length ? [{ id: TRIAL, who: STAND_INS.map((s) => s.id) }] : [])]
+    const roads = [...fives.map((f) => ({ id: roadOf(f), who: f.members })), ...(dev && !fives.length ? [{ id: trial, who: STAND_INS.map((s) => s.id) }] : [])]
     return (
       <section className="qr-choose">
         <header><button type="button" className="ue-button" onClick={() => go('home')}>Back</button><h2>The road</h2></header>
@@ -113,7 +118,7 @@ export default function Road() {
   const fight = running && tripFightOf(running.word)
   if (running && fight?.id === trip.id) {
     return <Fought key={running.word} word={running.word} encounter={running.order.encounter} party={running.order.party}
-      onDone={(report) => { if (report.won) setLine((fight.fight === 'talker' && roadLine(roadLines, 'road/talker/beaten', trip.road.seed)) || fightWon(fight.fight)) }} onLater={() => go('home')} />
+      onDone={(report) => { if (report.won) setLine((fight.fight === 'talker' && roadLine(roadLines, 'road/talker/beaten', trip.road.seed)) || fightWon(fight.fight, BELOW[ROADS[kingdomOfTrip(trip)].trick])) }} onLater={() => go('home')}/>
   }
   const tell = (command: TripCommand) => { const order: RpgCommand = { type: 'rpg/trip', road: trip.id, command }, reply = send(order); if (!reply.ok) setLine(reply.reason) }
   const name = (id: HeroineId) => person(id)?.short ?? person(id)?.name ?? nameOfStandIn(id)
@@ -127,7 +132,7 @@ export default function Road() {
   return <Walking key={trip.id} trip={trip} entry={entry.current} onEntry={(e) => { entry.current = e }} line={line} setLine={setLine} said={said.current} law={lawText(laws, trip.law)} roadLines={roadLines} />
 }
 
-const fightWon = (f: TripFight): string => (f === 'bout' ? '' : f in WON ? WON[f as RoadFight] : WON_BELOW[f as keyof typeof WON_BELOW])
+const fightWon = (f: TripFight, below: BelowWords): string => (f === 'bout' ? '' : f in WON ? WON[f as RoadFight] : below.won[f as keyof BelowWords['won']])
 const nameOfStandIn = (id: string) => { const s = STAND_INS.find((x) => x.id === id); return s ? `The ${s.way.charAt(0).toUpperCase()}${s.way.slice(1)}` : 'She' }
 
 type Shown =
@@ -138,12 +143,13 @@ interface Act { lines: readonly string[]; ticket?: string | null; bad?: boolean;
 function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: { trip: Trip; entry: Entry; onEntry: (e: Entry) => void; line: string; setLine: (s: string) => void; said: Set<string>; law: string | undefined; roadLines: RoadLines }) {
   const { send, go, settings, person, library, art, files, state } = useGame()
   const day = state<LifeState>('life')!
-  const designs = useMemo(() => roadPlaces(HUB), [])
+  const telling = state<RpgState>('rpg')?.telling ?? 'as-it-happened', tellIt = (t: TellingId) => { const order: RpgCommand = { type: 'rpg/telling', telling: t }; send(order) }
+  const designs = useMemo(() => roadPlaces(HUB, kingdomOfTrip(trip)), [trip.road.kingdom]) // eslint-disable-line react-hooks/exhaustive-deps -- a road's kingdom never changes
   const [here, setHere] = useState<Entry>(entry), [shown, show] = useState<Shown | null>(null), [act, setAct] = useState<Act | null>(null)
   const [townLines, setTownLines] = useState<TownLines>({})
   const stage = useRef<PlaceStage | null>(null), caught = useRef(false)
   const design = designs.find((d) => d.id === here.place)!, party = trip.road.party, sheets = trip.road.sheets
-  const town = trip.below?.town, cellar = trip.below?.cellar, floor = floorOf(here.place)
+  const town = trip.below?.town, cellar = trip.below?.cellar, floor = floorOf(here.place), kingdom = kingdomOfTrip(trip), folk = folkOf(kingdom), below = BELOW[ROADS[kingdom].trick]
   const name = (id: HeroineId) => person(id)?.short ?? person(id)?.name ?? nameOfStandIn(id)
   const wayOf = (id: HeroineId): Way => sheetOf(id, sheets).way, mannerOf = (id: HeroineId) => sheetOf(id, sheets).manner
   /** The pack's road line for this, the same one every time, or the game's own. */
@@ -160,7 +166,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
   useEffect(() => {
     if (said.has(here.place)) return
     said.add(here.place)
-    const by: ByWay | undefined = ARRIVING[here.place] ?? (here.place === 'town' ? ARRIVING_TOWN : floor ? ARRIVING_BELOW[floor] : undefined)
+    const by: ByWay | undefined = ARRIVING[here.place] ?? (here.place === 'town' ? ARRIVING_TOWN : floor ? below.arriving?.[floor] : undefined)
     const who = party[said.size % party.length]!
     // On the road itself the pack's line comes first, by her Manner.
     const own = ARRIVING[here.place] ? roadLine(roadLines, `road/arrive/${mannerOf(who)}`, said.size) : undefined
@@ -199,9 +205,9 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
   }, [busy, standing, design]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function nameOf(s: Standing): string {
-    if (s.who.kind === 'person') return FOLK[s.who.person].name
-    if (s.who.kind === 'foe') return { toll: 'The toll gate', talker: 'An orc with an offer', cards: 'A card game', bout: 'The porter', shift: 'The day shift', nap: 'Two asleep on a chest', wade: 'The cellarmen', eel: 'The brewer, and Gerald' }[s.who.fight]
-    return { pie: 'A pie', chest: 'A chest', fire: 'The campfire', inn: 'The inn', well: 'The well', hatch: 'The cellar hatch', ladder: 'The ladder', tap: 'The tap', plug: 'The plug', kettle: 'The kettle', gate: 'The castle’s gate', law: LAW.name }[s.who.thing]
+    if (s.who.kind === 'person') return folk[s.who.person].name
+    if (s.who.kind === 'foe') return { toll: 'The toll gate', talker: 'An orc with an offer', cards: 'A card game', bout: 'The porter', shift: 'The day shift', nap: 'Two asleep on a chest', wade: 'The cellarmen', eel: below.boss }[s.who.fight]
+    return { pie: 'A pie', chest: 'A chest', fire: 'The campfire', inn: 'The inn', well: 'The well', hatch: 'The cellar hatch', ladder: 'The ladder', tap: below.tap.name, plug: below.plug.name, kettle: 'The kettle', gate: 'The castle’s gate', law: LAW.name }[s.who.thing]
   }
 
   function onTalk(id: string) {
@@ -215,7 +221,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
     }
     if (who.kind === 'person') {
       if (!town) return
-      if (town.errand && who.person === 'guard') { tell({ do: 'town', command: { do: 'hand-over' } }); return setAct({ lines: HANDED, ticket: got({ kind: 'crack', crack: 'mum' }) }) }
+      if (town.errand && who.person === 'guard') { tell({ do: 'town', command: { do: 'hand-over' } }); return setAct({ lines: handedOf(town.kingdom), ticket: got(peopleOf(town).mum.deals.summoner!.prize) }) }
       if (!town.met.includes(who.person)) tell({ do: 'town', command: { do: 'meet', who: who.person } })
       return show({ on: 'person', who: who.person })
     }
@@ -232,7 +238,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
         if (tell({ do: 'road', command: { do: 'open-chest' } })) setAct({ lines: [CHEST], ticket: '+40 gold' })
         return
       case 'law': return setLine(`${LAW.says} ${law ?? ''}`)
-      case 'tap': if (tell({ do: 'cellar', command: { do: 'turn-tap' } })) setLine(TAPPED); return
+      case 'tap': if (tell({ do: 'cellar', command: { do: 'turn-tap' } })) setLine(below.tap.done); return
       case 'well': if (tell({ do: 'town', command: { do: 'dig' } })) setAct({ lines: [DUG], ticket: `+${STASH_GOLD} gold` }); return
       case 'hatch':
         if (!town?.key) return setLine(CELLAR_SHUT)
@@ -259,12 +265,12 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
   /** Somebody in town tries, and it's acted out. */
   function attempt(who: PersonId, her: HeroineId, way: Way, how: How) {
     if (!town) return
-    const deal = PEOPLE[who].deals[way]!
+    const deal = peopleOf(town)[who].deals[way]!
     if (how === 'properly' && deal.properly === 'bout') { show(null); if (tell({ do: 'step-up', her })) fight('bout', 'face'); return }
     const c: TownCommand = { do: 'try', who, her, way, how }
     if (townRefusal(town, c)) return
     const after = townStep(town, c), worked = how === 'properly' || after.done.includes(townDeed(who, way)), errand = how === 'properly' && deal.properly === 'favour'
-    const words = FOLK[who].ways[way]!, own = (how === 'properly' ? words.properly : [...words.cheekily, worked ? words.works : words.fails]).filter(Boolean)
+    const words = folk[who].ways[way]!, own = (how === 'properly' ? words.properly : [...words.cheekily, worked ? words.works : words.fails]).filter(Boolean)
     const lines = (townLinesFor(townLines, who, ACTIONS[way], how === 'properly' ? 'proper' : worked ? 'cheeky' : 'refused') ?? own).map((l) => l.replaceAll('{her}', name(her)))
     const ticket = errand ? 'A hot pie, for the guard' : worked ? got(deal.prize) : after.scandal > town.scandal ? `Scandal +1 · ${SCANDAL[after.scandal]}` : null
     if (!tell({ do: 'town', command: c })) return
@@ -279,7 +285,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
     if (tell({ do: 'cellar', command: { do: 'patch-up' } })) setLine(patched(healer ? name(healer) : 'Somebody', done.mends, done.ate))
   }
 
-  const gold = town?.gold ?? trip.road.gold, title = { road: 'The road', town: 'The town', dungeon: `The brewery · floor ${floor ?? 1}`, gate: GATE.title }[beatHere]
+  const gold = town?.gold ?? trip.road.gold, title = { road: 'The road', town: 'The town', dungeon: `${below.place} · floor ${floor ?? 1}`, gate: GATE.title }[beatHere]
   const doorName = (d: PlaceDoor) => (d.to.place === HUB ? 'Home' : d.to.place === 'town' ? 'The town' : d.to.place === 'gate' ? 'Out' : /^cellar/.test(d.to.place) ? (d.id === 'up' ? 'Up' : 'Down') : here.place === 'town' ? 'The road' : d.id === 'back' ? 'Back' : 'On')
   return (
     <div className="qr" data-place={here.place}>
@@ -325,6 +331,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
       )}
       {shown?.on === 'fire' && (
         <Paper title={FIRE.title} text={FIRE.opens} says={party.map((id, i) => ({ who: name(id), text: told(`road/fire/${mannerOf(id)}`, i, FIRE.says[wayOf(id)]) }))} after={FIRE.closes}>
+          <Telling now={telling} onTell={tellIt} />
           <button type="button" className="ue-button" data-main onClick={() => { tell({ do: 'road', command: { do: 'sit-down' } }); show(null) }}>{FIRE.go}</button>
         </Paper>
       )}
@@ -337,7 +344,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
       )}
       {shown?.on === 'inn' && town && (
         <Paper title={INN.title} text={INN.text} onClose={() => show(null)}>
-          <ul className="qr-cracks">{CRACKS.map((c) => <li key={c}>{town.cracks.includes(c) ? <><b>{CRACK[c].name}</b> · {CRACK[c].does}</> : <i>{CRACK[c].heard}</i>}</li>)}</ul>
+          <ul className="qr-cracks">{cracksIn(kingdomOfTrip(trip)).map((c) => <li key={c}>{town.cracks.includes(c) ? <><b>{crackSaid(c).name}</b> · {crackSaid(c).does}</> : <i>{crackSaid(c).heard}</i>}</li>)}</ul>
           <button type="button" className="ue-button" disabled={!town.scandal || town.gold < roundPrice(town)} onClick={() => { if (tell({ do: 'town', command: { do: 'round' } })) { show(null); setAct({ lines: [INN.rounded] }) } }}>{INN.round} · {roundPrice(town)} gold</button>
           {town.scandal >= 3 && <button type="button" className="ue-button" onClick={() => { if (tell({ do: 'town', command: { do: 'wash-up' } })) { show(null); setAct({ lines: [INN.washed] }) } }}>{INN.wash}</button>}
           <p className="qr-note">{INN.sashes}</p>
@@ -348,14 +355,15 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
         </Paper>
       )}
       {shown?.on === 'plug' && (
-        <Paper title={PLUG.title} text={PLUG.text} says={party.map((id) => ({ who: name(id), text: PLUG.votes[wayOf(id)] }))}>
-          <button type="button" className="ue-button" onClick={() => { tell({ do: 'cellar', command: { do: 'pull-plug' } }); show(null); setLine(PLUG.pulled) }}>{PLUG.pull}</button>
-          <button type="button" className="ue-button" data-main onClick={() => { tell({ do: 'cellar', command: { do: 'leave-plug' } }); show(null); setLine(PLUG.left) }}>{PLUG.leave}</button>
+        <Paper title={below.plug.title} text={below.plug.text} says={party.map((id) => ({ who: name(id), text: below.plug.votes[wayOf(id)] }))}>
+          <button type="button" className="ue-button" onClick={() => { tell({ do: 'cellar', command: { do: 'pull-plug' } }); show(null); setLine(below.plug.pulled) }}>{below.plug.pull}</button>
+          <button type="button" className="ue-button" data-main onClick={() => { tell({ do: 'cellar', command: { do: 'leave-plug' } }); show(null); setLine(below.plug.left) }}>{below.plug.leave}</button>
         </Paper>
       )}
       {shown?.on === 'kettle' && (
-        <Paper title={KETTLE.title} text={KETTLE.opens} says={party.map((id) => ({ who: name(id), text: KETTLE.says[wayOf(id)] }))} after={KETTLE.closes}>
-          <button type="button" className="ue-button" data-main onClick={() => { tell({ do: 'cellar', command: { do: 'sit-down' } }); show(null) }}>{KETTLE.go}</button>
+        <Paper title={below.kettle.title} text={below.kettle.opens} says={party.map((id) => ({ who: name(id), text: below.kettle.says[wayOf(id)] }))} after={below.kettle.closes}>
+          <Telling now={telling} onTell={tellIt} />
+          <button type="button" className="ue-button" data-main onClick={() => { tell({ do: 'cellar', command: { do: 'sit-down' } }); show(null) }}>{below.kettle.go}</button>
         </Paper>
       )}
       {shown?.on === 'ladder' && (
@@ -367,7 +375,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
       {shown?.on === 'gate' && (
         <Paper title={GATE.title} text={GATE.text} onClose={() => show(null)}>
           <ul className="qr-cracks">{trip.below && trip.below.town.cracks.length + (trip.below.cellar.won.includes('eel') ? 1 : 0) > 0
-            ? [...CRACKS.filter((c) => trip.below!.town.cracks.includes(c)).map((c) => <li key={c}><b>{CRACK[c].name}</b> · {CRACK[c].does}</li>), ...(trip.below.cellar.won.includes('eel') ? [<li key="below"><b>The way in from below</b> · The brewery comes up under the throne</li>] : [])]
+            ? [...cracksIn(kingdomOfTrip(trip)).filter((c) => trip.below!.town.cracks.includes(c)).map((c) => <li key={c}><b>{crackSaid(c).name}</b> · {crackSaid(c).does}</li>), ...(trip.below.cellar.won.includes('eel') ? [<li key="below"><b>The way in from below</b> · The brewery comes up under the throne</li>] : [])]
             : <li>{GATE.none}</li>}</ul>
           {trip.beat === 'gate' && <button type="button" className="ue-button" data-main onClick={() => { show(null); tell({ do: 'besiege' }) }}>{GATE.siege}</button>}
           <button type="button" className="ue-button" onClick={() => go('home')}>{GATE.home}</button>

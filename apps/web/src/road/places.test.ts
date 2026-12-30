@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { DRAWN_PIECES, parsePlace, placeGrid, placesProblems, type PlaceDesign } from '@luismlorenzana/uma-stage/place'
 import { MAPS } from '@luismlorenzana/uma-life'
-import { startTrip, STAND_INS, tripStep, type Trip } from '@quest/rules/battle'
+import { KINGDOMS, startTrip, STAND_INS, tripStep, type Trip } from '@quest/rules/battle'
 import { stops } from '../world/places'
 import { withRoad } from '../world/Walk'
 import { standingIn } from './cast'
@@ -27,8 +27,8 @@ const door = (place: PlaceDesign, id: string) => place.doors.find((d) => d.id ==
 const trip = (): Trip => startTrip('party/1', STAND_INS.map((s) => s.id), 4)
 
 describe('the road’s places', () => {
-  it('parse, use only the kit’s pieces, and every door comes back, the hub’s way out included', () => {
-    for (const p of places) { expect(() => parsePlace(p), p.id).not.toThrow(); for (const prop of p.props) expect(DRAWN_PIECES, `${p.id} ${prop.piece}`).toContain(prop.piece) }
+  it('parse, use only the kit’s pieces, and every door comes back, the hub’s way out included, on every kingdom’s road', () => {
+    for (const k of KINGDOMS) for (const p of roadPlaces(HUB, k)) { expect(() => parsePlace(p), `${k} ${p.id}`).not.toThrow(); for (const prop of p.props) expect(DRAWN_PIECES, `${k} ${p.id} ${prop.piece}`).toContain(prop.piece) }
     const [street, ...rooms] = stops[0]!
     expect(placesProblems([...places, withRoad(street!), ...rooms])).toEqual([])
     expect(() => parsePlace(withRoad(street!))).not.toThrow()

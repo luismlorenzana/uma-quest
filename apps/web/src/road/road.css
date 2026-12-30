@@ -66,6 +66,10 @@
 .qk[data-breath] p { color: #e9dcff; }
 .qk .ue-button { min-height: 44px; }
 .qk-laws { display: flex; flex-wrap: wrap; justify-content: center; gap: .6em; max-width: 40em; }
+.qr-telling { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .35em; padding-top: .35em; border-top: 1px solid #c9a978; }
+.qr-telling b { flex: 1 1 100%; color: #7a2730; }
+.qr-telling .ue-button { display: grid; text-align: left; line-height: 1.2; }
+.qr-telling small { font-size: .78em; font-weight: 500; }
 .qr-choose, .qr-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7em; padding: 1em max(1em, var(--inset-right)) 1em max(1em, var(--inset-left)); text-align: center; }
 .qr-choose header { display: flex; align-items: center; gap: .8em; }
 .qr-choose h2 { margin: 0; font: 700 1.3em var(--ue-display); }

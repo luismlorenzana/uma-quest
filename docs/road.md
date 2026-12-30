@@ -24,11 +24,36 @@
 - **Every fight draws down Vow, once.** A fight costs 1, a hard one 2. Trying again is free.
 - **Nothing grinds.** One level for everybody, foes that stay settled once they are, and rest that costs nothing.
 
+## A road for each kingdom
+
+Every five takes its own kingdom's road (the canon's `games/quest/homes.md`), by its home in the pack. Each road has the same
+shape (three screens, a town of eight, a dungeon of three floors and a castle), and its own of everything that matters:
+
+| Kingdom | On the road | Its dungeon's trick | Its town's cracks |
+|---|---|---|---|
+| **Aldenmark** | The Iron Horde's talker, the Brass Covenant's card game | **Beer** on the floor: Soaked, and lightning jumps | Clause four (throne), the Toll Hammer (gate), the Champion's mum (yard) |
+| **Corvenna** | The Coral Dominion's talker, the Gilded Tails' card game | **Rum**: Tipsy, hitting harder and at random | The manifest (throne), the sea door (gate), shore leave (yard) |
+| **Sunreach** | The Ember Throne's talker, the Velvet Houses' card game | **Heat**: armour off, so every blow lands harder | The veil (throne), the water rights (gate), the late caravan (yard) |
+| **The Northmarch** | The Umbral Court's talker, the Rime Court's card game | **The dark**: they're hidden until a light hit finds them, and below they hide again | The old oath (throne), the thaw (gate), the mead barrels (yard) |
+| **Sylvane** | The Fang Thrones' talker, the Thorn Court's card game | **Spores**: whoever's in them sleeps until she's hit | The pact (throne), the bramble gap (gate), the herd (yard) |
+
+- **Between them the five roads field all ten powers,** each with its hook and its line-up (QR10). The toll gate is the same lesson
+  on every road.
+- **Each town is the first town's eight, arranged its own way:** the same Ways for the same people, and who goes for whom turned a
+  step further each kingdom along, so the odds differ. Its three cracks are its own, and the clerk, the smith and the pie lady hold
+  them to different parts of the castle.
+- **Each dungeon teaches its trick on the first floor, twists it on the second and has its boss use it on the third.** The first
+  floor's switch puts the trick on their end of the room (in the dark, it lights the lamps); on the second, everybody's in it unless
+  you clear it; and the boss's big move hits whoever's in it hardest. Below the first floor the dark hides them again every other
+  round.
+- **The names of places and people are the pack's.** The game's own words stand in for the first town's people and lines, and plain
+  ones for the other four, until the story writes them.
+
 ## Setting out
 
 | | The rule |
 |---|---|
-| **Who** | A five whose party chat you've played: the party's own five, its leader first. With more than one, you pick at the door |
+| **Who** | A five whose party chat you've played: the party's own five, its leader first. With more than one, you pick at the door. It takes its own kingdom's road, by its home in the pack |
 | **Where from** | A way out at the east end of the hub's square, under the road. The menu's map has **Road** too, and without 3D the square lists it with its other doors |
 | **One road a five** | Each five has its own, kept in the save under its party. Setting out again carries on from where it was |
 | **Leaving** | **Home** at any time, or back out through the way you came. Nothing is lost, and the day is where you left it |
@@ -42,7 +67,7 @@ Three screens out of town. Each fight on it is the five against a group, at full
 |---|---|---|
 | **1 · Out of town** | A pie cooling on a windowsill, the bad idea: the five vote and you choose. The toll gate at the far end, with its sergeant **asleep on it** | The toll gate: four toll hands and their sergeant (`road.five`) |
 | **2 · The hedges** | **The talker**, an orc by the way on with an offer. **A card game** on the verge (`road.covenant`), losing and cross about it, which you can leave alone. **A chest** in a nook behind the hedge, with its way in from the far side | The talker |
-| **3 · The bridge** | **A campfire**, free to sit at. The bridge into town | Nobody |
+| **3 · The bridge** | **A campfire**, free to sit at, where you can change how the fights are told. The bridge into town | Nobody |
 
 **How a fight opens** is the definition's: touch her from behind, or while she's asleep, and your five go first with a shield down
 on every foe. Walk up to her face and it's an ordinary start. Walk about in front of somebody awake and watching, and she sees you:
@@ -100,7 +125,7 @@ anybody standing in it ([QR38](rpg/definition.md#the-calls)).
 | Floor | What's there | The trick | In the way |
 |---|---|---|---|
 | **1 · Taught** | The ladder up, a tap that says PLEASE DO NOT, the day shift, and two asleep on a chest you can leave alone | Turn the tap and the day shift stands in it: lightning on one jumps to all three | The day shift (`cellar.shift`) |
-| **2 · Twisted** | Flooded. The plug on a chain, the ladder up to the inn, and the cellarmen | Now everybody's standing in it, both sides. Pull the plug and the floors below drain; leave it in and it's quicker, and riskier | The cellarmen (`cellar.wade`) |
+| **2 · Twisted** | Flooded. The plug on a chain, the ladder up to the inn, and the cellarmen with a junior clerk, who has one clause ready: the first power's hook, small | Now everybody's standing in it, both sides. Pull the plug and the floors below drain; leave it in and it's quicker, and riskier | The cellarmen (`cellar.wade`) |
 | **3 · Used by the boss** | The kettle, a free rest before the boss. The brewer and Gerald, who's an eel | Gerald hits everybody who's Soaked, hers included, unless the plug's been pulled | The brewer (`cellar.eel`), and past her the way out to the castle |
 
 | | The rule |
@@ -116,6 +141,14 @@ anybody standing in it ([QR38](rpg/definition.md#the-calls)).
 Out of the brewery, round the lane to the castle: walls, a gate, a yard behind it, a throne room at the top. Its paper shows the
 cracks you've opened, and **Hold the castle** begins the siege, then the crowning and its Law ([the siege](siege.md)). Once it's
 crowned, the road comes back to the town, where the Law is on the board.
+
+## What it teaches, and how it's told
+
+A first road keeps the definition's order, one new idea a fight (QR33): skills and Guard at the toll gate, the Crown's light on the
+dungeon's first floor, a power's hook on its second, and a Gift with a boss. A fight never offers what hasn't been taught yet, and
+before a hook's been taught the road's power fights play without one. The save keeps how far you've got, so a later road has
+everything. At the campfire and the kettle you can change how the fights are told (QR27): **Kindly**, **As it happened** or **How
+she tells it**, kept in the save.
 
 ## Vow, and what a road costs
 

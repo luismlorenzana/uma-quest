@@ -8,15 +8,31 @@ export const DOES: Readonly<Record<Action, string>> = { challenge: 'Challenge', 
 export const SCANDAL = ['Charming', 'Whispers', 'Gossip', 'Scandal'] as const
 /** Said as it goes up. */
 export const TALK: readonly string[] = ['', 'The street’s gone a bit quiet. Somebody’s curtain moved.', 'There’s a drawing of you on the notice board now. It’s not a good likeness. The *legs* are good.', 'That’s a *Scandal*. Nobody’s falling for anything till you’ve stood the whole tavern a round.']
-export const CRACK: Readonly<Record<CrackId, { name: string; does: string; heard: string }>> = {
+type CrackWords = { name: string; does: string; heard: string }
+const CRACKS_SAID: Readonly<Record<CrackId, CrackWords>> = {
   clause: { name: 'Clause four', does: 'One weakness the Champion can’t sign away', heard: 'The deputy clerk keeps the bridge’s contract in her bottom drawer.' },
   hammer: { name: 'The Toll Hammer', does: 'It’s at the smith’s, so it comes a round late', heard: 'The Champion’s hammer is at the smithy, having its handle seen to.' },
   mum: { name: 'The Champion’s mum', does: 'She’s coming too. The Champion doesn’t know yet', heard: 'The pie lady’s daughter has gone up in the world. About forty feet.' },
+  // The other kingdoms' towns, by the part of the castle each eases: the gate, the yard and the throne.
+  'sea-door': { name: 'The sea door', does: 'A way in under the gate, at low tide', heard: 'Somebody in town knows when the tide’s out under the castle wall.' },
+  'shore-leave': { name: 'Shore leave', does: 'Half the yard’s down at the harbour', heard: 'The garrison’s owed a night ashore, and somebody could give it to them.' },
+  manifest: { name: 'The manifest', does: 'Everything the throne room’s got, on one list', heard: 'There’s a list of what came into the castle, and somebody kept a copy.' },
+  'water-rights': { name: 'The water rights', does: 'The gate’s cistern belongs to somebody else', heard: 'Somebody in town owns the castle’s water, and could turn it off.' },
+  caravan: { name: 'The late caravan', does: 'The yard’s waiting for a delivery that won’t come', heard: 'The yard’s expecting a caravan, and somebody knows it’s not coming.' },
+  veil: { name: 'The veil', does: 'The throne room’s curtains open the wrong way', heard: 'Somebody hung the throne room’s curtains, and remembers how.' },
+  thaw: { name: 'The thaw', does: 'The gate’s ice gives way a round early', heard: 'Somebody in town knows where the gate’s ice is thin.' },
+  mead: { name: 'The mead barrels', does: 'The yard had a long night', heard: 'The yard’s mead order is in town, and somebody could make it bigger.' },
+  oath: { name: 'The old oath', does: 'The throne’s guard swore something once, and remembers', heard: 'Somebody in town heard what the throne’s guard swore.' },
+  bramble: { name: 'The bramble gap', does: 'A way round the gate that the hedge forgot', heard: 'There’s a gap in the castle’s hedge, and somebody planted it.' },
+  herd: { name: 'The herd', does: 'The yard’s full of somebody’s goats', heard: 'Somebody in town could send her whole herd up to the castle.' },
+  pact: { name: 'The pact', does: 'The throne owes somebody a favour, in writing', heard: 'The throne signed an old pact, and somebody in town has the other half.' },
 }
+/** A crack's words: what it's called, what it does to the siege, and what the town says about it before you've got it. */
+export const crackSaid = (crack: CrackId): CrackWords => CRACKS_SAID[crack] ?? { name: 'A crack', does: 'A way into the castle', heard: 'Somebody in town knows a way in.' }
 export const prizeName = (p: Prize): string => {
   switch (p.kind) {
     case 'key': return 'the cellar key'
-    case 'crack': return { clause: 'clause four', hammer: 'the Toll Hammer', mum: 'her company' }[p.crack]
+    case 'crack': return p.crack === 'mum' ? 'her company' : crackSaid(p.crack).name.replace(/^The /, 'the ')
     case 'gold': return `${p.gold} gold`
     case 'types': return 'who likes what'
     case 'weakness': return 'the Champion’s weak spot'
@@ -32,7 +48,7 @@ export const prizeName = (p: Prize): string => {
 export const got = (p: Prize): string => {
   switch (p.kind) {
     case 'key': return 'The cellar key'
-    case 'crack': return `A crack: ${CRACK[p.crack].name}`
+    case 'crack': return `A crack: ${crackSaid(p.crack).name}`
     case 'gold': return `+${p.gold} gold`
     case 'types': return 'You know everybody’s type'
     case 'weakness': return 'You know where the Champion’s weak'
@@ -198,6 +214,33 @@ export const FOLK: Readonly<Record<PersonId, Words>> = {
   },
 }
 /** The pie, handed over. */
+/** Every other kingdom's town has the same eight, with plain lines of the game's own until the pack's townsfolk speak for them. */
+const PLAIN_HINT: Readonly<Record<PersonId, string>> = {
+  porter: 'She’s sitting on the cellar hatch, and she isn’t getting up for just anybody.',
+  barkeep: 'She knows everybody’s business, and what they’re drinking.',
+  clerk: 'She has a pen behind each ear and a list of everybody who owes the castle.',
+  smith: 'She’s mending something too big for the anvil, and she’s annoyed about it.',
+  washerwoman: 'She’s heard everything that ever came out of anybody’s pockets.',
+  mum: 'She’s baking for somebody up at the castle. She doesn’t say who.',
+  artist: 'She’s drawing the street, and she’s put you in it.',
+  guard: 'She’s off duty, and bored, and she’ll bet on anything.',
+}
+const PLAIN_TRY: Readonly<Record<Action, Lines>> = {
+  challenge: { properly: ['{her} offered a fair bout, by the rules.', 'It was a good one. Everybody came out to watch.', 'She shook {her}’s hand afterwards, and paid up.'], cheekily: ['{her} picked up a chair.', 'It went about how you’d think.'], works: 'She laughed until she had to sit down. “All right. You win.”', fails: 'She put the chair back, and {her} with it. The street saw.' },
+  relieve: { properly: ['{her} named a price, and then a better one.', 'They haggled, the way people do who enjoy it.', 'A handshake, and it changed hands.'], cheekily: ['{her} wandered over, chatting.', 'And wandered back, with it.'], works: 'Nobody noticed. Nobody ever does.', fails: '“I *saw* that.” So did everybody else.' },
+  read: { properly: ['{her} bought her a drink and listened.', 'For a long time. About everything.', 'And then, the useful bit.'], cheekily: ['{her} found her diary.', 'And read it, with a straight face.'], works: 'There it was, in her own hand.', fails: 'She came back early. It was *her* diary.' },
+  invite: { properly: ['{her} did her a favour first.', 'A proper one, that took a while.', '“Well,” she said. “All right. I’ll come.”'], cheekily: ['{her} swept her off her feet.', 'Literally, for a moment.'], works: 'She was still laughing when she said yes.', fails: 'She put {her} down, and herself, carefully. “No.”' },
+  tend: { properly: ['{her} asked what hurt.', 'It took a while, and some ointment.', 'She stood up straight and said thank you.'], cheekily: ['“Doctor’s orders,” said {her}.', '“Bed. Now.”'], works: 'She went, too surprised to argue.', fails: '“You’re not a doctor.” Everybody heard.' },
+}
+const PLAIN_FOLK: Readonly<Record<PersonId, Words>> = Object.fromEntries((Object.keys(FOLK) as PersonId[]).map((who) => [who, {
+  name: FOLK[who].name, hint: PLAIN_HINT[who], done: 'She’s told you all she’s going to.', ...(FOLK[who].shy && { shy: 'She won’t talk to people the town isn’t talking about.' }),
+  ways: Object.fromEntries(Object.keys(FOLK[who].ways).map((way) => [way, PLAIN_TRY[({ warrior: 'challenge', spellblade: 'relieve', mage: 'read', summoner: 'invite', healer: 'tend' } as const)[way as Way]]])),
+}])) as Record<PersonId, Words>
+/** A town's people's words: the first town's own, and plain ones anywhere else. */
+export const folkOf = (kingdom: string | undefined): Readonly<Record<PersonId, Words>> => (!kingdom || kingdom === 'aldenmark' ? FOLK : PLAIN_FOLK)
+/** The favour done: the guard's pie handed over, and who's coming up to the castle because of it. */
+export const handedOf = (kingdom: string | undefined): Three => (!kingdom || kingdom === 'aldenmark' ? HANDED : ['The guard took the parcel, and opened it, and went quiet.', 'Behind you, somebody shut up her stall and fetched her coat.', '“Right,” she said. “Let’s go up to the castle.”'])
+
 export const HANDED: Three = ['The guard looked at the pie, and her lip wobbled. “Did she say I looked *thin?*”', 'Behind you, somebody pulled down the shutter on a pie stall, and picked up her handbag.', '“Right,” said the Champion’s mum. “Let’s go and see my *daughter*.”']
 /** What she makes of whatever became of her windowsill pie. */
 export const WINDOWSILL = {

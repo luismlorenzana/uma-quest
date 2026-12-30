@@ -9,6 +9,7 @@ import { pick, second, think } from './foes'
 import { earnedHabits, WORN } from './habits'
 import { chases, collects, hooks, locks, masks, turnsOver } from './hooks'
 import { sheetOf, type Way } from './kinds'
+import { hooksTaught } from './lessons'
 import { actorOf, refusal } from './moves'
 import { BOND, CROWN, FOCUS, GUARD_SP, HIT, ORDER_DICE, RING, SECOND_TURN, statsOf, TROUBLE, VOW_COST } from './numbers'
 import { foeIn, heroineIn, roll, say, share, teaches, up } from './run'
@@ -29,7 +30,7 @@ export function knows(way: Way, sash: Way | null, learned: readonly SkillId[] = 
 }
 
 export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
-  const encounter = encounterOf(order), gifted = encounter.allows.includes('flourish')
+  const encounter = encounterOf(order), gifted = teaches({ order }, 'flourish')
   if (!order.party.length || new Set(order.party).size !== order.party.length) throw new RangeError('A fight needs different Heroines, and at least one')
   const crown = encounter.crownAt <= 1
   const heroines = order.party.map((id, i): Heroine => {
@@ -58,9 +59,17 @@ export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
   if (heroines.some((h) => h.gift === 'sharp-eye')) for (const f of foes) shows(s, f, f.weak.slice(0, 1))
   // It's personal: whoever's thread leads here comes in half ready.
   for (const f of foes) { const her = f.thread === null ? undefined : heroineIn(s, f.thread); if (her) rings(s, her, RING.full / 2) }
-  if (foes.some((f) => f.power === 'tails')) masks(s, foes.filter((f) => f.power === 'tails'))
+  // A dark floor hides them from the start, and spores put whoever's in them to sleep: yours only for the first round.
+  if (encounter.floor !== 'dry' && encounter.trick === 'dark') for (const f of foes) f.hidden = true
+  if (encounter.floor !== 'dry' && encounter.trick === 'spores') {
+    for (const f of foes) f.is.dozing = TROUBLE.rounds.dozing
+    if (encounter.floor === 'everybody') for (const h of heroines) h.is.dozing = 1
+  }
+  // Nobody uses a hook before a hook's been taught (QR33).
+  const hooked = hooksTaught(order.taught)
+  if (hooked && foes.some((f) => f.power === 'tails')) masks(s, foes.filter((f) => f.power === 'tails'))
   // What the clerks had ready before you got here.
-  for (const f of foes) if (f.look === 'clerk' || f.look === 'notary') for (let i = 0; i < encounter.clauses; i++) locks(s, f, foes.find((x) => x.boss) ?? foes.find((x) => x !== f))
+  if (hooked) for (const f of foes) if (f.look === 'clerk' || f.look === 'notary') for (let i = 0; i < encounter.clauses; i++) locks(s, f, foes.find((x) => x.boss) ?? foes.find((x) => x !== f))
   nextRound(s)
   return settle(s)
 }
@@ -118,11 +127,18 @@ function nextRound(s: Fight): void {
     for (const h of s.heroines) h.focus = FOCUS.start - FOCUS.perTurn
     say(s, { kind: 'crown' })
   }
-  // Whoever's standing in it is wet again.
+  // Whoever's standing in it is in it again: wet, tipsy, too hot for her armour, or lost in the dark.
   if (encounter.floor !== 'dry') {
-    const wet = [...s.foes, ...(encounter.floor === 'everybody' ? s.heroines : [])].filter((u) => up(u) && !u.soaked)
-    for (const u of wet) u.soaked = true
-    if (wet.length) say(s, { kind: 'soaked', ids: wet.map((u) => u.id), by: 'floor' })
+    const inIt = [...s.foes, ...(encounter.floor === 'everybody' ? s.heroines : [])].filter(up)
+    if (encounter.trick === 'water') {
+      const wet = inIt.filter((u) => !u.soaked)
+      for (const u of wet) u.soaked = true
+      if (wet.length) say(s, { kind: 'soaked', ids: wet.map((u) => u.id), by: 'floor' })
+    }
+    if (encounter.trick === 'rum') for (const u of inIt) if (!u.is.tipsy) troubles(s, u, u, 'tipsy', 1)
+    if (encounter.trick === 'heat') for (const u of inIt) if (!u.is.unbuckled) troubles(s, u, u, 'unbuckled', 1)
+    // Down here they slip back into the dark every other round.
+    if (encounter.trick === 'dark' && encounter.floor === 'everybody' && s.round % 2 === 1) for (const f of s.foes) if (up(f) && !f.hidden && !f.broken) { f.hidden = true; say(s, { kind: 'hides', id: f.id }) }
   }
   intends(s)
 }
@@ -225,12 +241,16 @@ function foeActs(s: Fight, f: Foe): void {
       // Somebody may have gone down already, in front of a friend.
       for (const her of s.heroines) if (up(her) && !s.over) hurt(s, f, her, { power: now.power, everyone: true })
       return
-    case 'eel':
+    case 'eel': {
       f.raised = 0
-      for (const her of s.heroines) if (up(her) && !s.over) { hurt(s, f, her, { power: now.power * (her.soaked ? 1 : HIT.dry), art: true, everyone: true }); her.soaked = false }
+      // Whatever the floor has, the boss uses it on whoever's in it: the eel on anybody wet, and the same in every dungeon. In the dark
+      // the dark is her trick already.
+      const { trick } = encounterOf(s.order), inIt = (u: Heroine | Foe) => (trick === 'water' ? u.soaked : trick === 'rum' ? !!u.is.tipsy : trick === 'heat' ? !!u.is.unbuckled : trick === 'spores' ? !!u.is.dozing : false)
+      for (const her of s.heroines) if (up(her) && !s.over) { const wet = inIt(her); hurt(s, f, her, { power: now.power * (wet ? 1 : HIT.dry), art: true, everyone: true }); her.soaked = false }
       // It isn't on anybody's side.
-      for (const mate of s.foes) if (mate !== f && up(mate) && mate.soaked && !mate.broken) { mate.soaked = false; mate.shield--; say(s, { kind: 'zapped', id: mate.id, shield: mate.shield }); if (!mate.shield) breaks(s, mate, f.id) }
+      for (const mate of s.foes) if (mate !== f && up(mate) && trick !== 'dark' && inIt(mate) && !mate.broken) { mate.soaked = false; mate.shield--; say(s, { kind: 'zapped', id: mate.id, shield: mate.shield }); if (!mate.shield) breaks(s, mate, f.id) }
       return
+    }
     case 'trough': case 'barrel': f.raised = 0; f.aim = null
   }
   if (!('target' in now) || !('share' in now || 'power' in now)) return

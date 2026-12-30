@@ -3,7 +3,8 @@
 // is carries over from fight to fight, so there's a Patch up, and the kettle is a free rest before the boss. Pure: a command the
 // rules won't take returns the same thing.
 import type { HeroineId } from './contracts'
-import type { Opening } from './encounters'
+import { TRICK_TAGS, type Opening } from './encounters'
+import { ROADS, type Trick } from './roads'
 import { sheetOf } from './kinds'
 import { statsOf } from './numbers'
 import { SKILLS } from './skills'
@@ -112,8 +113,14 @@ const CHARMS: readonly Charm[] = ['wet-towel', 'garter']
 export const outfit = (t: Town): Pick<QuestOrder, 'sashes' | 'charms' | 'guest'> => ({ sashes: { ...t.sashes }, charms: CHARMS.filter((g) => t.bag.includes(g)), guest: t.guest })
 const SEEDS: Readonly<Record<CellarFight, number>> = { shift: 32452843, nap: 49979687, wade: 58831231, eel: 67867967 }
 
+/** This dungeon's trick: the road's. */
+export const trickOf = (b: Pick<Below, 'town'>): Trick => ROADS[b.town.kingdom ?? 'aldenmark'].trick
 export function cellarOrder({ town, cellar }: Below, fight: CellarFight, opening: Opening): QuestOrder {
-  const water = fight === 'shift' && cellar.tap ? ['wet'] : (fight === 'wade' || fight === 'eel') && cellar.plug !== 'pulled' ? ['flooded'] : []
+  // The first floor's switch puts the trick on their end of the room (in the dark, it lights the room); below, the drain keeps it
+  // off everybody.
+  const trick = trickOf({ town }), [theirs, everybody] = TRICK_TAGS[trick]
+  const first = trick === 'dark' ? !cellar.tap : cellar.tap
+  const water = fight === 'shift' && first ? [theirs] : (fight === 'wade' || fight === 'eel') && cellar.plug !== 'pulled' ? [everybody] : []
   return {
     party: [...town.party], bonds: [], ...outfit(town), ...(town.sheets?.length && { sheets: town.sheets }), vitals: cellar.vitals, encounter: [`cellar.${fight}`, ...(opening === 'face' ? [] : [opening]), ...water].join('+'),
     seed: (town.seed + SEEDS[fight] + (cellar.losses[fight] ?? 0) * 104729) | 0,

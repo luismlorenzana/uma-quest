@@ -3,6 +3,7 @@
 // (`cast.ts`); these only say where. Whoever's in the way stands by the way on, and the rules keep it shut until she's settled:
 // the format never lets a person wall off a door.
 import type { PlaceDesign, PlaceProp, PlaceSpot } from '@luismlorenzana/uma-stage/place'
+import type { Kingdom } from '@quest/rules/battle'
 
 /** One string a row, from the back to the front. */
 const field = (w: number, d: number, at: (x: number, z: number) => string): string[] => Array.from({ length: d }, (_, z) => Array.from({ length: w }, (_, x) => at(x, z)).join(''))
@@ -154,7 +155,13 @@ function gate(): PlaceDesign {
   }
 }
 
-/** Every place on the road, given the hub street its first screen leaves from. */
-export const roadPlaces = (hub: string): PlaceDesign[] => [road1(hub), road2(), road3(), town(), cellar('cellar-1', 1, (x) => x > 14 && x < 21), cellar('cellar-2', 2, () => true), cellar('cellar-3', 3, (x) => x > 8), gate()]
+/** What grows along each kingdom's roads: pines in the north, planters in the desert, and trees everywhere else. */
+const GROWS: Readonly<Record<Kingdom, PlaceProp['piece']>> = { aldenmark: 'tree', corvenna: 'tree', sunreach: 'planter', northmarch: 'pine', sylvane: 'tree' }
+/** Every place on a kingdom's road, given the hub street its first screen leaves from. Every road has the same places; each
+ * kingdom's grows its own trees. */
+export function roadPlaces(hub: string, kingdom: Kingdom = 'aldenmark'): PlaceDesign[] {
+  const all = [road1(hub), road2(), road3(), town(), cellar('cellar-1', 1, (x) => x > 14 && x < 21), cellar('cellar-2', 2, () => true), cellar('cellar-3', 3, (x) => x > 8), gate()]
+  return all.map((p) => ({ ...p, props: p.props.map((prop) => (prop.piece === 'tree' ? { ...prop, piece: GROWS[kingdom] } : prop)) }))
+}
 /** Which floor of the brewery a place is, if it's one. */
 export const floorOf = (place: string): 1 | 2 | 3 | null => { const m = /^cellar-([123])$/.exec(place); return m ? (Number(m[1]) as 1 | 2 | 3) : null }

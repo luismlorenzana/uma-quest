@@ -5,8 +5,10 @@ import { again, replay, result, step, vitalsAfter } from './battle'
 import type { BattleReport, HeroineId, Moment } from './contracts'
 import { encounterOf, type Opening } from './encounters'
 import type { Sheet } from './kinds'
+import { furthest, type Lesson } from './lessons'
+import { kingdomOf, type Kingdom } from './roads'
 import { refusal } from './moves'
-import { VOW_COST } from './numbers'
+import { TELLINGS, VOW_COST, type Telling } from './numbers'
 import { siegeWord, startTrip, tripFightOf, tripOrder, tripRefusal, tripStep, tripWord, type Trip, type TripCommand, type TripFight } from './trip'
 import type { Fight, Move, QuestOrder } from './types'
 
@@ -33,12 +35,16 @@ export interface RpgState {
   /** Each five's road, by its id (docs/road.md). It keeps its own time, so nothing in it says what day it is. Earlier saves have
    * none. */
   trips?: Readonly<Record<string, Trip>>
+  /** How far the player's been taught (QR33), the furthest lesson of any fight they've finished. Earlier saves have none. */
+  lesson?: Lesson
+  /** How the fights are told (QR27), picked at a campfire. Left out, as it happened. */
+  telling?: Telling
 }
 export type RpgCommand =
   /** Opens a fight, or goes back to it when it's the one that's waiting. */
   | { type: 'rpg/begin'; word: string; encounter: string; party: readonly HeroineId[]; sheets?: readonly Sheet[] }
   /** A five sets out on its road. If it's already on it, it carries on from where it was. */
-  | { type: 'rpg/set-out'; road: string; party: readonly HeroineId[]; sheets?: readonly Sheet[] }
+  | { type: 'rpg/set-out'; road: string; party: readonly HeroineId[]; sheets?: readonly Sheet[]; kingdom?: Kingdom }
   | { type: 'rpg/trip'; road: string; command: TripCommand }
   /** Opens a fight on a road, as the road has it, or goes back to it when it's the one that's waiting. */
   | { type: 'rpg/road-fight'; road: string; fight: TripFight; opening: Opening }
@@ -49,6 +55,8 @@ export type RpgCommand =
   | { type: 'rpg/done' }
   | { type: 'rpg/taught'; what: readonly string[] }
   | { type: 'rpg/quick'; on: boolean }
+  /** How the fights are told from now on: Kindly, As It Happened, or How She Tells It. */
+  | { type: 'rpg/telling'; telling: Telling }
 
 /** A fight as far as it's been fought. The state never changes under its moves, so it's worked out once for each list of them. */
 const played = new WeakMap<readonly Move[], Fight>()
@@ -69,6 +77,12 @@ const known = (encounter: string): boolean => { try { encounterOf({ encounter })
 const NOTHING = 'There’s nobody to fight here.'
 const NO_ROAD = 'That five isn’t on a road.'
 const everybodyWell = (order: QuestOrder): QuestOrder => { const { vitals, ...well } = order; void vitals; return well }
+/** How a fight is told, and how far the player's been taught: as far as the save says, or as far as this fight teaches. A fight
+ * opened only to look at (`look:`) has everything. */
+function told(state: RpgState, word: string, encounter: string): Pick<QuestOrder, 'taught' | 'telling'> {
+  const taught = word.startsWith('look:') ? undefined : furthest(state.lesson, encounterOf({ encounter }).lesson)
+  return { ...(taught && { taught }), ...(state.telling && { telling: state.telling }) }
+}
 const withTrip = (state: RpgState, trip: Trip): RpgState => ({ ...state, trips: { ...state.trips, [trip.id]: trip } })
 /** The road a running fight belongs to, and which fight on it, if it's one of the road's. */
 function onTheRoad(state: RpgState, word: string): { trip: Trip; fight: TripFight } | null {
@@ -87,14 +101,14 @@ export const rpg: Module<RpgState, RpgCommand> = {
         if (fight?.word === word) return { state }
         if (!known(encounter) || !party.length || new Set(party).size !== party.length) refuse(NOTHING, 'no-fight')
         const mine = sheets.filter((s) => party.includes(s.id))
-        const order: QuestOrder = { ...battleOrder(party, encounter, Math.floor(world.random('fight')() * 0x7fffffff), world.bond), level: state.level, ...(mine.length && { sheets: mine }) }
+        const order: QuestOrder = { ...battleOrder(party, encounter, Math.floor(world.random('fight')() * 0x7fffffff), world.bond), level: state.level, ...(mine.length && { sheets: mine }), ...told(state, word, encounter) }
         return { state: { ...state, fight: { word, order, moves: [], losses: 0, spent: null, moments: [] } } }
       }
       case 'rpg/set-out': {
-        const { road, party, sheets = [] } = command
+        const { road, party, sheets = [], kingdom } = command
         if (state.trips?.[road]) return { state }
         if (party.length !== 5 || new Set(party).size !== 5) refuse('A road takes five.', 'not-five')
-        return { state: withTrip(state, startTrip(road, party, Math.floor(world.random('road')() * 0x7fffffff), sheets)) }
+        return { state: withTrip(state, startTrip(road, party, Math.floor(world.random('road')() * 0x7fffffff), sheets, kingdom)) }
       }
       case 'rpg/trip': {
         const trip = state.trips?.[command.road] ?? refuse(NO_ROAD, 'no-road')
@@ -112,7 +126,7 @@ export const rpg: Module<RpgState, RpgCommand> = {
         if (fight?.word === word) return { state }
         const order = tripOrder(trip, command.fight, command.opening) ?? refuse(NOTHING, 'no-fight')
         const { bonds } = battleOrder(order.party, order.encounter, order.seed, world.bond)
-        return { state: { ...state, fight: { word, order: { ...order, bonds, level: state.level }, moves: [], losses: 0, spent: null, moments: [] } } }
+        return { state: { ...state, fight: { word, order: { ...order, bonds, level: state.level, ...told(state, word, order.encounter) }, moves: [], losses: 0, spent: null, moments: [] } } }
       }
       case 'rpg/move': {
         const now = fight ? fightOf(fight) : refuse(NOTHING, 'no-fight')
@@ -137,12 +151,18 @@ export const rpg: Module<RpgState, RpgCommand> = {
       case 'rpg/done': {
         const report = fight && reportOf(fight)
         if (!report) refuse('It isn’t over yet.', 'not-over')
-        let next: RpgState = { ...state, fight: null }
+        // What it taught stays taught.
+        const learnt = furthest(state.lesson, fight!.order.taught)
+        let next: RpgState = { ...state, fight: null, ...(learnt && { lesson: learnt }) }
         if (report!.won && !state.won?.includes(report!.encounter)) next.won = [...(state.won ?? []), report!.encounter]
         // The road hears how it went, and how everybody is after it.
         const road = onTheRoad(state, fight!.word)
         if (road) next = withTrip(next, tripStep(road.trip, report!.won ? { do: 'won', fight: road.fight, vitals: vitalsAfter(fightOf(fight!)) } : { do: 'lost', fight: road.fight }))
         return { state: next, events: [{ type: 'battle/done', report: report! }] }
+      }
+      case 'rpg/telling': {
+        if (!Object.hasOwn(TELLINGS, command.telling)) refuse('That isn’t a way to tell it.', 'no-telling')
+        return { state: { ...state, telling: command.telling } }
       }
       case 'rpg/taught': {
         const taught = [...new Set([...state.taught, ...command.what])]
@@ -153,13 +173,11 @@ export const rpg: Module<RpgState, RpgCommand> = {
   },
 }
 
-/** The first foe on the street is her own kingdom's (docs/rpg/definition.md, "The first fight"). */
-export const KINGDOMS = ['aldenmark', 'sunreach', 'sylvane', 'northmarch', 'corvenna'] as const
-export type Kingdom = typeof KINGDOMS[number]
-/** Which fight a story means. `opening` is her own street's. One nobody's made yet is a fight on her street too, with the Crown
- * there from the start, so no scene ever stops at a fight that isn't there. */
+/** Which fight a story means. `opening` is her own street's, and the first foe on it is her own kingdom's (docs/rpg/definition.md,
+ * "The first fight"). One nobody's made yet is a fight on her street too, with the Crown there from the start, so no scene ever
+ * stops at a fight that isn't there. */
 export function encounterFor(word: string, home: string | undefined): string {
   if (known(word)) return word
-  const kingdom = KINGDOMS.find((k) => k === home) ?? 'aldenmark'
+  const kingdom = kingdomOf(home)
   return word === 'opening' ? `first.${kingdom}` : `first.${kingdom}.again`
 }
