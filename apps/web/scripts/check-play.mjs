@@ -199,7 +199,7 @@ else {
         window.questInvited = (n, suffix) => session.view().save.state.story.played.some(p =>
           p.heroine === window.questPartner() && p.scene === 'heroine/' + p.heroine + '/date/' + n + '/' + suffix)
         window.questDates = () => Object.values(session.view().save.state.life.bonds).reduce((sum, bond) => sum + bond.dates, 0)
-        window.questDawn = n => session.view().save.state.story.played.some(p => p.scene.endsWith('/date/' + n + '/morning'))`)
+        window.questDawn = n => window.questInvited(n, 'morning')`)
       if (!id.endsWith('/src/Game.tsx')) return
       return code.replace('extensions={EXTENSIONS}', "extensions={[...EXTENSIONS, { id: 'fixture', screens: [{ path: 'fixture', menu: false, title: 'Week', load: () => import('../scripts/fixture') }] }]}")
     },

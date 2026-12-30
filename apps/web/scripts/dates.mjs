@@ -134,7 +134,7 @@ export async function dateVisits(phone, page) {
         await pause(750)
         await read(page, '.ul-day', '.ul-fair')
         if (await page.eval(`window.questDawn(${n})`) !== stay) throw new Error('Wrong next morning at group ' + group)
-        console.log('Date visit', size, entry, group, n, 'preview, confirmation, scene, reload and invitation')
+        console.log('Date visit', size, entry, group, n, stay ? 'accepted' : 'declined')
       }
     }
     // A resolver remembers its first answer for each slot. Start a fresh library without splash coverage.
