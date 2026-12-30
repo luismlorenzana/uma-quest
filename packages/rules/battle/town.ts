@@ -1,6 +1,7 @@
 // The town by the bridge (docs/road.md, "The town"; docs/rpg/definition.md, "Towns and path actions"): eight people, what each of
 // them holds, and what it takes to get it. Every path action has a proper way, which always works and costs something, and a cheeky
 // way, which is free and might not. Pure and seeded: a command the rules won't take returns the same town.
+import { LAW, type LawKind } from './laws'
 import type { HeroineId } from './contracts'
 import { MANNERS, sheetOf, type Manner, type Sheet, type Way } from './kinds'
 import { KINGDOMS, PARTS, ROADS, type Kingdom, type Part } from './roads'
@@ -106,6 +107,10 @@ export interface Town {
   errand: boolean
   bag: (GoodId | 'pie' | 'portrait' | 'stout')[]
   bouts: number
+  /** The kinds of Law in force in its kingdom (docs/realm.md): an open market, the kind watch, lunch for all. */
+  laws?: readonly LawKind[]
+  /** Lunch for all: the free Packed Lunch, once a road, has been had. */
+  fed?: true
 }
 export type How = 'properly' | 'cheekily'
 export type TownCommand =
@@ -118,10 +123,10 @@ export type TownCommand =
   | { do: 'spend'; gold: number }
   | { do: 'sash'; way: Way; her: HeroineId | null }
 
-export function startTown(road: Pick<Town, 'seed' | 'leader' | 'party' | 'gold' | 'pie' | 'sheets' | 'kingdom'>): Town {
+export function startTown(road: Pick<Town, 'seed' | 'leader' | 'party' | 'gold' | 'pie' | 'sheets' | 'kingdom' | 'laws'>): Town {
   return {
     seed: road.seed, ...(road.kingdom && { kingdom: road.kingdom }), leader: road.leader, party: [...road.party], gold: road.gold, pie: road.pie, ...(road.sheets?.length && { sheets: road.sheets }), scandal: 0, known: [], met: [], sashes: {}, done: [], blown: [], cracks: [],
-    key: false, weakness: false, bargain: false, tab: false, guest: false, stash: 'unknown', errand: false, bag: [], bouts: 0,
+    key: false, weakness: false, bargain: false, tab: false, guest: false, stash: 'unknown', errand: false, bag: [], bouts: 0, ...(road.laws?.length && { laws: [...road.laws] }),
   }
 }
 
@@ -150,8 +155,12 @@ export function comesOff(t: Pick<Town, 'seed' | 'pie' | 'sheets' | 'kingdom'>, w
   return roll(s) * 100 < oddsOf(t, who, her)
 }
 /** What the smith asks: half, once you've struck a bargain with her. */
-export const smithPrice = (t: Pick<Town, 'bargain'>, price: number): number => Math.round(price * (t.bargain ? 0.5 : 1))
-export const priceOf = (t: Pick<Town, 'bargain'>, good: GoodId): number => smithPrice(t, GOODS[good].price)
+/** The shop's price: half with a bargain struck, a quarter less in an open market, whichever's lower. */
+export const smithPrice = (t: Pick<Town, 'bargain' | 'laws'>, price: number): number => Math.round(price * Math.min(t.bargain ? 0.5 : 1, t.laws?.includes('market') ? LAW.market : 1))
+/** A good's price. With lunch for all, the first Packed Lunch of the road is free. */
+export const priceOf = (t: Pick<Town, 'bargain' | 'laws' | 'fed'>, good: GoodId): number => (good === 'packed-lunch' && t.laws?.includes('lunch') && !t.fed ? 0 : smithPrice(t, GOODS[good].price))
+/** The most Scandal there can be: three, or two under the kind watch. */
+const mostScandal = (t: Pick<Town, 'laws'>): Town['scandal'] => (t.laws?.includes('watch') ? LAW.watch : 3)
 export const roundPrice = (t: Pick<Town, 'tab'>): number => (t.tab ? 0 : ROUND)
 
 /** Why the rules won't take it, in a word for the screen; null when they will. */
@@ -206,7 +215,7 @@ export function townStep(t: Town, c: TownCommand): Town {
       // Trying anything tells you what she thinks of that sort of woman.
       const after: Town = { ...t, known: t.known.includes(c.who) ? t.known : [...t.known, c.who] }
       if (c.how === 'cheekily') {
-        if (!comesOff(t, c.who, c.her, c.way)) return { ...after, blown: [...t.blown, deed], scandal: Math.min(3, t.scandal + 1) as Town['scandal'] }
+        if (!comesOff(t, c.who, c.her, c.way)) return { ...after, blown: [...t.blown, deed], scandal: Math.min(mostScandal(t), t.scandal + 1) as Town['scandal'] }
       } else if (deal.properly === 'favour') return { ...after, errand: true }
       else after.gold -= deal.properly as number
       return win({ ...after, done: [...t.done, deed], errand: deal.properly === 'favour' ? false : t.errand }, deal.prize)
@@ -216,7 +225,7 @@ export function townStep(t: Town, c: TownCommand): Town {
     case 'dig': return { ...t, stash: 'dug', gold: t.gold + STASH_GOLD }
     case 'round': return { ...t, gold: t.gold - roundPrice(t), tab: false, scandal: 0 }
     case 'wash-up': return { ...t, scandal: 2 }
-    case 'buy': return { ...t, gold: t.gold - priceOf(t, c.good), bag: [...t.bag, c.good] }
+    case 'buy': return { ...t, gold: t.gold - priceOf(t, c.good), bag: [...t.bag, c.good], ...(priceOf(t, c.good) === 0 && c.good === 'packed-lunch' && { fed: true as const }) }
     case 'spend': return { ...t, gold: t.gold - c.gold }
     case 'sash': {
       const sashes = Object.fromEntries(Object.entries(t.sashes).filter(([her, way]) => way !== c.way && her !== c.her)) as Town['sashes']

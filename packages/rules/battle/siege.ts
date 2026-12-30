@@ -6,6 +6,7 @@
 import type { HeroineId, Moment } from './contracts'
 import { sheetOf, type Sheet, type Way } from './kinds'
 import { HOOKS, type Power } from './powers'
+import { LAW } from './laws'
 import { roll } from './run'
 import type { Breach as Crack } from './trip'
 
@@ -157,6 +158,8 @@ export interface Siege {
   shared?: number
   /** Who did what for whom on the walls, for Life to talk about. */
   moments?: Moment[]
+  /** The levy (docs/realm.md, "A castle's Law"): how much sturdier the gate is. */
+  sturdy?: number
 }
 export type SiegeCommand =
   /** Before the first wave: two of the five change posts. */
@@ -183,11 +186,13 @@ export function postsFor(party: readonly HeroineId[], sheets: readonly Sheet[] =
   for (const post of POSTS) if (!posts[post]) posts[post] = left.shift()!
   return posts as Record<PostId, HeroineId>
 }
-export interface SiegeOptions { sheets?: readonly Sheet[]; guests?: number; tries?: number; power?: Power; lunch?: boolean; perks?: Readonly<Record<HeroineId, Perks>> }
+export interface SiegeOptions { sheets?: readonly Sheet[]; guests?: number; tries?: number; power?: Power; lunch?: boolean; perks?: Readonly<Record<HeroineId, Perks>>; /** The levy is the law in its kingdom. */ levy?: boolean }
 export function startSiege(party: readonly HeroineId[], seed: number, cracks: readonly Crack[], o: SiegeOptions = {}): Siege {
   if (party.length !== 5) throw new RangeError('A siege takes five')
   return {
-    seed: seed | 0, party: [...party], ...(o.sheets?.length && { sheets: [...o.sheets] }), posts: postsFor(party, o.sheets), hold: { ...SIEGE.hold }, cracks: [...cracks], guests: o.guests ?? 0,
+    seed: seed | 0, party: [...party], ...(o.sheets?.length && { sheets: [...o.sheets] }), posts: postsFor(party, o.sheets), hold: { ...SIEGE.hold, ...(o.levy && { gate: SIEGE.hold.gate + LAW.levy.gate }) }, cracks: [...cracks], guests: o.guests ?? 0,
+    // The levy: a sturdier gate, and more of the Crown's Focus in the first round.
+    ...(o.levy && { sturdy: LAW.levy.gate, shared: LAW.levy.focus }),
     round: 1, focus: {}, last: null, over: null, tries: o.tries ?? 0,
     ...(o.perks && { perks: o.perks }),
     ...(o.power && {
@@ -229,6 +234,8 @@ export const wavesOf = (s: Pick<Siege, 'seed' | 'cracks' | 'tries'>): Wave[] => 
 /** What she holds off at her post, without the Crown. */
 export const blockAt = (s: Pick<Siege, 'posts' | 'sheets'>, post: PostId): number => SIEGE.block + (SUITS[sheetOf(s.posts[post], s.sheets).way] === post ? SIEGE.suits : 0)
 export const fallen = (s: Pick<Siege, 'hold'>): PostId[] => POSTS.filter((p) => s.hold[p] <= 0)
+/** The most a post can take: the gate's more under the levy. */
+export const mostOf = (s: Pick<Siege, 'sturdy'>, p: PostId): number => SIEGE.hold[p] + (p === 'gate' ? s.sturdy ?? 0 : 0)
 /** Who mends the line: the Healer, if there is one. */
 const healerOf = (s: Siege): HeroineId | undefined => s.party.find((id) => sheetOf(id, s.sheets).way === 'healer')
 
@@ -363,7 +370,7 @@ export function siegeRefusal(s: Siege, c: SiegeCommand): SiegeWhy | null {
       const standing = (p: PostId | undefined) => !!p && POSTS.includes(p) && s.hold[p] > 0
       return move === 'run' ? (standing(c.post) && NEIGHBOURS[at].includes(c.post!) ? null : 'not-here')
         : move === 'ram' ? (standing(c.post) ? null : 'not-here')
-          : move === 'raise' ? (c.post && POSTS.includes(c.post) && s.hold[c.post] < SIEGE.hold[c.post] ? null : 'not-here')
+          : move === 'raise' ? (c.post && POSTS.includes(c.post) && s.hold[c.post] < mostOf(s, c.post) ? null : 'not-here')
             : null
     }
     case 'strike': {
@@ -388,12 +395,12 @@ export function siegeStep(s: Siege, c: SiegeCommand): Siege {
     case 'move': {
       const raise = MOVES[sheetOf(c.her, s.sheets).way] === 'raise' && c.post
       // Raise the wall comes before the wave: a fallen post stands again with 4, a standing one gets 4 back.
-      const hold = raise ? { ...s.hold, [raise]: Math.min(SIEGE.hold[raise], Math.max(0, s.hold[raise]) + ON_THE_WALLS.raise) } : s.hold
+      const hold = raise ? { ...s.hold, [raise]: Math.min(mostOf(s, raise), Math.max(0, s.hold[raise]) + ON_THE_WALLS.raise) } : s.hold
       return { ...s, hold, moved: [...(s.moved ?? []), c.her], now: [...(s.now ?? []), { her: c.her, ...(c.post && { post: c.post }) }] }
     }
     case 'strike': return { ...s, striking: c.her }
     case 'again': return {
-      ...startSiege(s.party, s.seed, s.cracks, { ...(s.sheets && { sheets: s.sheets }), guests: s.guests, tries: s.tries + 1, ...(s.power && { power: s.power }), ...(s.lunch && { lunch: true }), ...(s.perks && { perks: s.perks }) }),
+      ...startSiege(s.party, s.seed, s.cracks, { ...(s.sheets && { sheets: s.sheets }), guests: s.guests, tries: s.tries + 1, ...(s.power && { power: s.power }), ...(s.lunch && { lunch: true }), ...(s.perks && { perks: s.perks }), ...(s.sturdy && { levy: true }) }),
       posts: { ...s.posts }, ...(s.moments && { moments: s.moments }),
     }
     case 'hold': {
@@ -437,12 +444,12 @@ export function siegeStep(s: Siege, c: SiegeCommand): Siege {
       const leaderClean = !!r.hook && (clean(r.leader) || struck)
       // The offer: the collector takes her due off the weakest post still standing, unless the leader's post was held clean.
       if (r.hook === 'offer' && s.walls?.signed && !leaderClean) {
-        const weakest = [...POSTS].filter((p) => hold[p] > 0).sort((a, b) => hold[a] / SIEGE.hold[a] - hold[b] / SIEGE.hold[b])[0]
+        const weakest = [...POSTS].filter((p) => hold[p] > 0).sort((a, b) => hold[a] / mostOf(s, a) - hold[b] / mostOf(s, b))[0]
         if (weakest) { hold[weakest] = Math.max(0, hold[weakest] - WALLS.offer.collects); last[weakest] = { came: last[weakest]?.came ?? 0, through: (last[weakest]?.through ?? 0) + WALLS.offer.collects } }
       }
       const lost = hold.gate <= 0 || fallen({ hold }).length >= SIEGE.fallen
       // The Healer mends the weakest post still standing, unless the song says nothing mends.
-      if (!lost && r.mends && healerOf(s)) { const weakest = [...POSTS].filter((p) => hold[p] > 0).sort((a, b) => hold[a] / SIEGE.hold[a] - hold[b] / SIEGE.hold[b])[0]; if (weakest) hold[weakest] = Math.min(SIEGE.hold[weakest], hold[weakest] + SIEGE.mend) }
+      if (!lost && r.mends && healerOf(s)) { const weakest = [...POSTS].filter((p) => hold[p] > 0).sort((a, b) => hold[a] / mostOf(s, a) - hold[b] / mostOf(s, b))[0]; if (weakest) hold[weakest] = Math.min(mostOf(s, weakest), hold[weakest] + SIEGE.mend) }
       const held = !lost && s.round >= roundsOf(s)
       // Held: whoever let nothing past on the last round held the wall, and whoever held the throne kept the Crown.
       if (held) for (const p of POSTS) if (clean(p)) moments.push({ kind: p === 'throne' ? 'kept-the-crown' : 'held-the-wall', by: r.posts[p] })

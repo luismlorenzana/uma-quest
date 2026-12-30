@@ -11,6 +11,8 @@ import { furthest, type Lesson } from './lessons'
 import { SKILLS, type SkillId } from './skills'
 import { ARMOURY, CHARMS, charmRefusal, gradeOf, gradePrice, GRADES, HOME, teacherPrice, type Armoury, type Forge } from './smith'
 import { smithPrice, type Town } from './town'
+import { LAW } from './laws'
+import { lawsInForce } from './realm'
 import { kingdomOf, type Kingdom } from './roads'
 import { refusal } from './moves'
 import { TELLINGS, VOW_COST, type Telling } from './numbers'
@@ -77,7 +79,7 @@ export type RpgCommand =
   /** How the fights are told from now on: Kindly, As It Happened, or How She Tells It. */
   | { type: 'rpg/telling'; telling: Telling }
   /** She learns one of her Way's skills, for its price in her skill points. */
-  | { type: 'rpg/learn'; her: HeroineId; way: Way; skill: SkillId; /** At this road's crowned castle, its teacher teaches it for less. */ at?: string }
+  | { type: 'rpg/learn'; her: HeroineId; way: Way; skill: SkillId; /** At this road's crowned castle, its teacher teaches it for less. */ at?: string; /** On this road, where free schooling may be the law. */ road?: string }
   /** What she wears from her Habits. */
   | { type: 'rpg/wear'; her: HeroineId; way: Way; habits: readonly HabitId[] }
   /** At a road's smith, in town: the next grade of one kind of hit, or of armour, for the town's gold. Everybody's. */
@@ -157,7 +159,8 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const { road, party, sheets = [], kingdom, foe } = command
         if (state.trips?.[road]) return { state }
         if (party.length !== 5 || new Set(party).size !== 5) refuse('A road takes five.', 'not-five')
-        return { state: withTrip(state, startTrip(road, party, Math.floor(world.random('road')() * 0x7fffffff), sheets, kingdom, foe)) }
+        // The kingdom's Laws in force go with the five (docs/realm.md, "A castle's Law").
+        return { state: withTrip(state, startTrip(road, party, Math.floor(world.random('road')() * 0x7fffffff), sheets, kingdom, foe, lawsInForce(state.trips, kingdom ?? 'aldenmark'))) }
       }
       case 'rpg/trip': {
         const trip = state.trips?.[command.road] ?? refuse(NO_ROAD, 'no-road')
@@ -220,9 +223,12 @@ export const rpg: Module<RpgState, RpgCommand> = {
         return { state: next, events: [{ type: 'battle/done', report: report! }] }
       }
       case 'rpg/learn': {
-        const { her, way, skill, at } = command, mine = state.learned?.[her] ?? [], full = SKILLS[skill]?.way === way ? lessonPrice(skill, way, mine) : null
-        // A crowned castle's home has a teacher, who teaches for a quarter less.
-        const price = full !== null && at && state.trips?.[at]?.beat === 'crowned' ? teacherPrice(full) : full
+        const { her, way, skill, at, road } = command, mine = state.learned?.[her] ?? [], full = SKILLS[skill]?.way === way ? lessonPrice(skill, way, mine) : null
+        // A crowned castle's home has a teacher, who teaches for a quarter less; free schooling on the road's kingdom takes a fifth off.
+        // Whichever's cheaper.
+        const teacher = full !== null && at && state.trips?.[at]?.beat === 'crowned' ? teacherPrice(full) : full
+        const schooled = full !== null && road && state.trips?.[road]?.laws?.includes('schooling') ? Math.ceil(full * LAW.schooling) : full
+        const price = teacher === null || schooled === null ? null : Math.min(teacher, schooled)
         if (price === null) refuse('She can’t learn that.', 'not-hers')
         if ((state.points?.[her] ?? 0) < price!) refuse('She hasn’t the skill points for it yet.', 'points')
         return { state: { ...state, points: { ...state.points, [her]: (state.points?.[her] ?? 0) - price! }, learned: { ...state.learned, [her]: [...mine, skill] } } }
@@ -244,7 +250,7 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const { trip, town } = smithOf(state, command.road), { charm } = command
         if (!Object.hasOwn(CHARMS, charm)) refuse('She doesn’t sell those.', 'nothing-there')
         // A crowned castle's home shop has the kingdom's best charms, for half.
-        const price = trip.beat === 'crowned' ? Math.round(CHARMS[charm].price * HOME.shop) : smithPrice(town, CHARMS[charm].price)
+        const price = Math.min(trip.beat === 'crowned' ? Math.round(CHARMS[charm].price * HOME.shop) : Infinity, smithPrice(town, CHARMS[charm].price))
         if (town.gold < price) refuse('Not enough gold.', 'gold')
         return { state: { ...withTrip(state, tripStep(trip, { do: 'town', command: { do: 'spend', gold: price } })), owned: { ...state.owned, [charm]: (state.owned?.[charm] ?? 0) + 1 } } }
       }

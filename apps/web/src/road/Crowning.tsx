@@ -3,10 +3,10 @@
 // seat by her own oath: the Crown swears and remembers, and never commands her. No jokes here, and no narrator.
 import { useState } from 'react'
 import { sheetOf, type HeroineId, type Sheet } from '@quest/rules/battle'
-import type { Law } from './laws'
+import { LAW_WORDS, type Law } from './laws'
 import { CROWNING } from './words-siege'
 
-export function Crowning({ party, sheets, laws, name, onCrown }: { party: readonly HeroineId[]; sheets?: readonly Sheet[] | undefined; laws: readonly Law[]; name: (id: HeroineId) => string; onCrown: (law: string) => void }) {
+export function Crowning({ party, sheets, laws, name, onCrown }: { party: readonly HeroineId[]; sheets?: readonly Sheet[] | undefined; laws: readonly Law[]; name: (id: HeroineId) => string; onCrown: (law: Law) => void }) {
   const lines = [CROWNING.gathered, CROWNING.word, ...party.map((id) => `${name(id)}: “${CROWNING.oaths[sheetOf(id, sheets).way]}”`), CROWNING.sworn, CROWNING.breath]
   const [at, setAt] = useState(0), told = at >= lines.length
   return (
@@ -17,7 +17,9 @@ export function Crowning({ party, sheets, laws, name, onCrown }: { party: readon
       {told && (
         <>
           <p>{CROWNING.law}</p>
-          <div className="qk-laws">{laws.map((law) => <button key={law.id} type="button" className="ue-button" data-main onClick={() => onCrown(law.id)}>{law.text}</button>)}</div>
+          <div className="qk-laws">{laws.map((law) => <button key={law.id} type="button" className="ue-button" data-main onClick={() => onCrown(law)}>
+            <span>{law.text}</span>{law.does && <small>{LAW_WORDS[law.does].name}: {LAW_WORDS[law.does].does}</small>}
+          </button>)}</div>
         </>
       )}
     </section>
