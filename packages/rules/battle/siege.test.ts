@@ -1,6 +1,6 @@
 // The castle siege (docs/siege.md): holding wins, the Crown's Focus goes where the line is thinnest, and the cracks change it.
 import { describe, expect, test } from 'vitest'
-import { adviseFocus, blockAt, fallen, focusLeft, POSTS, postsFor, roundsOf, SIEGE, siegeRefusal, siegeStep, STAND_INS, startSiege, wavesOf, type Crack, type PostId, type Siege } from './index'
+import { adviseFocus, blockAt, fallen, focusLeft, POSTS, postsFor, roundsOf, SIEGE, siegeRefusal, siegeStep, STAND_INS, startSiege, wavesOf, type Breach as Crack, type PostId, type Siege } from './index'
 
 const five = STAND_INS.map((s) => s.id)
 type Player = (s: Siege) => Partial<Record<PostId, number>>
@@ -24,7 +24,7 @@ function play(s: Siege, player: Player): Siege {
   return s
 }
 const rate = (cracks: readonly Crack[], player: Player, n = 300, guests = 0) => Array.from({ length: n }, (_, i) => play(startSiege(five, i * 7919 + 3, cracks, { guests }), player)).filter((s) => s.over === 'held').length / n
-const two: readonly (readonly Crack[])[] = [['clause', 'hammer'], ['clause', 'mum'], ['hammer', 'mum'], ['mum', 'below'], ['hammer', 'below'], ['clause', 'below']]
+const two: readonly (readonly Crack[])[] = [['throne', 'gate'], ['throne', 'yard'], ['gate', 'yard'], ['yard', 'below'], ['gate', 'below'], ['throne', 'below']]
 
 describe('holding', () => {
   test('with no cracks it’s a proper challenge: care holds it most of the time, and nobody holds it without the Crown', () => {
@@ -37,8 +37,8 @@ describe('holding', () => {
   })
   test('any two cracks make it comfortable', () => { for (const cracks of two) expect(rate(cracks, PLAYERS.careful), cracks.join('+')).toBeGreaterThan(0.9) })
   test('all of them is a farce: it holds without the Crown lifting a finger', () => {
-    expect(rate(['clause', 'hammer', 'mum', 'below'], PLAYERS.careful)).toBe(1)
-    expect(rate(['clause', 'hammer', 'mum', 'below'], PLAYERS.none)).toBeGreaterThan(0.85)
+    expect(rate(['throne', 'gate', 'yard', 'below'], PLAYERS.careful)).toBe(1)
+    expect(rate(['throne', 'gate', 'yard', 'below'], PLAYERS.none)).toBeGreaterThan(0.85)
   })
   test('a guest from town helps', () => { expect(rate([], PLAYERS.careful, 300, 1)).toBeGreaterThan(rate([], PLAYERS.careful)) })
 })
@@ -47,9 +47,9 @@ describe('the cracks', () => {
   const plain = startSiege(five, 11, [])
   test('the hammer comes a round late, which is too late; the mum stops the yard’s rush; clause four takes the edge off the last push', () => {
     const base = wavesOf(plain), last = SIEGE.rounds - 1
-    expect(wavesOf({ ...plain, cracks: ['hammer'] })[last]!.gate).toBeLessThan(base[last]!.gate - SIEGE.hammer + 1)
-    expect(wavesOf({ ...plain, cracks: ['mum'] })[2]!.yard).toBeLessThanOrEqual(base[2]!.yard - SIEGE.rush)
-    const clause = wavesOf({ ...plain, cracks: ['clause'] })[last]!
+    expect(wavesOf({ ...plain, cracks: ['gate'] })[last]!.gate).toBeLessThan(base[last]!.gate - SIEGE.hammer + 1)
+    expect(wavesOf({ ...plain, cracks: ['yard'] })[2]!.yard).toBeLessThanOrEqual(base[2]!.yard - SIEGE.rush)
+    const clause = wavesOf({ ...plain, cracks: ['throne'] })[last]!
     for (const post of POSTS) expect(clause[post]).toBeLessThanOrEqual(base[last]![post])
     expect(POSTS.reduce((n, p) => n + clause[p], 0)).toBeLessThan(POSTS.reduce((n, p) => n + base[last]![p], 0))
   })
@@ -91,7 +91,7 @@ describe('the rules of it', () => {
     expect(lost.over).toBe('lost')
     const again = siegeStep(siegeStep(lost, { do: 'swap', a: 'gate', b: 'yard' }), { do: 'again' })
     expect(again).toMatchObject({ round: 1, over: null, tries: 1, hold: SIEGE.hold })
-    expect(play(startSiege(five, 21, ['mum']), PLAYERS.careful)).toEqual(play(startSiege(five, 21, ['mum']), PLAYERS.careful))
+    expect(play(startSiege(five, 21, ['yard']), PLAYERS.careful)).toEqual(play(startSiege(five, 21, ['yard']), PLAYERS.careful))
     expect(siegeStep(again, { do: 'again' })).toBe(again)
   })
 })

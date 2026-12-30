@@ -4,6 +4,7 @@
 import type { HeroineId } from './contracts'
 import type { Opening } from './encounters'
 import { sheetOf, type Manner, type Sheet } from './kinds'
+import { ROADS, type Kingdom } from './roads'
 import { roll } from './run'
 import type { QuestOrder } from './types'
 
@@ -23,7 +24,8 @@ export interface RoadFoe {
   /** What's in her pockets. */
   gold: number
 }
-/** The three screens, and who's on them. */
+/** The three screens, and who's on them. This is the first road's; every road has the same three, with its own powers on them
+ * (`roadEncounter`). */
 export const THE_ROAD = {
   screens: 3,
   foes: {
@@ -33,13 +35,23 @@ export const THE_ROAD = {
   } as const satisfies Readonly<Record<RoadFight, RoadFoe>>,
   spots: { pie: 1, chest: 2, fire: 3 } as const satisfies Readonly<Record<RoadSpot, 1 | 2 | 3>>,
 } as const
-/** The talker's price for the way past, and who she goes for: whoever she likes, and whoever she can't stand. */
+/** The talker's price for the way past, and, on the first road, who she goes for and who she can't stand. */
 export const TALKER = { price: 20, likes: 'bold' as Manner, ick: 'deadpan' as Manner } as const
 export const CHEST_GOLD = 40
+/** The fight a group on this road is: the toll gate is everybody's, the talker is the kingdom's outer power and the card game its
+ * inner one. */
+export function roadEncounter(road: Pick<Road, 'kingdom'>, fight: RoadFight): string {
+  const def = ROADS[road.kingdom ?? 'aldenmark']
+  return fight === 'toll' ? THE_ROAD.foes.toll.encounter : `road.${fight === 'talker' ? def.outer : def.inner}`
+}
+/** Who this road's talker goes for, and who she can't stand. */
+const tastesOf = (road: Pick<Road, 'kingdom'>) => ROADS[road.kingdom ?? 'aldenmark'].talker
 
 export type Talker = 'there' | 'paid' | 'charmed' | 'cross' | 'beaten'
 export interface Road {
   seed: number
+  /** Whose road it is: the five's own kingdom's. Earlier trips have none, and take the first road. */
+  kingdom?: Kingdom
   /** The five, whoever leads first. */
   party: HeroineId[]
   sheets?: readonly Sheet[]
@@ -56,8 +68,8 @@ export type RoadCommand =
   | { do: 'pay' } | { do: 'flirt'; her: HeroineId }
   | { do: 'won'; fight: RoadFight } | { do: 'lost'; fight: RoadFight }
 
-export function startRoad(party: readonly HeroineId[], seed: number, sheets: readonly Sheet[] = []): Road {
-  return { seed: seed | 0, party: [...party], ...(sheets.length && { sheets: [...sheets] }), gold: 0, pie: 'there', opened: [], won: [], talker: 'there', losses: {} }
+export function startRoad(party: readonly HeroineId[], seed: number, sheets: readonly Sheet[] = [], kingdom: Kingdom = 'aldenmark'): Road {
+  return { seed: seed | 0, kingdom, party: [...party], ...(sheets.length && { sheets: [...sheets] }), gold: 0, pie: 'there', opened: [], won: [], talker: 'there', losses: {} }
 }
 
 /** Whether she's been dealt with, one way or another. */
@@ -69,12 +81,12 @@ export const wayOnFrom = (road: Pick<Road, 'won' | 'talker'>, screen: number): b
 export const roadClear = (road: Pick<Road, 'won' | 'talker'>): boolean => [1, 2, 3].every((screen) => wayOnFrom(road, screen))
 
 /** The chance a cheeky try on the talker comes off, out of 100: the town's own odds. */
-export function talkerOdds(road: Pick<Road, 'sheets'>, her: HeroineId): number {
-  const { manner } = sheetOf(her, road.sheets)
-  return 50 + (manner === TALKER.likes ? 35 : manner === TALKER.ick ? -25 : 0)
+export function talkerOdds(road: Pick<Road, 'sheets' | 'kingdom'>, her: HeroineId): number {
+  const { manner } = sheetOf(her, road.sheets), { likes, ick } = tastesOf(road)
+  return 50 + (manner === likes ? 35 : manner === ick ? -25 : 0)
 }
 /** Whether it comes off. It hangs on the road's seed and who went, so asking again never changes it. */
-export function talkerComesOff(road: Pick<Road, 'seed' | 'sheets'>, her: HeroineId): boolean {
+export function talkerComesOff(road: Pick<Road, 'seed' | 'sheets' | 'kingdom'>, her: HeroineId): boolean {
   const s = { dice: road.seed ^ 0x5bd1e995 }
   for (const c of her) s.dice = Math.imul(s.dice ^ c.charCodeAt(0), 0x01000193)
   roll(s)
@@ -126,7 +138,7 @@ export function roadOrder(road: Road, fight: RoadFight, opening: Opening): Quest
   const how = fight === 'talker' && road.talker === 'cross' ? 'caught' : opening
   const tags = [...(how === 'face' ? [] : [how]), ...(fight === 'toll' && road.pie === 'taken' ? ['pie'] : [])]
   return {
-    party: [...road.party], bonds: [], ...(road.sheets?.length && { sheets: road.sheets }), encounter: [THE_ROAD.foes[fight].encounter, ...tags].join('+'),
+    party: [...road.party], bonds: [], ...(road.sheets?.length && { sheets: road.sheets }), encounter: [roadEncounter(road, fight), ...tags].join('+'),
     seed: (road.seed + SEEDS[fight] + (road.losses[fight] ?? 0) * 104729) | 0,
   }
 }

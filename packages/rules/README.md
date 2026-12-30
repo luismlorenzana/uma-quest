@@ -38,6 +38,7 @@ import { prepare, step, result } from '@quest/rules/battle'
 | `rpg.ts` | The fight in the save, as the shell's module `rpg`: begun, moved, tried again and told once. `encounterFor` says which fight a story's word means. Each five's road is in it too |
 | `road.ts`, `town.ts`, `cellar.ts`, `trip.ts` | A road: the three screens out of town and the talker, the town and its cracks, the dungeon's three floors, and all of it as one trip |
 | `siege.ts` | The castle siege: five posts, the waves and what the cracks do to them, the Crown's Focus, and holding |
+| `roads.ts`, `lessons.ts` | Each kingdom's road as data (its powers, its cracks, its dungeon's trick), and the order things are taught in |
 | `growth.ts` | What a skill costs to learn |
 | `bots.ts` | Careless and careful players, for the tests |
 

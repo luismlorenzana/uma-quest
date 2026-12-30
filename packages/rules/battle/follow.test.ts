@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { follow, HABIT_IDS, movesOf, POWERS, prepare, SKILL_IDS, step, STAND_INS, type Fight, type Foe, type Heroine, type QuestOrder } from './index'
 
 const FIGHTS = ['first.aldenmark', 'first.corvenna.again', 'road.two', 'road.five', 'cellar.shift+wet', 'cellar.eel+flooded', 'yard.three', 'yard.eight', 'yard.champion',
+  'cellar.shift+rum', 'cellar.eel+rum-all', 'cellar.wade+hot-all', 'cellar.shift+dark', 'cellar.eel+dark-all', 'cellar.shift+drowsy', 'cellar.wade+drowsy-all',
   ...POWERS.map((p) => `road.${p}`), 'boss.bridge', 'boss.arclight.outer.lieutenant-1', 'boss.arclight.inner.lieutenant-1', 'boss.arclight.outer.herald-1']
 
 /** What's on a card, and over and under a foe. */

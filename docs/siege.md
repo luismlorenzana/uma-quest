@@ -34,14 +34,15 @@
 | **Won** | Still standing after the last round: **6 rounds**, or 5 if you came up from below |
 | **Lost** | The gate falls, or three posts do. **Again** starts from the first wave with the same posts, or **Let it go** and the story goes on |
 
-**The cracks** each ease their own part of the castle, every round:
+**The cracks** each ease their own part of the castle, every round. Every town has one for each part ([the road](road.md), "A road
+for each kingdom"); the first town's are these:
 
-| Crack | From | What it does to the siege |
+| Part | The first town's crack | What it does to the siege |
 |---|---|---|
-| **The Toll Hammer** | The smith | The gate's ram comes late: 4 less at the gate every round, and the hammer on the last round never lands |
-| **The Champion's mum** | The pie lady | The yard's busy saying hello: 4 less at the yard every round, and no rush |
-| **Clause four** | The deputy clerk | The Lieutenant has a weakness she can't sign away: 4 less at the throne every round, and her last push is no harder than the rest |
-| **The way in from below** | The dungeon | You're inside before the first wave forms: one round fewer |
+| **The gate** | The Toll Hammer, from the smith | The gate's ram comes late: 4 less at the gate every round, and the hammer on the last round never lands |
+| **The yard** | The Champion's mum, from the pie lady | The yard's busy: 4 less at the yard every round, and no rush |
+| **The throne** | Clause four, from the deputy clerk | The Lieutenant has a weakness she can't sign away: 4 less at the throne every round, and her last push is no harder than the rest |
+| **Below** | The way in from below, from the dungeon | You're inside before the first wave forms: one round fewer |
 
 **How hard it is,** measured by bots over 300 sieges (`packages/rules/battle/siege.test.ts`):
 

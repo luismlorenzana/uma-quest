@@ -8,7 +8,8 @@ import type { Opening } from './encounters'
 import type { Sheet } from './kinds'
 import { roadClear, roadOrder, roadRefusal, roadStep, startRoad, ROAD_FIGHTS, type Road, type RoadCommand, type RoadFight } from './road'
 import { siegeRefusal, siegeStep, startSiege, type Siege, type SiegeCommand } from './siege'
-import { boutOrder, startTown, townRefusal, townStep, CRACKS, type CrackId, type TownCommand } from './town'
+import { partOf, type Kingdom, type Part } from './roads'
+import { boutOrder, cracksIn, startTown, townRefusal, townStep, CRACKS, type CrackId, type TownCommand } from './town'
 import type { QuestOrder, Vitals } from './types'
 
 /** Where the five are on it. After the gate, the siege; after the siege, the seal-stone; and then the castle's crowned. */
@@ -18,6 +19,8 @@ export type TripFight = RoadFight | 'bout' | CellarFight
 /** Every crack a castle can have so far: the town's three, and the dungeon's way in from below, which every road has. */
 export const ALL_CRACKS = [...CRACKS, 'below'] as const
 export type Crack = CrackId | 'below'
+/** What a crack does to the siege: eases a part of the castle, or lets you in from below. */
+export type Breach = Part | 'below'
 
 export interface Trip {
   /** Which road it is: one for each five, by its party (`party/1`). */
@@ -65,15 +68,20 @@ export const isRoadFight = (f: string): f is RoadFight => (ROAD_FIGHTS as readon
 export const isCellarFight = (f: string): f is CellarFight => (CELLAR_FIGHTS as readonly string[]).includes(f)
 export const isTripFight = (f: string): f is TripFight => isRoadFight(f) || isCellarFight(f) || f === 'bout'
 
-export function startTrip(id: string, party: readonly HeroineId[], seed: number, sheets: readonly Sheet[] = []): Trip {
-  return { id, beat: 'road', road: startRoad(party, seed, sheets.filter((s) => party.includes(s.id))), below: null, bout: null }
+/** A five sets out on its own kingdom's road. */
+export function startTrip(id: string, party: readonly HeroineId[], seed: number, sheets: readonly Sheet[] = [], kingdom: Kingdom = 'aldenmark'): Trip {
+  return { id, beat: 'road', road: startRoad(party, seed, sheets.filter((s) => party.includes(s.id)), kingdom), below: null, bout: null }
 }
+/** Whose road it is. */
+export const kingdomOfTrip = (trip: Pick<Trip, 'road'>): Kingdom => trip.road.kingdom ?? 'aldenmark'
 
-/** The cracks opened so far, in order. */
-export function cracksOf(trip: Pick<Trip, 'below'>): Crack[] {
+/** The cracks opened so far, in the town's order, then the dungeon's way in from below. */
+export function cracksOf(trip: Pick<Trip, 'below' | 'road'>): Crack[] {
   const town = trip.below?.town.cracks ?? [], below = trip.below?.cellar.won.includes('eel') ? ['below' as const] : []
-  return [...CRACKS.filter((c) => town.includes(c)), ...below]
+  return [...cracksIn(kingdomOfTrip(trip)).filter((c) => town.includes(c)), ...below]
 }
+/** What each crack changes in the siege: a part of the castle, or the way in from below. */
+export const partsOf = (trip: Pick<Trip, 'below' | 'road'>): Breach[] => cracksOf(trip).flatMap((c) => (c === 'below' ? ['below' as const] : partOf(kingdomOfTrip(trip), c) ?? []))
 export const goldOf = (trip: Pick<Trip, 'road' | 'below'>): number => trip.below?.town.gold ?? trip.road.gold
 
 export type TripWhy = 'not-now' | 'in-the-way' | 'no-key' | 'refused'
@@ -119,7 +127,7 @@ export function tripStep(trip: Trip, c: TripCommand): Trip {
       if (c.fight === 'bout') return { ...trip, bout: null, below: { ...below!, town: townStep(below!.town, { do: 'bout', her: trip.bout!, won: c.do === 'won' }) } }
       return { ...trip, below: cellarStep(below!, c.do === 'won' ? { do: 'won', fight: c.fight, vitals: c.vitals ?? {} } : { do: 'lost', fight: c.fight }) }
     }
-    case 'besiege': return { ...trip, beat: 'siege', siege: trip.siege ?? startSiege(road.party, road.seed + 86028121, cracksOf(trip), { ...(road.sheets && { sheets: road.sheets }), guests: below?.town.guest ? 1 : 0 }) }
+    case 'besiege': return { ...trip, beat: 'siege', siege: trip.siege ?? startSiege(road.party, road.seed + 86028121, partsOf(trip), { ...(road.sheets && { sheets: road.sheets }), guests: below?.town.guest ? 1 : 0 }) }
     case 'siege': return { ...trip, siege: siegeStep(trip.siege!, c.command) }
     case 'to-the-stone': return { ...trip, beat: 'crowning', defence: 'held' }
     case 'let-go': return { ...trip, beat: 'crowning', defence: 'let-go' }
@@ -131,7 +139,7 @@ export const siegeWord = (trip: Pick<Trip, 'id'>): string => `siege/${trip.id}`
 /** The town before anybody's been down the hatch: the dungeon's there, untouched. */
 function startCellarless(trip: Trip): Below {
   const { road } = trip
-  return startCellar(startTown({ seed: road.seed, leader: road.party[0]!, party: road.party, gold: road.gold, pie: road.pie, sheets: road.sheets }))
+  return startCellar(startTown({ seed: road.seed, kingdom: kingdomOfTrip(trip), leader: road.party[0]!, party: road.party, gold: road.gold, pie: road.pie, sheets: road.sheets }))
 }
 
 /** The fight on this road, as the rules play it: who's in it, what they brought, and how it opened. */
