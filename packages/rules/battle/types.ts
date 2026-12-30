@@ -14,6 +14,8 @@ export interface Vitals { hp: number; sp: number; /** How full her ring is. */ r
 /** What Quest adds to the order the three games share: how everybody is, what they know and wear, and who came along. All of it
  * is in the order, so a fight still replays from it. */
 export interface QuestOrder extends BattleOrder {
+  /** Lunch for all (docs/realm.md): how much of her health everybody starts better by, below ground. */
+  fed?: number
   /** The Crown's level, which is everybody's. */
   level?: number
   /** Her sheets, from the pack. Anyone without one is dealt one from her id. */

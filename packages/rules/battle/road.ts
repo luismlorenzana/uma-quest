@@ -61,6 +61,8 @@ export interface Road {
   won: RoadFight[]
   talker: Talker
   losses: Partial<Record<RoadFight, number>>
+  /** No tolls in this kingdom: the toll gate's hands waved the five through, with nothing in the box. */
+  waved?: true
 }
 export type RoadCommand =
   | { do: 'take-pie' } | { do: 'leave-pie' } | { do: 'open-chest' } | { do: 'sit-down' }
@@ -68,8 +70,8 @@ export type RoadCommand =
   | { do: 'pay' } | { do: 'flirt'; her: HeroineId }
   | { do: 'won'; fight: RoadFight } | { do: 'lost'; fight: RoadFight }
 
-export function startRoad(party: readonly HeroineId[], seed: number, sheets: readonly Sheet[] = [], kingdom: Kingdom = 'aldenmark'): Road {
-  return { seed: seed | 0, kingdom, party: [...party], ...(sheets.length && { sheets: [...sheets] }), gold: 0, pie: 'there', opened: [], won: [], talker: 'there', losses: {} }
+export function startRoad(party: readonly HeroineId[], seed: number, sheets: readonly Sheet[] = [], kingdom: Kingdom = 'aldenmark', waved = false): Road {
+  return { seed: seed | 0, kingdom, party: [...party], ...(sheets.length && { sheets: [...sheets] }), gold: 0, pie: 'there', opened: [], won: waved ? ['toll'] : [], talker: 'there', losses: {}, ...(waved && { waved: true as const }) }
 }
 
 /** Whether she's been dealt with, one way or another. */

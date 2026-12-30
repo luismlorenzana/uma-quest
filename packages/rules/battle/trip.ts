@@ -10,6 +10,7 @@ import { roadClear, roadOrder, roadRefusal, roadStep, startRoad, ROAD_FIGHTS, ty
 import { siegeRefusal, siegeStep, startSiege, type Perks, type Siege, type SiegeCommand } from './siege'
 import { partOf, ROADS, type Kingdom, type Part } from './roads'
 import { slotOf, SLOTS } from './powers'
+import { LAW, type LawKind } from './laws'
 import { boutOrder, cracksIn, startTown, townRefusal, townStep, CRACKS, type CrackId, type TownCommand } from './town'
 import type { QuestOrder, Vitals } from './types'
 
@@ -51,8 +52,11 @@ export interface Trip {
   attack?: { now: 'coming' | 'held' | 'let-go' | 'won-back'; losses: Partial<Record<DefenceFight, number>> }
   /** A crowned five's party crown, used on this road: once a road (QR19). */
   crownUsed?: boolean
-  /** The Law the five chose at the crowning, by the pack's id. The district's people live with it. */
+  /** The Law the five chose at the crowning, by the pack's id, and the kind it does. Its kingdom lives with it. */
   law?: string | null
+  lawKind?: LawKind
+  /** The kinds of Law in force in its kingdom when the five set out (docs/realm.md, "A castle's Law"). */
+  laws?: readonly LawKind[]
 }
 export type TripCommand =
   | { do: 'road'; command: RoadCommand }
@@ -80,7 +84,7 @@ export type TripCommand =
   /** The Lieutenant beaten: up to the seal-stone. */
   | { do: 'to-the-stone' }
   /** At the seal-stone: the five have given their word and been sworn, and chosen a Law. */
-  | { do: 'crown'; law: string }
+  | { do: 'crown'; law: string; kind?: LawKind }
   /** The power's back, the wall's lost: let the gate go, and win it back in a short fight. */
   | { do: 'let-the-gate-go' }
 
@@ -91,8 +95,9 @@ export const isDefenceFight = (f: string): f is DefenceFight => (DEFENCE_FIGHTS 
 export const isTripFight = (f: string): f is TripFight => isRoadFight(f) || isCellarFight(f) || isCastleFight(f) || isDefenceFight(f) || f === 'bout'
 
 /** A five sets out on its own kingdom's road, with its own named foe waiting on the castle's throne. */
-export function startTrip(id: string, party: readonly HeroineId[], seed: number, sheets: readonly Sheet[] = [], kingdom: Kingdom = 'aldenmark', foe?: string): Trip {
-  return { id, beat: 'road', road: startRoad(party, seed, sheets.filter((s) => party.includes(s.id)), kingdom), below: null, bout: null, ...(foe && { foe }) }
+export function startTrip(id: string, party: readonly HeroineId[], seed: number, sheets: readonly Sheet[] = [], kingdom: Kingdom = 'aldenmark', foe?: string, laws: readonly LawKind[] = []): Trip {
+  // No tolls: the toll gate's hands wave the five through.
+  return { id, beat: 'road', road: startRoad(party, seed, sheets.filter((s) => party.includes(s.id)), kingdom, laws.includes('tolls')), below: null, bout: null, ...(foe && { foe }), ...(laws.length && { laws: [...laws] }) }
 }
 /** Whose road it is. */
 export const kingdomOfTrip = (trip: Pick<Trip, 'road'>): Kingdom => trip.road.kingdom ?? 'aldenmark'
@@ -174,7 +179,7 @@ export function tripStep(trip: Trip, c: TripCommand): Trip {
     case 'let-go': return { ...trip, beat: 'throne', defence: 'let-go' }
     case 'to-the-stone': return { ...trip, beat: 'crowning' }
     // Crowned, and the power will come back for it once: the next time the five are there.
-    case 'crown': return { ...trip, beat: 'crowned', law: c.law, attack: { now: 'coming', losses: {} } }
+    case 'crown': return { ...trip, beat: 'crowned', law: c.law, ...(c.kind && { lawKind: c.kind }), attack: { now: 'coming', losses: {} } }
     case 'let-the-gate-go': return { ...trip, attack: { ...trip.attack!, now: 'let-go' } }
   }
 }
@@ -183,7 +188,7 @@ export const siegeWord = (trip: Pick<Trip, 'id'>): string => `siege/${trip.id}`
 /** The town before anybody's been down the hatch: the dungeon's there, untouched. */
 function startCellarless(trip: Trip): Below {
   const { road } = trip
-  return startCellar(startTown({ seed: road.seed, kingdom: kingdomOfTrip(trip), leader: road.party[0]!, party: road.party, gold: road.gold, pie: road.pie, sheets: road.sheets }))
+  return startCellar(startTown({ seed: road.seed, kingdom: kingdomOfTrip(trip), leader: road.party[0]!, party: road.party, gold: road.gold, pie: road.pie, sheets: road.sheets, ...(trip.laws?.length && { laws: trip.laws }) }))
 }
 
 /** Where each of the castle's bosses is fought. */
@@ -231,7 +236,8 @@ export function tripOrder(trip: Trip, fight: TripFight, opening: Opening): Quest
   if (fight === 'bout') return trip.beat === 'town' && trip.bout ? boutOrder(trip.below!.town, trip.bout) : null
   if (isCastleFight(fight)) return trip.beat === CASTLE_BEAT[fight] && !beaten(trip, fight) ? castleOrder(trip, fight, opening) : null
   if (isDefenceFight(fight)) return trip.beat === 'crowned' && trip.attack?.now === DEFENCE_WHEN[fight] ? defenceOrder(trip, fight) : null
-  return trip.beat === 'dungeon' ? cellarOrder(trip.below!, fight, opening) : null
+  // Lunch for all: everybody starts each fight below ground a little better.
+  return trip.beat === 'dungeon' ? { ...cellarOrder(trip.below!, fight, opening), ...(trip.below!.town.laws?.includes('lunch') && { fed: LAW.lunch }) } : null
 }
 /** What a fight on this road is called in the save, the story and the record: one name for each, so it's paid once. */
 export const tripWord = (trip: Pick<Trip, 'id'>, fight: TripFight): string => `road/${trip.id}/${fight}`

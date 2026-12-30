@@ -4,6 +4,7 @@
 import { kingdomOfTrip, type Beat, type Trip } from './trip'
 import { ROADS, type Kingdom } from './roads'
 import type { Power } from './powers'
+import { OWN_LAW_KINDS, type LawKind } from './laws'
 
 /** The kingdoms in the canon's order round the Mirror Sea, which is how the table and the map list them. */
 export const REALM_ORDER: readonly Kingdom[] = ['aldenmark', 'corvenna', 'sunreach', 'northmarch', 'sylvane']
@@ -21,7 +22,7 @@ export type SeatState =
   /** On its road, with how far it's got. */
   | { is: 'road'; beat: Exclude<Beat, 'crowned'> }
   /** Crowned, with its Law, how its siege went, and its defence. */
-  | { is: 'crowned'; law: string | null; siege: 'held' | 'let-go'; defence: 'coming' | 'held' | 'won-back' }
+  | { is: 'crowned'; law: string | null; kind: LawKind | null; siege: 'held' | 'let-go'; defence: 'coming' | 'held' | 'won-back' }
 export type RealmSeat = { district: number; five: number | null } & SeatState
 export interface RealmKeep { district: 9 | 10; power: Power; side: 'outer' | 'inner' }
 export interface RealmKingdom { kingdom: Kingdom; seats: RealmSeat[]; keeps: readonly [RealmKeep, RealmKeep] }
@@ -42,7 +43,7 @@ function stateOf(trip: Trip | undefined): SeatState {
   if (!trip) return { is: 'waiting' }
   if (trip.beat !== 'crowned') return { is: 'road', beat: trip.beat }
   const now = trip.attack?.now
-  return { is: 'crowned', law: trip.law ?? null, siege: trip.defence === 'let-go' ? 'let-go' : 'held', defence: now === 'held' ? 'held' : now === 'won-back' ? 'won-back' : 'coming' }
+  return { is: 'crowned', law: trip.law ?? null, kind: lawKindOf(trip) ?? null, siege: trip.defence === 'let-go' ? 'let-go' : 'held', defence: now === 'held' ? 'held' : now === 'won-back' ? 'won-back' : 'coming' }
 }
 
 /** The realm, from the save's trips and the fives the pack has. A kingdom's fives take its seats 1 to 8 in number order; a five that's set
@@ -67,3 +68,16 @@ export function realmOf(trips: Readonly<Record<string, Trip>> = {}, fives: reado
 }
 /** A district's id on the menu's map: the kingdom's ten, in the canon's order. */
 export const districtId = (kingdom: Kingdom, district: number): string => `district-${REALM_ORDER.indexOf(kingdom) * 10 + district}`
+
+/** The kind of Law a crowned castle has: kept with it at its crowning, or read from the definition's own by its id. */
+export const lawKindOf = (trip: Pick<Trip, 'law' | 'lawKind'>): LawKind | undefined => trip.lawKind ?? (trip.law ? OWN_LAW_KINDS[trip.law] : undefined)
+/** The kinds of Law in force in a kingdom: every crowned castle's there, each kind once. */
+export function lawsInForce(trips: Readonly<Record<string, Trip>> = {}, kingdom: Kingdom): LawKind[] {
+  const kinds = Object.values(trips).filter((t) => t.beat === 'crowned' && kingdomOfTrip(t) === kingdom).map(lawKindOf).filter((k): k is LawKind => !!k)
+  return [...new Set(kinds)]
+}
+/** A five's seat in its kingdom, 1 to 8, or null when it hasn't one. */
+export function seatOf(realm: Realm, five: number): { kingdom: Kingdom; seat: number } | null {
+  for (const k of realm.kingdoms) { const at = k.seats.find((s) => s.five === five); if (at) return { kingdom: k.kingdom, seat: at.district } }
+  return null
+}

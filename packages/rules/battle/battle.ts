@@ -50,7 +50,7 @@ export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
       perks: { ...perks }, love: perks.dating ? ((bond?.bar ?? 0) > BOND.love.above ? BOND.love.more : BOND.love.less) : 0,
       ring: Math.max(0, Math.min(100, is?.ring ?? 0)), cushion: 0, mends: 0, holds: 0, showing: 0, edge: null, riposte: false, heat: false, covers: false, dodges: false,
       extra: 0, blows: 0, grudge: null, last: null, next: charms.includes('lucky-spoon') ? { crits: 1 } : {}, had: {}, away: null, dared: null, offer: null, signed: null, own: null, partner: partnerOf[id] ?? null,
-      ...(is && { hp: Math.max(1, Math.min(stats.hp, is.hp)), sp: Math.max(0, Math.min(stats.sp, is.sp)) }),
+      ...(is && { hp: Math.max(1, Math.min(stats.hp, is.hp + Math.round((order.fed ?? 0) * stats.hp))), sp: Math.max(0, Math.min(stats.sp, is.sp)) }),
     }
   }
   // The front row fights; the second row, when ten fight side by side, waits to be tagged in.
