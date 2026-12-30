@@ -54,7 +54,9 @@ export const PERSON_IDS = Object.keys(PEOPLE) as PersonId[]
 export const cracksIn = (kingdom: Kingdom = 'aldenmark'): string[] => { const { cracks } = ROADS[kingdom]; return [cracks.throne, cracks.gate, cracks.yard] }
 /** Each kingdom's town: the same eight people with the same Ways, arranged its own way. Who goes for whom turns a step further each
  * kingdom along, and so do the parts of the castle the clerk, the smith and the pie lady hold a crack to. */
-export const TOWNS: Readonly<Record<Kingdom, Readonly<Record<PersonId, Person>>>> = Object.fromEntries(KINGDOMS.map((kingdom, k) => {
+/** A town as a wave finds it (docs/road.md, "Each five's own road"): turned one more step each wave too. */
+export function townOf(kingdom: Kingdom, wave = 0): Readonly<Record<PersonId, Person>> {
+  const k = KINGDOMS.indexOf(kingdom) + wave
   const turn = (m: Manner) => MANNERS[(MANNERS.indexOf(m) + k) % MANNERS.length]!
   // The first town: the clerk's is the throne's, the smith's the gate's, the pie lady's the yard's.
   const held: Readonly<Record<string, Part>> = { clerk: PARTS[(2 + k) % 3]!, smith: PARTS[(0 + k) % 3]!, mum: PARTS[(1 + k) % 3]! }
@@ -62,10 +64,17 @@ export const TOWNS: Readonly<Record<Kingdom, Readonly<Record<PersonId, Person>>>
     const p = PEOPLE[id], deals = Object.fromEntries(Object.entries(p.deals).map(([way, d]) => [way, d!.prize.kind === 'crack' ? { ...d!, prize: { kind: 'crack' as const, crack: ROADS[kingdom].cracks[held[id]!] } } : d!]))
     return [id, { ...p, likes: turn(p.likes), ick: turn(p.ick), deals }]
   }))
-  return [kingdom, people]
-})) as Record<Kingdom, Record<PersonId, Person>>
+  return people as Record<PersonId, Person>
+}
+/** Each kingdom's town, as its first wave finds it. */
+export const TOWNS: Readonly<Record<Kingdom, Readonly<Record<PersonId, Person>>>> = Object.fromEntries(KINGDOMS.map((kingdom) => [kingdom, townOf(kingdom)])) as Record<Kingdom, Record<PersonId, Person>>
+const WAVES = new Map<string, Readonly<Record<PersonId, Person>>>()
 /** The people of this town. */
-export const peopleOf = (t: Pick<Town, 'kingdom'>): Readonly<Record<PersonId, Person>> => TOWNS[t.kingdom ?? 'aldenmark']
+export function peopleOf(t: Pick<Town, 'kingdom' | 'wave'>): Readonly<Record<PersonId, Person>> {
+  const kingdom = t.kingdom ?? 'aldenmark', key = `${kingdom}/${t.wave ?? 0}`
+  if (!WAVES.has(key)) WAVES.set(key, townOf(kingdom, t.wave ?? 0))
+  return WAVES.get(key)!
+}
 
 export const ODDS = { even: 50, likes: 35, ick: -25, /** She knows whose pie that was. */ pie: -25 } as const
 /** What a round for the whole tavern costs. */
@@ -111,6 +120,8 @@ export interface Town {
   laws?: readonly LawKind[]
   /** Lunch for all: the free Packed Lunch, once a road, has been had. */
   fed?: true
+  /** The five's wave, which turns the town one more step (docs/road.md, "Each five's own road"). */
+  wave?: number
 }
 export type How = 'properly' | 'cheekily'
 export type TownCommand =
@@ -123,10 +134,10 @@ export type TownCommand =
   | { do: 'spend'; gold: number }
   | { do: 'sash'; way: Way; her: HeroineId | null }
 
-export function startTown(road: Pick<Town, 'seed' | 'leader' | 'party' | 'gold' | 'pie' | 'sheets' | 'kingdom' | 'laws'>): Town {
+export function startTown(road: Pick<Town, 'seed' | 'leader' | 'party' | 'gold' | 'pie' | 'sheets' | 'kingdom' | 'laws' | 'wave'>): Town {
   return {
     seed: road.seed, ...(road.kingdom && { kingdom: road.kingdom }), leader: road.leader, party: [...road.party], gold: road.gold, pie: road.pie, ...(road.sheets?.length && { sheets: road.sheets }), scandal: 0, known: [], met: [], sashes: {}, done: [], blown: [], cracks: [],
-    key: false, weakness: false, bargain: false, tab: false, guest: false, stash: 'unknown', errand: false, bag: [], bouts: 0, ...(road.laws?.length && { laws: [...road.laws] }),
+    key: false, weakness: false, bargain: false, tab: false, guest: false, stash: 'unknown', errand: false, bag: [], bouts: 0, ...(road.laws?.length && { laws: [...road.laws] }), ...(road.wave && { wave: road.wave }),
   }
 }
 

@@ -33,6 +33,18 @@ export const ROADS: Readonly<Record<Kingdom, RoadDef>> = {
   northmarch: { kingdom: 'northmarch', outer: 'umbral', inner: 'rime', talker: { likes: 'earnest', ick: 'sly' }, cracks: { gate: 'thaw', yard: 'mead', throne: 'oath' }, trick: 'dark' },
   sylvane: { kingdom: 'sylvane', outer: 'fang', inner: 'thorn', talker: { likes: 'sweet', ick: 'proud' }, cracks: { gate: 'bramble', yard: 'herd', throne: 'pact' }, trick: 'spores' },
 }
+/** Each inner power as a talker, for the second five of a pair (docs/road.md, "Each five's own road"): who she goes for, and who she
+ * can't stand. The outer powers' are each road's own, above. */
+export const INNER_TALKERS: Readonly<Partial<Record<Power, { likes: Manner; ick: Manner }>>> = {
+  covenant: { likes: 'earnest', ick: 'sly' }, tails: { likes: 'bold', ick: 'deadpan' }, velvet: { likes: 'sweet', ick: 'proud' },
+  rime: { likes: 'proud', ick: 'bold' }, thorn: { likes: 'deadpan', ick: 'earnest' },
+}
+/** A five's own road, dealt from its kingdom's: the first or second of its sister pair (odd fives first), and its wave, 0 to 3. */
+export interface RoadDeal { side: 0 | 1; wave: number }
+export function dealOf(five: number): RoadDeal {
+  const n = Math.max(1, Math.floor(five) || 1)
+  return { side: n % 2 ? 0 : 1, wave: Math.min(3, Math.floor((n - 1) / 10)) }
+}
 /** A five's kingdom, from its home in the pack. One the rules don't know takes the first road. */
 export const kingdomOf = (home: string | undefined): Kingdom => KINGDOMS.find((k) => k === home?.replace(/^place\//, '')) ?? 'aldenmark'
 /** Which part of the castle a crack changes, on this road. */

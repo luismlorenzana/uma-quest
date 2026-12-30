@@ -4,7 +4,8 @@
 import type { HeroineId } from './contracts'
 import type { Opening } from './encounters'
 import { sheetOf, type Manner, type Sheet } from './kinds'
-import { ROADS, type Kingdom } from './roads'
+import type { Power } from './powers'
+import { INNER_TALKERS, ROADS, type Kingdom, type RoadDeal } from './roads'
 import { roll } from './run'
 import type { QuestOrder } from './types'
 
@@ -40,12 +41,17 @@ export const TALKER = { price: 20, likes: 'bold' as Manner, ick: 'deadpan' as Ma
 export const CHEST_GOLD = 40
 /** The fight a group on this road is: the toll gate is everybody's, the talker is the kingdom's outer power and the card game its
  * inner one. */
-export function roadEncounter(road: Pick<Road, 'kingdom'>, fight: RoadFight): string {
+export function roadEncounter(road: Pick<Road, 'kingdom' | 'side'>, fight: RoadFight): string {
+  const powers = roadPowers(road)
+  return fight === 'toll' ? THE_ROAD.foes.toll.encounter : `road.${fight === 'talker' ? powers.talker : powers.cards}`
+}
+/** The powers on this road: whose talker, and whose card game. The second five of a pair has them the other way round. */
+export function roadPowers(road: Pick<Road, 'kingdom' | 'side'>): { talker: Power; cards: Power } {
   const def = ROADS[road.kingdom ?? 'aldenmark']
-  return fight === 'toll' ? THE_ROAD.foes.toll.encounter : `road.${fight === 'talker' ? def.outer : def.inner}`
+  return road.side ? { talker: def.inner, cards: def.outer } : { talker: def.outer, cards: def.inner }
 }
 /** Who this road's talker goes for, and who she can't stand. */
-const tastesOf = (road: Pick<Road, 'kingdom'>) => ROADS[road.kingdom ?? 'aldenmark'].talker
+const tastesOf = (road: Pick<Road, 'kingdom' | 'side'>) => (road.side ? INNER_TALKERS[roadPowers(road).talker] ?? ROADS[road.kingdom ?? 'aldenmark'].talker : ROADS[road.kingdom ?? 'aldenmark'].talker)
 
 export type Talker = 'there' | 'paid' | 'charmed' | 'cross' | 'beaten'
 export interface Road {
@@ -63,6 +69,10 @@ export interface Road {
   losses: Partial<Record<RoadFight, number>>
   /** No tolls in this kingdom: the toll gate's hands waved the five through, with nothing in the box. */
   waved?: true
+  /** The five's own road (docs/road.md): the second of a pair has the inner power talking and the outer at cards, and the wave turns
+   * the town. A road from before the deal is the first of its pair in the first wave. */
+  side?: 0 | 1
+  wave?: number
 }
 export type RoadCommand =
   | { do: 'take-pie' } | { do: 'leave-pie' } | { do: 'open-chest' } | { do: 'sit-down' }
@@ -70,8 +80,11 @@ export type RoadCommand =
   | { do: 'pay' } | { do: 'flirt'; her: HeroineId }
   | { do: 'won'; fight: RoadFight } | { do: 'lost'; fight: RoadFight }
 
-export function startRoad(party: readonly HeroineId[], seed: number, sheets: readonly Sheet[] = [], kingdom: Kingdom = 'aldenmark', waved = false): Road {
-  return { seed: seed | 0, kingdom, party: [...party], ...(sheets.length && { sheets: [...sheets] }), gold: 0, pie: 'there', opened: [], won: waved ? ['toll'] : [], talker: 'there', losses: {}, ...(waved && { waved: true as const }) }
+export function startRoad(party: readonly HeroineId[], seed: number, sheets: readonly Sheet[] = [], kingdom: Kingdom = 'aldenmark', waved = false, deal: RoadDeal = { side: 0, wave: 0 }): Road {
+  return {
+    seed: seed | 0, kingdom, party: [...party], ...(sheets.length && { sheets: [...sheets] }), gold: 0, pie: 'there', opened: [], won: waved ? ['toll'] : [], talker: 'there', losses: {}, ...(waved && { waved: true as const }),
+    ...(deal.side && { side: deal.side }), ...(deal.wave && { wave: deal.wave }),
+  }
 }
 
 /** Whether she's been dealt with, one way or another. */

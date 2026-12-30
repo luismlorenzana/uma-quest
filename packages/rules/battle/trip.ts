@@ -8,7 +8,7 @@ import type { Opening } from './encounters'
 import type { Sheet } from './kinds'
 import { roadClear, roadOrder, roadRefusal, roadStep, startRoad, ROAD_FIGHTS, type Road, type RoadCommand, type RoadFight } from './road'
 import { siegeRefusal, siegeStep, startSiege, type Perks, type Siege, type SiegeCommand } from './siege'
-import { partOf, ROADS, type Kingdom, type Part } from './roads'
+import { dealOf, partOf, ROADS, type Kingdom, type Part } from './roads'
 import { slotOf, SLOTS } from './powers'
 import { LAW, type LawKind } from './laws'
 import { boutOrder, cracksIn, startTown, townRefusal, townStep, CRACKS, type CrackId, type TownCommand } from './town'
@@ -97,7 +97,9 @@ export const isTripFight = (f: string): f is TripFight => isRoadFight(f) || isCe
 /** A five sets out on its own kingdom's road, with its own named foe waiting on the castle's throne. */
 export function startTrip(id: string, party: readonly HeroineId[], seed: number, sheets: readonly Sheet[] = [], kingdom: Kingdom = 'aldenmark', foe?: string, laws: readonly LawKind[] = []): Trip {
   // No tolls: the toll gate's hands wave the five through.
-  return { id, beat: 'road', road: startRoad(party, seed, sheets.filter((s) => party.includes(s.id)), kingdom, laws.includes('tolls')), below: null, bout: null, ...(foe && { foe }), ...(laws.length && { laws: [...laws] }) }
+  // Each five's own road, dealt by its side of the pair and its wave (docs/road.md, "Each five's own road").
+  const deal = dealOf(Number(/party\/(\d+)$/.exec(id)?.[1]) || 1)
+  return { id, beat: 'road', road: startRoad(party, seed, sheets.filter((s) => party.includes(s.id)), kingdom, laws.includes('tolls'), deal), below: null, bout: null, ...(foe && { foe }), ...(laws.length && { laws: [...laws] }) }
 }
 /** Whose road it is. */
 export const kingdomOfTrip = (trip: Pick<Trip, 'road'>): Kingdom => trip.road.kingdom ?? 'aldenmark'
@@ -188,7 +190,7 @@ export const siegeWord = (trip: Pick<Trip, 'id'>): string => `siege/${trip.id}`
 /** The town before anybody's been down the hatch: the dungeon's there, untouched. */
 function startCellarless(trip: Trip): Below {
   const { road } = trip
-  return startCellar(startTown({ seed: road.seed, kingdom: kingdomOfTrip(trip), leader: road.party[0]!, party: road.party, gold: road.gold, pie: road.pie, sheets: road.sheets, ...(trip.laws?.length && { laws: trip.laws }) }))
+  return startCellar(startTown({ seed: road.seed, kingdom: kingdomOfTrip(trip), leader: road.party[0]!, party: road.party, gold: road.gold, pie: road.pie, sheets: road.sheets, ...(trip.laws?.length && { laws: trip.laws }), ...(road.wave && { wave: road.wave }) }))
 }
 
 /** Where each of the castle's bosses is fought. */
