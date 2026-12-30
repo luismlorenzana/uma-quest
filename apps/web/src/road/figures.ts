@@ -7,6 +7,7 @@ import type { Thing, Who } from './cast'
 const COLOURS: Readonly<Record<Thing, readonly [string, string]>> = {
   pie: ['#c8843a', '#f4d27a'], chest: ['#6b4423', '#e0ab4f'], fire: ['#d9541e', '#ffd36b'], inn: ['#7a3b2e', '#f2e2c4'], well: ['#5b6670', '#9fd3e8'],
   hatch: ['#4a3520', '#a8814f'], ladder: ['#8a6a3c', '#d8b27a'], tap: ['#8c8f93', '#e3c25a'], plug: ['#4b4f55', '#b9a06a'], kettle: ['#b26a2e', '#f1b35a'], gate: ['#4d4a5e', '#d7c08a'],
+  law: ['#6b2a33', '#f4e6c8'],
 }
 /** A small square picture: two colours and a shape, enough to tell a pie from a ladder. */
 function picture(thing: Thing): HTMLCanvasElement {

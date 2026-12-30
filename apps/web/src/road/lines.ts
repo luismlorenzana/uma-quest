@@ -24,6 +24,23 @@ export async function readTownLines(library: Library): Promise<TownLines> {
   }
   return found
 }
+/** The road's own pieces (uma-platform's pieces list): the talker's offer and how she takes each answer, told as one narrated line,
+ * and the five's vote on the bad idea, their talk at the campfire and a line as they come into a place, one spoken line by Manner.
+ * Keyed by the id without its number: `road/talker/offer`, `road/idea/bold`. */
+export type RoadLines = Readonly<Record<string, readonly string[]>>
+const ROAD_PIECE = /^road\/(talker\/(offer|paid|charmed|cross|beaten)|(idea|fire|arrive)\/(bold|sweet|sly|proud|earnest|deadpan))\/\d+$/
+export async function readRoadLines(library: Library): Promise<RoadLines> {
+  const rows = (await library.list('road').catch(() => [])).filter((row) => ROAD_PIECE.test(row.id)).sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))
+  const found: Record<string, string[]> = {}
+  for (const row of rows) {
+    const line = sceneLines((await library.find(row.id, 'scene').catch(() => undefined))?.data)[0]
+    if (line) (found[row.id.replace(/\/\d+$/, '')] ??= []).push(line)
+  }
+  return found
+}
+/** One of the pack's road lines for this key, the same one for the same `n`, or nothing. */
+export const roadLine = (all: RoadLines, key: string, n = 0): string | undefined => { const some = all[key]; return some?.length ? some[Math.abs(n) % some.length] : undefined }
+
 /** The pack's lines for this person and this try, the same ones every time, or nothing. */
 export function townLinesFor(all: TownLines, who: PersonId, action: Action, how: How): readonly string[] | null {
   const some = all[`${action}/${how}`]

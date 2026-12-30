@@ -3,7 +3,7 @@
 import { PERSON_IDS, settled, talks, THE_ROAD, type Foe, type Power, type PersonId, type RoadFight, type Trip, type TripFight } from '@quest/rules/battle'
 import { floorOf } from './places'
 
-export type Thing = 'pie' | 'chest' | 'fire' | 'inn' | 'well' | 'hatch' | 'ladder' | 'tap' | 'plug' | 'kettle' | 'gate'
+export type Thing = 'pie' | 'chest' | 'fire' | 'inn' | 'well' | 'hatch' | 'ladder' | 'tap' | 'plug' | 'kettle' | 'gate' | 'law'
 export type Who =
   | { kind: 'foe'; fight: TripFight; asleep: boolean; watchful: boolean; look: Foe['look']; power: Power }
   | { kind: 'person'; person: PersonId }
@@ -36,7 +36,7 @@ export function standingIn(trip: Trip, place: string): Standing[] {
     case 'town': {
       const town = below?.town
       return [
-        thing('hatch'), thing('inn'), ...(town?.stash === 'known' ? [thing('well')] : []),
+        thing('hatch'), thing('inn'), ...(town?.stash === 'known' ? [thing('well')] : []), ...(trip.law ? [thing('law')] : []),
         ...PERSON_IDS.map((person): Standing => ({ id: `person:${person}`, spot: person, who: { kind: 'person', person }, ...(town && !talks(town, person) && { quiet: true }) })),
       ]
     }

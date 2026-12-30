@@ -757,6 +757,7 @@ each woman has one. Here there are ten kinds, and every foe hides a different fe
 | **The road, the town and the dungeon** | The same package, as data and pure rules | A town is a list of people: what they hold, their type, what they can't stand |
 | **The road whole** | `packages/rules/battle/trip.ts` | One five's road as one piece of the save, from the hub to the castle's gate ([docs/road.md](../road.md), [#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |
 | **The road's, the town's and the dungeon's screens** | `apps/web/src/road` | On uma-stage's place view, at `/rpg/road`, reached from the hub's square once a five has had its party chat |
+| **The siege, the crowning and a castle's Law** | `packages/rules/battle/siege.ts`, `apps/web/src/road/Siege.tsx` and `Crowning.tsx` | After the castle's gate ([docs/siege.md](../siege.md), [#87](https://github.com/luismlorenzana/uma-quest/issues/87)) |
 
 **What it needs from the shared libraries:**
 

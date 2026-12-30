@@ -41,6 +41,18 @@ const walk = async (page) => {
   await page.eval(`document.querySelector('[aria-label="Talk to A pie"]').click()`); await page.until('.qr-paper'); await page.look('a pie, on a windowsill')
   await page.press('.qr-paper [data-main]')
   await page.eval(`document.querySelector('[aria-label="Talk to The toll gate"]').click()`); await page.until(HER_TURN); await page.look('the toll gate, from behind')
+  // The siege and the crowning (docs/siege.md): straight to the gate, a defence held without the Crown's Focus and so lost, let go,
+  // and the seal-stone.
+  await page.go('/'); await page.go('/rpg/road?dev=1&jump=gate'); await page.until('.qr [data-place="gate"][data-ready]')
+  await page.eval(`document.querySelector('[aria-label="Talk to The castle’s gate"]').click()`); await page.until('.qr-paper'); await page.look('the castle’s gate')
+  await page.press('.qr-paper [data-main]'); await page.until('.qs'); await page.look('the siege')
+  for (let round = 0; round < 8 && !await page.has('.qr-paper'); round++) await page.press('.qs-foot [data-main]')
+  await page.until('.qr-paper'); await page.look('the siege, over')
+  if (!await page.press('.qr-paper .ue-button:not([data-main])')) await page.press('.qr-paper [data-main]')
+  await page.until('.qk'); await page.look('the seal-stone')
+  for (let line = 0; line < 12 && !await page.has('.qk-laws'); line++) await page.press('.qk [data-main]')
+  await page.until('.qk-laws'); await page.look('a Law to choose')
+  await page.press('.qk-laws button'); await page.until('.qr [data-place="town"][data-ready]'); await page.look('the town, crowned')
 }
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..'), dist = resolve(web, 'node_modules/.cache/feel')

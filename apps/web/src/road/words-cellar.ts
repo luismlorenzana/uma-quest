@@ -50,5 +50,8 @@ export const GATE = {
   text: 'Walls, a gate, a yard behind it, and a throne room at the top. The town gave you a way into each, if you asked the right people.',
   parts: { gate: 'The gate', yard: 'The yard', throne: 'The throne' },
   none: 'No cracks yet. It’ll be a hard siege.',
+  siege: 'Hold the castle',
   home: 'Home for now',
 } as const
+/** A crowned castle's Law, on the town's notice board. */
+export const LAW = { name: 'The Law', says: 'Pinned to the board, and already dog-eared:', crowned: 'Crowned' } as const

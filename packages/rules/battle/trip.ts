@@ -1,16 +1,18 @@
-// A road, from start to finish (docs/road.md): one five's trip to one castle. The road out of town, the town by the bridge, the
-// dungeon under it, and the castle's gate, where the siege takes over. It keeps its own time: nothing here knows what day it is.
-// Every fight on it is paid once in Vow, as any fight is, and trying again is free. Pure: a command it won't take returns the same.
+// A road, from start to finish (docs/road.md, docs/siege.md): one five's trip to one castle. The road out of town, the town by the
+// bridge, the dungeon under it, the castle's gate and its siege, and the crowning at its seal-stone. It keeps its own time:
+// nothing here knows what day it is. Every fight on it is paid once in Vow, as any fight is, and trying again is free. Pure: a
+// command it won't take returns the same.
 import { cellarOrder, cellarRefusal, cellarStep, downAgain, startCellar, CELLAR_FIGHTS, type Below, type CellarCommand, type CellarFight } from './cellar'
 import type { HeroineId } from './contracts'
 import type { Opening } from './encounters'
 import type { Sheet } from './kinds'
 import { roadClear, roadOrder, roadRefusal, roadStep, startRoad, ROAD_FIGHTS, type Road, type RoadCommand, type RoadFight } from './road'
+import { siegeRefusal, siegeStep, startSiege, type Siege, type SiegeCommand } from './siege'
 import { boutOrder, startTown, townRefusal, townStep, CRACKS, type CrackId, type TownCommand } from './town'
 import type { QuestOrder, Vitals } from './types'
 
-/** Where the five are on it. */
-export const BEATS = ['road', 'town', 'dungeon', 'gate'] as const
+/** Where the five are on it. After the gate, the siege; after the siege, the seal-stone; and then the castle's crowned. */
+export const BEATS = ['road', 'town', 'dungeon', 'gate', 'siege', 'crowning', 'crowned'] as const
 export type Beat = typeof BEATS[number]
 export type TripFight = RoadFight | 'bout' | CellarFight
 /** Every crack a castle can have so far: the town's three, and the dungeon's way in from below, which every road has. */
@@ -26,6 +28,12 @@ export interface Trip {
   below: Below | null
   /** Who stepped up for the porter's bout, while it's on. */
   bout: HeroineId | null
+  /** The siege, once it's begun (docs/siege.md). */
+  siege?: Siege | null
+  /** How the castle's defence went: held, or lost and let go while the story went on. */
+  defence?: 'held' | 'let-go' | null
+  /** The Law the five chose at the crowning, by the pack's id. The district's people live with it. */
+  law?: string | null
 }
 export type TripCommand =
   | { do: 'road'; command: RoadCommand }
@@ -43,6 +51,15 @@ export type TripCommand =
   | { do: 'step-up'; her: HeroineId | null }
   | { do: 'won'; fight: TripFight; vitals?: Record<HeroineId, Vitals> }
   | { do: 'lost'; fight: TripFight }
+  /** At the gate: the siege begins, with every crack you opened. */
+  | { do: 'besiege' }
+  | { do: 'siege'; command: SiegeCommand }
+  /** Held: up to the seal-stone. */
+  | { do: 'to-the-stone' }
+  /** Lost, and let go: the story goes on, and so does the crowning. */
+  | { do: 'let-go' }
+  /** At the seal-stone: the five have given their word and been sworn, and chosen a Law. */
+  | { do: 'crown'; law: string }
 
 export const isRoadFight = (f: string): f is RoadFight => (ROAD_FIGHTS as readonly string[]).includes(f)
 export const isCellarFight = (f: string): f is CellarFight => (CELLAR_FIGHTS as readonly string[]).includes(f)
@@ -76,6 +93,11 @@ export function tripRefusal(trip: Trip, c: TripCommand): TripWhy | null {
       if (c.fight === 'bout') return beat === 'town' && trip.bout ? null : 'not-now'
       return beat === 'dungeon' && !cellarRefusal(below!, c.do === 'won' ? { do: 'won', fight: c.fight, vitals: c.vitals ?? {} } : { do: 'lost', fight: c.fight }) ? null : 'not-now'
     }
+    case 'besiege': return beat === 'gate' ? null : 'not-now'
+    case 'siege': return beat !== 'siege' || !trip.siege ? 'not-now' : siegeRefusal(trip.siege, c.command) ? 'refused' : null
+    case 'to-the-stone': return beat === 'siege' && trip.siege?.over === 'held' ? null : 'not-now'
+    case 'let-go': return beat === 'siege' && trip.siege?.over === 'lost' ? null : 'not-now'
+    case 'crown': return beat === 'crowning' && c.law ? null : 'not-now'
   }
 }
 
@@ -97,8 +119,15 @@ export function tripStep(trip: Trip, c: TripCommand): Trip {
       if (c.fight === 'bout') return { ...trip, bout: null, below: { ...below!, town: townStep(below!.town, { do: 'bout', her: trip.bout!, won: c.do === 'won' }) } }
       return { ...trip, below: cellarStep(below!, c.do === 'won' ? { do: 'won', fight: c.fight, vitals: c.vitals ?? {} } : { do: 'lost', fight: c.fight }) }
     }
+    case 'besiege': return { ...trip, beat: 'siege', siege: trip.siege ?? startSiege(road.party, road.seed + 86028121, cracksOf(trip), { ...(road.sheets && { sheets: road.sheets }), guests: below?.town.guest ? 1 : 0 }) }
+    case 'siege': return { ...trip, siege: siegeStep(trip.siege!, c.command) }
+    case 'to-the-stone': return { ...trip, beat: 'crowning', defence: 'held' }
+    case 'let-go': return { ...trip, beat: 'crowning', defence: 'let-go' }
+    case 'crown': return { ...trip, beat: 'crowned', law: c.law }
   }
 }
+/** The siege's name in the save, the story and the record: one for each road, so it's paid once. */
+export const siegeWord = (trip: Pick<Trip, 'id'>): string => `siege/${trip.id}`
 /** The town before anybody's been down the hatch: the dungeon's there, untouched. */
 function startCellarless(trip: Trip): Below {
   const { road } = trip
