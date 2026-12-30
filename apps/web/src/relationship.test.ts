@@ -28,6 +28,21 @@ it('restores a fresh invitation in quest and counts each explicit decision once'
   }
 })
 
+// The canon's `pages/bonds.md`, "One ladder": her trust scene is the only road to Trusted. Quest's scenes already worked this
+// way, so Life 5.3.0 changes nothing in play here.
+it('makes her Trusted only in her trust scene, and only once', () => {
+  const her = 'one'
+  const state: LifeState = { ...life.start(world), bonds: { [her]: { ...STRANGER, tier: 'friend', steps: 3, together: 3, aboard: true } } }
+  const scene = (before: LifeState, key: string) => life.hear!(before, {
+    type: 'story/done', scene: `heroine/${her}/${key}`, heroine: her, source: 'stand-in', earned: ['tier/trusted'], again: false,
+  }, world)
+  const third = scene(state, 'friend-3')
+  expect(third.bonds[her]?.tier).toBe('friend')
+  const trusted = scene(third, 'trusted')
+  expect(trusted.bonds[her]?.tier).toBe('trusted')
+  expect(scene(trusted, 'trusted').bonds).toEqual(trusted.bonds)
+})
+
 it('opens only the ending that earned its condition and keeps ordinary company available', () => {
   const pair = ['one', 'two'], card = { n: 1, kind: 'quiet' as const, anyDay: true as const }
   const state: LifeState = {
