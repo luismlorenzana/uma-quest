@@ -496,7 +496,8 @@ describe('losing, and the telling', () => {
   test('Kindly, foes do a third less', () => {
     const blow = (telling: QuestOrder['telling']) => events(step(alone(turn(prepare(order({ ...(telling && { telling }) })), S), W), swing(S)), 'hurt')[0]!.amount
     expect(blow('kindly') / blow(undefined)).toBeCloseTo(0.67, 1)
-    expect(blow('how-she-tells-it')).toBe(blow('as-it-happened'))
+    // How she tells it: a twentieth harder (docs/rpg/definition.md, "Losing, and how hard it is").
+    expect(blow('how-she-tells-it') / blow('as-it-happened')).toBeCloseTo(1.05, 1)
   })
   test('one level for everybody, and foes are sized to it', () => {
     const one = prepare(order()), fifty = prepare(order({ level: 50 }))
