@@ -43,6 +43,23 @@ export const CASTLE = {
   },
 } as const
 
+/** A crowned castle, attacked once (docs/rpg/definition.md, "Defended"). Who comes is the kingdom's outer power; its words are the story's. */
+export const DEFENDED = {
+  title: 'They’ve come back for it',
+  text: 'Up on the wall, the five can see them coming: the whole lot of them, and something heavy for the gate.',
+  again: 'The gate’s still yours, just. They’re regrouping at the bottom of the hill.',
+  wall: 'To the wall',
+  later: 'Not yet',
+  letGo: 'Let the gate go',
+  letGoNote: 'The story goes on either way. Let it go, and you’ll win it back in a short fight.',
+  lost: 'They’ve got the gate. Only the gate, and only for now.',
+  winBack: 'Win it back',
+  held: 'The wall held. They won’t be back.',
+  wonBack: 'The gate’s yours again, and so is the castle.',
+  defend: 'Them, at the gate',
+  holders: 'Whoever’s holding the gate',
+} as const
+
 export const CROWNING = {
   title: 'The seal-stone',
   gathered: 'The whole district came up the hill to hear it: the porter, the smith, the pie lady with her hat on, and everybody else.',

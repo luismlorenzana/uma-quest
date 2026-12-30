@@ -35,6 +35,8 @@ const walk = async (page) => {
   await page.tap('Skills'); await page.until('.qf-skills'); await page.look('her skills')
   await page.go('/rpg/fight/yard.eight?dev=1'); await page.until(HER_TURN); await page.look('five against eight')
   await page.press('.qf-body'); await page.press('.qf-body'); await page.look('who a foe is')
+  // Ten side by side (QR23): the Herald and both Lieutenants, with the sister five in the second row.
+  await page.go('/rpg/fight/ten.arclight?dev=1'); await page.until(HER_TURN); await page.look('ten side by side')
   // A five's road (docs/road.md), with the stand-ins: a new game hasn't had a party chat yet.
   await page.go('/rpg/road?dev=1'); await page.until('.qr-choose'); await page.look('the road, before anybody sets out')
   await page.press('.qr-choose [data-main]'); await page.until('.qr [data-place="road-1"][data-ready]'); await page.look('the road out of town')
@@ -70,6 +72,9 @@ const walk = async (page) => {
   for (let line = 0; line < 12 && !await page.has('.qk-laws'); line++) await page.press('.qk [data-main]')
   await page.until('.qk-laws'); await page.look('a Law to choose')
   await page.press('.qk-laws button'); await page.until('.qr [data-place="town"][data-ready]'); await page.look('the town, crowned')
+  // The power comes back for it once (QR18): the wall, with the gate's own HP.
+  await page.until('.qr-paper'); await page.look('they’ve come back for it')
+  await page.tap('To the wall'); await page.until(HER_TURN); await page.look('the castle’s wall')
 }
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..'), dist = resolve(web, 'node_modules/.cache/feel')

@@ -46,7 +46,7 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
 </style>
 </head>
 <body>
-<nav aria-label="On this page"><b>The siege and the crowning</b><a href="#the-short-answer">The short answer</a><a href="#the-castle-taken-in-order">The castle taken, in order</a><a href="#the-siege">The siege</a><a href="#the-crowning">The crowning</a><a href="#a-castles-law">A castle's Law</a><a href="#how-its-built">How it's built</a><a href="#settled-while-building-it">Settled while building it</a></nav>
+<nav aria-label="On this page"><b>The siege and the crowning</b><a href="#the-short-answer">The short answer</a><a href="#the-castle-taken-in-order">The castle taken, in order</a><a href="#the-siege">The siege</a><a href="#the-crowning">The crowning</a><a href="#a-castles-law">A castle's Law</a><a href="#how-its-built">How it's built</a><a href="#the-castle-defended">The castle defended</a><a href="#settled-while-building-it">Settled while building it</a></nav>
 <main>
 <h1 id="uma-quest-the-siege-and-the-crowning">Uma Quest · the siege and the crowning</h1>
 <p class="status">The end of a road: the castle held, its five sworn at the seal-stone, and a Law the district lives with. The canon is uma-canon's <code>games/quest/battle.md</code> ("The castle and the siege"), <code>games/quest/player.md</code> (the oath, a castle's Law, and the Crown that never commands) and <code>games/quest/index.md</code>. The rules are <a href="rpg/definition.md">the definition</a>'s "Castles". Where they differ, the canon wins. The road up to the gate is <a href="road.md">the road</a>. The desktop page is <a href="#the-short-answer">siege.html</a>.</p>
@@ -84,7 +84,13 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
 <section id="how-its-built">
 <h2>How it's built</h2>
 <div class="scroll"><table><tr><th>Piece</th><th>Where</th></tr><tr><td><b>The siege's rules</b></td><td><code>packages/rules/battle/siege.ts</code>: the posts, the waves (<code>wavesOf</code>), <code>siegeStep</code> and the advice the bots use</td></tr><tr><td><b>In the trip</b></td><td><code>trip.ts</code>: the drawbridge's fight at the gate (<code>castleOrder</code>, <code>beaten</code>), <code>besiege</code>, <code>siege</code>, <code>to-the-throne</code> or <code>let-go</code>, the throne room's fight (<code>lieutenantOf</code>), <code>to-the-stone</code> and <code>crown</code>. The <code>rpg</code> module tells the rest of the game about the siege once, on <code>to-the-throne</code> or <code>let-go</code></td></tr><tr><td><b>The screens</b></td><td>The bridge stands on the gate's drawbridge (<code>cast.ts</code>); <code>apps/web/src/road/Siege.tsx</code> (the siege and the throne room) and <code>Crowning.tsx</code>. The Law's words: <code>laws.ts</code></td></tr></table></div>
-<p><b>Not built yet:</b> the castle defended later in the story (the definition's "Defended", when the power comes back once), the party crown's move once a road, the home a crowned castle gives (an inn, a teacher, a shop), and bonds' perks during a siege.</p>
+<p><b>Not built yet:</b> the party crown's move once a road, the home a crowned castle gives (an inn, a teacher, a shop), and bonds' perks during a siege.</p>
+</section>
+<section id="the-castle-defended">
+<h2>The castle defended</h2>
+<p>Once a castle's crowned, its kingdom's outer power comes back for it once: the next time the five are there, never while they're away (the definition's "Defended", QR18). It's a fight on the castle's own wall.</p>
+<div class="scroll"><table><tr><th></th><th>The rule</th></tr><tr><td><b>The gate</b></td><td>Has its own HP, nine of the attackers' average blows, shown over the fight with the round it's held after</td></tr><tr><td><b>Who comes</b></td><td>Eight of the outer power, the second four two rounds behind the first. Two in three mean their blows for the gate, and show it like any other blow</td></tr><tr><td><b>Guarding it</b></td><td>A Heroine guards the gate as she'd guard herself: until her next turn, what comes at it is halved</td></tr><tr><td><b>Held</b></td><td>Standing when the sixth round ends. At nothing, the wall's lost</td></tr><tr><td><b>Lost</b></td><td>Try again, or <b>let the gate go</b> and win it back in a short fight against three of them. The story goes on either way</td></tr><tr><td><b>Guests</b></td><td>Whoever the five invited on the road stands on the wall with them, as in any fight</td></tr></table></div>
+<p>Careful play holds it about four times in five; with one button it always falls at the wall (<code>packages/rules/battle/defended.test.ts</code>).</p>
 </section>
 <section id="settled-while-building-it">
 <h2>Settled while building it</h2>

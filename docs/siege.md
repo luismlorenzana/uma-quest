@@ -107,8 +107,24 @@ the five's words are the game's own.
 | **In the trip** | `trip.ts`: the drawbridge's fight at the gate (`castleOrder`, `beaten`), `besiege`, `siege`, `to-the-throne` or `let-go`, the throne room's fight (`lieutenantOf`), `to-the-stone` and `crown`. The `rpg` module tells the rest of the game about the siege once, on `to-the-throne` or `let-go` |
 | **The screens** | The bridge stands on the gate's drawbridge (`cast.ts`); `apps/web/src/road/Siege.tsx` (the siege and the throne room) and `Crowning.tsx`. The Law's words: `laws.ts` |
 
-**Not built yet:** the castle defended later in the story (the definition's "Defended", when the power comes back once), the party
-crown's move once a road, the home a crowned castle gives (an inn, a teacher, a shop), and bonds' perks during a siege.
+**Not built yet:** the party crown's move once a road, the home a crowned castle gives (an inn, a teacher, a shop), and bonds' perks
+during a siege.
+
+## The castle defended
+
+Once a castle's crowned, its kingdom's outer power comes back for it once: the next time the five are there, never while they're
+away (the definition's "Defended", QR18). It's a fight on the castle's own wall.
+
+| | The rule |
+|---|---|
+| **The gate** | Has its own HP, nine of the attackers' average blows, shown over the fight with the round it's held after |
+| **Who comes** | Eight of the outer power, the second four two rounds behind the first. Two in three mean their blows for the gate, and show it like any other blow |
+| **Guarding it** | A Heroine guards the gate as she'd guard herself: until her next turn, what comes at it is halved |
+| **Held** | Standing when the sixth round ends. At nothing, the wall's lost |
+| **Lost** | Try again, or **let the gate go** and win it back in a short fight against three of them. The story goes on either way |
+| **Guests** | Whoever the five invited on the road stands on the wall with them, as in any fight |
+
+Careful play holds it about four times in five; with one button it always falls at the wall (`packages/rules/battle/defended.test.ts`).
 
 ## Settled while building it
 

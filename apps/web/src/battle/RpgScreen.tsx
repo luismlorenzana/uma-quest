@@ -25,5 +25,7 @@ function AnyFight() {
   const ask = (key: string) => new RegExp(`[?&]${key}=([a-z]+)`).exec(location.search)?.[1]
   const place = ask('place') as FightPlace | undefined, kingdom = KINGDOMS.find((k) => k === ask('kingdom')) ?? 'aldenmark'
   const where = place && ['road', 'town', 'dungeon', 'castle'].includes(place) ? setFor(place, kingdom, ROADS[kingdom].trick) : undefined
-  return away ? null : <Fought key={encounter} word={`look:${encounter}`} encounter={encounter} party={party} where={where} onDone={() => { go('home') }} onLater={() => { go('home') }} />
+  // A ten-fight has the sister five in the second row: dealt, for whoever's looking.
+  const partners = encounter?.startsWith('ten.') ? Object.fromEntries(party.map((id, i) => [id, `sister-${i + 1}`])) : undefined
+  return away ? null : <Fought key={encounter} word={`look:${encounter}`} encounter={encounter} party={party} {...(partners && { partners })} where={where} onDone={() => { go('home') }} onLater={() => { go('home') }} />
 }

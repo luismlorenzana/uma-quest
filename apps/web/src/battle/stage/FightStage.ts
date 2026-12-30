@@ -42,7 +42,7 @@ const LONG_WAY = 6.3
 export interface Cast { of: ReadonlyMap<string, Drawn>; crowd: readonly Drawn[] }
 export async function castOf(fight: Fight, colour: (id: string) => string | undefined): Promise<Cast> {
   const of = new Map<string, Drawn>(), breath = () => new Promise<void>((r) => { setTimeout(r) })
-  for (const h of fight.heroines) { of.set(h.id, await picture('cast', herRequest(h, colour(h.id)))); await breath() }
+  for (const h of [...fight.heroines, ...fight.bench]) { of.set(h.id, await picture('cast', herRequest(h, colour(h.id)))); await breath() }
   for (const f of fight.foes) {
     const her = f.guise && fight.heroines.find((h) => h.id === f.guise!.who)
     of.set(f.id, her ? await picture('cast', { ...herRequest({ id: her.id, arm: f.guise!.arm }, colour(her.id)), faces: 'right' }) : await picture('foe', foeRequest(f)))
@@ -101,6 +101,15 @@ export class FightStage extends Theatre implements Stage {
   }
 
   private actor(id: string): Actor { return this.actors.get(id)! }
+  /** Ten side by side: her partner steps into her place, and she goes back to the second row, out of the picture. */
+  async swaps(id: string, partner: string): Promise<void> {
+    const was = this.actors.get(id), drawn = this.o.cast.of.get(partner)
+    if (!was || !drawn) return
+    const home = was.home.clone()
+    this.remove(id)
+    this.add(partner, drawn, home, TALL.her)
+    await this.wait(200)
+  }
   /** In front of her, on the side she's looking. The first one's door is wider, and stands further out. */
   private coverAt(foe: string): Vector3 { const { home } = this.actor(foe), far = this.covers.get(foe)?.kind === 'lid' ? 0.62 : 1.2; return new Vector3(home.x + far, 0, home.z + 0.3 + (far > 1 ? 0.25 : 0)) }
 

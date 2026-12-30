@@ -23,6 +23,8 @@ const GROUPS: Readonly<Record<TripFight, { look: Foe['look']; power: Power; asle
   // A boss waits to be faced, as the dungeon's does.
   bridge: { look: 'toll', power: 'horde', asleep: false, watchful: false },
   lieutenant: { look: 'horde-lieutenant', power: 'horde', asleep: false, watchful: false },
+  defend: { look: 'hand', power: 'horde', asleep: false, watchful: false },
+  winback: { look: 'hand', power: 'horde', asleep: false, watchful: false },
 }
 /** Who leads each power's line-up, as she's drawn. */
 const LEADS: Readonly<Record<Power, Foe['look']>> = {

@@ -50,6 +50,8 @@ export interface Stage {
   guest(on: boolean): Promise<void>
   towels(foe: string): Promise<void>
   ends(won: boolean): Promise<void>
+  /** Ten side by side: her partner comes into her place in the front row. */
+  swaps(id: string, partner: string): Promise<void>
 }
 /** Which big move is hers. The first foe on each kingdom's street has her own. */
 export function raisedOf(f: Pick<Foe, 'look' | 'power'>): Raised {
@@ -292,6 +294,12 @@ export class Director {
 
       // --- wet ---
       case 'soaked': this.follow(e, after); this.damp(); return 1
+
+      // --- ten side by side, and the castle's wall ---
+      case 'tag': this.follow(e, after); await stage.swaps(e.id, e.partner); this.pop(e.partner, 'Tag!', 'heal'); await stage.wait(260); return 1
+      case 'rests': this.follow(e, after); return 1
+      case 'rammed': this.follow(e, after); this.pop(e.by, e.guarded ? `Gate −${e.amount}, held` : `Gate −${e.amount}`, e.guarded ? 'held' : 'hurt'); await stage.wait(260); return 1
+      case 'guards-gate': this.follow(e, after); this.pop(e.id, 'On the gate', 'held'); await stage.braces(e.id); return 1
       case 'zapped': this.tell('zapped'); this.follow(e, after); this.damp(); stage.chips(e.id); this.pop(e.id, 'Bzzt!', 'weak'); await stage.wait(300); return 1
       case 'guest': sounds.play('effect/crown.ring'); this.tell('guest'); this.follow(e, after); await stage.guest(true); return 1
       case 'towel':
@@ -426,6 +434,8 @@ export class Director {
       case 'lift': await up('lift'); return 1
       case 'fish': await up('fish'); return 1
       case 'raise': await up('raised'); return 1
+      // The castle's wall: her blow's for the gate, and the rammed event after it says how much.
+      case 'ram': sounds.play('effect/foe.windup'); await stage.wait(180); return 1
       case 'heave': await up('heave', intent.target); return 1
       case 'claim': case 'propose': this.say(e.id, this.o.lines.foe(foe, 'flirt')); await up(intent.move, intent.target); return 1
       case 'hold': sounds.play('effect/foe.windup'); this.tell('hold'); await stage.holds(e.id); await this.lesson('hold'); return 1

@@ -61,7 +61,7 @@ export interface RpgState {
 }
 export type RpgCommand =
   /** Opens a fight, or goes back to it when it's the one that's waiting. */
-  | { type: 'rpg/begin'; word: string; encounter: string; party: readonly HeroineId[]; sheets?: readonly Sheet[] }
+  | { type: 'rpg/begin'; word: string; encounter: string; party: readonly HeroineId[]; sheets?: readonly Sheet[]; /** Ten side by side: each one's partner. */ partners?: Readonly<Record<HeroineId, HeroineId>> }
   /** A five sets out on its road. If it's already on it, it carries on from where it was. */
   | { type: 'rpg/set-out'; road: string; party: readonly HeroineId[]; sheets?: readonly Sheet[]; kingdom?: Kingdom; /** The five's own named foe, by her slot. */ foe?: string }
   | { type: 'rpg/trip'; road: string; command: TripCommand }
@@ -142,11 +142,11 @@ export const rpg: Module<RpgState, RpgCommand> = {
     const { fight } = state
     switch (command.type) {
       case 'rpg/begin': {
-        const { word, encounter, party, sheets = [] } = command
+        const { word, encounter, party, sheets = [], partners } = command, everybody = [...party, ...Object.values(partners ?? {})]
         if (fight?.word === word) return { state }
         if (!known(encounter) || !party.length || new Set(party).size !== party.length) refuse(NOTHING, 'no-fight')
-        const mine = sheets.filter((s) => party.includes(s.id))
-        const order: QuestOrder = { ...battleOrder(party, encounter, Math.floor(world.random('fight')() * 0x7fffffff), world.bond), level: state.level, ...(mine.length && { sheets: mine }), ...told(state, word, encounter, party) }
+        const mine = sheets.filter((s) => everybody.includes(s.id))
+        const order: QuestOrder = { ...battleOrder(party, encounter, Math.floor(world.random('fight')() * 0x7fffffff), world.bond), level: state.level, ...(mine.length && { sheets: mine }), ...(partners && { partners }), ...told(state, word, encounter, everybody) }
         return { state: { ...state, fight: { word, order, moves: [], losses: 0, spent: null, moments: [] } } }
       }
       case 'rpg/set-out': {

@@ -29,6 +29,7 @@ export function intentWords(foe: Pick<Foe, 'look' | 'power' | 'raised'>, i: Inte
     case 'fish': return 'The eel, next round'
     case 'eel': return 'The eel: everybody'
     case 'raise': return HAMMERS.has(foe.look) ? 'The hammer, next round' : 'Something big, next round'
+    case 'ram': return 'At the gate'
     case 'hammer': return HAMMERS.has(foe.look) ? 'The hammer: everybody' : 'Something big: everybody'
     case 'grab': return 'After the Crown'
     case 'dare': return 'A dare for'
