@@ -8,11 +8,14 @@ import type { Party, StoryState } from '@luismlorenzana/uma-engine'
 import { MAPS, type LifeState } from '@luismlorenzana/uma-life'
 import { drawnKit, PlaceView, type PlaceDesign, type PlaceDoor, type PlaceStage, type PlaceViewPerson } from '@luismlorenzana/uma-stage/place'
 import {
-  ACTIONS, beaten, cracksIn, healthOf, KINGDOMS, kingdomOf, kingdomOfTrip, lawKindOf, lawsInForce, lawsOffered, realmOf, seatOf, ROADS, openingOf, partsOf, patchUp, peopleOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wayOnFrom,
+  ACTIONS, beaten, cracksIn, daysLeft, haveOf, healthOf, isWorn, KINGDOMS, UPKEEP, kingdomOf, kingdomOfTrip, lawKindOf, lawsInForce, lawsOffered, realmOf, seatOf, ROADS, openingOf, partsOf, patchUp, peopleOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wayOnFrom,
   type HeroineId, type How, type PersonId, type RealmFive, type RoadFight, type RpgCommand, type RpgState, type Telling as TellingId, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
 } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
 import { partiesOf } from '../chapters/routes'
+import type { StoresState } from '@luismlorenzana/uma-life'
+import { Ledger, Supper } from './Upkeep'
+import { UPKEEP_WORDS } from './words-upkeep'
 import { Fought } from '../battle/StoryBattle'
 import { standingIn, type Standing } from './cast'
 import { figureOf } from './figures'
@@ -167,7 +170,7 @@ const fightWon = (f: TripFight, below: BelowWords): string => (f === 'bout' ? ''
 const nameOfStandIn = (id: string) => { const s = STAND_INS.find((x) => x.id === id); return s ? `The ${s.way.charAt(0).toUpperCase()}${s.way.slice(1)}` : 'She' }
 
 type Shown =
-  | { on: 'pie' } | { on: 'talker' } | { on: 'charm' } | { on: 'fire' } | { on: 'inn' } | { on: 'plug' } | { on: 'kettle' } | { on: 'ladder' } | { on: 'gate' }
+  | { on: 'pie' } | { on: 'talker' } | { on: 'charm' } | { on: 'fire' } | { on: 'inn' } | { on: 'plug' } | { on: 'kettle' } | { on: 'ladder' } | { on: 'gate' } | { on: 'supper' }
   | { on: 'person'; who: PersonId } | { on: 'growing'; from: 'fire' | 'inn' | 'kettle'; teacher?: true } | { on: 'shop'; home?: true } | { on: 'attack' }
 interface Act { lines: readonly string[]; ticket?: string | null; bad?: boolean; then?: () => void }
 
@@ -175,6 +178,8 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
   const { send, go, settings, person, library, state, art, files } = useGame()
   const day = state<LifeState>('life')!
   const rpg = state<RpgState>('rpg'), telling = rpg?.telling ?? 'as-it-happened', tellIt = (t: TellingId) => { const order: RpgCommand = { type: 'rpg/telling', telling: t }; send(order) }
+  // The kingdom's stores (docs/upkeep.md).
+  const kept = state<StoresState>('stores')
   const designs = useMemo(() => roadPlaces(HUB, kingdomOfTrip(trip)), [trip.road.kingdom]) // eslint-disable-line react-hooks/exhaustive-deps -- a road's kingdom never changes
   const [here, setHere] = useState<Entry>(entry), [shown, show] = useState<Shown | null>(null), [act, setAct] = useState<Act | null>(null)
   const [townLines, setTownLines] = useState<TownLines>({})
@@ -336,7 +341,9 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
           doorName={doorName} onDoor={onDoor} onTalk={onTalk} />
         : <FlatPlace place={design} title={title} people={people} doorName={doorName} onTalk={onTalk} onDoor={onDoor} />}
       <div className="qr-hud">
-        <p><b>{title}</b> · Crown {rpg?.level ?? 1} · {gold} gold{town && trip.beat === 'town' && ` · ${SCANDAL[town.scandal]}`}{trip.beat === 'crowned' && ` · ${LAW.crowned}`}</p>
+        <p><b>{title}</b> · Crown {rpg?.level ?? 1} · {gold} gold{town && trip.beat === 'town' && ` · ${SCANDAL[town.scandal]}`}{trip.beat === 'crowned' && ` · ${LAW.crowned}`}
+          {' · '}{UPKEEP_WORDS.hud(daysLeft(kept), haveOf(kept, 'materials'))}{trip.hungry ? ` · ${UPKEEP_WORDS.hungry}` : ''}{isWorn(rpg?.wear) ? ` · ${UPKEEP_WORDS.worn}` : ''}</p>
+        {trip.resting && !trip.supper && haveOf(kept, 'rations') >= UPKEEP.supper.rations && <button type="button" className="ue-button" disabled={busy} onClick={() => show({ on: 'supper' })}>{UPKEEP_WORDS.supper}</button>}
         {beatHere === 'dungeon' && trip.beat === 'dungeon' && <button type="button" className="ue-button" disabled={busy} onClick={patch}>Patch up</button>}
         <button type="button" className="ue-button" disabled={busy} onClick={() => go('home')}>Home</button>
       </div>
@@ -366,6 +373,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
           }}>{name(her)} · {talkerOdds(trip.road, her)}%</button>)}
         </Paper>
       )}
+      {shown?.on === 'supper' && <Supper party={party} name={name} onClose={() => show(null)} onSupper={(pair) => { const reply = order({ type: 'rpg/supper', road: trip.id, with: pair }); show(null); if (!reply.ok) setLine(reply.reason) }} />}
       {shown?.on === 'fire' && (
         <Paper title={FIRE.title} text={FIRE.opens} says={party.map((id, i) => ({ who: name(id), text: told(`road/fire/${mannerOf(id)}`, i, FIRE.says[wayOf(id)]) }))} after={FIRE.closes}>
           <Telling now={telling} onTell={tellIt} />
@@ -383,7 +391,10 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
         <Shop town={town} rpg={rpg} {...(shown.home && { home: true })} onClose={() => show(null)}
           onBuy={(good) => tell({ do: 'town', command: { do: 'buy', good } })}
           onCharm={(charm) => { const reply = order({ type: 'rpg/buy-charm', road: trip.id, charm }); if (!reply.ok) setLine(reply.reason) }}
-          onForge={(kind) => { const reply = order({ type: 'rpg/forge', road: trip.id, kind }); if (!reply.ok) setLine(reply.reason) }} />
+          onForge={(kind) => { const reply = order({ type: 'rpg/forge', road: trip.id, kind }); if (!reply.ok) setLine(reply.reason) }}
+          stores={{ rations: haveOf(kept, 'rations'), materials: haveOf(kept, 'materials') }}
+          onProvision={(store) => { const reply = order({ type: 'rpg/provision', road: trip.id, [store]: 1 }); if (!reply.ok) setLine(reply.reason) }}
+          onMend={() => { const reply = order({ type: 'rpg/mend', road: trip.id }); if (!reply.ok) setLine(reply.reason) }} />
       )}
       {shown?.on === 'inn' && town && (
         <Paper title={INN.title} text={INN.text} onClose={() => show(null)}>
@@ -455,6 +466,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
             <p className="qr-note">{told('road/castle/drawbridge', trip.road.seed, CASTLE.bridge.barred)}</p>
             {partsOf(trip).filter((p): p is keyof typeof CASTLE.bridge.cracks => p in CASTLE.bridge.cracks).map((p) => <p key={p} className="qr-note">{CASTLE.bridge.cracks[p]}</p>)}
           </>}
+          {trip.beat === 'gate' && beaten(trip, 'bridge') && !trip.siege && <Ledger kept={kept} />}
           {trip.beat === 'gate' && beaten(trip, 'bridge') && <button type="button" className="ue-button" data-main onClick={() => { show(null); tell({ do: 'besiege' }) }}>{GATE.siege}</button>}
           <button type="button" className="ue-button" onClick={() => go('home')}>{GATE.home}</button>
         </Paper>

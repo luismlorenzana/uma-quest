@@ -101,3 +101,4 @@
 /* The throne room: the five's Lieutenant, and the way up to the seal-stone once she's beaten. */
 .qt { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, #4a2f3c, #1a1420 70%); }
 .qt-her { flex: 1 1 100%; margin: 0; font-size: 1.1em; }
+.qr-ledger { margin: .3em 0; }

@@ -59,6 +59,11 @@ export interface Trip {
   laws?: readonly LawKind[]
   /** A court's granted claim: gold its town pays when the five arrive (docs/realm.md, "The courts"). */
   owes?: number
+  /** The kingdom's upkeep on the road (docs/upkeep.md): rests in a row with nothing to eat, whether the five are at a rest now, and
+   * the two who had supper there, for the next fight. */
+  hungry?: number
+  resting?: boolean
+  supper?: readonly [HeroineId, HeroineId] | null
 }
 export type TripCommand =
   | { do: 'road'; command: RoadCommand }
@@ -77,7 +82,7 @@ export type TripCommand =
   | { do: 'won'; fight: TripFight; vitals?: Record<HeroineId, Vitals> }
   | { do: 'lost'; fight: TripFight }
   /** At the gate, once the drawbridge's boss is beaten: the siege begins, with every crack you opened. */
-  | { do: 'besiege'; perks?: Readonly<Record<HeroineId, Perks>> }
+  | { do: 'besiege'; perks?: Readonly<Record<HeroineId, Perks>>; /** How many of the walls' stores were short (docs/upkeep.md). */ short?: number }
   | { do: 'siege'; command: SiegeCommand }
   /** Held: into the throne room, where the Lieutenant is. */
   | { do: 'to-the-throne' }
@@ -175,7 +180,7 @@ export function tripStep(trip: Trip, c: TripCommand): Trip {
     case 'besiege': return {
       ...trip, beat: 'siege',
       siege: trip.siege ?? startSiege(road.party, road.seed + 86028121, partsOf(trip), {
-        ...(road.sheets && { sheets: road.sheets }), guests: below?.town.guest ? 1 : 0, power: slotOf(lieutenantOf(trip))!.power, lunch: !!below?.town.bag.includes('packed-lunch'), levy: !!trip.laws?.includes('levy'), ...(c.perks && { perks: c.perks }),
+        ...(road.sheets && { sheets: road.sheets }), guests: below?.town.guest ? 1 : 0, power: slotOf(lieutenantOf(trip))!.power, lunch: !!below?.town.bag.includes('packed-lunch'), levy: !!trip.laws?.includes('levy'), ...(c.perks && { perks: c.perks }), ...(c.short && { short: c.short }),
       }),
     }
     case 'siege': return { ...trip, siege: siegeStep(trip.siege!, c.command) }

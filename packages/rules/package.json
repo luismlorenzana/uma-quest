@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "sideEffects": false,
-  "description": "Uma Quest’s own rules: pure, seeded and tested, with no I/O and no React. The battle, the road, the town and the dungeon are in battle/ (docs/rpg/definition.md).",
+  "description": "Uma Quest\u2019s own rules: pure, seeded and tested, with no I/O and no React. The battle, the road, the town and the dungeon are in battle/ (docs/rpg/definition.md).",
   "exports": {
     "./battle": "./battle/index.ts"
   },
@@ -14,7 +14,8 @@
     "design": "DESIGN_EXPORT=1 vitest run battle/design"
   },
   "dependencies": {
-    "@luismlorenzana/uma-engine": "3.3.4"
+    "@luismlorenzana/uma-engine": "3.3.4",
+    "@luismlorenzana/uma-life": "5.7.0"
   },
   "devDependencies": {
     "typescript": "~5.9.3",
