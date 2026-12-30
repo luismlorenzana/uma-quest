@@ -29,8 +29,8 @@ Under the roads the map shows the realm as the hall's table does: each seat's fi
 
 ## The capitals and their academies
 
-> To build in [#177](https://github.com/luismlorenzana/uma-quest/issues/177), on Life's own areas
-> ([uma-platform#491](https://github.com/luismlorenzana/uma-platform/issues/491)). The bonds pillar is Mirrorgate, the towns and the
+> Built in [#177](https://github.com/luismlorenzana/uma-quest/issues/177), on Life's own areas (uma-life 5.10,
+> [uma-platform#491](https://github.com/luismlorenzana/uma-platform/issues/491)). The bonds pillar is Mirrorgate, the towns and the
 > academies (`games/quest/index.md`); each kingdom's academy is in its capital (`games/quest/homes.md`), and each five's road runs to
 > its own (`games/quest/index.md`, "The fives").
 
@@ -43,9 +43,12 @@ Under the roads the map shows the realm as the hall's table does: each seat's fi
 | **A visit there** | As anywhere: one of the day's visits, by Life's own rules and Vow's own pace ([the week](life.md)) |
 | **Names** | The pack's places (`place/capital-<kingdom>`, its four spots); the map's plain words until then |
 
-**Where it's built:** the areas are passed to Life once as the game starts (`placeLife`), each closed; the rpg module opens a capital in
-the same step a five sets out, and its castle home in the same step a castle there is crowned. The walk draws each capital like a town,
-with its own rooms.
+**Where it's built:** the areas are passed to Life once as the game starts (`placeLife`, `packages/rules/battle/capitals.ts`), each
+closed. What's open is read from the roads (`placesOpen`): a capital for every kingdom one of whose fives has set out, and a castle home
+for every kingdom with a crowned castle. The walk, the map and the week tell Life whatever it hasn't opened yet (`life/open`), so an
+older save catches up the first time it's looked at. The map lists a shut capital with its note, the week lists only what's open, and
+the walk draws each capital like a town, with its own rooms; a castle home's door isn't there until its crowning. The names are the
+story's ([#206](https://github.com/luismlorenzana/uma-quest/issues/206)).
 
 Sources in uma-canon are `games/quest/hub.md`, `games/quest/homes.md` and `games/quest/index.md`.
 The day's rules are in uma-platform's `docs/life/definition.md`.

@@ -1,8 +1,9 @@
 // docs/story.md. The offline fixture uses the engine's invented material only. A signed-in pack supplies its own scenes.
 import { buildPack, memoryFiles, type Piece, type Scene } from '@luismlorenzana/uma-engine'
 import { samplePieces } from '@luismlorenzana/uma-engine/sample'
-import { CALENDAR_PIECE, MAPS, calendarOf, type DateOffer } from '@luismlorenzana/uma-life'
+import { CALENDAR_PIECE, calendarOf, type DateOffer } from '@luismlorenzana/uma-life'
 import { GAME } from './settings'
+import { sharedAreas } from './world/capitals'
 
 export const FIRST = 'story/first-day/scene'
 
@@ -65,7 +66,7 @@ export function openingPieces(): Piece[] {
       }
       beat('ending', [{ earn: 'ending' }], 'Her ending')
       for (const n of [1, 2, 3]) beat('after/' + n, [steps[1]!], 'Together ' + n)
-      const house = MAPS.quest.areas[(number - 1) % MAPS.quest.areas.length]!.spots.find(s => s.table)?.id ?? 'here'
+      const shared = sharedAreas(), house = shared[(number - 1) % shared.length]!.spots.find(s => s.table)?.id ?? 'here'
       for (const { n, ...activity } of evenings) {
         const at = `date/${n}`
         pieces.push({ id: `heroine/${id}/${at}`, kind: 'date', source: 'stand-in', heroine: id,

@@ -88,6 +88,8 @@ const walk = async (page) => {
   await page.eval(`document.querySelector('[aria-label="Talk to The inn"]').click()`); await page.until('.qr-shelf'); await page.look('a crowned castle’s home')
   await page.tap('The teacher'); await page.until('.qr-lessons'); await page.look('the teacher')
   await page.tap('Back'); await page.until('.qr-shelf'); await page.tap('The home shop'); await page.until('.qr-paper .qr-lessons'); await page.look('the home shop')
+  // The capitals (docs/world.md): a five on its road has opened its kingdom's capital, and it's on the Map.
+  await page.go('/world'); await page.until('.qw-atlas [data-stop="capital-aldenmark"]'); await page.look('the Map, with a capital open')
 }
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..'), dist = resolve(web, 'node_modules/.cache/feel')

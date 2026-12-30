@@ -10,6 +10,7 @@ import { fivesReady } from '../road/fives'
 import { streetPortrait, walkingFigure } from './portrait'
 import { HOME_DOOR, ROAD_IN } from '../road/places'
 import { stops } from './places'
+import { stillShut, useOpenedByRoads } from './capitals'
 import './world.css'
 
 const kits = () => drawnKit('kingdom')
@@ -41,8 +42,11 @@ function Street({ area, people, busy, onVisit }: DayPlaceProps) {
   const designs = stops.find(group => group[0]?.id === area)!
   const [entry, enter] = useState<{ place: string; door?: string }>({ place: area })
   const roadOpen = useRoadOpen(), hub = area === MAPS.quest.areas[0]!.id
+  useOpenedByRoads()
   const found = designs.find(d => d.id === entry.place)!
-  const here = useMemo(() => (hub && roadOpen && found.id === area ? withRoad(found) : hub && found.id === 'seat' ? withTable(found) : found), [hub, roadOpen, found, area])
+  // A door to somewhere still shut, such as a castle home before its crowning, isn't there yet.
+  const open = useMemo(() => ({ ...found, doors: found.doors.filter(d => !stillShut(d.to.place, day.opened)) }), [found, day.opened])
+  const here = useMemo(() => (hub && roadOpen && open.id === area ? withRoad(open) : hub && open.id === 'seat' ? withTable(open) : open), [hub, roadOpen, open, area])
   const name = (id: string) => place(id)?.name ?? (id === 'seat' ? 'Hall' : plainName(id))
   const company = useMemo(() => people.filter(p => p.area === area).map(p => ({
     id: p.heroine, spot: p.spot, quiet: !p.may, name: p.known ? person(p.heroine)?.name ?? 'Someone' : 'Someone',

@@ -1,8 +1,10 @@
 // The capitals and their academies (docs/world.md, "The capitals and their academies"; docs/life.md, "Evenings in the capitals and at a
 // castle's home"): one stop a kingdom, closed until one of its fives sets out on its road, with a castle home that opens when a castle
-// there is crowned. Life keeps the areas ([uma-platform#491]); Quest says what they are, who lives there, and when each opens.
+// there is crowned. Life keeps the areas and what's open (uma-life 5.10, `placeLife` and `life/open`); Quest says what they are, who
+// lives there, and what the roads have opened, read from the trips, so an older save opens them too.
 import { REALM_ORDER } from './realm'
 import type { Kingdom } from './roads'
+import { kingdomOfTrip, type Trip } from './trip'
 
 export const CAPITAL = {
   /** Days a week each of a kingdom's Heroines is in its capital, once it's open. */
@@ -26,6 +28,9 @@ export const CAPITAL_AREAS = REALM_ORDER.map((k) => ({
   id: capitalOf(k), spots: capitalSpots(k), closed: true as const, days: CAPITAL.days,
   residents: (heroine: { party?: number }) => heroine.party !== undefined && kingdomOfFive(heroine.party) === k,
 }))
-/** What tells Life a place has opened. */
-export interface LifeOpen { type: 'life/open'; place: string }
-export const open = (place: string): LifeOpen => ({ type: 'life/open', place })
+/** What the roads have opened: each kingdom's capital once one of its fives has set out, and its castle home once a castle there is
+ * crowned. The app tells Life whatever it hasn't opened yet. */
+export function placesOpen(trips: Readonly<Record<string, Trip>> = {}): string[] {
+  const all = Object.values(trips)
+  return [...new Set([...all.map((t) => capitalOf(kingdomOfTrip(t))), ...all.filter((t) => t.beat === 'crowned').map((t) => castleHomeOf(kingdomOfTrip(t)))])].sort()
+}

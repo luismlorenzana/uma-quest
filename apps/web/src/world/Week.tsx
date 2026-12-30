@@ -4,6 +4,7 @@ import { useGame } from '@luismlorenzana/uma-engine/react'
 import { calendarOf, dateOf, festivalOn, MAPS, mayCallOn, nextWith, plainName, whoIsAt, type LifeCommand, type LifeState } from '@luismlorenzana/uma-life'
 import { useState } from 'react'
 import { marksOn, yearLabel, type Era } from './year'
+import { openAreas } from './capitals'
 import './world.css'
 import './week.css'
 
@@ -45,7 +46,7 @@ export default function Week() {
     </nav>
     {fair && !day.at && day.part === 'first' && !day.fair && <button type="button" onClick={() => go('home')}>{fair.name}</button>}
     {calendar.rest === date.weekday && !day.fair && !day.evening && <Tourney key={day.day} day={day.day} riders={roster.filter(id => mayCallOn(day, 'quest', id, setting ? home : undefined))} name={names} to={setting ? home : undefined} />}
-    {setting && <div className="qw-roads">{MAPS.quest.areas.map(({ id }) =>
+    {setting && <div className="qw-roads">{openAreas(day.opened).map(({ id }) =>
       <button type="button" key={id} aria-pressed={town === id} onClick={() => setTown(id)}>{townName(id)}</button>)}</div>}
     <div className="qd-seats">
       {ready.length > 0 && <section><h3>Together</h3>
