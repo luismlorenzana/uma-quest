@@ -750,6 +750,10 @@ each woman has one. Here there are ten kinds, and every foe hides a different fe
 
 ## How it's built
 
+Quest asks the shared reader for a combat portrait by subject and look. An exact match can fill the battle cards
+once its bytes arrive. The moving figure supplies the first face while that request is pending. A retry discards
+the previous fight's response. Both renderers use the same combat request, including copies made during a turn.
+
 | Piece | Where | Notes |
 |---|---|---|
 | **The fight's rules** | [`packages/rules/battle`](https://github.com/luismlorenzana/uma-quest/blob/main/packages/rules/README.md) | A frozen setup, a seed and a list of commands: `prepare`, `step` and `result`. Tests replay whole fights, and bots check the balance. Its README says what's built and what isn't, section by section |

@@ -37,7 +37,10 @@ const chapters: Extension = {
   id: 'chapters',
   menu: [{ at: 'record', title: 'Chapters', path: 'chapters' }],
   screens: [{ path: 'chapters', title: 'Chapters', menu: false, load: () => import('./chapters/Chapters') }],
-  heroineTabs: [{ id: 'chapter', title: 'Chapter', load: () => import('./chapters/Chapters').then(m => ({ default: m.HerChapter })) }],
+  heroineTabs: [
+    { id: 'chapter', title: 'Chapter', load: () => import('./chapters/Chapters').then(m => ({ default: m.HerChapter })) },
+    { id: 'date', title: 'Date', load: () => import('./world/DateVisit') },
+  ],
 }
 
 const world: Extension = {

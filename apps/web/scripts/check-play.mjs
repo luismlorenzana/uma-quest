@@ -2,6 +2,7 @@
 // day on the calendar, then the app closed and opened. It fails when one of the first ten minutes' promises comes too late, and when
 // anything is gone afterwards. It runs with `build`, on a build of its own with nobody signed in.
 //   pnpm --filter web play [--tell] [--minutes | --three] [--packs <folder>] [--record <folder>]
+//   pnpm --filter web play --dates   # synthetic phone picker, scene, save and invitations
 // For three fresh saves use --three --packs <folder>. Each first fight must prove the supplied digest.
 // `--tell` says every press and its minute. `--minutes` stops once the first ten are kept or missed. `--packs` plays real packs in
 // place of the invented scene (src/opening.ts), which is what the live site plays until it has an API. `--record` keeps a picture of every
@@ -14,6 +15,7 @@ import * as checks from '@luismlorenzana/uma-kit/checks'
 import { build } from 'vite'
 import { fight } from './fight.mjs'
 import { week, weddings } from './week.mjs'
+import { dateVisits, previewLayer } from './dates.mjs'
 
 const { findChrome, openGame, sayPlayed } = checks
 const option = (name) => {
@@ -25,6 +27,8 @@ const option = (name) => {
 }
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..'), dist = resolve(web, 'node_modules/.cache/play'), record = option('--record') ?? process.env.PLAY_RECORD, packs = option('--packs')
 const three = process.argv.includes('--three')
+const dates = process.argv.includes('--dates')
+if (dates && packs) throw new Error('The date fixture needs the offline pack')
 if (three && process.argv.some(k => ['--week', '--wedding'].includes(k))) throw new Error('Use --three on its own with --packs')
 if (three && !packs) throw new Error('Three timed runs require --packs <folder>')
 if (three && (record || process.argv.includes('--tell'))) throw new Error('Use --three with --packs alone')
@@ -169,7 +173,20 @@ else {
     name: 'quest-phone-fixture', enforce: 'pre',
     transform(code, id) {
       // The test card is deliberately different from Life's plain default. Production gets both labels from the pack.
-      if (id.endsWith('/src/opening.ts')) return code.replace('const year = { ...calendar,', "const year = { ...calendar, years: { before: 'A', after: 'B', offset: 1, afterWhen: 'test' },")
+      if (id.endsWith('/src/opening.ts')) {
+        const calendar = code.replace('const year = { ...calendar,', "const year = { ...calendar, years: { before: 'A', after: 'B', offset: 1, afterWhen: 'test' },")
+        // Life refreshes the cast from the library after a reload. Put limits in the offline pack itself.
+        if (dates) return calendar.replace('anyDay: true, ...activity', `anyDay: true, ...activity,
+          ...(location.pathname.includes('restricted') && (activity.dateLook === 'work' || n === 5)
+            && { availability: { area: 'closed-test-area' } })`)
+        return calendar
+      }
+      if (dates && id.endsWith('/src/settings.ts')) return code.replace('art: [createStandIns(', 'art: [' + previewLayer + ', createStandIns(')
+      if (dates && id.endsWith('/src/chapters/Chapters.tsx')) return code.replace(
+        'const { state, person, library, go, view, session } = useGame()',
+        `const { state, person, library, go, view, session } = useGame()
+        window.questDate = () => session.view().save.state.life.evening
+        window.questDawn = n => session.view().save.state.story.played.some(p => p.scene.endsWith('/date/' + n + '/morning'))`)
       if (!id.endsWith('/src/Game.tsx')) return
       return code.replace('extensions={EXTENSIONS}', "extensions={[...EXTENSIONS, { id: 'fixture', screens: [{ path: 'fixture', menu: false, title: 'Week', load: () => import('../scripts/fixture') }] }]}")
     },
@@ -182,12 +199,15 @@ else {
         await phone.page.until(selector)
         if (!await phone.page.press(selector)) throw new Error('Out of reach: ' + selector)
       } }
-      if (!process.argv.includes('--wedding')) await week(controls)
-      if (!process.argv.includes('--week')) await weddings(controls)
+      if (dates) await dateVisits(phone, controls)
+      else {
+        if (!process.argv.includes('--wedding')) await week(controls)
+        if (!process.argv.includes('--week')) await weddings(controls)
+      }
       if (phone.trouble.length) throw new Error(phone.trouble[0])
     } finally { await phone.close() }
   }
-  if (process.argv.includes('--week') || process.argv.includes('--wedding')) process.exit(0)
+  if (dates || process.argv.includes('--week') || process.argv.includes('--wedding')) process.exit(0)
   // The door checks need the moving camera and marks. CI uses Chrome's software renderer.
   let run = 0
   const options = { dist, record, packs, tell, only, threeD: true, notYet: NOT_YET, ...STEPS }

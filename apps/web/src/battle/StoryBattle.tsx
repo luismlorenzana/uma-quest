@@ -9,7 +9,7 @@ import { NOTHING_WRITTEN, readLines, type Written } from './lines'
 
 /** A fight, by the word that opened it, and whoever's in it. */
 export function Fought({ word, encounter, party, onDone, onLater }: { word: string; encounter?: string; party: readonly string[]; onDone: StoryBattleProps['onDone']; onLater?: () => void }) {
-  const { library, person, send, state, settings, buzz } = useGame(), rpg = state<RpgState>('rpg'), running = rpg?.fight?.word === word ? rpg.fight : null
+  const { library, person, send, state, settings, buzz, art, files } = useGame(), rpg = state<RpgState>('rpg'), running = rpg?.fight?.word === word ? rpg.fight : null
   const [written, setWritten] = useState<Written | null>(null), [sorry, setSorry] = useState(false), told = useRef(false), begun = useRef(false)
   const tell = useCallback((command: RpgCommand) => send(command), [send])
 
@@ -35,7 +35,7 @@ export function Fought({ word, encounter, party, onDone, onLater }: { word: stri
   if (sorry) return <div className="ue-center"><p>There’s nobody to fight here after all.</p><button type="button" className="ue-button" data-main onClick={() => { onDone({ encounter: word, won: true, fought: [...party], barSpent: {}, moments: [] }) }}>Go on</button></div>
   if (!running || !written) return <div className="ue-wait" role="status" aria-label="Nearly there"><i /></div>
   return (
-    <Fight key={`${running.word}:${running.losses}:${running.order.seed}`} running={running} written={written} person={person} taught={rpg!.taught} quick={rpg!.quick} still={settings.still}
+    <Fight key={`${running.word}:${running.losses}:${running.order.seed}`} running={running} written={written} person={person} pictures={{ art, files }} taught={rpg!.taught} quick={rpg!.quick} still={settings.still}
       onMove={(move) => { tell({ type: 'rpg/move', move }) }} onFelt={(what) => { buzz(what === 'break' ? 'earned' : 'tap') }} onTaught={(what) => { tell({ type: 'rpg/taught', what: [what] }) }} onQuick={(on) => { tell({ type: 'rpg/quick', on }) }}
       onAgain={() => { tell({ type: 'rpg/again' }) }} onLater={onLater}
       onDone={() => { const report = reportOf(running); if (!report || told.current) return; told.current = true; tell({ type: 'rpg/done' }); onDone(report) }} />

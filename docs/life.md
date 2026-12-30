@@ -47,8 +47,15 @@ number, availability and answer keys. Two cards can share a picture. An older sa
 the matching reviewed card. If that binding is missing or ambiguous, use her seasonal portrait. The shared Life
 pane owns the preview and the confirmed choice. Quest keeps the numbered scene paths through the next morning.
 
-The offline pack uses invented cards with the two outings in reverse order. Check the pair by explicit look and
-selector in both directions. Signed packs need reviewed bindings and verified base and splash pairs before activation.
+The Date tab on her page uses the same Life picker as the evening. The early visit can begin in the second part
+of the day before any visit is spent. Life checks tonight's promises, her invitation and the activity's conditions
+again when the player confirms. Only a successful choice returns to the day screen to play the numbered date.
+This keeps the normal invitation, both answers and the next morning on the same path after a reload.
+
+The offline pack uses invented cards with the two outings in reverse order. Run `pnpm --filter web play --dates`
+to check every group at both phone widths. It compares the preview, the numbered activity and the restored picture,
+then plays each answer through the next morning. It also closes one activity and a whole group, and opens a fresh
+library without the matching splash. Signed packs need reviewed bindings and verified base and splash pairs before activation.
 
 Sources are `pages/duality.md`, `pages/bonds.md` and `games/quest/hub.md` in uma-canon, plus
 `docs/life/definition.md` and `packages/stand-in-story/docs/pieces.md` in uma-platform.

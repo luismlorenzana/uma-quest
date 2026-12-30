@@ -5,7 +5,7 @@ import './road.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useGame } from '@luismlorenzana/uma-engine/react'
 import type { Party, StoryState } from '@luismlorenzana/uma-engine'
-import { MAPS } from '@luismlorenzana/uma-life'
+import { MAPS, type LifeState } from '@luismlorenzana/uma-life'
 import { drawnKit, PlaceView, type PlaceDesign, type PlaceDoor, type PlaceStage, type PlaceViewPerson } from '@luismlorenzana/uma-stage/place'
 import {
   ACTIONS, CRACKS, GOODS, healthOf, openingOf, patchUp, PEOPLE, priceOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wayOnFrom,
@@ -15,6 +15,7 @@ import { loud } from '../battle/Overlay'
 import { Fought } from '../battle/StoryBattle'
 import { standingIn, type Standing } from './cast'
 import { figureOf } from './figures'
+import { walkingFigure } from '../world/portrait'
 import { fivesReady, roadOf, sheetsOf } from './fives'
 import { readRoadLines, readTownLines, roadLine, townLinesFor, type RoadLines, type TownLines } from './lines'
 import { Crowning } from './Crowning'
@@ -135,7 +136,8 @@ type Shown =
 interface Act { lines: readonly string[]; ticket?: string | null; bad?: boolean; then?: () => void }
 
 function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: { trip: Trip; entry: Entry; onEntry: (e: Entry) => void; line: string; setLine: (s: string) => void; said: Set<string>; law: string | undefined; roadLines: RoadLines }) {
-  const { send, go, settings, person, library } = useGame()
+  const { send, go, settings, person, library, art, files, state } = useGame()
+  const day = state<LifeState>('life')!
   const designs = useMemo(() => roadPlaces(HUB), [])
   const [here, setHere] = useState<Entry>(entry), [shown, show] = useState<Shown | null>(null), [act, setAct] = useState<Act | null>(null)
   const [townLines, setTownLines] = useState<TownLines>({})
@@ -283,7 +285,10 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
     <div className="qr" data-place={here.place}>
       {three
         ? <PlaceView place={design} title={title} walker={party[0]!} people={people} kits={kits} part="day" still={settings.still} busy={busy} stage={stage}
-          figures={(id) => (id === party[0] ? figureOf({ kind: 'heroine', id, colour: person(id)?.colour }) : figureOf(standing.find((s) => s.id === id)?.who ?? { kind: 'thing', thing: 'chest' }))}
+          figures={async id => {
+            if (id !== party[0]) return figureOf(standing.find(s => s.id === id)?.who ?? { kind: 'thing', thing: 'chest' })
+            return await walkingFigure({ art, files }, day, id) ?? figureOf({ kind: 'heroine', id, colour: person(id)?.colour })
+          }}
           {...(here.through && { through: here.through })} {...(here.at && { at: here.at })}
           doorName={doorName} onDoor={onDoor} onTalk={onTalk} />
         : <FlatPlace place={design} title={title} people={people} doorName={doorName} onTalk={onTalk} onDoor={onDoor} />}

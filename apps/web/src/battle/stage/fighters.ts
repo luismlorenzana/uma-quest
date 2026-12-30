@@ -27,7 +27,7 @@ const WEAPON: Readonly<Record<Heroine['arm'], SpriteRequest['weapon']>> = { swor
 
 export const herRequest = (h: Pick<Heroine, 'id' | 'arm'>, colour?: string): SpriteRequest => {
   const weapon = WEAPON[h.arm]
-  return { game: 'quest', subject: h.id, actions: HERS, ...(weapon && { weapon }), ...(colour && { theme: { main: colour.replace('#', '') } }) }
+  return { game: 'quest', subject: h.id, look: 'combat', actions: HERS, ...(weapon && { weapon }), ...(colour && { theme: { main: colour.replace('#', '') } }) }
 }
 export function foeRequest(f: Pick<Foe, 'id' | 'look' | 'power' | 'slot'>): SpriteRequest {
   const court = COURT[f.power ?? 'horde'], n = 1 + ([...f.id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 5)

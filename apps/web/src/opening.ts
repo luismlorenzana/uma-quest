@@ -1,7 +1,7 @@
 // docs/story.md. The offline fixture uses the engine's invented material only. A signed-in pack supplies its own scenes.
 import { buildPack, memoryFiles, type Piece, type Scene } from '@luismlorenzana/uma-engine'
 import { samplePieces } from '@luismlorenzana/uma-engine/sample'
-import { CALENDAR_PIECE, MAPS, calendarOf, type DateKind } from '@luismlorenzana/uma-life'
+import { CALENDAR_PIECE, MAPS, calendarOf, type DateOffer } from '@luismlorenzana/uma-life'
 import { GAME } from './settings'
 
 export const FIRST = 'story/first-day/scene'
@@ -16,7 +16,7 @@ export const evenings = [
   { n: 5, kind: 'quiet', dateLook: 'day-out' },
   { n: 6, kind: 'hands', dateLook: 'work' },
   { n: 7, kind: 'night-out', dateLook: 'day-out' },
-] as const satisfies readonly { n: number; kind: DateKind; dateLook: 'pajama' | 'swimsuit' | 'work' | 'day-out' | 'night-out' }[]
+] as const satisfies readonly DateOffer[]
 
 export function openingPieces(): Piece[] {
   const sample = samplePieces(GAME)

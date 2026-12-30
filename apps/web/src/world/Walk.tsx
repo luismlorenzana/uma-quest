@@ -7,7 +7,7 @@ import { MAPS, plainName, type LifeState } from '@luismlorenzana/uma-life'
 import type { DayPlaceProps } from '@luismlorenzana/uma-life/react'
 import { cardFigure, drawnKit, PlaceView, type PlaceDesign, type PlaceDoor } from '@luismlorenzana/uma-stage/place'
 import { fivesReady } from '../road/fives'
-import { streetPortrait } from './portrait'
+import { streetPortrait, walkingFigure } from './portrait'
 import { HOME_DOOR, ROAD_IN } from '../road/places'
 import { stops } from './places'
 import './world.css'
@@ -43,7 +43,7 @@ function Street({ area, people, busy, onVisit }: DayPlaceProps) {
   })), [people, area, person])
   const figures = async (id: string) => {
     if (id === 'player') return cardFigure(null)
-    return cardFigure(await streetPortrait({ art, files }, day, id))
+    return await walkingFigure({ art, files }, day, id) ?? cardFigure(await streetPortrait({ art, files }, day, id))
   }
   return <>
     <PlaceView place={here} title={name(here.id)} walker="player" people={company} kits={kits} figures={figures}

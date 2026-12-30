@@ -9,8 +9,11 @@ import { createSounds } from './sound'
 import { faceOf } from './stage/fighters'
 import { castOf, FightStage, type Cast } from './stage/FightStage'
 import { FlatStage } from './stage/FlatStage'
+import { exactArt } from '@luismlorenzana/uma-life'
+import { decoded, type StreetArt } from '../world/portrait'
 
 export interface FightProps {
+  pictures?: StreetArt
   running: Running
   written: Written
   person(id: string): { name: string; colour?: string } | undefined
@@ -38,9 +41,10 @@ export default function Fight(p: FightProps) {
 
   useEffect(() => {
     let live = true, shut = () => {}
-    const { running, written, person, taught, still } = props.current, fight = fightOf(running), colour = (id: string) => person(id)?.colour
+    const { running, written, person, taught, still, pictures } = props.current, fight = fightOf(running), colour = (id: string) => person(id)?.colour
     const open = async () => {
       const cast: Cast = await castOf(fight, colour).catch(() => ({ of: new Map(), crowd: [] }))
+      const faces = Object.fromEntries([...cast.of].map(([id, drawn]) => [id, faceOf(drawn)]))
       if (!live || !box.current) return
       const canvas = () => { const c = document.createElement('canvas'); box.current!.replaceChildren(c); return c }
       const flat = () => new FlatStage({ canvas: canvas(), fight, cast, still })
@@ -61,7 +65,15 @@ export default function Fight(p: FightProps) {
       const lines = linesOf(fight, (id) => person(id)?.name, written)
       const director = new Director(fight, s, { lines, sounds: createSounds(), again: running.losses > 0, taught, onTaught: (what) => { props.current.onTaught(what) }, onFelt: (what) => { props.current.onFelt(what) } })
       if (import.meta.env.DEV) Object.assign(window, { questFight: director })
-      setReady({ director, lines, faces: Object.fromEntries([...cast.of].map(([id, drawn]) => [id, faceOf(drawn)])) })
+      setReady({ director, lines, faces })
+      // Cache misses must not delay the opening move or paint over a retry.
+      if (pictures) for (const { id } of fight.heroines) {
+        const card = exactArt(pictures.art, { kind: 'portrait', subject: id, look: 'combat' })
+        if (card) void decoded(pictures.files, card, true).then(photo => {
+          if (live && photo) setReady(now => now?.director === director
+            ? { ...now, faces: { ...now.faces, [id]: photo.src } } : now)
+        })
+      }
       shut = () => { watch?.disconnect(); s.dispose(); stage.current = null }
       void director.opens()
     }
