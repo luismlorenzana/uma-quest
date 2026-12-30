@@ -6,12 +6,14 @@ import { BOTS, rate } from './bots'
 import { catchUp, LEARNING } from './growth'
 import { WAYS, STAND_INS, type Way } from './kinds'
 import { LEVELS, statsAt, VOW_COST, type Stats } from './numbers'
-import { adviseFocus, POSTS, SIEGE, siegeStep, startSiege, wavesOf, type PostId, type Siege } from './siege'
+import { adviseFocus, adviseSiege, POSTS, SIEGE, siegeStep, startSiege, wavesOf, type PostId, type Siege } from './siege'
+import { POWERS, type Power } from './powers'
+import type { Breach } from './trip'
 import { QUEST_STORES } from './kingdom'
 import { simulateYear } from './stores-sim'
 import { GATHER, UPKEEP } from './upkeep'
 import { QUEST_BAR } from './vow'
-import type { StoresConfig } from '@luismlorenzana/uma-life'
+import { DEFAULT_TUNING, type StoresConfig } from '@luismlorenzana/uma-life'
 
 export type Pillar = 'bonds' | 'place' | 'fight' | 'bigger'
 export interface Chart {
@@ -85,8 +87,16 @@ function bonds(): Chart[] {
     { id: 'bonds.spend', pillar: 'bonds', title: 'What a fight costs in Vow', kind: 'bar', spec: { path: SPEC, label: 'Bonds in battle' },
       x: { label: 'The fight', values: ['A fight', 'A hard fight', 'A boss'] }, y: { label: 'Vow' },
       series: [{ id: 'vow', label: 'Vow', values: [VOW_COST.fight, VOW_COST.hard, VOW_COST.boss] }] },
+    { id: 'bonds.refill', pillar: 'bonds', title: 'What time together gives her Vow, Quest’s own against the shared table', kind: 'bar', spec: { path: 'docs/life.md', label: 'Vow, on Quest’s own pace' },
+      x: { label: 'Together', values: REFILL.map(([, word]) => word) }, y: { label: 'Vow' },
+      series: [
+        { id: 'quest', label: 'Quest', values: REFILL.map(([k]) => QUEST_BAR[k]) },
+        { id: 'shared', label: 'The shared table', values: REFILL.map(([k]) => DEFAULT_TUNING.bar[k]) },
+      ], note: 'A night together fills it in every game. The rest day’s tourney is an outing with whoever rides it.' },
   ]
 }
+
+const REFILL = [['talk', 'A talk'], ['hand', 'Her hand'], ['eat', 'A meal'], ['outing', 'An outing'], ['supper', 'Supper'], ['out', 'An evening out'], ['festival', 'A festival'], ['birthday', 'Her birthday'], ['notTonight', '“Not tonight”']] as const satisfies readonly (readonly [keyof typeof QUEST_BAR, string])[]
 
 type Player = (s: Siege) => Partial<Record<PostId, number>>
 const PLAYERS: readonly (readonly [string, Player])[] = [
@@ -112,7 +122,25 @@ function siege(runs: number): Chart[] {
     { id: 'bigger.held', pillar: 'bigger', title: 'How often the walls hold, by where the Crown’s Focus goes', kind: 'bar', spec: { path: 'docs/siege.md', label: 'The siege' },
       x: { label: 'Where the Focus goes', values: PLAYERS.map(([word]) => word) }, y: { label: 'Sieges held', unit: '%' },
       series: [{ id: 'held', label: 'Held', values: held.map((h) => round(h * 100)) }], note: `${runs} seeded sieges each, no cracks and no guests.` },
+    { id: 'bigger.powers', pillar: 'bigger', title: 'How often a careful player holds each power’s siege', kind: 'bar', spec: { path: 'docs/siege.md', label: 'The power at the walls' },
+      x: { label: 'The castle’s power', values: POWERS.map((p) => POWER_WORD[p]) }, y: { label: 'Held', unit: '%' },
+      series: [
+        { id: 'none', label: 'No cracks', values: POWERS.map((p) => round(heldBy(p, [], runs) * 100)) },
+        { id: 'two', label: 'Two cracks', values: POWERS.map((p) => round(heldBy(p, ['throne', 'gate'], runs) * 100)) },
+      ], note: `${runs} seeded sieges each, the careful player making the five's wall moves, nobody's bonds lit.` },
   ]
+}
+
+const POWER_WORD: Record<Power, string> = { horde: 'The Horde', covenant: 'The Covenant', dominion: 'The Dominion', tails: 'The Tails', ember: 'The Ember Throne', velvet: 'The Velvet Houses', umbral: 'The Umbral Court', rime: 'The Rime Court', fang: 'The Fang Thrones', thorn: 'The Thorn Court' }
+/** How often the careful player holds a power's siege. */
+function heldBy(power: Power, cracks: readonly Breach[], runs: number): number {
+  let held = 0
+  for (let i = 0; i < runs; i++) {
+    let s = startSiege(STAND_INS.map((h) => h.id), i * 7919 + 3, cracks, { power })
+    for (let n = 0; n < 20 && !s.over; n++) for (const c of adviseSiege(s)) s = siegeStep(s, c)
+    if (s.over === 'held') held++
+  }
+  return held / runs
 }
 
 /** The place you run: the kingdom's stores over a year, a road a week, from the stores engine's own days. */

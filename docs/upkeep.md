@@ -69,6 +69,7 @@ player who never buys goes hungry and short, and plays on: the walls hold less, 
 | **A kingdom's mine** | Under its crowned castles, opened with its first crowning. A level for each crowned castle there; **1** material a day, holding as many as it has levels. It stops going deeper at level **2**, and again at **5**, until there's a steward for each stop passed |
 | **Stewards** | Post one of a crowned five as her castle's steward, one a castle, and one castle each. She counts for her kingdom's mine, a caravan can go with her, and when the five come back to her castle's town she has a word for you (the pack's `road/castle/steward/<n>`, or the game's own). Bring her home whenever she isn't away |
 | **Caravans** | Sent from the table to a kingdom with a crowned castle, with one of its stewards, one a kingdom at a time. Back after **6** days with **2** rations and **2** materials. Never fails |
+| **A steward's rest** (to build in [#198](https://github.com/luismlorenzana/uma-quest/issues/198)) | After **3** caravans a steward wants a rest: she comes home for **6** days, and another of her five can take her place meanwhile. Rested, she can be posted again. Her mine keeps what it's dug; only its stops wait for a steward |
 | **Gather** | One action at the Crown's table: the fields, every mine and every caravan that's back |
 | **The forge** | At a smith, a grade can be raised with materials instead of gold: **2**, and one more for each grade the kind already has |
 
