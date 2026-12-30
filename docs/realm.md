@@ -21,7 +21,7 @@
 | Section | Packet | Status |
 |---|---|---|
 | [The Crown's table](#the-crowns-table) | [#169](https://github.com/luismlorenzana/uma-quest/issues/169) | Built |
-| [A castle's Law](#a-castles-law) | [#170](https://github.com/luismlorenzana/uma-quest/issues/170) | To build |
+| [A castle's Law](#a-castles-law) | [#170](https://github.com/luismlorenzana/uma-quest/issues/170) | Built |
 | [The courts](#the-courts) | [#172](https://github.com/luismlorenzana/uma-quest/issues/172) | To build |
 
 ## The Crown's table
@@ -58,7 +58,8 @@ the end (`games/quest/player.md`, "The ten that wait"), so the count never goes 
 ## A castle's Law
 
 At the crowning the five choose a Law for the people who'll live under it ([the siege](siege.md#a-castles-law)). From then on it
-holds in that castle's kingdom: on its roads, in its towns, below them and at its walls, for every five that comes after.
+holds in that castle's kingdom: on its roads, in its towns, below them and at its walls, for every five that sets out there after it.
+A five takes the Laws in force in its kingdom with it when it sets out.
 
 **Six kinds of Law,** each a rule with its own numbers:
 
@@ -77,7 +78,9 @@ holds in that castle's kingdom: on its roads, in its towns, below them and at it
 | **The two a castle offers** | Dealt from the six by its seat: seat *k* starts at kind 2*k* − 1, in the table's order, and takes the first two that aren't already law in the kingdom. With fewer than two left, any two, in the same order |
 | **The words** | A pack law (`law/<n>`, uma-platform's pieces list) names the kind it does in a `does` field; for each kind dealt, the castle offers the first pack law that does it. Where the pack has none, the game's own words above stand in |
 | **The save** | Keeps the Law by its id, as now. A Law from before kinds were kept is read by its words: the definition's "Tolls are illegal" is `tolls`, "Everyone gets lunch" is `lunch`, and a pack law with no `does` is words only |
-| **Seen** | The crowning shows each choice's kind under its words; the town's notice board and the Crown's table show the Law in force |
+| **Seen** | The crowning shows each choice's kind and what it does under its words; the town's notice board says the Law and what it does; the Crown's table shows each crowned castle's Law and its kind |
+| **The game's own words** | One for each kind, the first two the definition's: "Tolls are illegal." (`tolls`), "Everyone gets lunch." (`lunch`), then `law/own-3` to `law/own-6` for the others |
+| **The pack** | A law piece's `does` is asked of uma-platform's pieces list ([uma-platform#467](https://github.com/luismlorenzana/uma-platform/issues/467)), and the story lane writes laws of every kind ([#182](https://github.com/luismlorenzana/uma-quest/issues/182)) |
 
 ## The courts
 
@@ -109,10 +112,11 @@ crown a five (`games/quest/player.md`). So the courts come to the seat.
 
 | Piece | Where |
 |---|---|
-| **The realm** | `packages/rules/battle/realm.ts`: `realmOf`, the fifty castles read from the trips; `districtId` for the map's names. The Laws in force and the courts come with [#170](https://github.com/luismlorenzana/uma-quest/issues/170) and [#172](https://github.com/luismlorenzana/uma-quest/issues/172) |
+| **The realm** | `packages/rules/battle/realm.ts`: `realmOf`, the fifty castles read from the trips; `districtId` for the map's names; `lawsInForce` and `seatOf`. The courts come with [#172](https://github.com/luismlorenzana/uma-quest/issues/172) |
+| **The Laws** | `packages/rules/battle/laws.ts`: the six kinds, their numbers (`LAW`) and `lawsOffered`. Each is read where it holds: the toll gate in `road.ts` (`waved`), the shop and Scandal in `town.ts`, lunch below ground in `trip.ts` and `battle.ts` (`fed`), schooling in `rpg.ts`'s lessons, the levy in `siege.ts`. The words and the crowning's offer: `apps/web/src/road/laws.ts` and `Crowning.tsx` |
 | **The screens** | `apps/web/src/world/Realm.tsx`: the realm list, shared by the table's screen (`/realm`, opened by the hall's way through, `withTable` in `Walk.tsx`) and the menu's map (`Map.tsx`) |
 
-**Not built yet:** what each Law does ([#170](https://github.com/luismlorenzana/uma-quest/issues/170)), the courts
+**Not built yet:** the courts
 ([#172](https://github.com/luismlorenzana/uma-quest/issues/172)), and upkeep and gathering
 ([#461](https://github.com/luismlorenzana/uma-platform/issues/461)).
 
@@ -130,3 +134,5 @@ open. The owner can change any of them.
 | **Six kinds, each once a kingdom** | Eight crownings a kingdom: with each kind counted once, every crowning is a real choice, and the last ones are the hardest |
 | **The courts take turns, one a week** | One envoy at a time keeps the seat a short stop on the way out, never a chore |
 | **Saying no costs nothing** | The courts command nobody (`games/quest/player.md`), and a no is never punished anywhere in Quest |
+| **A five takes the Laws in force when it sets out** (30 December, [#170](https://github.com/luismlorenzana/uma-quest/issues/170)) | One moment to read them keeps a road the same from its first screen to its walls, and a five's own crowning changes the roads after it, never its own |
+| **The words name their kind** | A Law's words and what it does can't disagree: a pack law says which kind it is, and the game's own words stand in for any kind it hasn't written |

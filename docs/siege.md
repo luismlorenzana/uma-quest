@@ -184,9 +184,9 @@ the five's words are the game's own.
 
 | | The rule |
 |---|---|
-| **Where it comes from** | The pack's laws (uma-platform's pieces list, `law/<n>`). A castle offers two of them, a different pair for each road, the same pair every time. A pack with fewer than two uses the definition's own: "Tolls are illegal" and "Everyone gets lunch" |
+| **Where it comes from** | Two kinds of Law, dealt by the castle's seat in its kingdom, each in the words of the first pack law that does it (uma-platform's pieces list, `law/<n>` with `does`), or the game's own ([the realm](realm.md#a-castles-law)) |
 | **Who chooses** | The five, for the people who'll live under it |
-| **What it does** | The district lives with it: it's pinned to the town's notice board, and the town says it's crowned. The save keeps the Law by its id, and the words are always the pack's. What each kind of Law does in its kingdom is [the realm](realm.md#a-castles-law)'s, to build |
+| **What it does** | The district lives with it: it's pinned to the town's notice board, and the town says it's crowned. The save keeps the Law by its id, and the words are always the pack's. What each kind of Law does in its kingdom is [the realm](realm.md#a-castles-law)'s |
 
 ## How it's built
 
