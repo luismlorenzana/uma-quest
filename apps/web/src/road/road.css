@@ -20,7 +20,7 @@
 /* On the paper, a plain button is dark ink, so it reads against the cream; the main one keeps the accent. */
 .qr-paper .ue-button:not([data-main]), .qr-shop .ue-button { background: #3b2016; color: #ffedc6; border: 1px solid #936436; opacity: 1; }
 .qr-paper .ue-button:not([data-main]):disabled, .qr-shop .ue-button:disabled { background: #6b5444; color: #f3e2c6; }
-.qr-paper .ue-button[aria-pressed='true'] { background: var(--ue-accent); color: var(--ue-on-accent); }
+.qr-paper .ue-button[aria-pressed='true'] { background: var(--ue-accent) !important; color: var(--ue-on-accent); }
 .qr-offer { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .4em; padding-top: .35em; border-top: 1px solid #c9a978; }
 .qr-offer p { flex: 1 1 100%; margin: 0; }
 .qr-acted p { font-size: 1.05em; }
@@ -30,7 +30,7 @@
 .qr-cracks { flex: 1 1 100%; }
 .qr-sash { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .35em; }
 .qr-sash b { min-width: 6em; text-transform: capitalize; }
-.qr-sash [aria-pressed='true'] { background: var(--ue-accent); color: var(--ue-on-accent); }
+.qr-sash [aria-pressed='true'] { background: var(--ue-accent) !important; color: var(--ue-on-accent); }
 .qr-flat { position: absolute; inset: 0; overflow: auto; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: .6em;
   padding: calc(max(.4em, var(--inset-top)) + 52px) max(1em, var(--inset-right)) calc(max(.6em, var(--inset-bottom)) + 3.2em) max(1em, var(--inset-left)); background: radial-gradient(ellipse at 50% 40%, #3a4a2c, #1c2416 70%); }
 .qr-flat .ue-button { min-height: 44px; }
