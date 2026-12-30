@@ -9,7 +9,7 @@ import { sheetOf } from './kinds'
 import { statsOf } from './numbers'
 import { SKILLS } from './skills'
 import { townStep, type Town, type TownCommand } from './town'
-import type { Charm, QuestOrder, Vitals } from './types'
+import type { QuestOrder, Vitals } from './types'
 
 export const CELLAR_FIGHTS = ['shift', 'nap', 'wade', 'eel'] as const
 export type CellarFight = typeof CELLAR_FIGHTS[number]
@@ -108,9 +108,8 @@ export function cellarStep(b: Below, c: CellarCommand): Below {
   }
 }
 
-const CHARMS: readonly Charm[] = ['wet-towel', 'garter']
-/** What anybody brings into a fight from the town: sashes, charms and company. */
-export const outfit = (t: Town): Pick<QuestOrder, 'sashes' | 'charms' | 'guest'> => ({ sashes: { ...t.sashes }, charms: CHARMS.filter((g) => t.bag.includes(g)), guest: t.guest })
+/** What anybody brings into a fight from the town: sashes and company. Charms and the armoury come from the save. */
+export const outfit = (t: Town): Pick<QuestOrder, 'sashes' | 'guest'> => ({ sashes: { ...t.sashes }, guest: t.guest })
 const SEEDS: Readonly<Record<CellarFight, number>> = { shift: 32452843, nap: 49979687, wade: 58831231, eel: 67867967 }
 
 /** This dungeon's trick: the road's. */

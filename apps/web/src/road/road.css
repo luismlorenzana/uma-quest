@@ -88,6 +88,9 @@
 .qr-habits { display: flex; flex-wrap: wrap; gap: .35em; }
 .qr-habits .ue-button { display: grid; text-align: left; line-height: 1.2; min-height: 44px; }
 .qr-habits small { font-size: .78em; font-weight: 500; }
+/* The smith's shop: a shelf for the road's food, the charms and the armoury. */
+.qr-shelf { flex: 1 1 100%; margin: .4em 0 0; font: 700 1em var(--ue-display); color: #7a2730; border-top: 1px solid #c9a978; padding-top: .3em; }
+.qr-habits > p { margin: 0; }
 /* The throne room: the five's Lieutenant, and the way up to the seal-stone once she's beaten. */
 .qt { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, #4a2f3c, #1a1420 70%); }
 .qt-her { flex: 1 1 100%; margin: 0; font-size: 1.1em; }

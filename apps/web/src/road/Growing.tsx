@@ -1,19 +1,22 @@
 // Lessons and Habits (docs/rpg/definition.md, "Growing, spending and resting"), at any inn or campfire: the Crown's level, and for
-// each of the five her skill points, her Way's eight skills at their prices, and the Habits she's earned, three worn at most.
+// each of the five her skill points, her Way's eight skills at their prices, the Habits she's earned (three worn at most), and the
+// five's charms (two each).
 import { useState } from 'react'
 import {
-  FIRST_SKILLS, HABITS, lessonPrice, PER_LEVEL, sheetOf, SKILLS, skillsOf, wearable, WORN,
-  type HabitId, type HeroineId, type RpgState, type Sheet, type SkillId, type Way,
+  CHARM_IDS, CHARMS_WORN, FIRST_SKILLS, HABITS, lessonPrice, PER_LEVEL, sheetOf, SKILLS, skillsOf, wearable, WORN,
+  type Charm, type HabitId, type HeroineId, type RpgState, type Sheet, type SkillId, type Way,
 } from '@quest/rules/battle'
 import { Paper } from './Panels'
 import { GROWING } from './words-growing'
+import { CHARM_WORDS } from './words-town'
 
-export function Growing({ party, sheets, rpg, name, onLearn, onWear, onClose }: {
+export function Growing({ party, sheets, rpg, name, onLearn, onWear, onCharms, onClose }: {
   party: readonly HeroineId[]; sheets?: readonly Sheet[]; rpg: RpgState; name: (id: HeroineId) => string
-  onLearn: (her: HeroineId, way: Way, skill: SkillId) => void; onWear: (her: HeroineId, way: Way, habits: readonly HabitId[]) => void; onClose: () => void
+  onLearn: (her: HeroineId, way: Way, skill: SkillId) => void; onWear: (her: HeroineId, way: Way, habits: readonly HabitId[]) => void
+  onCharms: (her: HeroineId, charms: readonly Charm[]) => void; onClose: () => void
 }) {
   const [her, setHer] = useState<HeroineId>(party[0]!)
-  const way = sheetOf(her, sheets).way, learned = rpg.learned?.[her] ?? [], points = rpg.points?.[her] ?? 0, wearing = rpg.habits?.[her] ?? []
+  const way = sheetOf(her, sheets).way, learned = rpg.learned?.[her] ?? [], points = rpg.points?.[her] ?? 0, wearing = rpg.habits?.[her] ?? [], charms = rpg.charms?.[her] ?? []
   return (
     <Paper title={GROWING.title} text={GROWING.text} onClose={onClose}>
       <p className="qr-crown">{GROWING.crown(rpg.level, rpg.toward ?? 0, PER_LEVEL)}</p>
@@ -39,6 +42,16 @@ export function Growing({ party, sheets, rpg, name, onLearn, onWear, onClose }: 
           const on = wearing.includes(h)
           return <button key={h} type="button" className="ue-button" aria-pressed={on} disabled={!on && wearing.length >= WORN}
             onClick={() => onWear(her, way, on ? wearing.filter((x) => x !== h) : [...wearing, h])}>{HABITS[h].name}<small>{HABITS[h].text}</small></button>
+        })}
+      </div>
+      <p className="qr-note">{GROWING.charms(charms.length, CHARMS_WORN)}</p>
+      <div className="qr-habits">
+        {!CHARM_IDS.some((c) => rpg.owned?.[c]) && <p>{GROWING.noCharms}</p>}
+        {CHARM_IDS.filter((c) => rpg.owned?.[c]).map((c) => {
+          // Another of it is free when the five have more than the others are wearing.
+          const on = charms.includes(c), others = Object.entries(rpg.charms ?? {}).filter(([who, list]) => who !== her && list.includes(c)).length, spare = (rpg.owned?.[c] ?? 0) - others
+          return <button key={c} type="button" className="ue-button" aria-pressed={on} disabled={!on && (charms.length >= CHARMS_WORN || spare <= 0)}
+            onClick={() => onCharms(her, on ? charms.filter((x) => x !== c) : [...charms, c])}>{CHARM_WORDS[c].name}<small>{CHARM_WORDS[c].does}</small></button>
         })}
       </div>
     </Paper>

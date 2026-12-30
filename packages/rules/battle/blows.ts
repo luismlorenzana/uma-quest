@@ -3,6 +3,7 @@ import { fiercer, danceOf, flirtsWithYou, letsGo, objects, openTo, slips, spots,
 import { isArm, leadKind, type Kind } from './kinds'
 import { BOND, BREAK_ROUNDS, CROWN, FOCUS, HIT, RING, STAT, TELLINGS, TROUBLE } from './numbers'
 import { armour, roll, say, share, spread, teaches, toCome, up } from './run'
+import { armoured, hitsHarder } from './smith'
 import type { Fight, Foe, Heroine, Stat, Trouble, UnitId } from './types'
 
 export function finish(s: Fight, won: boolean): void {
@@ -81,7 +82,7 @@ function lands(s: Fight, f: Foe, her: Heroine, b: Strike): number {
   return Math.round(raw * spread(s) * fiercer(s, f, her) * (her.guard && !b.unguarded ? HIT.guard : 1) * (her.dares ? HIT.dares : 1)
     * share(f, 'might') * share(her, 'ward') * (f.is.tipsy ? TROUBLE.tipsy : 1) * (f.is.flustered ? TROUBLE.flustered : 1) * (her.is.unbuckled ? TROUBLE.unbuckled : 1)
     * (her.riposte ? HIT.guard : 1) * (her.gift === 'thick-skin' ? 0.8 : 1) * (low && friends.some((h) => h.gift === 'mother-hen') ? 0.75 : 1)
-    * (friends.some((h) => h.habits.includes('front-of-the-queue')) ? 0.9 : 1) * TELLINGS[s.order.telling ?? 'as-it-happened'])
+    * (friends.some((h) => h.habits.includes('front-of-the-queue')) ? 0.9 : 1) * TELLINGS[s.order.telling ?? 'as-it-happened'] * armoured(s.order.armoury))
 }
 /** Whether her Got Your Back steps in front, or follows up: it goes by her own Way. */
 export const stepsIn = (h: Pick<Heroine, 'way'>): boolean => h.way === 'warrior' || h.way === 'healer'
@@ -112,8 +113,9 @@ export function hurt(s: Fight, f: Foe, meant: Heroine, b: Strike): void {
   her.blows++
   her.grudge = f.id
   delete her.is.dozing
-  const stubborn = her.gift === 'stubborn' && !her.had.stubborn, stays = after <= 0 && (s.nobody > 0 || stubborn)
-  if (stays && !s.nobody) her.had.stubborn = true
+  // Stubborn, or a spare plaster in her pocket: the first time she'd kneel, she doesn't.
+  const stubborn = her.gift === 'stubborn' && !her.had.stubborn, plaster = her.charms.includes('spare-plaster') && !her.had.plaster, stays = after <= 0 && (s.nobody > 0 || stubborn || plaster)
+  if (stays && !s.nobody) { if (stubborn) her.had.stubborn = true; else her.had.plaster = true }
   rings(s, her, RING.hurt + Math.round((RING.share * Math.min(her.hp, amount - soft)) / her.maxHp))
   her.hp = stays ? 1 : Math.max(0, after)
   say(s, { kind: 'hurt', id: her.id, by: f.id, amount, hp: her.hp, guarded: her.guard, ...(soft && { soft }) })
@@ -202,6 +204,7 @@ function beaten(s: Fight, her: Heroine, foe: Foe): void {
 function better(s: Fight, her: Heroine, foe: Foe, kind: Kind, how: How): number {
   const g = her.gift, wears = (id: Heroine['habits'][number]) => her.habits.includes(id)
   return share(her, 'might') * share(foe, 'ward') * (foe.is.unbuckled ? TROUBLE.unbuckled : 1) * (her.is.tipsy ? TROUBLE.tipsy : 1) * (1 + her.love) * (s.inspired ? 1.15 : 1)
+    * hitsHarder(s.order.armoury, kind)
     * (g === 'kick-her' && foe.broken ? 1.25 : 1) * (g === 'door-kicker' && foe.shield && foe.shield === foe.maxShield ? 1.33 : 1) * (g === 'all-in' ? 1 + 0.08 * (how.held ?? her.focus) : 1)
     * (g === 'bad-idea' && her.hp < her.maxHp / 2 ? 1.33 : 1) * (g === 'double-dare' && standingFoes(s).length > s.heroines.filter(up).length ? 1.2 : 1)
     * (wears('holds-a-grudge') && her.grudge === foe.id ? 1.25 : 1) * (wears('both-hands') && her.last && her.last !== kind ? 1.15 : 1) * (wears('big-finish') && (how.focus ?? 0) >= 3 ? 1.15 : 1)

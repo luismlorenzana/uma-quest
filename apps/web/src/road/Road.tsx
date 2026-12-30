@@ -8,7 +8,7 @@ import type { Party, StoryState } from '@luismlorenzana/uma-engine'
 import { MAPS, type LifeState } from '@luismlorenzana/uma-life'
 import { drawnKit, PlaceView, type PlaceDesign, type PlaceDoor, type PlaceStage, type PlaceViewPerson } from '@luismlorenzana/uma-stage/place'
 import {
-  ACTIONS, beaten, cracksIn, GOODS, healthOf, KINGDOMS, kingdomOf, kingdomOfTrip, ROADS, openingOf, partsOf, patchUp, peopleOf, priceOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wayOnFrom,
+  ACTIONS, beaten, cracksIn, healthOf, KINGDOMS, kingdomOf, kingdomOfTrip, ROADS, openingOf, partsOf, patchUp, peopleOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wayOnFrom,
   type HeroineId, type How, type PersonId, type RoadFight, type RpgCommand, type RpgState, type Telling as TellingId, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
 } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
@@ -20,6 +20,7 @@ import { fivesReady, roadOf, sheetsOf } from './fives'
 import { readRoadLines, readTownLines, roadLine, townLinesFor, type RoadLines, type TownLines } from './lines'
 import { Crowning } from './Crowning'
 import { Growing } from './Growing'
+import { Shop } from './Shop'
 import { GROWING } from './words-growing'
 import { lawsFor, lawText, readLaws, type Law } from './laws'
 import { Acted, Paper, Telling, Townswoman } from './Panels'
@@ -28,7 +29,7 @@ import { CASTLE, CROWNING } from './words-siege'
 import { floorOf, roadPlaces } from './places'
 import { BELOW, CELLAR_CHEST, DOWN_AGAIN, FINE, GATE, LADDER, LAW, NAPPING, patched, SPENT, type BelowWords } from './words-cellar'
 import { ARRIVING, CHEST, FIRE, NOTICED, PIE, TALKER, WON, type ByWay } from './words-road'
-import { ARRIVING_TOWN, CELLAR_SHUT, crackSaid, DUG, folkOf, got, handedOf, INN, SCANDAL, SHOP, TALK } from './words-town'
+import { ARRIVING_TOWN, CELLAR_SHUT, crackSaid, DUG, folkOf, got, handedOf, INN, SCANDAL, TALK } from './words-town'
 
 const HUB = MAPS.quest.areas[0]!.id
 const kits = () => drawnKit('kingdom')
@@ -61,10 +62,10 @@ const TO_THE_THRONE: readonly TripCommand[] = [
   ...PAST_THE_BRIDGE, { do: 'besiege' }, ...Array.from({ length: 6 }, (): TripCommand => ({ do: 'siege', command: { do: 'hold' } })),
   { do: 'let-go' }, { do: 'to-the-throne' }, { do: 'won', fight: 'lieutenant' },
 ]
-const JUMPS: Readonly<Record<'fire' | 'gate' | 'siege' | 'throne', { commands: readonly TripCommand[]; place: string }>> = {
-  fire: { commands: TO_THE_GATE.slice(0, 3), place: 'road-3' }, gate: { commands: TO_THE_GATE, place: 'gate' }, siege: { commands: PAST_THE_BRIDGE, place: 'gate' }, throne: { commands: TO_THE_THRONE, place: 'gate' },
+const JUMPS: Readonly<Record<'fire' | 'town' | 'gate' | 'siege' | 'throne', { commands: readonly TripCommand[]; place: string }>> = {
+  fire: { commands: TO_THE_GATE.slice(0, 3), place: 'road-3' }, town: { commands: TO_THE_GATE.slice(0, 4), place: 'town' }, gate: { commands: TO_THE_GATE, place: 'gate' }, siege: { commands: PAST_THE_BRIDGE, place: 'gate' }, throne: { commands: TO_THE_THRONE, place: 'gate' },
 }
-const jumpOf = (): keyof typeof JUMPS | undefined => /[?&]jump=(fire|gate|siege|throne)\b/.exec(location.search)?.[1] as keyof typeof JUMPS | undefined
+const jumpOf = (): keyof typeof JUMPS | undefined => /[?&]jump=(fire|town|gate|siege|throne)\b/.exec(location.search)?.[1] as keyof typeof JUMPS | undefined
 
 /** Where you are on it: a place, and how you came in. */
 interface Entry { place: string; through?: string; at?: { x: number; z: number } }
@@ -157,7 +158,7 @@ const nameOfStandIn = (id: string) => { const s = STAND_INS.find((x) => x.id ===
 
 type Shown =
   | { on: 'pie' } | { on: 'talker' } | { on: 'charm' } | { on: 'fire' } | { on: 'inn' } | { on: 'plug' } | { on: 'kettle' } | { on: 'ladder' } | { on: 'gate' }
-  | { on: 'person'; who: PersonId } | { on: 'growing'; from: 'fire' | 'inn' | 'kettle' }
+  | { on: 'person'; who: PersonId } | { on: 'growing'; from: 'fire' | 'inn' | 'kettle' } | { on: 'shop' }
 interface Act { lines: readonly string[]; ticket?: string | null; bad?: boolean; then?: () => void }
 
 function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: { trip: Trip; entry: Entry; onEntry: (e: Entry) => void; line: string; setLine: (s: string) => void; said: Set<string>; law: string | undefined; roadLines: RoadLines }) {
@@ -360,8 +361,13 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
         <Townswoman town={town} who={shown.who} name={name} onTry={(her, way, how) => attempt(shown.who, her, way, how)} onClose={() => show(null)} />
       )}
       {shown?.on === 'person' && shown.who === 'smith' && town && (
-        <div className="qr-shop">{(Object.keys(GOODS) as (keyof typeof GOODS)[]).map((good) => <button key={good} type="button" className="ue-button" disabled={town.bag.includes(good) || town.gold < priceOf(town, good)}
-          onClick={() => tell({ do: 'town', command: { do: 'buy', good } })}>{SHOP[good].name} · {priceOf(town, good)} gold · {SHOP[good].does}</button>)}</div>
+        <div className="qr-shop"><button type="button" className="ue-button" data-main onClick={() => show({ on: 'shop' })}>{INN.shop}</button></div>
+      )}
+      {shown?.on === 'shop' && town && rpg && (
+        <Shop town={town} rpg={rpg} onClose={() => show(null)}
+          onBuy={(good) => tell({ do: 'town', command: { do: 'buy', good } })}
+          onCharm={(charm) => { const reply = order({ type: 'rpg/buy-charm', road: trip.id, charm }); if (!reply.ok) setLine(reply.reason) }}
+          onForge={(kind) => { const reply = order({ type: 'rpg/forge', road: trip.id, kind }); if (!reply.ok) setLine(reply.reason) }} />
       )}
       {shown?.on === 'inn' && town && (
         <Paper title={INN.title} text={INN.text} onClose={() => show(null)}>
@@ -393,6 +399,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
         <Growing party={party} sheets={sheets} rpg={rpg} name={name}
           onLearn={(her, way, skill) => { const reply = order({ type: 'rpg/learn', her, way, skill }); if (!reply.ok) setLine(reply.reason) }}
           onWear={(her, way, habits) => { const reply = order({ type: 'rpg/wear', her, way, habits }); if (!reply.ok) setLine(reply.reason) }}
+          onCharms={(her, charms) => { const reply = order({ type: 'rpg/charms', her, charms }); if (!reply.ok) setLine(reply.reason) }}
           onClose={() => show({ on: shown.from })} />
       )}
       {shown?.on === 'ladder' && (
