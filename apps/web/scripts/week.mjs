@@ -157,7 +157,7 @@ export async function weddings(page) {
   console.log('Home: waited, married twice, two endings, journal replay, a week and a visit after')
 }
 
-async function read(page, ...stops) {
+export async function read(page, ...stops) {
   for (let i = 0; i < 90; i++) {
     const next = await page.until(...stops, '.ue-choices button', '.ue-tap', '.ue-earned', '.ul-tier')
     if (stops.includes(next)) return

@@ -30,6 +30,20 @@ it('offers only the released ten at the title but reads the whole cast later', a
   }
 })
 
+it('keeps the two offline outings distinct through packing, including the original answers', async () => {
+  const prefix = `heroine/${library.released()[0]}/date`
+  for (const [n, kind, dateLook] of [[4, 'dance', 'night-out'], [5, 'quiet', 'day-out'], [7, 'night-out', 'day-out']] as const) {
+    const at = `${prefix}/${n}`
+    expect((await library.find(at, 'date'))?.data).toMatchObject({ kind, dateLook })
+    const invite = (await library.find(at + '/invite', 'scene'))!.data
+    const answer = invite.steps.find(step => 'choice' in step)
+    expect(answer?.options.map(option => option.id)).toEqual(['stay', 'not-tonight'])
+    for (const part of ['together', 'night', 'morning', 'not-tonight']) {
+      expect((await library.find(at + '/' + part, 'scene'))?.id).toBe(at + '/' + part)
+    }
+  }
+})
+
 it('answers both first-day choices before the chapter, without giving away the meeting', async () => {
   const scene = (await library.find(firstDay, 'scene'))!.data
   const first = readScene(scene, { first: 'her' })

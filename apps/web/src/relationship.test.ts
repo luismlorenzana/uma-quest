@@ -1,7 +1,82 @@
 import { expect, it } from 'vitest'
-import type { World } from '@luismlorenzana/uma-engine'
-import { life, STRANGER, nextWith, datesWith, type LifeState } from '@luismlorenzana/uma-life'
+import { artKey, DATE_LOOKS, type ArtResolver, type World } from '@luismlorenzana/uma-engine'
+import { evenings } from './opening'
+import { life, STRANGER, nextWith, datesWith, dateGroup, dateLook, datePicture, seasonalLook, TUNINGS, type LifeState, type DateOffer } from '@luismlorenzana/uma-life'
 const world = { game: 'quest', random: () => () => .32, read: () => undefined } as unknown as World
+
+function eveningWith(dates: DateOffer[]): LifeState {
+  return {
+    ...life.start(world), part: 'evening',
+    cast: { one: { dates } },
+    bonds: { one: { ...STRANGER, tier: 'dating', steps: 6, aboard: true } },
+  }
+}
+
+it('keeps the selected activity on reload even when choices share a look or change order', () => {
+  const dates = evenings.map(card => ({ ...card, anyDay: true as const }))
+  const state = eveningWith(dates)
+  const available = datesWith(state, 'quest', 'one', dates.length)
+  expect(available.map(card => card.n).sort()).toEqual([1, 2, 3, 4, 5, 6, 7])
+  for (const card of dates) {
+    const started = life.apply(state, { type: 'life/evening', as: 'date', with: ['one'], date: card.n }, world).state
+    const resume = JSON.parse(JSON.stringify(started)) as LifeState
+    resume.cast.one!.dates!.reverse()
+    expect(resume.evening).toMatchObject({ with: ['one'], date: card.n, dateLook: card.dateLook, stage: 'date' })
+    expect(resume.cast.one!.dates!.find(d => d.n === resume.evening!.date)).toMatchObject(card)
+    expect(datesWith(resume, 'quest', 'one')).toEqual([])
+    const together = life.apply(resume, { type: 'life/played' }, world).state
+    const asked = life.apply(together, { type: 'life/played' }, world).state
+    for (const answer of ['stay', 'not-tonight'] as const) {
+      const after = life.apply(asked, { type: 'life/answer', answer }, world).state
+      const dawn = life.apply(after, { type: 'life/turn' }, world).state
+      expect(dawn.morning).toEqual(answer === 'stay' ? { heroine: 'one', date: card.n } : undefined)
+    }
+  }
+})
+
+it('pins a reviewed look across a cast refresh and still reads saves from before bindings', () => {
+  const state = eveningWith(evenings.map(card => ({ ...card, anyDay: true })))
+  const early: LifeState = { ...state, part: 'second', visitsLeft: TUNINGS.quest.visits }
+  const begin = (s: LifeState) => life.apply(s, { type: 'life/evening', as: 'date', early: true, with: ['one'], date: 4 }, world).state
+  expect(() => begin({ ...early, visitsLeft: early.visitsLeft - 1 })).toThrow()
+  const saved = begin(early)
+  expect(saved.evening).toMatchObject({ early: true, date: 4, dateLook: 'night-out' })
+  saved.cast.one!.dates = [{ n: 4, kind: 'dance', dateLook: 'day-out' }]
+  expect(seasonalLook(saved, 'one')).toBe('night-out')
+  expect(seasonalLook(saved, 'two')).toBe('spring')
+  delete saved.evening!.dateLook
+  expect(seasonalLook(saved, 'one')).toBe('day-out')
+  saved.cast.one!.dates = [{ n: 4, kind: 'night-out' }]
+  expect(dateGroup(saved.cast.one!.dates[0])).toBeUndefined()
+  expect(seasonalLook(saved, 'one')).toBe('outing')
+})
+
+it('previews only the exact subject and look, even when a nearby outing is present', () => {
+  const resolver = (mismatch?: string): ArtResolver => ({
+    resolve: slot => ({ key: mismatch ?? artKey(slot), source: 'authored', url: 'synthetic', width: 1, height: 1 }),
+    wanted: () => [],
+  })
+  expect(new Set(evenings.map(card => card.dateLook))).toEqual(new Set(DATE_LOOKS))
+  for (const card of evenings) {
+    const preview = (art: ArtResolver) => datePicture(art, 'one', dateGroup(card), dateLook(card))
+    const slot = { kind: 'splash', subject: 'one', look: card.dateLook } as const
+    expect(preview(resolver())).toEqual(slot)
+    expect(preview(resolver(artKey({ ...slot, subject: 'two' }))).kind).toBe('portrait')
+    const other = card.dateLook === 'day-out' ? 'night-out' : 'day-out'
+    expect(preview(resolver(artKey({ ...slot, look: other }))).kind).toBe('portrait')
+  }
+})
+
+it('refuses a stale offer even with another activity in the same look', () => {
+  const dates = evenings.map(card => ({ ...card, anyDay: true as const,
+    ...(card.n === 5 && { availability: { area: 'closed-test-area' } }) }))
+  const state = eveningWith(dates)
+  const offers = datesWith(state, 'quest', 'one', dates.length).map(card => card.n)
+  expect(offers).toContain(7)
+  expect(offers).not.toContain(5)
+  expect(() => life.apply(state, { type: 'life/evening', as: 'date', with: ['one'], date: 5 }, world)).toThrow()
+  expect(state.evening).toBeUndefined()
+})
 
 it('restores a fresh invitation in quest and counts each explicit decision once', () => {
   const her = 'one'

@@ -1,13 +1,16 @@
 // Imported by the offline phone build only. Set up an established couple via the game's commands.
 // No save editor: the engine, library, visits, tier rewards and clock all run as they do on a real device.
-import { useGame } from '@luismlorenzana/uma-engine/react'
+import { Picture, useGame } from '@luismlorenzana/uma-engine/react'
+import { exactArt } from '@luismlorenzana/uma-life'
+import { decoded, walkingFigure } from '../src/world/portrait'
 import type { StoryState } from '@luismlorenzana/uma-engine'
-import { MAPS, placeOf, nextWith, type LifeState, type LifeCommand } from '@luismlorenzana/uma-life'
+import { MAPS, placeOf, nextWith, type LifeState, type LifeCommand, type DateOffer } from '@luismlorenzana/uma-life'
 import { useEffect, useRef, useState } from 'react'
 
 export default function Fixture() {
   const { session, view, library, go, person, path } = useGame()
   const [error, fail] = useState('')
+  const [reader, showReader] = useState(false)
   const started = useRef(false)
   const life = () => session.view().save!.state.life as LifeState
   const act = (command: LifeCommand) => {
@@ -30,9 +33,25 @@ export default function Fixture() {
     const id = library.released()[0]!
     const begun = session.begin({ name: 'Check' })
     if (!begun.ok) throw new Error(begun.reason)
+    if (path.includes('reader')) {
+      showReader(true)
+      return
+    }
     const members = (await library.find('party/' + person(id)!.party, 'party'))!.data.members
+    // The wedding still starts with a pre-binding save. The offline week uses
+    // the full synthetic pack. Signed packs must supply their own reviewed cards.
+    const offline = library.layers.every(layer => layer.source === 'stand-in')
+    const cards = offline && !path.includes('wedding') ? (await import('../src/opening')).evenings : undefined
     for (const her of members) {
-      act({ type: 'life/know', heroine: her, entry: { party: person(id)!.party, dates: [{ n: 1, kind: 'quiet' }] } })
+      const dates: DateOffer[] = cards ? await Promise.all(cards.map(async ({ n }) => {
+        const record = await library.find(`heroine/${her}/date/${n}`, 'date')
+        if (!record) throw new Error('Offline card missing')
+        const { place, kind, dateLook, anyDay, availability } = record.data as typeof record.data & Pick<DateOffer, 'kind'>
+        if (!kind || !dateLook) throw new Error('Missing offline date selector or binding')
+        return { n, kind, dateLook, ...(anyDay && { anyDay }), ...(place !== 'here' && { place }),
+          ...(availability && { availability }) }
+      })) : [{ n: 1, kind: 'quiet' }]
+      act({ type: 'life/know', heroine: her, entry: { party: person(id)!.party, dates } })
       await story('met', her)
     }
     const court = async (her: string) => {
@@ -50,6 +69,16 @@ export default function Fixture() {
       if (life().bonds[her]?.tier !== 'dating') throw new Error('Courtship never opened')
     }
     await court(id)
+    if (offline && path.includes('date')) {
+      // Use an afternoon with every visit still free. Life decides which activities are legal.
+      if (life().part === 'first') act({ type: 'life/turn' })
+      if (life().part !== 'second') throw new Error('The early visit missed the afternoon')
+      if (path.includes('late')) {
+        act({ type: 'life/turn' })
+        go('home')
+      } else go('life/her/' + id)
+      return
+    }
     if (path.includes('wedding')) {
       const other = members[1]!
       await court(other)
@@ -123,5 +152,30 @@ export default function Fixture() {
     started.current = true
     void prepare().catch(e => fail(String(e)))
   }, [here])
+  if (reader) return <Reader />
   return <p data-test-error={error || undefined} role="status">{error || 'Opening the week'}</p>
+}
+
+// This route and its byte markers exist only in the offline --dates build.
+function Reader() {
+  const { art, files, state } = useGame()
+  const [result, setResult] = useState('loading')
+  useEffect(() => {
+    const day = state<LifeState>('life')!
+    const check = async () => {
+      const figure = await walkingFigure({ art, files }, day, 'fixture-walker')
+      if (!figure) throw new Error('seasonal sheet')
+      figure.dispose()
+      const request = { kind: 'portrait', subject: 'fixture-fighter', look: 'combat' } as const
+      const approved = exactArt(art, request)
+      const image = approved && await decoded(files, approved, true)
+      if (!image || !image.src.endsWith('#fixture-combat')) throw new Error('combat slot')
+      setResult('ready')
+    }
+    void check().catch(() => setResult('failed'))
+  }, [art, files, state])
+  return <section data-reader={result}>
+    <Picture profile className="quest-expression" slot={{ kind: 'portrait', subject: 'fixture-expression', mood: 'happy' }} />
+    <Picture profile className="quest-legacy" slot={{ kind: 'portrait', subject: 'fixture-legacy', mood: 'happy' }} />
+  </section>
 }

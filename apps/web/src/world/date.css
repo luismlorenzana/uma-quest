@@ -1,0 +1,12 @@
+/* The shared card normally floats above the evening. The relationship pane owns its scroll. */
+.ul-card.qw-date {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  flex-direction: column;
+}
+.ul-card.qw-date .ul-card-art { width: 100%; height: 7em; flex: none; }
+.ul-card.qw-date .ul-kinds { max-height: none; overflow: visible; }
+.ul-card.qw-date button { min-height: 44px; }
