@@ -58,6 +58,11 @@ the foes go first. Whoever's in the way stands by the way on, and it stays shut 
 
 **Gold on the road:** 25 in the toll box, 40 in the chest, 20 in the card game's pot and 15 in the talker's pocket.
 
+**Whose words.** The pack's road pieces come first where it has them (uma-platform's pieces list): the talker's offer and how she
+takes each answer (`road/talker/offer|paid|charmed|cross|beaten/<n>`, told), and the five's vote on the pie, their talk at the fire
+and a line as they come onto each screen (`road/idea|fire|arrive/<manner>/<n>`), said by whichever of the five has that Manner. The
+game's own lines, by Way, stand in until the story lane writes them ([#141](https://github.com/luismlorenzana/uma-quest/issues/141)).
+
 **The pie** goes to the toll gate if you take it: one hand stops for it, and misses two turns. In town, the woman whose pie it was
 remembers, and is 25 points harder to charm.
 
