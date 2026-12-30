@@ -162,7 +162,13 @@ export function tripStep(trip: Trip, c: TripCommand): Trip {
       }
       return { ...trip, below: cellarStep(below!, c.do === 'won' ? { do: 'won', fight: c.fight, vitals: c.vitals ?? {} } : { do: 'lost', fight: c.fight }) }
     }
-    case 'besiege': return { ...trip, beat: 'siege', siege: trip.siege ?? startSiege(road.party, road.seed + 86028121, partsOf(trip), { ...(road.sheets && { sheets: road.sheets }), guests: below?.town.guest ? 1 : 0 }) }
+    // The castle's power is the five's Lieutenant's, and comes at the walls by its own hook (docs/siege.md, "The power at the walls").
+    case 'besiege': return {
+      ...trip, beat: 'siege',
+      siege: trip.siege ?? startSiege(road.party, road.seed + 86028121, partsOf(trip), {
+        ...(road.sheets && { sheets: road.sheets }), guests: below?.town.guest ? 1 : 0, power: slotOf(lieutenantOf(trip))!.power, lunch: !!below?.town.bag.includes('packed-lunch'),
+      }),
+    }
     case 'siege': return { ...trip, siege: siegeStep(trip.siege!, c.command) }
     case 'to-the-throne': return { ...trip, beat: 'throne', defence: 'held' }
     case 'let-go': return { ...trip, beat: 'throne', defence: 'let-go' }
