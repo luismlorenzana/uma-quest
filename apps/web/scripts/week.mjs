@@ -38,8 +38,9 @@ export async function week(page) {
         await page.until('.qd-days')
       }
       if (await page.has('.qd-ring')) {
-        for (let n = 1; n <= 5; n++) await page.touch('[data-mark="' + n + '"]')
-        await page.until('.qd-ring [data-mark="5"]:disabled')
+        // The tourney asks who rides with you (docs/life.md, "Vow, on Quest's own pace"). A ride is one of the day's visits, so the
+        // week's own walk leaves it be, and only checks it asks.
+        await page.until('.qd-ring [data-rider], .qd-ring [role="status"]')
         rest = true
       }
       await page.touch('.qd-days .qw-roads button:nth-child(2)')
