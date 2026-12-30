@@ -181,11 +181,24 @@ else {
             && { availability: { area: 'closed-test-area' } })`)
         return calendar
       }
+      if (dates && id.endsWith('/src/world/DateVisit.tsx')) return code.replace(
+        'it={it} her={heroine}',
+        `it={{ ...it, act(command) {
+          if (window.questStale && command.type === 'life/evening' && command.as === 'date') {
+            window.questStale = false
+            return it.act({ ...command, date: 9999 })
+          }
+          return it.act(command)
+        } }} her={heroine}`)
       if (dates && id.endsWith('/src/settings.ts')) return code.replace('art: [createStandIns(', 'art: [' + previewLayer + ', createStandIns(')
       if (dates && id.endsWith('/src/chapters/Chapters.tsx')) return code.replace(
         'const { state, person, library, go, view, session } = useGame()',
         `const { state, person, library, go, view, session } = useGame()
         window.questDate = () => session.view().save.state.life.evening
+        window.questPartner = () => library.released()[0]
+        window.questInvited = (n, suffix) => session.view().save.state.story.played.some(p =>
+          p.heroine === window.questPartner() && p.scene === 'heroine/' + p.heroine + '/date/' + n + '/' + suffix)
+        window.questDates = () => Object.values(session.view().save.state.life.bonds).reduce((sum, bond) => sum + bond.dates, 0)
         window.questDawn = n => session.view().save.state.story.played.some(p => p.scene.endsWith('/date/' + n + '/morning'))`)
       if (!id.endsWith('/src/Game.tsx')) return
       return code.replace('extensions={EXTENSIONS}', "extensions={[...EXTENSIONS, { id: 'fixture', screens: [{ path: 'fixture', menu: false, title: 'Week', load: () => import('../scripts/fixture') }] }]}")

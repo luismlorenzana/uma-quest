@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { artKey, DATE_LOOKS, type ArtResolver, type World } from '@luismlorenzana/uma-engine'
 import { evenings } from './opening'
+import { earlyOffer } from './world/DateVisit'
 import { life, STRANGER, nextWith, datesWith, dateGroup, dateLook, datePicture, seasonalLook, TUNINGS, type LifeState, type DateOffer } from '@luismlorenzana/uma-life'
 const world = { game: 'quest', random: () => () => .32, read: () => undefined } as unknown as World
 
@@ -64,6 +65,39 @@ it('previews only the exact subject and look, even when a nearby outing is prese
     expect(preview(resolver(artKey({ ...slot, subject: 'two' }))).kind).toBe('portrait')
     const other = card.dateLook === 'day-out' ? 'night-out' : 'day-out'
     expect(preview(resolver(artKey({ ...slot, look: other }))).kind).toBe('portrait')
+  }
+})
+
+it('opens the first visit only while the partner, clock and activity are all available', () => {
+  const one = evenings.map(card => ({ ...card, anyDay: true as const }))
+  const ready: LifeState = { ...eveningWith(one), part: 'second', visitsLeft: TUNINGS.quest.visits }
+  const offer = (change: Partial<LifeState>) => earlyOffer({ ...ready, ...change }, 'one', 'test-town')
+  expect(offer({})).toBe(true)
+  expect(offer({ part: 'first' })).toBe(false)
+  expect(offer({ visitsLeft: ready.visitsLeft - 1 })).toBe(false)
+  expect(offer({ visited: ['one'] })).toBe(false)
+  expect(offer({ bonds: {} })).toBe(false)
+  expect(offer({ plans: [{ day: ready.day, heroine: 'two', as: 'supper' }] })).toBe(false)
+  expect(offer({ cast: { one: { dates: one.map(card => ({ ...card, availability: { area: 'closed-test-area' } })) } } })).toBe(false)
+  expect(earlyOffer(ready, 'other')).toBe(false)
+})
+
+it('ignores absent, stale, repeated and unrelated invitation receipts without spending an answer', () => {
+  const ready = eveningWith(evenings.map(card => ({ ...card, anyDay: true })))
+  const night = life.apply(ready, { type: 'life/evening', as: 'date', with: ['one'], date: 7 }, world).state
+  const play = (before: LifeState) => life.apply(before, { type: 'life/played' }, world).state
+  const offered = play(play(night))
+  const scene = 'heroine/one/date/7/invite'
+  const answer = { scene, heroine: 'one', answers: { answer: 'stay' } }
+  for (const receipt of [undefined, { ...answer, answers: {} }, { ...answer, heroine: 'two' },
+    { ...answer, scene: 'heroine/one/date/5/invite' }, { ...answer, answers: { answer: 'unknown' } },
+    { ...answer, answers: { answer: 'stay', other: 'stay' } }]) {
+    const game = { ...world, read: () => ({ played: receipt ? [receipt] : [] }) } as unknown as World
+    const end = life.hear!(offered, { type: 'story/done', scene, heroine: 'one', source: 'stand-in', earned: [], again: false }, game)
+    expect(end.bonds.one?.dates).toBe(ready.bonds.one?.dates)
+    expect(end.evening?.reply).toBeUndefined()
+    expect(end.evening?.stage).toBe('done')
+    expect(life.apply(end, { type: 'life/turn' }, world).state.morning).toBeUndefined()
   }
 })
 

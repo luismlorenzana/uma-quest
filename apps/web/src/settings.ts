@@ -1,5 +1,5 @@
 // Uma Quest's own words, and the parts it's made of. Both are docs/look.md's.
-import type { Extension, GameWords } from '@luismlorenzana/uma-engine/react'
+import { useGame, type Extension, type GameWords } from '@luismlorenzana/uma-engine/react'
 import { lifeWith } from '@luismlorenzana/uma-life/react'
 import { createElement } from 'react'
 import title from './title/extension'
@@ -57,10 +57,14 @@ const days: Extension = {
   screens: life.screens!.map(screen => screen.home ? {
     ...screen,
     load: async () => {
-      const [{ default: Day }, { Together }, { PlanYear }] = await Promise.all([
-        screen.load(), import('./chapters/Chapters'), import('./world/PlanYear'),
+      const [{ default: Day }, { Together }, { PlanYear }, { FirstVisit }] = await Promise.all([
+        screen.load(), import('./chapters/Chapters'), import('./world/PlanYear'), import('./world/DateVisit'),
       ])
-      return { default: () => createElement(Together, { children: createElement(PlanYear, null, createElement(Day)) }) }
+      return { default: function QuestDay() {
+        const { path } = useGame()
+        return createElement(Together, { children: createElement(PlanYear, null,
+          createElement(FirstVisit, { key: path.startsWith('life/visit/') ? path : 'day', children: createElement(Day) })) })
+      } }
     },
   } : screen),
 }
