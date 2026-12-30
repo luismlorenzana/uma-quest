@@ -18,9 +18,9 @@
   wins, and the owner decides what the canon says.
 - **The game is built whole and content lands into it as data:** story packs from the books, enemies and traveler art
   as they're published, each slot on a stand-in until then. The story sessions own the story entirely.
-- **The old game is gone from this repo.** What implements the spec was kept: the rules in `packages/rules`, tested in CI, and
-  the road's screens in `harvest/`, which isn't built. The packet that takes a piece moves it, checks it against
-  the spec and the canon, and deletes its folder. `harvest/` is empty by launch.
+- **The old game is gone from this repo.** What implements the spec was kept: the rules in `packages/rules`, tested in CI.
+  The road's old screens were taken by #86, which built the road on uma-stage's place view (`apps/web/src/road`,
+  `docs/road.md`) and deleted `harvest/`.
 
 ## Rules
 

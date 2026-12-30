@@ -1,0 +1,151 @@
+# Uma Quest · the road
+
+> One five's trip to one castle, up to its gate. The canon is uma-canon's `games/quest/battle.md` (roads, towns, dungeons and the
+> cracks), `games/quest/player.md` (what you do on the road), `games/quest/power.md` (Vow) and `pages/bonds.md` (the party chat
+> opens it). The rules are [the definition](rpg/definition.md)'s "A road, from start to finish", "The road", "Towns and path
+> actions" and "Dungeons". Where they differ, the canon wins. The siege, the crowning and a castle's Law come after the gate
+> ([#87](https://github.com/luismlorenzana/uma-quest/issues/87)). The desktop page is [road.html](road.html).
+
+## The short answer
+
+- **A road is one five's trip to one castle:** the road, the town, the dungeon, the castle taken and the crowning. This page is
+  the first three, up to the castle's gate.
+- **It opens with the party chat.** Once a five has had its chat round the fire, its road leaves from the edge of the hub's square,
+  and the menu's map has it too.
+- **The road keeps its own time.** Nothing on it turns the day or names one, and it stops anywhere: every step is in the save, and
+  coming back finds it as you left it.
+- **Foes stand where you can see them, doing something.** Walk round them, or touch one to fight. Two are in the way.
+- **In town you pick who steps up.** Each Way does one thing, properly or cheekily, and a cheeky try can fail. The odds show
+  before you try, once you know her type.
+- **People in town hold the cracks in the castle's defence.** The first town has three, and the dungeon opens a fourth. They change
+  the siege.
+- **The dungeon is three floors.** One trick, taught on the first, twisted on the second and used by the boss on the third. How
+  everybody is carries from fight to fight, Patch up mends them, and the kettle before the boss is a free rest.
+- **Every fight draws down Vow, once.** A fight costs 1, a hard one 2. Trying again is free.
+- **Nothing grinds.** One level for everybody, foes that stay settled once they are, and rest that costs nothing.
+
+## Setting out
+
+| | The rule |
+|---|---|
+| **Who** | A five whose party chat you've played: the party's own five, its leader first. With more than one, you pick at the door |
+| **Where from** | A way out at the east end of the hub's square, under the road. The menu's map has **Road** too, and without 3D the square lists it with its other doors |
+| **One road a five** | Each five has its own, kept in the save under its party. Setting out again carries on from where it was |
+| **Leaving** | **Home** at any time, or back out through the way you came. Nothing is lost, and the day is where you left it |
+| **Not yet** | With no five ready, the road says so: it opens once a party has had its chat round the fire |
+
+## The road
+
+Three screens out of town. Each fight on it is the five against a group, at full strength: the road's fights don't carry hurts.
+
+| Screen | What's there | In the way? |
+|---|---|---|
+| **1 · Out of town** | A pie cooling on a windowsill, the bad idea: the five vote and you choose. The toll gate at the far end, with its sergeant **asleep on it** | The toll gate: four toll hands and their sergeant (`road.five`) |
+| **2 · The hedges** | **The talker**, an orc by the way on with an offer. **A card game** on the verge (`road.covenant`), losing and cross about it, which you can leave alone. **A chest** in a nook behind the hedge, with its way in from the far side | The talker |
+| **3 · The bridge** | **A campfire**, free to sit at. The bridge into town | Nobody |
+
+**How a fight opens** is the definition's: touch her from behind, or while she's asleep, and your five go first with a shield down
+on every foe. Walk up to her face and it's an ordinary start. Walk about in front of somebody awake and watching, and she sees you:
+the foes go first. Whoever's in the way stands by the way on, and it stays shut until she's settled.
+
+**The talker** settles one of three ways, and whoever you send decides how it goes:
+
+| You… | It costs | What comes of it |
+|---|---|---|
+| **Pay her** | 20 gold | She steps aside, and tells you the porter in town likes them earnest |
+| **Charm her** | Nothing, and one try | The town's odds: 50%, 35 more if your woman is her type (Bold), 25 less if she's the one she can't stand (Deadpan). The odds show first. It comes off, and she lets you by with the same tip. It doesn't, and she's cross: the fight opens with her first |
+| **Fight her** | A fight (`road.horde`) | Her pocket money, 15 gold |
+
+**Gold on the road:** 25 in the toll box, 40 in the chest, 20 in the card game's pot and 15 in the talker's pocket.
+
+**The pie** goes to the toll gate if you take it: one hand stops for it, and misses two turns. In town, the woman whose pie it was
+remembers, and is 25 points harder to charm.
+
+## The town
+
+The first town, as the definition builds it: eight people along one street, the inn, the smith's shop, a well and the cellar's
+hatch. Everything in it is the definition's "The first town, as built", unchanged.
+
+| | How it plays |
+|---|---|
+| **Somebody worth meeting** | Has a mark. Touch her and her paper says what she's like, with a clue to her type, and who in your five could try for what she holds, each properly (what it costs) or cheekily (the odds, or **?%** until you know her type) |
+| **A try** | Three lines at most, a tap each: the set-up, the try, and how it went. What it won comes on a ticket |
+| **Scandal** | One a cheeky try that fails, three at most. At three nobody falls for anything until you stand the tavern a round (20 gold), or do the washing-up, which takes it down to two for nothing |
+| **The inn** | The round and the washing-up, the two sashes behind the bar (one woman each, never her own Way), and the tavern table: the cracks you've opened, and what you've heard of the rest |
+| **The smith** | Her shop: the Wet Towel, the Packed Lunch and the Garter of Office |
+| **The hatch** | Wants the porter's key. A fair bout with whoever steps up, or the Healer seeing to her back |
+
+**The cracks.** Three people hold one each. Opening them is the point of the town, and each changes the siege:
+
+| Crack | Who holds it | How |
+|---|---|---|
+| **Clause four** | The deputy clerk | Relieve (25 gold, or cheekily) |
+| **The Toll Hammer** | The smith | Challenge (15 gold, or cheekily) |
+| **The Champion's mum** | The pie lady | Invite: do her favour first, a hot pie for the guard, or sweep her off her feet |
+| **The way in from below** | The dungeon, every road's | Beat its boss |
+
+The townsfolk's lines are the pack's when it has them (uma-platform's pieces list, `town/<action>/<how>/<n>`, where how is
+`proper`, `cheeky` or `refused`), and the game's own until then.
+
+## The dungeon
+
+The brewery under the bridge, down the porter's hatch. Three floors, and one trick: beer on the floor, and what lightning does to
+anybody standing in it ([QR38](rpg/definition.md#the-calls)).
+
+| Floor | What's there | The trick | In the way |
+|---|---|---|---|
+| **1 · Taught** | The ladder up, a tap that says PLEASE DO NOT, the day shift, and two asleep on a chest you can leave alone | Turn the tap and the day shift stands in it: lightning on one jumps to all three | The day shift (`cellar.shift`) |
+| **2 · Twisted** | Flooded. The plug on a chain, the ladder up to the inn, and the cellarmen | Now everybody's standing in it, both sides. Pull the plug and the floors below drain; leave it in and it's quicker, and riskier | The cellarmen (`cellar.wade`) |
+| **3 · Used by the boss** | The kettle, a free rest before the boss. The brewer and Gerald, who's an eel | Gerald hits everybody who's Soaked, hers included, unless the plug's been pulled | The brewer (`cellar.eel`), and past her the way out to the castle |
+
+| | The rule |
+|---|---|
+| **How everybody is** | HP and SP carry from fight to fight. Whoever knelt in a won fight gets up at a fifth of her health ([QR40](rpg/definition.md#the-calls)) |
+| **Patch up** | One button: the Healer's SP first (or whoever wears her sash), then the stout, the pie and the packed lunch, only when somebody's badly hurt |
+| **Losing** | The same fight again, at once, with everybody well. Or **Come back to it later** |
+| **Free rest** | The kettle on the third floor. The ladder up to the inn is a night's sleep too: everybody's well, and whoever's settled stays settled |
+| **Through** | Beat the brewer and the way out is open: it comes up beside the castle, which is the way in from below |
+
+## The castle's gate
+
+Out of the brewery, round the lane to the castle: walls, a gate, a yard behind it, a throne room at the top. Its paper shows the
+cracks you've opened. The siege starts here ([#87](https://github.com/luismlorenzana/uma-quest/issues/87)).
+
+## Vow, and what a road costs
+
+Life's definition owns the bond; this is the definition's "Bonds in battle". Every fight on the road has its own name in the save
+(`road/<party>/<fight>`), so it's paid once, won or lost, and trying again is free.
+
+| Fight | Weight | Vow |
+|---|---|---|
+| The toll gate, the talker, the card game, the porter's bout, the day shift, the nappers, the cellarmen | A fight | 1 each |
+| The brewer and Gerald | Hard | 2 |
+
+A five that fights everything spends 9 before the castle, so a full bar is still above 75 at the gate, with every perk lit. Only
+whoever was in the fight pays: the porter's bout costs only the one who stepped up.
+
+## How it's built
+
+| Piece | Where |
+|---|---|
+| **The rules** | `packages/rules/battle`: `road.ts` (the road), `town.ts` (the town), `cellar.ts` (the dungeon) and `trip.ts` (the road whole, as one piece of the save). The save's commands are the `rpg` module's: `rpg/set-out`, `rpg/trip` and `rpg/road-fight` |
+| **The places** | `apps/web/src/road/places.ts`, in uma-stage's place format, walked on its place view. `cast.ts` says who stands where, from the trip |
+| **The screen** | `apps/web/src/road/Road.tsx`, at `/rpg/road`. The fights are the battle's own screen |
+| **The words** | `apps/web/src/road/words-*.ts`: the game's own stand-ins, by Way, until the story writes them |
+
+**Not built yet:** foes waving you through when you come back far stronger (one level for everybody makes it moot for now), the
+five's walking bubbles, the road's own fight backdrops (each fight plays on the street for now), and more than one road a five.
+
+## Settled while building the road
+
+Calls made on 29 December 2026 with [#86](https://github.com/luismlorenzana/uma-quest/issues/86), where the definition or the canon
+left something open. The owner can change any of them.
+
+| Call | Why |
+|---|---|
+| **The five set out together** | The party chat is round a fire on the road, so the five are already together. The definition's first road, where two set out and three wait at the fire, was written before the party chat opened the battle half |
+| **The dungeon is three floors, the eel on the third with the kettle before her** | The packet asks for three floors, and the definition's "Dungeons" says the boss uses the trick on the third, with a campfire before the boss. The first dungeon "as built" had two floors and the kettle after the eel; the cellarmen are the new second floor |
+| **Whoever's in the way stands by the way on, and the rules keep it shut** | The place format never lets a person wall off a door, so the door itself refuses until she's settled |
+| **The talker is an orc, and a charm on her uses the town's odds** | The canon's talker is "a foe who'd rather make an offer". One rule for every cheeky try keeps it plain |
+| **The road's fights start fresh; only the dungeon carries hurts** | The definition carries HP and SP "between fights" under "Dungeons" only |
+| **The ladder up from the second floor is the inn's** | The definition puts "a night back at the inn" one ladder away, and calls the shortcut back to the entrance a must |

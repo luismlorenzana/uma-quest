@@ -6,6 +6,8 @@ export default {
   id: 'rpg',
   module: () => import('@quest/rules/battle').then((m) => m.rpg),
   screens: [{ path: 'rpg', title: 'The road', menu: false, load: () => import('./RpgScreen') }],
+  // A five's road, once its party chat is played (docs/road.md). The hub's square has a way out to it too.
+  menu: [{ at: 'map', title: 'Road', path: 'rpg/road' }],
   // The story's word is passed on as it is: which street her opening's on depends on who she is (`encounterFor`).
   battle: { load: () => import('./StoryBattle') },
 } satisfies Extension

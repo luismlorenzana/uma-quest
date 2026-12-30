@@ -13,8 +13,10 @@ import { prepare, step, result } from '@quest/rules/battle'
   they are, their bonds and who came along.
 - **What hasn't been taught isn't there.** An encounter's `allows` lists the moves it knows. A Gift, a ring or the Crown's light only
   exists in a fight that lists it, so a lesson never has to hide anything.
-- **The road, the town and the cellar work the same way:** a map as data, a small plain state, and `roadStep`, `townStep` and
-  `cellarStep`.
+- **The road, the town and the cellar work the same way:** who's there as data, a small plain state, and `roadStep`, `townStep` and
+  `cellarStep`. `trip.ts` is a five's road whole, as one piece of the save ([docs/road.md](../../docs/road.md)): `tripStep`,
+  `tripOrder` for a fight on it, and the `rpg` module's `rpg/set-out`, `rpg/trip` and `rpg/road-fight`. Where they stand is the
+  app's, in uma-stage's place format.
 - `pnpm --filter @quest/rules test` runs it all, the bots' balance checks and 80 random fights included.
 
 ## The files of a fight
@@ -32,7 +34,8 @@ import { prepare, step, result } from '@quest/rules/battle'
 | `advice.ts` | A sensible move: Auto, and the one that glows after two losses. `{ big: true }` plays the big moves too |
 | `narrator.ts` | Which moment gets the storyteller's line. The words are the story's |
 | `follow.ts` | The screen's copy of a fight, moved on one event at a time. A test plays 22 kinds of fight at random and checks it always ends where the rules did, so nothing on the screen is ever worked out twice |
-| `rpg.ts` | The fight in the save, as the shell's module `rpg`: begun, moved, tried again and told once. `encounterFor` says which fight a story's word means |
+| `rpg.ts` | The fight in the save, as the shell's module `rpg`: begun, moved, tried again and told once. `encounterFor` says which fight a story's word means. Each five's road is in it too |
+| `road.ts`, `town.ts`, `cellar.ts`, `trip.ts` | A road: the three screens out of town and the talker, the town and its cracks, the dungeon's three floors, and all of it as one trip |
 | `growth.ts` | What a skill costs to learn |
 | `bots.ts` | Careless and careful players, for the tests |
 
@@ -43,13 +46,14 @@ import { prepare, step, result } from '@quest/rules/battle'
 | **The first ten minutes** | The three lessons, with moves refused until they're taught, and each kingdom's first foe | |
 | **The battle, moment by moment** | **Whole:** the order, shields and Breaks, Focus, the Crown's light, buffs, six statuses, guarding, and which moment the narrator tells | |
 | **The five Ways, sashes and Habits** | **Whole:** forty skills, fifteen Habits, five sashes | |
-| **Big moves** | **Whole:** the Flourish, the Crowned Strike and the party crown | Counting it once a road ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |
+| **Big moves** | **Whole:** the Flourish, the Crowned Strike and the party crown | Counting it once a road, with the crowning ([#87](https://github.com/luismlorenzana/uma-quest/issues/87)) |
 | **Two hundred women, one sheet each** | **Whole:** Way, arm, art, Gift, Manner and build, read from the pack or dealt | Their real sheets, from the story |
 | **Bonds in battle** | **Whole:** the four perks as the shared contract lights them, what a fight costs, and the moments it reports | |
-| **Growing, spending and resting** | One level, and what skills cost | The armoury, food, gold and more charms ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |
+| **Growing, spending and resting** | One level, what skills cost, and the road's gold, food, charms and free rest | The armoury, and more charms |
 | **Losing, and how hard it is** | **Whole:** the same fight again, paid for once, and Kindly. `how-she-tells-it` is in the order for a boss to read | A boss's second trick on the hardest telling |
 | **The ten powers**, **Bosses** (`docs/foes.md`) | **Ten hooks,** a road fight for each, the ninety slots, fates and threads, and the first release's four bosses | The other lead foes, as their stories are written. Queens, and the Herald against ten ([#87](https://github.com/luismlorenzana/uma-quest/issues/87)) |
-| **The road** | One road: foes that see you, how a fight opens, a chest, a bad idea, a campfire | The talker ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |
-| **Towns and path actions** | One town of eight: five actions, both ways, the odds, Scandal, sashes, a shop, three cracks | More towns ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |
-| **Dungeons** | One of two floors and one trick, Patch up, and HP and SP that carry over | The third floor and the boss ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |
+| **A road, from start to finish** | **One road a five** ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)): the road, the town and the dungeon to the castle's gate, each fight paid once | The castle taken and the crowning ([#87](https://github.com/luismlorenzana/uma-quest/issues/87)) |
+| **The road** | Three screens: groups in the way and out of it, how a fight opens, the talker, a chest, a bad idea, a campfire | |
+| **Towns and path actions** | One town of eight: five actions, both ways, the odds, Scandal, sashes, a shop, three cracks | More towns, for more roads |
+| **Dungeons** | Three floors and one trick, taught, twisted and used by the boss; Patch up, the kettle before the boss, and HP and SP that carry over | |
 | **Castles**, **Ten side by side** | | [#87](https://github.com/luismlorenzana/uma-quest/issues/87) |

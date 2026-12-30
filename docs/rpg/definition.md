@@ -228,13 +228,14 @@ somebody on her, or the barkeep has told you.
   everybody fit. Chests give charms and food. A shortcut opens back to the entrance, and a campfire waits before the boss.
 - **No random fights.** Foes patrol, guard and doze, and a clever route skips half of them.
 
-**The first dungeon, as built: the brewery under the bridge.** Two floors, and one trick: beer on the floor.
+**The first dungeon, as built: the brewery under the bridge.** Three floors, and one trick: beer on the floor
+([docs/road.md](../road.md), "The dungeon").
 
 | Where | What's there | The trick |
 |---|---|---|
 | **Floor one** | A tap that says PLEASE DO NOT, the day shift, two asleep on a chest you can leave alone | Turn the tap first, and the day shift starts every round Soaked. One bolt of lightning reaches all three |
-| **Floor two** | Flooded. A plug on a chain, and the brewer with Gerald, who's an eel | Now you're standing in it too. Gerald hits everybody who's Soaked, hers included. Leave the plug in and it's quicker and riskier; pull it and it's slower and safer |
-| **The kettle** | A free rest, sashes, and somebody heavy walking about upstairs | |
+| **Floor two** | Flooded. A plug on a chain, a ladder up to the inn, and the cellarmen up to their knees in it | Now you're standing in it too, and so are they. Leave the plug in and the floors below stay flooded; pull it and they drain |
+| **Floor three** | The kettle, a free rest before the boss. Then the brewer with Gerald, who's an eel | Gerald hits everybody who's Soaked, hers included. With the plug in it's quicker and riskier; pulled, it's slower and safer |
 
 - **Patch up** spends the Healer's SP, then the stout, the pie and the packed lunch, and only opens food when somebody's badly hurt.
 - **Losing puts everybody to bed,** so the next try starts fresh. So does a night back at the inn, which is one ladder away.
@@ -754,7 +755,8 @@ each woman has one. Here there are ten kinds, and every foe hides a different fe
 | **The fight's rules** | [`packages/rules/battle`](https://github.com/luismlorenzana/uma-quest/blob/main/packages/rules/README.md) | A frozen setup, a seed and a list of commands: `prepare`, `step` and `result`. Tests replay whole fights, and bots check the balance. Its README says what's built and what isn't, section by section |
 | **The fight's screen** | [`apps/web/src/battle`](https://github.com/luismlorenzana/uma-quest/blob/main/apps/web/src/battle/README.md) | Every fight the rules have, on uma-stage's look path. A story scene opens one by a word. Without WebGL the same fight plays on a flat street |
 | **The road, the town and the dungeon** | The same package, as data and pure rules | A town is a list of people: what they hold, their type, what they can't stand |
-| **The road's, the town's and the dungeon's screens** | [`harvest/rpg`](https://github.com/luismlorenzana/uma-quest/blob/main/harvest/rpg/README.md) | Waiting for their packet ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)). Not in the game yet |
+| **The road whole** | `packages/rules/battle/trip.ts` | One five's road as one piece of the save, from the hub to the castle's gate ([docs/road.md](../road.md), [#86](https://github.com/luismlorenzana/uma-quest/issues/86)) |
+| **The road's, the town's and the dungeon's screens** | `apps/web/src/road` | On uma-stage's place view, at `/rpg/road`, reached from the hub's square once a five has had its party chat |
 
 **What it needs from the shared libraries:**
 
@@ -773,9 +775,9 @@ in git.
 | Part | What's in it | Built |
 |---|---|---|
 | **Her own street** | The first fight, whole, for whichever of the five you start with | Yes |
-| **The Toll Road** | Three screens, four groups of foes (the second and third lessons first), one talker, one hidden path, one bad idea | Two groups of foes, the hidden chest, the bad idea and the campfire. Not the talker |
+| **The Toll Road** | Three screens, four groups of foes (the second and third lessons first), one talker, one hidden path, one bad idea | Yes, for the five together after their party chat: three groups and the talker, the hidden chest, the bad idea and the campfire ([docs/road.md](../road.md)) |
 | **One small town** | Eight people, all five path actions both ways, Scandal, an inn, a shop. Three cracks | Yes |
-| **The dungeon** | A brewery under the bridge: two floors, one trick (wet floors, and what lightning does to them), a campfire | Yes |
+| **The dungeon** | A brewery under the bridge: three floors, one trick (wet floors, and what lightning does to them), a campfire before its boss | Yes |
 | **The boss** | The Bridge and the Small Print, whole, with the three cracks changing it | No |
 | **Choices** | Two sashes for five women. Two Heroines have bonds, so the perks show | The sashes. Not the perks |
 

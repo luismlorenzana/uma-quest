@@ -1,9 +1,9 @@
-// The town by the bridge (docs/rpg/definition.md, "Towns and path actions"): eight people, what each of them holds, and what it
-// takes to get it. Every path action has a proper way, which always works and costs something, and a cheeky way, which is free
-// and might not. Pure and seeded: a command the rules won't take returns the same town.
+// The town by the bridge (docs/road.md, "The town"; docs/rpg/definition.md, "Towns and path actions"): eight people, what each of
+// them holds, and what it takes to get it. Every path action has a proper way, which always works and costs something, and a cheeky
+// way, which is free and might not. Pure and seeded: a command the rules won't take returns the same town.
 import type { HeroineId } from './contracts'
-import { sheetOf, type Manner, type Way } from './kinds'
-import type { Box, Point, Road } from './road'
+import { sheetOf, type Manner, type Sheet, type Way } from './kinds'
+import type { Pie } from './road'
 import { roll } from './run'
 import type { QuestOrder } from './types'
 
@@ -28,7 +28,6 @@ export interface Deal {
   properly: number | 'bout' | 'favour'
 }
 export interface Person {
-  at: Point
   /** Her type, and the type she can't stand. */
   likes: Manner; ick: Manner
   deals: Readonly<Partial<Record<Way, Deal>>>
@@ -36,14 +35,14 @@ export interface Person {
   from?: number
 }
 export const PEOPLE: Readonly<Record<PersonId, Person>> = {
-  porter: { at: { x: 6.6, z: -2.0 }, likes: 'earnest', ick: 'bold', deals: { warrior: { prize: { kind: 'key' }, properly: 'bout' }, healer: { prize: { kind: 'key' }, properly: 10 } } },
-  barkeep: { at: { x: 12.4, z: -2.3 }, likes: 'deadpan', ick: 'sweet', deals: { mage: { prize: { kind: 'types' }, properly: 8 }, healer: { prize: { kind: 'tab' }, properly: 10 } } },
-  clerk: { at: { x: 18.4, z: -2.1 }, likes: 'sweet', ick: 'sly', deals: { spellblade: { prize: { kind: 'crack', crack: 'clause' }, properly: 25 }, mage: { prize: { kind: 'weakness' }, properly: 8 } } },
-  smith: { at: { x: 24.3, z: -2.1 }, likes: 'bold', ick: 'deadpan', deals: { warrior: { prize: { kind: 'crack', crack: 'hammer' }, properly: 15 }, healer: { prize: { kind: 'bargain' }, properly: 10 } } },
-  washerwoman: { at: { x: 29.4, z: -2.1 }, likes: 'sly', ick: 'earnest', deals: { spellblade: { prize: { kind: 'gold', gold: 40 }, properly: 10 }, summoner: { prize: { kind: 'guest' }, properly: 12 } } },
-  mum: { at: { x: 34.2, z: -2.1 }, likes: 'sweet', ick: 'sly', deals: { summoner: { prize: { kind: 'crack', crack: 'mum' }, properly: 'favour' }, spellblade: { prize: { kind: 'pie' }, properly: 8 } } },
-  artist: { at: { x: 38.6, z: -2.2 }, likes: 'earnest', ick: 'deadpan', from: 2, deals: { mage: { prize: { kind: 'stash' }, properly: 8 }, spellblade: { prize: { kind: 'portrait' }, properly: 10 } } },
-  guard: { at: { x: 43.4, z: -0.9 }, likes: 'deadpan', ick: 'bold', deals: { warrior: { prize: { kind: 'gold', gold: 30 }, properly: 10 } } },
+  porter: { likes: 'earnest', ick: 'bold', deals: { warrior: { prize: { kind: 'key' }, properly: 'bout' }, healer: { prize: { kind: 'key' }, properly: 10 } } },
+  barkeep: { likes: 'deadpan', ick: 'sweet', deals: { mage: { prize: { kind: 'types' }, properly: 8 }, healer: { prize: { kind: 'tab' }, properly: 10 } } },
+  clerk: { likes: 'sweet', ick: 'sly', deals: { spellblade: { prize: { kind: 'crack', crack: 'clause' }, properly: 25 }, mage: { prize: { kind: 'weakness' }, properly: 8 } } },
+  smith: { likes: 'bold', ick: 'deadpan', deals: { warrior: { prize: { kind: 'crack', crack: 'hammer' }, properly: 15 }, healer: { prize: { kind: 'bargain' }, properly: 10 } } },
+  washerwoman: { likes: 'sly', ick: 'earnest', deals: { spellblade: { prize: { kind: 'gold', gold: 40 }, properly: 10 }, summoner: { prize: { kind: 'guest' }, properly: 12 } } },
+  mum: { likes: 'sweet', ick: 'sly', deals: { summoner: { prize: { kind: 'crack', crack: 'mum' }, properly: 'favour' }, spellblade: { prize: { kind: 'pie' }, properly: 8 } } },
+  artist: { likes: 'earnest', ick: 'deadpan', from: 2, deals: { mage: { prize: { kind: 'stash' }, properly: 8 }, spellblade: { prize: { kind: 'portrait' }, properly: 10 } } },
+  guard: { likes: 'deadpan', ick: 'bold', deals: { warrior: { prize: { kind: 'gold', gold: 30 }, properly: 10 } } },
 }
 export const PERSON_IDS = Object.keys(PEOPLE) as PersonId[]
 
@@ -56,15 +55,6 @@ export const GOODS: Readonly<Record<GoodId, { price: number }>> = { 'wet-towel':
 /** Two sashes hang behind the bar, and each lends her its Way's action. One sash, one woman, and never her own Way. */
 export const SASHES: readonly Way[] = ['warrior', 'healer']
 
-export const TOWN = {
-  start: { x: 1.8, z: 0.6 } as Point,
-  open: [{ x: 22.6, z: 0.1, w: 45.2, d: 5.4 }] as readonly Box[],
-  /** The well. */
-  solid: [{ x: 21.4, z: 2.0, w: 1.5, d: 1.3 }] as readonly Box[],
-  stash: { x: 20.2, z: 1.2 } as Point,
-  cellar: { x: 4.2, z: -1.9 } as Point,
-} as const
-
 type Deed = `${PersonId}:${Way}`
 export interface Town {
   seed: number
@@ -72,7 +62,9 @@ export interface Town {
   party: HeroineId[]
   gold: number
   /** What became of the pie on the windowsill. She remembers. */
-  pie: Road['pie']
+  pie: Pie
+  /** The five's own sheets, from the pack. Anyone without one is dealt one from her id. */
+  sheets?: readonly Sheet[]
   scandal: 0 | 1 | 2 | 3
   /** Whose type you know. */
   known: PersonId[]
@@ -102,16 +94,16 @@ export type TownCommand =
   | { do: 'buy'; good: GoodId }
   | { do: 'sash'; way: Way; her: HeroineId | null }
 
-export function startTown(road: Pick<Road, 'seed' | 'leader' | 'party' | 'gold' | 'pie'>): Town {
+export function startTown(road: Pick<Town, 'seed' | 'leader' | 'party' | 'gold' | 'pie' | 'sheets'>): Town {
   return {
-    seed: road.seed, leader: road.leader, party: [...road.party], gold: road.gold, pie: road.pie, scandal: 0, known: [], met: [], sashes: {}, done: [], blown: [], cracks: [],
+    seed: road.seed, leader: road.leader, party: [...road.party], gold: road.gold, pie: road.pie, ...(road.sheets?.length && { sheets: road.sheets }), scandal: 0, known: [], met: [], sashes: {}, done: [], blown: [], cracks: [],
     key: false, weakness: false, bargain: false, tab: false, guest: false, stash: 'unknown', errand: false, bag: [], bouts: 0,
   }
 }
 
 export const townDeed = (who: PersonId, way: Way): Deed => `${who}:${way}`
 /** Her own Way, and her sash's. */
-export const waysOf = (t: Pick<Town, 'sashes'>, her: HeroineId): Way[] => { const sash = t.sashes[her]; return [sheetOf(her).way, ...(sash ? [sash] : [])] }
+export const waysOf = (t: Pick<Town, 'sashes' | 'sheets'>, her: HeroineId): Way[] => { const sash = t.sashes[her]; return [sheetOf(her, t.sheets).way, ...(sash ? [sash] : [])] }
 /** Whether she'll talk to you at all. */
 export const talks = (t: Pick<Town, 'scandal' | 'done'>, who: PersonId): boolean => t.scandal >= (PEOPLE[who].from ?? 0) || t.done.some((d) => d.startsWith(`${who}:`))
 /** What somebody in town still has for you. */
@@ -120,14 +112,14 @@ export const waysLeft = (t: Pick<Town, 'done' | 'key'>, who: PersonId): Way[] =>
 export const volunteers = (t: Town, who: PersonId): { her: HeroineId; way: Way }[] => waysLeft(t, who).flatMap((way) => t.party.filter((her) => waysOf(t, her).includes(way)).map((her) => ({ her, way })))
 
 /** The chance of a cheeky try, out of 100. */
-export function oddsOf(t: Pick<Town, 'pie'>, who: PersonId, her: HeroineId): number {
-  const { likes, ick } = PEOPLE[who], { manner } = sheetOf(her)
+export function oddsOf(t: Pick<Town, 'pie' | 'sheets'>, who: PersonId, her: HeroineId): number {
+  const { likes, ick } = PEOPLE[who], { manner } = sheetOf(her, t.sheets)
   const n = ODDS.even + (manner === likes ? ODDS.likes : manner === ick ? ODDS.ick : 0) + (who === 'mum' && (t.pie === 'taken' || t.pie === 'eaten') ? ODDS.pie : 0)
   return Math.max(5, Math.min(95, n))
 }
 /** Whether a cheeky try comes off. It hangs on the town's seed, who's asked and how, so waiting or trying in another order never
  * changes it, and better odds only ever help. */
-export function comesOff(t: Pick<Town, 'seed' | 'pie'>, who: PersonId, her: HeroineId, way: Way): boolean {
+export function comesOff(t: Pick<Town, 'seed' | 'pie' | 'sheets'>, who: PersonId, her: HeroineId, way: Way): boolean {
   const s = { dice: t.seed | 0 }
   for (const c of townDeed(who, way)) s.dice = Math.imul(s.dice ^ c.charCodeAt(0), 0x01000193)
   roll(s)
@@ -157,7 +149,7 @@ export function townRefusal(t: Town, c: TownCommand): TownWhy | null {
     case 'round': return !t.scandal ? 'no-need' : t.gold < roundPrice(t) ? 'gold' : null
     case 'wash-up': return t.scandal >= 3 ? null : 'no-need'
     case 'buy': return t.bag.includes(c.good) ? 'no-need' : t.gold < priceOf(t, c.good) ? 'gold' : null
-    case 'sash': return !SASHES.includes(c.way) ? 'nothing-there' : c.her === null ? null : !t.party.includes(c.her) || sheetOf(c.her).way === c.way ? 'not-hers' : null
+    case 'sash': return !SASHES.includes(c.way) ? 'nothing-there' : c.her === null ? null : !t.party.includes(c.her) || sheetOf(c.her, t.sheets).way === c.way ? 'not-hers' : null
   }
 }
 
@@ -206,11 +198,5 @@ export function townStep(t: Town, c: TownCommand): Town {
 }
 
 /** The porter's fair bout: whoever steps up, alone. */
-export const boutOrder = (t: Town, her: HeroineId): QuestOrder => ({ party: [her], bonds: [], sashes: { ...t.sashes }, encounter: 'town.bout', seed: (t.seed + 15485863 + t.bouts * 104729) | 0 })
+export const boutOrder = (t: Town, her: HeroineId): QuestOrder => ({ party: [her], bonds: [], sashes: { ...t.sashes }, ...(t.sheets?.length && { sheets: t.sheets.filter((s) => s.id === her) }), encounter: 'town.bout', seed: (t.seed + 15485863 + t.bouts * 104729) | 0 })
 
-const GIRTH = 0.32
-const inside = (p: Point, b: Box, grow: number): boolean => Math.abs(p.x - b.x) <= b.w / 2 + grow && Math.abs(p.z - b.z) <= b.d / 2 + grow
-/** Whether she can stand here: on the street, and not on top of anybody. */
-export function canStandInTown(p: Point): boolean {
-  return TOWN.open.some((b) => inside(p, b, -GIRTH)) && !TOWN.solid.some((b) => inside(p, b, GIRTH)) && !PERSON_IDS.some((id) => Math.hypot(p.x - PEOPLE[id].at.x, p.z - PEOPLE[id].at.z) < 0.75)
-}
