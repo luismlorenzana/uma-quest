@@ -273,7 +273,7 @@ siege.
 
 | A crowned castle gives | What it means |
 |---|---|
-| **A Law** | Choose one of two, for the whole realm: "Tolls are illegal" (foes on that kingdom's roads let you pass) or "Everyone gets lunch" (each fight starts with your five a little healed). Forty castles, forty choices |
+| **A Law** | Choose one of two: "Tolls are illegal" (foes on that kingdom's roads let you pass) or "Everyone gets lunch" (each fight starts with your five a little healed). Forty castles, forty choices. Six kinds now, each holding in its castle's kingdom: [the realm](https://github.com/luismlorenzana/uma-quest/blob/main/docs/realm.md#a-castles-law) |
 | **A party crown** | The five gain a move all of them do together, once a road |
 | **A home** | An inn, a teacher, a shop with that kingdom's best charms, and new places for dates |
 
@@ -615,6 +615,10 @@ In Act III, sister fives fight a Herald together. Each Heroine has a **partner**
   at the last fire. You lose nothing.
 - **Three ways to tell it,** changed at any campfire: **Kindly** (foes do a third less), **As It Happened**, and **How She
   Tells It** (bosses have a second trick). They change numbers and tricks, never the story or the rewards.
+- **How She Tells It, exactly** (to build in [#173](https://github.com/luismlorenzana/uma-quest/issues/173)): every boss starts with her
+  half-health question already asked, from the first round, and at half health she raises her big move every third round as well (a
+  round's warning, then everybody; a Break stops it, and the gate's crack takes it away). A boss who already raises it at half health
+  raises it every second round instead. A careful player still wins each boss at least half the time.
 - **No gates by level.** Foes on a road are sized for a party that walked there. If you're stuck, the answer is a sash, a
   crack or a charm, and the narrator will drop a hint after the second loss.
 

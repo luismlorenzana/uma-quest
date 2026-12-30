@@ -1,0 +1,130 @@
+# Uma Quest · the seat and the realm
+
+> The place you run: the seat at Mirrorgate, and the castles you crown and give a Law. The canon is uma-canon's `games/quest/index.md`
+> ("Four pillars", and "Castles → the realm"), `games/quest/player.md` (the seat, the Five-Crowned Law, the capital courts, the ten
+> that wait), `games/quest/homes.md` (the fifty castles) and `games/quest/hub.md` (the hall of the Empty Crown). Where they differ, the
+> canon wins. How a castle is taken and crowned is [the siege](siege.md); why this page exists is [the four pillars](pillars.md). The
+> desktop page is [realm.html](realm.html).
+
+## The short answer
+
+- **The hall of the Empty Crown is your seat,** and its table shows the realm: five kingdoms, fifty castles, which fives are on their
+  roads, which castles are crowned and with what Law, and how many crowns still wait in the Empty Crown. The menu's map shows the same.
+- **A castle's Law does what it says,** in that castle's kingdom: tolls gone from its roads, lunch for everybody below ground, a
+  cheaper market, schooling, a kinder watch, a levy for the walls. Each kind counts once in a kingdom, so its eight crownings are eight
+  different choices.
+- **The courts come to the table.** Each week one of the five capital courts sends an envoy, who offers help, presses a claim or asks
+  for a promise. None of them can command you, and saying no never costs anything.
+- **Upkeep and gathering come next:** the kingdom on rations, materials for gear and weapons, and the farming and mining that feed
+  them, from uma-platform's [#461](https://github.com/luismlorenzana/uma-platform/issues/461). They'll sit at the same table.
+
+| Section | Packet | Status |
+|---|---|---|
+| [The Crown's table](#the-crowns-table) | [#169](https://github.com/luismlorenzana/uma-quest/issues/169) | To build |
+| [A castle's Law](#a-castles-law) | [#170](https://github.com/luismlorenzana/uma-quest/issues/170) | To build |
+| [The courts](#the-courts) | [#172](https://github.com/luismlorenzana/uma-quest/issues/172) | To build |
+
+## The Crown's table
+
+The hall at the hub (the walk's `seat`) has a table in it, and touching it opens **the realm**. **Map** in the menu shows the same
+realm under its roads. Nothing on it costs a visit or moves the day: it's your own seat.
+
+**Fifty castles, by kingdom.** Each kingdom has ten districts (`games/quest/homes.md`):
+
+| District | Whose | On the table |
+|---|---|---|
+| **1 to 8** | A five's castle: the kingdom's fives in number order take its seats 1 to 8, unless the pack's party names its castle | Its five's number, and where its road is: **waiting** (no party chat yet), **on the road** (with its beat: road, town, below, the gate, the siege, the throne, the stone), or **crowned** |
+| **9** | The border keep: the kingdom's outer power's stronghold | **Held**, by that power, until Act IV |
+| **10** | The court keep: the inner power's stronghold | **Held**, the same |
+
+| A crowned castle shows | Read from |
+|---|---|
+| **Its five** | The trip's party |
+| **Its Law** | The trip's `law`, in the pack's words ([below](#a-castles-law)) |
+| **Its siege** | **Held**, or **let go** while the story went on |
+| **Its defence** | **Coming**, **held**, or **won back** (the castle defended, [the siege](siege.md#the-castle-defended)) |
+
+**The Empty Crown** counts the crowns still in it: fifty, less one for every crowned castle. The ten strongholds' crowns stay in it to
+the end (`games/quest/player.md`, "The ten that wait"), so the count never goes below ten in the first release.
+
+| | The rule |
+|---|---|
+| **Where the realm comes from** | The save only: each five's trip in the `rpg` module. No new save field. The table reads it again whenever it opens |
+| **Names** | The pack's places for the kingdoms, districts and strongholds; the map's plain numbers until it has them |
+| **The menu's map** | The coast lists each kingdom's ten districts with the same states, in place of the plain "Seat / Border keep / Court keep" |
+| **Without 3D** | The hub lists the hall with its other doors, and the hall lists the table |
+
+## A castle's Law
+
+At the crowning the five choose a Law for the people who'll live under it ([the siege](siege.md#a-castles-law)). From then on it
+holds in that castle's kingdom: on its roads, in its towns, below them and at its walls, for every five that comes after.
+
+**Six kinds of Law,** each a rule with its own numbers:
+
+| Kind | The game's own words | What it does in its kingdom |
+|---|---|---|
+| `tolls` | **No tolls** | The toll gate's hands wave the five through: that fight is settled without being fought, and costs no Vow. The toll box is empty |
+| `lunch` | **Lunch for all** | Every fight below ground starts with everybody a tenth of her health better, up to full. The town's Packed Lunch is free, once a road |
+| `market` | **Open market** | The town's shop sells for a quarter less: its goods, its charms and the armoury's grades. A home's half price for charms still wins where it's lower |
+| `schooling` | **Free schooling** | Skills cost a fifth less to learn on its roads. A home's teacher still wins where she's cheaper |
+| `watch` | **The kind watch** | Scandal never goes past two in its towns, so nobody ever stops falling for things |
+| `levy` | **The levy** | Every siege in the kingdom starts with the gate 3 sturdier (16), and the Crown has 1 more Focus in the first round |
+
+| | The rule |
+|---|---|
+| **Once a kingdom** | A kind is either law in a kingdom or it isn't. A second castle with the same Law changes nothing more |
+| **The two a castle offers** | Dealt from the six by its seat: seat *k* starts at kind 2*k* − 1, in the table's order, and takes the first two that aren't already law in the kingdom. With fewer than two left, any two, in the same order |
+| **The words** | A pack law (`law/<n>`, uma-platform's pieces list) names the kind it does in a `does` field; for each kind dealt, the castle offers the first pack law that does it. Where the pack has none, the game's own words above stand in |
+| **The save** | Keeps the Law by its id, as now. A Law from before kinds were kept is read by its words: the definition's "Tolls are illegal" is `tolls`, "Everyone gets lunch" is `lunch`, and a pack law with no `does` is words only |
+| **Seen** | The crowning shows each choice's kind under its words; the town's notice board and the Crown's table show the Law in force |
+
+## The courts
+
+Each capital court (`games/quest/homes.md`) can offer help, press a claim or ask for a promise, and none of them can command you or
+crown a five (`games/quest/player.md`). So the courts come to the seat.
+
+| | The rule |
+|---|---|
+| **When** | Once any five has set out, an envoy waits at the Crown's table from the first day of each week. The courts take turns, a kingdom a week, in the canon's order |
+| **How long** | She waits that week. A new week brings the next court's envoy, and one left unanswered goes home: nothing is lost |
+| **What it costs** | Nothing. Hearing her takes no visit and no time |
+| **Her words** | The game's own until the story lane writes envoys' lines; the court's name is the pack's |
+
+**Her ask,** one of three, dealt by the court and the week:
+
+| Ask | What she says | Yes | No |
+|---|---|---|---|
+| **Help** | The court offers the next road in its kingdom something: **30 gold** in its purse, **a grade of the armoury**, in a kind of weapon the court deals, or **a charm** | It's yours, and the court is owed one favour | Nothing happens |
+| **A claim** | Only from a court that's owed one. She asks for the favour back: **30 gold** from the next road in its kingdom, at its town | The favour's paid, and that court's next help comes doubled | The favour stands, and the court sends claims, not help, until it's paid. Nothing else changes |
+| **A promise** | She asks one thing of the next road in its kingdom, dealt from five: **open every crack**, **let no post fall**, **settle the talker without a fight**, **leave the card game be**, or **bring a guest to the walls** | Kept, when that castle's crowned: the court sends **a charm**. Broken: nothing's lost, and the court says so | Nothing happens |
+
+| | The rule |
+|---|---|
+| **One at a time** | A court is owed one favour at most, and holds one promise at most |
+| **The save** | The courts' state is in the `rpg` module: the week the envoy came, her ask, what's owed and what's promised. Old saves start with the next week |
+| **Never** | A court that commands, crowns, takes a Heroine, or takes anything back that was given. A crowned castle and its Law are its five's |
+
+## How it's built
+
+| Piece | Where |
+|---|---|
+| **The realm** | `packages/rules/battle/realm.ts`: the fifty castles read from the trips, the Laws in force, and the courts |
+| **The screens** | The table in the hall (`apps/web/src/world/`), and the menu's map |
+
+**Not built yet:** all of this page ([#169](https://github.com/luismlorenzana/uma-quest/issues/169),
+[#170](https://github.com/luismlorenzana/uma-quest/issues/170), [#172](https://github.com/luismlorenzana/uma-quest/issues/172)), and
+upkeep and gathering ([#461](https://github.com/luismlorenzana/uma-platform/issues/461)).
+
+## Settled while writing it
+
+Calls made on 30 December 2026 with [#166](https://github.com/luismlorenzana/uma-quest/issues/166), where the canon left the rule
+open. The owner can change any of them.
+
+| Call | Why |
+|---|---|
+| **The table is in the hall, and the map shows the same** | The canon's seat is the hall of the Empty Crown; the menu's map is where the player already looks for the realm |
+| **A kingdom's fives take its seats in number order** | The canon's eight castles a kingdom and the fives' waves (`games/quest/index.md`) give each five one castle; number order puts sister fives side by side |
+| **A Law holds in its castle's kingdom** | The canon's district lives with it, and a kingdom's roads run through its districts. The definition's first Laws ("Tolls are illegal", "Everyone gets lunch") already reached the roads |
+| **Six kinds, each once a kingdom** | Eight crownings a kingdom: with each kind counted once, every crowning is a real choice, and the last ones are the hardest |
+| **The courts take turns, one a week** | One envoy at a time keeps the seat a short stop on the way out, never a chore |
+| **Saying no costs nothing** | The courts command nobody (`games/quest/player.md`), and a no is never punished anywhere in Quest |
