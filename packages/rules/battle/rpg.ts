@@ -9,7 +9,7 @@ import type { HabitId } from './habits'
 import type { Sheet, Way } from './kinds'
 import { furthest, type Lesson } from './lessons'
 import { SKILLS, type SkillId } from './skills'
-import { ARMOURY, CHARMS, charmRefusal, gradeOf, gradePrice, GRADES, type Armoury, type Forge } from './smith'
+import { ARMOURY, CHARMS, charmRefusal, gradeOf, gradePrice, GRADES, HOME, teacherPrice, type Armoury, type Forge } from './smith'
 import { smithPrice, type Town } from './town'
 import { kingdomOf, type Kingdom } from './roads'
 import { refusal } from './moves'
@@ -77,7 +77,7 @@ export type RpgCommand =
   /** How the fights are told from now on: Kindly, As It Happened, or How She Tells It. */
   | { type: 'rpg/telling'; telling: Telling }
   /** She learns one of her Way's skills, for its price in her skill points. */
-  | { type: 'rpg/learn'; her: HeroineId; way: Way; skill: SkillId }
+  | { type: 'rpg/learn'; her: HeroineId; way: Way; skill: SkillId; /** At this road's crowned castle, its teacher teaches it for less. */ at?: string }
   /** What she wears from her Habits. */
   | { type: 'rpg/wear'; her: HeroineId; way: Way; habits: readonly HabitId[] }
   /** At a road's smith, in town: the next grade of one kind of hit, or of armour, for the town's gold. Everybody's. */
@@ -117,9 +117,13 @@ function told(state: RpgState, word: string, encounter: string, party: readonly 
     ...(Object.keys(charms).length && { charms }), ...(state.armoury && Object.keys(state.armoury).length && { armoury: state.armoury }),
   }
 }
-/** The smith of the town this road's in, if it's in town. */
+/** The crowned road whose party crown these can still use (QR19: once a road), if there is one. */
+function crownFor(state: RpgState, party: readonly HeroineId[]): Trip | undefined {
+  return Object.values(state.trips ?? {}).find((t) => t.beat === 'crowned' && !t.crownUsed && party.length > 1 && party.every((id) => t.road.party.includes(id)))
+}
+/** The smith of the town this road's in, if it's in town, or a crowned castle's home shop. */
 function smithOf(state: RpgState, road: string): { trip: Trip; town: Town } {
-  const trip = state.trips?.[road] ?? refuse(NO_ROAD, 'no-road'), town = trip.beat === 'town' ? trip.below?.town : undefined
+  const trip = state.trips?.[road] ?? refuse(NO_ROAD, 'no-road'), town = trip.beat === 'town' || trip.beat === 'crowned' ? trip.below?.town : undefined
   return { trip, town: town ?? refuse('The smith’s in town.', 'not-now') }
 }
 /** What a won fight pays (docs/rpg/definition.md, "Growing"): the Crown's points, more on a road ahead of it, and skill points. */
@@ -146,7 +150,7 @@ export const rpg: Module<RpgState, RpgCommand> = {
         if (fight?.word === word) return { state }
         if (!known(encounter) || !party.length || new Set(party).size !== party.length) refuse(NOTHING, 'no-fight')
         const mine = sheets.filter((s) => everybody.includes(s.id))
-        const order: QuestOrder = { ...battleOrder(party, encounter, Math.floor(world.random('fight')() * 0x7fffffff), world.bond), level: state.level, ...(mine.length && { sheets: mine }), ...(partners && { partners }), ...told(state, word, encounter, everybody) }
+        const order: QuestOrder = { ...battleOrder(party, encounter, Math.floor(world.random('fight')() * 0x7fffffff), world.bond), level: state.level, ...(mine.length && { sheets: mine }), ...(partners && { partners }), ...told(state, word, encounter, everybody), ...(!word.startsWith('look:') && crownFor(state, party) && { partyCrown: true }) }
         return { state: { ...state, fight: { word, order, moves: [], losses: 0, spent: null, moments: [] } } }
       }
       case 'rpg/set-out': {
@@ -172,7 +176,7 @@ export const rpg: Module<RpgState, RpgCommand> = {
         if (fight?.word === word) return { state }
         const order = tripOrder(trip, command.fight, command.opening) ?? refuse(NOTHING, 'no-fight')
         const { bonds } = battleOrder(order.party, order.encounter, order.seed, world.bond)
-        return { state: { ...state, fight: { word, order: { ...order, bonds, level: state.level, ...told(state, word, order.encounter, order.party) }, moves: [], losses: 0, spent: null, moments: [] } } }
+        return { state: { ...state, fight: { word, order: { ...order, bonds, level: state.level, ...told(state, word, order.encounter, order.party), ...(crownFor(state, order.party) && { partyCrown: true }) }, moves: [], losses: 0, spent: null, moments: [] } } }
       }
       case 'rpg/move': {
         const now = fight ? fightOf(fight) : refuse(NOTHING, 'no-fight')
@@ -206,10 +210,15 @@ export const rpg: Module<RpgState, RpgCommand> = {
         if (road) next = withTrip(next, tripStep(road.trip, report!.won ? { do: 'won', fight: road.fight, vitals: vitalsAfter(fightOf(fight!)) } : { do: 'lost', fight: road.fight }))
         // A won fight pays, once: the Crown's points by the road's rank, and skill points to whoever fought and half to the rest of the five.
         if (report!.won && !state.won?.includes(report!.encounter)) next = paid(next, encounterOf(fight!.order).weight, report!.fought, road?.trip.road.party ?? [], road ? rankOf(road.trip.id) : 1)
+        // The party crown, once used, is spent for the rest of that road.
+        const crowned = fight!.order.partyCrown && fight!.moves.some((m) => m.do === 'party-crown') ? crownFor(next, fight!.order.party) : undefined
+        if (crowned) next = withTrip(next, { ...crowned, crownUsed: true })
         return { state: next, events: [{ type: 'battle/done', report: report! }] }
       }
       case 'rpg/learn': {
-        const { her, way, skill } = command, mine = state.learned?.[her] ?? [], price = SKILLS[skill]?.way === way ? lessonPrice(skill, way, mine) : null
+        const { her, way, skill, at } = command, mine = state.learned?.[her] ?? [], full = SKILLS[skill]?.way === way ? lessonPrice(skill, way, mine) : null
+        // A crowned castle's home has a teacher, who teaches for a quarter less.
+        const price = full !== null && at && state.trips?.[at]?.beat === 'crowned' ? teacherPrice(full) : full
         if (price === null) refuse('She can’t learn that.', 'not-hers')
         if ((state.points?.[her] ?? 0) < price!) refuse('She hasn’t the skill points for it yet.', 'points')
         return { state: { ...state, points: { ...state.points, [her]: (state.points?.[her] ?? 0) - price! }, learned: { ...state.learned, [her]: [...mine, skill] } } }
@@ -230,7 +239,8 @@ export const rpg: Module<RpgState, RpgCommand> = {
       case 'rpg/buy-charm': {
         const { trip, town } = smithOf(state, command.road), { charm } = command
         if (!Object.hasOwn(CHARMS, charm)) refuse('She doesn’t sell those.', 'nothing-there')
-        const price = smithPrice(town, CHARMS[charm].price)
+        // A crowned castle's home shop has the kingdom's best charms, for half.
+        const price = trip.beat === 'crowned' ? Math.round(CHARMS[charm].price * HOME.shop) : smithPrice(town, CHARMS[charm].price)
         if (town.gold < price) refuse('Not enough gold.', 'gold')
         return { state: { ...withTrip(state, tripStep(trip, { do: 'town', command: { do: 'spend', gold: price } })), owned: { ...state.owned, [charm]: (state.owned?.[charm] ?? 0) + 1 } } }
       }

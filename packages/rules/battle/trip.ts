@@ -49,6 +49,8 @@ export interface Trip {
   defence?: 'held' | 'let-go' | null
   /** A crowned castle, attacked once: the power's coming, the wall's held, or its gate was let go and won back. */
   attack?: { now: 'coming' | 'held' | 'let-go' | 'won-back'; losses: Partial<Record<DefenceFight, number>> }
+  /** A crowned five's party crown, used on this road: once a road (QR19). */
+  crownUsed?: boolean
   /** The Law the five chose at the crowning, by the pack's id. The district's people live with it. */
   law?: string | null
 }
@@ -109,7 +111,8 @@ export function tripRefusal(trip: Trip, c: TripCommand): TripWhy | null {
   const { beat, below } = trip
   switch (c.do) {
     case 'road': return beat !== 'road' ? 'not-now' : roadRefusal(trip.road, c.command) ? 'refused' : null
-    case 'town': return beat !== 'town' || !below ? 'not-now' : townRefusal(below.town, c.command) ? 'refused' : null
+    // A crowned town's home shop still takes the town's gold and sells food for the road, and its inn still has the sashes.
+    case 'town': return !below || (beat !== 'town' && !(beat === 'crowned' && (c.command.do === 'spend' || c.command.do === 'buy' || c.command.do === 'sash'))) ? 'not-now' : townRefusal(below.town, c.command) ? 'refused' : null
     case 'cellar': return beat !== 'dungeon' || !below ? 'not-now' : cellarRefusal(below, c.command) ? 'refused' : null
     case 'arrive': return beat !== 'road' ? 'not-now' : roadClear(trip.road) ? null : 'in-the-way'
     case 'down': return beat !== 'town' ? 'not-now' : below!.town.key ? null : 'no-key'
