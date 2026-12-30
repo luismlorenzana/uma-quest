@@ -2,7 +2,7 @@
 // push, and the Crown's Focus to give where the line is thinnest. Then Hold. The rules decide everything (`siege.ts`).
 import { useEffect, useState } from 'react'
 import { useGame } from '@luismlorenzana/uma-engine/react'
-import { beaten, fallen, focusLeft, lieutenantOf, partsOf, POSTS, roundOf, roundsOf, SIEGE, siegeRefusal, type HeroineId, type PostId, type Round, type Siege, type SiegeCommand, type Trip } from '@quest/rules/battle'
+import { beaten, fallen, focusLeft, lieutenantOf, MOVES, partsOf, POSTS, roundOf, roundsOf, SIEGE, sheetOf, siegeRefusal, type HeroineId, type PostId, type Round, type Siege, type SiegeCommand, type Trip, type WallMove } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
 import { Paper } from './Panels'
 import { GATE } from './words-cellar'
@@ -19,9 +19,20 @@ export interface SiegeProps {
 
 export function SiegeScreen({ siege, name, onSiege, onStone, onLetGo, onHome }: SiegeProps) {
   const [picked, pick] = useState<PostId | null>(null)
+  const [aim, aimAt] = useState<{ her: HeroineId; move: WallMove } | null>(null)
+  const moveOf = (her: HeroineId): WallMove => MOVES[sheetOf(her, siege.sheets).way]
+  /** Whether the woman at a post can still make her wall move: once a siege, and not while she's carried off or admiring a ring. */
+  const mayMove = (post: PostId) => !!round && !aim && !siege.moved?.includes(posts[post]) && post !== round.taken && post !== round.ring
+  /** Her wall move: straight away, or once she's been told where. */
+  const move = (her: HeroineId) => {
+    const m = moveOf(her)
+    if (m === 'run' || m === 'ram' || m === 'raise') return aimAt({ her, move: m })
+    onSiege({ do: 'move', her })
+  }
   const round = roundOf(siege), left = focusLeft(siege), first = siege.round === 1 && !siege.last, rounds = roundsOf(siege)
   const posts = round?.posts ?? siege.posts
   const swap = (post: PostId) => {
+    if (aim) { onSiege({ do: 'move', her: aim.her, post }); return aimAt(null) }
     if (!first) return
     if (!picked) return pick(post)
     if (picked !== post) onSiege({ do: 'swap', a: picked, b: post })
@@ -42,10 +53,12 @@ export function SiegeScreen({ siege, name, onSiege, onStone, onLetGo, onHome }: 
           const marks = round ? marksAt(round, post) : []
           return (
             <li key={post} className={`qs-post${down ? ' down' : ''}${coming > holds && !down ? ' thin' : ''}${picked === post ? ' picked' : ''}`}>
-              <button type="button" className="qs-who" disabled={!first} aria-pressed={picked === post} onClick={() => swap(post)} aria-label={`${SIEGE_WORDS.posts[post]}: ${name(posts[post])}`}>
+              <button type="button" className="qs-who" disabled={aim ? !!siegeRefusal(siege, { do: 'move', her: aim.her, post }) : !first} aria-pressed={picked === post} onClick={() => swap(post)} aria-label={`${SIEGE_WORDS.posts[post]}: ${name(posts[post])}`}>
                 <b>{SIEGE_WORDS.posts[post]}</b><span>{name(posts[post])}</span>
               </button>
               {marks.length > 0 && <p className="qs-mark">{marks.join(' · ')}</p>}
+              {mayMove(post) && <button type="button" className="ue-button qs-move" onClick={() => move(posts[post])}>{SIEGE_WORDS.moves[moveOf(posts[post])]}</button>}
+              {round && !siegeRefusal(siege, { do: 'strike', her: posts[post] }) && <button type="button" className="ue-button qs-move" onClick={() => onSiege({ do: 'strike', her: posts[post] })}>{SIEGE_WORDS.strike}</button>}
               <meter min={0} max={SIEGE.hold[post]} value={Math.max(0, siege.hold[post])} aria-label={`${SIEGE_WORDS.posts[post]} holds ${Math.max(0, siege.hold[post])} of ${SIEGE.hold[post]}`} />
               <p className="qs-num">{down ? SIEGE_WORDS.fallen : `${Math.max(0, siege.hold[post])} / ${SIEGE.hold[post]}`}{last?.through ? ` · −${last.through}` : ''}</p>
               {round && !down && <p className="qs-wave">{shows === null ? SIEGE_WORDS.hidden(round.total) : SIEGE_WORDS.coming(coming, holds)}</p>}
@@ -61,7 +74,8 @@ export function SiegeScreen({ siege, name, onSiege, onStone, onLetGo, onHome }: 
         })}
       </ol>
       <footer className="qs-foot">
-        {said && <p role="status">{loud(said)}</p>}
+        {aim ? <p role="status">{SIEGE_WORDS.aim(SIEGE_WORDS.moves[aim.move])}</p> : said && <p role="status">{loud(said)}</p>}
+        {aim && <button type="button" className="ue-button" onClick={() => aimAt(null)}>{SIEGE_WORDS.cancel}</button>}
         {!siege.over && !siegeRefusal(siege, { do: 'sign' }) && <button type="button" className="ue-button" onClick={() => onSiege({ do: 'sign' })}>{SIEGE_WORDS.sign}</button>}
         {!siege.over && !siegeRefusal(siege, { do: 'lunch' }) && <button type="button" className="ue-button" onClick={() => onSiege({ do: 'lunch' })}>{SIEGE_WORDS.lunch}</button>}
         {!siege.over && <button type="button" className="ue-button" data-main onClick={() => { pick(null); onSiege({ do: 'hold' }) }}>{SIEGE_WORDS.hold}</button>}

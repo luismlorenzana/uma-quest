@@ -3,7 +3,7 @@
 // give the Crown's Focus where the line is thinnest, and the five win by holding for the siege's rounds. The cracks opened in town
 // change the waves, and the castle's power comes at the walls by its own hook ("The power at the walls"). Pure and seeded: the same
 // siege and the same choices always end the same way.
-import type { HeroineId } from './contracts'
+import type { HeroineId, Moment } from './contracts'
 import { sheetOf, type Sheet, type Way } from './kinds'
 import { HOOKS, type Power } from './powers'
 import { roll } from './run'
@@ -47,7 +47,7 @@ export const WALLS: {
    * hook's raised again. */
   leader: 0, back: 2,
   /** The dare: what the dared woman holds off besides, and the Crown's Focus next round if she holds it clean. */
-  dare: { holds: 2, won: 1 },
+  dare: { holds: 1, won: 1 },
   /** The offer: the Crown's Focus a signature gives, what the collector takes, and how much harder the leader's post comes with the
    * collector standing at it. */
   offer: { focus: 2, collects: 4, leader: 3 },
@@ -79,6 +79,22 @@ export const SUITS: Readonly<Record<Way, PostId>> = { warrior: 'gate', spellblad
 export const NEIGHBOURS: Readonly<Record<PostId, readonly PostId[]>> = { gate: ['west', 'east', 'yard'], west: ['gate', 'yard'], east: ['gate', 'yard'], yard: ['gate', 'west', 'east', 'throne'], throne: ['yard'] }
 
 export type Wave = Readonly<Record<PostId, number>>
+/** The five on the walls (docs/siege.md): each Way's one wall move a siege, and what her lit perks do on the walls. */
+export const MOVES = { warrior: 'sally', spellblade: 'run', mage: 'ram', summoner: 'town', healer: 'raise' } as const satisfies Record<Way, string>
+export type WallMove = typeof MOVES[Way]
+export const ON_THE_WALLS: { run: number; ram: number; town: number; raise: number; friend: number; friendStrong: number; dating: number; trusted: number; strike: number } = {
+  /** Run the wall: what the neighbouring post holds off besides. Bring down the ram: how much less at a post. */
+  run: 2, ram: 4,
+  /** Call the town: what each guest holds off besides, and the guest who comes when there's none. */
+  town: 2,
+  /** Raise the wall: what a post gets back, or stands again with. */
+  raise: 4,
+  /** Got Your Back: what she takes off a neighbour's post, or a Warrior or a Healer. Head Over Heels: what she holds off besides.
+   * Shared Break: the Crown's Focus next round. The Crowned Strike: the Crown's Focus it takes at her post. */
+  friend: 1, friendStrong: 2, dating: 1, trusted: 1, strike: 3,
+}
+/** Which of her four perks are lit, as the shared contract lights them. */
+export interface Perks { friend: boolean; trusted: boolean; dating: boolean; trueLove: boolean }
 /** What the castle's power is doing that lasts from one round to the next. */
 export interface Walls {
   /** Her hook's up from this round on, and down before it. */
@@ -129,6 +145,18 @@ export interface Siege {
   /** Whether the five carry a Packed Lunch to throw. */
   lunch?: boolean
   walls?: Walls
+  /** Which perks each of the five has lit, read once when the siege begins. None: nobody's bonds are on the walls. */
+  perks?: Readonly<Record<HeroineId, Perks>>
+  /** Who's used her wall move this siege, and the moves made this round, before the wave. */
+  moved?: HeroineId[]
+  now?: { her: HeroineId; post?: PostId }[]
+  /** The Crowned Strike: made this round, and used this siege. */
+  striking?: HeroineId | null
+  struck?: HeroineId | null
+  /** The Crown's Focus a Shared Break gives this round. */
+  shared?: number
+  /** Who did what for whom on the walls, for Life to talk about. */
+  moments?: Moment[]
 }
 export type SiegeCommand =
   /** Before the first wave: two of the five change posts. */
@@ -139,6 +167,10 @@ export type SiegeCommand =
   | { do: 'sign' }
   /** The Packed Lunch, thrown to the pack. */
   | { do: 'lunch' }
+  /** Her wall move, once a siege: where it needs a post, the post. */
+  | { do: 'move'; her: HeroineId; post?: PostId }
+  /** The Crowned Strike, at True Love, with 3 of the Crown's Focus at her post. */
+  | { do: 'strike'; her: HeroineId }
   /** The wave comes. */
   | { do: 'hold' }
   /** Lost, and tried again from the first wave. */
@@ -151,12 +183,13 @@ export function postsFor(party: readonly HeroineId[], sheets: readonly Sheet[] =
   for (const post of POSTS) if (!posts[post]) posts[post] = left.shift()!
   return posts as Record<PostId, HeroineId>
 }
-export interface SiegeOptions { sheets?: readonly Sheet[]; guests?: number; tries?: number; power?: Power; lunch?: boolean }
+export interface SiegeOptions { sheets?: readonly Sheet[]; guests?: number; tries?: number; power?: Power; lunch?: boolean; perks?: Readonly<Record<HeroineId, Perks>> }
 export function startSiege(party: readonly HeroineId[], seed: number, cracks: readonly Crack[], o: SiegeOptions = {}): Siege {
   if (party.length !== 5) throw new RangeError('A siege takes five')
   return {
     seed: seed | 0, party: [...party], ...(o.sheets?.length && { sheets: [...o.sheets] }), posts: postsFor(party, o.sheets), hold: { ...SIEGE.hold }, cracks: [...cracks], guests: o.guests ?? 0,
     round: 1, focus: {}, last: null, over: null, tries: o.tries ?? 0,
+    ...(o.perks && { perks: o.perks }),
     ...(o.power && {
       power: o.power, ...(o.lunch && { lunch: true }),
       // The throne's crack: the Lieutenant's weakness is known, and her hook's down for the first round.
@@ -255,7 +288,7 @@ export function roundOf(s: Siege): Round | null {
   })
   const base = wavesOf(s)[s.round - 1]
   if (!base) return null
-  if (!s.power || !w) return plain(base)
+  if (!s.power || !w) return withTheFive(s, plain(base))
   const { order, coin } = dealOf(s), hook = s.round >= w.from ? HOOKS[s.power] : null
   const leader = order.find((p) => up(p) && p !== w.was) ?? order.find(up) ?? 'gate'
   const others = order.filter((p) => up(p) && p !== leader)
@@ -281,17 +314,38 @@ export function roundOf(s: Siege): Round | null {
   const holds = Object.fromEntries(POSTS.map((p) => [p, (away(p) ? 0 : blockAt({ posts, ...(s.sheets && { sheets: s.sheets }) }, p) + (swap?.includes(p) ? WALLS.swap.holds : 0)) + (p === dared ? WALLS.dare.holds : 0)])) as Record<PostId, number>
   const focus = Math.min(WALLS.most, SIEGE.focus + w.more + (w.signed ? WALLS.offer.focus : 0) + (taken ? WALLS.treasure.focus : 0))
   const hidden = hook === 'hide' && !((s.focus[leader] ?? 0) >= 1)
-  return {
+  return withTheFive(s, {
     shows: Object.fromEntries(POSTS.map((p) => [p, hidden && p !== leader ? null : shown[p]])) as Record<PostId, number | null>,
     total: POSTS.reduce((n, p) => n + shown[p], 0), comes: wave, posts, holds, focus, leader, hook, dared, tune, faces, named, taken,
     proposal: w.proposal, ring: w.ring, dance: hook === 'dance' ? pair : null, chased, swap, hidden, mends: tune !== 'still',
+  })
+}
+/** Where she stands this round. */
+export const postOf = (r: Pick<Round, 'posts'>, her: HeroineId): PostId | undefined => POSTS.find((p) => r.posts[p] === her)
+/** What the five do to the round: the moves made before the wave, and the perks their bonds light. */
+function withTheFive(s: Siege, r: Round): Round {
+  const comes = { ...r.comes }, holds = { ...r.holds }, away = (p: PostId) => p === r.taken || p === r.ring
+  for (const p of POSTS) if (!away(p) && s.perks?.[r.posts[p]]?.dating) holds[p] += ON_THE_WALLS.dating
+  let found = false
+  for (const { her, post } of s.now ?? []) {
+    const move = MOVES[sheetOf(her, s.sheets).way], at = postOf(r, her)
+    if (move === 'sally' && at) comes[at] = Math.floor(comes[at] / 2)
+    if (move === 'run' && post) holds[post] += ON_THE_WALLS.run
+    if (move === 'ram' && post) { comes[post] = Math.max(0, comes[post] - ON_THE_WALLS.ram); found = true }
+  }
+  const hidden = r.hidden && !found, copy = r.faces?.copy
+  const shown = (p: PostId) => comes[p] + (p === copy ? WALLS.faces.more : 0)
+  return {
+    ...r, comes, holds, hidden, focus: Math.min(WALLS.most, r.focus + (s.shared ?? 0)),
+    shows: Object.fromEntries(POSTS.map((p) => [p, hidden && p !== r.leader ? null : shown(p)])) as Record<PostId, number | null>,
+    total: POSTS.reduce((n, p) => n + shown(p), 0),
   }
 }
 /** The wave to come, as it'll really land, or none when it's over. */
 export const waveOf = (s: Siege): Wave | null => roundOf(s)?.comes ?? null
 export const focusLeft = (s: Siege): number => (roundOf(s)?.focus ?? SIEGE.focus) - Object.values(s.focus).reduce((n, f) => n + (f ?? 0), 0)
 
-export type SiegeWhy = 'over' | 'begun' | 'not-here' | 'too-much' | 'dared' | 'not-now'
+export type SiegeWhy = 'over' | 'begun' | 'not-here' | 'too-much' | 'dared' | 'not-now' | 'used' | 'away' | 'too-little'
 export function siegeRefusal(s: Siege, c: SiegeCommand): SiegeWhy | null {
   const round = roundOf(s)
   switch (c.do) {
@@ -300,6 +354,25 @@ export function siegeRefusal(s: Siege, c: SiegeCommand): SiegeWhy | null {
       : c.n < 0 || !Number.isInteger(c.n) || c.n - (s.focus[c.post] ?? 0) > focusLeft(s) ? 'too-much' : null
     case 'sign': return s.over ? 'over' : round?.hook === 'offer' && !s.walls?.signed ? null : 'not-now'
     case 'lunch': return s.over ? 'over' : round?.hook === 'chase' && round.chased && s.lunch && s.walls?.fed === null ? null : 'not-now'
+    case 'move': {
+      if (s.over) return 'over'
+      if (!s.party.includes(c.her) || !round) return 'not-here'
+      if (s.moved?.includes(c.her)) return 'used'
+      const at = postOf(round, c.her), move = MOVES[sheetOf(c.her, s.sheets).way]
+      if (!at || at === round.taken || at === round.ring) return 'away'
+      const standing = (p: PostId | undefined) => !!p && POSTS.includes(p) && s.hold[p] > 0
+      return move === 'run' ? (standing(c.post) && NEIGHBOURS[at].includes(c.post!) ? null : 'not-here')
+        : move === 'ram' ? (standing(c.post) ? null : 'not-here')
+          : move === 'raise' ? (c.post && POSTS.includes(c.post) && s.hold[c.post] < SIEGE.hold[c.post] ? null : 'not-here')
+            : null
+    }
+    case 'strike': {
+      if (s.over) return 'over'
+      if (!s.perks?.[c.her]?.trueLove || !round) return 'not-now'
+      if (s.struck || s.striking) return 'used'
+      const at = postOf(round, c.her)
+      return !at || s.hold[at] <= 0 ? 'away' : (s.focus[at] ?? 0) < ON_THE_WALLS.strike ? 'too-little' : null
+    }
     case 'hold': return s.over ? 'over' : null
     case 'again': return s.over === 'lost' ? null : 'over'
   }
@@ -312,13 +385,26 @@ export function siegeStep(s: Siege, c: SiegeCommand): Siege {
     case 'focus': return { ...s, focus: { ...s.focus, [c.post]: c.n } }
     case 'sign': return { ...s, walls: { ...s.walls!, signed: true } }
     case 'lunch': return { ...s, walls: { ...s.walls!, fed: s.round } }
-    case 'again': return { ...startSiege(s.party, s.seed, s.cracks, { ...(s.sheets && { sheets: s.sheets }), guests: s.guests, tries: s.tries + 1, ...(s.power && { power: s.power }), ...(s.lunch && { lunch: true }) }), posts: { ...s.posts } }
+    case 'move': {
+      const raise = MOVES[sheetOf(c.her, s.sheets).way] === 'raise' && c.post
+      // Raise the wall comes before the wave: a fallen post stands again with 4, a standing one gets 4 back.
+      const hold = raise ? { ...s.hold, [raise]: Math.min(SIEGE.hold[raise], Math.max(0, s.hold[raise]) + ON_THE_WALLS.raise) } : s.hold
+      return { ...s, hold, moved: [...(s.moved ?? []), c.her], now: [...(s.now ?? []), { her: c.her, ...(c.post && { post: c.post }) }] }
+    }
+    case 'strike': return { ...s, striking: c.her }
+    case 'again': return {
+      ...startSiege(s.party, s.seed, s.cracks, { ...(s.sheets && { sheets: s.sheets }), guests: s.guests, tries: s.tries + 1, ...(s.power && { power: s.power }), ...(s.lunch && { lunch: true }), ...(s.perks && { perks: s.perks }) }),
+      posts: { ...s.posts }, ...(s.moments && { moments: s.moments }),
+    }
     case 'hold': {
       const r = roundOf(s)!, wave = { ...r.comes }, hold = { ...s.hold }, last: NonNullable<Siege['last']> = {}
       // Whatever comes at a post that's fallen goes on to the gate.
       for (const post of POSTS) if (post !== 'gate' && hold[post] <= 0) { wave.gate += wave[post]; wave[post] = 0 }
-      // Guests stand wherever it's heaviest.
-      for (let g = 0; g < s.guests; g++) { const worst = [...POSTS].filter((p) => hold[p] > 0).sort((a, b) => wave[b] - wave[a])[0]; if (worst) wave[worst] = Math.max(0, wave[worst] - SIEGE.guest) }
+      // Guests stand wherever it's heaviest. Called from town, every guest holds off more, and one comes if there's none.
+      const town = (s.now ?? []).some(({ her }) => MOVES[sheetOf(her, s.sheets).way] === 'town'), guests = town ? Math.max(1, s.guests) : s.guests
+      for (let g = 0; g < guests; g++) { const worst = [...POSTS].filter((p) => hold[p] > 0).sort((a, b) => wave[b] - wave[a])[0]; if (worst) wave[worst] = Math.max(0, wave[worst] - SIEGE.guest - (town ? ON_THE_WALLS.town : 0)) }
+      const moments: Moment[] = []
+      for (const { her } of s.now ?? []) { const at = postOf(r, her); if (MOVES[sheetOf(her, s.sheets).way] === 'sally' && at && r.comes[at] > 0) moments.push({ kind: 'stopped-it-in-time', by: her }) }
       const through: Partial<Record<PostId, number>> = {}
       for (const post of POSTS) if (hold[post] > 0) through[post] = Math.max(0, wave[post] - r.holds[post] - (s.focus[post] ?? 0) * SIEGE.perFocus)
       // The dance: half of what gets past one comes off the other too, unless the Crown's Focus is on both and somebody's cut in.
@@ -327,13 +413,28 @@ export function siegeStep(s: Siege, c: SiegeCommand): Siege {
         if (through[a] !== undefined) through[a] = ta + Math.floor(tb / WALLS.dance.share)
         if (through[b] !== undefined) through[b] = tb + Math.floor(ta / WALLS.dance.share)
       }
+      // The Crowned Strike: nothing gets past her post, and the Crown rings.
+      const strikeAt = s.striking ? postOf(r, s.striking) : undefined, struck = !!strikeAt && (s.focus[strikeAt] ?? 0) >= ON_THE_WALLS.strike
+      if (struck) { through[strikeAt!] = 0; moments.push({ kind: 'stopped-it-in-time', by: s.striking! }) }
+      // Got Your Back: once a round, she takes some of what gets past a neighbour's post onto her own, if hers has more left.
+      for (const p of POSTS) {
+        const her = r.posts[p], way = sheetOf(her, s.sheets).way
+        if (!s.perks?.[her]?.friend || through[p] === undefined || p === r.taken || p === r.ring) continue
+        const left = (q: PostId) => hold[q] - (through[q] ?? 0)
+        const q = NEIGHBOURS[p].filter((n) => (through[n] ?? 0) > 0).sort((a, b) => through[b]! - through[a]!)[0]
+        if (!q) continue
+        const take = Math.min(way === 'warrior' || way === 'healer' ? ON_THE_WALLS.friendStrong : ON_THE_WALLS.friend, through[q]!)
+        if (left(p) <= left(q)) continue
+        through[q] = through[q]! - take; through[p] = through[p]! + take
+        moments.push({ kind: 'stood-in-front', by: her, whom: r.posts[q] })
+      }
       for (const post of POSTS) {
         if (through[post] === undefined) continue
         hold[post] = Math.max(0, hold[post] - through[post]!)
         last[post] = { came: wave[post], through: through[post]! }
       }
       const clean = (p: PostId | null): boolean => !!p && through[p] === 0
-      const leaderClean = !!r.hook && clean(r.leader)
+      const leaderClean = !!r.hook && (clean(r.leader) || struck)
       // The offer: the collector takes her due off the weakest post still standing, unless the leader's post was held clean.
       if (r.hook === 'offer' && s.walls?.signed && !leaderClean) {
         const weakest = [...POSTS].filter((p) => hold[p] > 0).sort((a, b) => hold[a] / SIEGE.hold[a] - hold[b] / SIEGE.hold[b])[0]
@@ -343,7 +444,15 @@ export function siegeStep(s: Siege, c: SiegeCommand): Siege {
       // The Healer mends the weakest post still standing, unless the song says nothing mends.
       if (!lost && r.mends && healerOf(s)) { const weakest = [...POSTS].filter((p) => hold[p] > 0).sort((a, b) => hold[a] / SIEGE.hold[a] - hold[b] / SIEGE.hold[b])[0]; if (weakest) hold[weakest] = Math.min(SIEGE.hold[weakest], hold[weakest] + SIEGE.mend) }
       const held = !lost && s.round >= roundsOf(s)
-      return { ...s, hold, last, focus: {}, round: lost || held ? s.round : s.round + 1, over: lost ? 'lost' : held ? 'held' : null, ...(s.walls && { walls: wallsAfter(s, s.walls, r, through, leaderClean) }) }
+      // Held: whoever let nothing past on the last round held the wall, and whoever held the throne kept the Crown.
+      if (held) for (const p of POSTS) if (clean(p)) moments.push({ kind: p === 'throne' ? 'kept-the-crown' : 'held-the-wall', by: r.posts[p] })
+      // Shared Break: a post held clean by a woman who trusts you gives the Crown more next round.
+      const shared = POSTS.some((p) => clean(p) && s.perks?.[r.posts[p]]?.trusted && p !== r.taken && p !== r.ring) ? ON_THE_WALLS.trusted : 0
+      return {
+        ...s, hold, last, focus: {}, round: lost || held ? s.round : s.round + 1, over: lost ? 'lost' : held ? 'held' : null,
+        ...(s.walls && { walls: wallsAfter(s, s.walls, r, through, leaderClean) }),
+        now: [], striking: null, ...(struck && { struck: s.striking! }), shared, ...((s.moments?.length || moments.length) && { moments: [...(s.moments ?? []), ...moments] }),
+      }
     }
   }
 }
@@ -412,6 +521,28 @@ export function adviseFocus(s: Siege): Partial<Record<PostId, number>> {
   }
   return focus
 }
+/** The wall moves a careful player makes before the wave: raise a fallen post or one nearly down, bring down the ram where most would
+ * get past (or where it finds her hiding), sally where a lot's coming at the Warrior, run to a neighbour who needs it, and call the
+ * town when it's heavy everywhere. */
+export function adviseMoves(s: Siege): SiegeCommand[] {
+  const out: SiegeCommand[] = []
+  let at = s
+  const use = (c: SiegeCommand) => { if (!siegeRefusal(at, c)) { out.push(c); at = siegeStep(at, c) } }
+  for (const her of s.party) {
+    const r = roundOf(at)
+    if (!r || s.moved?.includes(her)) continue
+    const leak = (p: PostId) => (at.hold[p] <= 0 ? -1 : r.comes[p] - r.holds[p]), mine = postOf(r, her), standing = POSTS.filter((p) => at.hold[p] > 0)
+    const worst = [...standing].sort((a, b) => leak(b) - leak(a))[0]
+    switch (MOVES[sheetOf(her, s.sheets).way]) {
+      case 'raise': { const down = POSTS.find((p) => at.hold[p] <= 0) ?? standing.find((p) => at.hold[p] <= 3 && leak(p) > 0); if (down) use({ do: 'move', her, post: down }); break }
+      case 'ram': if (worst && (leak(worst) >= 3 || (r.hidden && leak(worst) >= 2))) use({ do: 'move', her, post: worst }); break
+      case 'sally': if (mine && leak(mine) >= 3) use({ do: 'move', her }); break
+      case 'run': { const n = mine && [...NEIGHBOURS[mine]].filter((p) => at.hold[p] > 0).sort((a, b) => leak(b) - leak(a))[0]; if (n && leak(n) >= 2) use({ do: 'move', her, post: n }); break }
+      case 'town': if (standing.reduce((n, p) => n + Math.max(0, leak(p)), 0) >= 6) use({ do: 'move', her }); break
+    }
+  }
+  return out
+}
 /** Everything a careful player does this round, in order: sign when nobody will collect, throw the lunch at a long chase, the Crown's
  * Focus, and hold. */
 export function adviseSiege(s: Siege): SiegeCommand[] {
@@ -419,6 +550,7 @@ export function adviseSiege(s: Siege): SiegeCommand[] {
   if (!r) return []
   const out: SiegeCommand[] = []
   let at = s
+  for (const c of adviseMoves(s)) { out.push(c); at = siegeStep(at, c) }
   if (r.hook === 'offer' && !s.walls?.signed) {
     const signed = siegeStep(s, { do: 'sign' }), f = adviseFocus(signed), r2 = roundOf(signed)!
     if (r2.leader && r2.comes[r2.leader] - r2.holds[r2.leader] - (f[r2.leader] ?? 0) * SIEGE.perFocus <= 0) { out.push({ do: 'sign' }); at = signed }

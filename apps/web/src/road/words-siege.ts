@@ -38,6 +38,11 @@ export const SIEGE_WORDS = {
     ring: 'The ring', dancing: 'Dancing', chased: (n: number) => `Chased${n ? ` +${n}` : ''}`, traded: 'Traded',
   },
   hidden: (total: number) => `? coming · ${total} in all`,
+  /** Each Way's wall move, once a siege (docs/siege.md, "The five on the walls"). */
+  moves: { sally: 'Sally', run: 'Run the wall', ram: 'Bring down the ram', town: 'Call the town', raise: 'Raise the wall' },
+  aim: (move: string) => `${move}: tap the post.`,
+  cancel: 'Cancel',
+  strike: 'Crowned Strike',
   sign: 'Sign',
   lunch: 'Throw the lunch',
   held: { title: 'Held', text: 'The last of them went back down the hill. The walls are yours, and so is the quiet after.', go: 'To the seal-stone' },
