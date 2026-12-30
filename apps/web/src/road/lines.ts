@@ -26,9 +26,10 @@ export async function readTownLines(library: Library): Promise<TownLines> {
 }
 /** The road's own pieces (uma-platform's pieces list): the talker's offer and how she takes each answer, told as one narrated line,
  * and the five's vote on the bad idea, their talk at the campfire and a line as they come into a place, one spoken line by Manner.
- * Keyed by the id without its number: `road/talker/offer`, `road/idea/bold`. */
+ * The castle's moments are narrated too (`road/castle/<moment>/<n>`): somebody on the drawbridge, the throne room, the power come
+ * back for a crowned castle, its gate lost, and its home. Keyed by the id without its number: `road/talker/offer`, `road/idea/bold`. */
 export type RoadLines = Readonly<Record<string, readonly string[]>>
-const ROAD_PIECE = /^road\/(talker\/(offer|paid|charmed|cross|beaten)|(idea|fire|arrive)\/(bold|sweet|sly|proud|earnest|deadpan))\/\d+$/
+const ROAD_PIECE = /^road\/(talker\/(offer|paid|charmed|cross|beaten)|(idea|fire|arrive)\/(bold|sweet|sly|proud|earnest|deadpan)|castle\/(drawbridge|throne|defended|lost|home))\/\d+$/
 export async function readRoadLines(library: Library): Promise<RoadLines> {
   const rows = (await library.list('road').catch(() => [])).filter((row) => ROAD_PIECE.test(row.id)).sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))
   const found: Record<string, string[]> = {}

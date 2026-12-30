@@ -89,7 +89,9 @@ the foes go first. Whoever's in the way stands by the way on, and it stays shut 
 **Whose words.** The pack's road pieces come first where it has them (uma-platform's pieces list): the talker's offer and how she
 takes each answer (`road/talker/offer|paid|charmed|cross|beaten/<n>`, told), and the five's vote on the pie, their talk at the fire
 and a line as they come onto each screen (`road/idea|fire|arrive/<manner>/<n>`), said by whichever of the five has that Manner. The
-game's own lines, by Way, stand in until the story lane writes them ([#141](https://github.com/luismlorenzana/uma-quest/issues/141)).
+castle's moments are told the same way (`road/castle/drawbridge|throne|defended|lost|home/<n>`): somebody on the drawbridge, the
+throne room, the power come back for a crowned castle, its gate lost, and its home. The game's own lines stand in until the story
+lane writes them ([#141](https://github.com/luismlorenzana/uma-quest/issues/141)).
 
 **The pie** goes to the toll gate if you take it: one hand stops for it, and misses two turns. In town, the woman whose pie it was
 remembers, and is 25 points harder to charm.

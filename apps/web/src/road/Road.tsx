@@ -145,7 +145,7 @@ export default function Road() {
     return <SiegeScreen siege={trip.siege} name={name} onSiege={(command) => tell({ do: 'siege', command })} onStone={() => tell({ do: 'to-the-throne' })} onLetGo={() => tell({ do: 'let-go' })} onHome={() => go('home')} />
   }
   if (trip.beat === 'throne') {
-    return <ThroneRoom trip={trip} line={line} onHome={() => go('home')} onStone={() => { setLine(''); tell({ do: 'to-the-stone' }) }}
+    return <ThroneRoom trip={trip} line={line} text={roadLine(roadLines, 'road/castle/throne', trip.road.seed) ?? CASTLE.throne.text} onHome={() => go('home')} onStone={() => { setLine(''); tell({ do: 'to-the-stone' }) }}
       onFace={() => { const order: RpgCommand = { type: 'rpg/road-fight', road: trip.id, fight: 'lieutenant', opening: 'face' }, reply = send(order); if (!reply.ok) setLine(reply.reason) }} />
   }
   if (trip.beat === 'crowning') {
@@ -382,7 +382,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
           <ul className="qr-cracks">{cracksIn(kingdomOfTrip(trip)).map((c) => <li key={c}>{town.cracks.includes(c) ? <><b>{crackSaid(c).name}</b> · {crackSaid(c).does}</> : <i>{crackSaid(c).heard}</i>}</li>)}</ul>
           {trip.beat === 'crowned' && <>
             <p className="qr-shelf">{HOME_WORDS.title}</p>
-            <p className="qr-note">{HOME_WORDS.text}</p>
+            <p className="qr-note">{told('road/castle/home', trip.road.seed, HOME_WORDS.text)}</p>
             <button type="button" className="ue-button" data-main onClick={() => show({ on: 'growing', from: 'inn', teacher: true })}>{HOME_WORDS.teacher}</button>
             <button type="button" className="ue-button" onClick={() => show({ on: 'shop', home: true })}>{HOME_WORDS.shop}</button>
           </>}
@@ -417,7 +417,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
           onClose={() => show({ on: shown.from })} />
       )}
       {shown?.on === 'attack' && attack?.now === 'coming' && (
-        <Paper title={DEFENDED.title} text={attack.losses.defend ? DEFENDED.again : DEFENDED.text}>
+        <Paper title={DEFENDED.title} text={attack.losses.defend ? DEFENDED.again : told('road/castle/defended', trip.road.seed, DEFENDED.text)}>
           <button type="button" className="ue-button" data-main onClick={() => { show(null); fight('defend', 'face') }}>{DEFENDED.wall}</button>
           {!!attack.losses.defend && <>
             <p className="qr-note">{DEFENDED.letGoNote}</p>
@@ -427,7 +427,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
         </Paper>
       )}
       {shown?.on === 'attack' && attack?.now === 'let-go' && (
-        <Paper title={DEFENDED.title} text={DEFENDED.lost}>
+        <Paper title={DEFENDED.title} text={told('road/castle/lost', trip.road.seed, DEFENDED.lost)}>
           <button type="button" className="ue-button" data-main onClick={() => { show(null); fight('winback', 'face') }}>{DEFENDED.winBack}</button>
           <button type="button" className="ue-button" onClick={() => show(null)}>{DEFENDED.later}</button>
         </Paper>
@@ -444,7 +444,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
             ? [...cracksIn(kingdomOfTrip(trip)).filter((c) => trip.below!.town.cracks.includes(c)).map((c) => <li key={c}><b>{crackSaid(c).name}</b> · {crackSaid(c).does}</li>), ...(trip.below.cellar.won.includes('eel') ? [<li key="below"><b>The way in from below</b> · The brewery comes up under the throne</li>] : [])]
             : <li>{GATE.none}</li>}</ul>
           {trip.beat === 'gate' && !beaten(trip, 'bridge') && <>
-            <p className="qr-note">{CASTLE.bridge.barred}</p>
+            <p className="qr-note">{told('road/castle/drawbridge', trip.road.seed, CASTLE.bridge.barred)}</p>
             {partsOf(trip).filter((p): p is keyof typeof CASTLE.bridge.cracks => p in CASTLE.bridge.cracks).map((p) => <p key={p} className="qr-note">{CASTLE.bridge.cracks[p]}</p>)}
           </>}
           {trip.beat === 'gate' && beaten(trip, 'bridge') && <button type="button" className="ue-button" data-main onClick={() => { show(null); tell({ do: 'besiege' }) }}>{GATE.siege}</button>}
