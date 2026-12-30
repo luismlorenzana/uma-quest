@@ -83,11 +83,12 @@ export const ENVOY_WORDS = {
     'every-crack': 'open every crack in its town', 'no-post-falls': 'let no post fall in its siege', 'talker-unfought': 'settle with its talker without a fight',
     'cards-alone': 'leave its card game be', 'guest-on-walls': 'bring a guest to its walls',
   } satisfies Record<PromiseKind, string>,
-  ask: (a: Ask): string => a.kind === 'claim' ? `Her court is owed a favour, and asks for it back: ${a.gold} gold from the next road in its kingdom.`
+  ask: (a: Ask): string => a.kind === 'claim' ? ('gold' in a ? `Her court is owed a favour, and asks for it back: ${a.gold} gold from the next road in its kingdom.` : `Her court is owed a favour, and asks for it back: ${a.materials} materials from the kingdom’s stores.`)
     : a.kind === 'promise' ? `Her court asks a promise of the next road in its kingdom: ${ENVOY_WORDS.promises[a.promise]}. Kept, it sends a charm.`
       : a.gift === 'gold' ? `Her court offers ${a.gold} gold for the next road in its kingdom.`
         : a.gift === 'grade' ? `Her court offers the armoury ${a.grades > 1 ? `${a.grades} grades` : 'a grade'}: ${FORGE_WORDS[a.grade]}.`
-          : `Her court offers ${a.charms > 1 ? `${a.charms} of a charm` : 'a charm'}: ${CHARM_WORDS[a.charm].name}.`,
+          : a.gift === 'charm' ? `Her court offers ${a.charms > 1 ? `${a.charms} of a charm` : 'a charm'}: ${CHARM_WORDS[a.charm].name}.`
+            : a.gift === 'rations' ? `Her court offers ${a.rations} rations for the kingdom’s stores.` : `Her court offers ${a.materials} materials for the kingdom’s stores.`,
   yes: { help: 'Accept', claim: 'Grant it', promise: 'Promise' },
   no: { help: 'No, thank you', claim: 'Not now', promise: 'Not this time' },
   owed: (court: string) => `${court} is owed a favour.`,
@@ -168,10 +169,11 @@ export function KingdomStores() {
           {away ? <i>{w.away(GATHER.caravan.days - away.days)}</i>
             : <button type="button" onClick={() => order({ type: 'stores/caravan', kingdom: kingdomOfTrip(t), with: steward })}>{w.caravan(name(steward))}</button>}
           {!away && <button type="button" onClick={() => order({ type: 'stores/steward', castle: t.id, her: null })}>{w.home}</button>}
-        </> : <>{w.steward}: {t.road.party.filter((id) => !Object.values(kept.stewards ?? {}).includes(id)).map((id) =>
+        </> : <>{w.steward}: {t.road.party.filter((id) => !Object.values(kept.stewards ?? {}).includes(id) && !(kept.resting?.[id] ?? 0)).map((id) =>
           <button key={id} type="button" onClick={() => order({ type: 'stores/steward', castle: t.id, her: id })}>{name(id)}</button>)}</>}
       </li>
     })}</ul>}
+    {Object.entries(kept.resting ?? {}).length > 0 && <p>{Object.entries(kept.resting ?? {}).map(([id, n]) => w.resting(name(id), n)).join(' · ')}</p>}
     {said && <p role="alert">{said}</p>}
   </section>
 }

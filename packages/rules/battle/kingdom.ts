@@ -3,7 +3,7 @@
 // keeps its own time, so its upkeep isn't the calendar's: the rpg module tells the kingdom what a rest ate, what a fight brought in
 // and what the walls took, as events the kingdom hears in the same step. Nothing here ever ends the game.
 import { refuse, type GameEvent, type HeroineId, type Module, type World } from '@luismlorenzana/uma-engine'
-import { dateOf, ledger, stores, type Amounts, type StoresCommand, type StoresConfig, type StoresState } from '@luismlorenzana/uma-life'
+import { dateOf, ledger, ready, stores, type Amounts, type StoresCommand, type StoresConfig, type StoresState } from '@luismlorenzana/uma-life'
 import { REALM_ORDER, SEATS } from './realm'
 import type { Kingdom } from './roads'
 import { kingdomOfTrip, type Trip } from './trip'
@@ -35,7 +35,11 @@ export const use = (amounts: Amounts): KingdomEvent => ({ type: 'kingdom/use', a
 export const bring = (amounts: Amounts): KingdomEvent => ({ type: 'kingdom/bring', amounts })
 
 /** The kingdom's state: the shared engine's, with Quest's own: the seed's steps and each castle's steward, by its road. */
-export interface KingdomState extends StoresState { seed?: number; stewards?: Readonly<Record<string, HeroineId>> }
+export interface KingdomState extends StoresState {
+  seed?: number; stewards?: Readonly<Record<string, HeroineId>>
+  /** Caravans each steward has gone with since her last rest, and the days left of each one's rest. */
+  served?: Readonly<Record<HeroineId, number>>; resting?: Readonly<Record<HeroineId, number>>
+}
 export type KingdomCommand = StoresCommand
   /** Post one of a crowned five as her castle's steward, or bring her home. */
   | { type: 'stores/steward'; castle: string; her: HeroineId | null }
@@ -92,18 +96,27 @@ export const kingdom: Module<KingdomState, KingdomCommand> = {
         if (command.her === null) return { state: { ...state, stewards: others } }
         if (!castle!.road.party.includes(command.her)) return refuse('Her steward is one of its own five.')
         if (Object.values(others).includes(command.her)) return refuse('She’s a steward already.')
+        if ((state.resting?.[command.her] ?? 0) > 0) return refuse('She’s resting.')
         return { state: { ...state, stewards: { ...others, [command.castle]: command.her } } }
       }
       case 'stores/caravan': {
         const castles = crownedBy(world)[command.kingdom] ?? []
         if (!castles.some((t) => state.stewards?.[t.id] === command.with)) return refuse('A caravan goes with one of that kingdom’s stewards.')
-        return base.apply(state, { type: 'stores/send', run: caravanOf(command.kingdom), who: [command.with] }, world) as { state: KingdomState }
+        const sent = base.apply(state, { type: 'stores/send', run: caravanOf(command.kingdom), who: [command.with] }, world) as { state: KingdomState }
+        return { state: { ...sent.state, served: { ...state.served, [command.with]: (state.served?.[command.with] ?? 0) + 1 } } }
       }
       case 'stores/gather': {
-        const harvest = (state.open.fields?.rations ?? 0) > 0
+        const harvest = (state.open.fields?.rations ?? 0) > 0, { back } = ready(state, QUEST_STORES)
         const { state: gathered } = base.apply(state, command, world) as { state: KingdomState }
-        // A harvest betters the seed.
-        return { state: { ...gathered, ...(harvest && { seed: Math.min(GATHER.fields.seed, (state.seed ?? 0) + 1) }) } }
+        // A steward home from her third caravan wants a rest: she comes home, and another of her five can take her place.
+        const tired = back.flatMap((a) => a.who).filter((her) => (state.served?.[her] ?? 0) >= GATHER.steward.caravans)
+        const stewards = Object.fromEntries(Object.entries(gathered.stewards ?? {}).filter(([, her]) => !tired.includes(her)))
+        return {
+          state: {
+            ...gathered, ...(harvest && { seed: Math.min(GATHER.fields.seed, (state.seed ?? 0) + 1) }),
+            ...(tired.length && { stewards, served: { ...state.served, ...Object.fromEntries(tired.map((her) => [her, 0])) }, resting: { ...state.resting, ...Object.fromEntries(tired.map((her) => [her, GATHER.steward.rest])) } }),
+          },
+        }
       }
       default: return base.apply(state, command, world) as { state: KingdomState }
     }
@@ -114,7 +127,10 @@ export const kingdom: Module<KingdomState, KingdomCommand> = {
     // A save from before the fields had them opens them.
     const opened: KingdomState = state.open.fields ? state : { ...state, open: { ...state.open, fields: {} } }
     const after = (base.hear ? base.hear(opened, event, world) : opened) as KingdomState
-    return e.type === 'life/day' ? grown(opened, after, e.day, world) : after
+    if (e.type !== 'life/day') return after
+    // A day's rest for each steward resting.
+    const resting = Object.fromEntries(Object.entries(after.resting ?? {}).map(([her, n]) => [her, n - 1] as const).filter(([, n]) => n > 0))
+    return grown(opened, { ...after, ...(after.resting && { resting }) }, e.day, world)
   },
 }
 

@@ -28,6 +28,7 @@ export const UPKEEP_WORDS = {
   stewardOf: (name: string) => `Steward: ${name}`,
   home: 'Bring her home',
   caravan: (name: string) => `Send a caravan with ${name}`,
+  resting: (name: string, days: number) => `${name} is resting, ${days} days more`,
   away: (days: number) => (days > 0 ? `Caravan: back in ${days} days` : 'Caravan: back, ready to gather'),
   word: (name: string) => `${name}, the castle’s steward, shows you what’s been done while you were away.`,
 } as const

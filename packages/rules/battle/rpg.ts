@@ -357,7 +357,12 @@ export const rpg: Module<RpgState, RpgCommand> = {
       case 'rpg/quick': return { state: { ...state, quick: command.on } }
       case 'rpg/court': {
         const envoy = envoyOf(state.courts, state.trips, command.week) ?? refuse('Nobody’s waiting at the table.', 'no-envoy')
-        const courts = answered(state.courts, envoy!, command.yes), { ask } = envoy!
+        const { ask } = envoy!
+        // A claim on the kingdom's materials is granted only from what's there; refusing it costs nothing, as ever.
+        if (command.yes && ask.kind === 'claim' && 'materials' in ask && haveOf(storesOf(world), 'materials') < ask.materials) refuse('The kingdom hasn’t the materials.', 'short')
+        const courts = answered(state.courts, envoy!, command.yes)
+        if (command.yes && ask.kind === 'claim' && 'materials' in ask) return { state: { ...state, courts }, events: [use({ materials: ask.materials }) as never] }
+        if (command.yes && ask.kind === 'help' && (ask.gift === 'rations' || ask.gift === 'materials')) return { state: { ...state, courts }, events: [bring(ask.gift === 'rations' ? { rations: ask.rations } : { materials: ask.materials }) as never] }
         // The court's gifts that are the save's: a grade of the armoury, or a charm.
         if (command.yes && ask.kind === 'help' && ask.gift === 'grade') return { state: { ...state, courts, armoury: { ...state.armoury, [ask.grade]: Math.min(GRADES, gradeOf(state.armoury, ask.grade) + ask.grades) } } }
         if (command.yes && ask.kind === 'help' && ask.gift === 'charm') return { state: { ...state, courts, owned: { ...state.owned, [ask.charm]: (state.owned?.[ask.charm] ?? 0) + ask.charms } } }

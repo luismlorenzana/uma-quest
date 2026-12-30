@@ -116,7 +116,7 @@ days, never crew life on the Captain's Calendar.
 | Packet | Pillar | Spec | Status |
 |---|---|---|---|
 | [#197](https://github.com/luismlorenzana/uma-quest/issues/197): a crowned castle's defence is a siege, held from its garrison's stores | The bigger mode | [siege.md](siege.md#the-castle-defended) | Built |
-| [#198](https://github.com/luismlorenzana/uma-quest/issues/198): the courts and the stewards trade in the kingdom's stores | The place you run | [realm.md](realm.md#the-courts), [upkeep.md](upkeep.md#gathering) | To build |
+| [#198](https://github.com/luismlorenzana/uma-quest/issues/198): the courts and the stewards trade in the kingdom's stores | The place you run | [realm.md](realm.md#the-courts), [upkeep.md](upkeep.md#gathering) | Built |
 
 **The first round's,** all built: [#167](https://github.com/luismlorenzana/uma-quest/issues/167) each castle's power besieges it its own way
 · [#168](https://github.com/luismlorenzana/uma-quest/issues/168) the five on the walls · [#169](https://github.com/luismlorenzana/uma-quest/issues/169)

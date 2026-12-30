@@ -89,3 +89,23 @@ describe('a year', () => {
     expect(r.have.rations).toBeGreaterThanOrEqual(0)
   })
 })
+
+describe('a steward’s rest', () => {
+  test('after three caravans she comes home for six days, and another of her five can take her place', () => {
+    const w = worldOf({ 'party/1': crowned(1, 'aldenmark') }), her = five[0]!, other = five[1]!
+    let s = act(start(w), { type: 'stores/steward', castle: 'party/1', her }, w)
+    for (let trip = 0; trip < GATHER.steward.caravans; trip++) {
+      s = act(s, { type: 'stores/caravan', kingdom: 'aldenmark', with: her }, w)
+      s = days(s, 2, GATHER.caravan.days, w)
+      s = act(s, { type: 'stores/gather' }, w)
+    }
+    expect(s.stewards).toEqual({})
+    expect(s.resting).toEqual({ [her]: GATHER.steward.rest })
+    expect(() => act(s, { type: 'stores/steward', castle: 'party/1', her }, w)).toThrow()
+    s = act(s, { type: 'stores/steward', castle: 'party/1', her: other }, w)
+    expect(s.stewards).toEqual({ 'party/1': other })
+    s = days(s, 30, GATHER.steward.rest, w)
+    expect(s.resting).toEqual({})
+    expect(act(act(s, { type: 'stores/steward', castle: 'party/1', her: null }, w), { type: 'stores/steward', castle: 'party/1', her }, w).stewards).toEqual({ 'party/1': her })
+  })
+})
