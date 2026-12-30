@@ -109,7 +109,8 @@ anybody standing in it ([QR38](rpg/definition.md#the-calls)).
 ## The castle's gate
 
 Out of the brewery, round the lane to the castle: walls, a gate, a yard behind it, a throne room at the top. Its paper shows the
-cracks you've opened. The siege starts here ([#87](https://github.com/luismlorenzana/uma-quest/issues/87)).
+cracks you've opened, and **Hold the castle** begins the siege, then the crowning and its Law ([the siege](siege.md)). Once it's
+crowned, the road comes back to the town, where the Law is on the board.
 
 ## Vow, and what a road costs
 

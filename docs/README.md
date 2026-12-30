@@ -10,6 +10,7 @@ record id.
 | [The map and the walk](world.md) ([desktop](world.html)) | Travel, places, doors and visits |
 | [The battle](rpg/definition.md) ([desktop](rpg/definition.html), with a fight you can play) | Fights, foes, roads, towns, dungeons and castles |
 | [The road](road.md) ([desktop](road.html)) | One five's road, as the game plays it: setting out, the road, the town and its cracks, the dungeon, up to the castle's gate |
+| [The siege and the crowning](siege.md) ([desktop](siege.html)) | The castle held at five posts, the crowning at its seal-stone, and the Law its district lives with |
 | [The ten powers](foes.md) ([desktop](foes.html)) | The hooks and their answers, the bosses, fates and threads |
 | [The look and the words](look.md) ([desktop](look.html)) | The title, the theme, and what Quest calls things |
 

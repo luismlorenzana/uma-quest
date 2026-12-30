@@ -6,7 +6,8 @@ import type { BattleReport, HeroineId, Moment } from './contracts'
 import { encounterOf, type Opening } from './encounters'
 import type { Sheet } from './kinds'
 import { refusal } from './moves'
-import { startTrip, tripFightOf, tripOrder, tripRefusal, tripStep, tripWord, type Trip, type TripCommand, type TripFight } from './trip'
+import { VOW_COST } from './numbers'
+import { siegeWord, startTrip, tripFightOf, tripOrder, tripRefusal, tripStep, tripWord, type Trip, type TripCommand, type TripFight } from './trip'
 import type { Fight, Move, QuestOrder } from './types'
 
 export interface Running {
@@ -99,7 +100,12 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const trip = state.trips?.[command.road] ?? refuse(NO_ROAD, 'no-road')
         const why = tripRefusal(trip, command.command)
         if (why) refuse(why === 'in-the-way' ? 'Somebody’s in the way.' : why === 'no-key' ? 'It’s locked.' : 'Not now.', why)
-        return { state: withTrip(state, tripStep(trip, command.command)) }
+        const after = withTrip(state, tripStep(trip, command.command)), { do: did } = command.command
+        if (did !== 'to-the-stone' && did !== 'let-go') return { state: after }
+        // The siege is a fight like any other to the rest of the game: told once, when it's over, and paid once, as a boss is.
+        const word = siegeWord(trip), held = did === 'to-the-stone', party = trip.road.party
+        const report: BattleReport = { encounter: word, won: held, fought: [...party], barSpent: Object.fromEntries(party.map((id) => [id, VOW_COST.boss])), moments: [] }
+        return { state: held && !after.won?.includes(word) ? { ...after, won: [...(after.won ?? []), word] } : after, events: [{ type: 'battle/done', report }] }
       }
       case 'rpg/road-fight': {
         const trip = state.trips?.[command.road] ?? refuse(NO_ROAD, 'no-road'), word = tripWord(trip, command.fight)

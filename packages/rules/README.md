@@ -36,6 +36,7 @@ import { prepare, step, result } from '@quest/rules/battle'
 | `follow.ts` | The screen's copy of a fight, moved on one event at a time. A test plays 22 kinds of fight at random and checks it always ends where the rules did, so nothing on the screen is ever worked out twice |
 | `rpg.ts` | The fight in the save, as the shell's module `rpg`: begun, moved, tried again and told once. `encounterFor` says which fight a story's word means. Each five's road is in it too |
 | `road.ts`, `town.ts`, `cellar.ts`, `trip.ts` | A road: the three screens out of town and the talker, the town and its cracks, the dungeon's three floors, and all of it as one trip |
+| `siege.ts` | The castle siege: five posts, the waves and what the cracks do to them, the Crown's Focus, and holding |
 | `growth.ts` | What a skill costs to learn |
 | `bots.ts` | Careless and careful players, for the tests |
 
@@ -52,8 +53,9 @@ import { prepare, step, result } from '@quest/rules/battle'
 | **Growing, spending and resting** | One level, what skills cost, and the road's gold, food, charms and free rest | The armoury, and more charms |
 | **Losing, and how hard it is** | **Whole:** the same fight again, paid for once, and Kindly. `how-she-tells-it` is in the order for a boss to read | A boss's second trick on the hardest telling |
 | **The ten powers**, **Bosses** (`docs/foes.md`) | **Ten hooks,** a road fight for each, the ninety slots, fates and threads, and the first release's four bosses | The other lead foes, as their stories are written. Queens, and the Herald against ten ([#87](https://github.com/luismlorenzana/uma-quest/issues/87)) |
-| **A road, from start to finish** | **One road a five** ([#86](https://github.com/luismlorenzana/uma-quest/issues/86)): the road, the town and the dungeon to the castle's gate, each fight paid once | The castle taken and the crowning ([#87](https://github.com/luismlorenzana/uma-quest/issues/87)) |
+| **A road, from start to finish** | **One road a five** ([#86](https://github.com/luismlorenzana/uma-quest/issues/86), [#87](https://github.com/luismlorenzana/uma-quest/issues/87)): the road, the town and the dungeon to the castle's gate, the siege, the crowning and its Law, each fight paid once | More roads |
 | **The road** | Three screens: groups in the way and out of it, how a fight opens, the talker, a chest, a bad idea, a campfire | |
 | **Towns and path actions** | One town of eight: five actions, both ways, the odds, Scandal, sashes, a shop, three cracks | More towns, for more roads |
 | **Dungeons** | Three floors and one trick, taught, twisted and used by the boss; Patch up, the kettle before the boss, and HP and SP that carry over | |
-| **Castles**, **Ten side by side** | | [#87](https://github.com/luismlorenzana/uma-quest/issues/87) |
+| **Castles** | **The siege** (`siege.ts`): five posts, waves shown before they land, the Crown's Focus, the cracks, and holding wins. The crowning and a castle's Law in the trip ([docs/siege.md](../../docs/siege.md)) | The castle defended later in the story, the party crown once a road, and a crowned castle's home |
+| **Ten side by side** | | Sister fives against a Herald, with slice 3's story |

@@ -2,8 +2,8 @@
 import { createRules, type Save } from '@luismlorenzana/uma-engine'
 import { describe, expect, test } from 'vitest'
 import {
-  actorOf, advise, cracksOf, fightOf, goldOf, prepare, rpg, STAND_INS, startTrip, step, tripOrder, tripRefusal, tripStep, tripWord, vitalsAfter,
-  type Fight, type RpgCommand, type RpgState, type Trip, type TripCommand, type TripFight,
+  actorOf, advise, adviseFocus, cracksOf, fightOf, goldOf, prepare, rpg, STAND_INS, startTrip, step, tripOrder, tripRefusal, tripStep, tripWord, vitalsAfter,
+  type Fight, type PostId, type RpgCommand, type RpgState, type Trip, type TripCommand, type TripFight,
 } from './index'
 
 const five = STAND_INS.map((s) => s.id), [warrior, spellblade, , summoner, healer] = five as [string, string, string, string, string]
@@ -56,6 +56,53 @@ describe('a whole road', () => {
     const t = walk(7)
     expect(walk(7)).toEqual(t)
     expect(JSON.parse(JSON.stringify(t))).toEqual(t)
+  })
+})
+
+describe('the castle', () => {
+  /** A careful defence, tried again until it holds. */
+  function defend(t: Trip): Trip {
+    t = go(t, { do: 'besiege' })
+    for (let rounds = 0; t.siege!.over !== 'held'; rounds++) {
+      if (rounds > 60) throw new Error('It never held')
+      if (t.siege!.over === 'lost') { t = go(t, { do: 'siege', command: { do: 'again' } }); continue }
+      for (const [post, n] of Object.entries(adviseFocus(t.siege!))) t = go(t, { do: 'siege', command: { do: 'focus', post: post as PostId, n: n ?? 0 } })
+      t = go(t, { do: 'siege', command: { do: 'hold' } })
+    }
+    return t
+  }
+  const atTheGate = (seed: number): Trip => {
+    let t = startTrip('party/1', five, seed)
+    t = go(win(t, 'toll'), { do: 'road', command: { do: 'open-chest' } }, { do: 'road', command: { do: 'pay' } }, { do: 'arrive' },
+      town({ do: 'try', who: 'clerk', her: spellblade, way: 'spellblade', how: 'properly' }), town({ do: 'try', who: 'porter', her: healer, way: 'healer', how: 'properly' }), { do: 'down' })
+    t = go(win(t, 'shift'), cellar({ do: 'go', floor: 2 }))
+    t = go(win(t, 'wade'), cellar({ do: 'go', floor: 3 }), cellar({ do: 'sit-down' }))
+    return go(win(t, 'eel'), { do: 'out' })
+  }
+  test('the siege brings every crack you opened, and holding it takes you to the seal-stone, where the five choose a Law', () => {
+    const gate = atTheGate(2)
+    expect(tripRefusal(gate, { do: 'to-the-stone' })).toBe('not-now')
+    const held = defend(gate)
+    expect(held.siege!.cracks).toEqual(['clause', 'below'])
+    const stone = go(held, { do: 'to-the-stone' })
+    expect([stone.beat, stone.defence]).toEqual(['crowning', 'held'])
+    expect(tripRefusal(stone, { do: 'crown', law: '' })).toBe('not-now')
+    expect(go(stone, { do: 'crown', law: 'law/3' })).toMatchObject({ beat: 'crowned', law: 'law/3' })
+  })
+  test('a lost defence can be tried again, or let go while the story goes on, and the crowning still comes', () => {
+    let t = go(atTheGate(4), { do: 'besiege' })
+    while (!t.siege!.over) t = go(t, { do: 'siege', command: { do: 'hold' } })
+    expect(t.siege!.over).toBe('lost')
+    expect(go(t, { do: 'siege', command: { do: 'again' } }).siege).toMatchObject({ round: 1, over: null, tries: 1 })
+    expect(go(t, { do: 'let-go' })).toMatchObject({ beat: 'crowning', defence: 'let-go' })
+  })
+  test('to the rest of the game the siege is one fight: told once, when it ends, and paid as a boss', () => {
+    const held = defend(atTheGate(2)), world = { random: () => () => 0.5, bond: () => undefined } as never
+    const state: RpgState = { ...rpg.start(world), trips: { 'party/1': held } }
+    const { state: after, events } = rpg.apply(state, { type: 'rpg/trip', road: 'party/1', command: { do: 'to-the-stone' } }, world)
+    expect(events).toEqual([{ type: 'battle/done', report: { encounter: 'siege/party/1', won: true, fought: five, barSpent: Object.fromEntries(five.map((id) => [id, 4])), moments: [] } }])
+    expect(after.won).toEqual(['siege/party/1'])
+    expect(rpg.apply(after, { type: 'rpg/trip', road: 'party/1', command: { do: 'crown', law: 'law/1' } }, world).events ?? []).toEqual([])
   })
 })
 

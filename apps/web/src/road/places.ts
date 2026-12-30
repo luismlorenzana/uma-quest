@@ -105,7 +105,7 @@ function town(): PlaceDesign {
       { id: 'hatch', x: 4, z: 10, faces: 'front' }, { id: 'porter', x: 5, z: 9, faces: 'left' },
       { id: 'inn', x: 6, z: 5, faces: 'front' }, { id: 'barkeep', x: 8, z: 5, faces: 'front' },
       { id: 'clerk', x: 11, z: 6, faces: 'front' }, { id: 'smith', x: 14, z: 5, faces: 'front' },
-      { id: 'well', x: 19, z: 9, faces: 'front' }, { id: 'mum', x: 23, z: 5, faces: 'front' },
+      { id: 'well', x: 19, z: 9, faces: 'front' }, { id: 'mum', x: 23, z: 5, faces: 'front' }, { id: 'law', x: 17, z: 6, faces: 'front' },
       { id: 'artist', x: 27, z: 6, faces: 'front' }, { id: 'washerwoman', x: 32, z: 5, faces: 'front' },
       { id: 'guard', x: 37, z: 8, faces: 'left' },
     ],
