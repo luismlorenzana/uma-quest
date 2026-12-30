@@ -78,33 +78,27 @@ const THINK: Readonly<Record<Foe['look'], (s: Fight, f: Foe) => Intent>> = {
     return her && s.round % 2 === 0 && openTo(her).length > 1 ? { move: 'clause', on: her.id } : swings(s, f)
   },
   'horde-herald': (s, f) => {
-    if (f.boss?.phase === 2 && !f.boss.tame && (f.raised || s.round % everyOf(f) === 0)) return hammers(s, f, BOSS.herald.hammer)
+    if (f.boss?.phase === 2 && !f.boss.tame && (f.raised || s.round % 3 === 0)) return hammers(s, f, BOSS.herald.hammer)
     if (busy(s, f)) return swings(s, f)
     const a = harmless(s, f), b = s.heroines.filter(up).length > 2 ? harmless(s, f, a?.id) : undefined
     return a ? { move: 'dare', target: a.id, ...(b && { other: b.id }) } : swings(s, f)
   },
 }
 /** A round's warning, and then everybody. */
-const hammers = (s: Fight, f: Foe, power: number, every = everyOf(f)): Intent => (f.raised ? { move: 'hammer', power } : s.round % every === 0 ? { move: 'raise' } : swings(s, f))
-/** How often a boss raises her big move: every third round, or every second once she's past half health on the hardest telling. */
-const everyOf = (f: Foe): number => (f.boss?.late ? 2 : 3)
+const hammers = (s: Fight, f: Foe, power: number): Intent => (f.raised ? { move: 'hammer', power } : s.round % 3 === 0 ? { move: 'raise' } : swings(s, f))
 /** A boss's second turn: a plain blow. */
 export const second = (s: Fight, f: Foe): Intent => swings(s, f, BOSS.second)
 /** What a power does by its hook. Before a hook's been taught (QR33), whoever would do one just swings instead. */
 const HOOK_MOVES: ReadonlySet<Intent['move']> = new Set(['dare', 'clause', 'offer', 'claim', 'carry', 'propose', 'wed', 'sing', 'trade', 'hide', 'faces'])
 /** The bosses whose question changes in its own way at half health. */
 const OWN_CHANGE: ReadonlySet<Foe['look']> = new Set(['toll', 'horde-lieutenant', 'covenant-lieutenant', 'horde-herald', 'brewer', 'champion'])
-/** Of those, the ones with nothing big to raise of their own. */
-const RAISES_LATE: ReadonlySet<Foe['look']> = new Set(['horde-lieutenant', 'covenant-lieutenant'])
 /** With a big move still rounds away, she only holds it. */
 export function think(s: Fight, f: Foe): Intent {
   if (f.raised > 1) return { move: 'hold', rounds: f.raised - 1 }
   // A castle defended: the ones with the ram mean every blow for the gate.
   if (f.rams && s.gate) return { move: 'ram', power: 1 }
   // Every other power's boss keeps her hook, and at half health raises something big every third round, unless a crack took it.
-  if (f.boss?.phase === 2 && !f.boss.tame && !OWN_CHANGE.has(f.look) && (f.raised || s.round % everyOf(f) === 0)) return hammers(s, f, BOSS.raised)
-  // How she tells it: a boss whose question changes its own way raises something big as well, past half health, every third round.
-  if (f.boss?.late && !f.boss.tame && RAISES_LATE.has(f.look) && (f.raised || s.round % 3 === 0)) return hammers(s, f, BOSS.raised, 3)
+  if (f.boss?.phase === 2 && !f.boss.tame && !OWN_CHANGE.has(f.look) && (f.raised || s.round % 3 === 0)) return hammers(s, f, BOSS.raised)
   const intent = THINK[f.look](s, f)
   return HOOK_MOVES.has(intent.move) && !hooksTaught(s.order.taught) ? swings(s, f) : intent
 }
