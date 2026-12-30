@@ -1,7 +1,7 @@
 // What's said in the town by the bridge (docs/road.md, "The town"): the game's own lines, until the pack's townsfolk take their
 // place (`town/<action>/<how>/<n>`). Three lines a try, at most: a set-up, the try, and how it went. `{her}` is whoever stepped
 // up, and everybody here's a grown woman who can say no, and sometimes does.
-import type { Action, CrackId, GoodId, PersonId, Prize, Way } from '@quest/rules/battle'
+import type { Action, Charm, CrackId, Forge, GoodId, PersonId, Prize, Way } from '@quest/rules/battle'
 import type { ByWay } from './words-road'
 
 export const DOES: Readonly<Record<Action, string>> = { challenge: 'Challenge', relieve: 'Relieve', read: 'Read', invite: 'Invite', tend: 'Tend' }
@@ -255,14 +255,31 @@ export const INN = {
   round: 'Stand everyone a round', wash: 'Do the washing-up',
   rounded: 'By the second verse you were everybody’s favourite again. Nobody remembers a thing. One of them remembers *some* of it.',
   washed: 'Five women, one sink. You broke eight plates and a record. The town’s decided you’re only *Gossip*.',
-  sashes: 'Two sashes behind the bar, left to settle a tab. Whoever wears one can do as its Way does.',
+  sashes: 'All five sashes behind the bar, left to settle tabs. Whoever wears one can do as its Way does.',
 } as const
 export const SHOP: Readonly<Record<GoodId, { name: string; does: string }>> = {
-  'wet-towel': { name: 'Wet Towel', does: 'One foe starts each fight Soaked' },
   'packed-lunch': { name: 'Packed Lunch', does: 'Feeds all five, once, between fights' },
-  garter: { name: 'Garter of Office', does: 'Whoever leads starts with one more Focus' },
 }
-export const SHOP_TITLE = { title: 'The smith’s other shelf', text: '“I make *everything*,” said the smith. “Don’t ask about the garter.”' } as const
+export const SHOP_TITLE = {
+  title: 'The smith’s other shelf', text: '“I make *everything*,” said the smith. “Don’t ask about the garter.”',
+  food: 'For the road', charms: 'Charms', armoury: 'The armoury',
+  charmsNote: 'The five keep them from road to road. Each of you wears two: see to it at a fire or the inn.',
+  armouryNote: 'Everybody’s. Raise the axes, and every axe-woman hits harder.',
+  raise: (price: number) => `Raise · ${price} gold`, buy: (price: number) => `Buy · ${price} gold`, best: 'As good as it gets', owned: (n: number) => (n ? `You have ${n}` : ''),
+} as const
+/** The smith's charms: small, odd, and they change how she plays. */
+export const CHARM_WORDS: Readonly<Record<Charm, { name: string; does: string }>> = {
+  'wet-towel': { name: 'Wet Towel', does: 'The first foe starts Soaked' },
+  garter: { name: 'Garter of Office', does: 'She starts with one more Focus' },
+  'lucky-spoon': { name: 'Somebody’s Lucky Spoon', does: 'Her first hit is a critical one' },
+  'odd-socks': { name: 'Odd Socks', does: 'She’s first in the first round' },
+  'love-letter': { name: 'A Love Letter', does: 'The first foe to aim at her reads it, and is Flustered' },
+  'spare-plaster': { name: 'A Spare Plaster', does: 'The first time she’d kneel, she doesn’t' },
+}
+/** The armoury's kinds, as the smith calls them. */
+export const FORGE_WORDS: Readonly<Record<Forge, string>> = {
+  sword: 'Swords', axe: 'Axes', lance: 'Lances', bow: 'Bows', fist: 'Gauntlets', fire: 'Fire wands', ice: 'Ice wands', lightning: 'Storm rods', light: 'Lanterns', dark: 'Shadow glass', armour: 'Armour',
+}
 
 /** Said as you come into town. */
 export const ARRIVING_TOWN: ByWay = { warrior: 'That’s a big bridge. That’s a *small* town. I bet they talk about the bridge a lot.', spellblade: 'Eight people, two exits, one cellar. What? I’m *only* looking.', mage: 'They’re all looking at us. I’d like to go back to the fire.', summoner: 'It’s so *pretty!* Hello, everybody! …They’re shy.', healer: 'Somebody look at that porter’s back. No? Nobody? *Fine.*' }

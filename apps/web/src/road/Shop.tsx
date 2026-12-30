@@ -1,0 +1,37 @@
+// The smith's shop (docs/rpg/definition.md, "Growing, spending and resting"; docs/road.md, "The town"): food for the road, which
+// the town keeps, and charms and the armoury's grades, which the save keeps from road to road. All of it for the town's gold.
+import {
+  ARMOURY, CHARM_IDS, CHARMS, GOODS, gradeOf, gradePrice, GRADES, priceOf, smithPrice,
+  type Charm, type Forge, type GoodId, type RpgState, type Town,
+} from '@quest/rules/battle'
+import { Paper } from './Panels'
+import { CHARM_WORDS, FORGE_WORDS, SHOP, SHOP_TITLE } from './words-town'
+
+export function Shop({ town, rpg, onBuy, onCharm, onForge, onClose }: {
+  town: Town; rpg: RpgState; onBuy: (good: GoodId) => void; onCharm: (charm: Charm) => void; onForge: (kind: Forge) => void; onClose: () => void
+}) {
+  return (
+    <Paper title={SHOP_TITLE.title} text={SHOP_TITLE.text} onClose={onClose}>
+      <p className="qr-crown">{town.gold} gold</p>
+      <p className="qr-shelf">{SHOP_TITLE.food}</p>
+      <ul className="qr-lessons">{(Object.keys(GOODS) as GoodId[]).map((good) => (
+        <li key={good}><span><b>{SHOP[good].name}</b> {SHOP[good].does}</span>
+          <button type="button" className="ue-button" disabled={town.bag.includes(good) || town.gold < priceOf(town, good)} onClick={() => onBuy(good)}>{SHOP_TITLE.buy(priceOf(town, good))}</button></li>
+      ))}</ul>
+      <p className="qr-shelf">{SHOP_TITLE.charms}</p>
+      <p className="qr-note">{SHOP_TITLE.charmsNote}</p>
+      <ul className="qr-lessons">{CHARM_IDS.map((c) => {
+        const price = smithPrice(town, CHARMS[c].price), owned = SHOP_TITLE.owned(rpg.owned?.[c] ?? 0)
+        return <li key={c}><span><b>{CHARM_WORDS[c].name}</b> {CHARM_WORDS[c].does}{owned && <i> · {owned}</i>}</span>
+          <button type="button" className="ue-button" disabled={town.gold < price} onClick={() => onCharm(c)}>{SHOP_TITLE.buy(price)}</button></li>
+      })}</ul>
+      <p className="qr-shelf">{SHOP_TITLE.armoury}</p>
+      <p className="qr-note">{SHOP_TITLE.armouryNote}</p>
+      <ul className="qr-lessons">{ARMOURY.map((k) => {
+        const grade = gradeOf(rpg.armoury, k), price = smithPrice(town, gradePrice(grade + 1))
+        return <li key={k}><span><b>{FORGE_WORDS[k]}</b> grade {grade}</span>
+          {grade >= GRADES ? <i>{SHOP_TITLE.best}</i> : <button type="button" className="ue-button" disabled={town.gold < price} onClick={() => onForge(k)}>{SHOP_TITLE.raise(price)}</button>}</li>
+      })}</ul>
+    </Paper>
+  )
+}

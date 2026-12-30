@@ -104,8 +104,8 @@ hatch. Everything in it is the definition's "The first town, as built", unchange
 | **Somebody worth meeting** | Has a mark. Touch her and her paper says what she's like, with a clue to her type, and who in your five could try for what she holds, each properly (what it costs) or cheekily (the odds, or **?%** until you know her type) |
 | **A try** | Three lines at most, a tap each: the set-up, the try, and how it went. What it won comes on a ticket |
 | **Scandal** | One a cheeky try that fails, three at most. At three nobody falls for anything until you stand the tavern a round (20 gold), or do the washing-up, which takes it down to two for nothing |
-| **The inn** | The round and the washing-up, the two sashes behind the bar (one woman each, never her own Way), the tavern table (the cracks you've opened, and what you've heard of the rest), and lessons and Habits |
-| **The smith** | Her shop: the Wet Towel, the Packed Lunch and the Garter of Office |
+| **The inn** | The round and the washing-up, all five sashes behind the bar (one woman each, never her own Way), the tavern table (the cracks you've opened, and what you've heard of the rest), and lessons and Habits |
+| **The smith** | Her shop: the Packed Lunch for the road; the charms, which the five keep from road to road; and the armoury's grades, which are everybody's (the definition's "Growing, spending and resting"). All for the town's gold, and half price once you've struck a bargain with her |
 | **The hatch** | Wants the porter's key. A fair bout with whoever steps up, or the Healer seeing to her back |
 
 **The cracks.** Three people hold one each. Opening them is the point of the town, and each changes the siege:
@@ -159,7 +159,8 @@ Every won fight pays once ([the definition's "Growing, spending and resting"](rp
 skill points to whoever fought it, and half to the rest of the five, and points toward the Crown's next level, which is everybody's.
 A first road pays each of its five 230 skill points and the Crown one level. A road pitched above the Crown's level teaches it more,
 so a late five walked first catches it up. At the campfire, the kettle and the inn, **Lessons and Habits** shows each of the five:
-her skill points, her Way's eight skills at their prices (10 to 300, in any order), and the Habits she's earned, three worn at most.
+her skill points, her Way's eight skills at their prices (10 to 300, in any order), the Habits she's earned (three worn at most),
+and the five's charms (two each).
 What she learns is in her next fight, and the save keeps all of it. The HUD shows the Crown's level.
 
 ## Vow, and what a road costs

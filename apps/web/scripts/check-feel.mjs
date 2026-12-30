@@ -49,6 +49,9 @@ const walk = async (page) => {
   await page.go('/'); await page.go('/rpg/road?dev=1&jump=fire'); await page.until('.qr [data-place="road-3"][data-ready]')
   await page.eval(`document.querySelector('[aria-label="Talk to The campfire"]').click()`); await page.until('.qr-paper'); await page.look('the campfire')
   await page.tap('Lessons and Habits'); await page.until('.qr-lessons'); await page.look('lessons and habits')
+  // The smith's shop: food for the road, the five's charms, and the armoury that's everybody's.
+  await page.go('/'); await page.go('/rpg/road?dev=1&jump=town'); await page.until('.qr [data-place="town"][data-ready]')
+  await page.eval(`document.querySelector('[aria-label="Talk to The smith"]').click()`); await page.until('.qr-shop'); await page.tap('Her shop'); await page.until('.qr-shelf'); await page.look('the smith’s shop')
   // The castle taken (docs/siege.md): straight to the gate, where somebody holds the drawbridge, and her fight.
   await page.go('/'); await page.go('/rpg/road?dev=1&jump=gate'); await page.until('.qr [data-place="gate"][data-ready]')
   await page.eval(`document.querySelector('[aria-label="Talk to The castle’s gate"]').click()`); await page.until('.qr-paper'); await page.look('the castle’s gate, barred')

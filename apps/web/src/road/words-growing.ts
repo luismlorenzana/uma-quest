@@ -10,4 +10,6 @@ export const GROWING = {
   last: 'Last of all',
   learn: (price: number) => `Learn · ${price}`,
   habits: (worn: number, most: number) => `Habits · ${worn} of ${most} worn`,
+  charms: (worn: number, most: number) => `Charms · ${worn} of ${most} worn`,
+  noCharms: 'No charms yet. The smith in town sells them.',
 } as const
