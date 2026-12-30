@@ -36,14 +36,16 @@ function walk(kingdom: Kingdom, seed: number): Trip {
   t = go(t, town({ do: 'try', who: 'porter', her: by('healer'), way: 'healer', how: 'properly' }), { do: 'down' }, cellar({ do: 'turn-tap' }))
   t = go(win(t, 'shift'), cellar({ do: 'patch-up' }), cellar({ do: 'go', floor: 2 }))
   t = go(win(t, 'wade'), cellar({ do: 'go', floor: 3 }), cellar({ do: 'sit-down' }))
-  t = go(win(t, 'eel'), { do: 'out' }, { do: 'besiege' })
+  // The bridge at the gate, with the cracks changing her, before the siege.
+  t = go(win(go(win(t, 'eel'), { do: 'out' }), 'bridge'), { do: 'besiege' })
   for (let rounds = 0; t.siege!.over !== 'held'; rounds++) {
     if (rounds > 60) throw new Error(`${kingdom}: the siege never held`)
     if (t.siege!.over === 'lost') { t = go(t, { do: 'siege', command: { do: 'again' } }); continue }
     for (const [post, n] of Object.entries(adviseFocus(t.siege!))) t = go(t, { do: 'siege', command: { do: 'focus', post: post as PostId, n: n ?? 0 } })
     t = go(t, { do: 'siege', command: { do: 'hold' } })
   }
-  return go(t, { do: 'to-the-stone' }, { do: 'crown', law: 'law/1' })
+  // Then the throne room and the five's Lieutenant, and the seal-stone.
+  return go(win(go(t, { do: 'to-the-throne' }), 'lieutenant'), { do: 'to-the-stone' }, { do: 'crown', law: 'law/1' })
 }
 
 describe('a road for each kingdom', () => {

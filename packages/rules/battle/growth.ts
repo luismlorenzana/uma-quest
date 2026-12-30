@@ -19,9 +19,10 @@ export const HINT_AFTER = 2
 /** What a won fight pays, by its weight. Skill points go to whoever fought it, and half to the rest of the five, at camp. A road pays
  * about 230 to each of its five: five skills by the end of her first road, and her last one by the fourth. The Crown gets points
  * toward its next level, as many as the fight cost in Vow. */
-export const PAY = { points: { fight: 20, hard: 40, boss: 80 }, crown: VOW_COST } as const satisfies Record<string, Record<keyof typeof VOW_COST, number>>
-/** Points to each of the Crown's levels. */
-export const PER_LEVEL = 10
+export const PAY = { points: { fight: 20, hard: 30, boss: 40 }, crown: VOW_COST } as const satisfies Record<string, Record<keyof typeof VOW_COST, number>>
+/** Points to each of the Crown's levels: what a first road costs in Vow (four fights, the dungeon's boss, the bridge, the siege and the
+ * Lieutenant), so it's one level. */
+export const PER_LEVEL = 18
 /** A road's rank: the level it's pitched at, by its five's wave. Ten fives a wave, a wave every twelve levels. */
 export function rankOf(road: string): number {
   const n = Number(/party\/(\d+)$/.exec(road)?.[1])

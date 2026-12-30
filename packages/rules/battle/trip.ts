@@ -2,20 +2,25 @@
 // bridge, the dungeon under it, the castle's gate and its siege, and the crowning at its seal-stone. It keeps its own time:
 // nothing here knows what day it is. Every fight on it is paid once in Vow, as any fight is, and trying again is free. Pure: a
 // command it won't take returns the same.
-import { cellarOrder, cellarRefusal, cellarStep, downAgain, startCellar, CELLAR_FIGHTS, type Below, type CellarCommand, type CellarFight } from './cellar'
+import { cellarOrder, cellarRefusal, cellarStep, downAgain, outfit, startCellar, CELLAR_FIGHTS, type Below, type CellarCommand, type CellarFight } from './cellar'
 import type { HeroineId } from './contracts'
 import type { Opening } from './encounters'
 import type { Sheet } from './kinds'
 import { roadClear, roadOrder, roadRefusal, roadStep, startRoad, ROAD_FIGHTS, type Road, type RoadCommand, type RoadFight } from './road'
 import { siegeRefusal, siegeStep, startSiege, type Siege, type SiegeCommand } from './siege'
-import { partOf, type Kingdom, type Part } from './roads'
+import { partOf, ROADS, type Kingdom, type Part } from './roads'
+import { slotOf, SLOTS } from './powers'
 import { boutOrder, cracksIn, startTown, townRefusal, townStep, CRACKS, type CrackId, type TownCommand } from './town'
 import type { QuestOrder, Vitals } from './types'
 
-/** Where the five are on it. After the gate, the siege; after the siege, the seal-stone; and then the castle's crowned. */
-export const BEATS = ['road', 'town', 'dungeon', 'gate', 'siege', 'crowning', 'crowned'] as const
+/** Where the five are on it. At the gate, the drawbridge's boss; then the siege; then the throne room and its Lieutenant; then
+ * the seal-stone, and the castle's crowned. */
+export const BEATS = ['road', 'town', 'dungeon', 'gate', 'siege', 'throne', 'crowning', 'crowned'] as const
 export type Beat = typeof BEATS[number]
-export type TripFight = RoadFight | 'bout' | CellarFight
+/** The castle's two bosses (docs/siege.md, "The castle taken"): the bridge at its gate, and the five's Lieutenant on its throne. */
+export const CASTLE_FIGHTS = ['bridge', 'lieutenant'] as const
+export type CastleFight = typeof CASTLE_FIGHTS[number]
+export type TripFight = RoadFight | 'bout' | CellarFight | CastleFight
 /** Every crack a castle can have so far: the town's three, and the dungeon's way in from below, which every road has. */
 export const ALL_CRACKS = [...CRACKS, 'below'] as const
 export type Crack = CrackId | 'below'
@@ -31,6 +36,10 @@ export interface Trip {
   below: Below | null
   /** Who stepped up for the porter's bout, while it's on. */
   bout: HeroineId | null
+  /** The five's own named foe, by her slot (the pack's party `foe`): the Lieutenant on the castle's throne. */
+  foe?: string
+  /** The castle's two bosses: which are beaten, and how often each has been lost. */
+  castle?: { won: readonly CastleFight[]; losses: Partial<Record<CastleFight, number>> }
   /** The siege, once it's begun (docs/siege.md). */
   siege?: Siege | null
   /** How the castle's defence went: held, or lost and let go while the story went on. */
@@ -54,23 +63,26 @@ export type TripCommand =
   | { do: 'step-up'; her: HeroineId | null }
   | { do: 'won'; fight: TripFight; vitals?: Record<HeroineId, Vitals> }
   | { do: 'lost'; fight: TripFight }
-  /** At the gate: the siege begins, with every crack you opened. */
+  /** At the gate, once the drawbridge's boss is beaten: the siege begins, with every crack you opened. */
   | { do: 'besiege' }
   | { do: 'siege'; command: SiegeCommand }
-  /** Held: up to the seal-stone. */
-  | { do: 'to-the-stone' }
-  /** Lost, and let go: the story goes on, and so does the crowning. */
+  /** Held: into the throne room, where the Lieutenant is. */
+  | { do: 'to-the-throne' }
+  /** Lost, and let go: the story goes on, into the throne room all the same. */
   | { do: 'let-go' }
+  /** The Lieutenant beaten: up to the seal-stone. */
+  | { do: 'to-the-stone' }
   /** At the seal-stone: the five have given their word and been sworn, and chosen a Law. */
   | { do: 'crown'; law: string }
 
 export const isRoadFight = (f: string): f is RoadFight => (ROAD_FIGHTS as readonly string[]).includes(f)
 export const isCellarFight = (f: string): f is CellarFight => (CELLAR_FIGHTS as readonly string[]).includes(f)
-export const isTripFight = (f: string): f is TripFight => isRoadFight(f) || isCellarFight(f) || f === 'bout'
+export const isCastleFight = (f: string): f is CastleFight => (CASTLE_FIGHTS as readonly string[]).includes(f)
+export const isTripFight = (f: string): f is TripFight => isRoadFight(f) || isCellarFight(f) || isCastleFight(f) || f === 'bout'
 
-/** A five sets out on its own kingdom's road. */
-export function startTrip(id: string, party: readonly HeroineId[], seed: number, sheets: readonly Sheet[] = [], kingdom: Kingdom = 'aldenmark'): Trip {
-  return { id, beat: 'road', road: startRoad(party, seed, sheets.filter((s) => party.includes(s.id)), kingdom), below: null, bout: null }
+/** A five sets out on its own kingdom's road, with its own named foe waiting on the castle's throne. */
+export function startTrip(id: string, party: readonly HeroineId[], seed: number, sheets: readonly Sheet[] = [], kingdom: Kingdom = 'aldenmark', foe?: string): Trip {
+  return { id, beat: 'road', road: startRoad(party, seed, sheets.filter((s) => party.includes(s.id)), kingdom), below: null, bout: null, ...(foe && { foe }) }
 }
 /** Whose road it is. */
 export const kingdomOfTrip = (trip: Pick<Trip, 'road'>): Kingdom => trip.road.kingdom ?? 'aldenmark'
@@ -99,12 +111,14 @@ export function tripRefusal(trip: Trip, c: TripCommand): TripWhy | null {
     case 'won': case 'lost': {
       if (isRoadFight(c.fight)) return beat === 'road' && !roadRefusal(trip.road, { do: c.do, fight: c.fight }) ? null : 'not-now'
       if (c.fight === 'bout') return beat === 'town' && trip.bout ? null : 'not-now'
+      if (isCastleFight(c.fight)) return beat === CASTLE_BEAT[c.fight] && !beaten(trip, c.fight) ? null : 'not-now'
       return beat === 'dungeon' && !cellarRefusal(below!, c.do === 'won' ? { do: 'won', fight: c.fight, vitals: c.vitals ?? {} } : { do: 'lost', fight: c.fight }) ? null : 'not-now'
     }
-    case 'besiege': return beat === 'gate' ? null : 'not-now'
+    case 'besiege': return beat !== 'gate' ? 'not-now' : beaten(trip, 'bridge') ? null : 'in-the-way'
     case 'siege': return beat !== 'siege' || !trip.siege ? 'not-now' : siegeRefusal(trip.siege, c.command) ? 'refused' : null
-    case 'to-the-stone': return beat === 'siege' && trip.siege?.over === 'held' ? null : 'not-now'
+    case 'to-the-throne': return beat === 'siege' && trip.siege?.over === 'held' ? null : 'not-now'
     case 'let-go': return beat === 'siege' && trip.siege?.over === 'lost' ? null : 'not-now'
+    case 'to-the-stone': return beat !== 'throne' ? 'not-now' : beaten(trip, 'lieutenant') ? null : 'in-the-way'
     case 'crown': return beat === 'crowning' && c.law ? null : 'not-now'
   }
 }
@@ -125,12 +139,17 @@ export function tripStep(trip: Trip, c: TripCommand): Trip {
     case 'won': case 'lost': {
       if (isRoadFight(c.fight)) return { ...trip, road: roadStep(road, { do: c.do, fight: c.fight }) }
       if (c.fight === 'bout') return { ...trip, bout: null, below: { ...below!, town: townStep(below!.town, { do: 'bout', her: trip.bout!, won: c.do === 'won' }) } }
+      if (isCastleFight(c.fight)) {
+        const castle = trip.castle ?? { won: [], losses: {} }, f = c.fight
+        return { ...trip, castle: c.do === 'won' ? { ...castle, won: [...castle.won, f] } : { ...castle, losses: { ...castle.losses, [f]: (castle.losses[f] ?? 0) + 1 } } }
+      }
       return { ...trip, below: cellarStep(below!, c.do === 'won' ? { do: 'won', fight: c.fight, vitals: c.vitals ?? {} } : { do: 'lost', fight: c.fight }) }
     }
     case 'besiege': return { ...trip, beat: 'siege', siege: trip.siege ?? startSiege(road.party, road.seed + 86028121, partsOf(trip), { ...(road.sheets && { sheets: road.sheets }), guests: below?.town.guest ? 1 : 0 }) }
     case 'siege': return { ...trip, siege: siegeStep(trip.siege!, c.command) }
-    case 'to-the-stone': return { ...trip, beat: 'crowning', defence: 'held' }
-    case 'let-go': return { ...trip, beat: 'crowning', defence: 'let-go' }
+    case 'to-the-throne': return { ...trip, beat: 'throne', defence: 'held' }
+    case 'let-go': return { ...trip, beat: 'throne', defence: 'let-go' }
+    case 'to-the-stone': return { ...trip, beat: 'crowning' }
     case 'crown': return { ...trip, beat: 'crowned', law: c.law }
   }
 }
@@ -142,10 +161,39 @@ function startCellarless(trip: Trip): Below {
   return startCellar(startTown({ seed: road.seed, kingdom: kingdomOfTrip(trip), leader: road.party[0]!, party: road.party, gold: road.gold, pie: road.pie, sheets: road.sheets }))
 }
 
+/** Where each of the castle's bosses is fought. */
+const CASTLE_BEAT: Readonly<Record<CastleFight, Beat>> = { bridge: 'gate', lieutenant: 'throne' }
+export const beaten = (trip: Pick<Trip, 'castle'>, f: CastleFight): boolean => !!trip.castle?.won.includes(f)
+/** The five's Lieutenant, by her slot: the pack's, or one of its kingdom's powers', dealt by the five's number. Odd fives get the
+ * outer power's, even ones the inner's, so the first two are the Horde's first and the Covenant's first. */
+export function lieutenantOf(trip: Pick<Trip, 'id' | 'foe' | 'road'>): string {
+  if (trip.foe && slotOf(trip.foe)?.rank === 'lieutenant') return trip.foe
+  const n = Math.max(1, Number(/party\/(\d+)$/.exec(trip.id)?.[1]) || 1), road = ROADS[kingdomOfTrip(trip)]
+  const power = n % 2 ? road.outer : road.inner, nth = ((Math.ceil(n / 2) - 1) % 5) + 1
+  return SLOTS.find((s) => s.rank === 'lieutenant' && s.power === power && s.n === nth)!.id
+}
+/** What the cracks you opened do to the castle's bosses: the gate's takes away her big move, the yard's has everybody with her
+ * start Broken, and the throne's gives away her weaknesses (and sends a guard off for a drink). */
+export function castleOrder(trip: Trip, fight: CastleFight, opening: Opening): QuestOrder {
+  const { road, below } = trip, parts = partsOf(trip), kingdom = kingdomOfTrip(trip)
+  const id = fight === 'bridge' ? (kingdom === 'aldenmark' ? 'boss.bridge' : `boss.bridge.${kingdom}`) : `boss.${lieutenantOf(trip)}`
+  const tags = [
+    ...(opening === 'face' ? [] : [opening]),
+    ...(fight === 'bridge' && parts.includes('gate') ? ['unarmed'] : []), ...(fight === 'bridge' && parts.includes('yard') ? ['late'] : []),
+    ...(parts.includes('throne') ? ['known', ...(fight === 'lieutenant' ? ['owed'] : [])] : []),
+  ]
+  return {
+    party: [...road.party], bonds: [], ...(below && outfit(below.town)), ...(road.sheets?.length && { sheets: road.sheets }), encounter: [id, ...tags].join('+'),
+    seed: (road.seed + CASTLE_SEEDS[fight] + (trip.castle?.losses[fight] ?? 0) * 104729) | 0,
+  }
+}
+const CASTLE_SEEDS: Readonly<Record<CastleFight, number>> = { bridge: 86028157, lieutenant: 98473921 }
+
 /** The fight on this road, as the rules play it: who's in it, what they brought, and how it opened. */
 export function tripOrder(trip: Trip, fight: TripFight, opening: Opening): QuestOrder | null {
   if (isRoadFight(fight)) return trip.beat === 'road' ? roadOrder(trip.road, fight, opening) : null
   if (fight === 'bout') return trip.beat === 'town' && trip.bout ? boutOrder(trip.below!.town, trip.bout) : null
+  if (isCastleFight(fight)) return trip.beat === CASTLE_BEAT[fight] && !beaten(trip, fight) ? castleOrder(trip, fight, opening) : null
   return trip.beat === 'dungeon' ? cellarOrder(trip.below!, fight, opening) : null
 }
 /** What a fight on this road is called in the save, the story and the record: one name for each, so it's paid once. */

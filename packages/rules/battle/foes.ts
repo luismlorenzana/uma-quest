@@ -37,7 +37,8 @@ const THINK: Readonly<Record<Foe['look'], (s: Fight, f: Foe) => Intent>> = {
     if (f.raised) return { move: 'barrel', target: s.heroines.find((h) => h.id === f.aim && up(h))?.id ?? pick(s, f).id, power: ROAD.five.sergeant.barrel }
     return s.round % 3 === 1 ? { move: 'heave', target: pick(s, f).id } : { move: 'swing', target: pick(s, f).id, power: 1 }
   },
-  brewer: (s, f) => (f.raised ? { move: 'eel', power: CELLAR.eel.power } : s.round % 3 === 1 ? { move: 'fish' } : { move: 'swing', target: pick(s, f).id, power: 1 }),
+  // The dungeon's boss: at half her health she goes fishing every other round.
+  brewer: (s, f) => (f.raised ? { move: 'eel', power: CELLAR.eel.power } : s.round % (f.boss?.phase === 2 ? 2 : 3) === 1 ? { move: 'fish' } : { move: 'swing', target: pick(s, f).id, power: 1 }),
   champion: (s, f) => (f.raised ? { move: 'hammer', power: YARD.champion.hammer } : s.round % 3 === 2 ? { move: 'raise' } : swings(s, f)),
 
   // --- the ten powers ---
@@ -65,7 +66,7 @@ const THINK: Readonly<Record<Foe['look'], (s: Fight, f: Foe) => Intent>> = {
   singer: (s, f) => (s.song ? swings(s, f, 0.8) : { move: 'sing', song: Math.floor(s.round / HOOK.song) % 2 ? 'nothing-heals' : 'slow-first' }),
 
   // --- the first release's bosses: what each does first. `second` has the rest of her round. ---
-  toll: (s, f) => (f.boss?.phase === 2 ? hammers(s, f, BOSS.bridge.hammer) : s.round % 3 === 1 && !busy(s, f) ? { move: 'dare', target: pick(s, f).id } : swings(s, f)),
+  toll: (s, f) => (f.boss?.phase === 2 && !f.boss.tame ? hammers(s, f, BOSS.bridge.hammer) : s.round % 3 === 1 && !busy(s, f) ? { move: 'dare', target: pick(s, f).id } : swings(s, f)),
   'horde-lieutenant': (s, f) => {
     if (busy(s, f)) return swings(s, f)
     const a = harmless(s, f), b = f.boss?.phase === 2 && s.heroines.filter(up).length > 2 ? harmless(s, f, a?.id) : undefined
@@ -77,7 +78,7 @@ const THINK: Readonly<Record<Foe['look'], (s: Fight, f: Foe) => Intent>> = {
     return her && s.round % 2 === 0 && openTo(her).length > 1 ? { move: 'clause', on: her.id } : swings(s, f)
   },
   'horde-herald': (s, f) => {
-    if (f.boss?.phase === 2 && (f.raised || s.round % 3 === 0)) return hammers(s, f, BOSS.herald.hammer)
+    if (f.boss?.phase === 2 && !f.boss.tame && (f.raised || s.round % 3 === 0)) return hammers(s, f, BOSS.herald.hammer)
     if (busy(s, f)) return swings(s, f)
     const a = harmless(s, f), b = s.heroines.filter(up).length > 2 ? harmless(s, f, a?.id) : undefined
     return a ? { move: 'dare', target: a.id, ...(b && { other: b.id }) } : swings(s, f)
@@ -89,9 +90,13 @@ const hammers = (s: Fight, f: Foe, power: number): Intent => (f.raised ? { move:
 export const second = (s: Fight, f: Foe): Intent => swings(s, f, BOSS.second)
 /** What a power does by its hook. Before a hook's been taught (QR33), whoever would do one just swings instead. */
 const HOOK_MOVES: ReadonlySet<Intent['move']> = new Set(['dare', 'clause', 'offer', 'claim', 'carry', 'propose', 'wed', 'sing', 'trade', 'hide', 'faces'])
+/** The bosses whose question changes in its own way at half health. */
+const OWN_CHANGE: ReadonlySet<Foe['look']> = new Set(['toll', 'horde-lieutenant', 'covenant-lieutenant', 'horde-herald', 'brewer', 'champion'])
 /** With a big move still rounds away, she only holds it. */
 export function think(s: Fight, f: Foe): Intent {
   if (f.raised > 1) return { move: 'hold', rounds: f.raised - 1 }
+  // Every other power's boss keeps her hook, and at half health raises something big every third round, unless a crack took it.
+  if (f.boss?.phase === 2 && !f.boss.tame && !OWN_CHANGE.has(f.look) && (f.raised || s.round % 3 === 0)) return hammers(s, f, BOSS.raised)
   const intent = THINK[f.look](s, f)
   return HOOK_MOVES.has(intent.move) && !hooksTaught(s.order.taught) ? swings(s, f) : intent
 }
