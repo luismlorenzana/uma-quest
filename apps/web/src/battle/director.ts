@@ -104,6 +104,8 @@ export class Director {
   private readonly lesson1: boolean
   /** The Dimmed: the storyteller stops (docs/foes.md, "The Dimmed"). */
   private readonly hushed: boolean
+  /** The allies who've had their say. */
+  private readonly allied = new Set<string>()
   private key = 0
   /** Whoever isn't at home: she's gone over to the other side. */
   private out: string | null = null
@@ -315,6 +317,10 @@ export class Director {
       case 'ally': {
         const had = this.shown.fight.foes.find((f) => f.id === e.id)?.shield ?? 0
         sounds.play('effect/crown.ring'); this.follow(e, after)
+        // Her own line, the first time she helps, if the story's written one.
+        const line = this.hushed || this.allied.has(e.slot) ? undefined : this.o.lines.foe({ slot: e.slot }, 'ally')
+        this.allied.add(e.slot)
+        if (line) this.set({ line })
         if (e.shield < had) stage.chips(e.id)
         this.pop(e.id, `Ally ${e.amount}`, 'plain'); await stage.wait(300)
         return 1
