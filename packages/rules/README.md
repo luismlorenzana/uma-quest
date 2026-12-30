@@ -51,7 +51,7 @@ import { prepare, step, result } from '@quest/rules/battle'
 | **The first ten minutes** | The three lessons, with moves refused until they're taught, and each kingdom's first foe | |
 | **The battle, moment by moment** | **Whole:** the order, shields and Breaks, Focus, the Crown's light, buffs, six statuses, guarding, and which moment the narrator tells | |
 | **The five Ways, sashes and Habits** | **Whole:** forty skills, fifteen Habits, five sashes | |
-| **Big moves** | **Whole:** the Flourish, the Crowned Strike and the party crown | Counting it once a road, with the crowning ([#87](https://github.com/luismlorenzana/uma-quest/issues/87)) |
+| **Big moves** | **Whole:** the Flourish, the Crowned Strike, and the party crown, which comes with the crowning and counts once a road | |
 | **Two hundred women, one sheet each** | **Whole:** Way, arm, art, Gift, Manner and build, read from the pack or dealt | Their real sheets, from the story |
 | **Bonds in battle** | **Whole:** the four perks as the shared contract lights them, what a fight costs, and the moments it reports | |
 | **Growing, spending and resting** | One level that fights raise, faster on a road ahead of it; skill points paid once a fight; skills learned at their prices and Habits worn, all in the save; **the armoury** (ten kinds of hit and armour, grades 1 to 10) and **six charms**, two worn each, bought from any road's smith and kept in the save; the road's gold, food and free rest | |

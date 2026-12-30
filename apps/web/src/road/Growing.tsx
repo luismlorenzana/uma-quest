@@ -3,22 +3,23 @@
 // five's charms (two each).
 import { useState } from 'react'
 import {
-  CHARM_IDS, CHARMS_WORN, FIRST_SKILLS, HABITS, lessonPrice, PER_LEVEL, sheetOf, SKILLS, skillsOf, wearable, WORN,
+  CHARM_IDS, CHARMS_WORN, FIRST_SKILLS, HABITS, lessonPrice, PER_LEVEL, sheetOf, SKILLS, skillsOf, teacherPrice, wearable, WORN,
   type Charm, type HabitId, type HeroineId, type RpgState, type Sheet, type SkillId, type Way,
 } from '@quest/rules/battle'
 import { Paper } from './Panels'
 import { GROWING } from './words-growing'
 import { CHARM_WORDS } from './words-town'
+import { HOME_WORDS } from './words-siege'
 
-export function Growing({ party, sheets, rpg, name, onLearn, onWear, onCharms, onClose }: {
-  party: readonly HeroineId[]; sheets?: readonly Sheet[]; rpg: RpgState; name: (id: HeroineId) => string
+export function Growing({ party, sheets, rpg, name, teacher, onLearn, onWear, onCharms, onClose }: {
+  party: readonly HeroineId[]; sheets?: readonly Sheet[]; rpg: RpgState; name: (id: HeroineId) => string; /** At a crowned castle's home: its teacher teaches for less. */ teacher?: boolean
   onLearn: (her: HeroineId, way: Way, skill: SkillId) => void; onWear: (her: HeroineId, way: Way, habits: readonly HabitId[]) => void
   onCharms: (her: HeroineId, charms: readonly Charm[]) => void; onClose: () => void
 }) {
   const [her, setHer] = useState<HeroineId>(party[0]!)
   const way = sheetOf(her, sheets).way, learned = rpg.learned?.[her] ?? [], points = rpg.points?.[her] ?? 0, wearing = rpg.habits?.[her] ?? [], charms = rpg.charms?.[her] ?? []
   return (
-    <Paper title={GROWING.title} text={GROWING.text} onClose={onClose}>
+    <Paper title={teacher ? HOME_WORDS.teacher : GROWING.title} text={teacher ? HOME_WORDS.teacherNote : GROWING.text} onClose={onClose}>
       <p className="qr-crown">{GROWING.crown(rpg.level, rpg.toward ?? 0, PER_LEVEL)}</p>
       <div className="qr-five" role="tablist" aria-label="The five">
         {party.map((id) => <button key={id} type="button" role="tab" className="ue-button" aria-selected={id === her} aria-pressed={id === her} onClick={() => setHer(id)}>{name(id)}</button>)}
@@ -26,7 +27,7 @@ export function Growing({ party, sheets, rpg, name, onLearn, onWear, onCharms, o
       <p className="qr-note"><b>{name(her)}</b> · <span className="qr-way">{way}</span> · {GROWING.points(points)}</p>
       <ul className="qr-lessons" aria-label={`${name(her)}’s skills`}>
         {skillsOf(way).map((k) => {
-          const known = FIRST_SKILLS[way].includes(k) || learned.includes(k), price = lessonPrice(k, way, learned)
+          const known = FIRST_SKILLS[way].includes(k) || learned.includes(k), full = lessonPrice(k, way, learned), price = full !== null && teacher ? teacherPrice(full) : full
           return (
             <li key={k} data-known={known || undefined}>
               <span><b>{SKILLS[k].name}</b> {SKILLS[k].text}</span>

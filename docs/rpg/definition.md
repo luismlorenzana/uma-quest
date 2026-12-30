@@ -827,6 +827,9 @@ something open. The owner can change any of them.
 | **A crowned castle is attacked the next time the five are there** | "When the story says so and never while you're away": until the story's chapters come in, coming back is when. Once held, or won back, it's done for good |
 | **The wall: eight of the kingdom's outer power, the second four two rounds behind, two in three ramming the gate; hold six rounds** | "Waves of up to eight" and "five to seven rounds". The gate is worth nine of their average blows. Careful play holds about four times in five, and one button always loses it at the wall |
 | **Let the gate go, and it's three of them holding it** | The definition's "win it back in a short fight". Losing it costs nothing, and the story goes on either way |
+| **The party crown comes with the crowning, and is spent for the rest of that road once used** (30 December, [#152](https://github.com/luismlorenzana/uma-quest/issues/152)) | QR19's "once a road". The crowned five's fights offer it, the defence and the story's fights alike; the save keeps that it's been used. A lost try that used it can use it again: losing costs nothing |
+| **Whoever the five invite in town is counted in every fight after** | QR20. The guest already helps at the end of each round and stands on the siege's walls; now the skills that hit once for each guest count her too |
+| **A crowned castle's home: its inn, a teacher who teaches for a quarter less, and a shop with the charms for half** | "An inn, a teacher, a shop with that kingdom's best charms". Opened from the crowned town's inn, which keeps its sashes. New places for dates are the calendar's, so they wait for Life |
 
 ## Settled while building the screen
 

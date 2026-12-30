@@ -43,6 +43,16 @@ export const CASTLE = {
   },
 } as const
 
+/** A crowned castle's home (QR19): its inn, its teacher and its shop. */
+export const HOME_WORDS = {
+  title: 'Home',
+  text: 'The castle’s yours now, and so is a corner of the inn. Somebody up at the castle teaches, and the shop keeps the good charms back for you.',
+  teacher: 'The teacher',
+  shop: 'The home shop',
+  teacherNote: 'Lessons here cost a quarter less.',
+  shopNote: 'The kingdom’s best charms, for half.',
+} as const
+
 /** A crowned castle, attacked once (docs/rpg/definition.md, "Defended"). Who comes is the kingdom's outer power; its words are the story's. */
 export const DEFENDED = {
   title: 'They’ve come back for it',
