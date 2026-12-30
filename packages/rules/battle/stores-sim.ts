@@ -34,7 +34,12 @@ export function simulateYear(roadsAWeek: number) {
       if (n <= 40) trips = { ...trips, [`party/${n}`]: crowned(n, (['aldenmark', 'corvenna', 'sunreach', 'northmarch', 'sylvane'] as const)[Math.floor(((n - 1) % 10) / 2)]) }
     }
     const w2 = worldOf(trips)
-    for (const t of Object.values(trips)) if (!s.stewards?.[t.id] && !Object.values(s.stewards ?? {}).includes(t.road.party[0]!)) { s = act(s, { type: 'stores/steward', castle: t.id, her: t.road.party[0]! }, w2); break }
+    // A steward for the next castle without one: one of its five who isn't a steward already or resting.
+    for (const t of Object.values(trips)) {
+      if (s.stewards?.[t.id]) continue
+      const her = t.road.party.find((id) => !Object.values(s.stewards ?? {}).includes(id) && !(s.resting?.[id] ?? 0))
+      if (her) { s = act(s, { type: 'stores/steward', castle: t.id, her }, w2); break }
+    }
     for (const [castle, her] of Object.entries(s.stewards ?? {})) {
       const k = trips[castle]!.road.kingdom!
       if (!s.away.some((a) => a.run === `caravan-${k}`)) { try { s = act(s, { type: 'stores/caravan', kingdom: k, with: her }, w2) } catch { /* that kingdom's is out */ } }

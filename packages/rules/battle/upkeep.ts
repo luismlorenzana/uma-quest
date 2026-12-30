@@ -33,4 +33,6 @@ export const GATHER = {
   caravan: { days: 6, rations: 2, materials: 2 },
   /** The forge: a grade raised with materials, so many and one more for each grade it already has. */
   forge: 2,
+  /** A steward wants a rest after so many caravans, and has it for so many days (rotation, never punishment). */
+  steward: { caravans: 3, rest: 6 },
 } as const

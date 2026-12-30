@@ -2,7 +2,7 @@
 // nothing ever lost by saying no.
 import { createRules, type Save } from '@luismlorenzana/uma-engine'
 import { describe, expect, test } from 'vitest'
-import { answered, COURT, courtOf, envoyOf, kept, noCourts, REALM_ORDER, rpg, STAND_INS, startTrip, tripStep, type Envoy, type RpgCommand, type RpgState, type Trip } from './index'
+import { answered, COURT, courtOf, envoyOf, kept, kingdom, noCourts, REALM_ORDER, rpg, STAND_INS, startTrip, tripStep, type Envoy, type RpgCommand, type RpgState, type Trip } from './index'
 
 const five = STAND_INS.map((s) => s.id)
 const life = { id: 'life', version: 1, start: () => null, apply: () => ({ state: null }), hear: (s: null) => s,
@@ -34,13 +34,18 @@ describe('the envoy', () => {
     const owed = answered(noCourts(), help, true)
     expect(owed).toMatchObject({ owed: [help.court], purse: { [help.court]: COURT.gold } })
     const claim = envoyOf(owed, onTheRoad, help.week + REALM_ORDER.length)!
-    expect(claim).toMatchObject({ court: help.court, ask: { kind: 'claim', gold: COURT.claim } })
+    // A claim asks for gold or for the kingdom's materials, every other week.
+    expect(claim).toMatchObject({ court: help.court, ask: claim.week % 2 ? { kind: 'claim', materials: COURT.claimMaterials } : { kind: 'claim', gold: COURT.claim } })
     // Refused, the favour stands, and the court claims again.
     expect(envoyOf(answered(owed, claim, false), onTheRoad, claim.week + REALM_ORDER.length)!.ask.kind).toBe('claim')
     const paid = answered(owed, claim, true)
-    expect(paid).toMatchObject({ owed: [], doubled: [help.court], purse: { [help.court]: COURT.gold - COURT.claim } })
-    const next = weekWhen((x) => x.court === help.court && x.ask.kind === 'help', paid, claim.week + 1)
-    if (next.ask.kind === 'help') expect(next.ask.gift === 'gold' ? next.ask.gold : next.ask.gift === 'grade' ? next.ask.grades : next.ask.charms).toBe(next.ask.gift === 'gold' ? COURT.gold * COURT.doubled : COURT.doubled)
+    expect(paid).toMatchObject({ owed: [], doubled: [help.court], purse: { [help.court]: COURT.gold - ('gold' in claim.ask ? COURT.claim : 0) } })
+    const next = weekWhen((x) => x.court === help.court && x.ask.kind === 'help', paid, claim.week + 1), a = next.ask
+    if (a.kind === 'help') {
+      const got = a.gift === 'gold' ? a.gold : a.gift === 'grade' ? a.grades : a.gift === 'charm' ? a.charms : a.gift === 'rations' ? a.rations : a.materials
+      const base = a.gift === 'gold' ? COURT.gold : a.gift === 'rations' ? COURT.rations : a.gift === 'materials' ? COURT.materials : 1
+      expect(got).toBe(base * COURT.doubled)
+    }
   })
 })
 
@@ -72,5 +77,32 @@ describe('in the save', () => {
     expect(broke.courts).toMatchObject({ promises: {}, settled: { kept: false } })
     expect(broke.owned ?? {}).toEqual({})
     expect(kept('cards-alone', crowning)).toBe(true)
+  })
+})
+
+describe('in the kingdom’s stores', () => {
+  const storesRules = createRules('quest', [life, rpg, kingdom])
+  const sendS = (s: Save, c: RpgCommand): Save => storesRules.send(s, c, 1)
+  const fresh = (have?: Partial<Record<'rations' | 'materials', number>>, more: Partial<RpgState> = {}): Save => {
+    const s = storesRules.begin({ owner: 'me', player: { name: 'Rook' } as never, packs: [], id: 'one', seed: 'seed', at: 0 } as never)
+    const stores = s.state['stores'] as { have: Record<string, number> }
+    return { ...s, state: { ...s.state, rpg: { ...(s.state['rpg'] as RpgState), trips: onTheRoad, ...more }, stores: { ...stores, have: { ...stores.have, ...have } } } }
+  }
+  test('a court’s help can be rations or materials for the kingdom’s stores', () => {
+    const rations = weekWhen((x) => x.ask.kind === 'help' && x.ask.gift === 'rations'), materials = weekWhen((x) => x.ask.kind === 'help' && x.ask.gift === 'materials')
+    const r = sendS(fresh({ rations: 0 }), { type: 'rpg/court', week: rations.week, yes: true })
+    expect((r.state['stores'] as { have: Record<string, number> }).have.rations).toBe(COURT.rations)
+    const m = sendS(fresh({ materials: 0 }), { type: 'rpg/court', week: materials.week, yes: true })
+    expect((m.state['stores'] as { have: Record<string, number> }).have.materials).toBe(COURT.materials)
+  })
+  test('a claim on the kingdom’s materials is granted only from what’s there, and refusing it costs nothing', () => {
+    const help = weekWhen((x) => x.ask.kind === 'help'), owed = answered(noCourts(), help, true)
+    let w = help.week + REALM_ORDER.length
+    while (!(envoyOf(owed, onTheRoad, w)!.ask as { materials?: number }).materials) w += REALM_ORDER.length
+    expect(() => sendS(fresh({ materials: 1 }, { courts: owed }), { type: 'rpg/court', week: w, yes: true })).toThrow()
+    const granted = sendS(fresh({ materials: 9 }, { courts: owed }), { type: 'rpg/court', week: w, yes: true })
+    expect((granted.state['stores'] as { have: Record<string, number> }).have.materials).toBe(9 - COURT.claimMaterials)
+    const refused = sendS(fresh({ materials: 1 }, { courts: owed }), { type: 'rpg/court', week: w, yes: false })
+    expect((refused.state['stores'] as { have: Record<string, number> }).have.materials).toBe(1)
   })
 })

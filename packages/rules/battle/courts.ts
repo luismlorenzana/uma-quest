@@ -9,14 +9,16 @@ import type { Charm } from './types'
 import type { Trip } from './trip'
 
 /** Every number, in one place. */
-export const COURT = { gold: 30, claim: 30, doubled: 2 } as const
+export const COURT = { gold: 30, claim: 30, doubled: 2, rations: 6, materials: 4, claimMaterials: 4 } as const
 export const PROMISES = ['every-crack', 'no-post-falls', 'talker-unfought', 'cards-alone', 'guest-on-walls'] as const
 export type PromiseKind = typeof PROMISES[number]
 export type Ask =
   /** The court offers the next road in its kingdom gold, a grade of the armoury in a kind it deals, or a charm. */
   | { kind: 'help'; gift: 'gold'; gold: number } | { kind: 'help'; gift: 'grade'; grade: Forge; grades: number } | { kind: 'help'; gift: 'charm'; charm: Charm; charms: number }
+  /** For the kingdom's stores (docs/realm.md, "The courts"). */
+  | { kind: 'help'; gift: 'rations'; rations: number } | { kind: 'help'; gift: 'materials'; materials: number }
   /** A court that's owed a favour asks for it back. */
-  | { kind: 'claim'; gold: number }
+  | { kind: 'claim'; gold: number } | { kind: 'claim'; materials: number }
   /** One thing asked of the next road in its kingdom. */
   | { kind: 'promise'; promise: PromiseKind }
 export interface Envoy { week: number; court: Kingdom; ask: Ask }
@@ -44,13 +46,16 @@ export function envoyOf(courts: Courts | undefined, trips: Readonly<Record<strin
   const c = courts ?? noCourts()
   if (!Object.keys(trips ?? {}).length || c.answered.includes(week)) return null
   const court = courtOf(week)
-  if (c.owed.includes(court)) return { week, court, ask: { kind: 'claim', gold: COURT.claim } }
+  // A claim asks for gold or for the kingdom's materials, every other week.
+  if (c.owed.includes(court)) return { week, court, ask: week % 2 ? { kind: 'claim', materials: COURT.claimMaterials } : { kind: 'claim', gold: COURT.claim } }
   const dice = { dice: Math.imul(week + 1, 0x9e3779b1) ^ 0x2545f491 }, more = c.doubled.includes(court) ? COURT.doubled : 1
   if (c.promises[court] || roll(dice) < 0.5) {
-    const n = roll(dice)
-    return { week, court, ask: n < 1 / 3 ? { kind: 'help', gift: 'gold', gold: COURT.gold * more }
-      : n < 2 / 3 ? { kind: 'help', gift: 'grade', grade: ARMOURY[Math.floor(roll(dice) * ARMOURY.length)]!, grades: more }
-        : { kind: 'help', gift: 'charm', charm: CHARM_IDS[Math.floor(roll(dice) * CHARM_IDS.length)]!, charms: more } }
+    // Five gifts, each as likely: gold for the next road, a grade, a charm, or rations or materials for the kingdom's stores.
+    const n = Math.floor(roll(dice) * 5)
+    return { week, court, ask: n === 0 ? { kind: 'help', gift: 'gold', gold: COURT.gold * more }
+      : n === 1 ? { kind: 'help', gift: 'grade', grade: ARMOURY[Math.floor(roll(dice) * ARMOURY.length)]!, grades: more }
+        : n === 2 ? { kind: 'help', gift: 'charm', charm: CHARM_IDS[Math.floor(roll(dice) * CHARM_IDS.length)]!, charms: more }
+          : n === 3 ? { kind: 'help', gift: 'rations', rations: COURT.rations * more } : { kind: 'help', gift: 'materials', materials: COURT.materials * more } }
   }
   return { week, court, ask: { kind: 'promise', promise: PROMISES[Math.floor(roll(dice) * PROMISES.length)]! } }
 }
@@ -65,7 +70,7 @@ export function answered(courts: Courts | undefined, envoy: Envoy, yes: boolean)
       ...done, owed: [...new Set([...c.owed, court])], doubled: c.doubled.filter((k) => k !== court),
       ...(ask.gift === 'gold' && { purse: { ...c.purse, [court]: (c.purse[court] ?? 0) + ask.gold } }),
     }
-    case 'claim': return { ...done, owed: c.owed.filter((k) => k !== court), doubled: [...new Set([...c.doubled, court])], purse: { ...c.purse, [court]: (c.purse[court] ?? 0) - ask.gold } }
+    case 'claim': return { ...done, owed: c.owed.filter((k) => k !== court), doubled: [...new Set([...c.doubled, court])], ...('gold' in ask && { purse: { ...c.purse, [court]: (c.purse[court] ?? 0) - ask.gold } }) }
     case 'promise': return { ...done, promises: { ...c.promises, [court]: { promise: ask.promise, week: envoy.week } } }
   }
 }
