@@ -16,7 +16,7 @@ const mends = (s: Fight, her: Heroine): Move | null => {
 }
 export const BOTS = {
   /** Attacks, every turn, at whoever's first. */
-  masher: (s, her) => ({ do: 'attack', kind: leadKind(her), target: s.foes.find(up)!.id, focus: 0 }),
+  masher: (s, her) => ({ do: 'attack', kind: leadKind(her), target: s.foes.find((f) => up(f) && f.id === her.dared?.by)?.id ?? s.foes.find(up)!.id, focus: 0 }),
   /** Heals, uses her big skill, and spends every Focus as it comes. */
   spender: (s, her) => {
     const foes = s.foes.filter(up), foe = foes.find((f) => f.broken) ?? foes.find((f) => counts(f, her.arm) || counts(f, her.art)) ?? foes[0]!, focus = purseOf(her)

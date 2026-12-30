@@ -362,6 +362,8 @@ export const ABOUT = {
   'party-crown': 'All five of them, on everybody. Once a road.',
   sign: 'Three Focus, now. At the end of the round, the clerk’s strongest friend collects.',
   lunch: 'Throw them the sandwiches. They’ll stop to eat.',
+  tag: 'Her partner in the second row comes in and goes instead. Free, and once a round. The second row can’t be hit, and gets its breath back.',
+  gate: 'Guard the gate as she’d guard herself: what comes at it until her next turn is halved. Hold it until the last round, and it’s held.',
   auto: 'She picks for herself. She’ll leave the big moves to you.',
   quick: 'Everything happens twice as fast.',
   order: 'Who’s next, this round and then the one after. Broken, she misses her turn.',

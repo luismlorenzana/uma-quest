@@ -126,7 +126,17 @@ export function Overlay({ director, lines, faces, mark, losses, quick, onMove, o
         <button type="button" aria-pressed={quick} aria-label="Twice the speed" onClick={() => { onQuick(!quick) }} {...about.hold(tell({ title: 'Twice the speed', text: ABOUT.quick }))}>2×</button>
       </div>}
 
+      {fight.gate && <div className="qf-gate" role="meter" aria-label={`The gate: ${fight.gate.hp} of ${fight.gate.maxHp}, round ${fight.round} of ${fight.gate.rounds}`} aria-valuenow={fight.gate.hp} aria-valuemin={0} aria-valuemax={fight.gate.maxHp}
+        {...about.hold(tell({ title: 'The gate', text: ABOUT.gate }))}>
+        <b>The gate</b><span><i style={{ width: `${Math.round((100 * fight.gate.hp) / fight.gate.maxHp)}%` }} /></span><small>Round {fight.round} of {fight.gate.rounds}</small>
+      </div>}
+
       <div className="qf-foot">
+        {fight.bench.length > 0 && <div className="qf-bench" aria-label="The second row">
+          {fight.bench.map((b) => <span key={b.id} className={`qf-mate ${b.hp <= 0 ? 'out' : ''}`} title={name(b.id)}>
+            <b>{name(b.id).replace(/^the /i, '').charAt(0).toUpperCase()}</b><i style={{ width: `${Math.round((100 * b.hp) / b.maxHp)}%` }} />
+          </span>)}
+        </div>}
         <div className="qf-cards">
           {fight.heroines.map((h) => {
             const may = asking?.may.includes(h.id) ?? false
@@ -143,6 +153,8 @@ export function Overlay({ director, lines, faces, mark, losses, quick, onMove, o
                 </div>}
                 <div className="qf-extra">
                   {her.offer && <button type="button" className="qf-chip warm" onClick={() => { act({ do: 'sign' }) }} {...about.hold(tell({ title: 'Sign it', text: ABOUT.sign }))}>Sign it</button>}
+                  {her.partner && fight.bench.length > 0 && allows.has('tag') && <button type="button" className="qf-chip" aria-disabled={!!refusal(fight, { do: 'tag' }) || undefined} onClick={() => { if (!refusal(fight, { do: 'tag' })) act({ do: 'tag' }) }} {...about.hold(tell({ title: 'Tag', text: ABOUT.tag }))}>Tag {name(her.partner)}</button>}
+                  {fight.gate && <button type="button" className="qf-chip warm" aria-pressed={fight.gate.guard === her.id} onClick={() => { act({ do: 'guard', gate: true }) }} {...about.hold(tell({ title: 'Guard the gate', text: ABOUT.gate }))}>Guard the gate</button>}
                   {fight.lunch > 0 && allows.has('lunch') && standing.some((f) => f.power === 'fang') && <button type="button" className="qf-chip" onClick={() => { act({ do: 'lunch' }) }} {...about.hold(tell({ title: 'Lunch', text: ABOUT.lunch }))}>Lunch</button>}
                   {fight.partyCrown && allows.has('party-crown') && <button type="button" className="qf-chip gold" onClick={() => { act({ do: 'party-crown' }) }} {...about.hold(tell({ title: 'All five at once', text: ABOUT['party-crown'] }))}>All five</button>}
                   {her.perks.trueLove && !her.had.strike && allows.has('strike') && <button type="button" className="qf-chip gold" aria-disabled={her.focus < BOND.strike.focus || undefined} onClick={() => { if (aim) act({ do: 'strike', target: aim.id }) }} {...about.hold(tell({ title: 'The Crowned Strike', text: ABOUT.strike }))}>Strike</button>}

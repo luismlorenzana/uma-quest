@@ -26,6 +26,8 @@ export interface Encounter {
   /** The one new idea it teaches (QR33), if it's one of the lessons. A road puts it where it belongs in the order. */
   lesson?: Lesson
   foes(party: readonly Heroine[], order: Pick<QuestOrder, 'foes' | 'taught'>): Foe[]
+  /** A castle defended: hold for this many rounds, with a gate of this many of the foes' average blows. */
+  hold?: { rounds: number; gate: number }
 }
 
 /** The orc with the pub's door. She's sized to the Heroine in front of her, whoever that is: `toughness` counts that
@@ -87,6 +89,8 @@ export const BOSS = {
     dominion: { toughness: 144, shield: 7, atk: 381 }, tails: { toughness: 125, shield: 7, atk: 332 }, ember: { toughness: 131, shield: 7, atk: 346 }, velvet: { toughness: 112, shield: 7, atk: 297 },
     umbral: { toughness: 112, shield: 7, atk: 297 }, rime: { toughness: 157, shield: 7, atk: 416 }, fang: { toughness: 140, shield: 7, atk: 371 }, thorn: { toughness: 129, shield: 7, atk: 342 },
   },
+  /** A ten-fight's bosses: tougher, for ten of you, and three of them at once, so each hits a little softer. */
+  ten: { toughness: 0.7, atk: 0.6, /** The Lieutenants beside her. */ beside: 0.45 },
   /** What a boss raises at half health, when her own question has nothing bigger: a round's warning, then everybody. */
   raised: 1.1,
 } as const
@@ -179,11 +183,11 @@ const lineUp = (power: Power) => (party: readonly Heroine[]): Foe[] => LINE_UPS[
 })
 
 /** A lead foe, by her slot: what she's weak to is the pack's, and so is whoever she has a thread with. */
-function lead(slot: string, look: Exclude<Foe['look'], 'bruiser'>, party: readonly Heroine[], order: Pick<QuestOrder, 'foes'>, o: { toughness: number; shield: number; atk: number }): Foe {
+function lead(slot: string, look: Exclude<Foe['look'], 'bruiser'>, party: readonly Heroine[], order: Pick<QuestOrder, 'foes'>, o: { toughness: number; shield: number; atk: number }, id = 'boss'): Foe {
   const who = slotOf(slot)
   if (!who) throw new RangeError(`No slot ${slot}`)
   const { weak, threads } = foeSheetOf(slot, order.foes)
-  return { ...tollHand('boss', look, party, o, weak, 48), power: who.power, slot, rank: who.rank, boss: { phase: 1 }, thread: threads.find((t) => party.some((h) => h.id === t.heroine))?.heroine ?? null }
+  return { ...tollHand(id, look, party, o, weak, id === 'boss' ? 48 : 44 + (id.length % 7)), power: who.power, slot, rank: who.rank, boss: { phase: 1 }, thread: threads.find((t) => party.some((h) => h.id === t.heroine))?.heroine ?? null }
 }
 const notary = (i: number, party: readonly Heroine[]): Foe => ({ ...tollHand(`notary-${i}`, 'notary', party, BOSS.covenant.notary, kindsFor(party, i), 50 + i), power: 'covenant' })
 /** The champion on her bridge, and the clerk who does her paperwork. */
@@ -222,6 +226,39 @@ function lieutenant(slot: string): Entry['foes'] {
   const look = LINE_UPS[power](1)[0]![1], stats = BOSS.lieutenants[power as keyof typeof BOSS.lieutenants]
   return (p, o) => bossLine(power, p, lead(slot, look, p, o, stats), 2, LINES[power].rest)
 }
+/** A castle defended (QR18; docs/rpg/definition.md, "Defended"): the kingdom's outer power comes back for it, eight of them, the
+ * second four a couple of rounds behind the first. Two in three mean their blows for the gate. Hold it six rounds. */
+export const DEFEND = { foe: { toughness: 14, shield: 5, atk: 200 }, rounds: 6, gate: 9, behind: 2, back: { toughness: 9, shield: 3, atk: 220 } } as const
+const OUTER = { aldenmark: 'horde', corvenna: 'dominion', sunreach: 'ember', northmarch: 'umbral', sylvane: 'fang' } as const satisfies Record<string, Power>
+/** A power's plain foe, as she's drawn in its road fight, with no hook of her own. */
+const plainOf = (power: Power, id: string, party: readonly Heroine[], o: { toughness: number; shield: number; atk: number }, i: number): Foe => {
+  const [, look] = LINE_UPS[power](3)[1] ?? LINE_UPS[power](3)[0]!
+  return { ...tollHand(id, look, party, o, kindsFor(party, i), 40 + ((i * 7) % 16)), power }
+}
+const defence = (power: Power): Entry['foes'] => (party) => Array.from({ length: 8 }, (_, i): Foe => ({
+  ...plainOf(power, `raider-${i + 1}`, party, DEFEND.foe, i), rams: i % 3 !== 2, eating: i >= 4 ? DEFEND.behind : 0,
+}))
+/** Let the gate go, and it's won back in a short fight: three of them, holding it. */
+const winBack = (power: Power): Entry['foes'] => (party) => [0, 1, 2].map((i) => plainOf(power, `holder-${i + 1}`, party, DEFEND.back, i))
+/** One of a ten-fight's bosses, alone, by her slot and under her own id. */
+function oneBoss(slot: string, id: string, party: readonly Heroine[], order: Pick<QuestOrder, 'foes'>): Foe {
+  const { power, rank } = slotOf(slot)!, ten = (o: { toughness: number; shield: number; atk: number }) => ({ ...o, toughness: o.toughness * BOSS.ten.toughness * (rank === 'herald' ? 1 : BOSS.ten.beside), atk: o.atk * BOSS.ten.atk })
+  if (power === 'horde') return lead(slot, rank === 'herald' ? 'horde-herald' : 'horde-lieutenant', party, order, ten(rank === 'herald' ? BOSS.herald.her : BOSS.horde.her), id)
+  if (power === 'covenant') return lead(slot, 'covenant-lieutenant', party, order, ten(BOSS.covenant.her), id)
+  const [, look, more] = LINE_UPS[power](1)[0]!
+  return { ...lead(slot, look, party, order, ten(BOSS.lieutenants[power as keyof typeof BOSS.lieutenants]), id), ...more, partner: null, fake: false }
+}
+/** Ten side by side (QR23): a pair's Herald with both its fives' Lieutenants, `ten.<herald>,<lieutenant>,<lieutenant>` by slot, or
+ * `ten.<court>` for a court's first pair. They're sized for ten, and the second row's tags are allowed. */
+function tenOf(id: string): Entry | undefined {
+  const m = /^ten\.([a-z-]+)$/.exec(id), slots = m ? [`${m[1]}.outer.herald-1`, `${m[1]}.outer.lieutenant-1`, `${m[1]}.inner.lieutenant-1`] : /^ten\.(.+)$/.exec(id)?.[1]?.split(',') ?? []
+  const [herald, ...lieutenants] = slots.map((s) => slotOf(s))
+  if (herald?.rank !== 'herald' || lieutenants.length !== 2 || lieutenants.some((l) => l?.rank !== 'lieutenant')) return undefined
+  return {
+    allows: [...HOOKED, 'tag'], crownAt: 1, weight: 'boss',
+    foes: (p, o) => [oneBoss(slots[0]!, 'herald', p, o), oneBoss(slots[1]!, 'lieutenant-1', p, o), oneBoss(slots[2]!, 'lieutenant-2', p, o)],
+  }
+}
 
 const LESSONS: Encounter['allows'] = ['attack', 'skill', 'guard']
 /** The brewery is where the Crown's own light is taught: you give it, and foes go for it. */
@@ -240,6 +277,11 @@ const ENCOUNTERS: Readonly<Record<string, Entry>> = {
   ...Object.fromEntries((Object.entries(BRIDGES) as [keyof typeof BRIDGES, readonly [keyof typeof BOSS.bridges, Power]][]).map(([kingdom, [outer, inner]]) => [`boss.bridge.${kingdom}`, { allows: HOOKED, crownAt: 1, weight: 'boss', foes: bridgeOf(outer, inner) }])),
   // Every Lieutenant, by her slot: `boss.arclight.outer.lieutenant-1` and the other forty-nine.
   ...Object.fromEntries(SLOTS.filter((s) => s.rank === 'lieutenant').map((s) => [`boss.${s.id}`, { allows: HOOKED, crownAt: 1, weight: 'boss', foes: lieutenant(s.id), ...(s.power === 'covenant' && { clauses: BOSS.covenant.clauses }) }])),
+  // Each crowned castle, defended once, and won back if its gate's let go.
+  ...Object.fromEntries((Object.entries(OUTER) as [string, Power][]).flatMap(([kingdom, power]) => [
+    [`defend.${kingdom}`, { allows: [...HOOKED], crownAt: 1, weight: 'boss', foes: defence(power), hold: { rounds: DEFEND.rounds, gate: DEFEND.gate } }],
+    [`winback.${kingdom}`, { allows: HOOKED, crownAt: 1, weight: 'fight', foes: winBack(power) }],
+  ])),
   'boss.arclight.outer.herald-1': { allows: HOOKED, crownAt: 1, weight: 'boss', foes: (p, o) => [lead('arclight.outer.herald-1', 'horde-herald', p, o, BOSS.herald.her)] },
   // Her own street, in Aldenmark. `.again` is another try, with the Crown there from the start.
   'first.aldenmark': { allows: ['attack'], crownAt: 2, weight: 'fight', foes: (p) => [bruiser(p[0]!)] },
@@ -264,12 +306,12 @@ const FLOOR_TAGS: Readonly<Record<string, readonly [Trick, 'foes' | 'everybody']
 /** The one new idea each teaching fight brings, in the definition's order ("One new idea a fight"). */
 function lessonOf(id: string): Lesson | undefined {
   if (id.startsWith('first.')) return 'street'
-  if (id.startsWith('boss.')) return 'all'
+  if (id.startsWith('boss.') || id.startsWith('ten.')) return 'all'
   return ({ 'road.two': 'road', 'road.five': 'five', 'cellar.shift': 'crown', 'cellar.wade': 'hook' } as const satisfies Record<string, Lesson>)[id as 'road.two']
 }
 export function encounterOf(order: Pick<BattleOrder, 'encounter'>): Encounter {
   const [id = '', ...tags] = order.encounter.split('+')
-  const found = Object.hasOwn(ENCOUNTERS, id) ? ENCOUNTERS[id] : undefined
+  const found = Object.hasOwn(ENCOUNTERS, id) ? ENCOUNTERS[id] : tenOf(id)
   if (!found) throw new RangeError(`No encounter ${order.encounter}`)
   const opening = tags.includes('behind') ? 'behind' : tags.includes('caught') ? 'caught' : 'face', lesson = lessonOf(id)
   // A floor tag is its trick's: `wet` only their end of the room, `flooded` (or `rum-all`, `hot-all`…) everybody.
@@ -286,7 +328,7 @@ export function encounterOf(order: Pick<BattleOrder, 'encounter'>): Encounter {
         ...f,
         // From behind, each has a point less for the first round.
         shield: late && !f.boss ? 0 : opening === 'behind' ? Math.max(1, f.shield - 1) : f.shield,
-        eating: tags.includes('pie') && f.id === 'hand-2' ? ROAD.pie : 0,
+        eating: tags.includes('pie') && f.id === 'hand-2' ? ROAD.pie : f.eating,
         ...(f.boss && unarmed && { boss: { ...f.boss, tame: true as const } }),
         ...(f.boss && known && { known: [...f.weak] }),
         ...(late && !f.boss && { broken: 2 }),

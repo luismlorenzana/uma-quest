@@ -40,6 +40,7 @@ export function follow(f: Fight, e: BattleEvent, after: Fight): void {
         for (const k of Object.keys(u.is) as Trouble[]) if (k !== 'flustered' && --u.is[k]! <= 0) delete u.is[k]
       }
       for (const h of f.heroines) { h.dares = Math.max(0, h.dares - 1); if (h.dared && --h.dared.rounds <= 0) h.dared = null }
+      f.tagged = []
       if (e.round !== after.round) return
       Object.assign(f, { turns: [...after.turns], upcoming: [...after.upcoming], turn: 0, quarry: copyOf(after.quarry) })
       for (const x of f.foes) { const is = foeIn(after, x.id)!; Object.assign(x, { intent: copyOf(is.intent), then: copyOf(is.then), planned: copyOf(is.planned) }) }
@@ -48,7 +49,7 @@ export function follow(f: Fight, e: BattleEvent, after: Fight): void {
     case 'light': f.light = e.light; return
     case 'gives': heroineIn(f, e.to)!.focus = e.focus; f.light = 0; return
     case 'knocked': f.light = 0; return
-    case 'turn': turnOf(f, id); Object.assign(her!, { focus: e.focus, guard: false, covers: false, dodges: false, riposte: false, ready: true }); return
+    case 'turn': turnOf(f, id); Object.assign(her!, { focus: e.focus, guard: false, covers: false, dodges: false, riposte: false, ready: true }); if (f.gate?.guard === id) f.gate.guard = null; return
     case 'act':
       her!.focus -= e.focus
       her!.sp -= e.sp ?? 0
@@ -86,6 +87,18 @@ export function follow(f: Fight, e: BattleEvent, after: Fight): void {
     case 'skip': turnOf(f, id); if (e.why === 'eating') foe!.eating--; return
     case 'hurt': Object.assign(her!, { hp: e.hp, cushion: Math.max(0, her!.cushion - (e.soft ?? 0)) }); delete her!.is.dozing; return
     case 'still-up': her!.hp = 1; return
+    case 'tag': {
+      const i = f.heroines.findIndex((h) => h.id === e.id), j = f.bench.findIndex((b) => b.id === e.partner), partner = f.bench[j]!
+      f.bench[j] = { ...f.heroines[i]!, ready: false, guard: false }
+      f.heroines[i] = { ...partner, ready: false }
+      f.tagged.push(e.id, e.partner)
+      for (const x of f.foes) { const is = foeIn(after, x.id)!; Object.assign(x, { intent: copyOf(is.intent), then: copyOf(is.then), aim: is.aim }) }
+      if (now) Object.assign(f, { turns: [...after.turns], upcoming: [...after.upcoming] })
+      return
+    }
+    case 'rests': { const b = f.bench.find((x) => x.id === e.id); if (b) Object.assign(b, { hp: e.hp, sp: e.sp }); return }
+    case 'rammed': if (f.gate) f.gate.hp = e.hp; return
+    case 'guards-gate': if (f.gate) f.gate.guard = e.id; return
     case 'kneel': Object.assign(her!, { hp: 0, focus: 0, guard: false, might: 0, ward: 0, haste: 0, dares: 0, is: {}, dared: null, offer: null, signed: null, cushion: 0, extra: 0 }); return
     case 'stand': case 'heal': her!.hp = e.hp; return
     case 'shift': unit![e.stat] = e.rounds; return

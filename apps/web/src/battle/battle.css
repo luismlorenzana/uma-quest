@@ -123,3 +123,12 @@
 .qf[data-still] :is(.qf-pop) { animation: qf-still 1s both; } @keyframes qf-still { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 .qf[data-still] .tip { animation: none; box-shadow: 0 0 0 4px rgb(255 220 130 / .8); } .qf[data-still] :is(.qf-title, .qf-says, .qf-note, .qf-end) { animation: none; }
 @media (prefers-reduced-motion: reduce) { .qf .tip { animation: none; box-shadow: 0 0 0 4px rgb(255 220 130 / .8); } }
+/* Ten side by side: the second row, small, above the five. */
+.qf-bench { position: absolute; left: 0; bottom: calc(100% + 4px); display: flex; gap: 5px; pointer-events: none; }
+.qf-mate { position: relative; width: 30px; height: 30px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--panel); border: 1.5px solid rgb(from var(--ue-accent) r g b / .55); color: var(--pale); font: 700 .8em var(--ue-body); }
+.qf-mate i { position: absolute; left: 0; bottom: 0; height: 3px; background: #6fd38a; }
+.qf-mate.out { opacity: .45; }
+/* The castle's wall: the gate's HP, and the round it's held after. */
+.qf-gate { position: absolute; z-index: 2; top: calc(max(.5em, var(--inset-top)) + 40px); right: var(--edge-x); display: grid; gap: 2px; width: 132px; padding: .25em .6em .3em; border-radius: .6em; background: var(--panel); color: var(--pale); font-size: .8em; }
+.qf-gate span { height: 8px; border-radius: 4px; background: #3a2a24; overflow: hidden; }
+.qf-gate i { display: block; height: 100%; background: #e0b04a; }

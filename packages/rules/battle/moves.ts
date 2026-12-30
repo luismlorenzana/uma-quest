@@ -28,7 +28,7 @@ export function refusal(s: Fight, move: Move): Why | null {
   // Dared, she'll have nobody else.
   const elsewhere = (id: UnitId) => !!her.dared && her.dared.by !== id && s.foes.some((f) => up(f) && f.id === her.dared!.by)
   switch (move.do) {
-    case 'guard': return null
+    case 'guard': return move.gate && !s.gate ? 'no-target' : null
     case 'crown': {
       const to = friend(move.to)
       return !s.crown || s.light < CROWN.gathers ? 'no-light' : !to || !up(to) ? 'no-target' : to.focus >= FOCUS.max ? 'focus' : null
@@ -47,6 +47,8 @@ export function refusal(s: Fight, move: Move): Why | null {
     case 'party-crown': return s.partyCrown ? null : 'used'
     case 'sign': return her.offer ? null : 'nothing-to-sign'
     case 'lunch': return !s.lunch ? 'no-lunch' : s.foes.some((f) => PACK(f) && up(f) && !f.broken && !f.eating) ? null : 'no-target'
+    // Ten side by side: her partner, standing, and neither of them in or out yet this round.
+    case 'tag': return !s.bench.some((b) => b.id === her.partner && up(b)) ? 'no-target' : s.tagged.includes(her.id) ? 'used' : null
   }
   if (!Number.isInteger(move.focus) || move.focus < 0) return 'focus'
   if (move.focus > purseOf(her)) return her.is.flustered ? 'flustered' : 'focus'
@@ -73,7 +75,7 @@ export function movesOf(s: Fight): Move[] {
   if (!her) return []
   const foes = s.foes.filter(up).map((f) => f.id), all = s.heroines.map((h) => h.id), focuses = Array.from({ length: purseOf(her) + 1 }, (_, i) => i)
   const moves: Move[] = [
-    { do: 'guard' }, { do: 'party-crown' }, { do: 'flourish' }, { do: 'sign' }, { do: 'lunch' },
+    { do: 'guard' }, { do: 'party-crown' }, { do: 'flourish' }, { do: 'sign' }, { do: 'lunch' }, { do: 'tag' }, { do: 'guard', gate: true },
     ...all.map((to): Move => ({ do: 'crown', to })),
     ...[...foes, ...all].map((target): Move => ({ do: 'flourish', target })),
     ...foes.map((target): Move => ({ do: 'strike', target })),

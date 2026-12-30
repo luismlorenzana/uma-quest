@@ -25,7 +25,7 @@ import { GROWING } from './words-growing'
 import { lawsFor, lawText, readLaws, type Law } from './laws'
 import { Acted, Paper, Telling, Townswoman } from './Panels'
 import { SiegeScreen, ThroneRoom } from './Siege'
-import { CASTLE, CROWNING } from './words-siege'
+import { CASTLE, CROWNING, DEFENDED } from './words-siege'
 import { floorOf, roadPlaces } from './places'
 import { BELOW, CELLAR_CHEST, DOWN_AGAIN, FINE, GATE, LADDER, LAW, NAPPING, patched, SPENT, type BelowWords } from './words-cellar'
 import { ARRIVING, CHEST, FIRE, NOTICED, PIE, TALKER, WON, type ByWay } from './words-road'
@@ -62,10 +62,12 @@ const TO_THE_THRONE: readonly TripCommand[] = [
   ...PAST_THE_BRIDGE, { do: 'besiege' }, ...Array.from({ length: 6 }, (): TripCommand => ({ do: 'siege', command: { do: 'hold' } })),
   { do: 'let-go' }, { do: 'to-the-throne' }, { do: 'won', fight: 'lieutenant' },
 ]
-const JUMPS: Readonly<Record<'fire' | 'town' | 'gate' | 'siege' | 'throne', { commands: readonly TripCommand[]; place: string }>> = {
+const JUMPS: Readonly<Record<'fire' | 'town' | 'gate' | 'siege' | 'throne' | 'crowned', { commands: readonly TripCommand[]; place: string }>> = {
   fire: { commands: TO_THE_GATE.slice(0, 3), place: 'road-3' }, town: { commands: TO_THE_GATE.slice(0, 4), place: 'town' }, gate: { commands: TO_THE_GATE, place: 'gate' }, siege: { commands: PAST_THE_BRIDGE, place: 'gate' }, throne: { commands: TO_THE_THRONE, place: 'gate' },
+  // Crowned, with the power on its way back.
+  crowned: { commands: [...TO_THE_THRONE, { do: 'to-the-stone' }, { do: 'crown', law: 'law/1' }], place: 'town' },
 }
-const jumpOf = (): keyof typeof JUMPS | undefined => /[?&]jump=(fire|town|gate|siege|throne)\b/.exec(location.search)?.[1] as keyof typeof JUMPS | undefined
+const jumpOf = (): keyof typeof JUMPS | undefined => /[?&]jump=(fire|town|gate|siege|throne|crowned)\b/.exec(location.search)?.[1] as keyof typeof JUMPS | undefined
 
 /** Where you are on it: a place, and how you came in. */
 interface Entry { place: string; through?: string; at?: { x: number; z: number } }
@@ -153,12 +155,12 @@ export default function Road() {
   return <Walking key={trip.id} trip={trip} entry={entry.current} onEntry={(e) => { entry.current = e }} line={line} setLine={setLine} said={said.current} law={lawText(laws, trip.law)} roadLines={roadLines} />
 }
 
-const fightWon = (f: TripFight, below: BelowWords): string => (f === 'bout' ? '' : f === 'bridge' ? CASTLE.bridge.won : f === 'lieutenant' ? CASTLE.throne.won : f in WON ? WON[f as RoadFight] : below.won[f as keyof BelowWords['won']])
+const fightWon = (f: TripFight, below: BelowWords): string => (f === 'bout' ? '' : f === 'bridge' ? CASTLE.bridge.won : f === 'lieutenant' ? CASTLE.throne.won : f === 'defend' ? DEFENDED.held : f === 'winback' ? DEFENDED.wonBack : f in WON ? WON[f as RoadFight] : below.won[f as keyof BelowWords['won']])
 const nameOfStandIn = (id: string) => { const s = STAND_INS.find((x) => x.id === id); return s ? `The ${s.way.charAt(0).toUpperCase()}${s.way.slice(1)}` : 'She' }
 
 type Shown =
   | { on: 'pie' } | { on: 'talker' } | { on: 'charm' } | { on: 'fire' } | { on: 'inn' } | { on: 'plug' } | { on: 'kettle' } | { on: 'ladder' } | { on: 'gate' }
-  | { on: 'person'; who: PersonId } | { on: 'growing'; from: 'fire' | 'inn' | 'kettle' } | { on: 'shop' }
+  | { on: 'person'; who: PersonId } | { on: 'growing'; from: 'fire' | 'inn' | 'kettle' } | { on: 'shop' } | { on: 'attack' }
 interface Act { lines: readonly string[]; ticket?: string | null; bad?: boolean; then?: () => void }
 
 function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: { trip: Trip; entry: Entry; onEntry: (e: Entry) => void; line: string; setLine: (s: string) => void; said: Set<string>; law: string | undefined; roadLines: RoadLines }) {
@@ -182,6 +184,10 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
   const beatHere = here.place.startsWith('road-') ? 'road' : here.place === 'town' ? 'town' : here.place === 'gate' ? 'gate' : 'dungeon'
   const standing = useMemo(() => standingIn(trip, here.place).map((s) => (beatHere === trip.beat || (s.who.kind === 'thing' && s.who.thing === 'law') ? s : { ...s, quiet: true })), [trip, here.place, beatHere])
   const people = useMemo((): PlaceViewPerson[] => standing.map((s) => ({ id: s.id, spot: s.spot, name: nameOf(s), ...(s.quiet && { quiet: true }), ...(s.who.kind === 'foe' && { mark: '!' }) })), [standing])
+
+  /** A crowned castle, the power back for it: said as soon as you're there, and never while you're away. */
+  const attack = trip.beat === 'crowned' ? trip.attack : undefined
+  useEffect(() => { if (attack && (attack.now === 'coming' || attack.now === 'let-go')) show({ on: 'attack' }) }, [attack?.now]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Somebody in the five says something as you come in, once a walk. */
   useEffect(() => {
@@ -227,7 +233,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
 
   function nameOf(s: Standing): string {
     if (s.who.kind === 'person') return folk[s.who.person].name
-    if (s.who.kind === 'foe') return { toll: 'The toll gate', talker: 'An orc with an offer', cards: 'A card game', bout: 'The porter', shift: 'The day shift', nap: 'Two asleep on a chest', wade: 'The cellarmen', eel: below.boss, bridge: CASTLE.bridge.name, lieutenant: CASTLE.throne.nobody }[s.who.fight]
+    if (s.who.kind === 'foe') return { toll: 'The toll gate', talker: 'An orc with an offer', cards: 'A card game', bout: 'The porter', shift: 'The day shift', nap: 'Two asleep on a chest', wade: 'The cellarmen', eel: below.boss, bridge: CASTLE.bridge.name, lieutenant: CASTLE.throne.nobody, defend: DEFENDED.defend, winback: DEFENDED.holders }[s.who.fight]
     return { pie: 'A pie', chest: 'A chest', fire: 'The campfire', inn: 'The inn', well: 'The well', hatch: 'The cellar hatch', ladder: 'The ladder', tap: below.tap.name, plug: below.plug.name, kettle: 'The kettle', gate: 'The castle’s gate', law: LAW.name }[s.who.thing]
   }
 
@@ -401,6 +407,22 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
           onWear={(her, way, habits) => { const reply = order({ type: 'rpg/wear', her, way, habits }); if (!reply.ok) setLine(reply.reason) }}
           onCharms={(her, charms) => { const reply = order({ type: 'rpg/charms', her, charms }); if (!reply.ok) setLine(reply.reason) }}
           onClose={() => show({ on: shown.from })} />
+      )}
+      {shown?.on === 'attack' && attack?.now === 'coming' && (
+        <Paper title={DEFENDED.title} text={attack.losses.defend ? DEFENDED.again : DEFENDED.text}>
+          <button type="button" className="ue-button" data-main onClick={() => { show(null); fight('defend', 'face') }}>{DEFENDED.wall}</button>
+          {!!attack.losses.defend && <>
+            <p className="qr-note">{DEFENDED.letGoNote}</p>
+            <button type="button" className="ue-button" onClick={() => { tell({ do: 'let-the-gate-go' }) }}>{DEFENDED.letGo}</button>
+          </>}
+          <button type="button" className="ue-button" onClick={() => show(null)}>{DEFENDED.later}</button>
+        </Paper>
+      )}
+      {shown?.on === 'attack' && attack?.now === 'let-go' && (
+        <Paper title={DEFENDED.title} text={DEFENDED.lost}>
+          <button type="button" className="ue-button" data-main onClick={() => { show(null); fight('winback', 'face') }}>{DEFENDED.winBack}</button>
+          <button type="button" className="ue-button" onClick={() => show(null)}>{DEFENDED.later}</button>
+        </Paper>
       )}
       {shown?.on === 'ladder' && (
         <Paper title={LADDER.title} text={LADDER.text}>

@@ -39,6 +39,8 @@ export interface QuestOrder extends BattleOrder {
   telling?: Telling
   /** How far the player's been taught (QR33): whatever comes later isn't in the fight. Left out, everything is. */
   taught?: Lesson
+  /** Ten side by side (docs/rpg/definition.md, "Ten side by side"): each of the five's partner in the second row, from the sister five. */
+  partners?: Readonly<Record<HeroineId, HeroineId>>
   /** What the pack says about a lead foe, by slot. */
   foes?: Readonly<Record<string, FoeSheet>>
   /** Lunches in the bag: a pack will stop for one. */
@@ -88,6 +90,8 @@ export interface Heroine extends Omit<Sheet, 'gift'>, Body {
   guard: boolean
   skills: SkillId[]
   habits: HabitId[]
+  /** Her partner in the other row, when ten fight side by side. */
+  partner: HeroineId | null
   /** The two charms she wears. */
   charms: Charm[]
   sash: Way | null
@@ -167,6 +171,8 @@ export type Intent =
   | { move: 'tend'; on: FoeId }
   | { move: 'hide' }
   | { move: 'faces' }
+  /** A castle defended: her blow's meant for the gate. */
+  | { move: 'ram'; power: number }
 
 export interface Foe extends Body {
   id: FoeId
@@ -215,12 +221,14 @@ export interface Foe extends Body {
   hoard: number
   /** Tails, or temper: each makes her hit harder. */
   stacks: number
+  /** A castle defended: some of them mean their blows for the gate. */
+  rams?: boolean
 }
 
 export type Move =
   | { do: 'attack'; kind: Kind; target: FoeId; focus: number }
   | { do: 'skill'; skill: SkillId; target?: UnitId; /** After You: the second friend. */ other?: UnitId; focus: number }
-  | { do: 'guard' }
+  | { do: 'guard'; /** A castle defended: she guards the gate as she'd guard herself. */ gate?: true }
   /** You give the Crown's light to one of them. It costs nobody's turn. */
   | { do: 'crown'; to: HeroineId }
   /** Her ring's full. It costs no turn either. */
@@ -231,6 +239,8 @@ export type Move =
   /** She signs what's in front of her, or somebody throws the pack a lunch. Neither costs a turn. */
   | { do: 'sign' }
   | { do: 'lunch' }
+  /** Ten side by side: her partner in the second row acts instead. Free, and once a round for each pair. */
+  | { do: 'tag' }
 
 /** What happened, in order: the screen plays these and works nothing out for itself. */
 export type BattleEvent =
@@ -249,6 +259,13 @@ export type BattleEvent =
   | { kind: 'stand'; id: HeroineId; by: HeroineId; hp: number }
   /** It should have put her on her knees, and she's still up. */
   | { kind: 'still-up'; id: HeroineId }
+  /** She tags her partner in: the partner's in the front row now, and she's in the second. */
+  | { kind: 'tag'; id: HeroineId; partner: HeroineId }
+  /** The second row gets its breath back, a little each round. */
+  | { kind: 'rests'; id: HeroineId; hp: number; sp: number }
+  /** A castle defended: a blow on the gate, and somebody guarding it. */
+  | { kind: 'rammed'; by: FoeId; amount: number; hp: number; guarded: boolean }
+  | { kind: 'guards-gate'; id: HeroineId }
   | { kind: 'skip'; id: UnitId; why: 'broken' | 'eating' | 'flustered' | 'smitten' | 'dozing' }
   | { kind: 'heal'; id: HeroineId; by: HeroineId; amount: number; hp: number }
   /** More of a stat, or less when `rounds` is negative: what she has left of it now. */
@@ -356,6 +373,11 @@ export interface Fight {
   /** The next round's order, shown on the ribbon. */
   upcoming: UnitId[]
   heroines: Heroine[]
+  /** Ten side by side: the second row, who can't be hit, and who's tagged in or out this round. */
+  bench: Heroine[]
+  tagged: HeroineId[]
+  /** A castle defended (docs/rpg/definition.md, "Defended"): the gate's own HP, whoever's guarding it, and the round it's held after. */
+  gate: { hp: number; maxHp: number; guard: HeroineId | null; rounds: number } | null
   foes: Foe[]
   /** You're there with the Crown, so there's Focus. */
   crown: boolean

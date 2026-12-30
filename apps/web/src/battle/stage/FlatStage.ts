@@ -53,6 +53,14 @@ export class FlatStage implements Stage {
   wait(ms: number): Promise<void> { return new Promise((done) => { setTimeout(done, this.g ? ms / this.speed : 0) }) }
   settles(): Promise<void> { return Promise.resolve() }
   private who(id: string): One { return this.all.get(id)! }
+  /** Ten side by side: her partner steps into her place. */
+  async swaps(id: string, partner: string): Promise<void> {
+    const was = this.all.get(id), drawn = this.o.cast.of.get(partner)
+    if (!was) return
+    this.all.delete(id)
+    this.all.set(partner, { ...was, drawn, play: drawn ? new Playing(drawn.set) : null, still: false, fade: 0, dx: 0 })
+    await this.wait(200)
+  }
   private pose(id: string, pose: Pose): void { this.who(id).play?.play(pose) }
   private ready(id: string): void { if (!this.who(id).still) this.pose(id, 'ready') }
   private flash(id: string): void { const is = this.who(id); is.flash = true; void this.wait(160).then(() => { is.flash = false }) }
