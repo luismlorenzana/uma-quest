@@ -11,10 +11,10 @@
 
 - **All four pillars are built and play as Quest's own.** The fight was deep already; the first round made the siege the ten powers'
   own, gave the place you run a table, Laws, courts and stores, and put Vow on Quest's own pace.
-- **Two gaps are left worth building in M4,** both where the bigger mode and the place you run meet:
-  [#197](https://github.com/luismlorenzana/uma-quest/issues/197), a crowned castle's defence still plays as a plain fight on the wall,
-  never touching the siege's posts or the kingdom's stores; and [#198](https://github.com/luismlorenzana/uma-quest/issues/198), the
-  courts and the stewards trade in gold and never in what the kingdom keeps.
+- **The two gaps this round found are built:** [#197](https://github.com/luismlorenzana/uma-quest/issues/197), a crowned castle's
+  defence is a siege at its own posts, held from its garrison's stores; and [#198](https://github.com/luismlorenzana/uma-quest/issues/198),
+  the courts and the stewards trade in the kingdom's stores. **Every pillar is built and its own, and none has a gap left for M4:
+  Quest has reached M4's stop.**
 - **What's left of the fight and bonds is the story's,** in M5: ten side by side, a pair's Herald, the Queens
   ([#88](https://github.com/luismlorenzana/uma-quest/issues/88)), and the academies and dates at a crowned castle
   ([#177](https://github.com/luismlorenzana/uma-quest/issues/177)).
@@ -24,8 +24,8 @@
 | Pillar | Its docs | What plays | The biggest gaps |
 |---|---|---|---|
 | **The fight** | **Deep:** [the definition](rpg/definition.md), [the ten powers](foes.md), [the road](road.md), with numbers and the bots' bands | All of it on the road, with tests: forty roads dealt from five, every boss's hook, the hardest telling | None in M4. Acts II to IV start from the story ([#88](https://github.com/luismlorenzana/uma-quest/issues/88)) |
-| **The bigger mode** | **Deep:** [the siege](siege.md): ten powers at the walls, the five's wall moves and bonds, the walls' ledger | The siege, measured per power (69% to 89% for a careful player, 100% with two cracks) | A crowned castle's defence is still a plain fight on the wall ([#197](https://github.com/luismlorenzana/uma-quest/issues/197)) |
-| **The place you run** | **Precise:** [the seat and the realm](realm.md), [the kingdom's stores](upkeep.md) | The Crown's table, six kinds of Law, the courts, rations and materials, fields, mines, stewards and caravans, the forge | The courts and the stewards never touch the stores; a steward never rests ([#198](https://github.com/luismlorenzana/uma-quest/issues/198)) |
+| **The bigger mode** | **Deep:** [the siege](siege.md): ten powers at the walls, the five's wall moves and bonds, the walls' ledger, the castle defended | The siege, measured per power (69% to 89% for a careful player, 100% with two cracks), and a crowned castle's defence at its own posts (63% to 92%) | None in M4: the defence became a siege with [#197](https://github.com/luismlorenzana/uma-quest/issues/197) |
+| **The place you run** | **Deep:** [the seat and the realm](realm.md), [the kingdom's stores](upkeep.md) | The Crown's table, six kinds of Law, the courts in gold and in stores, rations and materials, fields, mines, stewards in rotation and caravans, the forge, a castle's garrison | None in M4: the courts and stewards came into the stores with [#198](https://github.com/luismlorenzana/uma-quest/issues/198) |
 | **Bonds** | **Precise:** [the week](life.md), [chapters](story.md), the definition's "Bonds in battle" | Life's road on the Crownwheel, Vow on Quest's own pace, perks in battle and on the walls, supper for two, the tourney, a steward's word | The academies and dates at a crowned castle are slice 3's ([#177](https://github.com/luismlorenzana/uma-quest/issues/177)) |
 
 ## How it was reviewed
@@ -143,4 +143,4 @@ Vow on Quest's own pace · [#175](https://github.com/luismlorenzana/uma-quest/is
 | **The courts give and ask, and never take** | `games/quest/player.md`: they can offer, press and ask, and command nobody. A no costs nothing, as everywhere in Quest |
 | **The academies wait for slice 3** | They're Act II's place, and putting them on Life's map is a shared change best made once, with the chapters that use them |
 | **The fight and bonds need no M4 packet in the second round** (30 December, [#196](https://github.com/luismlorenzana/uma-quest/issues/196)) | Everything left of either is started by the story (Acts II to IV) or is a slice 3 place; building it now would build what M5 plays |
-| **The place you run reads precise, not deep** | Its rules and numbers are written and built; its courts and stewards don't yet touch its stores, which is #198 |
+| **The place you run reads deep, once #198 landed** | Its rules and numbers are written and built, and its courts, stewards and castles' garrisons all trade in its stores |
