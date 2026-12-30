@@ -22,3 +22,22 @@ record id.
   differ, the canon wins.
 - **It changes in the same commit as the rule it describes.** There's no decision log.
 - **Its desktop page is built:** `node docs/build.mjs`, or `node docs/rpg/build.mjs` for the battle. Commit both.
+
+## Uma Design's numbers
+
+uma-platform's **Uma Design** (signed in at https://uma-platform.web.app/design) charts each game's mechanics from numbers the
+game exports, never typed by hand. `pnpm design:export` writes Quest's to `.cache/design/design.json` (ignored by git), and
+uma-platform's `node tools/design/sync.mjs push` reads it from there.
+
+- **What's in it:** charts computed from the real rules and the balance tests' bots, each with a stable id, its pillar, and the
+  spec page its numbers come from: each Way at level 1, how often a road fight of five is won by how it's played, HP as the
+  Crown's level grows, skill points for each skill, and how much a fight teaches against the road's rank
+  ([the battle](rpg/definition.md)); what a fight costs in Vow; what comes at each post round by round, and how often the walls
+  hold by where the Focus goes ([the siege](siege.md)). Life's tuning is null while Quest plays the shared table, from which
+  uma-platform draws what time together fills, her road's pace and Life's simulator; Quest's own pace comes with
+  [#174](https://github.com/luismlorenzana/uma-quest/issues/174), and the stores with
+  [#175](https://github.com/luismlorenzana/uma-quest/issues/175).
+- **Numbers and the rules' words only:** no story text and no names.
+- **Where it's built:** `packages/rules/battle/design.ts`, and its test (`battle/design.test.ts`) holds every chart to its shape
+  and its spec page to a file that exists. A packet that changes a number changes the chart with it; one that adds a mechanic
+  worth seeing adds its chart there.

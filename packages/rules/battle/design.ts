@@ -1,0 +1,122 @@
+// Uma Design's numbers for Quest (uma-platform's docs/platform-app/README.md, "Uma Design"): every chart the design page draws
+// for this game, computed here from the real rules and the bots, never typed by hand. `pnpm design:export` writes it as JSON to
+// .cache/design/design.json, which uma-platform's tools/design/sync.mjs reads. Numbers and the rules' own words only: no story
+// text and no names. Each chart names the spec page its numbers come from. Like bots.ts, it isn't part of the game.
+import { BOTS, rate } from './bots'
+import { catchUp, LEARNING } from './growth'
+import { WAYS, STAND_INS, type Way } from './kinds'
+import { LEVELS, statsAt, VOW_COST, type Stats } from './numbers'
+import { adviseFocus, POSTS, SIEGE, siegeStep, startSiege, wavesOf, type PostId, type Siege } from './siege'
+
+export type Pillar = 'bonds' | 'place' | 'fight' | 'bigger'
+export interface Chart {
+  /** Stable across exports, so the page can set the three games' charts of one id side by side. */
+  id: string
+  pillar: Pillar
+  title: string
+  kind: 'bar' | 'line'
+  /** The page in this repo the numbers come from, and the part of it. */
+  spec: { path: string; label: string }
+  x: { label: string; values: (string | number)[] }
+  y: { label: string; unit?: string }
+  series: { id: string; label: string; values: (number | null)[] }[]
+  /** Each series in its own small chart, on its own scale (for series measured in different things). */
+  facet?: boolean
+  note?: string
+}
+export interface DesignExport {
+  schema: 1
+  game: 'quest'
+  builtAt: string
+  charts: Chart[]
+  /** Life's tuning as this game plays it: null while it plays the shared table, from which uma-platform draws what time
+   * together fills, her road's pace and Life's simulator. Quest's own pace comes with Vow's packet (#174). */
+  life: { tuning: null; spec: { path: string; label: string } }
+  /** The kingdom's stores, once it has them (uma-life's `stores()`, #175); null until then. */
+  stores: null
+}
+
+const SPEC = 'docs/rpg/definition.md'
+const round = (n: number, places = 1) => Math.round(n * 10 ** places) / 10 ** places
+const WAY_WORD: Record<Way, string> = { warrior: 'Warrior', spellblade: 'Spellblade', mage: 'Mage', summoner: 'Summoner', healer: 'Healer' }
+const STAT_WORD: Record<keyof Stats, string> = { hp: 'HP', sp: 'SP', atk: 'Attack', mag: 'Magic', def: 'Defence', res: 'Resistance', spd: 'Speed' }
+const POST_WORD: Record<PostId, string> = { gate: 'The gate', west: 'The west wall', east: 'The east wall', yard: 'The yard', throne: 'The throne' }
+
+/** The fight: each Way's body at level 1, and how often each kind of player wins a road fight. */
+function fight(runs: number): Chart[] {
+  const base = WAYS.map((w) => statsAt(w, 1))
+  const bots = [['Attacks every turn', BOTS.masher], ['Spends as it comes', BOTS.spender], ['Saves for the Break', BOTS.saver], ['Saves, with big moves', BOTS.player]] as const
+  const rates = bots.map(([, bot]) => rate('road.five', bot, runs))
+  return [
+    { id: 'fight.ways', pillar: 'fight', title: 'Each Way at level 1', kind: 'bar', spec: { path: SPEC, label: 'The five Ways' }, facet: true,
+      x: { label: 'Way', values: WAYS.map((w) => WAY_WORD[w]) }, y: { label: 'Points' },
+      series: (Object.keys(STAT_WORD) as (keyof Stats)[]).map((k) => ({ id: k, label: STAT_WORD[k], values: base.map((s) => s[k]) })) },
+    { id: 'fight.winrate', pillar: 'fight', title: 'How often a road fight of five is won, by how it’s played', kind: 'bar', spec: { path: SPEC, label: 'Does saving pay?' }, facet: true,
+      x: { label: 'How it plays', values: bots.map(([word]) => word) }, y: { label: 'Fights won', unit: '%' },
+      series: [{ id: 'won', label: 'Won', values: rates.map((r) => round(r.won * 100)) }, { id: 'rounds', label: 'Rounds to win', values: rates.map((r) => (r.won ? round(r.rounds) : null)) }],
+      note: `${runs} seeded fights each, played with the real rules by the balance tests' bots.` },
+  ]
+}
+
+/** Growing: HP by the Crown's level, what each skill costs to learn, and how much a fight teaches against the road's rank. */
+function growth(): Chart[] {
+  const levels = Array.from({ length: LEVELS }, (_, i) => i + 1)
+  const gaps = Array.from({ length: 25 }, (_, i) => i - 12)
+  return [
+    { id: 'growth.hp', pillar: 'fight', title: 'HP as the Crown’s level grows, by Way', kind: 'line', spec: { path: SPEC, label: 'Growing, spending and resting' },
+      x: { label: 'The Crown’s level', values: levels }, y: { label: 'HP' },
+      series: WAYS.map((w) => ({ id: w, label: WAY_WORD[w], values: levels.map((l) => statsAt(w, l).hp) })) },
+    { id: 'growth.learning', pillar: 'fight', title: 'Skill points for each skill she learns', kind: 'bar', spec: { path: SPEC, label: 'Growing, spending and resting' },
+      x: { label: 'Her skill', values: LEARNING.map((_, i) => `${i + 1}`) }, y: { label: 'Skill points' },
+      series: [{ id: 'points', label: 'Skill points', values: [...LEARNING] }], note: 'The first two come with her Way.' },
+    { id: 'growth.catchup', pillar: 'fight', title: 'How much a fight teaches the Crown, by the road’s rank against its level', kind: 'line', spec: { path: SPEC, label: 'Growing, spending and resting' },
+      x: { label: 'Road rank minus the Crown’s level', values: gaps }, y: { label: 'Share of the points', unit: '×' },
+      series: [{ id: 'teach', label: 'Teaches', values: gaps.map((g) => round(catchUp(20 + g, 20), 3)) }] },
+  ]
+}
+
+/** Bonds, from the fight's side: what a fight costs in Vow. What fills it is Life's, and uma-platform draws that. */
+function bonds(): Chart[] {
+  return [
+    { id: 'bonds.spend', pillar: 'bonds', title: 'What a fight costs in Vow', kind: 'bar', spec: { path: SPEC, label: 'Bonds in battle' },
+      x: { label: 'The fight', values: ['A fight', 'A hard fight', 'A boss'] }, y: { label: 'Vow' },
+      series: [{ id: 'vow', label: 'Vow', values: [VOW_COST.fight, VOW_COST.hard, VOW_COST.boss] }] },
+  ]
+}
+
+type Player = (s: Siege) => Partial<Record<PostId, number>>
+const PLAYERS: readonly (readonly [string, Player])[] = [
+  ['Where the most gets through', (s) => adviseFocus(s)], ['No Focus at all', () => ({})], ['All of it on the gate', () => ({ gate: SIEGE.focus })],
+  ['A point here and there', (s) => Object.fromEntries(POSTS.slice((s.round - 1) % 3, ((s.round - 1) % 3) + SIEGE.focus).map((p) => [p, 1]))],
+]
+function besiege(s: Siege, player: Player): Siege {
+  for (let n = 0; !s.over && n <= 20; n++) {
+    for (const [post, f] of Object.entries(player(s))) s = siegeStep(s, { do: 'focus', post: post as PostId, n: f ?? 0 })
+    s = siegeStep(s, { do: 'hold' })
+  }
+  return s
+}
+/** The bigger mode: what comes at each post round by round, and how often the walls hold by how the Focus is spent. */
+function siege(runs: number): Chart[] {
+  const five = STAND_INS.map((s) => s.id)
+  const waves = wavesOf(startSiege(five, 11, []))
+  const held = PLAYERS.map(([, player]) => Array.from({ length: runs }, (_, i) => besiege(startSiege(five, i * 7919 + 3, []), player)).filter((s) => s.over === 'held').length / runs)
+  return [
+    { id: 'bigger.waves', pillar: 'bigger', title: 'What comes at each post, round by round', kind: 'line', spec: { path: 'docs/siege.md', label: 'The siege' },
+      x: { label: 'Round', values: waves.map((_, i) => i + 1) }, y: { label: 'Attackers' },
+      series: POSTS.map((p) => ({ id: p, label: POST_WORD[p], values: waves.map((w) => w[p]) })), note: 'One seeded siege with no cracks.' },
+    { id: 'bigger.held', pillar: 'bigger', title: 'How often the walls hold, by where the Crown’s Focus goes', kind: 'bar', spec: { path: 'docs/siege.md', label: 'The siege' },
+      x: { label: 'Where the Focus goes', values: PLAYERS.map(([word]) => word) }, y: { label: 'Sieges held', unit: '%' },
+      series: [{ id: 'held', label: 'Held', values: held.map((h) => round(h * 100)) }], note: `${runs} seeded sieges each, no cracks and no guests.` },
+  ]
+}
+
+/** Everything the design page reads for Quest. `runs` keeps the test quick; the export plays more. */
+export function designExport({ runs = 200, builtAt = new Date().toISOString() } = {}): DesignExport {
+  return {
+    schema: 1, game: 'quest', builtAt,
+    charts: [...fight(runs), ...growth(), ...bonds(), ...siege(runs)],
+    life: { tuning: null, spec: { path: 'docs/life.md', label: 'Vow on Quest’s own pace' } },
+    stores: null,
+  }
+}
