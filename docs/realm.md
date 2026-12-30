@@ -22,7 +22,7 @@
 |---|---|---|
 | [The Crown's table](#the-crowns-table) | [#169](https://github.com/luismlorenzana/uma-quest/issues/169) | Built |
 | [A castle's Law](#a-castles-law) | [#170](https://github.com/luismlorenzana/uma-quest/issues/170) | Built |
-| [The courts](#the-courts) | [#172](https://github.com/luismlorenzana/uma-quest/issues/172) | To build |
+| [The courts](#the-courts) | [#172](https://github.com/luismlorenzana/uma-quest/issues/172) | Built |
 
 ## The Crown's table
 
@@ -89,10 +89,10 @@ crown a five (`games/quest/player.md`). So the courts come to the seat.
 
 | | The rule |
 |---|---|
-| **When** | Once any five has set out, an envoy waits at the Crown's table from the first day of each week. The courts take turns, a kingdom a week, in the canon's order |
+| **When** | Once any five has set out, an envoy waits at the Crown's table from the first day of each week (Life's six-day week). The courts take turns, a kingdom a week, in the canon's order |
 | **How long** | She waits that week. A new week brings the next court's envoy, and one left unanswered goes home: nothing is lost |
 | **What it costs** | Nothing. Hearing her takes no visit and no time |
-| **Her words** | The game's own until the story lane writes envoys' lines; the court's name is the pack's |
+| **Her words** | The pack's envoy line where it has one (`envoy/<help|claim|promise>/<n>`, asked of the story lane in [#184](https://github.com/luismlorenzana/uma-quest/issues/184)), then the ask in the game's own words; the court's name is the pack's |
 
 **Her ask,** one of three, dealt by the court and the week:
 
@@ -100,11 +100,13 @@ crown a five (`games/quest/player.md`). So the courts come to the seat.
 |---|---|---|---|
 | **Help** | The court offers the next road in its kingdom something: **30 gold** in its purse, **a grade of the armoury**, in a kind of weapon the court deals, or **a charm** | It's yours, and the court is owed one favour | Nothing happens |
 | **A claim** | Only from a court that's owed one. She asks for the favour back: **30 gold** from the next road in its kingdom, at its town | The favour's paid, and that court's next help comes doubled | The favour stands, and the court sends claims, not help, until it's paid. Nothing else changes |
-| **A promise** | She asks one thing of the next road in its kingdom, dealt from five: **open every crack**, **let no post fall**, **settle the talker without a fight**, **leave the card game be**, or **bring a guest to the walls** | Kept, when that castle's crowned: the court sends **a charm**. Broken: nothing's lost, and the court says so | Nothing happens |
+| **A promise** | She asks one thing of the next road in its kingdom, dealt from five: **open every crack** (the town's three and the way in from below), **let no post fall**, **settle the talker without a fight**, **leave the card game be**, or **bring a guest to the walls** | Kept, when that kingdom's next castle is crowned: the court sends **a charm**. Broken: nothing's lost, and the court says so | Nothing happens |
 
 | | The rule |
 |---|---|
-| **One at a time** | A court is owed one favour at most, and holds one promise at most |
+| **One at a time** | A court is owed one favour at most, and holds one promise at most. A court that holds a promise offers help, not another promise |
+| **Which ask** | Dealt from the week: a court that's owed asks its claim; otherwise help or a promise, half and half, and help is gold, a grade or a charm, a third each |
+| **The purse** | A court's gold waits for the next five to set out in its kingdom, and goes into its road's purse. A granted claim's gold is paid by that five's town when it arrives, never below nothing |
 | **The save** | The courts' state is in the `rpg` module: the week the envoy came, her ask, what's owed and what's promised. Old saves start with the next week |
 | **Never** | A court that commands, crowns, takes a Heroine, or takes anything back that was given. A crowned castle and its Law are its five's |
 
@@ -112,13 +114,12 @@ crown a five (`games/quest/player.md`). So the courts come to the seat.
 
 | Piece | Where |
 |---|---|
-| **The realm** | `packages/rules/battle/realm.ts`: `realmOf`, the fifty castles read from the trips; `districtId` for the map's names; `lawsInForce` and `seatOf`. The courts come with [#172](https://github.com/luismlorenzana/uma-quest/issues/172) |
+| **The realm** | `packages/rules/battle/realm.ts`: `realmOf`, the fifty castles read from the trips; `districtId` for the map's names; `lawsInForce` and `seatOf` |
+| **The courts** | `packages/rules/battle/courts.ts`: `envoyOf` (this week's, dealt), `answered`, `kept`; the `rpg/court` command, the purse at set-out and a crowning's promise in `rpg.ts`; what a town owes in `trip.ts`. The envoy is at the top of the table's screen (`Envoy` in `Realm.tsx`) |
 | **The Laws** | `packages/rules/battle/laws.ts`: the six kinds, their numbers (`LAW`) and `lawsOffered`. Each is read where it holds: the toll gate in `road.ts` (`waved`), the shop and Scandal in `town.ts`, lunch below ground in `trip.ts` and `battle.ts` (`fed`), schooling in `rpg.ts`'s lessons, the levy in `siege.ts`. The words and the crowning's offer: `apps/web/src/road/laws.ts` and `Crowning.tsx` |
 | **The screens** | `apps/web/src/world/Realm.tsx`: the realm list, shared by the table's screen (`/realm`, opened by the hall's way through, `withTable` in `Walk.tsx`) and the menu's map (`Map.tsx`) |
 
-**Not built yet:** the courts
-([#172](https://github.com/luismlorenzana/uma-quest/issues/172)), and upkeep and gathering
-([#461](https://github.com/luismlorenzana/uma-platform/issues/461)).
+**Not built yet:** upkeep and gathering ([#461](https://github.com/luismlorenzana/uma-platform/issues/461)).
 
 ## Settled while writing it
 
