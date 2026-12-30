@@ -20,7 +20,7 @@
 /* On the paper, a plain button is dark ink, so it reads against the cream; the main one keeps the accent. */
 .qr-paper .ue-button:not([data-main]), .qr-shop .ue-button { background: #3b2016; color: #ffedc6; border: 1px solid #936436; opacity: 1; }
 .qr-paper .ue-button:not([data-main]):disabled, .qr-shop .ue-button:disabled { background: #6b5444; color: #f3e2c6; }
-.qr-paper .ue-button[aria-pressed='true'] { background: var(--ue-accent) !important; color: var(--ue-on-accent); }
+.qr-paper .ue-button[aria-pressed='true'], .qr-paper .ue-button[aria-pressed='true'] small { background: var(--ue-accent) !important; color: var(--ue-on-accent); }
 .qr-offer { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .4em; padding-top: .35em; border-top: 1px solid #c9a978; }
 .qr-offer p { flex: 1 1 100%; margin: 0; }
 .qr-acted p { font-size: 1.05em; }
