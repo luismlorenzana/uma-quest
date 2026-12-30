@@ -2,7 +2,7 @@
 // push, and the Crown's Focus to give where the line is thinnest. Then Hold. The rules decide everything (`siege.ts`).
 import { useEffect, useState } from 'react'
 import { useGame } from '@luismlorenzana/uma-engine/react'
-import { beaten, fallen, focusLeft, lieutenantOf, MOVES, partsOf, POSTS, roundOf, roundsOf, SIEGE, sheetOf, siegeRefusal, type HeroineId, type PostId, type Round, type Siege, type SiegeCommand, type Trip, type WallMove } from '@quest/rules/battle'
+import { beaten, fallen, focusLeft, lieutenantOf, mostOf, MOVES, partsOf, POSTS, roundOf, roundsOf, SIEGE, sheetOf, siegeRefusal, type HeroineId, type PostId, type Round, type Siege, type SiegeCommand, type Trip, type WallMove } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
 import { Paper } from './Panels'
 import { GATE } from './words-cellar'
@@ -59,8 +59,8 @@ export function SiegeScreen({ siege, name, onSiege, onStone, onLetGo, onHome }: 
               {marks.length > 0 && <p className="qs-mark">{marks.join(' · ')}</p>}
               {mayMove(post) && <button type="button" className="ue-button qs-move" onClick={() => move(posts[post])}>{SIEGE_WORDS.moves[moveOf(posts[post])]}</button>}
               {round && !siegeRefusal(siege, { do: 'strike', her: posts[post] }) && <button type="button" className="ue-button qs-move" onClick={() => onSiege({ do: 'strike', her: posts[post] })}>{SIEGE_WORDS.strike}</button>}
-              <meter min={0} max={SIEGE.hold[post]} value={Math.max(0, siege.hold[post])} aria-label={`${SIEGE_WORDS.posts[post]} holds ${Math.max(0, siege.hold[post])} of ${SIEGE.hold[post]}`} />
-              <p className="qs-num">{down ? SIEGE_WORDS.fallen : `${Math.max(0, siege.hold[post])} / ${SIEGE.hold[post]}`}{last?.through ? ` · −${last.through}` : ''}</p>
+              <meter min={0} max={mostOf(siege, post)} value={Math.max(0, siege.hold[post])} aria-label={`${SIEGE_WORDS.posts[post]} holds ${Math.max(0, siege.hold[post])} of ${mostOf(siege, post)}`} />
+              <p className="qs-num">{down ? SIEGE_WORDS.fallen : `${Math.max(0, siege.hold[post])} / ${mostOf(siege, post)}`}{last?.through ? ` · −${last.through}` : ''}</p>
               {round && !down && <p className="qs-wave">{shows === null ? SIEGE_WORDS.hidden(round.total) : SIEGE_WORDS.coming(coming, holds)}</p>}
               {round && !down && (
                 <div className="qs-focus">

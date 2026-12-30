@@ -100,3 +100,20 @@ describe('in the save', () => {
     expect(CHARMS).toBeDefined()
   })
 })
+
+describe('the levy', () => {
+  test('every siege in its kingdom starts with the gate sturdier, and the Crown has more Focus in the first round', async () => {
+    const { roundOf, startSiege, SIEGE, siegeStep } = await import('./index')
+    const levied = startSiege(five, 3, [], { levy: true }), plain = startSiege(five, 3, [])
+    expect(levied.hold.gate).toBe(SIEGE.hold.gate + LAW.levy.gate)
+    expect(roundOf(levied)!.focus).toBe(roundOf(plain)!.focus + LAW.levy.focus)
+    // Only the first round, and the gate's most is sturdier too: the Healer mends it up to it.
+    const next = siegeStep(levied, { do: 'hold' })
+    if (!next.over) expect(roundOf(next)!.focus).toBeLessThanOrEqual(SIEGE.focus + 1)
+    expect(siegeStep({ ...levied, over: 'lost' }, { do: 'again' })).toMatchObject({ sturdy: LAW.levy.gate, hold: { gate: SIEGE.hold.gate + LAW.levy.gate } })
+  })
+  test('a five whose kingdom has the levy brings it to its walls', () => {
+    const at = { ...startTrip('party/2', five, 2, [], 'aldenmark', undefined, ['levy']), beat: 'gate' as const, castle: { won: ['bridge' as const], losses: {} } }
+    expect(tripStep(at, { do: 'besiege' }).siege!.sturdy).toBe(LAW.levy.gate)
+  })
+})

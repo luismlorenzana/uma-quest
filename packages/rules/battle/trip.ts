@@ -171,7 +171,7 @@ export function tripStep(trip: Trip, c: TripCommand): Trip {
     case 'besiege': return {
       ...trip, beat: 'siege',
       siege: trip.siege ?? startSiege(road.party, road.seed + 86028121, partsOf(trip), {
-        ...(road.sheets && { sheets: road.sheets }), guests: below?.town.guest ? 1 : 0, power: slotOf(lieutenantOf(trip))!.power, lunch: !!below?.town.bag.includes('packed-lunch'), ...(c.perks && { perks: c.perks }),
+        ...(road.sheets && { sheets: road.sheets }), guests: below?.town.guest ? 1 : 0, power: slotOf(lieutenantOf(trip))!.power, lunch: !!below?.town.bag.includes('packed-lunch'), levy: !!trip.laws?.includes('levy'), ...(c.perks && { perks: c.perks }),
       }),
     }
     case 'siege': return { ...trip, siege: siegeStep(trip.siege!, c.command) }
