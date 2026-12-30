@@ -9,7 +9,7 @@ import { MAPS } from '@luismlorenzana/uma-life'
 import { drawnKit, PlaceView, type PlaceDesign, type PlaceDoor, type PlaceStage, type PlaceViewPerson } from '@luismlorenzana/uma-stage/place'
 import {
   ACTIONS, CRACKS, GOODS, healthOf, openingOf, patchUp, PEOPLE, priceOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wayOnFrom,
-  type HeroineId, type How, type PersonId, type RoadFight, type RpgCommand, type RpgState, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
+  type HeroineId, type How, type PersonId, type RoadFight, type RpgCommand, type RpgState, type Telling as TellingId, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
 } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
 import { Fought } from '../battle/StoryBattle'
@@ -19,7 +19,7 @@ import { fivesReady, roadOf, sheetsOf } from './fives'
 import { readRoadLines, readTownLines, roadLine, townLinesFor, type RoadLines, type TownLines } from './lines'
 import { Crowning } from './Crowning'
 import { lawsFor, lawText, readLaws, type Law } from './laws'
-import { Acted, Paper, Townswoman } from './Panels'
+import { Acted, Paper, Telling, Townswoman } from './Panels'
 import { SiegeScreen } from './Siege'
 import { CROWNING } from './words-siege'
 import { floorOf, roadPlaces } from './places'
@@ -135,7 +135,8 @@ type Shown =
 interface Act { lines: readonly string[]; ticket?: string | null; bad?: boolean; then?: () => void }
 
 function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: { trip: Trip; entry: Entry; onEntry: (e: Entry) => void; line: string; setLine: (s: string) => void; said: Set<string>; law: string | undefined; roadLines: RoadLines }) {
-  const { send, go, settings, person, library } = useGame()
+  const { send, go, settings, person, library, state } = useGame()
+  const telling = state<RpgState>('rpg')?.telling ?? 'as-it-happened', tellIt = (t: TellingId) => { const order: RpgCommand = { type: 'rpg/telling', telling: t }; send(order) }
   const designs = useMemo(() => roadPlaces(HUB), [])
   const [here, setHere] = useState<Entry>(entry), [shown, show] = useState<Shown | null>(null), [act, setAct] = useState<Act | null>(null)
   const [townLines, setTownLines] = useState<TownLines>({})
@@ -320,6 +321,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
       )}
       {shown?.on === 'fire' && (
         <Paper title={FIRE.title} text={FIRE.opens} says={party.map((id, i) => ({ who: name(id), text: told(`road/fire/${mannerOf(id)}`, i, FIRE.says[wayOf(id)]) }))} after={FIRE.closes}>
+          <Telling now={telling} onTell={tellIt} />
           <button type="button" className="ue-button" data-main onClick={() => { tell({ do: 'road', command: { do: 'sit-down' } }); show(null) }}>{FIRE.go}</button>
         </Paper>
       )}
@@ -350,6 +352,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
       )}
       {shown?.on === 'kettle' && (
         <Paper title={KETTLE.title} text={KETTLE.opens} says={party.map((id) => ({ who: name(id), text: KETTLE.says[wayOf(id)] }))} after={KETTLE.closes}>
+          <Telling now={telling} onTell={tellIt} />
           <button type="button" className="ue-button" data-main onClick={() => { tell({ do: 'cellar', command: { do: 'sit-down' } }); show(null) }}>{KETTLE.go}</button>
         </Paper>
       )}

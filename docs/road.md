@@ -42,7 +42,7 @@ Three screens out of town. Each fight on it is the five against a group, at full
 |---|---|---|
 | **1 · Out of town** | A pie cooling on a windowsill, the bad idea: the five vote and you choose. The toll gate at the far end, with its sergeant **asleep on it** | The toll gate: four toll hands and their sergeant (`road.five`) |
 | **2 · The hedges** | **The talker**, an orc by the way on with an offer. **A card game** on the verge (`road.covenant`), losing and cross about it, which you can leave alone. **A chest** in a nook behind the hedge, with its way in from the far side | The talker |
-| **3 · The bridge** | **A campfire**, free to sit at. The bridge into town | Nobody |
+| **3 · The bridge** | **A campfire**, free to sit at, where you can change how the fights are told. The bridge into town | Nobody |
 
 **How a fight opens** is the definition's: touch her from behind, or while she's asleep, and your five go first with a shield down
 on every foe. Walk up to her face and it's an ordinary start. Walk about in front of somebody awake and watching, and she sees you:
@@ -100,7 +100,7 @@ anybody standing in it ([QR38](rpg/definition.md#the-calls)).
 | Floor | What's there | The trick | In the way |
 |---|---|---|---|
 | **1 · Taught** | The ladder up, a tap that says PLEASE DO NOT, the day shift, and two asleep on a chest you can leave alone | Turn the tap and the day shift stands in it: lightning on one jumps to all three | The day shift (`cellar.shift`) |
-| **2 · Twisted** | Flooded. The plug on a chain, the ladder up to the inn, and the cellarmen | Now everybody's standing in it, both sides. Pull the plug and the floors below drain; leave it in and it's quicker, and riskier | The cellarmen (`cellar.wade`) |
+| **2 · Twisted** | Flooded. The plug on a chain, the ladder up to the inn, and the cellarmen with a junior clerk, who has one clause ready: the first power's hook, small | Now everybody's standing in it, both sides. Pull the plug and the floors below drain; leave it in and it's quicker, and riskier | The cellarmen (`cellar.wade`) |
 | **3 · Used by the boss** | The kettle, a free rest before the boss. The brewer and Gerald, who's an eel | Gerald hits everybody who's Soaked, hers included, unless the plug's been pulled | The brewer (`cellar.eel`), and past her the way out to the castle |
 
 | | The rule |
@@ -116,6 +116,14 @@ anybody standing in it ([QR38](rpg/definition.md#the-calls)).
 Out of the brewery, round the lane to the castle: walls, a gate, a yard behind it, a throne room at the top. Its paper shows the
 cracks you've opened, and **Hold the castle** begins the siege, then the crowning and its Law ([the siege](siege.md)). Once it's
 crowned, the road comes back to the town, where the Law is on the board.
+
+## What it teaches, and how it's told
+
+A first road keeps the definition's order, one new idea a fight (QR33): skills and Guard at the toll gate, the Crown's light on the
+dungeon's first floor, a power's hook on its second, and a Gift with a boss. A fight never offers what hasn't been taught yet, and
+before a hook's been taught the road's power fights play without one. The save keeps how far you've got, so a later road has
+everything. At the campfire and the kettle you can change how the fights are told (QR27): **Kindly**, **As it happened** or **How
+she tells it**, kept in the save.
 
 ## Vow, and what a road costs
 

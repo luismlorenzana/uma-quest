@@ -1,12 +1,11 @@
 // A sensible move from what the player can see, and nothing more. It's Auto, the move that glows after two losses, and what the
 // balance tests play as a careful player.
-import { encounterOf } from './encounters'
 import { giftOf } from './gifts'
 import { collectorOf, PACK } from './hooks'
 import { handsOf } from './kinds'
 import { actorOf, counts, movesOf, purseOf, refusal } from './moves'
 import { FOCUS } from './numbers'
-import { heroineIn, toCome, up } from './run'
+import { heroineIn, teaches, toCome, up } from './run'
 import { SKILLS } from './skills'
 import type { Fight, Foe, Heroine, Move } from './types'
 
@@ -68,7 +67,8 @@ export function advise(s: Fight, { big: whole = false } = {}): Move | null {
   const her = actorOf(s)
   if (!her) return null
   const standing = worth(s, her)
-  const { allows } = encounterOf(s.order), hand = purseOf(her), mine = handsOf(her)
+  // Only what she's been taught.
+  const allows = { includes: (m: Move['do']) => teaches(s, m) }, hand = purseOf(her), mine = handsOf(her)
   const can = (move: Move) => (refusal(s, move) ? null : move)
   const light = s.crown && allows.includes('crown') && her.focus < FOCUS.max ? lights(s, her, standing, hand) : null
   if (light) return light

@@ -804,6 +804,10 @@ something open. The owner can change any of them.
 | **Light Fingers takes Might when there's no buff to steal** | Foes rarely have one, so she could hardly ever use her Flourish |
 | **After You is free** | Spending a turn to swap two others is never worth it |
 | **The other thirteen Habits** | This page named two. The table above has them all |
+| **A fight is told how far the player's been taught, and refuses whatever comes later** (30 December, [#146](https://github.com/luismlorenzana/uma-quest/issues/146)) | QR33, wherever a road puts the fight. The save keeps the furthest lesson of any fight finished: her street, the road, all five, the Crown, a hook, a Gift and the rest. A fight opened only to look at has everything |
+| **Before a hook is taught, nobody uses one** | The road's power fights come before the dungeon on a first road, so their foes swing instead of daring, signing, dancing, hiding or leading a chase. On a later road they have their hooks |
+| **The brewery's junior clerk is on its second floor, with the cellarmen** | "Then a junior clerk, with one clause": the first hook, small, after the Crown on the first floor |
+| **The telling is picked at any campfire: the road's fire and the dungeon's kettle** | QR27. The save keeps it, and every fight after is told that way |
 
 ## Settled while building the screen
 

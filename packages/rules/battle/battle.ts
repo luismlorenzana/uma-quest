@@ -9,6 +9,7 @@ import { pick, second, think } from './foes'
 import { earnedHabits, WORN } from './habits'
 import { chases, collects, hooks, locks, masks, turnsOver } from './hooks'
 import { sheetOf, type Way } from './kinds'
+import { hooksTaught } from './lessons'
 import { actorOf, refusal } from './moves'
 import { BOND, CROWN, FOCUS, GUARD_SP, HIT, ORDER_DICE, RING, SECOND_TURN, statsOf, TROUBLE, VOW_COST } from './numbers'
 import { foeIn, heroineIn, roll, say, share, teaches, up } from './run'
@@ -29,7 +30,7 @@ export function knows(way: Way, sash: Way | null, learned: readonly SkillId[] = 
 }
 
 export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
-  const encounter = encounterOf(order), gifted = encounter.allows.includes('flourish')
+  const encounter = encounterOf(order), gifted = teaches({ order }, 'flourish')
   if (!order.party.length || new Set(order.party).size !== order.party.length) throw new RangeError('A fight needs different Heroines, and at least one')
   const crown = encounter.crownAt <= 1
   const heroines = order.party.map((id, i): Heroine => {
@@ -58,9 +59,11 @@ export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
   if (heroines.some((h) => h.gift === 'sharp-eye')) for (const f of foes) shows(s, f, f.weak.slice(0, 1))
   // It's personal: whoever's thread leads here comes in half ready.
   for (const f of foes) { const her = f.thread === null ? undefined : heroineIn(s, f.thread); if (her) rings(s, her, RING.full / 2) }
-  if (foes.some((f) => f.power === 'tails')) masks(s, foes.filter((f) => f.power === 'tails'))
+  // Nobody uses a hook before a hook's been taught (QR33).
+  const hooked = hooksTaught(order.taught)
+  if (hooked && foes.some((f) => f.power === 'tails')) masks(s, foes.filter((f) => f.power === 'tails'))
   // What the clerks had ready before you got here.
-  for (const f of foes) if (f.look === 'clerk' || f.look === 'notary') for (let i = 0; i < encounter.clauses; i++) locks(s, f, foes.find((x) => x.boss) ?? foes.find((x) => x !== f))
+  if (hooked) for (const f of foes) if (f.look === 'clerk' || f.look === 'notary') for (let i = 0; i < encounter.clauses; i++) locks(s, f, foes.find((x) => x.boss) ?? foes.find((x) => x !== f))
   nextRound(s)
   return settle(s)
 }

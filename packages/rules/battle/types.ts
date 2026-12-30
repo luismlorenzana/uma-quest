@@ -3,6 +3,7 @@ import type { BattleOrder, HeroineId, Moment, PerkName } from './contracts'
 import type { GiftId } from './gifts'
 import type { HabitId } from './habits'
 import type { Arm, Art, Kind, Sheet, Way } from './kinds'
+import type { Lesson } from './lessons'
 import type { Stats, Telling } from './numbers'
 import type { FoeSheet, Power, Rank } from './powers'
 import type { SkillId } from './skills'
@@ -33,6 +34,8 @@ export interface QuestOrder extends BattleOrder {
   /** A crowned five has its party crown, and hasn't used it on this road. */
   partyCrown?: boolean
   telling?: Telling
+  /** How far the player's been taught (QR33): whatever comes later isn't in the fight. Left out, everything is. */
+  taught?: Lesson
   /** What the pack says about a lead foe, by slot. */
   foes?: Readonly<Record<string, FoeSheet>>
   /** Lunches in the bag: a pack will stop for one. */
