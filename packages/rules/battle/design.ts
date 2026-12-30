@@ -7,6 +7,11 @@ import { catchUp, LEARNING } from './growth'
 import { WAYS, STAND_INS, type Way } from './kinds'
 import { LEVELS, statsAt, VOW_COST, type Stats } from './numbers'
 import { adviseFocus, POSTS, SIEGE, siegeStep, startSiege, wavesOf, type PostId, type Siege } from './siege'
+import { QUEST_STORES } from './kingdom'
+import { simulateYear } from './stores-sim'
+import { GATHER, UPKEEP } from './upkeep'
+import { QUEST_BAR } from './vow'
+import type { StoresConfig } from '@luismlorenzana/uma-life'
 
 export type Pillar = 'bonds' | 'place' | 'fight' | 'bigger'
 export interface Chart {
@@ -29,11 +34,10 @@ export interface DesignExport {
   game: 'quest'
   builtAt: string
   charts: Chart[]
-  /** Life's tuning as this game plays it: null while it plays the shared table, from which uma-platform draws what time
-   * together fills, her road's pace and Life's simulator. Quest's own pace comes with Vow's packet (#174). */
-  life: { tuning: null; spec: { path: string; label: string } }
-  /** The kingdom's stores, once it has them (uma-life's `stores()`, #175); null until then. */
-  stores: null
+  /** Life's tuning as this game plays it: what it passes to `tuneLife` over the shared table (Quest's own Vow pace, #174). */
+  life: { tuning: { bar: Readonly<Record<string, number>> }; spec: { path: string; label: string } }
+  /** The kingdom's stores: the shared engine's config, Quest's upkeep and gathering numbers (#175, #176). */
+  stores: { config: StoresConfig; upkeep: typeof UPKEEP; gather: typeof GATHER; spec: { path: string; label: string } }
 }
 
 const SPEC = 'docs/rpg/definition.md'
@@ -111,12 +115,23 @@ function siege(runs: number): Chart[] {
   ]
 }
 
+/** The place you run: the kingdom's stores over a year, a road a week, from the stores engine's own days. */
+function place(): Chart[] {
+  const year = simulateYear(1), weeks = year.byWeek.map((_, i) => i + 1)
+  return [
+    { id: 'place.stores', pillar: 'place', title: 'The kingdom’s stores over a year, with a road a week', kind: 'line', spec: { path: 'docs/upkeep.md', label: 'Gathering' },
+      x: { label: 'Week', values: weeks }, y: { label: 'In store' },
+      series: [{ id: 'rations', label: 'Rations', values: year.byWeek.map((w) => w.rations) }, { id: 'materials', label: 'Materials', values: year.byWeek.map((w) => w.materials) }],
+      note: `A castle crowned a week, gathering weekly, materials over a reserve to the forge (${year.forged} grades). Hungry ${year.hungry} times, short at the walls ${year.short}.` },
+  ]
+}
+
 /** Everything the design page reads for Quest. `runs` keeps the test quick; the export plays more. */
 export function designExport({ runs = 200, builtAt = new Date().toISOString() } = {}): DesignExport {
   return {
     schema: 1, game: 'quest', builtAt,
-    charts: [...fight(runs), ...growth(), ...bonds(), ...siege(runs)],
-    life: { tuning: null, spec: { path: 'docs/life.md', label: 'Vow on Quest’s own pace' } },
-    stores: null,
+    charts: [...fight(runs), ...growth(), ...bonds(), ...siege(runs), ...place()],
+    life: { tuning: { bar: QUEST_BAR }, spec: { path: 'docs/life.md', label: 'Vow, on Quest’s own pace' } },
+    stores: { config: QUEST_STORES, upkeep: UPKEEP, gather: GATHER, spec: { path: 'docs/upkeep.md', label: 'The kingdom’s stores' } },
   }
 }

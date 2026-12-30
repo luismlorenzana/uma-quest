@@ -32,7 +32,10 @@ describe('the design export', () => {
     expect(chart('growth.catchup').series[0]!.values[12]).toBe(1)
     expect(chart('bigger.waves').series).toHaveLength(5)
     for (const id of ['fight.winrate', 'bigger.held']) expect(chart(id).series[0]!.values.every(v => v !== null && v >= 0 && v <= 100)).toBe(true)
-    expect(exported.life.tuning).toBeNull()
+    expect(exported.life.tuning.bar).toMatchObject({ talk: 5, supper: 10 })
+    expect(exported.stores.config.stores).toHaveProperty('rations')
+    expect(existsSync(join(root, exported.stores.spec.path))).toBe(true)
+    expect(chart('place.stores').series.map(s => s.id)).toEqual(['rations', 'materials'])
   })
   it.runIf(process.env.DESIGN_EXPORT === '1')('writes the full export', () => {
     const file = join(root, '.cache', 'design', 'design.json')

@@ -91,6 +91,7 @@ make it a price, which the canon's bonds never are (`pages/bonds.md`).
 | **Gathering** | `kingdom.ts`: the fields and a mine and a caravan for each kingdom in `QUEST_STORES`, `GATHER` (in `upkeep.ts`), `mineDepth`, and the kingdom's own `stores/steward` and `stores/caravan`; the seed and the mines' depth at each day's end; the forge's materials in `rpg.ts` |
 | **Gathering's screens** | The kingdom's stores at the Crown's table (`KingdomStores` in `Realm.tsx`): what's in and ready, **Gather**, each crowned castle's steward and caravan; the forge's **Raise · materials** in the shop; a steward's word at her castle's inn |
 | **In the game** | The `stores` extension in `apps/web/src/settings.ts` |
+| **The year's simulation** | `packages/rules/battle/stores-sim.ts` (`simulateYear`), used by the tests and by the design export's chart of the stores over a year (`pnpm design:export`, `design.ts`) |
 
 ## Settled while building it
 
