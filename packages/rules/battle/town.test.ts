@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
-  actorOf, advise, boutOrder, comesOff, CRACKS, leadKind, MANNERS, oddsOf, PEOPLE, PERSON_IDS, prepare, priceOf, ROUND, SASHES, sheetOf, STAND_INS, startTown, step, talks, townDeed,
+  actorOf, advise, boutOrder, comesOff, CRACKS, leadKind, MANNERS, oddsOf, PEOPLE, PERSON_IDS, prepare, priceOf, ROUND, SASHES, sheetOf, smithPrice, STAND_INS, startTown, step, talks, townDeed,
   townRefusal, townStep, volunteers, waysOf, WAYS, type HeroineId, type Town, type TownCommand, type Way,
 } from './index'
 
@@ -117,14 +117,19 @@ describe('sashes and shopping', () => {
     // A second sash on the same woman takes the place of her first.
     expect(townStep(t, { do: 'sash', way: 'healer', her: by('mage') }).sashes).toEqual({ [by('healer')]: 'warrior', [by('mage')]: 'healer' })
     expect(townRefusal(t, { do: 'sash', way: 'warrior', her: by('warrior') })).toBe('not-hers')
-    expect(townRefusal(t, { do: 'sash', way: 'mage', her: by('healer') })).toBe('nothing-there')
-    expect(SASHES).toHaveLength(2)
+    // All five hang behind the bar; anything else isn't a sash.
+    expect(townRefusal(t, { do: 'sash', way: 'mage', her: by('healer') })).toBeNull()
+    expect(townRefusal(t, { do: 'sash', way: 'bard' as never, her: by('healer') })).toBe('nothing-there')
+    expect(SASHES).toEqual(['warrior', 'spellblade', 'mage', 'summoner', 'healer'])
   })
   test('the smith gives half price once her shoulder’s seen to', () => {
     const t = townStep(town(), attempt('smith', 'healer', 'properly'))
-    expect(priceOf(t, 'wet-towel')).toBe(10)
-    expect(townStep(t, { do: 'buy', good: 'wet-towel' })).toMatchObject({ gold: t.gold - 10, bag: ['wet-towel'] })
-    expect(townRefusal({ ...t, gold: 3 }, { do: 'buy', good: 'garter' })).toBe('gold')
+    expect(priceOf(t, 'packed-lunch')).toBe(6)
+    expect(townStep(t, { do: 'buy', good: 'packed-lunch' })).toMatchObject({ gold: t.gold - 6, bag: ['packed-lunch'] })
+    expect(townRefusal({ ...t, gold: 3 }, { do: 'buy', good: 'packed-lunch' })).toBe('gold')
+    expect(smithPrice(t, 40)).toBe(20)
+    expect(townStep(t, { do: 'spend', gold: 20 }).gold).toBe(t.gold - 20)
+    expect(townRefusal({ ...t, gold: 3 }, { do: 'spend', gold: 20 })).toBe('gold')
   })
 })
 
@@ -174,7 +179,7 @@ describe('a whole visit', () => {
   test('the same visit always ends the same way', () => { for (let i = 0; i < 20; i++) expect(wander(i, 65, shameless)).toEqual(wander(i, 65, shameless)) })
   test('a refused command changes nothing', () => {
     const t = town({ gold: 0 })
-    for (const c of [attempt('clerk', 'spellblade', 'properly'), attempt('clerk', 'warrior', 'cheekily'), attempt('smith', 'warrior', 'cheekily', by('mage')), { do: 'dig' }, { do: 'buy', good: 'garter' }, { do: 'wash-up' }, { do: 'round' }] as TownCommand[]) expect(townStep(t, c)).toBe(t)
+    for (const c of [attempt('clerk', 'spellblade', 'properly'), attempt('clerk', 'warrior', 'cheekily'), attempt('smith', 'warrior', 'cheekily', by('mage')), { do: 'dig' }, { do: 'buy', good: 'packed-lunch' }, { do: 'spend', gold: 20 }, { do: 'wash-up' }, { do: 'round' }] as TownCommand[]) expect(townStep(t, c)).toBe(t)
   })
 })
 

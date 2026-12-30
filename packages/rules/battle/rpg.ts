@@ -9,11 +9,13 @@ import type { HabitId } from './habits'
 import type { Sheet, Way } from './kinds'
 import { furthest, type Lesson } from './lessons'
 import { SKILLS, type SkillId } from './skills'
+import { ARMOURY, CHARMS, charmRefusal, gradeOf, gradePrice, GRADES, type Armoury, type Forge } from './smith'
+import { smithPrice, type Town } from './town'
 import { kingdomOf, type Kingdom } from './roads'
 import { refusal } from './moves'
 import { TELLINGS, VOW_COST, type Telling } from './numbers'
 import { siegeWord, startTrip, tripFightOf, tripOrder, tripRefusal, tripStep, tripWord, type Trip, type TripCommand, type TripFight } from './trip'
-import type { Fight, Move, QuestOrder } from './types'
+import type { Charm, Fight, Move, QuestOrder } from './types'
 
 export interface Running {
   /** What opened it: the story's own word for it, or the road's. The report goes back under this name. */
@@ -50,6 +52,12 @@ export interface RpgState {
   learned?: Readonly<Record<HeroineId, readonly SkillId[]>>
   /** The Habits each wears: three at most, each earned. */
   habits?: Readonly<Record<HeroineId, readonly HabitId[]>>
+  /** The armoury's grades, everybody's (`smith.ts`). */
+  armoury?: Armoury
+  /** The charms the five have bought from any road's smith, how many of each. */
+  owned?: Readonly<Partial<Record<Charm, number>>>
+  /** The charms each wears: two at most. */
+  charms?: Readonly<Record<HeroineId, readonly Charm[]>>
 }
 export type RpgCommand =
   /** Opens a fight, or goes back to it when it's the one that's waiting. */
@@ -72,6 +80,12 @@ export type RpgCommand =
   | { type: 'rpg/learn'; her: HeroineId; way: Way; skill: SkillId }
   /** What she wears from her Habits. */
   | { type: 'rpg/wear'; her: HeroineId; way: Way; habits: readonly HabitId[] }
+  /** At a road's smith, in town: the next grade of one kind of hit, or of armour, for the town's gold. Everybody's. */
+  | { type: 'rpg/forge'; road: string; kind: Forge }
+  /** At a road's smith, in town: a charm, for the town's gold. The five keep it. */
+  | { type: 'rpg/buy-charm'; road: string; charm: Charm }
+  /** What she wears of the five's charms: two at most. */
+  | { type: 'rpg/charms'; her: HeroineId; charms: readonly Charm[] }
 
 /** A fight as far as it's been fought. The state never changes under its moves, so it's worked out once for each list of them. */
 const played = new WeakMap<readonly Move[], Fight>()
@@ -94,11 +108,19 @@ const NO_ROAD = 'That five isn’t on a road.'
 const everybodyWell = (order: QuestOrder): QuestOrder => { const { vitals, ...well } = order; void vitals; return well }
 /** How a fight is told, how far the player's been taught (as far as the save says, or as far as this fight teaches), and what each
  * of them has learned and wears. A fight opened only to look at (`look:`) has everything. */
-function told(state: RpgState, word: string, encounter: string, party: readonly HeroineId[]): Pick<QuestOrder, 'taught' | 'telling' | 'learned' | 'habits'> {
+function told(state: RpgState, word: string, encounter: string, party: readonly HeroineId[]): Pick<QuestOrder, 'taught' | 'telling' | 'learned' | 'habits' | 'charms' | 'armoury'> {
   const taught = word.startsWith('look:') ? undefined : furthest(state.lesson, encounterOf({ encounter }).lesson)
   const theirs = <T>(all: Readonly<Record<HeroineId, T>> | undefined) => Object.fromEntries(party.flatMap((id) => (all?.[id] ? [[id, all[id]]] : []))) as Record<HeroineId, T>
-  const learned = theirs(state.learned), habits = theirs(state.habits)
-  return { ...(taught && { taught }), ...(state.telling && { telling: state.telling }), ...(Object.keys(learned).length && { learned }), ...(Object.keys(habits).length && { habits }) }
+  const learned = theirs(state.learned), habits = theirs(state.habits), charms = theirs(state.charms)
+  return {
+    ...(taught && { taught }), ...(state.telling && { telling: state.telling }), ...(Object.keys(learned).length && { learned }), ...(Object.keys(habits).length && { habits }),
+    ...(Object.keys(charms).length && { charms }), ...(state.armoury && Object.keys(state.armoury).length && { armoury: state.armoury }),
+  }
+}
+/** The smith of the town this road's in, if it's in town. */
+function smithOf(state: RpgState, road: string): { trip: Trip; town: Town } {
+  const trip = state.trips?.[road] ?? refuse(NO_ROAD, 'no-road'), town = trip.beat === 'town' ? trip.below?.town : undefined
+  return { trip, town: town ?? refuse('The smith’s in town.', 'not-now') }
 }
 /** What a won fight pays (docs/rpg/definition.md, "Growing"): the Crown's points, more on a road ahead of it, and skill points. */
 function paid(state: RpgState, weight: keyof typeof PAY.crown, fought: readonly HeroineId[], five: readonly HeroineId[], rank: number): RpgState {
@@ -196,6 +218,26 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const { her, way, habits } = command, why = wearRefusal(way, state.learned?.[her] ?? [], habits)
         if (why) refuse(why === 'too-many' ? 'Three at most.' : 'She hasn’t earned that one.', why)
         return { state: { ...state, habits: { ...state.habits, [her]: [...new Set(habits)] } } }
+      }
+      case 'rpg/forge': {
+        const { trip, town } = smithOf(state, command.road), { kind } = command
+        if (!(ARMOURY as readonly string[]).includes(kind)) refuse('She doesn’t make those.', 'nothing-there')
+        const grade = gradeOf(state.armoury, kind), price = smithPrice(town, gradePrice(grade + 1))
+        if (grade >= GRADES) refuse('That’s as good as it gets.', 'done')
+        if (town.gold < price) refuse('Not enough gold.', 'gold')
+        return { state: { ...withTrip(state, tripStep(trip, { do: 'town', command: { do: 'spend', gold: price } })), armoury: { ...state.armoury, [kind]: grade + 1 } } }
+      }
+      case 'rpg/buy-charm': {
+        const { trip, town } = smithOf(state, command.road), { charm } = command
+        if (!Object.hasOwn(CHARMS, charm)) refuse('She doesn’t sell those.', 'nothing-there')
+        const price = smithPrice(town, CHARMS[charm].price)
+        if (town.gold < price) refuse('Not enough gold.', 'gold')
+        return { state: { ...withTrip(state, tripStep(trip, { do: 'town', command: { do: 'spend', gold: price } })), owned: { ...state.owned, [charm]: (state.owned?.[charm] ?? 0) + 1 } } }
+      }
+      case 'rpg/charms': {
+        const { her, charms } = command, why = charmRefusal(state.owned ?? {}, state.charms ?? {}, her, charms)
+        if (why) refuse(why === 'too-many' ? 'Two each.' : 'The five haven’t got another of those.', why)
+        return { state: { ...state, charms: { ...state.charms, [her]: [...charms] } } }
       }
       case 'rpg/telling': {
         if (!Object.hasOwn(TELLINGS, command.telling)) refuse('That isn’t a way to tell it.', 'no-telling')

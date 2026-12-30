@@ -93,8 +93,8 @@ describe('what you brought from town', () => {
     expect(refusal(turnOf(s, spellblade), { do: 'attack', kind: 'axe', target: 'hand-1', focus: 0 })).toBe('not-hers')
     expect(her(warrior).skills).toContain('mend')
   })
-  test('the towel starts one of them Soaked, and the garter starts your leader with one more', () => {
-    const s = prepare(order('cellar.shift', { charms: ['wet-towel', 'garter'] })), plain = prepare(order('cellar.shift'))
+  test('the towel starts one of them Soaked, and the garter starts whoever wears it with one more', () => {
+    const s = prepare(order('cellar.shift', { charms: { [ids[0]!]: ['wet-towel', 'garter'] } })), plain = prepare(order('cellar.shift'))
     expect(s.foes.map((f) => f.soaked)).toEqual([true, false, false])
     expect(counts(s.foes[0]!, 'lightning')).toBe(true)
     expect(s.heroines[0]!.focus - plain.heroines[0]!.focus).toBe(1)
@@ -111,7 +111,7 @@ describe('what you brought from town', () => {
     expect(s.foes.every((f) => f.hp > 0)).toBe(true)
   })
   test('all of it is in the order, so it still replays', () => {
-    const o = order('cellar.eel+flooded+behind', { sashes: { [healer]: 'warrior' }, charms: ['garter', 'wet-towel'], guest: true, vitals: Object.fromEntries(ids.map((id) => [id, { hp: 220, sp: 40 }])) }), s = play(o, careful)
+    const o = order('cellar.eel+flooded+behind', { sashes: { [healer]: 'warrior' }, charms: { [warrior]: ['garter', 'wet-towel'] }, guest: true, vitals: Object.fromEntries(ids.map((id) => [id, { hp: 220, sp: 40 }])) }), s = play(o, careful)
     expect(replay(o, s.moves)).toEqual(s)
     expect(result(s)?.fought).toEqual(ids)
   })

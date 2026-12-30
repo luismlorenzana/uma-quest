@@ -26,7 +26,10 @@ export interface QuestOrder extends BattleOrder {
   habits?: Readonly<Partial<Record<HeroineId, readonly HabitId[]>>>
   /** Borrowed Blade: the arm she picked for this fight. */
   arms?: Readonly<Partial<Record<HeroineId, Arm>>>
-  charms?: readonly Charm[]
+  /** The charms each wears: two at most. */
+  charms?: Readonly<Partial<Record<HeroineId, readonly Charm[]>>>
+  /** The armoury's grades, everybody's: each kind of hit, and armour, 1 to 10 (`smith.ts`). */
+  armoury?: Readonly<Partial<Record<Kind | 'armour', number>>>
   /** The washerwoman's with you: whoever can Invite can call her. */
   guest?: boolean
   /** How many people you've invited on this road. */
@@ -43,8 +46,10 @@ export interface QuestOrder extends BattleOrder {
   /** This is another try, and the first one paid: it takes no Vow. */
   paid?: boolean
 }
-/** `wet-towel`: the first foe starts Soaked. `garter`: whoever leads starts with 1 more Focus. */
-export type Charm = 'wet-towel' | 'garter'
+/** Small, odd things she wears, two each. `wet-towel`: the first foe starts Soaked. `garter`: she starts with 1 more Focus.
+ * `lucky-spoon`: her first hit is critical. `odd-socks`: she's first in round one. `love-letter`: the first foe to aim at her is
+ * Flustered. `spare-plaster`: the first time she'd kneel, she's left on 1 HP. */
+export type Charm = 'wet-towel' | 'garter' | 'lucky-spoon' | 'odd-socks' | 'love-letter' | 'spare-plaster'
 export type UnitId = HeroineId | FoeId
 /** Who draws her and how she thinks. */
 export type FoeLook = 'bruiser' | 'hand' | 'sergeant' | 'brewer' | 'champion'
@@ -83,6 +88,8 @@ export interface Heroine extends Omit<Sheet, 'gift'>, Body {
   guard: boolean
   skills: SkillId[]
   habits: HabitId[]
+  /** The two charms she wears. */
+  charms: Charm[]
   sash: Way | null
   /** Rounds left of daring every foe to aim at her. */
   dares: number
@@ -125,7 +132,7 @@ export interface Heroine extends Omit<Sheet, 'gift'>, Body {
 /** What's waiting for her next hit, attack, heal or turn. */
 export interface Next { sure?: true; heavy?: true; arms?: true; wide?: true; crits?: number; heals?: true; purse?: true }
 /** What she's had already: once a fight, and `back` once a round. */
-export interface Had { stubborn?: true; heavy?: true; heart?: true; strike?: true; back?: true }
+export interface Had { stubborn?: true; heavy?: true; heart?: true; strike?: true; back?: true; letter?: true; plaster?: true }
 
 /** What a foe is about to do, shown before she does it. */
 export type Intent =

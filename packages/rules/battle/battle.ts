@@ -14,6 +14,7 @@ import { actorOf, refusal } from './moves'
 import { BOND, CROWN, FOCUS, GUARD_SP, HIT, ORDER_DICE, RING, SECOND_TURN, statsOf, TROUBLE, VOW_COST } from './numbers'
 import { foeIn, heroineIn, roll, say, share, teaches, up } from './run'
 import { FIRST_SKILLS, SKILLS, type SkillId } from './skills'
+import { CHARMS, CHARMS_WORN } from './smith'
 import type { Fight, Foe, Heroine, Move, QuestOrder, Trouble, UnitId, Vitals } from './types'
 
 /** A deep copy. A fight is plain data, so this is all it takes. */
@@ -37,20 +38,21 @@ export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
     const sheet = sheetOf(id, order.sheets), stats = statsOf(sheet, level), sash = order.sashes?.[id] ?? null, is = order.vitals?.[id], bond = order.bonds.find((b) => b.heroine === id)
     const skills = knows(sheet.way, sash, order.learned?.[id], !!order.guest), habits = (order.habits?.[id] ?? []).filter((h, n, all) => earnedHabits(skills).includes(h) && all.indexOf(h) === n).slice(0, WORN)
     const gift = gifted ? sheet.gift : null, perks = bond?.perks ?? { friend: false, trusted: false, dating: false, trueLove: false }
-    const early = (i === 0 && order.charms?.includes('garter') ? 1 : 0) + (gift === 'packed-lunch' ? 1 : 0) + (perks.dating ? BOND.dating : 0)
+    const charms = (order.charms?.[id] ?? []).filter((c, n, all) => Object.hasOwn(CHARMS, c) && all.indexOf(c) === n).slice(0, CHARMS_WORN)
+    const early = (charms.includes('garter') ? 1 : 0) + (gift === 'packed-lunch' ? 1 : 0) + (perks.dating ? BOND.dating : 0)
     return {
       ...sheet, ...stats, gift, arm: gift === 'borrowed-blade' ? order.arms?.[id] ?? sheet.arm : sheet.arm, maxHp: stats.hp, maxSp: stats.sp,
       // She starts a turn short, so her first turn's Focus brings her to the start.
-      focus: crown ? FOCUS.start - FOCUS.perTurn + early : 0, spent: false, ready: false, guard: habits.includes('sleeps-in-her-armour'), skills, habits, sash,
+      focus: crown ? FOCUS.start - FOCUS.perTurn + early : 0, spent: false, ready: false, guard: habits.includes('sleeps-in-her-armour'), skills, habits, charms, sash,
       might: 0, ward: 0, haste: gift === 'good-boots' ? 3 : 0, is: {}, fancies: null, soaked: false, dares: 0,
       perks: { ...perks }, love: perks.dating ? ((bond?.bar ?? 0) > BOND.love.above ? BOND.love.more : BOND.love.less) : 0,
       ring: Math.max(0, Math.min(100, is?.ring ?? 0)), cushion: 0, mends: 0, holds: 0, showing: 0, edge: null, riposte: false, heat: false, covers: false, dodges: false,
-      extra: 0, blows: 0, grudge: null, last: null, next: {}, had: {}, away: null, dared: null, offer: null, signed: null, own: null,
+      extra: 0, blows: 0, grudge: null, last: null, next: charms.includes('lucky-spoon') ? { crits: 1 } : {}, had: {}, away: null, dared: null, offer: null, signed: null, own: null,
       ...(is && { hp: Math.max(1, Math.min(stats.hp, is.hp)), sp: Math.max(0, Math.min(stats.sp, is.sp)) }),
     }
   })
   const foes = encounter.foes(heroines, order)
-  if (order.charms?.includes('wet-towel')) foes[0]!.soaked = true
+  if (heroines.some((h) => h.charms.includes('wet-towel'))) foes[0]!.soaked = true
   const s: Fight = {
     order, guest: heroines.some((h) => h.habits.includes('knows-everybody')) && order.guest ? 1 : 0, decoy: false, light: 0, out: 0, nobody: 0, clean: 0, inspired: false,
     partyCrown: !!order.partyCrown, spare: true, first: [], late: [], found: [], quarry: null, calm: 0, song: null, lunch: order.lunch ?? 0,
@@ -113,7 +115,7 @@ function nextRound(s: Fight): void {
   const opening = s.round === 1 ? encounter.opening : 'face'
   const rank = (id: UnitId) => {
     const foe = foeIn(s, id), her = heroineIn(s, id)
-    if (s.round === 1 && her?.gift === 'early-riser') return -1
+    if (s.round === 1 && (her?.gift === 'early-riser' || her?.charms.includes('odd-socks'))) return -1
     if (opening !== 'face') return (opening === 'behind') === !foe ? 0 : 4
     return foe?.back ? 0 : s.first.includes(id) ? 1 : her?.guard ? 2 : s.late.includes(id) ? 4 : 3
   }
@@ -157,6 +159,8 @@ function intends(s: Fight): void {
     // The first to aim at a Heartbreaker thinks better of it.
     const her = f.intent && 'target' in f.intent ? heroineIn(s, f.intent.target) : undefined
     if (her?.gift === 'heartbreaker' && !her.had.heart) { her.had.heart = true; troubles(s, her, f, 'smitten', TROUBLE.rounds.smitten) }
+    // The first to aim at whoever carries the love letter reads it first.
+    if (her?.charms.includes('love-letter') && !her.had.letter) { her.had.letter = true; troubles(s, her, f, 'flustered', TROUBLE.rounds.flustered) }
   }
   if (s.crown && teaches(s, 'crown')) {
     if (s.out) s.out--

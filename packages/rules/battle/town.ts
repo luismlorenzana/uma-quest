@@ -15,7 +15,7 @@ export type PersonId = 'porter' | 'barkeep' | 'clerk' | 'smith' | 'washerwoman' 
  * (`cracksIn`). */
 export const CRACKS = ['clause', 'hammer', 'mum'] as const
 export type CrackId = string
-export type GoodId = 'wet-towel' | 'packed-lunch' | 'garter'
+export type GoodId = 'packed-lunch'
 export type Prize =
   | { kind: 'key' } | { kind: 'crack'; crack: CrackId } | { kind: 'gold'; gold: number }
   /** What sort of woman everybody in town goes for. */
@@ -70,10 +70,10 @@ export const ODDS = { even: 50, likes: 35, ick: -25, /** She knows whose pie tha
 /** What a round for the whole tavern costs. */
 export const ROUND = 20
 export const STASH_GOLD = 35
-/** What the smith sells. Charms and the washerwoman count in every fight from the cellar on. */
-export const GOODS: Readonly<Record<GoodId, { price: number }>> = { 'wet-towel': { price: 20 }, 'packed-lunch': { price: 12 }, garter: { price: 24 } }
-/** Two sashes hang behind the bar, and each lends her its Way's action. One sash, one woman, and never her own Way. */
-export const SASHES: readonly Way[] = ['warrior', 'healer']
+/** What the smith sells for the road: food. Her charms and the armoury's grades are the save's, bought here too (`smith.ts`). */
+export const GOODS: Readonly<Record<GoodId, { price: number }>> = { 'packed-lunch': { price: 12 } }
+/** All five sashes hang behind the bar, and each lends her its Way's skills, action and Habits. One sash, one woman, and never her own Way. */
+export const SASHES: readonly Way[] = ['warrior', 'spellblade', 'mage', 'summoner', 'healer']
 
 type Deed = `${PersonId}:${Way}`
 export interface Town {
@@ -114,6 +114,8 @@ export type TownCommand =
   | { do: 'bout'; her: HeroineId; won: boolean }
   | { do: 'hand-over' } | { do: 'dig' } | { do: 'round' } | { do: 'wash-up' }
   | { do: 'buy'; good: GoodId }
+  /** Gold paid to the smith for what the save keeps: an armoury grade, or a charm. */
+  | { do: 'spend'; gold: number }
   | { do: 'sash'; way: Way; her: HeroineId | null }
 
 export function startTown(road: Pick<Town, 'seed' | 'leader' | 'party' | 'gold' | 'pie' | 'sheets' | 'kingdom'>): Town {
@@ -147,7 +149,9 @@ export function comesOff(t: Pick<Town, 'seed' | 'pie' | 'sheets' | 'kingdom'>, w
   roll(s)
   return roll(s) * 100 < oddsOf(t, who, her)
 }
-export const priceOf = (t: Pick<Town, 'bargain'>, good: GoodId): number => Math.round(GOODS[good].price * (t.bargain ? 0.5 : 1))
+/** What the smith asks: half, once you've struck a bargain with her. */
+export const smithPrice = (t: Pick<Town, 'bargain'>, price: number): number => Math.round(price * (t.bargain ? 0.5 : 1))
+export const priceOf = (t: Pick<Town, 'bargain'>, good: GoodId): number => smithPrice(t, GOODS[good].price)
 export const roundPrice = (t: Pick<Town, 'tab'>): number => (t.tab ? 0 : ROUND)
 
 /** Why the rules won't take it, in a word for the screen; null when they will. */
@@ -171,6 +175,7 @@ export function townRefusal(t: Town, c: TownCommand): TownWhy | null {
     case 'round': return !t.scandal ? 'no-need' : t.gold < roundPrice(t) ? 'gold' : null
     case 'wash-up': return t.scandal >= 3 ? null : 'no-need'
     case 'buy': return t.bag.includes(c.good) ? 'no-need' : t.gold < priceOf(t, c.good) ? 'gold' : null
+    case 'spend': return !(c.gold > 0) ? 'no-need' : t.gold < c.gold ? 'gold' : null
     case 'sash': return !SASHES.includes(c.way) ? 'nothing-there' : c.her === null ? null : !t.party.includes(c.her) || sheetOf(c.her, t.sheets).way === c.way ? 'not-hers' : null
   }
 }
@@ -212,6 +217,7 @@ export function townStep(t: Town, c: TownCommand): Town {
     case 'round': return { ...t, gold: t.gold - roundPrice(t), tab: false, scandal: 0 }
     case 'wash-up': return { ...t, scandal: 2 }
     case 'buy': return { ...t, gold: t.gold - priceOf(t, c.good), bag: [...t.bag, c.good] }
+    case 'spend': return { ...t, gold: t.gold - c.gold }
     case 'sash': {
       const sashes = Object.fromEntries(Object.entries(t.sashes).filter(([her, way]) => way !== c.way && her !== c.her)) as Town['sashes']
       return { ...t, sashes: c.her ? { ...sashes, [c.her]: c.way } : sashes }
