@@ -9,6 +9,7 @@ import { createSounds } from './sound'
 import { faceOf } from './stage/fighters'
 import { castOf, FightStage, type Cast } from './stage/FightStage'
 import { FlatStage } from './stage/FlatStage'
+import type { FightSet } from './stage/street'
 
 export interface FightProps {
   running: Running
@@ -26,6 +27,8 @@ export interface FightProps {
   onDone(): void
   /** Leaves it where it is, for another day. */
   onLater?: (() => void) | undefined
+  /** Where it's fought, when that isn't her street (QR28). */
+  place?: (() => FightSet) | undefined
 }
 interface Ready { director: Director; lines: Lines; faces: Readonly<Record<string, string>> }
 /** Whether this phone can draw the big stage at all. Asked first, because three.js shouts when it can't. */
@@ -45,7 +48,8 @@ export default function Fight(p: FightProps) {
       const canvas = () => { const c = document.createElement('canvas'); box.current!.replaceChildren(c); return c }
       const flat = () => new FlatStage({ canvas: canvas(), fight, cast, still })
       let s: FightStage | FlatStage
-      try { s = drawsIn3D() ? new FightStage({ canvas: canvas(), fight, cast, colour, still }) : flat() } catch { s = flat() }
+      const { place } = props.current
+      try { s = drawsIn3D() ? new FightStage({ canvas: canvas(), fight, cast, colour, still, ...(place && { place }) }) : flat() } catch { s = flat() }
       stage.current = s
       s.speed = props.current.quick ? 2 : 1
       // Whatever's written about somebody follows her about.
