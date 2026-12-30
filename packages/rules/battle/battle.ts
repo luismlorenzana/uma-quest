@@ -11,6 +11,7 @@ import { chases, collects, hooks, locks, masks, turnsOver } from './hooks'
 import { sheetOf, type Way } from './kinds'
 import { hooksTaught } from './lessons'
 import { actorOf, refusal } from './moves'
+import { UPKEEP } from './kingdom'
 import { BENCH, BOND, CROWN, FOCUS, GUARD_SP, HIT, ORDER_DICE, RING, SECOND_TURN, statsOf, TELLING_CHANGE, TROUBLE, VOW_COST } from './numbers'
 import { foeIn, heroineIn, roll, say, share, spread, teaches, up } from './run'
 import { FIRST_SKILLS, SKILLS, type SkillId } from './skills'
@@ -41,7 +42,7 @@ export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
     const skills = knows(sheet.way, sash, order.learned?.[id], !!order.guest), habits = (order.habits?.[id] ?? []).filter((h, n, all) => earnedHabits(skills).includes(h) && all.indexOf(h) === n).slice(0, WORN)
     const gift = gifted ? sheet.gift : null, perks = bond?.perks ?? { friend: false, trusted: false, dating: false, trueLove: false }
     const charms = (order.charms?.[id] ?? []).filter((c, n, all) => Object.hasOwn(CHARMS, c) && all.indexOf(c) === n).slice(0, CHARMS_WORN)
-    const early = (charms.includes('garter') ? 1 : 0) + (gift === 'packed-lunch' ? 1 : 0) + (perks.dating ? BOND.dating : 0)
+    const early = (charms.includes('garter') ? 1 : 0) + (gift === 'packed-lunch' ? 1 : 0) + (perks.dating ? BOND.dating : 0) + (order.supper?.includes(id) ? UPKEEP.supper.focus : 0)
     return {
       ...sheet, ...stats, gift, arm: gift === 'borrowed-blade' ? order.arms?.[id] ?? sheet.arm : sheet.arm, maxHp: stats.hp, maxSp: stats.sp,
       // She starts a turn short, so her first turn's Focus brings her to the start.
@@ -51,6 +52,8 @@ export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
       ring: Math.max(0, Math.min(100, is?.ring ?? 0)), cushion: 0, mends: 0, holds: 0, showing: 0, edge: null, riposte: false, heat: false, covers: false, dodges: false,
       extra: 0, blows: 0, grudge: null, last: null, next: charms.includes('lucky-spoon') ? { crits: 1 } : {}, had: {}, away: null, dared: null, offer: null, signed: null, own: null, partner: partnerOf[id] ?? null,
       ...(is && { hp: Math.max(1, Math.min(stats.hp, is.hp + Math.round((order.fed ?? 0) * stats.hp))), sp: Math.max(0, Math.min(stats.sp, is.sp)) }),
+      // Hungry: everybody starts down (docs/upkeep.md).
+      ...(order.hungry && { hp: Math.max(1, Math.min(stats.hp, is?.hp ?? stats.hp) - Math.round(order.hungry * stats.hp)) }),
     }
   }
   // The front row fights; the second row, when ten fight side by side, waits to be tagged in.
@@ -60,7 +63,9 @@ export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
   const s: Fight = {
     order, guest: heroines.some((h) => h.habits.includes('knows-everybody')) && order.guest ? 1 : 0, decoy: false, light: 0, out: 0, nobody: 0, clean: 0, inspired: false,
     partyCrown: !!order.partyCrown, spare: true, first: [], late: [], found: [], quarry: null, calm: 0, song: null, lunch: order.lunch ?? 0,
-    dice: order.seed | 0, round: 0, turn: 0, turns: [], upcoming: [], heroines, bench, tagged: [], foes, crown, moves: [], events: [], moments: [], over: null,
+    dice: order.seed | 0, round: 0, turn: 0, turns: [], upcoming: [], heroines, bench, tagged: [], foes, crown, moves: [], events: [],
+    // Supper for two at the last rest is something to talk about (docs/upkeep.md).
+    moments: order.supper?.length === 2 ? [{ kind: 'shared-supper', by: order.supper[0]!, whom: order.supper[1]! }] : [], over: null,
     gate: encounter.hold ? gateOf(foes, encounter.hold) : null,
   }
   if (heroines.some((h) => h.gift === 'sharp-eye')) for (const f of foes) shows(s, f, f.weak.slice(0, 1))

@@ -142,13 +142,13 @@ Vow isn't in Quest's docs at all: it's Life's shared table.
 | 7 | [#173](https://github.com/luismlorenzana/uma-quest/issues/173): how she tells it, every boss's second trick | The fight | [definition](rpg/definition.md#losing-and-how-hard-it-is) | Built |
 | 8 | [#174](https://github.com/luismlorenzana/uma-quest/issues/174): Vow on Quest's own pace | Bonds | [life.md](life.md#vow-on-quests-own-pace) | Built |
 
-Then uma-platform's [#461](https://github.com/luismlorenzana/uma-platform/issues/461) files the upkeep and gathering packets.
+Then the upkeep and gathering packets uma-platform's [#461](https://github.com/luismlorenzana/uma-platform/issues/461) filed: [#175](https://github.com/luismlorenzana/uma-quest/issues/175) the kingdom's upkeep (built) and [#176](https://github.com/luismlorenzana/uma-quest/issues/176) its gathering ([the kingdom's stores](upkeep.md)).
 
 ## Left to others
 
 | What | Whose | Why |
 |---|---|---|
-| **Upkeep and gathering** for the place you run | uma-platform [#461](https://github.com/luismlorenzana/uma-platform/issues/461) | Researched for all three games at once, on the owner's word of 30 December |
+| **Upkeep and gathering** for the place you run | Researched in uma-platform [#461](https://github.com/luismlorenzana/uma-platform/issues/461), built in Quest [#175](https://github.com/luismlorenzana/uma-quest/issues/175) and [#176](https://github.com/luismlorenzana/uma-quest/issues/176) ([the kingdom's stores](upkeep.md)) | Researched for all three games at once, on the owner's word of 30 December |
 | **Ten side by side, a pair's Herald, the Queens, allies called in** | Slice 3, [#88](https://github.com/luismlorenzana/uma-quest/issues/88) | Acts II to IV: built where the rules allow, started by the story |
 | **The academies as places, and dates at her crowned castle** | Slice 3, [#177](https://github.com/luismlorenzana/uma-quest/issues/177), with a shared map change | Act II's, and the date cards are the story's |
 

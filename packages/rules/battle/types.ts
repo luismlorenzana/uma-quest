@@ -16,6 +16,10 @@ export interface Vitals { hp: number; sp: number; /** How full her ring is. */ r
 export interface QuestOrder extends BattleOrder {
   /** Lunch for all (docs/realm.md): how much of her health everybody starts better by, below ground. */
   fed?: number
+  /** The kingdom's upkeep (docs/upkeep.md): how much of her health everybody starts down, hungry; the two who had supper; worn gear. */
+  hungry?: number
+  supper?: readonly HeroineId[]
+  worn?: boolean
   /** The Crown's level, which is everybody's. */
   level?: number
   /** Her sheets, from the pack. Anyone without one is dealt one from her id. */

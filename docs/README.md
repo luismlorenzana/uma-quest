@@ -13,6 +13,7 @@ record id.
 | [The road](road.md) ([desktop](road.html)) | One five's road, as the game plays it: setting out, the road, the town and its cracks, the dungeon, up to the castle's gate |
 | [The siege and the crowning](siege.md) ([desktop](siege.html)) | The castle held at five posts, each power's own siege, the five on the walls, the crowning at its seal-stone, and the Law its district lives with |
 | [The seat and the realm](realm.md) ([desktop](realm.html)) | The Crown's table at the seat, what each kind of Law does, and the courts |
+| [The kingdom's stores](upkeep.md) ([desktop](upkeep.html)) | Rations and materials: what the road eats, what wears, what the walls need, and what feeds them |
 | [The ten powers](foes.md) ([desktop](foes.html)) | The hooks and their answers, the bosses, fates and threads |
 | [The look and the words](look.md) ([desktop](look.html)) | The title, the theme, and what Quest calls things |
 

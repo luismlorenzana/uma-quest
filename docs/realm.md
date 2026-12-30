@@ -15,8 +15,8 @@
   different choices.
 - **The courts come to the table.** Each week one of the five capital courts sends an envoy, who offers help, presses a claim or asks
   for a promise. None of them can command you, and saying no never costs anything.
-- **Upkeep and gathering come next:** the kingdom on rations, materials for gear and weapons, and the farming and mining that feed
-  them, from uma-platform's [#461](https://github.com/luismlorenzana/uma-platform/issues/461). They'll sit at the same table.
+- **The kingdom's stores** (rations and materials, what the road eats and the walls need, and the farming and mining that feed them)
+  are [the kingdom's stores](upkeep.md), from uma-platform's research ([#461](https://github.com/luismlorenzana/uma-platform/issues/461)).
 
 | Section | Packet | Status |
 |---|---|---|
@@ -119,7 +119,7 @@ crown a five (`games/quest/player.md`). So the courts come to the seat.
 | **The Laws** | `packages/rules/battle/laws.ts`: the six kinds, their numbers (`LAW`) and `lawsOffered`. Each is read where it holds: the toll gate in `road.ts` (`waved`), the shop and Scandal in `town.ts`, lunch below ground in `trip.ts` and `battle.ts` (`fed`), schooling in `rpg.ts`'s lessons, the levy in `siege.ts`. The words and the crowning's offer: `apps/web/src/road/laws.ts` and `Crowning.tsx` |
 | **The screens** | `apps/web/src/world/Realm.tsx`: the realm list, shared by the table's screen (`/realm`, opened by the hall's way through, `withTable` in `Walk.tsx`) and the menu's map (`Map.tsx`) |
 
-**Not built yet:** upkeep and gathering ([#461](https://github.com/luismlorenzana/uma-platform/issues/461)).
+**Not built yet:** gathering ([#176](https://github.com/luismlorenzana/uma-quest/issues/176), [the kingdom's stores](upkeep.md)).
 
 ## Settled while writing it
 

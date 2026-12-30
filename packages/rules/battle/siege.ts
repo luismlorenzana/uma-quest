@@ -7,6 +7,7 @@ import type { HeroineId, Moment } from './contracts'
 import { sheetOf, type Sheet, type Way } from './kinds'
 import { HOOKS, type Power } from './powers'
 import { LAW } from './laws'
+import { UPKEEP } from './kingdom'
 import { roll } from './run'
 import type { Breach as Crack } from './trip'
 
@@ -160,6 +161,8 @@ export interface Siege {
   moments?: Moment[]
   /** The levy (docs/realm.md, "A castle's Law"): how much sturdier the gate is. */
   sturdy?: number
+  /** The walls' stores that were short (docs/upkeep.md): every post holds this much less. */
+  weak?: number
 }
 export type SiegeCommand =
   /** Before the first wave: two of the five change posts. */
@@ -186,11 +189,12 @@ export function postsFor(party: readonly HeroineId[], sheets: readonly Sheet[] =
   for (const post of POSTS) if (!posts[post]) posts[post] = left.shift()!
   return posts as Record<PostId, HeroineId>
 }
-export interface SiegeOptions { sheets?: readonly Sheet[]; guests?: number; tries?: number; power?: Power; lunch?: boolean; perks?: Readonly<Record<HeroineId, Perks>>; /** The levy is the law in its kingdom. */ levy?: boolean }
+export interface SiegeOptions { sheets?: readonly Sheet[]; guests?: number; tries?: number; power?: Power; lunch?: boolean; perks?: Readonly<Record<HeroineId, Perks>>; /** The levy is the law in its kingdom. */ levy?: boolean; /** How many of the walls' stores are short. */ short?: number }
 export function startSiege(party: readonly HeroineId[], seed: number, cracks: readonly Crack[], o: SiegeOptions = {}): Siege {
   if (party.length !== 5) throw new RangeError('A siege takes five')
   return {
-    seed: seed | 0, party: [...party], ...(o.sheets?.length && { sheets: [...o.sheets] }), posts: postsFor(party, o.sheets), hold: { ...SIEGE.hold, ...(o.levy && { gate: SIEGE.hold.gate + LAW.levy.gate }) }, cracks: [...cracks], guests: o.guests ?? 0,
+    seed: seed | 0, party: [...party], ...(o.sheets?.length && { sheets: [...o.sheets] }), posts: postsFor(party, o.sheets), hold: Object.fromEntries(POSTS.map((p) => [p, mostOf({ ...(o.levy && { sturdy: LAW.levy.gate }), ...(o.short && { weak: o.short * UPKEEP.short }) }, p)])) as Record<PostId, number>, cracks: [...cracks], guests: o.guests ?? 0,
+    ...(o.short && { weak: o.short * UPKEEP.short }),
     // The levy: a sturdier gate, and more of the Crown's Focus in the first round.
     ...(o.levy && { sturdy: LAW.levy.gate, shared: LAW.levy.focus }),
     round: 1, focus: {}, last: null, over: null, tries: o.tries ?? 0,
@@ -235,7 +239,7 @@ export const wavesOf = (s: Pick<Siege, 'seed' | 'cracks' | 'tries'>): Wave[] => 
 export const blockAt = (s: Pick<Siege, 'posts' | 'sheets'>, post: PostId): number => SIEGE.block + (SUITS[sheetOf(s.posts[post], s.sheets).way] === post ? SIEGE.suits : 0)
 export const fallen = (s: Pick<Siege, 'hold'>): PostId[] => POSTS.filter((p) => s.hold[p] <= 0)
 /** The most a post can take: the gate's more under the levy. */
-export const mostOf = (s: Pick<Siege, 'sturdy'>, p: PostId): number => SIEGE.hold[p] + (p === 'gate' ? s.sturdy ?? 0 : 0)
+export const mostOf = (s: Pick<Siege, 'sturdy' | 'weak'>, p: PostId): number => Math.max(1, SIEGE.hold[p] + (p === 'gate' ? s.sturdy ?? 0 : 0) - (s.weak ?? 0))
 /** Who mends the line: the Healer, if there is one. */
 const healerOf = (s: Siege): HeroineId | undefined => s.party.find((id) => sheetOf(id, s.sheets).way === 'healer')
 
@@ -400,7 +404,7 @@ export function siegeStep(s: Siege, c: SiegeCommand): Siege {
     }
     case 'strike': return { ...s, striking: c.her }
     case 'again': return {
-      ...startSiege(s.party, s.seed, s.cracks, { ...(s.sheets && { sheets: s.sheets }), guests: s.guests, tries: s.tries + 1, ...(s.power && { power: s.power }), ...(s.lunch && { lunch: true }), ...(s.perks && { perks: s.perks }), ...(s.sturdy && { levy: true }) }),
+      ...startSiege(s.party, s.seed, s.cracks, { ...(s.sheets && { sheets: s.sheets }), guests: s.guests, tries: s.tries + 1, ...(s.power && { power: s.power }), ...(s.lunch && { lunch: true }), ...(s.perks && { perks: s.perks }), ...(s.sturdy && { levy: true }), ...(s.weak && { short: s.weak / UPKEEP.short }) }),
       posts: { ...s.posts }, ...(s.moments && { moments: s.moments }),
     }
     case 'hold': {

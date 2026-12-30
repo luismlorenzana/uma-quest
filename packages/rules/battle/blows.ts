@@ -1,4 +1,5 @@
 // What a blow does, either way, and everything that answers one: Breaks, friends who step in, and getting back up.
+import { UPKEEP } from './kingdom'
 import { fiercer, danceOf, flirtsWithYou, letsGo, objects, openTo, slips, spots, unmasks } from './hooks'
 import { isArm, leadKind, type Kind } from './kinds'
 import { BOND, BREAK_ROUNDS, CROWN, FOCUS, HIT, RING, STAT, TELLINGS, TROUBLE } from './numbers'
@@ -82,7 +83,7 @@ function lands(s: Fight, f: Foe, her: Heroine, b: Strike): number {
   return Math.round(raw * spread(s) * fiercer(s, f, her) * (her.guard && !b.unguarded ? HIT.guard : 1) * (her.dares ? HIT.dares : 1)
     * share(f, 'might') * share(her, 'ward') * (f.is.tipsy ? TROUBLE.tipsy : 1) * (f.is.flustered ? TROUBLE.flustered : 1) * (her.is.unbuckled ? TROUBLE.unbuckled : 1)
     * (her.riposte ? HIT.guard : 1) * (her.gift === 'thick-skin' ? 0.8 : 1) * (low && friends.some((h) => h.gift === 'mother-hen') ? 0.75 : 1)
-    * (friends.some((h) => h.habits.includes('front-of-the-queue')) ? 0.9 : 1) * TELLINGS[s.order.telling ?? 'as-it-happened'] * armoured(s.order.armoury))
+    * (friends.some((h) => h.habits.includes('front-of-the-queue')) ? 0.9 : 1) * TELLINGS[s.order.telling ?? 'as-it-happened'] * armoured(s.order.armoury) * (s.order.worn ? 1 + UPKEEP.worn : 1))
 }
 /** Whether her Got Your Back steps in front, or follows up: it goes by her own Way. */
 export const stepsIn = (h: Pick<Heroine, 'way'>): boolean => h.way === 'warrior' || h.way === 'healer'
@@ -205,7 +206,7 @@ function beaten(s: Fight, her: Heroine, foe: Foe): void {
 function better(s: Fight, her: Heroine, foe: Foe, kind: Kind, how: How): number {
   const g = her.gift, wears = (id: Heroine['habits'][number]) => her.habits.includes(id)
   return share(her, 'might') * share(foe, 'ward') * (foe.is.unbuckled ? TROUBLE.unbuckled : 1) * (her.is.tipsy ? TROUBLE.tipsy : 1) * (1 + her.love) * (s.inspired ? 1.15 : 1)
-    * hitsHarder(s.order.armoury, kind)
+    * hitsHarder(s.order.armoury, kind) * (s.order.worn ? 1 - UPKEEP.worn : 1)
     * (g === 'kick-her' && foe.broken ? 1.25 : 1) * (g === 'door-kicker' && foe.shield && foe.shield === foe.maxShield ? 1.33 : 1) * (g === 'all-in' ? 1 + 0.08 * (how.held ?? her.focus) : 1)
     * (g === 'bad-idea' && her.hp < her.maxHp / 2 ? 1.33 : 1) * (g === 'double-dare' && standingFoes(s).length > s.heroines.filter(up).length ? 1.2 : 1)
     * (wears('holds-a-grudge') && her.grudge === foe.id ? 1.25 : 1) * (wears('both-hands') && her.last && her.last !== kind ? 1.15 : 1) * (wears('big-finish') && (how.focus ?? 0) >= 3 ? 1.15 : 1)

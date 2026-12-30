@@ -73,4 +73,6 @@ const days: Extension = {
 }
 
 /** In order: the first that has a picture or a screen gives it. */
-export const EXTENSIONS: readonly Extension[] = [title, days, chapters, world, ...Object.values(battle).map((file) => file.default), standIns]
+/** The kingdom's stores: Life's shared stores engine with Quest's numbers (docs/upkeep.md). */
+const kingdom: Extension = { id: 'stores', module: () => import('@quest/rules/battle').then(m => m.kingdom) }
+export const EXTENSIONS: readonly Extension[] = [title, days, chapters, world, kingdom, ...Object.values(battle).map((file) => file.default), standIns]
