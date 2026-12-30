@@ -58,7 +58,8 @@ player who never buys goes hungry and short, and plays on: the walls hold less, 
 
 | Piece | Where |
 |---|---|
-| **The kingdom** | `packages/rules/battle/kingdom.ts`: `QUEST_STORES` for Life's `stores` engine, `UPKEEP` (every number), and `kingdom`, the engine's module hearing the road's `kingdom/use` and `kingdom/bring` |
+| **The kingdom** | `packages/rules/battle/kingdom.ts`: `QUEST_STORES` for Life's `stores` engine and `kingdom`, the engine's module hearing the road's `kingdom/use` and `kingdom/bring` |
+| **The numbers** | `packages/rules/battle/upkeep.ts`: `UPKEEP`, every number, apart so the siege and the battle read them without the module |
 | **On the road** | `rpg.ts`: the rests, the chest, salvage and wear when a fight's done, the siege's ledger, and `rpg/supper`, `rpg/mend` and `rpg/provision`. `battle.ts` and `blows.ts`: hungry, supper and worn gear in a fight. `siege.ts`: the walls' shortfall (`weak`) |
 | **The screens** | The road's line (days, materials, hungry, worn), **Supper for two** after a rest, the smith's **Provisions** and mending (`Shop.tsx`), and the walls' ledger at the gate (`Upkeep.tsx`) |
 | **In the game** | The `stores` extension in `apps/web/src/settings.ts` |
