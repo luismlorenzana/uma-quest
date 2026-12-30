@@ -1,10 +1,12 @@
 // docs/siege.md. The castle siege on the screen: the five posts, who holds each and how much it can take, where the next wave will
 // push, and the Crown's Focus to give where the line is thinnest. Then Hold. The rules decide everything (`siege.ts`).
-import { useState } from 'react'
-import { blockAt, fallen, focusLeft, POSTS, roundsOf, SIEGE, waveOf, type HeroineId, type PostId, type Siege, type SiegeCommand } from '@quest/rules/battle'
+import { useEffect, useState } from 'react'
+import { useGame } from '@luismlorenzana/uma-engine/react'
+import { beaten, blockAt, fallen, focusLeft, lieutenantOf, partsOf, POSTS, roundsOf, SIEGE, waveOf, type HeroineId, type PostId, type Siege, type SiegeCommand, type Trip } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
 import { Paper } from './Panels'
-import { SIEGE_WORDS } from './words-siege'
+import { GATE } from './words-cellar'
+import { CASTLE, SIEGE_WORDS } from './words-siege'
 
 export interface SiegeProps {
   siege: Siege
@@ -68,6 +70,27 @@ export function SiegeScreen({ siege, name, onSiege, onStone, onLetGo, onHome }: 
           <button type="button" className="ue-button" onClick={onLetGo}>{SIEGE_WORDS.lost.letGo}</button>
         </Paper>
       )}
+    </section>
+  )
+}
+
+/** The throne room, after the siege (docs/siege.md, "The castle taken"): the five's own Lieutenant, by her name in the pack, and once
+ * she's beaten, the way up to the seal-stone. */
+export function ThroneRoom({ trip, line, onFace, onStone, onHome }: { trip: Trip; line: string; onFace: () => void; onStone: () => void; onHome: () => void }) {
+  const { library } = useGame()
+  const slot = lieutenantOf(trip), [her, setHer] = useState<string | null>(null), won = beaten(trip, 'lieutenant')
+  useEffect(() => { let live = true; void library.find(`foe/${slot}`, 'foe').then((piece) => { if (live) setHer(piece?.data.name ?? null) }); return () => { live = false } }, [library, slot])
+  return (
+    <section className="qt" data-won={won || undefined}>
+      <Paper title={CASTLE.throne.title} text={won ? CASTLE.throne.won : CASTLE.throne.text}>
+        <p className="qt-her"><b>{her ?? CASTLE.throne.nobody}</b></p>
+        {!won && partsOf(trip).includes('throne') && <p className="qr-note">{CASTLE.throne.cracks.throne}</p>}
+        {won
+          ? <button type="button" className="ue-button" data-main onClick={onStone}>{CASTLE.throne.stone}</button>
+          : <button type="button" className="ue-button" data-main onClick={onFace}>{CASTLE.throne.face}</button>}
+        <button type="button" className="ue-button" onClick={onHome}>{GATE.home}</button>
+        {line && <p className="qr-note" role="status">{line}</p>}
+      </Paper>
     </section>
   )
 }

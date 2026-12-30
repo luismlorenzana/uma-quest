@@ -49,15 +49,21 @@ const walk = async (page) => {
   await page.go('/'); await page.go('/rpg/road?dev=1&jump=fire'); await page.until('.qr [data-place="road-3"][data-ready]')
   await page.eval(`document.querySelector('[aria-label="Talk to The campfire"]').click()`); await page.until('.qr-paper'); await page.look('the campfire')
   await page.tap('Lessons and Habits'); await page.until('.qr-lessons'); await page.look('lessons and habits')
-  // The siege and the crowning (docs/siege.md): straight to the gate, a defence held without the Crown's Focus and so lost, let go,
-  // and the seal-stone.
+  // The castle taken (docs/siege.md): straight to the gate, where somebody holds the drawbridge, and her fight.
   await page.go('/'); await page.go('/rpg/road?dev=1&jump=gate'); await page.until('.qr [data-place="gate"][data-ready]')
+  await page.eval(`document.querySelector('[aria-label="Talk to The castle’s gate"]').click()`); await page.until('.qr-paper'); await page.look('the castle’s gate, barred')
+  await page.tap('Back'); await page.eval(`document.querySelector('[aria-label="Talk to Whoever holds the drawbridge"]').click()`); await page.until(HER_TURN); await page.look('the drawbridge')
+  // Past her, the siege: a defence held without the Crown's Focus and so lost, let go, and the throne room.
+  await page.go('/'); await page.go('/rpg/road?dev=1&jump=siege'); await page.until('.qr [data-place="gate"][data-ready]')
   await page.eval(`document.querySelector('[aria-label="Talk to The castle’s gate"]').click()`); await page.until('.qr-paper'); await page.look('the castle’s gate')
   await page.press('.qr-paper [data-main]'); await page.until('.qs'); await page.look('the siege')
   for (let round = 0; round < 8 && !await page.has('.qr-paper'); round++) await page.press('.qs-foot [data-main]')
   await page.until('.qr-paper'); await page.look('the siege, over')
   if (!await page.press('.qr-paper .ue-button:not([data-main])')) await page.press('.qr-paper [data-main]')
-  await page.until('.qk'); await page.look('the seal-stone')
+  await page.until('.qt'); await page.look('the throne room')
+  // The Lieutenant beaten, and up to the seal-stone.
+  await page.go('/'); await page.go('/rpg/road?dev=1&jump=throne'); await page.until('.qt[data-won]'); await page.look('the throne room, won')
+  await page.press('.qt [data-main]'); await page.until('.qk'); await page.look('the seal-stone')
   for (let line = 0; line < 12 && !await page.has('.qk-laws'); line++) await page.press('.qk [data-main]')
   await page.until('.qk-laws'); await page.look('a Law to choose')
   await page.press('.qk-laws button'); await page.until('.qr [data-place="town"][data-ready]'); await page.look('the town, crowned')

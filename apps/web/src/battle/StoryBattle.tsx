@@ -3,7 +3,7 @@
 // start, so the scene only ever hears of the win, and hears it once however fast the button's tapped.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useGame, type StoryBattleProps } from '@luismlorenzana/uma-engine/react'
-import { encounterFor, fightOf, isCellarFight, kingdomOfTrip, reportOf, ROADS, STAND_INS, tripFightOf, type RpgCommand, type RpgState, type Sheet } from '@quest/rules/battle'
+import { encounterFor, fightOf, isCastleFight, isCellarFight, kingdomOfTrip, reportOf, ROADS, STAND_INS, tripFightOf, type RpgCommand, type RpgState, type Sheet } from '@quest/rules/battle'
 import { setFor } from './stage/sets'
 import type { FightSet } from './stage/street'
 import Fight from './Fight'
@@ -38,7 +38,7 @@ export function Fought({ word, encounter, party, onDone, onLater, where }: { wor
   if (!running || !written) return <div className="ue-wait" role="status" aria-label="Nearly there"><i /></div>
   // A fight on a road is fought where it is, in its kingdom's colours (QR28). Anything else is on her street.
   const road = tripFightOf(running.word), trip = road && rpg?.trips?.[road.id], kingdom = trip && kingdomOfTrip(trip)
-  const place = where ?? (kingdom && setFor(road.fight === 'bout' ? 'town' : isCellarFight(road.fight) ? 'dungeon' : 'road', kingdom, ROADS[kingdom].trick))
+  const place = where ?? (kingdom && setFor(road.fight === 'bout' ? 'town' : isCellarFight(road.fight) ? 'dungeon' : isCastleFight(road.fight) ? 'castle' : 'road', kingdom, ROADS[kingdom].trick))
   return (
     <Fight key={`${running.word}:${running.losses}:${running.order.seed}`} running={running} written={written} person={person} taught={rpg!.taught} quick={rpg!.quick} still={settings.still} place={place || undefined}
       onMove={(move) => { tell({ type: 'rpg/move', move }) }} onFelt={(what) => { buzz(what === 'break' ? 'earned' : 'tap') }} onTaught={(what) => { tell({ type: 'rpg/taught', what: [what] }) }} onQuick={(on) => { tell({ type: 'rpg/quick', on }) }}

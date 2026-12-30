@@ -1,6 +1,6 @@
 // docs/road.md. Who's standing where on the road, as the trip has it now: the foes nobody's settled, the townsfolk, and the
 // things you can touch. Everything here is read from the trip; nothing's decided twice.
-import { kingdomOfTrip, PERSON_IDS, ROADS, settled, talks, THE_ROAD, type Foe, type Power, type PersonId, type RoadFight, type Trip, type TripFight } from '@quest/rules/battle'
+import { beaten, kingdomOfTrip, PERSON_IDS, ROADS, settled, talks, THE_ROAD, type Foe, type Power, type PersonId, type RoadFight, type Trip, type TripFight } from '@quest/rules/battle'
 import { floorOf } from './places'
 
 export type Thing = 'pie' | 'chest' | 'fire' | 'inn' | 'well' | 'hatch' | 'ladder' | 'tap' | 'plug' | 'kettle' | 'gate' | 'law'
@@ -20,13 +20,15 @@ const GROUPS: Readonly<Record<TripFight, { look: Foe['look']; power: Power; asle
   nap: { look: 'sergeant', power: 'horde', asleep: true, watchful: false },
   wade: { look: 'sergeant', power: 'horde', asleep: false, watchful: true },
   eel: { look: 'brewer', power: 'horde', asleep: false, watchful: false },
+  bridge: { look: 'toll', power: 'horde', asleep: false, watchful: true },
+  lieutenant: { look: 'horde-lieutenant', power: 'horde', asleep: false, watchful: true },
 }
 /** Who leads each power's line-up, as she's drawn. */
 const LEADS: Readonly<Record<Power, Foe['look']>> = {
   horde: 'darer', covenant: 'clerk', ember: 'dragon', velvet: 'dancer', fang: 'leader', thorn: 'gardener', umbral: 'shade', rime: 'bride', dominion: 'singer', tails: 'face',
 }
 function groupOf(trip: Trip, fight: TripFight) {
-  const def = ROADS[kingdomOfTrip(trip)], power = fight === 'talker' ? def.outer : fight === 'cards' ? def.inner : null
+  const def = ROADS[kingdomOfTrip(trip)], power = fight === 'talker' || (fight === 'bridge' && def.outer !== 'horde') ? def.outer : fight === 'cards' ? def.inner : null
   return power ? { ...GROUPS[fight], power, look: LEADS[power] } : GROUPS[fight]
 }
 const thing = (what: Thing, spot: string = what): Standing => ({ id: `thing:${what}`, spot, who: { kind: 'thing', thing: what } })
@@ -48,7 +50,7 @@ export function standingIn(trip: Trip, place: string): Standing[] {
         ...PERSON_IDS.map((person): Standing => ({ id: `person:${person}`, spot: person, who: { kind: 'person', person }, ...(town && !talks(town, person) && { quiet: true }) })),
       ]
     }
-    case 'gate': return [thing('gate')]
+    case 'gate': return [thing('gate'), ...(beaten(trip, 'bridge') ? [] : [foe('bridge')])]
   }
   const floor = floorOf(place), cellar = below?.cellar
   if (!floor || !cellar) return []

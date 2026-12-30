@@ -8,7 +8,7 @@ import type { Party, StoryState } from '@luismlorenzana/uma-engine'
 import { MAPS } from '@luismlorenzana/uma-life'
 import { drawnKit, PlaceView, type PlaceDesign, type PlaceDoor, type PlaceStage, type PlaceViewPerson } from '@luismlorenzana/uma-stage/place'
 import {
-  ACTIONS, cracksIn, GOODS, healthOf, KINGDOMS, kingdomOf, kingdomOfTrip, ROADS, openingOf, patchUp, peopleOf, priceOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wayOnFrom,
+  ACTIONS, beaten, cracksIn, GOODS, healthOf, KINGDOMS, kingdomOf, kingdomOfTrip, ROADS, openingOf, partsOf, patchUp, peopleOf, priceOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wayOnFrom,
   type HeroineId, type How, type PersonId, type RoadFight, type RpgCommand, type RpgState, type Telling as TellingId, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
 } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
@@ -22,8 +22,8 @@ import { Growing } from './Growing'
 import { GROWING } from './words-growing'
 import { lawsFor, lawText, readLaws, type Law } from './laws'
 import { Acted, Paper, Telling, Townswoman } from './Panels'
-import { SiegeScreen } from './Siege'
-import { CROWNING } from './words-siege'
+import { SiegeScreen, ThroneRoom } from './Siege'
+import { CASTLE, CROWNING } from './words-siege'
 import { floorOf, roadPlaces } from './places'
 import { BELOW, CELLAR_CHEST, DOWN_AGAIN, FINE, GATE, LADDER, LAW, NAPPING, patched, SPENT, type BelowWords } from './words-cellar'
 import { ARRIVING, CHEST, FIRE, NOTICED, PIE, TALKER, WON, type ByWay } from './words-road'
@@ -54,8 +54,16 @@ const TO_THE_GATE: readonly TripCommand[] = [
   { do: 'won', fight: 'shift' }, { do: 'cellar', command: { do: 'go', floor: 2 } }, { do: 'won', fight: 'wade' }, { do: 'cellar', command: { do: 'go', floor: 3 } }, { do: 'won', fight: 'eel' }, { do: 'out' },
 ]
 /** `?dev=1&jump=fire` goes only as far as the campfire. */
-const JUMPS = { fire: { commands: TO_THE_GATE.slice(0, 3), place: 'road-3' }, gate: { commands: TO_THE_GATE, place: 'gate' } } as const
-const jumpOf = (): keyof typeof JUMPS | undefined => /[?&]jump=(fire|gate)\b/.exec(location.search)?.[1] as keyof typeof JUMPS | undefined
+/** `jump=siege` has the drawbridge already won; `jump=throne` has the siege held or let go, and the Lieutenant beaten too. */
+const PAST_THE_BRIDGE: readonly TripCommand[] = [...TO_THE_GATE, { do: 'won', fight: 'bridge' }]
+const TO_THE_THRONE: readonly TripCommand[] = [
+  ...PAST_THE_BRIDGE, { do: 'besiege' }, ...Array.from({ length: 6 }, (): TripCommand => ({ do: 'siege', command: { do: 'hold' } })),
+  { do: 'let-go' }, { do: 'to-the-throne' }, { do: 'won', fight: 'lieutenant' },
+]
+const JUMPS: Readonly<Record<'fire' | 'gate' | 'siege' | 'throne', { commands: readonly TripCommand[]; place: string }>> = {
+  fire: { commands: TO_THE_GATE.slice(0, 3), place: 'road-3' }, gate: { commands: TO_THE_GATE, place: 'gate' }, siege: { commands: PAST_THE_BRIDGE, place: 'gate' }, throne: { commands: TO_THE_THRONE, place: 'gate' },
+}
+const jumpOf = (): keyof typeof JUMPS | undefined => /[?&]jump=(fire|gate|siege|throne)\b/.exec(location.search)?.[1] as keyof typeof JUMPS | undefined
 
 /** Where you are on it: a place, and how you came in. */
 interface Entry { place: string; through?: string; at?: { x: number; z: number } }
@@ -91,7 +99,8 @@ export default function Road() {
       const five = fives?.find((f) => roadOf(f) === road), party = road === trial ? STAND_INS.map((s) => s.id) : five?.members ?? []
       // A five takes its own kingdom's road, by its home in the pack.
       const kingdom = road === trial ? asked ?? 'aldenmark' : kingdomOf(five?.home)
-      const command: RpgCommand = { type: 'rpg/set-out', road, party, sheets: await sheetsOf(library, party), kingdom }, reply = send(command)
+      // Its own named foe waits on the castle's throne: the pack's, or one dealt by its number.
+      const command: RpgCommand = { type: 'rpg/set-out', road, party, sheets: await sheetsOf(library, party), kingdom, ...(five?.foe && { foe: five.foe }) }, reply = send(command)
       if (!reply.ok) return setLine(reply.reason)
     }
     entry.current = null
@@ -129,7 +138,11 @@ export default function Road() {
   const tell = (command: TripCommand) => { const order: RpgCommand = { type: 'rpg/trip', road: trip.id, command }, reply = send(order); if (!reply.ok) setLine(reply.reason) }
   const name = (id: HeroineId) => person(id)?.short ?? person(id)?.name ?? nameOfStandIn(id)
   if (trip.beat === 'siege' && trip.siege) {
-    return <SiegeScreen siege={trip.siege} name={name} onSiege={(command) => tell({ do: 'siege', command })} onStone={() => tell({ do: 'to-the-stone' })} onLetGo={() => tell({ do: 'let-go' })} onHome={() => go('home')} />
+    return <SiegeScreen siege={trip.siege} name={name} onSiege={(command) => tell({ do: 'siege', command })} onStone={() => tell({ do: 'to-the-throne' })} onLetGo={() => tell({ do: 'let-go' })} onHome={() => go('home')} />
+  }
+  if (trip.beat === 'throne') {
+    return <ThroneRoom trip={trip} line={line} onHome={() => go('home')} onStone={() => { setLine(''); tell({ do: 'to-the-stone' }) }}
+      onFace={() => { const order: RpgCommand = { type: 'rpg/road-fight', road: trip.id, fight: 'lieutenant', opening: 'face' }, reply = send(order); if (!reply.ok) setLine(reply.reason) }} />
   }
   if (trip.beat === 'crowning') {
     return <Crowning party={trip.road.party} sheets={trip.road.sheets} laws={lawsFor(laws, trip.id)} name={name} onCrown={(law) => { entry.current = { place: 'town' }; said.current.add('town'); tell({ do: 'crown', law }); setLine(`${CROWNING.done} · ${lawText(laws, law) ?? ''}`) }} />
@@ -138,7 +151,7 @@ export default function Road() {
   return <Walking key={trip.id} trip={trip} entry={entry.current} onEntry={(e) => { entry.current = e }} line={line} setLine={setLine} said={said.current} law={lawText(laws, trip.law)} roadLines={roadLines} />
 }
 
-const fightWon = (f: TripFight, below: BelowWords): string => (f === 'bout' ? '' : f in WON ? WON[f as RoadFight] : below.won[f as keyof BelowWords['won']])
+const fightWon = (f: TripFight, below: BelowWords): string => (f === 'bout' ? '' : f === 'bridge' ? CASTLE.bridge.won : f === 'lieutenant' ? CASTLE.throne.won : f in WON ? WON[f as RoadFight] : below.won[f as keyof BelowWords['won']])
 const nameOfStandIn = (id: string) => { const s = STAND_INS.find((x) => x.id === id); return s ? `The ${s.way.charAt(0).toUpperCase()}${s.way.slice(1)}` : 'She' }
 
 type Shown =
@@ -211,7 +224,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
 
   function nameOf(s: Standing): string {
     if (s.who.kind === 'person') return folk[s.who.person].name
-    if (s.who.kind === 'foe') return { toll: 'The toll gate', talker: 'An orc with an offer', cards: 'A card game', bout: 'The porter', shift: 'The day shift', nap: 'Two asleep on a chest', wade: 'The cellarmen', eel: below.boss }[s.who.fight]
+    if (s.who.kind === 'foe') return { toll: 'The toll gate', talker: 'An orc with an offer', cards: 'A card game', bout: 'The porter', shift: 'The day shift', nap: 'Two asleep on a chest', wade: 'The cellarmen', eel: below.boss, bridge: CASTLE.bridge.name, lieutenant: CASTLE.throne.nobody }[s.who.fight]
     return { pie: 'A pie', chest: 'A chest', fire: 'The campfire', inn: 'The inn', well: 'The well', hatch: 'The cellar hatch', ladder: 'The ladder', tap: below.tap.name, plug: below.plug.name, kettle: 'The kettle', gate: 'The castle’s gate', law: LAW.name }[s.who.thing]
   }
 
@@ -388,7 +401,11 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
           <ul className="qr-cracks">{trip.below && trip.below.town.cracks.length + (trip.below.cellar.won.includes('eel') ? 1 : 0) > 0
             ? [...cracksIn(kingdomOfTrip(trip)).filter((c) => trip.below!.town.cracks.includes(c)).map((c) => <li key={c}><b>{crackSaid(c).name}</b> · {crackSaid(c).does}</li>), ...(trip.below.cellar.won.includes('eel') ? [<li key="below"><b>The way in from below</b> · The brewery comes up under the throne</li>] : [])]
             : <li>{GATE.none}</li>}</ul>
-          {trip.beat === 'gate' && <button type="button" className="ue-button" data-main onClick={() => { show(null); tell({ do: 'besiege' }) }}>{GATE.siege}</button>}
+          {trip.beat === 'gate' && !beaten(trip, 'bridge') && <>
+            <p className="qr-note">{CASTLE.bridge.barred}</p>
+            {partsOf(trip).filter((p): p is keyof typeof CASTLE.bridge.cracks => p in CASTLE.bridge.cracks).map((p) => <p key={p} className="qr-note">{CASTLE.bridge.cracks[p]}</p>)}
+          </>}
+          {trip.beat === 'gate' && beaten(trip, 'bridge') && <button type="button" className="ue-button" data-main onClick={() => { show(null); tell({ do: 'besiege' }) }}>{GATE.siege}</button>}
           <button type="button" className="ue-button" onClick={() => go('home')}>{GATE.home}</button>
         </Paper>
       )}
