@@ -3,6 +3,7 @@
 import type { BattleOrder } from './contracts'
 import { isArm, leadKind, otherKind, type Kind } from './kinds'
 import { hooksTaught, type Lesson } from './lessons'
+import type { Trick } from './roads'
 import { VOW_COST } from './numbers'
 import { foeSheetOf, slotOf, type Power } from './powers'
 import type { Foe, Heroine, Move, QuestOrder } from './types'
@@ -18,6 +19,8 @@ export interface Encounter {
   opening: Opening
   /** There's beer all over it: everybody standing in it is Soaked again each round. `foes` is only their end of the room. */
   floor: 'dry' | 'foes' | 'everybody'
+  /** What's on the floor, in this dungeon (docs/road.md, "The dungeon"): beer, rum, heat, the dark or spores. */
+  trick: Trick
   /** Clauses a clerk has ready before you get there. */
   clauses: number
   /** The one new idea it teaches (QR33), if it's one of the lessons. A road puts it where it belongs in the order. */
@@ -184,7 +187,7 @@ const WITH_CROWN: Encounter['allows'] = [...LESSONS, 'crown']
 const EVERYTHING: Encounter['allows'] = [...WITH_CROWN, 'flourish', 'strike', 'party-crown']
 
 const HOOKED: Encounter['allows'] = [...EVERYTHING, 'sign', 'lunch']
-type Entry = Omit<Encounter, 'opening' | 'floor' | 'clauses'> & { clauses?: number }
+type Entry = Omit<Encounter, 'opening' | 'floor' | 'trick' | 'clauses'> & { clauses?: number }
 /** The other four streets: the outer power's own, with her own silly shield, on the orc's rules. */
 const street = (id: string, power: Power): [string, Entry][] => [[id, 2], [`${id}.again`, 1]].map(([at, crownAt]) => [at as string, { allows: ['attack'], crownAt: crownAt as number, weight: 'fight', foes: (p) => [{ ...bruiser(p[0]!), power }] }])
 
@@ -209,6 +212,12 @@ const ENCOUNTERS: Readonly<Record<string, Entry>> = {
   'yard.eight': { allows: EVERYTHING, crownAt: 1, weight: 'fight', foes: yard(8, YARD.eight) },
   'yard.champion': { allows: EVERYTHING, crownAt: 1, weight: 'boss', foes: champion },
 }
+/** Each dungeon's tags: on their end of the room, and on everybody's. */
+export const TRICK_TAGS: Readonly<Record<Trick, readonly [foes: string, everybody: string]>> = {
+  water: ['wet', 'flooded'], rum: ['rum', 'rum-all'], heat: ['hot', 'hot-all'], dark: ['dark', 'dark-all'], spores: ['drowsy', 'drowsy-all'],
+}
+const FLOOR_TAGS: Readonly<Record<string, readonly [Trick, 'foes' | 'everybody']>> = Object.fromEntries(
+  (Object.entries(TRICK_TAGS) as [Trick, readonly [string, string]][]).flatMap(([trick, [foes, all]]) => [[foes, [trick, 'foes']], [all, [trick, 'everybody']]]))
 /** The one new idea each teaching fight brings, in the definition's order ("One new idea a fight"). */
 function lessonOf(id: string): Lesson | undefined {
   if (id.startsWith('first.')) return 'street'
@@ -220,8 +229,10 @@ export function encounterOf(order: Pick<BattleOrder, 'encounter'>): Encounter {
   const found = Object.hasOwn(ENCOUNTERS, id) ? ENCOUNTERS[id] : undefined
   if (!found) throw new RangeError(`No encounter ${order.encounter}`)
   const opening = tags.includes('behind') ? 'behind' : tags.includes('caught') ? 'caught' : 'face', lesson = lessonOf(id)
+  // A floor tag is its trick's: `wet` only their end of the room, `flooded` (or `rum-all`, `hot-all`…) everybody.
+  const floorTag = tags.map((t) => FLOOR_TAGS[t]).find(Boolean)
   return {
-    clauses: 0, ...found, opening, floor: tags.includes('flooded') ? 'everybody' : tags.includes('wet') ? 'foes' : 'dry', ...(lesson && { lesson }),
+    clauses: 0, ...found, opening, floor: floorTag?.[1] ?? 'dry', trick: floorTag?.[0] ?? 'water', ...(lesson && { lesson }),
     foes: (party, o) => found.foes(party, o).map((f) => ({
       ...f,
       // From behind, each has a point less for the first round.

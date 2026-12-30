@@ -1,9 +1,9 @@
 // What's laid over the road while something happens (docs/road.md): a paper with everybody's lines and a choice on it, a try acted
 // out line by line, and picking who steps up for somebody in town. Three lines at most, and a tap moves it on.
 import { useEffect, useState, type ReactNode } from 'react'
-import { ACTIONS, oddsOf, PEOPLE, sheetOf, talks, TELLINGS, volunteers, type HeroineId, type How, type PersonId, type Telling as TellingId, type Town, type Way } from '@quest/rules/battle'
+import { ACTIONS, oddsOf, peopleOf, sheetOf, talks, TELLINGS, volunteers, type HeroineId, type How, type PersonId, type Telling as TellingId, type Town, type Way } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
-import { DOES, FOLK, prizeName } from './words-town'
+import { DOES, folkOf, prizeName } from './words-town'
 
 export function Paper({ title, text, says = [], after, children, onClose }: { title: string; text?: string; says?: readonly { who: string; text: string }[]; after?: string; children?: ReactNode; onClose?: () => void }) {
   return (
@@ -53,7 +53,7 @@ export function Acted({ lines, ticket, bad, onDone }: { lines: readonly string[]
 
 /** Somebody in town: what she's like, what she still has, and who in the five could try for it, properly or cheekily. */
 export function Townswoman({ town, who, name, onTry, onClose }: { town: Town; who: PersonId; name: (id: HeroineId) => string; onTry: (her: HeroineId, way: Way, how: How) => void; onClose: () => void }) {
-  const words = FOLK[who], person = PEOPLE[who], open = talks(town, who), offers = open ? volunteers(town, who) : []
+  const words = folkOf(town.kingdom)[who], person = peopleOf(town)[who], open = talks(town, who), offers = open ? volunteers(town, who) : []
   const known = town.known.includes(who)
   return (
     <Paper title={words.name} text={open ? words.hint : words.shy ?? words.hint} onClose={onClose}>

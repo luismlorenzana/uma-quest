@@ -1,6 +1,6 @@
 // What's said in the brewery under the bridge (docs/road.md, "The dungeon"): the game's own lines, by Way, until the story's take
 // their place by the same keys.
-import type { CellarFight } from '@quest/rules/battle'
+import type { CellarFight, Trick } from '@quest/rules/battle'
 import type { ByWay } from './words-road'
 
 export const TAPPED = 'It said PLEASE DO NOT. The gutter filled up, and round the corner somebody said “…is it *raining?*”'
@@ -36,6 +36,58 @@ export const WON_BELOW: Readonly<Record<CellarFight, string>> = {
   wade: 'The cellarmen waded off, muttering about overtime.',
   eel: 'The brewer bowed. The eel didn’t. Past them, a door, and stairs going up into daylight.',
 }
+/** A dungeon's words by its trick (docs/road.md, "The dungeon"): what it's called, its first floor's switch, the second floor's way
+ * to clear it, the kettle, its boss, and what's said as each fight's won. The brewery's are its own; the rest are plain until the
+ * story writes them. */
+export interface BelowWords {
+  place: string
+  tap: { name: string; does: string; done: string }
+  plug: { name: string; title: string; text: string; votes: ByWay; pull: string; leave: string; pulled: string; left: string }
+  kettle: { title: string; opens: string; says: ByWay; closes: string; go: string }
+  boss: string
+  won: Readonly<Record<CellarFight, string>>
+  /** Said coming down to each floor, where there's something to say. */
+  arriving?: Readonly<Record<1 | 2 | 3, ByWay>>
+}
+const VOTES: ByWay = {
+  warrior: 'Clear it. I can’t fight like this.', spellblade: 'Leave it. It’s worse for them than for us.', mage: 'Leave it. Whatever it does to us, it does to *them*.',
+  summoner: 'What if it’s holding something *up?*', healer: 'Clear it. Somebody’s going to get hurt.',
+}
+const WAITING: ByWay = {
+  warrior: 'Whoever’s past that wall, she’s *big*.', spellblade: 'One way out, and somebody standing in it. As usual.', mage: 'Rest first. Then the plan. Then, possibly, a second plan.',
+  summoner: 'We could ask nicely! We could ask nicely and *then* hit her!', healer: 'Boots off, feet by the fire. Nobody fights tired.',
+}
+const plainKettle = (opens: string) => ({ title: 'A warm corner', opens, says: WAITING, closes: 'Everybody’s rested, everybody’s mended, and nobody wants to be the first to stand up.', go: 'Stand up' })
+const plainWon = (keeper: string): Readonly<Record<CellarFight, string>> => ({
+  shift: 'They sat down where they stood and asked for a break.', nap: 'They woke up, lost, and went back to sleep. The chest is yours.',
+  wade: 'They went off muttering about overtime, and so did the clerk.', eel: `${keeper} bowed. Past her, a door, and stairs going up into daylight.`,
+})
+export const BELOW: Readonly<Record<Trick, BelowWords>> = {
+  water: {
+    place: 'The brewery', tap: { name: 'The tap', does: 'Turn it', done: TAPPED }, plug: { name: 'The plug', ...PLUG }, kettle: KETTLE, boss: 'The brewer, and Gerald', won: WON_BELOW, arriving: ARRIVING_BELOW,
+  },
+  rum: {
+    place: 'The smugglers’ cove', tap: { name: 'A rum cask', does: 'Knock the bung out', done: 'Out came the bung, and in came the smell. At the far end of the cove somebody started singing.' },
+    plug: { name: 'The sea door', title: 'A sea door, on a wheel', text: 'The rum’s ankle-deep, and everybody’s feeling it. A door to the sea would wash it out.', votes: VOTES, pull: 'Open the sea door', leave: 'Leave it shut', pulled: 'The sea came in and the rum went out. Everybody’s sober, and damp.', left: 'You left it shut. Somebody’s *humming*.' },
+    kettle: plainKettle('A dry ledge with a fire on it, before the last cave. Past it, somebody’s counting barrels.'), boss: 'The cove’s keeper', won: plainWon('The cove’s keeper'),
+  },
+  heat: {
+    place: 'The forge', tap: { name: 'The bellows', does: 'Work the bellows', done: 'You worked the bellows. At the far end of the forge, somebody took her armour off.' },
+    plug: { name: 'The vents', title: 'The vents, on a chain', text: 'It’s hot enough down here to bake bread, and armour’s coming off. The vents would cool it.', votes: VOTES, pull: 'Open the vents', leave: 'Leave them shut', pulled: 'Cold air came down like a bucket of water. Everybody buckled up again.', left: 'You left them shut. It’s *very* warm.' },
+    kettle: plainKettle('A cool corner by the quenching trough, before the last room. Past it, somebody’s hammering.'), boss: 'The forge-mistress', won: plainWon('The forge-mistress'),
+  },
+  dark: {
+    place: 'The deep', tap: { name: 'The lamps', does: 'Light the lamps', done: 'You lit the lamps. Now you can see who’s down here, and they can see you.' },
+    plug: { name: 'The lamp chain', title: 'A lamp chain', text: 'It’s dark down here, the kind that moves. A chain would light the whole floor.', votes: VOTES, pull: 'Pull the chain', leave: 'Leave it dark', pulled: 'Every lamp on the floor came on at once. Somebody at the far end said a word.', left: 'You left it dark. Everybody’s holding hands, and nobody’s saying so.' },
+    kettle: plainKettle('A lit room with a stove, before the last of the dark. Past it, something is waiting quietly.'), boss: 'The keeper of the dark', won: plainWon('The keeper of the dark'),
+  },
+  spores: {
+    place: 'The hollow', tap: { name: 'A puffball', does: 'Stamp on it', done: 'You stamped on it. A cloud of spores, and at the far end somebody yawned and lay down.' },
+    plug: { name: 'The draught door', title: 'A draught door', text: 'The air’s thick with spores, and everybody’s yawning. A door would let the wind through.', votes: VOTES, pull: 'Open the door', leave: 'Leave it shut', pulled: 'The wind came through and took the spores with it. Everybody’s wide awake.', left: 'You left it shut. Somebody’s eyes are closing.' },
+    kettle: plainKettle('A clear patch round a fire, before the last of the hollow. Past it, something is humming to itself.'), boss: 'The hollow’s keeper', won: plainWon('The hollow’s keeper'),
+  },
+}
+
 /** What Patch up did. */
 export const patched = (healer: string, mends: number, ate: readonly string[]): string => {
   const food: Readonly<Record<string, string>> = { pie: 'the pie', 'packed-lunch': 'the packed lunch', stout: 'the stout' }, had = ate.map((a) => food[a]!)

@@ -2,7 +2,8 @@
 // them holds, and what it takes to get it. Every path action has a proper way, which always works and costs something, and a cheeky
 // way, which is free and might not. Pure and seeded: a command the rules won't take returns the same town.
 import type { HeroineId } from './contracts'
-import { sheetOf, type Manner, type Sheet, type Way } from './kinds'
+import { MANNERS, sheetOf, type Manner, type Sheet, type Way } from './kinds'
+import { KINGDOMS, PARTS, ROADS, type Kingdom, type Part } from './roads'
 import type { Pie } from './road'
 import { roll } from './run'
 import type { QuestOrder } from './types'
@@ -10,9 +11,10 @@ import type { QuestOrder } from './types'
 export type Action = 'challenge' | 'relieve' | 'read' | 'invite' | 'tend'
 export const ACTIONS: Readonly<Record<Way, Action>> = { warrior: 'challenge', spellblade: 'relieve', mage: 'read', summoner: 'invite', healer: 'tend' }
 export type PersonId = 'porter' | 'barkeep' | 'clerk' | 'smith' | 'washerwoman' | 'mum' | 'artist' | 'guard'
-/** The weak points somebody in town holds. Each changes the boss on the bridge. */
+/** The weak points somebody in the first town holds. Each changes a part of the castle in the siege. Every town has three, its own
+ * (`cracksIn`). */
 export const CRACKS = ['clause', 'hammer', 'mum'] as const
-export type CrackId = typeof CRACKS[number]
+export type CrackId = string
 export type GoodId = 'wet-towel' | 'packed-lunch' | 'garter'
 export type Prize =
   | { kind: 'key' } | { kind: 'crack'; crack: CrackId } | { kind: 'gold'; gold: number }
@@ -46,6 +48,24 @@ export const PEOPLE: Readonly<Record<PersonId, Person>> = {
 }
 export const PERSON_IDS = Object.keys(PEOPLE) as PersonId[]
 
+/** A town's three cracks, the throne's first, then the gate's and the yard's: for the first town, clause four, the hammer and the
+ * mum. */
+export const cracksIn = (kingdom: Kingdom = 'aldenmark'): string[] => { const { cracks } = ROADS[kingdom]; return [cracks.throne, cracks.gate, cracks.yard] }
+/** Each kingdom's town: the same eight people with the same Ways, arranged its own way. Who goes for whom turns a step further each
+ * kingdom along, and so do the parts of the castle the clerk, the smith and the pie lady hold a crack to. */
+export const TOWNS: Readonly<Record<Kingdom, Readonly<Record<PersonId, Person>>>> = Object.fromEntries(KINGDOMS.map((kingdom, k) => {
+  const turn = (m: Manner) => MANNERS[(MANNERS.indexOf(m) + k) % MANNERS.length]!
+  // The first town: the clerk's is the throne's, the smith's the gate's, the pie lady's the yard's.
+  const held: Readonly<Record<string, Part>> = { clerk: PARTS[(2 + k) % 3]!, smith: PARTS[(0 + k) % 3]!, mum: PARTS[(1 + k) % 3]! }
+  const people = Object.fromEntries(PERSON_IDS.map((id) => {
+    const p = PEOPLE[id], deals = Object.fromEntries(Object.entries(p.deals).map(([way, d]) => [way, d!.prize.kind === 'crack' ? { ...d!, prize: { kind: 'crack' as const, crack: ROADS[kingdom].cracks[held[id]!] } } : d!]))
+    return [id, { ...p, likes: turn(p.likes), ick: turn(p.ick), deals }]
+  }))
+  return [kingdom, people]
+})) as Record<Kingdom, Record<PersonId, Person>>
+/** The people of this town. */
+export const peopleOf = (t: Pick<Town, 'kingdom'>): Readonly<Record<PersonId, Person>> => TOWNS[t.kingdom ?? 'aldenmark']
+
 export const ODDS = { even: 50, likes: 35, ick: -25, /** She knows whose pie that was. */ pie: -25 } as const
 /** What a round for the whole tavern costs. */
 export const ROUND = 20
@@ -58,6 +78,8 @@ export const SASHES: readonly Way[] = ['warrior', 'healer']
 type Deed = `${PersonId}:${Way}`
 export interface Town {
   seed: number
+  /** Whose town: the road's kingdom. Earlier trips have none, and have the first town. */
+  kingdom?: Kingdom
   leader: HeroineId
   party: HeroineId[]
   gold: number
@@ -94,9 +116,9 @@ export type TownCommand =
   | { do: 'buy'; good: GoodId }
   | { do: 'sash'; way: Way; her: HeroineId | null }
 
-export function startTown(road: Pick<Town, 'seed' | 'leader' | 'party' | 'gold' | 'pie' | 'sheets'>): Town {
+export function startTown(road: Pick<Town, 'seed' | 'leader' | 'party' | 'gold' | 'pie' | 'sheets' | 'kingdom'>): Town {
   return {
-    seed: road.seed, leader: road.leader, party: [...road.party], gold: road.gold, pie: road.pie, ...(road.sheets?.length && { sheets: road.sheets }), scandal: 0, known: [], met: [], sashes: {}, done: [], blown: [], cracks: [],
+    seed: road.seed, ...(road.kingdom && { kingdom: road.kingdom }), leader: road.leader, party: [...road.party], gold: road.gold, pie: road.pie, ...(road.sheets?.length && { sheets: road.sheets }), scandal: 0, known: [], met: [], sashes: {}, done: [], blown: [], cracks: [],
     key: false, weakness: false, bargain: false, tab: false, guest: false, stash: 'unknown', errand: false, bag: [], bouts: 0,
   }
 }
@@ -105,21 +127,21 @@ export const townDeed = (who: PersonId, way: Way): Deed => `${who}:${way}`
 /** Her own Way, and her sash's. */
 export const waysOf = (t: Pick<Town, 'sashes' | 'sheets'>, her: HeroineId): Way[] => { const sash = t.sashes[her]; return [sheetOf(her, t.sheets).way, ...(sash ? [sash] : [])] }
 /** Whether she'll talk to you at all. */
-export const talks = (t: Pick<Town, 'scandal' | 'done'>, who: PersonId): boolean => t.scandal >= (PEOPLE[who].from ?? 0) || t.done.some((d) => d.startsWith(`${who}:`))
+export const talks = (t: Pick<Town, 'scandal' | 'done' | 'kingdom'>, who: PersonId): boolean => t.scandal >= (peopleOf(t)[who].from ?? 0) || t.done.some((d) => d.startsWith(`${who}:`))
 /** What somebody in town still has for you. */
-export const waysLeft = (t: Pick<Town, 'done' | 'key'>, who: PersonId): Way[] => (Object.keys(PEOPLE[who].deals) as Way[]).filter((way) => !t.done.includes(townDeed(who, way)) && !(t.key && PEOPLE[who].deals[way]!.prize.kind === 'key'))
+export const waysLeft = (t: Pick<Town, 'done' | 'key' | 'kingdom'>, who: PersonId): Way[] => { const p = peopleOf(t)[who]; return (Object.keys(p.deals) as Way[]).filter((way) => !t.done.includes(townDeed(who, way)) && !(t.key && p.deals[way]!.prize.kind === 'key')) }
 /** Who in the party could try, and with what. */
 export const volunteers = (t: Town, who: PersonId): { her: HeroineId; way: Way }[] => waysLeft(t, who).flatMap((way) => t.party.filter((her) => waysOf(t, her).includes(way)).map((her) => ({ her, way })))
 
 /** The chance of a cheeky try, out of 100. */
-export function oddsOf(t: Pick<Town, 'pie' | 'sheets'>, who: PersonId, her: HeroineId): number {
-  const { likes, ick } = PEOPLE[who], { manner } = sheetOf(her, t.sheets)
+export function oddsOf(t: Pick<Town, 'pie' | 'sheets' | 'kingdom'>, who: PersonId, her: HeroineId): number {
+  const { likes, ick } = peopleOf(t)[who], { manner } = sheetOf(her, t.sheets)
   const n = ODDS.even + (manner === likes ? ODDS.likes : manner === ick ? ODDS.ick : 0) + (who === 'mum' && (t.pie === 'taken' || t.pie === 'eaten') ? ODDS.pie : 0)
   return Math.max(5, Math.min(95, n))
 }
 /** Whether a cheeky try comes off. It hangs on the town's seed, who's asked and how, so waiting or trying in another order never
  * changes it, and better odds only ever help. */
-export function comesOff(t: Pick<Town, 'seed' | 'pie' | 'sheets'>, who: PersonId, her: HeroineId, way: Way): boolean {
+export function comesOff(t: Pick<Town, 'seed' | 'pie' | 'sheets' | 'kingdom'>, who: PersonId, her: HeroineId, way: Way): boolean {
   const s = { dice: t.seed | 0 }
   for (const c of townDeed(who, way)) s.dice = Math.imul(s.dice ^ c.charCodeAt(0), 0x01000193)
   roll(s)
@@ -134,7 +156,7 @@ export function townRefusal(t: Town, c: TownCommand): TownWhy | null {
   switch (c.do) {
     case 'meet': return t.met.includes(c.who) ? 'no-need' : null
     case 'try': {
-      const deal = PEOPLE[c.who].deals[c.way]
+      const deal = peopleOf(t)[c.who].deals[c.way]
       if (!deal || !waysLeft(t, c.who).includes(c.way)) return 'nothing-there'
       if (!t.party.includes(c.her) || !waysOf(t, c.her).includes(c.way)) return 'not-hers'
       if (!talks(t, c.who)) return 'not-talking'
@@ -175,7 +197,7 @@ export function townStep(t: Town, c: TownCommand): Town {
   switch (c.do) {
     case 'meet': return { ...t, met: [...t.met, c.who] }
     case 'try': {
-      const deal = PEOPLE[c.who].deals[c.way]!, deed = townDeed(c.who, c.way)
+      const deal = peopleOf(t)[c.who].deals[c.way]!, deed = townDeed(c.who, c.way)
       // Trying anything tells you what she thinks of that sort of woman.
       const after: Town = { ...t, known: t.known.includes(c.who) ? t.known : [...t.known, c.who] }
       if (c.how === 'cheekily') {
@@ -185,7 +207,7 @@ export function townStep(t: Town, c: TownCommand): Town {
       return win({ ...after, done: [...t.done, deed], errand: deal.properly === 'favour' ? false : t.errand }, deal.prize)
     }
     case 'bout': return c.won ? win({ ...t, bouts: t.bouts + 1, done: [...t.done, townDeed('porter', 'warrior')] }, { kind: 'key' }) : { ...t, bouts: t.bouts + 1 }
-    case 'hand-over': return win({ ...t, errand: false, done: [...t.done, townDeed('mum', 'summoner')] }, { kind: 'crack', crack: 'mum' })
+    case 'hand-over': return win({ ...t, errand: false, done: [...t.done, townDeed('mum', 'summoner')] }, peopleOf(t).mum.deals.summoner!.prize)
     case 'dig': return { ...t, stash: 'dug', gold: t.gold + STASH_GOLD }
     case 'round': return { ...t, gold: t.gold - roundPrice(t), tab: false, scandal: 0 }
     case 'wash-up': return { ...t, scandal: 2 }

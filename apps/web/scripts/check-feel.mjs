@@ -41,6 +41,10 @@ const walk = async (page) => {
   await page.eval(`document.querySelector('[aria-label="Talk to A pie"]').click()`); await page.until('.qr-paper'); await page.look('a pie, on a windowsill')
   await page.press('.qr-paper [data-main]')
   await page.eval(`document.querySelector('[aria-label="Talk to The toll gate"]').click()`); await page.until(HER_TURN); await page.look('the toll gate, from behind')
+  // Every other kingdom's road, at phone size (docs/road.md, "A road for each kingdom").
+  for (const kingdom of ['corvenna', 'sunreach', 'northmarch', 'sylvane']) {
+    await page.go('/'); await page.go(`/rpg/road?dev=1&kingdom=${kingdom}`); await page.until('.qr [data-place="road-1"][data-ready]'); await page.look(`${kingdom}’s road`)
+  }
   // The siege and the crowning (docs/siege.md): straight to the gate, a defence held without the Crown's Focus and so lost, let go,
   // and the seal-stone.
   await page.go('/'); await page.go('/rpg/road?dev=1&jump=gate'); await page.until('.qr [data-place="gate"][data-ready]')

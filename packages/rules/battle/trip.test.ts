@@ -83,7 +83,8 @@ describe('the castle', () => {
     const gate = atTheGate(2)
     expect(tripRefusal(gate, { do: 'to-the-stone' })).toBe('not-now')
     const held = defend(gate)
-    expect(held.siege!.cracks).toEqual(['clause', 'below'])
+    // Clause four eases the throne.
+    expect(held.siege!.cracks).toEqual(['throne', 'below'])
     const stone = go(held, { do: 'to-the-stone' })
     expect([stone.beat, stone.defence]).toEqual(['crowning', 'held'])
     expect(tripRefusal(stone, { do: 'crown', law: '' })).toBe('not-now')

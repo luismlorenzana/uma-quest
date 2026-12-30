@@ -24,11 +24,36 @@
 - **Every fight draws down Vow, once.** A fight costs 1, a hard one 2. Trying again is free.
 - **Nothing grinds.** One level for everybody, foes that stay settled once they are, and rest that costs nothing.
 
+## A road for each kingdom
+
+Every five takes its own kingdom's road (the canon's `games/quest/homes.md`), by its home in the pack. Each road has the same
+shape (three screens, a town of eight, a dungeon of three floors and a castle), and its own of everything that matters:
+
+| Kingdom | On the road | Its dungeon's trick | Its town's cracks |
+|---|---|---|---|
+| **Aldenmark** | The Iron Horde's talker, the Brass Covenant's card game | **Beer** on the floor: Soaked, and lightning jumps | Clause four (throne), the Toll Hammer (gate), the Champion's mum (yard) |
+| **Corvenna** | The Coral Dominion's talker, the Gilded Tails' card game | **Rum**: Tipsy, hitting harder and at random | The manifest (throne), the sea door (gate), shore leave (yard) |
+| **Sunreach** | The Ember Throne's talker, the Velvet Houses' card game | **Heat**: armour off, so every blow lands harder | The veil (throne), the water rights (gate), the late caravan (yard) |
+| **The Northmarch** | The Umbral Court's talker, the Rime Court's card game | **The dark**: they're hidden until a light hit finds them, and below they hide again | The old oath (throne), the thaw (gate), the mead barrels (yard) |
+| **Sylvane** | The Fang Thrones' talker, the Thorn Court's card game | **Spores**: whoever's in them sleeps until she's hit | The pact (throne), the bramble gap (gate), the herd (yard) |
+
+- **Between them the five roads field all ten powers,** each with its hook and its line-up (QR10). The toll gate is the same lesson
+  on every road.
+- **Each town is the first town's eight, arranged its own way:** the same Ways for the same people, and who goes for whom turned a
+  step further each kingdom along, so the odds differ. Its three cracks are its own, and the clerk, the smith and the pie lady hold
+  them to different parts of the castle.
+- **Each dungeon teaches its trick on the first floor, twists it on the second and has its boss use it on the third.** The first
+  floor's switch puts the trick on their end of the room (in the dark, it lights the lamps); on the second, everybody's in it unless
+  you clear it; and the boss's big move hits whoever's in it hardest. Below the first floor the dark hides them again every other
+  round.
+- **The names of places and people are the pack's.** The game's own words stand in for the first town's people and lines, and plain
+  ones for the other four, until the story writes them.
+
 ## Setting out
 
 | | The rule |
 |---|---|
-| **Who** | A five whose party chat you've played: the party's own five, its leader first. With more than one, you pick at the door |
+| **Who** | A five whose party chat you've played: the party's own five, its leader first. With more than one, you pick at the door. It takes its own kingdom's road, by its home in the pack |
 | **Where from** | A way out at the east end of the hub's square, under the road. The menu's map has **Road** too, and without 3D the square lists it with its other doors |
 | **One road a five** | Each five has its own, kept in the save under its party. Setting out again carries on from where it was |
 | **Leaving** | **Home** at any time, or back out through the way you came. Nothing is lost, and the day is where you left it |

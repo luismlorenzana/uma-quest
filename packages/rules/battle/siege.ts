@@ -5,7 +5,7 @@
 import type { HeroineId } from './contracts'
 import { sheetOf, type Sheet, type Way } from './kinds'
 import { roll } from './run'
-import type { Crack } from './trip'
+import type { Breach as Crack } from './trip'
 
 export const POSTS = ['gate', 'west', 'east', 'yard', 'throne'] as const
 export type PostId = typeof POSTS[number]
@@ -46,7 +46,8 @@ export interface Siege {
   /** Who holds each post. */
   posts: Record<PostId, HeroineId>
   hold: Record<PostId, number>
-  /** The cracks you came with. They change the waves, and nothing else. */
+  /** The cracks you came with, by what each changes: a part of the castle eased, or the way in from below. They change the waves,
+   * and nothing else. */
   cracks: Crack[]
   /** Guests you brought from town. */
   guests: number
@@ -95,16 +96,16 @@ export function wavesOf(s: Pick<Siege, 'seed' | 'cracks' | 'tries'>): Wave[] {
     const up = Math.floor(i * wave.climb), side = roll(dice) < 0.5, more = () => Math.floor(roll(dice) * wave.spread)
     const eased = (crack: Crack) => (s.cracks.includes(crack) ? SIEGE.eased : 0)
     return {
-      gate: Math.max(0, wave.gate + up + more() - eased('hammer')), west: wave.wall + up + (side ? wave.side : 0) + more(), east: wave.wall + up + (side ? 0 : wave.side) + more(),
-      yard: Math.max(0, wave.yard + Math.floor(up / 2) + more() - eased('mum')), throne: Math.max(0, wave.throne + Math.floor(up / 2) + more() - eased('clause')),
+      gate: Math.max(0, wave.gate + up + more() - eased('gate')), west: wave.wall + up + (side ? wave.side : 0) + more(), east: wave.wall + up + (side ? 0 : wave.side) + more(),
+      yard: Math.max(0, wave.yard + Math.floor(up / 2) + more() - eased('yard')), throne: Math.max(0, wave.throne + Math.floor(up / 2) + more() - eased('throne')),
     }
   })
-  // The yard's rush, in the middle of it, unless the Champion's mum has turned up and everybody's stopped to say hello.
-  if (!s.cracks.includes('mum')) waves[2]!.yard += SIEGE.rush
-  // The Toll Hammer on the gate, in the last round. With the crack it comes a round late, which is too late.
-  if (!s.cracks.includes('hammer')) waves[n - 1]!.gate += SIEGE.hammer
-  // The Lieutenant's last push, unless you hold clause four.
-  if (!s.cracks.includes('clause')) for (const post of POSTS) waves[n - 1]![post] = Math.round(waves[n - 1]![post] * SIEGE.last)
+  // The yard's rush, in the middle of it, unless the yard's crack is open (in the first town, the Champion's mum has turned up).
+  if (!s.cracks.includes('yard')) waves[2]!.yard += SIEGE.rush
+  // The hammer on the gate, in the last round, unless the gate's crack is open (the first town's Toll Hammer comes a round late).
+  if (!s.cracks.includes('gate')) waves[n - 1]!.gate += SIEGE.hammer
+  // The Lieutenant's last push, unless the throne's crack is open (the first town's clause four).
+  if (!s.cracks.includes('throne')) for (const post of POSTS) waves[n - 1]![post] = Math.round(waves[n - 1]![post] * SIEGE.last)
   // From below, the first wave never forms.
   return s.cracks.includes('below') ? waves.slice(1) : waves
 }
