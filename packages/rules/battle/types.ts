@@ -190,8 +190,9 @@ export interface Foe extends Body {
   rank: Rank | null
   /** The Heroine her thread's tied to. */
   thread: HeroineId | null
-  /** A boss: she has two turns a round, and her question's changed once `phase` is 2. `then` is what she'll do with the second. */
-  boss: { phase: 1 | 2 } | null
+  /** A boss: she has two turns a round, and her question's changed once `phase` is 2. `then` is what she'll do with the second. A `tame`
+   * one has lost her big move at half health to a crack. */
+  boss: { phase: 1 | 2; tame?: true } | null
   then: Intent | null
   /** Weaknesses a clause has locked, and who wrote it. */
   locked: { kind: Kind; by: FoeId }[]

@@ -150,7 +150,7 @@ function gate(): PlaceDesign {
     ],
     props: [...hedges(cells, 11), { piece: 'banner', x: 11.5, z: 6.4, solid: false }, { piece: 'banner', x: 16.5, z: 6.4, solid: false }, { piece: 'arch', x: 14.5, z: 6.5, solid: false }],
     doors: [{ id: 'below', x: 0, z: 7, wide: 2, side: 'w', to: { place: 'cellar-3', door: 'out' } }],
-    spots: [{ id: 'gate', x: 14, z: 7, faces: 'front' }],
+    spots: [{ id: 'gate', x: 14, z: 7, faces: 'front' }, { id: 'bridge', x: 11, z: 8, faces: 'left' }],
     start: { x: 1, z: 8, faces: 'right' },
   }
 }

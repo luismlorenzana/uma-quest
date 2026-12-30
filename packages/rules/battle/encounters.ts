@@ -5,7 +5,7 @@ import { isArm, leadKind, otherKind, type Kind } from './kinds'
 import { hooksTaught, type Lesson } from './lessons'
 import type { Trick } from './roads'
 import { VOW_COST } from './numbers'
-import { foeSheetOf, slotOf, type Power } from './powers'
+import { foeSheetOf, slotOf, SLOTS, type Power } from './powers'
 import type { Foe, Heroine, Move, QuestOrder } from './types'
 
 /** You touched them first, they caught you, or neither. */
@@ -47,7 +47,7 @@ export const CELLAR = {
   nap: { toughness: 19, shield: 4, atk: 280 },
   /** The cellarmen on the second floor, up to their knees in it. */
   wade: { toughness: 15, shield: 3, atk: 270 },
-  eel: { toughness: 21, shield: 5, atk: 225, /** The eel, on anyone Soaked. */ power: 1.1, mates: { toughness: 13, shield: 3 } },
+  eel: { toughness: 22, shield: 5, atk: 180, /** The eel, on anyone Soaked. */ power: 1.1, mates: { toughness: 13, shield: 3 } },
 } as const
 
 /** The training yard: plain foes and every rule there is, to test the numbers on. It's never on a road. */
@@ -78,6 +78,17 @@ export const BOSS = {
   horde: { her: { toughness: 218, shield: 8, atk: 470 } },
   covenant: { her: { toughness: 142, shield: 6, atk: 482 }, notary: { toughness: 28, shield: 3, atk: 300 }, clauses: 1 },
   herald: { her: { toughness: 172, shield: 9, atk: 402 }, hammer: 1.1 },
+  /** Every other kingdom's champion on her bridge, by her power. */
+  bridges: {
+    dominion: { toughness: 132, shield: 6, atk: 444 }, ember: { toughness: 138, shield: 6, atk: 464 }, umbral: { toughness: 112, shield: 6, atk: 376 }, fang: { toughness: 126, shield: 6, atk: 424 },
+  },
+  /** Every other power's Lieutenant. */
+  lieutenants: {
+    dominion: { toughness: 144, shield: 7, atk: 381 }, tails: { toughness: 125, shield: 7, atk: 332 }, ember: { toughness: 131, shield: 7, atk: 346 }, velvet: { toughness: 112, shield: 7, atk: 297 },
+    umbral: { toughness: 112, shield: 7, atk: 297 }, rime: { toughness: 157, shield: 7, atk: 416 }, fang: { toughness: 140, shield: 7, atk: 371 }, thorn: { toughness: 129, shield: 7, atk: 342 },
+  },
+  /** What a boss raises at half health, when her own question has nothing bigger: a round's warning, then everybody. */
+  raised: 1.1,
 } as const
 
 const plain = { sp: 0, mag: 0, might: 0, ward: 0, haste: 0, broken: 0, back: false, raised: 0, aim: null, eating: 0, soaked: false, intent: null, fancies: null, planned: null, bare: false,
@@ -134,7 +145,7 @@ const wade = (party: readonly Heroine[]): Foe[] => {
 /** The brewer, her eel, and two who've learned to stand well back. */
 const eel = (party: readonly Heroine[]): Foe[] => {
   const arm = armsOf(party), mates = { ...CELLAR.eel, ...CELLAR.eel.mates }
-  return [tollHand('hand-1', 'hand', party, mates, [arm(0), arm(3)], 46), tollHand('brewer', 'brewer', party, CELLAR.eel, [arm(1), arm(2), arm(4)], 41), tollHand('hand-3', 'hand', party, mates, [arm(2), arm(1)], 49)]
+  return [tollHand('hand-1', 'hand', party, mates, [arm(0), arm(3)], 46), { ...tollHand('brewer', 'brewer', party, CELLAR.eel, [arm(1), arm(2), arm(4)], 41), boss: { phase: 1 } }, tollHand('hand-3', 'hand', party, mates, [arm(2), arm(1)], 49)]
 }
 /** One against one, in the inn's yard. */
 const bout = (party: readonly Heroine[]): Foe[] => [tollHand('porter', 'sergeant', party, ROAD.bout, [party[0]!.arm, party[0]!.art], 40)]
@@ -181,6 +192,37 @@ const bridge = (party: readonly Heroine[]): Foe[] => [
   { ...tollHand('clerk', 'clerk', party, BOSS.bridge.clerk, kindsFor(party, 1).slice(1), 57), power: 'covenant' },
 ]
 
+/** Every other power's boss (docs/foes.md, "Every road's bridge, every five's Lieutenant"): her road fight's lead, who has the hook,
+ * with a boss's two turns, and whatever that lead needs to go with her. At half health she raises something big. */
+function bossLine(power: Power, party: readonly Heroine[], her: Foe, guards: number, o: { toughness: number; shield: number; atk: number }): Foe[] {
+  const [first, ...rest] = LINE_UPS[power](guards + 1), lead = first![0], same = power === 'tails'
+  const boss: Foe = { ...her, ...first![2], power, boss: { phase: 1 }, partner: null }
+  const kept = rest.slice(0, guards).map(([id, look, more], i): Foe => ({
+    ...tollHand(id, look, party, same ? { ...o, shield: her.shield } : o, same ? her.weak : kindsFor(party, i + 1), 50 + ((i * 5) % 12)), power, ...more,
+    partner: more?.partner === lead ? 'boss' : null,
+  }))
+  // Whoever's paired with her lead is paired with her.
+  return [{ ...boss, partner: kept.find((f) => f.partner === 'boss')?.id ?? null }, ...kept]
+}
+/** Each kingdom's bridge, but the first town's: its outer power's champion, and somebody of its inner power doing her paperwork. */
+const BRIDGES = { corvenna: ['dominion', 'tails'], sunreach: ['ember', 'velvet'], northmarch: ['umbral', 'rime'], sylvane: ['fang', 'thorn'] } as const satisfies Record<string, readonly [keyof typeof BOSS.bridges, Power]>
+function bridgeOf(outer: keyof typeof BOSS.bridges, inner: Power): Entry['foes'] {
+  return (party) => {
+    const champ = bossLine(outer, party, tollHand('boss', LINE_UPS[outer](1)[0]![1], party, BOSS.bridges[outer], kindsFor(party, 0), 46), 0, LINES[outer].rest)
+    const [id, look, more] = LINE_UPS[inner](1)[0]!
+    const second: Foe = { ...tollHand(id, look, party, BOSS.bridge.clerk, kindsFor(party, 1).slice(1), 57), power: inner, ...more, partner: more?.partner ? 'boss' : null, fake: false }
+    return [...champ, second]
+  }
+}
+/** A five's own Lieutenant, by her slot. The Horde's and the Covenant's are the first release's; every other power's is its shape. */
+function lieutenant(slot: string): Entry['foes'] {
+  const power = slotOf(slot)!.power
+  if (power === 'horde') return (p, o) => [lead(slot, 'horde-lieutenant', p, o, BOSS.horde.her)]
+  if (power === 'covenant') return (p, o) => [lead(slot, 'covenant-lieutenant', p, o, BOSS.covenant.her), notary(1, p), notary(2, p)]
+  const look = LINE_UPS[power](1)[0]![1], stats = BOSS.lieutenants[power as keyof typeof BOSS.lieutenants]
+  return (p, o) => bossLine(power, p, lead(slot, look, p, o, stats), 2, LINES[power].rest)
+}
+
 const LESSONS: Encounter['allows'] = ['attack', 'skill', 'guard']
 /** The brewery is where the Crown's own light is taught: you give it, and foes go for it. */
 const WITH_CROWN: Encounter['allows'] = [...LESSONS, 'crown']
@@ -195,8 +237,9 @@ const ENCOUNTERS: Readonly<Record<string, Entry>> = {
   ...Object.fromEntries([...street('first.sunreach', 'ember'), ...street('first.sylvane', 'fang'), ...street('first.northmarch', 'umbral'), ...street('first.corvenna', 'dominion')]),
   ...Object.fromEntries((Object.keys(LINE_UPS) as Power[]).map((power) => [`road.${power}`, { allows: HOOKED, crownAt: 1, weight: 'fight', foes: lineUp(power), clauses: power === 'covenant' ? 1 : 0 }])),
   'boss.bridge': { allows: HOOKED, crownAt: 1, weight: 'boss', foes: bridge, clauses: BOSS.bridge.clauses },
-  'boss.arclight.outer.lieutenant-1': { allows: HOOKED, crownAt: 1, weight: 'boss', foes: (p, o) => [lead('arclight.outer.lieutenant-1', 'horde-lieutenant', p, o, BOSS.horde.her)] },
-  'boss.arclight.inner.lieutenant-1': { allows: HOOKED, crownAt: 1, weight: 'boss', foes: (p, o) => [lead('arclight.inner.lieutenant-1', 'covenant-lieutenant', p, o, BOSS.covenant.her), notary(1, p), notary(2, p)], clauses: BOSS.covenant.clauses },
+  ...Object.fromEntries((Object.entries(BRIDGES) as [keyof typeof BRIDGES, readonly [keyof typeof BOSS.bridges, Power]][]).map(([kingdom, [outer, inner]]) => [`boss.bridge.${kingdom}`, { allows: HOOKED, crownAt: 1, weight: 'boss', foes: bridgeOf(outer, inner) }])),
+  // Every Lieutenant, by her slot: `boss.arclight.outer.lieutenant-1` and the other forty-nine.
+  ...Object.fromEntries(SLOTS.filter((s) => s.rank === 'lieutenant').map((s) => [`boss.${s.id}`, { allows: HOOKED, crownAt: 1, weight: 'boss', foes: lieutenant(s.id), ...(s.power === 'covenant' && { clauses: BOSS.covenant.clauses }) }])),
   'boss.arclight.outer.herald-1': { allows: HOOKED, crownAt: 1, weight: 'boss', foes: (p, o) => [lead('arclight.outer.herald-1', 'horde-herald', p, o, BOSS.herald.her)] },
   // Her own street, in Aldenmark. `.again` is another try, with the Crown there from the start.
   'first.aldenmark': { allows: ['attack'], crownAt: 2, weight: 'fight', foes: (p) => [bruiser(p[0]!)] },
@@ -231,15 +274,26 @@ export function encounterOf(order: Pick<BattleOrder, 'encounter'>): Encounter {
   const opening = tags.includes('behind') ? 'behind' : tags.includes('caught') ? 'caught' : 'face', lesson = lessonOf(id)
   // A floor tag is its trick's: `wet` only their end of the room, `flooded` (or `rum-all`, `hot-all`…) everybody.
   const floorTag = tags.map((t) => FLOOR_TAGS[t]).find(Boolean)
+  // What the castle's cracks do to its bosses (docs/siege.md, "The castle taken"): `unarmed` takes away her big move at half
+  // health, `late` has everybody with her start Broken, `known` gives away her weaknesses and strikes a clause, and `owed` sends
+  // one of her guards off for a drink.
+  const unarmed = tags.includes('unarmed'), late = tags.includes('late'), known = tags.includes('known'), owed = tags.includes('owed')
   return {
-    clauses: 0, ...found, opening, floor: floorTag?.[1] ?? 'dry', trick: floorTag?.[0] ?? 'water', ...(lesson && { lesson }),
-    foes: (party, o) => found.foes(party, o).map((f) => ({
-      ...f,
-      // From behind, each has a point less for the first round.
-      shield: opening === 'behind' ? Math.max(1, f.shield - 1) : f.shield,
-      eating: tags.includes('pie') && f.id === 'hand-2' ? ROAD.pie : 0,
-      // Before a hook's been taught, nobody dances, hides, leads a chase or wears a borrowed face (QR33).
-      ...(!hooksTaught(o.taught) && { partner: null, hidden: false, leader: false, fake: false }),
-    })),
+    clauses: 0, ...found, ...(known && { clauses: Math.max(0, (found.clauses ?? 0) - 1) }), opening, floor: floorTag?.[1] ?? 'dry', trick: floorTag?.[0] ?? 'water', ...(lesson && { lesson }),
+    foes: (party, o) => {
+      const all = found.foes(party, o), gone = owed && all.length > 2 ? all.filter((f) => !f.boss).at(-1)?.id : undefined
+      return all.filter((f) => f.id !== gone).map((f) => ({
+        ...f,
+        // From behind, each has a point less for the first round.
+        shield: late && !f.boss ? 0 : opening === 'behind' ? Math.max(1, f.shield - 1) : f.shield,
+        eating: tags.includes('pie') && f.id === 'hand-2' ? ROAD.pie : 0,
+        ...(f.boss && unarmed && { boss: { ...f.boss, tame: true as const } }),
+        ...(f.boss && known && { known: [...f.weak] }),
+        ...(late && !f.boss && { broken: 2 }),
+        ...(gone && f.partner === gone && { partner: null }),
+        // Before a hook's been taught, nobody dances, hides, leads a chase or wears a borrowed face (QR33).
+        ...(!hooksTaught(o.taught) && { partner: null, hidden: false, leader: false, fake: false }),
+      }))
+    },
   }
 }

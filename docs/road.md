@@ -157,7 +157,7 @@ she tells it**, kept in the save.
 
 Every won fight pays once ([the definition's "Growing, spending and resting"](rpg/definition.md#growing-spending-and-resting)):
 skill points to whoever fought it, and half to the rest of the five, and points toward the Crown's next level, which is everybody's.
-A first road pays each of its five 200 skill points and the Crown one level. A road pitched above the Crown's level teaches it more,
+A first road pays each of its five 230 skill points and the Crown one level. A road pitched above the Crown's level teaches it more,
 so a late five walked first catches it up. At the campfire, the kettle and the inn, **Lessons and Habits** shows each of the five:
 her skill points, her Way's eight skills at their prices (10 to 300, in any order), and the Habits she's earned, three worn at most.
 What she learns is in her next fight, and the save keeps all of it. The HUD shows the Crown's level.
@@ -171,8 +171,10 @@ Life's definition owns the bond; this is the definition's "Bonds in battle". Eve
 |---|---|---|
 | The toll gate, the talker, the card game, the porter's bout, the day shift, the nappers, the cellarmen | A fight | 1 each |
 | The brewer and Gerald | Hard | 2 |
+| The bridge at the castle's gate, the siege, and the Lieutenant in the throne room ([the siege](siege.md)) | A boss | 4 each |
 
-A five that fights everything spends 9 before the castle, so a full bar is still above 75 at the gate, with every perk lit. Only
+A five that fights everything spends 9 before the castle and 12 at it, so a full bar is still above 75 at the seal-stone, with every
+perk lit. Only
 whoever was in the fight pays: the porter's bout costs only the one who stepped up.
 
 ## How it's built

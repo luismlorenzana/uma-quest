@@ -13,6 +13,8 @@ const BIG = {
   trough: { starts: 'Going for the water trough', lands: 'The water trough!' }, breath: { starts: 'Breathing in', lands: 'Fire!' }, runup: { starts: 'Off for a run-up', lands: 'Here she comes!' },
   vanish: { starts: 'About to vanish', lands: 'Boo, any moment' }, note: { starts: 'Finding a note', lands: 'The big note!' },
 } as const
+/** Who's holding an actual hammer when she raises something. Every other boss raises something big of her own. */
+const HAMMERS: ReadonlySet<Foe['look']> = new Set(['toll', 'horde-herald', 'champion'])
 /** A few words for over her head. A blow is only a swing; anything longer is worth reading. */
 export function intentWords(foe: Pick<Foe, 'look' | 'power' | 'raised'>, i: Intent): string {
   const kind = raisedOf(foe), big = kind in BIG ? BIG[kind as keyof typeof BIG] : BIG.trough
@@ -26,8 +28,8 @@ export function intentWords(foe: Pick<Foe, 'look' | 'power' | 'raised'>, i: Inte
     case 'barrel': return 'Barrel!'
     case 'fish': return 'The eel, next round'
     case 'eel': return 'The eel: everybody'
-    case 'raise': return 'The hammer, next round'
-    case 'hammer': return 'The hammer: everybody'
+    case 'raise': return HAMMERS.has(foe.look) ? 'The hammer, next round' : 'Something big, next round'
+    case 'hammer': return HAMMERS.has(foe.look) ? 'The hammer: everybody' : 'Something big: everybody'
     case 'grab': return 'After the Crown'
     case 'dare': return 'A dare for'
     case 'clause': return 'Writing a clause'

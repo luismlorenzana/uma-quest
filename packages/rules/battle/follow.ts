@@ -112,7 +112,7 @@ export function follow(f: Fight, e: BattleEvent, after: Fight): void {
     case 'song': f.song = e.song && { id: e.song, by: e.by, rounds: 2 }; if (now) f.upcoming = [...after.upcoming]; return
     case 'hides': foe!.hidden = true; return
     case 'spotted': foe!.hidden = false; return
-    case 'changes': if (foe!.boss) foe!.boss = { phase: 2 }; return
+    case 'changes': if (foe!.boss) foe!.boss = { ...foe!.boss, phase: 2 }; return
     case 'shown': for (const k of e.weak) { if (!foe!.weak.includes(k)) foe!.weak.push(k); if (!foe!.known.includes(k)) foe!.known.push(k) } return
     case 'dares':
       her!.dares = e.rounds

@@ -20,6 +20,29 @@
 - **A crowned queen holds her seat by her own oath.** She's never a prize, and the Crown never commands her: it swears and
   remembers.
 
+## The castle taken, in order
+
+The canon's castle is a gate, a yard and a throne, with a hard fight at the drawbridge and the Lieutenant in the throne room
+(`games/quest/battle.md`). So a road ends like this:
+
+1. **The drawbridge.** Somebody holds it, and the siege can't begin until she's beaten: **the road's bridge**, its outer power's
+   champion with somebody of its inner power doing her paperwork (on the first road, the definition's Horde Champion and Covenant
+   Clerk). Every crack you opened changes her:
+
+   | Crack | What it does to the bridge |
+   |---|---|
+   | **The gate's** | Her big move at half health never comes. On the first road, the Toll Hammer stays in the smith's shop |
+   | **The yard's** | Everybody with her is late: they start the fight Broken |
+   | **The throne's** | You know what she's weak to from the start, and a clerk has one clause fewer |
+
+2. **The siege,** below: held, or let go while the story goes on.
+3. **The throne room.** **The five's own Lieutenant** (the pack's party `foe`, the foe with a name who's theirs), and everyone she
+   can call. The throne's crack gives away her weaknesses and sends her best guard off for a drink. When the pack names nobody,
+   she's dealt by the five's number from its kingdom's two powers: odd fives the outer's, even fives the inner's, first to fifth.
+4. **The seal-stone,** once she's beaten.
+
+Both are bosses (two turns a round, and one change at half health), paid once as bosses, and tried again for free.
+
 ## The siege
 
 | | The rule |
@@ -57,7 +80,7 @@ each of the five 4 Vow, as a boss does. Trying again is free.
 
 ## The crowning
 
-At the castle's seal-stone, after the siege, held or let go. Nothing in it is a joke, and the narrator says nothing.
+At the castle's seal-stone, after the siege (held or let go) and the throne room. Nothing in it is a joke, and the narrator says nothing.
 
 1. **The district gathers** to hear it: the oath is public, never in a back room.
 2. **Each of the five gives her word,** one line each.
@@ -81,8 +104,8 @@ the five's words are the game's own.
 | Piece | Where |
 |---|---|
 | **The siege's rules** | `packages/rules/battle/siege.ts`: the posts, the waves (`wavesOf`), `siegeStep` and the advice the bots use |
-| **In the trip** | `trip.ts`: `besiege`, `siege`, `to-the-stone`, `let-go` and `crown`, after the gate. The `rpg` module tells the rest of the game once, on `to-the-stone` or `let-go` |
-| **The screens** | `apps/web/src/road/Siege.tsx` and `Crowning.tsx`, opened from the castle's gate. The Law's words: `laws.ts` |
+| **In the trip** | `trip.ts`: the drawbridge's fight at the gate (`castleOrder`, `beaten`), `besiege`, `siege`, `to-the-throne` or `let-go`, the throne room's fight (`lieutenantOf`), `to-the-stone` and `crown`. The `rpg` module tells the rest of the game about the siege once, on `to-the-throne` or `let-go` |
+| **The screens** | The bridge stands on the gate's drawbridge (`cast.ts`); `apps/web/src/road/Siege.tsx` (the siege and the throne room) and `Crowning.tsx`. The Law's words: `laws.ts` |
 
 **Not built yet:** the castle defended later in the story (the definition's "Defended", when the power comes back once), the party
 crown's move once a road, the home a crowned castle gives (an inn, a teacher, a shop), and bonds' perks during a siege.
@@ -100,3 +123,8 @@ left something open. The owner can change any of them.
 | **Letting a lost defence go still leads to the crowning** | The canon: a lost defence can be accepted while the story goes on. The five's oath is what crowns them |
 | **The siege costs 4 Vow, once** | It's the road's biggest fight, a boss's weight in the definition's "Bonds in battle" |
 | **A castle offers two of the pack's laws** | The definition's crowning offers "one of two" |
+| **The bridge is the gate's hard fight, before the siege** (30 December, [#149](https://github.com/luismlorenzana/uma-quest/issues/149)) | The canon's gate is "a hard fight at the drawbridge", and the definition's first boss holds a bridge and is changed by the first town's three cracks (the Toll Hammer, the Champion's mum, clause four) |
+| **Every crack changes the bridge, each its own way; the throne's also changes the Lieutenant** | The definition's "with the three cracks changing it", and the canon's throne crack ("you know her weaknesses already; her best guard owes your Warrior a drink") |
+| **The Lieutenant comes after the siege, held or let go** | The siege's last round is already her push. Letting the defence go still goes on, as the canon says; the throne room is where she's faced |
+| **The five's Lieutenant is the pack's party `foe`, or dealt by its number** | The engine's party has "the foe with a name who's theirs". Dealt, the first two fives get the Horde's and the Covenant's first, as the first release's bosses were |
+| **The castle's two fights start with everybody well** | Coming up from below or through the gate is a fresh start, as the siege is |

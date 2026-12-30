@@ -5,7 +5,10 @@ import { follow, HABIT_IDS, movesOf, POWERS, prepare, SKILL_IDS, step, STAND_INS
 
 const FIGHTS = ['first.aldenmark', 'first.corvenna.again', 'road.two', 'road.five', 'cellar.shift+wet', 'cellar.eel+flooded', 'yard.three', 'yard.eight', 'yard.champion',
   'cellar.shift+rum', 'cellar.eel+rum-all', 'cellar.wade+hot-all', 'cellar.shift+dark', 'cellar.eel+dark-all', 'cellar.shift+drowsy', 'cellar.wade+drowsy-all',
-  ...POWERS.map((p) => `road.${p}`), 'boss.bridge', 'boss.arclight.outer.lieutenant-1', 'boss.arclight.inner.lieutenant-1', 'boss.arclight.outer.herald-1']
+  ...POWERS.map((p) => `road.${p}`), 'boss.bridge', 'boss.arclight.outer.lieutenant-1', 'boss.arclight.inner.lieutenant-1', 'boss.arclight.outer.herald-1',
+  // Every road's bridge, changed by the cracks, and the other powers' Lieutenants.
+  'boss.bridge+unarmed+late+known', 'boss.bridge.corvenna', 'boss.bridge.sunreach+late', 'boss.bridge.northmarch+known', 'boss.bridge.sylvane+unarmed',
+  ...['nacre.outer', 'nacre.inner', 'cindervale.outer', 'cindervale.inner', 'far-meridian.outer', 'far-meridian.inner', 'virelai.outer', 'virelai.inner'].map((at) => `boss.${at}.lieutenant-1+known+owed`)]
 
 /** What's on a card, and over and under a foe. */
 const card = (h: Heroine) => ({ id: h.id, hp: h.hp, focus: h.focus, guard: h.guard, dares: h.dares, might: h.might, ward: h.ward, haste: h.haste, soaked: h.hp > 0 && h.soaked, away: h.away, dared: h.dared, offer: h.offer, signed: h.signed, cushion: h.cushion })

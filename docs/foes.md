@@ -78,6 +78,22 @@ By slot. Her name, her words and her fate come from the pack.
 
 **In Act III** the Herald comes with both Lieutenants beside her, against ten. That's [the siege's packet](https://github.com/luismlorenzana/uma-quest/issues/87).
 
+### Every road's bridge, every five's Lieutenant
+
+Each road ends at a castle with two bosses ([the siege](siege.md), "The castle taken"): the bridge at its gate, and the five's own
+Lieutenant on its throne. The first release's shapes are above. Every other power's is its road fight's lead, who has the hook:
+
+| | The rule |
+|---|---|
+| **Her question** | Her power's hook, as its road fight asks it, from a boss with two turns a round |
+| **Who's with her** | A Lieutenant brings two of her own power's road fight. A bridge's champion brings the lead of her kingdom's inner power, to do the paperwork |
+| **At half health** | She raises something big every third round: a round's warning, then everybody. A Break stops it, and the gate's crack takes it away |
+| **Her numbers** | Tuned for each power by bots, so a five that plays well wins about three times in four |
+
+All fifty Lieutenant slots have a fight, `boss.<slot>`, and every kingdom has its bridge: `boss.bridge` on the first road,
+`boss.bridge.<kingdom>` on the others. **The dungeon's boss** is a boss too: two turns a round, and at half health the trick every
+other round.
+
 ## Fates and threads
 
 - **Her fate is in the pack,** from the canon's list: an ally, won over, sent home, a queen's court, or waiting for a later five.
@@ -111,6 +127,15 @@ and two Habits each, at level 1, with no bonds and nothing from town.
 | **The Horde's Lieutenant** | Never wins | 63% | **78%, in 10 rounds** |
 | **The Covenant's Lieutenant** | Never wins | Never wins | **72%, in 11 rounds** |
 | **The pair's Herald** | Never wins | Never wins | **74%, in 7 rounds** |
+
+Every other power's boss, measured the same way, 200 fights each for the careful player
+(`packages/rules/battle/powers.test.ts` keeps each between 62% and 90%, and the one-button player at nothing):
+
+| Boss | **Plays well** |
+|---|---|
+| **The bridges:** Corvenna's, Sunreach's, Northmarch's, Sylvane's | **81%, 72%, 82% and 79%, in 7 to 9 rounds** |
+| **The Lieutenants:** Dominion, Tails, Ember, Velvet | **73%, 75%, 75% and 71%, in 7 to 8 rounds** |
+| **The Lieutenants:** Umbral, Rime, Fang, Thorn | **73%, 75%, 77% and 76%, in 8 to 9 rounds** |
 
 - **Every road fight is won by playing well, in three or four rounds.** With one button, the pairs who dance never lose, and the faces
   win nearly four times in five.

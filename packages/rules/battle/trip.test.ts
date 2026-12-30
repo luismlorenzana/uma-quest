@@ -2,8 +2,8 @@
 import { createRules, type Save } from '@luismlorenzana/uma-engine'
 import { describe, expect, test } from 'vitest'
 import {
-  actorOf, advise, adviseFocus, cracksOf, fightOf, goldOf, prepare, rpg, STAND_INS, startTrip, step, tripOrder, tripRefusal, tripStep, tripWord, vitalsAfter,
-  type Fight, type PostId, type RpgCommand, type RpgState, type Trip, type TripCommand, type TripFight,
+  actorOf, advise, adviseFocus, cracksOf, fightOf, goldOf, lieutenantOf, prepare, rpg, STAND_INS, startTrip, step, tripOrder, tripRefusal, tripStep, tripWord, vitalsAfter,
+  type Fight, type Kingdom, type PostId, type RpgCommand, type RpgState, type Trip, type TripCommand, type TripFight,
 } from './index'
 
 const five = STAND_INS.map((s) => s.id), [warrior, spellblade, , summoner, healer] = five as [string, string, string, string, string]
@@ -79,31 +79,55 @@ describe('the castle', () => {
     t = go(win(t, 'wade'), cellar({ do: 'go', floor: 3 }), cellar({ do: 'sit-down' }))
     return go(win(t, 'eel'), { do: 'out' })
   }
-  test('the siege brings every crack you opened, and holding it takes you to the seal-stone, where the five choose a Law', () => {
+  test('the bridge bars the gate until she’s beaten, and her fight is changed by the cracks you opened', () => {
     const gate = atTheGate(2)
+    expect(tripRefusal(gate, { do: 'besiege' })).toBe('in-the-way')
+    // Clause four is the throne's crack: it gives away her weaknesses and strikes a clause.
+    expect(tripOrder(gate, 'bridge', 'face')!.encounter).toBe('boss.bridge+known')
+    expect(tripOrder(gate, 'lieutenant', 'face')).toBeNull()
+    const lost = go(gate, { do: 'lost', fight: 'bridge' })
+    expect(tripOrder(lost, 'bridge', 'face')!.seed).not.toBe(tripOrder(gate, 'bridge', 'face')!.seed)
+    expect(tripRefusal(win(gate, 'bridge'), { do: 'besiege' })).toBeNull()
+  })
+  test('the siege brings every crack you opened; holding it takes you to the throne, and the Lieutenant to the seal-stone', () => {
+    const gate = win(atTheGate(2), 'bridge')
     expect(tripRefusal(gate, { do: 'to-the-stone' })).toBe('not-now')
     const held = defend(gate)
     // Clause four eases the throne.
     expect(held.siege!.cracks).toEqual(['throne', 'below'])
-    const stone = go(held, { do: 'to-the-stone' })
-    expect([stone.beat, stone.defence]).toEqual(['crowning', 'held'])
+    const throne = go(held, { do: 'to-the-throne' })
+    expect([throne.beat, throne.defence]).toEqual(['throne', 'held'])
+    // The first five's own: the Horde's first Lieutenant, without a guard to send off, so only her weaknesses are given away.
+    expect(tripOrder(throne, 'lieutenant', 'face')!.encounter).toBe('boss.arclight.outer.lieutenant-1+known+owed')
+    expect(tripRefusal(throne, { do: 'to-the-stone' })).toBe('in-the-way')
+    const stone = go(win(throne, 'lieutenant'), { do: 'to-the-stone' })
+    expect(stone.beat).toBe('crowning')
     expect(tripRefusal(stone, { do: 'crown', law: '' })).toBe('not-now')
     expect(go(stone, { do: 'crown', law: 'law/3' })).toMatchObject({ beat: 'crowned', law: 'law/3' })
   })
-  test('a lost defence can be tried again, or let go while the story goes on, and the crowning still comes', () => {
-    let t = go(atTheGate(4), { do: 'besiege' })
+  test('each five has its own Lieutenant: the pack’s, or one dealt by its number from its kingdom’s two powers', () => {
+    const at = (id: string, kingdom: Kingdom = 'aldenmark', foe?: string) => lieutenantOf(startTrip(id, five, 1, [], kingdom, foe))
+    expect([at('party/1'), at('party/2'), at('party/3'), at('party/12', 'sylvane')]).toEqual(['arclight.outer.lieutenant-1', 'arclight.inner.lieutenant-1', 'arclight.outer.lieutenant-2', 'virelai.inner.lieutenant-1'])
+    expect(at('party/1', 'aldenmark', 'nacre.inner.lieutenant-3')).toBe('nacre.inner.lieutenant-3')
+    // Anything but a Lieutenant's slot is somebody else's fight.
+    expect(at('party/1', 'aldenmark', 'arclight.outer.queen')).toBe('arclight.outer.lieutenant-1')
+  })
+  test('a lost defence can be tried again, or let go while the story goes on, and the throne and the crowning still come', () => {
+    let t = go(win(atTheGate(4), 'bridge'), { do: 'besiege' })
     while (!t.siege!.over) t = go(t, { do: 'siege', command: { do: 'hold' } })
     expect(t.siege!.over).toBe('lost')
     expect(go(t, { do: 'siege', command: { do: 'again' } }).siege).toMatchObject({ round: 1, over: null, tries: 1 })
-    expect(go(t, { do: 'let-go' })).toMatchObject({ beat: 'crowning', defence: 'let-go' })
+    expect(go(t, { do: 'let-go' })).toMatchObject({ beat: 'throne', defence: 'let-go' })
   })
   test('to the rest of the game the siege is one fight: told once, when it ends, and paid as a boss', () => {
-    const held = defend(atTheGate(2)), world = { random: () => () => 0.5, bond: () => undefined } as never
+    const held = defend(win(atTheGate(2), 'bridge')), world = { random: () => () => 0.5, bond: () => undefined } as never
     const state: RpgState = { ...rpg.start(world), trips: { 'party/1': held } }
-    const { state: after, events } = rpg.apply(state, { type: 'rpg/trip', road: 'party/1', command: { do: 'to-the-stone' } }, world)
+    const { state: after, events } = rpg.apply(state, { type: 'rpg/trip', road: 'party/1', command: { do: 'to-the-throne' } }, world)
     expect(events).toEqual([{ type: 'battle/done', report: { encounter: 'siege/party/1', won: true, fought: five, barSpent: Object.fromEntries(five.map((id) => [id, 4])), moments: [] } }])
     expect(after.won).toEqual(['siege/party/1'])
-    expect(rpg.apply(after, { type: 'rpg/trip', road: 'party/1', command: { do: 'crown', law: 'law/1' } }, world).events ?? []).toEqual([])
+    // The throne and the seal-stone don't tell it again.
+    const beaten: RpgState = { ...after, trips: { 'party/1': win(after.trips!['party/1']!, 'lieutenant') } }
+    expect(rpg.apply(beaten, { type: 'rpg/trip', road: 'party/1', command: { do: 'to-the-stone' } }, world).events ?? []).toEqual([])
   })
 })
 

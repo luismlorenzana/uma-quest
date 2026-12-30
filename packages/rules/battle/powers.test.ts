@@ -306,6 +306,45 @@ describe('bosses', () => {
   }, 60_000)
 })
 
+// Every road's bridge and every five's Lieutenant (docs/foes.md, "Every road's bridge, every five's Lieutenant").
+const BRIDGES = ['boss.bridge.corvenna', 'boss.bridge.sunreach', 'boss.bridge.northmarch', 'boss.bridge.sylvane']
+const OTHER_LIEUTENANTS = ['nacre.outer', 'nacre.inner', 'cindervale.outer', 'cindervale.inner', 'far-meridian.outer', 'far-meridian.inner', 'virelai.outer', 'virelai.inner'].map((at) => `boss.${at}.lieutenant-1`)
+describe('every road’s bosses', () => {
+  test('every bridge, every Lieutenant of all fifty, and the dungeon’s boss have a boss’s two turns, and change once at half', () => {
+    const lieutenants = SLOTS.filter((s) => s.rank === 'lieutenant').map((s) => `boss.${s.id}`)
+    expect(lieutenants).toHaveLength(50)
+    for (const id of [...BRIDGES, ...lieutenants, 'cellar.eel']) {
+      const s = prepare(order(id)), boss = s.foes.find((f) => f.boss)!
+      expect(s.turns.filter((x) => x === boss.id), id).toHaveLength(2)
+      const low = set(s, boss.id, { hp: Math.floor(boss.maxHp * 0.45) })
+      expect(events(round(low), 'changes'), id).toEqual([{ kind: 'changes', id: boss.id }])
+    }
+  })
+  test('a boss with nothing of her own to change raises something big at half health, unless the gate’s crack took it', () => {
+    const at = (tags: string) => { let s = set(strong(prepare(order(`boss.nacre.outer.lieutenant-1${tags}`))), 'boss', { boss: { phase: 2, ...(tags && { tame: true }) } }); const moves: string[] = []; for (let r = 0; r < 4; r++) { s = round({ ...s, heroines: s.heroines.map((h) => ({ ...h, hp: h.maxHp })) }); moves.push(...events(s, 'move').filter((e) => e.id === 'boss').map((e) => e.intent.move)) } return moves }
+    expect(at('')).toContain('raise')
+    expect(at('+unarmed')).not.toContain('raise')
+  })
+  test('the cracks change the castle’s bosses: her friends start Broken, her weaknesses are known, and one guard’s gone for a drink', () => {
+    const late = prepare(order('boss.bridge.sunreach+late')), plain = prepare(order('boss.bridge.sunreach'))
+    expect(late.foes.filter((f) => !f.boss).every((f) => f.broken > 0 && f.shield === 0)).toBe(true)
+    expect(round(late).foes.filter((f) => !f.boss).every((f) => f.broken === 0 && f.shield === f.maxShield)).toBe(true)
+    expect(plain.foes.find((f) => f.boss)!.known).toEqual([])
+    const known = prepare(order('boss.bridge+known')), boss = known.foes.find((f) => f.boss)!
+    expect(boss.known).toEqual(boss.weak)
+    expect(boss.locked.length).toBeLessThan(prepare(order('boss.bridge')).foes.find((f) => f.boss)!.locked.length)
+    expect(prepare(order('boss.virelai.inner.lieutenant-1+owed')).foes).toHaveLength(prepare(order('boss.virelai.inner.lieutenant-1')).foes.length - 1)
+  })
+  test('a five that plays well wins about three times in four, and nobody does with one button', () => {
+    for (const id of [...BRIDGES, ...OTHER_LIEUTENANTS]) {
+      const well = rate(id, BOTS.player, 120, { learned, habits }).won
+      expect(well, id).toBeGreaterThan(0.62)
+      expect(well, id).toBeLessThan(0.9)
+      expect(rate(id, BOTS.masher, 20, { learned, habits }).won, id).toBe(0)
+    }
+  }, 240_000)
+})
+
 test('the narrator has a line for a hook when it catches somebody', () => {
   const s = strong(road('horde')), dared = step(means(s, 'darer', { move: 'dare', target: S }), guard)
   expect(cueOf(dared)).toEqual({ line: 'dared', who: 'darer', whom: S })

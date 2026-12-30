@@ -55,7 +55,7 @@ export type RpgCommand =
   /** Opens a fight, or goes back to it when it's the one that's waiting. */
   | { type: 'rpg/begin'; word: string; encounter: string; party: readonly HeroineId[]; sheets?: readonly Sheet[] }
   /** A five sets out on its road. If it's already on it, it carries on from where it was. */
-  | { type: 'rpg/set-out'; road: string; party: readonly HeroineId[]; sheets?: readonly Sheet[]; kingdom?: Kingdom }
+  | { type: 'rpg/set-out'; road: string; party: readonly HeroineId[]; sheets?: readonly Sheet[]; kingdom?: Kingdom; /** The five's own named foe, by her slot. */ foe?: string }
   | { type: 'rpg/trip'; road: string; command: TripCommand }
   /** Opens a fight on a road, as the road has it, or goes back to it when it's the one that's waiting. */
   | { type: 'rpg/road-fight'; road: string; fight: TripFight; opening: Opening }
@@ -128,19 +128,19 @@ export const rpg: Module<RpgState, RpgCommand> = {
         return { state: { ...state, fight: { word, order, moves: [], losses: 0, spent: null, moments: [] } } }
       }
       case 'rpg/set-out': {
-        const { road, party, sheets = [], kingdom } = command
+        const { road, party, sheets = [], kingdom, foe } = command
         if (state.trips?.[road]) return { state }
         if (party.length !== 5 || new Set(party).size !== 5) refuse('A road takes five.', 'not-five')
-        return { state: withTrip(state, startTrip(road, party, Math.floor(world.random('road')() * 0x7fffffff), sheets, kingdom)) }
+        return { state: withTrip(state, startTrip(road, party, Math.floor(world.random('road')() * 0x7fffffff), sheets, kingdom, foe)) }
       }
       case 'rpg/trip': {
         const trip = state.trips?.[command.road] ?? refuse(NO_ROAD, 'no-road')
         const why = tripRefusal(trip, command.command)
         if (why) refuse(why === 'in-the-way' ? 'Somebody’s in the way.' : why === 'no-key' ? 'It’s locked.' : 'Not now.', why)
         const after = withTrip(state, tripStep(trip, command.command)), { do: did } = command.command
-        if (did !== 'to-the-stone' && did !== 'let-go') return { state: after }
+        if (did !== 'to-the-throne' && did !== 'let-go') return { state: after }
         // The siege is a fight like any other to the rest of the game: told once, when it's over, and paid once, as a boss is.
-        const word = siegeWord(trip), held = did === 'to-the-stone', party = trip.road.party
+        const word = siegeWord(trip), held = did === 'to-the-throne', party = trip.road.party
         const report: BattleReport = { encounter: word, won: held, fought: [...party], barSpent: Object.fromEntries(party.map((id) => [id, VOW_COST.boss])), moments: [] }
         const counted = held && !after.won?.includes(word) ? paid({ ...after, won: [...(after.won ?? []), word] }, 'boss', party, party, rankOf(trip.id)) : after
         return { state: counted, events: [{ type: 'battle/done', report }] }

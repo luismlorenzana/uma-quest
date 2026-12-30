@@ -24,6 +24,25 @@ export const SIEGE_WORDS = {
   },
 } as const
 
+/** The castle's two bosses (docs/siege.md, "The castle taken"). Their names are the pack's; these are only what's said around them. */
+export const CASTLE = {
+  bridge: {
+    name: 'Whoever holds the drawbridge',
+    barred: 'Somebody’s standing on the drawbridge, and she isn’t moving for anybody.',
+    won: 'The drawbridge is yours. Inside, they’re getting ready.',
+    cracks: { gate: 'The gate’s crack: her big swing won’t come', yard: 'The yard’s crack: her friends are late', throne: 'The throne’s crack: you know what she’s weak to' },
+  },
+  throne: {
+    title: 'The throne room',
+    text: 'At the top of the stairs, with everybody she could still call, the one who’s been waiting for the five all along.',
+    nobody: 'Her Lieutenant',
+    face: 'Face her',
+    won: 'She’s beaten. Whatever becomes of her is the story’s to say.',
+    stone: 'Up to the seal-stone',
+    cracks: { throne: 'The throne’s crack: you know her weaknesses, and her best guard owes your Warrior a drink' },
+  },
+} as const
+
 export const CROWNING = {
   title: 'The seal-stone',
   gathered: 'The whole district came up the hill to hear it: the porter, the smith, the pie lady with her hat on, and everybody else.',
