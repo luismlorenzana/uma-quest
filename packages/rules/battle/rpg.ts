@@ -163,11 +163,15 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const trip = state.trips?.[command.road] ?? refuse(NO_ROAD, 'no-road')
         const why = tripRefusal(trip, command.command)
         if (why) refuse(why === 'in-the-way' ? 'Somebody’s in the way.' : why === 'no-key' ? 'It’s locked.' : 'Not now.', why)
-        const after = withTrip(state, tripStep(trip, command.command)), { do: did } = command.command
+        // The five's bonds come to the walls as the shared contract lights them, read once as the siege begins (docs/siege.md).
+        const step = command.command.do === 'besiege'
+          ? { do: 'besiege' as const, perks: Object.fromEntries(battleOrder(trip.road.party, siegeWord(trip), 0, world.bond).bonds.map((b) => [b.heroine, { ...b.perks }])) }
+          : command.command
+        const after = withTrip(state, tripStep(trip, step)), { do: did } = command.command
         if (did !== 'to-the-throne' && did !== 'let-go') return { state: after }
         // The siege is a fight like any other to the rest of the game: told once, when it's over, and paid once, as a boss is.
         const word = siegeWord(trip), held = did === 'to-the-throne', party = trip.road.party
-        const report: BattleReport = { encounter: word, won: held, fought: [...party], barSpent: Object.fromEntries(party.map((id) => [id, VOW_COST.boss])), moments: [] }
+        const report: BattleReport = { encounter: word, won: held, fought: [...party], barSpent: Object.fromEntries(party.map((id) => [id, VOW_COST.boss])), moments: [...(trip.siege?.moments ?? [])] }
         const counted = held && !after.won?.includes(word) ? paid({ ...after, won: [...(after.won ?? []), word] }, 'boss', party, party, rankOf(trip.id)) : after
         return { state: counted, events: [{ type: 'battle/done', report }] }
       }

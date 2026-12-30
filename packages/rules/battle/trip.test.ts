@@ -125,11 +125,20 @@ describe('the castle', () => {
     expect(go(t, { do: 'siege', command: { do: 'again' } }).siege).toMatchObject({ round: 1, over: null, tries: 1 })
     expect(go(t, { do: 'let-go' })).toMatchObject({ beat: 'throne', defence: 'let-go' })
   })
+  test('the five’s bonds come to the walls as the shared contract lights them', () => {
+    const perks = { friend: true, trusted: true, dating: true, trueLove: false }
+    const world = { random: () => () => 0.5, bond: (heroine: string) => ({ heroine, tier: 'dating', bar: 60, lights: 3, earned: { ...perks, trueLove: true }, perks, ties: [] }) } as never
+    const state: RpgState = { ...rpg.start(world), trips: { 'party/1': win(atTheGate(2), 'bridge') } }
+    const { state: after } = rpg.apply(state, { type: 'rpg/trip', road: 'party/1', command: { do: 'besiege' } }, world)
+    expect(after.trips!['party/1']!.siege!.perks).toEqual(Object.fromEntries(five.map((id) => [id, perks])))
+  })
   test('to the rest of the game the siege is one fight: told once, when it ends, and paid as a boss', () => {
     const held = defend(win(atTheGate(2), 'bridge')), world = { random: () => () => 0.5, bond: () => undefined } as never
     const state: RpgState = { ...rpg.start(world), trips: { 'party/1': held } }
     const { state: after, events } = rpg.apply(state, { type: 'rpg/trip', road: 'party/1', command: { do: 'to-the-throne' } }, world)
-    expect(events).toEqual([{ type: 'battle/done', report: { encounter: 'siege/party/1', won: true, fought: five, barSpent: Object.fromEntries(five.map((id) => [id, 4])), moments: [] } }])
+    expect(events).toEqual([{ type: 'battle/done', report: { encounter: 'siege/party/1', won: true, fought: five, barSpent: Object.fromEntries(five.map((id) => [id, 4])), moments: held.siege!.moments ?? [] } }])
+    // Who held the wall, and who kept the Crown, go to Life with it.
+    expect(held.siege!.moments?.length).toBeGreaterThan(0)
     expect(after.won).toEqual(['siege/party/1'])
     // The throne and the seal-stone don't tell it again.
     const beaten: RpgState = { ...after, trips: { 'party/1': win(after.trips!['party/1']!, 'lieutenant') } }
