@@ -1,8 +1,8 @@
-// What's said in the town by the bridge: the slice's own lines, until stand-in story and then the real one take their place by the
-// same keys. Three lines a try, at most: a set-up, the try, and how it went. `{her}` is whoever stepped up, and everybody here's
-// a grown woman who can say no, and sometimes does.
+// What's said in the town by the bridge (docs/road.md, "The town"): the game's own lines, until the pack's townsfolk take their
+// place (`town/<action>/<how>/<n>`). Three lines a try, at most: a set-up, the try, and how it went. `{her}` is whoever stepped
+// up, and everybody here's a grown woman who can say no, and sometimes does.
 import type { Action, CrackId, GoodId, PersonId, Prize, Way } from '@quest/rules/battle'
-import type { Remark } from './words-road'
+import type { ByWay } from './words-road'
 
 export const DOES: Readonly<Record<Action, string>> = { challenge: 'Challenge', relieve: 'Relieve', read: 'Read', invite: 'Invite', tend: 'Tend' }
 export const SCANDAL = ['Charming', 'Whispers', 'Gossip', 'Scandal'] as const
@@ -221,8 +221,5 @@ export const SHOP: Readonly<Record<GoodId, { name: string; does: string }>> = {
 }
 export const SHOP_TITLE = { title: 'The smith’s other shelf', text: '“I make *everything*,” said the smith. “Don’t ask about the garter.”' } as const
 
-export const TOWN_REMARKS: readonly Remark[] = [
-  { at: 2.4, who: 'friend', when: 'five', says: { warrior: 'That’s a big bridge. That’s a *small* town. I bet they talk about the bridge a lot.', spellblade: 'Eight people, two exits, one cellar. What? I’m *only* looking.', mage: 'They’re all looking at us. I’d like to go back to the fire.', summoner: 'It’s so *pretty!* Hello, everybody! …They’re shy.', healer: 'Somebody look at that porter’s back. No? Nobody? *Fine.*' } },
-  { at: 22.2, who: 'leader', when: 'five', says: { warrior: 'Is that the *Toll Hammer?* Can I hold it? Just for a minute.', spellblade: 'That hammer’s got a handle as thick as my leg. I’d steal it on *principle*.', mage: 'A hammer that size is a cry for help.', summoner: 'Somebody painted *stripes* on it. That’s nice.', healer: 'Who hits people with *that?* Who hits people with that and then paints it?' } },
-  { at: 40.6, who: 'friend', when: 'five', says: { warrior: 'We could just walk across. I could just *walk* across.', spellblade: 'She’s watching the bridge. Nobody’s watching the *cellar*.', mage: 'The contract’s nailed to the gate. There are forty clauses. There’s a *moat* of clauses.', summoner: 'She looks lonely up there. The big one. Don’t you think?', healer: 'If anybody gets thrown off that, I’m *not* going in after them.' } },
-]
+/** Said as you come into town. */
+export const ARRIVING_TOWN: ByWay = { warrior: 'That’s a big bridge. That’s a *small* town. I bet they talk about the bridge a lot.', spellblade: 'Eight people, two exits, one cellar. What? I’m *only* looking.', mage: 'They’re all looking at us. I’d like to go back to the fire.', summoner: 'It’s so *pretty!* Hello, everybody! …They’re shy.', healer: 'Somebody look at that porter’s back. No? Nobody? *Fine.*' }

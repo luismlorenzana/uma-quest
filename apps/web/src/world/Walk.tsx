@@ -1,13 +1,28 @@
-// docs/world.md. Door crossings stay local to the mounted day. A trip and a visit belong to Life.
-import { useMemo, useState } from 'react'
+// docs/world.md. Door crossings stay local to the mounted day. A trip and a visit belong to Life. Once a five has had its party
+// chat, the hub's square has a way out to its road (docs/road.md), which keeps its own time.
+import { useEffect, useMemo, useState } from 'react'
 import { useGame } from '@luismlorenzana/uma-engine/react'
-import { plainName, type LifeState } from '@luismlorenzana/uma-life'
+import type { StoryState } from '@luismlorenzana/uma-engine'
+import { MAPS, plainName, type LifeState } from '@luismlorenzana/uma-life'
 import type { DayPlaceProps } from '@luismlorenzana/uma-life/react'
-import { cardFigure, drawnKit, PlaceView } from '@luismlorenzana/uma-stage/place'
+import { cardFigure, drawnKit, PlaceView, type PlaceDesign, type PlaceDoor } from '@luismlorenzana/uma-stage/place'
+import { fivesReady } from '../road/fives'
+import { HOME_DOOR, ROAD_IN } from '../road/places'
 import { stops } from './places'
 import './world.css'
 
 const kits = () => drawnKit('kingdom')
+/** The way out of the hub's square to the road: east, where the road runs off the edge. */
+export const ROAD_DOOR: PlaceDoor = { id: HOME_DOOR, x: 27, z: 12, wide: 2, side: 'e', to: { place: ROAD_IN, door: 'home' } }
+export const withRoad = (street: PlaceDesign): PlaceDesign => ({ ...street, doors: [...street.doors, ROAD_DOOR] })
+
+/** Whether any five can set out from here: its party chat's been played, or it's on its road already. */
+function useRoadOpen(): boolean {
+  const { library, state } = useGame(), story = state<StoryState>('story'), trips = state<{ trips?: object }>('rpg')?.trips
+  const [ready, setReady] = useState(false)
+  useEffect(() => { let live = true; void fivesReady(library, story).then((f) => { if (live) setReady(f.length > 0) }); return () => { live = false } }, [library, story])
+  return ready || Object.keys(trips ?? {}).length > 0
+}
 
 export default function Walk(props: DayPlaceProps) {
   return <Street key={props.area} {...props} />
@@ -18,7 +33,9 @@ function Street({ area, people, busy, onVisit }: DayPlaceProps) {
   const day = state<LifeState>('life')!
   const designs = stops.find(group => group[0]?.id === area)!
   const [entry, enter] = useState<{ place: string; door?: string }>({ place: area })
-  const here = designs.find(d => d.id === entry.place)!
+  const roadOpen = useRoadOpen(), hub = area === MAPS.quest.areas[0]!.id
+  const found = designs.find(d => d.id === entry.place)!
+  const here = useMemo(() => (hub && roadOpen && found.id === area ? withRoad(found) : found), [hub, roadOpen, found, area])
   const name = (id: string) => place(id)?.name ?? (id === 'seat' ? 'Hall' : plainName(id))
   const company = useMemo(() => people.filter(p => p.area === area).map(p => ({
     id: p.heroine, spot: p.spot, quiet: !p.may, name: p.known ? person(p.heroine)?.name ?? 'Someone' : 'Someone',
@@ -34,7 +51,7 @@ function Street({ area, people, busy, onVisit }: DayPlaceProps) {
     <PlaceView place={here} title={name(here.id)} walker="player" people={company} kits={kits} figures={figures}
       part={day.part === 'first' ? 'morning' : 'day'} still={settings.still} busy={busy}
       {...(entry.door && { through: entry.door })}
-      doorName={d => name(d.to.place)} onDoor={d => enter(d.to)}
+      doorName={d => (d.to.place === ROAD_IN ? 'The road' : name(d.to.place))} onDoor={d => (d.to.place === ROAD_IN ? go('rpg/road') : enter(d.to))}
       onTalk={id => {
         const visitor = people.find(p => p.heroine === id && p.may && p.area === area)
         if (visitor) onVisit(visitor.heroine)

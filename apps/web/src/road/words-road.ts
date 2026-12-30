@@ -1,0 +1,79 @@
+// What the five say along the road (docs/road.md). The game's own lines, by Way until each of them has her own: the story's take
+// their place by the same keys once they're written.
+import type { RoadFight, Way } from '@quest/rules/battle'
+
+export type ByWay = Readonly<Record<Way, string>>
+/** Said as you come into a place, by one of the five. */
+export const ARRIVING: Readonly<Record<string, ByWay>> = {
+  'road-1': {
+    warrior: 'Out of town at last. I can *breathe*. I can swing an axe without apologising.',
+    spellblade: 'A toll gate, and nobody minding it. That’s nearly an invitation.',
+    mage: 'Three screens of road, one town, one cellar. I’ve read ahead.',
+    summoner: 'Road trip! Everyone hold hands. No? Fine. Hold *something*.',
+    healer: 'Water, everyone. Now. Before anybody tells me they’re fine.',
+  },
+  'road-2': {
+    warrior: 'Somebody’s standing in the road like she owns it.',
+    spellblade: 'There’s a gap in that hedge. I notice gaps.',
+    mage: 'Cards, on a verge, at this hour. They’re losing, and they’re cross about it.',
+    summoner: 'She’s waving at us! Is that a wave? That might be a *threat*.',
+    healer: 'Nobody gamble. Nobody. I can *see* you thinking about it.',
+  },
+  'road-3': {
+    warrior: 'A fire. Somebody’s left a fire going. Rude not to sit by it.',
+    spellblade: 'The town’s over the bridge. I can smell the pies from here.',
+    mage: 'Ten minutes by the fire, and then we go in with a plan. One plan. *Mine*.',
+    summoner: 'Can we toast something? I want to toast something.',
+    healer: 'Sit. Boots off. Feet to the fire. That’s not a suggestion.',
+  },
+  gate: {
+    warrior: 'There it is. Walls, gate, and somebody on every one of them.',
+    spellblade: 'Front gate, back door, and a hole we just climbed out of. I like our odds.',
+    mage: 'Three parts to a castle. Gate, yard, throne. I drew it on a napkin.',
+    summoner: 'It’s *huge*. Do you think they’ll let us in if we knock?',
+    healer: 'Nobody’s going up there until everybody’s eaten something.',
+  },
+}
+/** Said when they see you first. */
+export const NOTICED: Readonly<Record<RoadFight | 'shift' | 'wade', string>> = {
+  toll: '“Huh? Wha? *Customers!*”', talker: '“Oh, now you’ve done it.”', cards: '“Oi! You’re standing on my *hand!*”',
+  shift: '“Oi! *Tasting’s* on Thursdays!”', wade: '“Mind the puddle! It’s *ours!*”',
+}
+
+export const PIE = {
+  title: 'A pie, on a windowsill',
+  text: 'It’s still warm. There’s nobody about. You put it to the vote.',
+  votes: { warrior: 'Take it.', spellblade: 'I already have. I’m *asking* whether to put it back.', mage: 'It’s bait. I vote we fall for it.', summoner: 'We should ask first! *(She asks the pie.)*', healer: 'We could leave a note. And a coin. And then take it.' } satisfies ByWay,
+  take: 'Take the pie', leave: 'Leave it',
+  took: 'You have a pie. It’s heavier than it looks, and everybody’s walking a bit closer to you.',
+  left: 'You left the pie. Nobody’s talking about it. *Everybody’s* thinking about it.',
+} as const
+export const CHEST = 'Forty gold, and a note: “Whoever finds this, I’ve moved. Keep the chest. It’s haunted.”'
+export const TALKER = {
+  title: 'An orc with an offer',
+  text: '“This is my road,” she says. “There’s a toll. Or you can make it worth my while. Or we can do this the fun way.”',
+  pay: (price: number) => `Pay ${price} gold`, flirt: 'Charm her', fight: 'Fight her',
+  who: 'Who charms her?',
+  paid: 'She bit the coin, winked, and stepped aside. “The porter in town likes them *earnest*. You didn’t hear it from me.”',
+  charmed: 'She went pink to the tusks. “Go on, then. And tell the porter in town I said hello. She likes them *earnest*.”',
+  cross: 'She cracked her knuckles. “Right,” she said. “The fun way.”',
+  broke: 'You haven’t got enough gold.',
+} as const
+export const FIRE = {
+  title: 'A campfire, going nicely',
+  opens: 'Somebody built it and left. It’s warm, it’s free, and it doesn’t care what day it is.',
+  says: {
+    warrior: 'I’ll take first watch. I’ll take every watch. I’m not sleepy.',
+    spellblade: 'The toll gate’s takings are in my boot. Don’t look at my boot.',
+    mage: 'The town has eight people worth meeting. I’ve made a list. It’s colour-coded.',
+    summoner: 'I saved everybody a sausage! I ate one of the sausages.',
+    healer: 'Everybody’s mended. Everybody’s fed. Nobody’s *touching* that pie.',
+  } satisfies ByWay,
+  closes: 'Rested, fed and arguing about the plan, which is how five women go into a town.',
+  go: 'On to town',
+} as const
+export const WON: Readonly<Record<RoadFight, string>> = {
+  toll: 'The toll box was under the sergeant. It isn’t now.',
+  talker: 'She sat down in the road and laughed. “Fair enough. Mind the river.”',
+  cards: 'The pot was twenty gold and a button. You kept the button too.',
+}

@@ -46,7 +46,7 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
 </style>
 </head>
 <body>
-<nav aria-label="On this page"><b>Chapters</b><a href="#the-short-answer">The short answer</a><a href="#starting-a-save">Starting a save</a><a href="#the-first-minutes">The first minutes</a><a href="#completing-a-five">Completing a five</a><a href="#together">Together</a><a href="#reading-the-pack">Reading the pack</a></nav>
+<nav aria-label="On this page"><b>Chapters</b><a href="#the-short-answer">The short answer</a><a href="#starting-a-save">Starting a save</a><a href="#the-first-minutes">The first minutes</a><a href="#completing-a-five">Completing a five</a><a href="#together">Together</a><a href="#reading-the-pack">Reading the pack</a><a href="#the-two-sides-of-the-shared-record">The two sides of the shared record</a></nav>
 <main>
 <h1 id="uma-quest-chapters">Uma Quest · chapters</h1>
 <section id="the-short-answer">
@@ -61,7 +61,7 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
 <h2>The first minutes</h2>
 <p>On a fresh save, the first scene answers a choice by minute two. In the sample the answer picks which voice you hear first. The stand-in comes from the engine. A released pack supplies the whole scene. The first fight can be won by minute five. Find the weak hit to remove a shield point. At zero the foe misses a turn and takes double damage. The first fight keeps these lessons at the buttons until you act. Focus adds hits. During the first fight, if a heavy hit is coming, the button offers enough to remove the remaining shield with the right move. Once the foe is down, it offers all you can spend. Tap to arm the number shown, then choose a move. Tap again to cancel. Sliding a command still sets an exact amount. Repeating the first button loses. A hold explains a command. On that first win, the result card gives the verdict and her chapter takes over the telling immediately. The loss keeps the lesson, retry and exit.</p>
 <p>Her page comes up by minute eight. The day opens after her chapter. The phone must find the week, make a plan and find something to do with her today by minute twenty. By minute ten each new term should have made sense where it appeared. The word check reads the local labels. The phone follows the teaching through the fight.</p>
-<p>Build a fresh pack with <code>pnpm pack:build quest --out &lt;folder></code> in uma-platform. Use an ignored local folder. Run <code>pnpm --filter web play --three --packs &lt;folder></code> for three consecutive fresh saves. Check the saved pack hash against the built release on every run. Offline runs check the controls only. At 200 words a minute, the clock counts new words plus each press and decision or the actual wait for a screen, whichever takes longer. The full build also plays a loss, closes the game and checks the save again.</p>
+<p>Build a fresh pack with <code>pnpm pack:build quest --out &lt;folder></code> in uma-platform. Use an ignored local folder. Run <code>pnpm --filter web play --three --packs &lt;folder></code> for three consecutive fresh saves. Check the saved pack hash Use the golden pack built outside every repo. Each save, both completed scenes and the active opening must match the supplied digest at the first fight. Keep the three verified digests and the four times per run. against the built release on every run. Offline runs check the controls only. At 200 words a minute, the clock counts new words plus each press and decision or the actual wait for a screen, whichever takes longer. The full build also plays a loss, closes the game and checks the save again.</p>
 </section>
 <section id="completing-a-five">
 <h2>Completing a five</h2>
@@ -78,6 +78,12 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
 <h2>Reading the pack</h2>
 <p>The game follows each chapter's ordered scene references. Accepted pieces take precedence over borrowed ones through the engine library. The offline sample exercises the same routes with invented fixtures. A missing piece can be tried again without recording a completion.</p>
 <p>Sources in uma-canon are <code>pages/bonds.md</code>, <code>games/quest/index.md</code> and <code>games/quest/player.md</code>. Discovery follows uma-platform's <code>docs/life/definition.md</code>.</p>
+</section>
+<section id="the-two-sides-of-the-shared-record">
+<h2>The two sides of the shared record</h2>
+<p>See the canon, <code>pages/soul.md</code> (the six sides), and the Platform contract for the shared record. In the first release:</p>
+<ul><li><b>Heart</b> follows the closest bond. Each earned tier adds one fifth. True Love with any one companion fills it. The player can choose whom to get close to.</li><li><b>Deed</b> takes three different battle wins. Each distinct battle address reported by the story counts once, for a third. A loss, a retreat and another win at the same address add nothing. The quest log keeps the addresses when a fight concludes. Saves from before it started counting keep their bonds and begin counting victories with the next win.</li></ul>
+<p>The shared shell keeps the best progress for the signed-in account. It waits for a free moment at home to offer a side scene. The true ending requires the ordinary ending here and both sides from all three games.</p>
 </section>
 </main>
 </body>

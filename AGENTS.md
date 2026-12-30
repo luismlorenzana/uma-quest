@@ -14,9 +14,9 @@ anything.
    this game's own canon in `games/quest/`. `content/story-authoring/CANON.md` (a link into the Quest book) says how to
    read it. Never commit or copy from either. Where a packet and the canon differ, the canon wins.
 3. The spec page of the system you're changing, in [docs/](docs/README.md): `rpg/definition.md` is the battle,
-   `foes.md` the ten powers, and `look.md` the look and the words.
-4. `packages/rules/README.md` (what's built of the battle, and what isn't), `apps/web/README.md`, and `harvest/README.md`
-   (the screens waiting for their packets). The map of the whole workspace is uma-platform's `docs/ecosystem/README.md`.
+   `road.md` a five's road, `foes.md` the ten powers, and `look.md` the look and the words.
+4. `packages/rules/README.md` (what's built of the battle, and what isn't) and `apps/web/README.md`. The map of the whole
+   workspace is uma-platform's `docs/ecosystem/README.md`.
 
 ## Hard rules
 
@@ -55,8 +55,6 @@ Node 22, at 22.18 or later, and pnpm 10. On a newer Node, let pnpm bring 22 a co
 | `pnpm build` | Build the app, check its first load against the budget, then play it in a real Chrome: every screen at each size, and the first ten minutes from the title |
 | `pnpm dev` | The app on http://127.0.0.1:5184, and its API on 8091. `pnpm --filter web dev` is the app alone, which plays offline |
 | `node docs/build.mjs` | Build the desktop pages in `docs/` from their Markdown. `node docs/rpg/build.mjs` does the battle's |
-
-`harvest/` isn't part of any of them.
 
 ## Conventions
 

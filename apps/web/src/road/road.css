@@ -1,0 +1,37 @@
+/* The road (docs/road.md): the place fills the screen, a strip of what's going on at the top, and papers over it. Made for
+   844 × 390 and 667 × 375, thumbs on both sides. */
+.qr { position: absolute; inset: 0; overflow: hidden; background: var(--ue-night); color: var(--ue-ink); container-type: size; }
+.qr-hud { position: absolute; z-index: 2; top: max(.4em, var(--inset-top)); left: max(.6em, var(--inset-left)); right: max(.6em, var(--inset-right));
+  display: flex; align-items: center; gap: .5em; pointer-events: none; }
+.qr-hud p { flex: 1; margin: 0; padding: .3em .8em; border-radius: .6em; background: rgb(28 16 14 / .82); font: 600 .9em/1.3 var(--ue-body); width: max-content; max-width: 60%; }
+.qr-hud button { pointer-events: auto; min-height: 44px; }
+.qr-line { position: absolute; z-index: 2; left: 50%; bottom: max(.6em, var(--inset-bottom)); translate: -50% 0; width: max-content; max-width: min(78cqw, 40em);
+  margin: 0; padding: .4em 1em .45em; border-radius: .6em; background: rgb(28 16 14 / .88); border: 1px solid rgb(from var(--ue-accent) r g b / .35); text-align: center; text-wrap: balance; line-height: 1.35; }
+.qr-shade { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: max(.6em, var(--inset-top)) max(.8em, var(--inset-right)) max(.6em, var(--inset-bottom)) max(.8em, var(--inset-left)); background: rgb(10 6 8 / .45); }
+.qr-paper { width: min(100%, 42em); max-height: 100%; overflow: auto; padding: .8em 1.1em; border-radius: .8em; background: #f6e6c4; color: #3b2016; border: 3px double #936436; box-shadow: 0 6px 24px #000a; }
+.qr-paper h2 { margin: 0 0 .3em; font: 700 1.15em/1.2 var(--ue-display); color: #7a2730; }
+.qr-paper p { margin: .3em 0; line-height: 1.38; }
+.qr-paper ul { margin: .4em 0; padding: 0; list-style: none; display: grid; gap: .25em; }
+.qr-paper li b { color: #7a2730; margin-right: .3em; }
+.qr-paper em { font-style: normal; font-weight: 800; }
+.qr-after, .qr-note { font-style: italic; color: #6a4a32; }
+.qr-choices { display: flex; flex-wrap: wrap; gap: .45em; margin-top: .55em; }
+.qr-choices .ue-button, .qr-shop .ue-button { min-height: 44px; }
+/* On the paper, a plain button is dark ink, so it reads against the cream; the main one keeps the accent. */
+.qr-paper .ue-button:not([data-main]), .qr-shop .ue-button { background: #3b2016; color: #ffedc6; border: 1px solid #936436; opacity: 1; }
+.qr-paper .ue-button:not([data-main]):disabled, .qr-shop .ue-button:disabled { background: #6b5444; color: #f3e2c6; }
+.qr-paper .ue-button[aria-pressed='true'] { background: var(--ue-accent); color: var(--ue-on-accent); }
+.qr-offer { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .4em; padding-top: .35em; border-top: 1px solid #c9a978; }
+.qr-offer p { flex: 1 1 100%; margin: 0; }
+.qr-acted p { font-size: 1.05em; }
+.qr-acted.bad { border-color: #a32c36; }
+.qr-ticket { display: inline-block; padding: .2em .7em; border-radius: .4em; background: #3b2016; color: #ffe9b0; font-weight: 700; }
+.qr-shop { position: absolute; z-index: 4; left: 50%; bottom: max(.5em, var(--inset-bottom)); translate: -50% 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .4em; width: min(96cqw, 52em); }
+.qr-cracks { flex: 1 1 100%; }
+.qr-sash { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .35em; }
+.qr-sash b { min-width: 6em; text-transform: capitalize; }
+.qr-sash [aria-pressed='true'] { background: var(--ue-accent); color: var(--ue-on-accent); }
+.qr-choose, .qr-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7em; padding: 1em max(1em, var(--inset-right)) 1em max(1em, var(--inset-left)); text-align: center; }
+.qr-choose header { display: flex; align-items: center; gap: .8em; }
+.qr-choose h2 { margin: 0; font: 700 1.3em var(--ue-display); }
+.qr-choose p { max-width: 34em; }

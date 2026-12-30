@@ -35,6 +35,12 @@ const walk = async (page) => {
   await page.tap('Skills'); await page.until('.qf-skills'); await page.look('her skills')
   await page.go('/rpg/fight/yard.eight?dev=1'); await page.until(HER_TURN); await page.look('five against eight')
   await page.press('.qf-body'); await page.press('.qf-body'); await page.look('who a foe is')
+  // A five's road (docs/road.md), with the stand-ins: a new game hasn't had a party chat yet.
+  await page.go('/rpg/road?dev=1'); await page.until('.qr-choose'); await page.look('the road, before anybody sets out')
+  await page.press('.qr-choose [data-main]'); await page.until('.qr [data-place="road-1"][data-ready]'); await page.look('the road out of town')
+  await page.eval(`document.querySelector('[aria-label="Talk to A pie"]').click()`); await page.until('.qr-paper'); await page.look('a pie, on a windowsill')
+  await page.press('.qr-paper [data-main]')
+  await page.eval(`document.querySelector('[aria-label="Talk to The toll gate"]').click()`); await page.until(HER_TURN); await page.look('the toll gate, from behind')
 }
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..'), dist = resolve(web, 'node_modules/.cache/feel')

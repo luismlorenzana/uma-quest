@@ -19,12 +19,12 @@ a session takes one.
 | `apps/api/` | Its API: sign-in, saves and released content. The game's name is in `game.env` |
 | [docs/](docs/README.md) | A spec page for each system: [the battle](docs/rpg/definition.md), [the look and the words](docs/look.md) |
 | [packages/rules/](packages/rules/README.md) | The rules: the battle, the road, the town and the dungeon, pure and tested |
-| [harvest/](harvest/README.md) | The road's screens, kept from the old game and not built, until their packets take them |
 | [infra/](infra/README.md) | What this game has in the cloud, how it goes live, and what the new API will cost |
 | `scripts/` | Checks for the first load's size, private content, shared versions and the hosting site, and what draws the icon and the title |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | How to work here |
 
-The old game is gone from this repo. What was worth keeping is in `packages/rules` and `harvest/`.
+The old game is gone from this repo. What was worth keeping is in `packages/rules`, and the road's old screens became the app's
+road ([docs/road.md](docs/road.md)).
 
 ```bash
 NODE_AUTH_TOKEN=$(gh auth token) pnpm install
