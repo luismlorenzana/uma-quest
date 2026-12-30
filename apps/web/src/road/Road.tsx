@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useGame } from '@luismlorenzana/uma-engine/react'
 import type { Party, StoryState } from '@luismlorenzana/uma-engine'
 import { MAPS } from '@luismlorenzana/uma-life'
-import { drawnKit, PlaceView, type PlaceDoor, type PlaceStage, type PlaceViewPerson } from '@luismlorenzana/uma-stage/place'
+import { drawnKit, PlaceView, type PlaceDesign, type PlaceDoor, type PlaceStage, type PlaceViewPerson } from '@luismlorenzana/uma-stage/place'
 import {
   ACTIONS, CRACKS, GOODS, healthOf, openingOf, patchUp, PEOPLE, priceOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wayOnFrom,
   type HeroineId, type How, type PersonId, type RoadFight, type RpgCommand, type RpgState, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
@@ -25,6 +25,18 @@ import { ARRIVING_TOWN, CELLAR_SHUT, CRACK, DUG, FOLK, got, HANDED, INN, SCANDAL
 
 const HUB = MAPS.quest.areas[0]!.id
 const kits = () => drawnKit('kingdom')
+/** Whether this phone can draw the place at all. Asked first, because three.js shouts when it can't (as the fight does). */
+const drawsIn3D = (): boolean => { try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false } }
+
+/** The same place with nothing drawn: everybody you can touch and every way out, as buttons. Nothing on the road is out of reach. */
+function FlatPlace({ place, title, people, doorName, onTalk, onDoor }: { place: PlaceDesign; title: string; people: readonly PlaceViewPerson[]; doorName: (d: PlaceDoor) => string; onTalk: (id: string) => void; onDoor: (d: PlaceDoor) => void }) {
+  return (
+    <div role="group" aria-label={title} className="qr-flat" data-place={place.id} data-ready>
+      {people.filter((p) => !p.quiet).map((p) => <button key={p.id} type="button" className="ue-button" aria-label={`Talk to ${p.name}`} onClick={() => onTalk(p.id)}>{p.name}</button>)}
+      {place.doors.map((d) => <button key={d.id} type="button" className="ue-button" aria-label={`Go to ${doorName(d)}`} onClick={() => onDoor(d)}>{doorName(d)}</button>)}
+    </div>
+  )
+}
 /** The stand-ins, for whoever's building the game when no five has had its chat yet. */
 const TRIAL = 'stand-ins'
 
@@ -105,7 +117,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said }: { trip: Trip; en
   const town = trip.below?.town, cellar = trip.below?.cellar, floor = floorOf(here.place)
   const name = (id: HeroineId) => person(id)?.short ?? person(id)?.name ?? nameOfStandIn(id)
   const wayOf = (id: HeroineId): Way => sheetOf(id, sheets).way
-  const busy = !!shown || !!act
+  const busy = !!shown || !!act, [three] = useState(drawsIn3D)
   useEffect(() => { void readTownLines(library).then(setTownLines) }, [library])
 
   // Whoever's on this beat can be touched. The rest of the road is only somewhere to walk back through.
@@ -234,13 +246,15 @@ function Walking({ trip, entry, onEntry, line, setLine, said }: { trip: Trip; en
   }
 
   const gold = town?.gold ?? trip.road.gold, title = { road: 'The road', town: 'The town', dungeon: `The brewery · floor ${floor ?? 1}`, gate: GATE.title }[beatHere]
+  const doorName = (d: PlaceDoor) => (d.to.place === HUB ? 'Home' : d.to.place === 'town' ? 'The town' : d.to.place === 'gate' ? 'Out' : /^cellar/.test(d.to.place) ? (d.id === 'up' ? 'Up' : 'Down') : here.place === 'town' ? 'The road' : d.id === 'back' ? 'Back' : 'On')
   return (
     <div className="qr" data-place={here.place}>
-      <PlaceView place={design} title={title} walker={party[0]!} people={people} kits={kits} part="day" still={settings.still} busy={busy} stage={stage}
-        figures={(id) => (id === party[0] ? figureOf({ kind: 'heroine', id, colour: person(id)?.colour }) : figureOf(standing.find((s) => s.id === id)?.who ?? { kind: 'thing', thing: 'chest' }))}
-        {...(here.through && { through: here.through })} {...(here.at && { at: here.at })}
-        doorName={(d) => (d.to.place === HUB ? 'Home' : d.to.place === 'town' ? 'The town' : d.to.place === 'gate' ? 'Out' : /^cellar/.test(d.to.place) ? (d.id === 'up' ? 'Up' : 'Down') : here.place === 'town' ? 'The road' : d.id === 'back' ? 'Back' : 'On')}
-        onDoor={onDoor} onTalk={onTalk} />
+      {three
+        ? <PlaceView place={design} title={title} walker={party[0]!} people={people} kits={kits} part="day" still={settings.still} busy={busy} stage={stage}
+          figures={(id) => (id === party[0] ? figureOf({ kind: 'heroine', id, colour: person(id)?.colour }) : figureOf(standing.find((s) => s.id === id)?.who ?? { kind: 'thing', thing: 'chest' }))}
+          {...(here.through && { through: here.through })} {...(here.at && { at: here.at })}
+          doorName={doorName} onDoor={onDoor} onTalk={onTalk} />
+        : <FlatPlace place={design} title={title} people={people} doorName={doorName} onTalk={onTalk} onDoor={onDoor} />}
       <div className="qr-hud">
         <p><b>{title}</b> · {gold} gold{town && trip.beat === 'town' && ` · ${SCANDAL[town.scandal]}`}</p>
         {beatHere === 'dungeon' && trip.beat === 'dungeon' && <button type="button" className="ue-button" disabled={busy} onClick={patch}>Patch up</button>}
