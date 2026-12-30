@@ -3,10 +3,14 @@
 // read it from the trips (`realmOf`); this only shows it. The hall's table opens it, and the menu's map shows the same list.
 import { useEffect, useMemo, useState } from 'react'
 import { useGame } from '@luismlorenzana/uma-engine/react'
-import { plainName } from '@luismlorenzana/uma-life'
-import { districtId, kingdomOf, realmOf, REALM_ORDER, type Realm, type RealmFive, type RealmSeat, type RpgState } from '@quest/rules/battle'
+import { calendarOf, dateOf, plainName, type LifeState } from '@luismlorenzana/uma-life'
+import {
+  districtId, envoyOf, kingdomOf, realmOf, REALM_ORDER, type Ask, type Kingdom, type PromiseKind, type Realm, type RealmFive, type RealmSeat, type RpgCommand, type RpgState,
+} from '@quest/rules/battle'
 import { partiesOf } from '../chapters/routes'
 import { LAW_WORDS, lawText, readLaws, type Law } from '../road/laws'
+import { CHARM_WORDS, FORGE_WORDS } from '../road/words-town'
+import { sceneLines } from '../road/lines'
 import './world.css'
 
 export const REALM_WORDS = {
@@ -70,6 +74,75 @@ export function CrownsLeft() {
   return <p className="qw-crowns">{REALM_WORDS.crowns(useRealm().crowns)}</p>
 }
 
+/** The courts at the table (docs/realm.md, "The courts"): the game's own words until the story writes the envoys' lines. */
+export const ENVOY_WORDS = {
+  from: (court: string) => `An envoy from ${court}`,
+  none: 'Nobody’s waiting at the table this week.',
+  promises: {
+    'every-crack': 'open every crack in its town', 'no-post-falls': 'let no post fall in its siege', 'talker-unfought': 'settle with its talker without a fight',
+    'cards-alone': 'leave its card game be', 'guest-on-walls': 'bring a guest to its walls',
+  } satisfies Record<PromiseKind, string>,
+  ask: (a: Ask): string => a.kind === 'claim' ? `Her court is owed a favour, and asks for it back: ${a.gold} gold from the next road in its kingdom.`
+    : a.kind === 'promise' ? `Her court asks a promise of the next road in its kingdom: ${ENVOY_WORDS.promises[a.promise]}. Kept, it sends a charm.`
+      : a.gift === 'gold' ? `Her court offers ${a.gold} gold for the next road in its kingdom.`
+        : a.gift === 'grade' ? `Her court offers the armoury ${a.grades > 1 ? `${a.grades} grades` : 'a grade'}: ${FORGE_WORDS[a.grade]}.`
+          : `Her court offers ${a.charms > 1 ? `${a.charms} of a charm` : 'a charm'}: ${CHARM_WORDS[a.charm].name}.`,
+  yes: { help: 'Accept', claim: 'Grant it', promise: 'Promise' },
+  no: { help: 'No, thank you', claim: 'Not now', promise: 'Not this time' },
+  owed: (court: string) => `${court} is owed a favour.`,
+  promised: (court: string, promise: PromiseKind) => `Promised to ${court}: ${ENVOY_WORDS.promises[promise]}.`,
+  kept: (court: string) => `${court} sends a charm for a promise kept.`,
+  broken: (court: string) => `A promise to ${court} wasn’t kept. Nothing’s lost.`,
+} as const
+
+/** The pack's envoys' lines (`envoy/<help|claim|promise>/<n>`, told), by the kind of ask: they come before the ask's own words. */
+function useEnvoyLines(): Partial<Record<Ask['kind'], string[]>> {
+  const { library } = useGame(), [lines, setLines] = useState<Partial<Record<Ask['kind'], string[]>>>({})
+  useEffect(() => {
+    let live = true
+    void (async () => {
+      const rows = (await library.list('envoy').catch(() => [])).filter((r) => /^envoy\/(help|claim|promise)\/\d+$/.test(r.id))
+      const found: Partial<Record<Ask['kind'], string[]>> = {}
+      for (const row of rows) {
+        const kind = row.id.split('/')[1] as Ask['kind'], line = sceneLines((await library.find(row.id, 'scene').catch(() => undefined))?.data)[0]
+        if (line) (found[kind] ??= []).push(line)
+      }
+      if (live) setLines(found)
+    })()
+    return () => { live = false }
+  }, [library])
+  return lines
+}
+
+/** This week's envoy, her ask, and what's owed and promised. */
+export function Envoy() {
+  const { state, place, send } = useGame(), rpg = state<RpgState>('rpg'), life = state<LifeState>('life')
+  const [said, say] = useState(''), told = useEnvoyLines()
+  if (!life) return null
+  const week = Math.floor((life.day - dateOf('quest', life.day).weekday) / calendarOf('quest').weekdays.length)
+  const envoy = envoyOf(rpg?.courts, rpg?.trips, week), courts = rpg?.courts
+  const name = (k: Kingdom) => { const id = `court-${REALM_ORDER.indexOf(k) + 1}`; return place(id)?.name ?? plainName(id) }
+  const answer = (yes: boolean) => { const c: RpgCommand = { type: 'rpg/court', week, yes }, reply = send(c); say(reply.ok ? '' : reply.reason) }
+  const notes = [
+    ...(courts?.settled ? [courts.settled.kept ? ENVOY_WORDS.kept(name(courts.settled.court)) : ENVOY_WORDS.broken(name(courts.settled.court))] : []),
+    ...(courts?.owed ?? []).map((k) => ENVOY_WORDS.owed(name(k))),
+    ...Object.entries(courts?.promises ?? {}).map(([k, p]) => ENVOY_WORDS.promised(name(k as Kingdom), p!.promise)),
+  ]
+  return <section className="qw-envoy" aria-label="The courts">
+    {envoy ? <>
+      <h3>{ENVOY_WORDS.from(name(envoy.court))}</h3>
+      {told[envoy.ask.kind]?.length ? <p>{told[envoy.ask.kind]![envoy.week % told[envoy.ask.kind]!.length]}</p> : null}
+      <p>{ENVOY_WORDS.ask(envoy.ask)}</p>
+      <div className="qw-envoy-answers">
+        <button type="button" data-main onClick={() => answer(true)}>{ENVOY_WORDS.yes[envoy.ask.kind]}</button>
+        <button type="button" onClick={() => answer(false)}>{ENVOY_WORDS.no[envoy.ask.kind]}</button>
+      </div>
+    </> : rpg?.trips && Object.keys(rpg.trips).length ? <p>{ENVOY_WORDS.none}</p> : null}
+    {said && <p role="alert">{said}</p>}
+    {notes.length > 0 && <ul>{notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+  </section>
+}
+
 /** The Crown's table, from the hall at the hub. */
 export default function RealmScreen() {
   const { back, go } = useGame()
@@ -77,6 +150,7 @@ export default function RealmScreen() {
     <header><button type="button" onClick={back}>Back</button><h2>{REALM_WORDS.title}</h2>
       <button type="button" onClick={() => go('week')}>Week</button></header>
     <CrownsLeft />
+    <Envoy />
     <RealmList />
   </section>
 }
