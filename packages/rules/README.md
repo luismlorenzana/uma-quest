@@ -39,7 +39,7 @@ import { prepare, step, result } from '@quest/rules/battle'
 | `road.ts`, `town.ts`, `cellar.ts`, `trip.ts` | A road: the three screens out of town and the talker, the town and its cracks, the dungeon's three floors, and all of it as one trip |
 | `siege.ts` | The castle siege: five posts, the waves and what the cracks do to them, the Crown's Focus, and holding |
 | `roads.ts`, `lessons.ts` | Each kingdom's road as data (its powers, its cracks, its dungeon's trick), and the order things are taught in |
-| `growth.ts` | What a skill costs to learn |
+| `growth.ts` | What a skill costs to learn, what a won fight pays, the Crown's level and a road's rank, and which Habits she may wear |
 | `bots.ts` | Careless and careful players, for the tests |
 
 ## What's here, against the spec
@@ -52,7 +52,7 @@ import { prepare, step, result } from '@quest/rules/battle'
 | **Big moves** | **Whole:** the Flourish, the Crowned Strike and the party crown | Counting it once a road, with the crowning ([#87](https://github.com/luismlorenzana/uma-quest/issues/87)) |
 | **Two hundred women, one sheet each** | **Whole:** Way, arm, art, Gift, Manner and build, read from the pack or dealt | Their real sheets, from the story |
 | **Bonds in battle** | **Whole:** the four perks as the shared contract lights them, what a fight costs, and the moments it reports | |
-| **Growing, spending and resting** | One level, what skills cost, and the road's gold, food, charms and free rest | The armoury, and more charms |
+| **Growing, spending and resting** | One level that fights raise, faster on a road ahead of it; skill points paid once a fight; skills learned at their prices and Habits worn, all in the save; the road's gold, food, charms and free rest | The armoury, and more charms ([#150](https://github.com/luismlorenzana/uma-quest/issues/150)) |
 | **Losing, and how hard it is** | **Whole:** the same fight again, paid for once, and Kindly. `how-she-tells-it` is in the order for a boss to read | A boss's second trick on the hardest telling |
 | **The ten powers**, **Bosses** (`docs/foes.md`) | **Ten hooks,** a road fight for each, the ninety slots, fates and threads, and the first release's four bosses | The other lead foes, as their stories are written. Queens, and the Herald against ten ([#87](https://github.com/luismlorenzana/uma-quest/issues/87)) |
 | **A road, from start to finish** | **One road a five** ([#86](https://github.com/luismlorenzana/uma-quest/issues/86), [#87](https://github.com/luismlorenzana/uma-quest/issues/87)): the road, the town and the dungeon to the castle's gate, the siege, the crowning and its Law, each fight paid once | More roads |

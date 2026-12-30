@@ -70,7 +70,7 @@ Three screens out of town. Each fight on it is the five against a group, at full
 |---|---|---|
 | **1 · Out of town** | A pie cooling on a windowsill, the bad idea: the five vote and you choose. The toll gate at the far end, with its sergeant **asleep on it** | The toll gate: four toll hands and their sergeant (`road.five`) |
 | **2 · The hedges** | **The talker**, an orc by the way on with an offer. **A card game** on the verge (`road.covenant`), losing and cross about it, which you can leave alone. **A chest** in a nook behind the hedge, with its way in from the far side | The talker |
-| **3 · The bridge** | **A campfire**, free to sit at, where you can change how the fights are told. The bridge into town | Nobody |
+| **3 · The bridge** | **A campfire**, free to sit at, where you can change how the fights are told and see to lessons and Habits. The bridge into town | Nobody |
 
 **How a fight opens** is the definition's: touch her from behind, or while she's asleep, and your five go first with a shield down
 on every foe. Walk up to her face and it's an ordinary start. Walk about in front of somebody awake and watching, and she sees you:
@@ -104,7 +104,7 @@ hatch. Everything in it is the definition's "The first town, as built", unchange
 | **Somebody worth meeting** | Has a mark. Touch her and her paper says what she's like, with a clue to her type, and who in your five could try for what she holds, each properly (what it costs) or cheekily (the odds, or **?%** until you know her type) |
 | **A try** | Three lines at most, a tap each: the set-up, the try, and how it went. What it won comes on a ticket |
 | **Scandal** | One a cheeky try that fails, three at most. At three nobody falls for anything until you stand the tavern a round (20 gold), or do the washing-up, which takes it down to two for nothing |
-| **The inn** | The round and the washing-up, the two sashes behind the bar (one woman each, never her own Way), and the tavern table: the cracks you've opened, and what you've heard of the rest |
+| **The inn** | The round and the washing-up, the two sashes behind the bar (one woman each, never her own Way), the tavern table (the cracks you've opened, and what you've heard of the rest), and lessons and Habits |
 | **The smith** | Her shop: the Wet Towel, the Packed Lunch and the Garter of Office |
 | **The hatch** | Wants the porter's key. A fair bout with whoever steps up, or the Healer seeing to her back |
 
@@ -152,6 +152,15 @@ dungeon's first floor, a power's hook on its second, and a Gift with a boss. A f
 before a hook's been taught the road's power fights play without one. The save keeps how far you've got, so a later road has
 everything. At the campfire and the kettle you can change how the fights are told (QR27): **Kindly**, **As it happened** or **How
 she tells it**, kept in the save.
+
+## Growing on the road
+
+Every won fight pays once ([the definition's "Growing, spending and resting"](rpg/definition.md#growing-spending-and-resting)):
+skill points to whoever fought it, and half to the rest of the five, and points toward the Crown's next level, which is everybody's.
+A first road pays each of its five 200 skill points and the Crown one level. A road pitched above the Crown's level teaches it more,
+so a late five walked first catches it up. At the campfire, the kettle and the inn, **Lessons and Habits** shows each of the five:
+her skill points, her Way's eight skills at their prices (10 to 300, in any order), and the Habits she's earned, three worn at most.
+What she learns is in her next fight, and the save keeps all of it. The HUD shows the Crown's level.
 
 ## Vow, and what a road costs
 

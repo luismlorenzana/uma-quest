@@ -4,8 +4,11 @@ import { battleOrder, refuse, type Module } from '@luismlorenzana/uma-engine'
 import { again, replay, result, step, vitalsAfter } from './battle'
 import type { BattleReport, HeroineId, Moment } from './contracts'
 import { encounterOf, type Opening } from './encounters'
-import type { Sheet } from './kinds'
+import { catchUp, grown, lessonPrice, PAY, rankOf, wearRefusal } from './growth'
+import type { HabitId } from './habits'
+import type { Sheet, Way } from './kinds'
 import { furthest, type Lesson } from './lessons'
+import { SKILLS, type SkillId } from './skills'
 import { kingdomOf, type Kingdom } from './roads'
 import { refusal } from './moves'
 import { TELLINGS, VOW_COST, type Telling } from './numbers'
@@ -39,6 +42,14 @@ export interface RpgState {
   lesson?: Lesson
   /** How the fights are told (QR27), picked at a campfire. Left out, as it happened. */
   telling?: Telling
+  /** Points toward the Crown's next level (docs/rpg/definition.md, "Growing, spending and resting"). */
+  toward?: number
+  /** Each woman's skill points, not spent yet. */
+  points?: Readonly<Record<HeroineId, number>>
+  /** What each has learned, past her Way's first two. */
+  learned?: Readonly<Record<HeroineId, readonly SkillId[]>>
+  /** The Habits each wears: three at most, each earned. */
+  habits?: Readonly<Record<HeroineId, readonly HabitId[]>>
 }
 export type RpgCommand =
   /** Opens a fight, or goes back to it when it's the one that's waiting. */
@@ -57,6 +68,10 @@ export type RpgCommand =
   | { type: 'rpg/quick'; on: boolean }
   /** How the fights are told from now on: Kindly, As It Happened, or How She Tells It. */
   | { type: 'rpg/telling'; telling: Telling }
+  /** She learns one of her Way's skills, for its price in her skill points. */
+  | { type: 'rpg/learn'; her: HeroineId; way: Way; skill: SkillId }
+  /** What she wears from her Habits. */
+  | { type: 'rpg/wear'; her: HeroineId; way: Way; habits: readonly HabitId[] }
 
 /** A fight as far as it's been fought. The state never changes under its moves, so it's worked out once for each list of them. */
 const played = new WeakMap<readonly Move[], Fight>()
@@ -77,11 +92,19 @@ const known = (encounter: string): boolean => { try { encounterOf({ encounter })
 const NOTHING = 'There’s nobody to fight here.'
 const NO_ROAD = 'That five isn’t on a road.'
 const everybodyWell = (order: QuestOrder): QuestOrder => { const { vitals, ...well } = order; void vitals; return well }
-/** How a fight is told, and how far the player's been taught: as far as the save says, or as far as this fight teaches. A fight
- * opened only to look at (`look:`) has everything. */
-function told(state: RpgState, word: string, encounter: string): Pick<QuestOrder, 'taught' | 'telling'> {
+/** How a fight is told, how far the player's been taught (as far as the save says, or as far as this fight teaches), and what each
+ * of them has learned and wears. A fight opened only to look at (`look:`) has everything. */
+function told(state: RpgState, word: string, encounter: string, party: readonly HeroineId[]): Pick<QuestOrder, 'taught' | 'telling' | 'learned' | 'habits'> {
   const taught = word.startsWith('look:') ? undefined : furthest(state.lesson, encounterOf({ encounter }).lesson)
-  return { ...(taught && { taught }), ...(state.telling && { telling: state.telling }) }
+  const theirs = <T>(all: Readonly<Record<HeroineId, T>> | undefined) => Object.fromEntries(party.flatMap((id) => (all?.[id] ? [[id, all[id]]] : []))) as Record<HeroineId, T>
+  const learned = theirs(state.learned), habits = theirs(state.habits)
+  return { ...(taught && { taught }), ...(state.telling && { telling: state.telling }), ...(Object.keys(learned).length && { learned }), ...(Object.keys(habits).length && { habits }) }
+}
+/** What a won fight pays (docs/rpg/definition.md, "Growing"): the Crown's points, more on a road ahead of it, and skill points. */
+function paid(state: RpgState, weight: keyof typeof PAY.crown, fought: readonly HeroineId[], five: readonly HeroineId[], rank: number): RpgState {
+  const crown = grown(state.level, state.toward ?? 0, PAY.crown[weight] * catchUp(rank, state.level)), points = { ...state.points }
+  for (const id of new Set([...fought, ...five])) points[id] = (points[id] ?? 0) + (fought.includes(id) ? PAY.points[weight] : PAY.points[weight] / 2)
+  return { ...state, level: crown.level, toward: crown.toward, points }
 }
 const withTrip = (state: RpgState, trip: Trip): RpgState => ({ ...state, trips: { ...state.trips, [trip.id]: trip } })
 /** The road a running fight belongs to, and which fight on it, if it's one of the road's. */
@@ -101,7 +124,7 @@ export const rpg: Module<RpgState, RpgCommand> = {
         if (fight?.word === word) return { state }
         if (!known(encounter) || !party.length || new Set(party).size !== party.length) refuse(NOTHING, 'no-fight')
         const mine = sheets.filter((s) => party.includes(s.id))
-        const order: QuestOrder = { ...battleOrder(party, encounter, Math.floor(world.random('fight')() * 0x7fffffff), world.bond), level: state.level, ...(mine.length && { sheets: mine }), ...told(state, word, encounter) }
+        const order: QuestOrder = { ...battleOrder(party, encounter, Math.floor(world.random('fight')() * 0x7fffffff), world.bond), level: state.level, ...(mine.length && { sheets: mine }), ...told(state, word, encounter, party) }
         return { state: { ...state, fight: { word, order, moves: [], losses: 0, spent: null, moments: [] } } }
       }
       case 'rpg/set-out': {
@@ -119,14 +142,15 @@ export const rpg: Module<RpgState, RpgCommand> = {
         // The siege is a fight like any other to the rest of the game: told once, when it's over, and paid once, as a boss is.
         const word = siegeWord(trip), held = did === 'to-the-stone', party = trip.road.party
         const report: BattleReport = { encounter: word, won: held, fought: [...party], barSpent: Object.fromEntries(party.map((id) => [id, VOW_COST.boss])), moments: [] }
-        return { state: held && !after.won?.includes(word) ? { ...after, won: [...(after.won ?? []), word] } : after, events: [{ type: 'battle/done', report }] }
+        const counted = held && !after.won?.includes(word) ? paid({ ...after, won: [...(after.won ?? []), word] }, 'boss', party, party, rankOf(trip.id)) : after
+        return { state: counted, events: [{ type: 'battle/done', report }] }
       }
       case 'rpg/road-fight': {
         const trip = state.trips?.[command.road] ?? refuse(NO_ROAD, 'no-road'), word = tripWord(trip, command.fight)
         if (fight?.word === word) return { state }
         const order = tripOrder(trip, command.fight, command.opening) ?? refuse(NOTHING, 'no-fight')
         const { bonds } = battleOrder(order.party, order.encounter, order.seed, world.bond)
-        return { state: { ...state, fight: { word, order: { ...order, bonds, level: state.level, ...told(state, word, order.encounter) }, moves: [], losses: 0, spent: null, moments: [] } } }
+        return { state: { ...state, fight: { word, order: { ...order, bonds, level: state.level, ...told(state, word, order.encounter, order.party) }, moves: [], losses: 0, spent: null, moments: [] } } }
       }
       case 'rpg/move': {
         const now = fight ? fightOf(fight) : refuse(NOTHING, 'no-fight')
@@ -158,7 +182,20 @@ export const rpg: Module<RpgState, RpgCommand> = {
         // The road hears how it went, and how everybody is after it.
         const road = onTheRoad(state, fight!.word)
         if (road) next = withTrip(next, tripStep(road.trip, report!.won ? { do: 'won', fight: road.fight, vitals: vitalsAfter(fightOf(fight!)) } : { do: 'lost', fight: road.fight }))
+        // A won fight pays, once: the Crown's points by the road's rank, and skill points to whoever fought and half to the rest of the five.
+        if (report!.won && !state.won?.includes(report!.encounter)) next = paid(next, encounterOf(fight!.order).weight, report!.fought, road?.trip.road.party ?? [], road ? rankOf(road.trip.id) : 1)
         return { state: next, events: [{ type: 'battle/done', report: report! }] }
+      }
+      case 'rpg/learn': {
+        const { her, way, skill } = command, mine = state.learned?.[her] ?? [], price = SKILLS[skill]?.way === way ? lessonPrice(skill, way, mine) : null
+        if (price === null) refuse('She can’t learn that.', 'not-hers')
+        if ((state.points?.[her] ?? 0) < price!) refuse('She hasn’t the skill points for it yet.', 'points')
+        return { state: { ...state, points: { ...state.points, [her]: (state.points?.[her] ?? 0) - price! }, learned: { ...state.learned, [her]: [...mine, skill] } } }
+      }
+      case 'rpg/wear': {
+        const { her, way, habits } = command, why = wearRefusal(way, state.learned?.[her] ?? [], habits)
+        if (why) refuse(why === 'too-many' ? 'Three at most.' : 'She hasn’t earned that one.', why)
+        return { state: { ...state, habits: { ...state.habits, [her]: [...new Set(habits)] } } }
       }
       case 'rpg/telling': {
         if (!Object.hasOwn(TELLINGS, command.telling)) refuse('That isn’t a way to tell it.', 'no-telling')

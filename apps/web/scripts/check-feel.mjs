@@ -45,6 +45,10 @@ const walk = async (page) => {
   for (const kingdom of ['corvenna', 'sunreach', 'northmarch', 'sylvane']) {
     await page.go('/'); await page.go(`/rpg/road?dev=1&kingdom=${kingdom}`); await page.until('.qr [data-place="road-1"][data-ready]'); await page.look(`${kingdom}’s road`)
   }
+  // Lessons and Habits at the campfire (docs/rpg/definition.md, "Growing, spending and resting").
+  await page.go('/'); await page.go('/rpg/road?dev=1&jump=fire'); await page.until('.qr [data-place="road-3"][data-ready]')
+  await page.eval(`document.querySelector('[aria-label="Talk to The campfire"]').click()`); await page.until('.qr-paper'); await page.look('the campfire')
+  await page.tap('Lessons and Habits'); await page.until('.qr-lessons'); await page.look('lessons and habits')
   // The siege and the crowning (docs/siege.md): straight to the gate, a defence held without the Crown's Focus and so lost, let go,
   // and the seal-stone.
   await page.go('/'); await page.go('/rpg/road?dev=1&jump=gate'); await page.until('.qr [data-place="gate"][data-ready]')

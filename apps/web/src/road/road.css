@@ -20,7 +20,7 @@
 /* On the paper, a plain button is dark ink, so it reads against the cream; the main one keeps the accent. */
 .qr-paper .ue-button:not([data-main]), .qr-shop .ue-button { background: #3b2016; color: #ffedc6; border: 1px solid #936436; opacity: 1; }
 .qr-paper .ue-button:not([data-main]):disabled, .qr-shop .ue-button:disabled { background: #6b5444; color: #f3e2c6; }
-.qr-paper .ue-button[aria-pressed='true'] { background: var(--ue-accent); color: var(--ue-on-accent); }
+.qr-paper .ue-button[aria-pressed='true'], .qr-paper .ue-button[aria-pressed='true'] small { background: var(--ue-accent) !important; color: var(--ue-on-accent); }
 .qr-offer { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .4em; padding-top: .35em; border-top: 1px solid #c9a978; }
 .qr-offer p { flex: 1 1 100%; margin: 0; }
 .qr-acted p { font-size: 1.05em; }
@@ -30,7 +30,7 @@
 .qr-cracks { flex: 1 1 100%; }
 .qr-sash { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .35em; }
 .qr-sash b { min-width: 6em; text-transform: capitalize; }
-.qr-sash [aria-pressed='true'] { background: var(--ue-accent); color: var(--ue-on-accent); }
+.qr-sash [aria-pressed='true'] { background: var(--ue-accent) !important; color: var(--ue-on-accent); }
 .qr-flat { position: absolute; inset: 0; overflow: auto; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: .6em;
   padding: calc(max(.4em, var(--inset-top)) + 52px) max(1em, var(--inset-right)) calc(max(.6em, var(--inset-bottom)) + 3.2em) max(1em, var(--inset-left)); background: radial-gradient(ellipse at 50% 40%, #3a4a2c, #1c2416 70%); }
 .qr-flat .ue-button { min-height: 44px; }
@@ -74,3 +74,17 @@
 .qr-choose header { display: flex; align-items: center; gap: .8em; }
 .qr-choose h2 { margin: 0; font: 700 1.3em var(--ue-display); }
 .qr-choose p { max-width: 34em; }
+/* Lessons and Habits: the Crown's level, a tab for each of the five, her Way's eight skills and the Habits she's earned. */
+.qr-crown, .qr-five, .qr-lessons, .qr-habits, .qr-choices > .qr-note { flex: 1 1 100%; }
+.qr-crown { margin: 0; font-weight: 700; color: #7a2730; }
+.qr-five { display: flex; flex-wrap: wrap; gap: .35em; }
+.qr-way { text-transform: capitalize; }
+.qr-paper .qr-lessons { margin: 0; }
+.qr-lessons li { display: flex; align-items: center; gap: .5em; padding: .15em 0; border-bottom: 1px dotted #c9a978; }
+.qr-lessons li > span { flex: 1 1 auto; min-width: 0; }
+.qr-lessons li > i { flex: none; color: #6a4a32; }
+.qr-lessons li[data-known] > span { opacity: .8; }
+.qr-lessons .ue-button { flex: none; min-height: 44px; }
+.qr-habits { display: flex; flex-wrap: wrap; gap: .35em; }
+.qr-habits .ue-button { display: grid; text-align: left; line-height: 1.2; min-height: 44px; }
+.qr-habits small { font-size: .78em; font-weight: 500; }
