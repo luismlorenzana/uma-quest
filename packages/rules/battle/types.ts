@@ -205,7 +205,7 @@ export interface Foe extends Body {
   thread: HeroineId | null
   /** A boss: she has two turns a round, and her question's changed once `phase` is 2. `then` is what she'll do with the second. A `tame`
    * one has lost her big move at half health to a crack. */
-  boss: { phase: 1 | 2; tame?: true } | null
+  boss: { phase: 1 | 2; tame?: true; /** How she tells it, past half health: her big move comes more often (docs/rpg/definition.md). */ late?: true } | null
   then: Intent | null
   /** Weaknesses a clause has locked, and who wrote it. */
   locked: { kind: Kind; by: FoeId }[]

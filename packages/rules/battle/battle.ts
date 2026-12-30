@@ -56,6 +56,8 @@ export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
   // The front row fights; the second row, when ten fight side by side, waits to be tagged in.
   const heroines = order.party.map(build), bench = order.party.flatMap((id) => (partners[id] ? [build(partners[id]!)] : []))
   const foes = encounter.foes(heroines, order)
+  // How she tells it: every boss starts with her half-health question already asked (docs/rpg/definition.md, "Losing, and how hard it is").
+  if (order.telling === 'how-she-tells-it') for (const f of foes) if (f.boss) f.boss = { ...f.boss, phase: 2 }
   if (heroines.some((h) => h.charms.includes('wet-towel'))) foes[0]!.soaked = true
   const s: Fight = {
     order, guest: heroines.some((h) => h.habits.includes('knows-everybody')) && order.guest ? 1 : 0, decoy: false, light: 0, out: 0, nobody: 0, clean: 0, inspired: false,
@@ -159,6 +161,8 @@ function intends(s: Fight): void {
   for (const f of s.foes) {
     // Half of her's gone, so she tries something else.
     if (f.boss?.phase === 1 && up(f) && f.hp < f.maxHp / 2) { f.boss.phase = 2; say(s, { kind: 'changes', id: f.id }) }
+    // How she tells it: past half health, her big move comes too.
+    else if (f.boss && !f.boss.late && s.order.telling === 'how-she-tells-it' && up(f) && f.hp < f.maxHp / 2) { f.boss.late = true; say(s, { kind: 'changes', id: f.id }) }
     const plan = f.planned
     f.planned = null
     f.intent = !minds(f) ? null : plan && !f.raised && !('target' in plan && !up(heroineIn(s, plan.target)!)) ? plan : think(s, f)
