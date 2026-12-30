@@ -9,7 +9,7 @@ import { MAPS, type LifeState } from '@luismlorenzana/uma-life'
 import { drawnKit, PlaceView, type PlaceDesign, type PlaceDoor, type PlaceStage, type PlaceViewPerson } from '@luismlorenzana/uma-stage/place'
 import {
   ACTIONS, beaten, cracksIn, daysLeft, haveOf, healthOf, isWorn, KINGDOMS, UPKEEP, kingdomOf, kingdomOfTrip, lawKindOf, lawsInForce, lawsOffered, realmOf, seatOf, ROADS, openingOf, partsOf, patchUp, peopleOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wayOnFrom,
-  type HeroineId, type How, type PersonId, type RealmFive, type RoadFight, type RpgCommand, type RpgState, type Telling as TellingId, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
+  type HeroineId, type How, type KingdomState, type PersonId, type RealmFive, type RoadFight, type RpgCommand, type RpgState, type Telling as TellingId, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
 } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
 import { partiesOf } from '../chapters/routes'
@@ -391,7 +391,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
         <Shop town={town} rpg={rpg} {...(shown.home && { home: true })} onClose={() => show(null)}
           onBuy={(good) => tell({ do: 'town', command: { do: 'buy', good } })}
           onCharm={(charm) => { const reply = order({ type: 'rpg/buy-charm', road: trip.id, charm }); if (!reply.ok) setLine(reply.reason) }}
-          onForge={(kind) => { const reply = order({ type: 'rpg/forge', road: trip.id, kind }); if (!reply.ok) setLine(reply.reason) }}
+          onForge={(kind, pay) => { const reply = order({ type: 'rpg/forge', road: trip.id, kind, ...(pay && { with: pay }) }); if (!reply.ok) setLine(reply.reason) }}
           stores={{ rations: haveOf(kept, 'rations'), materials: haveOf(kept, 'materials') }}
           onProvision={(store) => { const reply = order({ type: 'rpg/provision', road: trip.id, [store]: 1 }); if (!reply.ok) setLine(reply.reason) }}
           onMend={() => { const reply = order({ type: 'rpg/mend', road: trip.id }); if (!reply.ok) setLine(reply.reason) }} />
@@ -402,6 +402,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
           {trip.beat === 'crowned' && <>
             <p className="qr-shelf">{HOME_WORDS.title}</p>
             <p className="qr-note">{told('road/castle/home', trip.road.seed, HOME_WORDS.text)}</p>
+            {(kept as KingdomState | undefined)?.stewards?.[trip.id] && <p className="qr-note" role="note">{told('road/castle/steward', trip.road.seed, UPKEEP_WORDS.word(name((kept as KingdomState).stewards![trip.id]!)))}</p>}
             <button type="button" className="ue-button" data-main onClick={() => show({ on: 'growing', from: 'inn', teacher: true })}>{HOME_WORDS.teacher}</button>
             <button type="button" className="ue-button" onClick={() => show({ on: 'shop', home: true })}>{HOME_WORDS.shop}</button>
           </>}

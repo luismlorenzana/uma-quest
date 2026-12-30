@@ -13,7 +13,7 @@ import { ARMOURY, CHARMS, charmRefusal, gradeOf, gradePrice, GRADES, HOME, teach
 import { smithPrice, type Town } from './town'
 import { LAW } from './laws'
 import { answered, CHARM_FOR, envoyOf, kept, type Courts } from './courts'
-import { bring, haveOf, isWorn, UPKEEP, use, wallsLedger, type KingdomEvent } from './kingdom'
+import { bring, GATHER, haveOf, isWorn, UPKEEP, use, wallsLedger, type KingdomEvent } from './kingdom'
 import type { StoresState } from '@luismlorenzana/uma-life'
 import { lawsInForce } from './realm'
 import { kingdomOf, type Kingdom } from './roads'
@@ -98,7 +98,7 @@ export type RpgCommand =
   /** What she wears from her Habits. */
   | { type: 'rpg/wear'; her: HeroineId; way: Way; habits: readonly HabitId[] }
   /** At a road's smith, in town: the next grade of one kind of hit, or of armour, for the town's gold. Everybody's. */
-  | { type: 'rpg/forge'; road: string; kind: Forge }
+  | { type: 'rpg/forge'; road: string; kind: Forge; /** Paid in the kingdom's materials, not the road's gold (docs/upkeep.md, "Gathering"). */ with?: 'gold' | 'materials' }
   /** At a road's smith, in town: a charm, for the town's gold. The five keep it. */
   | { type: 'rpg/buy-charm'; road: string; charm: Charm }
   /** What she wears of the five's charms: two at most. */
@@ -315,6 +315,12 @@ export const rpg: Module<RpgState, RpgCommand> = {
         if (!(ARMOURY as readonly string[]).includes(kind)) refuse('She doesn’t make those.', 'nothing-there')
         const grade = gradeOf(state.armoury, kind), price = smithPrice(town, gradePrice(grade + 1))
         if (grade >= GRADES) refuse('That’s as good as it gets.', 'done')
+        // The forge takes the kingdom's materials too: so many, and one more for each grade it has.
+        if (command.with === 'materials') {
+          const need = GATHER.forge + grade
+          if (haveOf(storesOf(world), 'materials') < need) refuse('Not enough materials.', 'short')
+          return { state: { ...state, armoury: { ...state.armoury, [kind]: grade + 1 } }, events: [use({ materials: need }) as never] }
+        }
         if (town.gold < price) refuse('Not enough gold.', 'gold')
         return { state: { ...withTrip(state, tripStep(trip, { do: 'town', command: { do: 'spend', gold: price } })), armoury: { ...state.armoury, [kind]: grade + 1 } } }
       }

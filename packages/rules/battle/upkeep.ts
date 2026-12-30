@@ -21,3 +21,16 @@ export const UPKEEP = {
   /** What the walls need when a siege begins, and how much less each post holds for each store that's short. */
   walls: { rations: 4, materials: 4 }, short: 2,
 } as const
+
+/** Gathering (docs/upkeep.md, "Gathering"): the seat's fields, the castles' mines, stewards and caravans. */
+export const GATHER = {
+  /** The seat's fields: rations a day, a step more for each step of seed, to a cap; nothing grows in the fourth season. */
+  fields: { daily: 2, cap: 12, seed: 2, rest: 3 },
+  /** A kingdom's mine, under its crowned castles: a level for each, a material a day, holding as many as its levels. It stops going
+   * deeper at these levels until there's a steward for each stop passed. */
+  mine: { daily: 1, stops: [2, 5] },
+  /** A caravan to a kingdom: back after so many days, with its share of rations and materials. */
+  caravan: { days: 6, rations: 2, materials: 2 },
+  /** The forge: a grade raised with materials, so many and one more for each grade it already has. */
+  forge: 2,
+} as const

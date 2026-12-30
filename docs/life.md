@@ -102,6 +102,6 @@ lasts about one road, and a week of talks and suppers comes close. What limits a
 | | The rule |
 |---|---|
 | **Older saves** | Keep their bars. Only what comes next fills by the new numbers, and nothing new goes in a save |
-| **Where** | `apps/web/src/world/vow.ts` passes `QUEST_BAR` to Life's `tuneLife('quest', …)` as the game starts (`settings.ts` imports it first); the tourney is `Week.tsx`'s, sending Life's own `life/visit` as an outing |
+| **Where** | `QUEST_BAR` is in `packages/rules/battle/vow.ts` (where the design export reads it too); `apps/web/src/world/vow.ts` passes it to Life's `tuneLife('quest', …)` as the game starts (`settings.ts` imports it first); the tourney is `Week.tsx`'s, sending Life's own `life/visit` as an outing |
 | **Why the tourney is an outing** | Life's bar fills only from time together, and a ride with her is exactly that: no new kind of refill for Life to learn, and the canon's "a tourney restores a little" (`games/quest/power.md`) holds |
 | **Never** | The bar named in a scene, or a night as a price: the same lines as every game (`pages/bonds.md`) |

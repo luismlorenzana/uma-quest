@@ -142,7 +142,7 @@ Vow isn't in Quest's docs at all: it's Life's shared table.
 | 7 | [#173](https://github.com/luismlorenzana/uma-quest/issues/173): how she tells it, every boss's second trick | The fight | [definition](rpg/definition.md#losing-and-how-hard-it-is) | Built |
 | 8 | [#174](https://github.com/luismlorenzana/uma-quest/issues/174): Vow on Quest's own pace | Bonds | [life.md](life.md#vow-on-quests-own-pace) | Built |
 
-Then the upkeep and gathering packets uma-platform's [#461](https://github.com/luismlorenzana/uma-platform/issues/461) filed: [#175](https://github.com/luismlorenzana/uma-quest/issues/175) the kingdom's upkeep (built) and [#176](https://github.com/luismlorenzana/uma-quest/issues/176) its gathering ([the kingdom's stores](upkeep.md)).
+Then the upkeep and gathering packets uma-platform's [#461](https://github.com/luismlorenzana/uma-platform/issues/461) filed: [#175](https://github.com/luismlorenzana/uma-quest/issues/175) the kingdom's upkeep and [#176](https://github.com/luismlorenzana/uma-quest/issues/176) its gathering, both built ([the kingdom's stores](upkeep.md)).
 
 ## Left to others
 

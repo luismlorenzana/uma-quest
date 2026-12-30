@@ -17,20 +17,24 @@
   little harder, until a smith mends them with materials.
 - **The walls need stores.** Before a siege the castle's gate shows what the walls need and what's there; each store that's short
   makes every post hold less. Never nothing.
+- **What feeds it is gathered the old way:** the seat's fields grow rations on the seasons, better seed each harvest; a mine under each
+  kingdom's crowned castles digs materials, deeper with each crowning; a Heroine posted as a castle's steward lets its mine go deeper
+  and has a word for you when you're back; caravans bring each kingdom's share after six days. One action at the Crown's table
+  gathers it all, and the forge spends materials on the armoury.
 - **Nothing here ends the game,** nothing drains by the calendar or while the game's closed, and none of it takes a visit or an
   evening.
 
 | Section | Packet | Status |
 |---|---|---|
 | [The stores](#the-stores) and [the upkeep](#the-upkeep) | [#175](https://github.com/luismlorenzana/uma-quest/issues/175) | Built |
-| Gathering: the seat's fields, the castles' mines, stewards and caravans | [#176](https://github.com/luismlorenzana/uma-quest/issues/176) | To build |
+| [Gathering](#gathering): the seat's fields, the castles' mines, stewards and caravans | [#176](https://github.com/luismlorenzana/uma-quest/issues/176) | Built |
 
 ## The stores
 
 | Store | A new game starts with | The most it holds | Its fight use | Its bond use |
 |---|---|---|---|---|
 | **Rations** | 6 | 40 | A rest keeps the five from going hungry; the walls need them | Supper for two |
-| **Materials** (ore, timber, hide) | 4 | 40 | Mending the gear; the walls need them | A steward's castle, with gathering ([#176](https://github.com/luismlorenzana/uma-quest/issues/176)) |
+| **Materials** (ore, timber, hide) | 4 | 40 | Mending the gear; the walls need them; the forge | A steward's castle, and her word when you're back |
 
 The road keeps its own time (`games/quest/battle.md`), so its upkeep is settled at its own beats, the rests and the walls, never at the
 calendar's day's end. Life's stores engine still settles every calendar day; Quest's standing order costs nothing a day.
@@ -54,6 +58,28 @@ hard, two bosses), a mend and a siege. A careful player who buys at the town wha
 first rest, is never hungry and never short at the walls, spends at most 60 of the road's gold on it, and never reaches either cap. A
 player who never buys goes hungry and short, and plays on: the walls hold less, never nothing.
 
+## Gathering
+
+> Built with [#176](https://github.com/luismlorenzana/uma-quest/issues/176). Every amount builds up in game days, never in real time,
+> and only one action, **Gather** at the Crown's table, brings it in. Gathering takes no visit and no evening.
+
+| | The rule |
+|---|---|
+| **The seat's fields** | Open from the first day. **2** rations a day, building up to **12**; nothing grows in the fourth season. Each harvest (a gathering with rations in the fields) betters the seed a step: **1** ration a day more each step, **2** at most |
+| **A kingdom's mine** | Under its crowned castles, opened with its first crowning. A level for each crowned castle there; **1** material a day, holding as many as it has levels. It stops going deeper at level **2**, and again at **5**, until there's a steward for each stop passed |
+| **Stewards** | Post one of a crowned five as her castle's steward, one a castle, and one castle each. She counts for her kingdom's mine, a caravan can go with her, and when the five come back to her castle's town she has a word for you (the pack's `road/castle/steward/<n>`, or the game's own). Bring her home whenever she isn't away |
+| **Caravans** | Sent from the table to a kingdom with a crowned castle, with one of its stewards, one a kingdom at a time. Back after **6** days with **2** rations and **2** materials. Never fails |
+| **Gather** | One action at the Crown's table: the fields, every mine and every caravan that's back |
+| **The forge** | At a smith, a grade can be raised with materials instead of gold: **2**, and one more for each grade the kind already has |
+
+**How much it brings,** by the simulation in `packages/rules/battle/gathering.test.ts`: a year of 120 days, a castle crowned a week,
+stewards posted and caravans sent as they come, gathering once a week. With a road a week nobody goes hungry, the walls are short at
+most twice (in the first weeks, before the mines), the stores are never full, and what's over a reserve goes to the forge (some thirty
+grades in the year). With three roads a week the gathering can't keep up alone, and the shop makes up the rest; nothing ends.
+
+**Not built:** Life's gifts from the harvest. A gift in Life costs nothing and fills no bar, and paying for one from the stores would
+make it a price, which the canon's bonds never are (`pages/bonds.md`).
+
 ## How it's built
 
 | Piece | Where |
@@ -62,7 +88,10 @@ player who never buys goes hungry and short, and plays on: the walls hold less, 
 | **The numbers** | `packages/rules/battle/upkeep.ts`: `UPKEEP`, every number, apart so the siege and the battle read them without the module |
 | **On the road** | `rpg.ts`: the rests, the chest, salvage and wear when a fight's done, the siege's ledger, and `rpg/supper`, `rpg/mend` and `rpg/provision`. `battle.ts` and `blows.ts`: hungry, supper and worn gear in a fight. `siege.ts`: the walls' shortfall (`weak`) |
 | **The screens** | The road's line (days, materials, hungry, worn), **Supper for two** after a rest, the smith's **Provisions** and mending (`Shop.tsx`), and the walls' ledger at the gate (`Upkeep.tsx`) |
+| **Gathering** | `kingdom.ts`: the fields and a mine and a caravan for each kingdom in `QUEST_STORES`, `GATHER` (in `upkeep.ts`), `mineDepth`, and the kingdom's own `stores/steward` and `stores/caravan`; the seed and the mines' depth at each day's end; the forge's materials in `rpg.ts` |
+| **Gathering's screens** | The kingdom's stores at the Crown's table (`KingdomStores` in `Realm.tsx`): what's in and ready, **Gather**, each crowned castle's steward and caravan; the forge's **Raise · materials** in the shop; a steward's word at her castle's inn |
 | **In the game** | The `stores` extension in `apps/web/src/settings.ts` |
+| **The year's simulation** | `packages/rules/battle/stores-sim.ts` (`simulateYear`), used by the tests and by the design export's chart of the stores over a year (`pnpm design:export`, `design.ts`) |
 
 ## Settled while building it
 
@@ -75,4 +104,7 @@ open. The owner can change any of them.
 | **The road eats at its rests, not by the calendar** | The canon's road keeps its own time; its rests are its natural beat, and a calendar day would make the bond half pay for the road |
 | **Wear is one step, worn or not** | Gear that wears without breaking, never a spiral; one step is easy to read and easy to put right |
 | **The walls take what they need when a siege begins** | The research aims the upkeep at the big fight, and a ledger at the gate means a shortfall is never silent |
+| **Rations from the fields, materials from the castles** (30 December, [#176](https://github.com/luismlorenzana/uma-quest/issues/176)) | With caravans and mines bringing rations too, the stores sat full; this way each store has one place it grows, and a road a week is fed by the seat |
+| **A mine holds as many as its levels** | At a level's worth of materials a day, a year's mines would have finished the armoury on their own; holding a level's worth keeps a week's gathering in proportion |
+| **A caravan goes with a steward** | The research's choice is where and whom to send; a steward is the castle's own, so posting her is what opens the road home |
 | **Ordinary fights bring in no materials** | With a material a fight, the stores filled to their caps with nothing to spend them on; a hard fight or a boss is worth it, and the forge spends more once gathering comes |

@@ -16,4 +16,18 @@ export const UPKEEP_WORDS = {
   ledger: 'The walls need',
   row: (name: string, have: number, need: number) => `${name}: ${have} of ${need}`,
   short: (n: number) => `Short: every post holds ${n} less.`,
+  forge: (n: number) => `Raise · ${n} materials`,
+  /** Gathering, at the Crown's table (docs/upkeep.md, "Gathering"). */
+  stores: 'The kingdom’s stores',
+  ready: (rations: number, materials: number) => `Ready to gather: ${rations} rations, ${materials} materials`,
+  nothingReady: 'Nothing’s ready to gather yet.',
+  gather: 'Gather',
+  seed: (n: number) => (n ? `The seat’s fields, seed ${n + 1}` : 'The seat’s fields'),
+  noCastles: 'No castle crowned yet: the seat’s fields are all there is.',
+  steward: 'Steward',
+  stewardOf: (name: string) => `Steward: ${name}`,
+  home: 'Bring her home',
+  caravan: (name: string) => `Send a caravan with ${name}`,
+  away: (days: number) => (days > 0 ? `Caravan: back in ${days} days` : 'Caravan: back, ready to gather'),
+  word: (name: string) => `${name}, the castle’s steward, shows you what’s been done while you were away.`,
 } as const
