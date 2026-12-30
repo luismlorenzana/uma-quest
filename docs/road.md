@@ -54,7 +54,7 @@ shape (three screens, a town of eight, a dungeon of three floors and a castle), 
 
 ## Each five's own road
 
-> To build in [#171](https://github.com/luismlorenzana/uma-quest/issues/171), from the review ([the four pillars](pillars.md)).
+> Built with [#171](https://github.com/luismlorenzana/uma-quest/issues/171), from the review ([the four pillars](pillars.md)).
 
 A road is one five's trip to one castle (`games/quest/battle.md`), and a kingdom sends eight fives: a sister pair in each of four waves
 (`games/quest/index.md`). So each five's road is dealt from its kingdom's by two things about the five, and no two of the forty are
@@ -62,7 +62,7 @@ the same.
 
 | Dealt by | What it changes |
 |---|---|
-| **Its side of the pair:** the first of the pair (odd fives) or the second (even) | Which power talks and which plays cards. The first's talker is the kingdom's outer power and its card game the inner's, as above; the second's talker is the inner power and its card game the outer's. The second floor's junior clerk has the card game's power's hook, small |
+| **Its side of the pair:** the first of the pair (odd fives) or the second (even) | Which power talks and which plays cards. The first's talker is the kingdom's outer power and its card game the inner's, as above; the second's talker is the inner power and its card game the outer's |
 | **Its wave,** 1 to 4 (fives 1–10, 11–20, 21–30, 31–40) | The town: who goes for whom is turned one more step each wave, so the odds differ, and the three cracks move round their holders one step each wave, so a different person holds the gate, the yard and the throne |
 | **Both** | Its castle, its own seat in the kingdom ([the realm](realm.md#the-crowns-table)), and so its siege's power ([the power at the walls](siege.md#the-power-at-the-walls)) |
 
@@ -82,6 +82,8 @@ the same.
 | **How hard** | Every one of the forty is won by the bots' careful player, its bosses within [the ten powers](foes.md)' bands |
 | **The save** | A trip keeps its deal from when it set out. A trip from before the deal is the first of its pair in wave 1, which is the road as it was |
 | **Words** | The pack's, as now: a talker's lines are her power's, whoever's side she's on |
+| **The dungeon** | The kingdom's, the same for every five: its trick and its second floor's clerk teach one lesson, the same way, wherever a five meets it |
+| **Where** | `dealOf` and `INNER_TALKERS` in `roads.ts`; `roadPowers` in `road.ts`; `townOf` in `town.ts`; the trip keeps the road's `side` and `wave` from `startTrip`, and the town its `wave` |
 
 ## Setting out
 
@@ -221,7 +223,7 @@ whoever was in the fight pays: the porter's bout costs only the one who stepped 
 | **The words** | `apps/web/src/road/words-*.ts`: the game's own stand-ins, by Way, until the story writes them |
 
 **Not built yet:** foes waving you through when you come back far stronger (one level for everybody makes it moot for now), the
-five's walking bubbles, more than one road a five, and [each five's own road](#each-fives-own-road) ([#171](https://github.com/luismlorenzana/uma-quest/issues/171)).
+five's walking bubbles, and more than one road a five.
 
 ## Settled while building the road
 
@@ -235,4 +237,6 @@ left something open. The owner can change any of them.
 | **Whoever's in the way stands by the way on, and the rules keep it shut** | The place format never lets a person wall off a door, so the door itself refuses until she's settled |
 | **The talker is an orc, and a charm on her uses the town's odds** | The canon's talker is "a foe who'd rather make an offer". One rule for every cheeky try keeps it plain |
 | **The road's fights start fresh; only the dungeon carries hurts** | The definition carries HP and SP "between fights" under "Dungeons" only |
+| **Forty roads from a deal, not forty written** (30 December, [#171](https://github.com/luismlorenzana/uma-quest/issues/171)) | The canon's road is one five's trip to one castle; turning the same pieces by side and wave gives each five its own road without a new road to draw for each |
+| **The dungeon stays the kingdom's** | Its floors teach one trick and one hook the same way; a clerk with ten different hooks below would teach ten lessons at once |
 | **The ladder up from the second floor is the inn's** | The definition puts "a night back at the inn" one ladder away, and calls the shortcut back to the entrance a must |

@@ -1,6 +1,6 @@
 // docs/road.md. Who's standing where on the road, as the trip has it now: the foes nobody's settled, the townsfolk, and the
 // things you can touch. Everything here is read from the trip; nothing's decided twice.
-import { beaten, kingdomOfTrip, PERSON_IDS, ROADS, settled, talks, THE_ROAD, type Foe, type Power, type PersonId, type RoadFight, type Trip, type TripFight } from '@quest/rules/battle'
+import { beaten, kingdomOfTrip, PERSON_IDS, ROADS, roadPowers, settled, talks, THE_ROAD, type Foe, type Power, type PersonId, type RoadFight, type Trip, type TripFight } from '@quest/rules/battle'
 import { floorOf } from './places'
 
 export type Thing = 'pie' | 'chest' | 'fire' | 'inn' | 'well' | 'hatch' | 'ladder' | 'tap' | 'plug' | 'kettle' | 'gate' | 'law'
@@ -31,7 +31,9 @@ const LEADS: Readonly<Record<Power, Foe['look']>> = {
   horde: 'darer', covenant: 'clerk', ember: 'dragon', velvet: 'dancer', fang: 'leader', thorn: 'gardener', umbral: 'shade', rime: 'bride', dominion: 'singer', tails: 'face',
 }
 function groupOf(trip: Trip, fight: TripFight) {
-  const def = ROADS[kingdomOfTrip(trip)], power = fight === 'talker' || (fight === 'bridge' && def.outer !== 'horde') ? def.outer : fight === 'cards' ? def.inner : null
+  // The road's own talker and card players (docs/road.md, "Each five's own road"); the bridge's champion is always the outer power's.
+  const def = ROADS[kingdomOfTrip(trip)], on = roadPowers(trip.road)
+  const power = fight === 'talker' ? on.talker : fight === 'cards' ? on.cards : fight === 'bridge' && def.outer !== 'horde' ? def.outer : null
   return power ? { ...GROUPS[fight], power, look: LEADS[power] } : GROUPS[fight]
 }
 const thing = (what: Thing, spot: string = what): Standing => ({ id: `thing:${what}`, spot, who: { kind: 'thing', thing: what } })
