@@ -182,7 +182,9 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
 
   // Whoever's on this beat can be touched. The rest of the road is only somewhere to walk back through.
   const beatHere = here.place.startsWith('road-') ? 'road' : here.place === 'town' ? 'town' : here.place === 'gate' ? 'gate' : 'dungeon'
-  const standing = useMemo(() => standingIn(trip, here.place).map((s) => (beatHere === trip.beat || (s.who.kind === 'thing' && s.who.thing === 'law') ? s : { ...s, quiet: true })), [trip, here.place, beatHere])
+  // A crowned town's inn is the castle's home, and its notice board has the Law.
+  const answers = (s: Standing) => beatHere === trip.beat || (s.who.kind === 'thing' && (s.who.thing === 'law' || (trip.beat === 'crowned' && s.who.thing === 'inn')))
+  const standing = useMemo(() => standingIn(trip, here.place).map((s) => (answers(s) ? s : { ...s, quiet: true })), [trip, here.place, beatHere]) // eslint-disable-line react-hooks/exhaustive-deps
   const people = useMemo((): PlaceViewPerson[] => standing.map((s) => ({ id: s.id, spot: s.spot, name: nameOf(s), ...(s.quiet && { quiet: true }), ...(s.who.kind === 'foe' && { mark: '!' }) })), [standing])
 
   /** A crowned castle, the power back for it: said as soon as you're there, and never while you're away. */
