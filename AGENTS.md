@@ -11,7 +11,7 @@ anything.
    (`docs/ecosystem/dispatch.md` there): what's being built, in what order, and how to claim a packet. Every task is an
    issue in this repo.
 2. The creative canon (local only), in the private sibling workspace `../uma-canon`: the shared pages in `pages/` and
-   this game's own canon in `games/quest/`. `content/story-authoring/CANON.md` (a link into the Quest book) says how to
+   this game's own canon in `games/quest/`. `../uma-story/books/quest/CANON.md`, in the Quest book, says how to
    read it. Never commit or copy from either. Where a packet and the canon differ, the canon wins.
 3. The spec page of the system you're changing, in [docs/](docs/README.md): `rpg/definition.md` is the battle,
    `road.md` a five's road, `foes.md` the ten powers, and `look.md` the look and the words.
