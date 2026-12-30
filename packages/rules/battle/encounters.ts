@@ -248,6 +248,41 @@ function oneBoss(slot: string, id: string, party: readonly Heroine[], order: Pic
   const [, look, more] = LINE_UPS[power](1)[0]!
   return { ...lead(slot, look, party, order, ten(BOSS.lieutenants[power as keyof typeof BOSS.lieutenants]), id), ...more, partner: null, fake: false }
 }
+/** The ten Queens (docs/foes.md, "The Queens"): each at her stronghold, against her kingdom's ten, with all of her road fight around
+ * her for a court. `her` is her own, by power, and `court` what her court has of its road numbers. Tuned by bots. */
+export const QUEEN = {
+  her: {
+    horde: { toughness: 210, shield: 8, atk: 570 }, covenant: { toughness: 110, shield: 7, atk: 390 }, dominion: { toughness: 216, shield: 7, atk: 700 }, tails: { toughness: 280, shield: 7, atk: 1300 },
+    ember: { toughness: 161, shield: 7, atk: 650 }, velvet: { toughness: 95, shield: 7, atk: 455 }, umbral: { toughness: 171, shield: 7, atk: 494 }, rime: { toughness: 225, shield: 7, atk: 725 },
+    fang: { toughness: 115, shield: 7, atk: 448 }, thorn: { toughness: 198, shield: 7, atk: 616 },
+  },
+  court: { toughness: 1.3, atk: 1 },
+} as const satisfies { her: Record<Power, { toughness: number; shield: number; atk: number }>; court: { toughness: number; atk: number } }
+/** The Covenant's Queen has her notaries too, writing clauses on her: clerks behind somebody dangerous. */
+const NOTARIES = 2
+function queen(slot: string): Entry['foes'] {
+  const power = slotOf(slot)!.power, look = LINE_UPS[power](1)[0]![1], court = { ...LINES[power].rest, toughness: LINES[power].rest.toughness * QUEEN.court.toughness, atk: LINES[power].rest.atk * QUEEN.court.atk }
+  return (p, o) => {
+    const all = bossLine(power, p, lead(slot, look, p, o, QUEEN.her[power]), LINE_UPS[power](p.length).length - 1, court)
+    return power === 'covenant' ? [...all, ...Array.from({ length: NOTARIES }, (_, i) => notary(i + 1, p))] : all
+  }
+}
+/** The Dimmed (docs/foes.md, "The Dimmed"): no hook, no flirt and no thread, so no power and no slot. Each line-up is `[how many,
+ * their numbers]`, and the last of them has one at its head, with a boss's two turns. Tuned by bots. */
+export const DIMMED = {
+  1: { many: 3, foe: { toughness: 11, shield: 3, atk: 230 } },
+  2: { many: 5, foe: { toughness: 7, shield: 2, atk: 170 } },
+  3: { many: 2, foe: { toughness: 22, shield: 5, atk: 300 } },
+  4: { many: 2, foe: { toughness: 12, shield: 3, atk: 220 }, head: { toughness: 135, shield: 7, atk: 350 } },
+} as const satisfies Record<number, { many: number; foe: { toughness: number; shield: number; atk: number }; head?: { toughness: number; shield: number; atk: number } }>
+const dimmed = (n: keyof typeof DIMMED): Entry['foes'] => (party) => {
+  const line = DIMMED[n] as (typeof DIMMED)[keyof typeof DIMMED] & { head?: { toughness: number; shield: number; atk: number } }
+  const head = line.head ? [{ ...tollHand('head', 'dimmed', party, line.head, kindsFor(party, 0), 47), boss: { phase: 1 as const } }] : []
+  return [...head, ...Array.from({ length: line.many }, (_, i) => tollHand(`dimmed-${i + 1}`, 'dimmed', party, line.foe, kindsFor(party, i + 1), 44 + ((i * 7) % 14)))]
+}
+/** Act IV's fights, where an ally can be called on (docs/foes.md, "Allies"). */
+export const isActFour = (encounter: string): boolean => /^(boss\.[a-z-]+\.(outer|inner)\.queen|dimmed\.\d+)(\+|$)/.test(encounter)
+
 /** Ten side by side (QR23): a pair's Herald with both its fives' Lieutenants, `ten.<herald>,<lieutenant>,<lieutenant>` by slot, or
  * `ten.<court>` for a court's first pair. They're sized for ten, and the second row's tags are allowed. */
 function tenOf(id: string): Entry | undefined {
@@ -277,6 +312,10 @@ const ENCOUNTERS: Readonly<Record<string, Entry>> = {
   ...Object.fromEntries((Object.entries(BRIDGES) as [keyof typeof BRIDGES, readonly [keyof typeof BOSS.bridges, Power]][]).map(([kingdom, [outer, inner]]) => [`boss.bridge.${kingdom}`, { allows: HOOKED, crownAt: 1, weight: 'boss', foes: bridgeOf(outer, inner) }])),
   // Every Lieutenant, by her slot: `boss.arclight.outer.lieutenant-1` and the other forty-nine.
   ...Object.fromEntries(SLOTS.filter((s) => s.rank === 'lieutenant').map((s) => [`boss.${s.id}`, { allows: HOOKED, crownAt: 1, weight: 'boss', foes: lieutenant(s.id), ...(s.power === 'covenant' && { clauses: BOSS.covenant.clauses }) }])),
+  // Every Queen, by her slot, at her stronghold: `boss.arclight.outer.queen` and the other nine. Against ten, so tags are allowed.
+  ...Object.fromEntries(SLOTS.filter((s) => s.rank === 'queen').map((s) => [`boss.${s.id}`, { allows: [...HOOKED, 'tag'], crownAt: 1, weight: 'boss', foes: queen(s.id), ...(s.power === 'covenant' && { clauses: BOSS.covenant.clauses }) }])),
+  // The Dimmed, by line-up.
+  ...Object.fromEntries((Object.keys(DIMMED).map(Number) as (keyof typeof DIMMED)[]).map((n) => [`dimmed.${n}`, { allows: [...HOOKED, 'tag'], crownAt: 1, weight: 'head' in DIMMED[n] ? 'boss' : n === 3 ? 'hard' : 'fight', foes: dimmed(n) }])),
   // Each crowned castle, defended once, and won back if its gate's let go.
   ...Object.fromEntries((Object.entries(OUTER) as [string, Power][]).flatMap(([kingdom, power]) => [
     [`defend.${kingdom}`, { allows: [...HOOKED], crownAt: 1, weight: 'boss', foes: defence(power), hold: { rounds: DEFEND.rounds, gate: DEFEND.gate } }],
@@ -306,7 +345,7 @@ const FLOOR_TAGS: Readonly<Record<string, readonly [Trick, 'foes' | 'everybody']
 /** The one new idea each teaching fight brings, in the definition's order ("One new idea a fight"). */
 function lessonOf(id: string): Lesson | undefined {
   if (id.startsWith('first.')) return 'street'
-  if (id.startsWith('boss.') || id.startsWith('ten.')) return 'all'
+  if (id.startsWith('boss.') || id.startsWith('ten.') || id.startsWith('dimmed.')) return 'all'
   return ({ 'road.two': 'road', 'road.five': 'five', 'cellar.shift': 'crown', 'cellar.wade': 'hook' } as const satisfies Record<string, Lesson>)[id as 'road.two']
 }
 export function encounterOf(order: Pick<BattleOrder, 'encounter'>): Encounter {

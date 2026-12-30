@@ -69,6 +69,7 @@ export function follow(f: Fight, e: BattleEvent, after: Fight): void {
     }
     case 'shares': case 'spill': case 'tended': foe!.hp = e.hp; return
     case 'towel': foe!.hp = e.hp; f.guest = e.left; return
+    case 'ally': Object.assign(foe!, { hp: e.hp, shield: e.shield }); return
     case 'chip': foe!.shield = e.shield; return
     case 'zapped': Object.assign(foe!, { shield: e.shield, soaked: false }); return
     case 'break': lets(f, id); Object.assign(foe!, { broken: BREAK_ROUNDS, shield: 0, raised: 0, aim: null, eating: 0, intent: null, then: null, planned: null, hidden: false, hoard: 0 }); return

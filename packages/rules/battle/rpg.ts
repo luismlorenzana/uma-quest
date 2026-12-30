@@ -1,7 +1,8 @@
 // The fight in the save: Quest's slice of it. A fight is an order and its moves, so leaving halfway and coming back tomorrow opens
 // the same turn, on the same dice. However many tries it takes, the rest of the game hears of it once, when it's done.
 import { battleOrder, refuse, type Module } from '@luismlorenzana/uma-engine'
-import { again, replay, result, step, vitalsAfter } from './battle'
+import { again, alliesOf, replay, result, step, vitalsAfter } from './battle'
+import { foeSheetOf } from './powers'
 import type { BattleReport, HeroineId, Moment } from './contracts'
 import { encounterOf, type Opening } from './encounters'
 import { catchUp, grown, lessonPrice, PAY, rankOf, wearRefusal } from './growth'
@@ -49,6 +50,8 @@ export interface RpgState {
   lesson?: Lesson
   /** How the fights are told (QR27), picked at a campfire. Left out, as it happened. */
   telling?: Telling
+  /** Every foe beaten, by slot (docs/foes.md, "Fates and threads"). Earlier saves have none. */
+  freed?: readonly string[]
   /** Points toward the Crown's next level (docs/rpg/definition.md, "Growing, spending and resting"). */
   toward?: number
   /** Each woman's skill points, not spent yet. */
@@ -78,7 +81,8 @@ export type RpgCommand =
   /** This week's envoy at the Crown's table, answered (docs/realm.md, "The courts"). */
   | { type: 'rpg/court'; week: number; yes: boolean }
   /** Opens a fight, or goes back to it when it's the one that's waiting. */
-  | { type: 'rpg/begin'; word: string; encounter: string; party: readonly HeroineId[]; sheets?: readonly Sheet[]; /** Ten side by side: each one's partner. */ partners?: Readonly<Record<HeroineId, HeroineId>> }
+  | { type: 'rpg/begin'; word: string; encounter: string; party: readonly HeroineId[]; sheets?: readonly Sheet[]; /** Ten side by side: each one's partner. */ partners?: Readonly<Record<HeroineId, HeroineId>>
+    /** Act IV: beaten foes whose fate is to be an ally, called on by slot (docs/foes.md, "Allies"). */ allies?: readonly string[] }
   /** A five sets out on its road. If it's already on it, it carries on from where it was. */
   | { type: 'rpg/set-out'; road: string; party: readonly HeroineId[]; sheets?: readonly Sheet[]; kingdom?: Kingdom; /** The five's own named foe, by her slot. */ foe?: string }
   | { type: 'rpg/trip'; road: string; command: TripCommand }
@@ -135,6 +139,12 @@ function told(state: RpgState, word: string, encounter: string, party: readonly 
     ...(isWorn(state.wear) && { worn: true }),
   }
 }
+/** Who comes when called on, in Act IV (docs/foes.md, "Allies"): somebody beaten whose fate is to be an ally. Whoever's only looking
+ * at a fight can call anybody. */
+function called(state: RpgState, word: string, encounter: string, allies: readonly string[]): Pick<QuestOrder, 'allies'> {
+  const come = alliesOf({ encounter, allies: allies.filter((slot) => word.startsWith('look:') || (state.freed?.includes(slot) && foeSheetOf(slot).fate === 'ally')) })
+  return come.length ? { allies: come } : {}
+}
 /** The crowned road whose party crown these can still use (QR19: once a road), if there is one. */
 function crownFor(state: RpgState, party: readonly HeroineId[]): Trip | undefined {
   return Object.values(state.trips ?? {}).find((t) => t.beat === 'crowned' && !t.crownUsed && party.length > 1 && party.every((id) => t.road.party.includes(id)))
@@ -166,11 +176,11 @@ export const rpg: Module<RpgState, RpgCommand> = {
     const { fight } = state
     switch (command.type) {
       case 'rpg/begin': {
-        const { word, encounter, party, sheets = [], partners } = command, everybody = [...party, ...Object.values(partners ?? {})]
+        const { word, encounter, party, sheets = [], partners, allies = [] } = command, everybody = [...party, ...Object.values(partners ?? {})]
         if (fight?.word === word) return { state }
         if (!known(encounter) || !party.length || new Set(party).size !== party.length) refuse(NOTHING, 'no-fight')
         const mine = sheets.filter((s) => everybody.includes(s.id))
-        const order: QuestOrder = { ...battleOrder(party, encounter, Math.floor(world.random('fight')() * 0x7fffffff), world.bond), level: state.level, ...(mine.length && { sheets: mine }), ...(partners && { partners }), ...told(state, word, encounter, everybody), ...(!word.startsWith('look:') && crownFor(state, party) && { partyCrown: true }) }
+        const order: QuestOrder = { ...battleOrder(party, encounter, Math.floor(world.random('fight')() * 0x7fffffff), world.bond), level: state.level, ...(mine.length && { sheets: mine }), ...(partners && { partners }), ...called(state, word, encounter, allies), ...told(state, word, encounter, everybody), ...(!word.startsWith('look:') && crownFor(state, party) && { partyCrown: true }) }
         return { state: { ...state, fight: { word, order, moves: [], losses: 0, spent: null, moments: [] } } }
       }
       case 'rpg/set-out': {
@@ -266,6 +276,9 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const learnt = furthest(state.lesson, fight!.order.taught)
         let next: RpgState = { ...state, fight: null, ...(learnt && { lesson: learnt }) }
         if (report!.won && !state.won?.includes(report!.encounter)) next.won = [...(state.won ?? []), report!.encounter]
+        // Whoever was beaten, by slot: Act IV calls on the ones whose fate is to be an ally.
+        const freed = (report!.freed ?? []).filter((slot) => !state.freed?.includes(slot))
+        if (freed.length) next.freed = [...(state.freed ?? []), ...freed]
         // The road hears how it went, and how everybody is after it.
         const road = onTheRoad(state, fight!.word)
         if (road) next = withTrip(next, tripStep(road.trip, report!.won ? { do: 'won', fight: road.fight, vitals: vitalsAfter(fightOf(fight!)) } : { do: 'lost', fight: road.fight }))

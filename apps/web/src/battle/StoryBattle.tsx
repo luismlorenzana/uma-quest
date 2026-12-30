@@ -10,7 +10,7 @@ import Fight from './Fight'
 import { NOTHING_WRITTEN, readLines, type Written } from './lines'
 
 /** A fight, by the word that opened it, and whoever's in it. */
-export function Fought({ word, encounter, party, partners, onDone, onLater, where }: { word: string; encounter?: string; party: readonly string[]; partners?: Readonly<Record<string, string>>; onDone: StoryBattleProps['onDone']; onLater?: () => void; where?: (() => FightSet) | undefined }) {
+export function Fought({ word, encounter, party, partners, allies, onDone, onLater, where }: { word: string; encounter?: string; party: readonly string[]; partners?: Readonly<Record<string, string>>; allies?: readonly string[]; onDone: StoryBattleProps['onDone']; onLater?: () => void; where?: (() => FightSet) | undefined }) {
   const { library, person, send, state, settings, buzz, art, files } = useGame(), rpg = state<RpgState>('rpg'), running = rpg?.fight?.word === word ? rpg.fight : null
   const [written, setWritten] = useState<Written | null>(null), [sorry, setSorry] = useState(false), told = useRef(false), begun = useRef(false)
   const tell = useCallback((command: RpgCommand) => send(command), [send])
@@ -22,7 +22,7 @@ export function Fought({ word, encounter, party, partners, onDone, onLater, wher
       // Her sheet, and which kingdom's street it is.
       const sheets = (await Promise.all(party.map(async (id): Promise<Sheet | null> => { const found = await library.find(`sheet/${id}`, 'sheet').catch(() => undefined); return found ? { id, ...found.data } : null }))).filter((s): s is Sheet => !!s)
       const number = person(party[0]!)?.party, home = number === undefined ? undefined : (await library.find(`party/${number}`, 'party').catch(() => undefined))?.data.home
-      if (!tell({ type: 'rpg/begin', word, encounter: encounter ?? encounterFor(word, home), party, sheets, ...(partners && { partners }) }).ok) setSorry(true)
+      if (!tell({ type: 'rpg/begin', word, encounter: encounter ?? encounterFor(word, home), party, sheets, ...(partners && { partners }), ...(allies && { allies }) }).ok) setSorry(true)
     })()
   }, [library, person, tell, word, encounter, party])
   // Everybody's lines, once it's known who's there.

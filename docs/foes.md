@@ -94,14 +94,70 @@ All fifty Lieutenant slots have a fight, `boss.<slot>`, and every kingdom has it
 `boss.bridge.<kingdom>` on the others. **The dungeon's boss** is a boss too: two turns a round, and at half health the trick every
 other round.
 
+### The Queens
+
+**Act IV:** each power's Queen at her stronghold, against her kingdom's ten: both its fives, with the second row and tags as in
+Act III ([ten side by side](rpg/definition.md)). The story starts her fight by its word, `boss.<court>.<side>.queen`, as it starts
+a pair's Herald. Her name, her words and her fate come from the pack. A Lieutenant twists the hook and a Herald twists it twice; a
+Queen builds the whole fight on it.
+
+| Rule | |
+|---|---|
+| **Her question, every round** | A Lieutenant asks hers every few rounds. A Queen asks it every round it can be asked: as soon as whoever she caught is free, she catches somebody else. The four rules still hold: she shows it first, she never takes the last one who can act, and a Break ends it |
+| **All of her road fight, around her** | Her court is her power's whole road fight, each of them 1.3 times as tough, for ten. The Covenant's Queen has two notaries besides, writing clauses on her, and starts with two written |
+| **Two turns a round** | As every boss. Her second is a plain blow |
+| **At half her health** | A court with no hook of its own takes up hers, and asks it at the road's pace. A court that has the hook already can't, so that Queen raises something big every third round instead, as a Lieutenant does |
+
+| Queen | Her question, every round | At half her health |
+|---|---|---|
+| **The Iron Horde's** | She dares as soon as her last dare's over, and her two bruisers hit whoever she's dared | Her bruisers dare too |
+| **The Brass Covenant's** | She writes clauses on her bailiff while there's a weakness left to lock, then offers every round. Her notaries lock her own | Her bailiff writes and offers too |
+| **The Ember Throne's** | She takes somebody as soon as she's put the last one down | Her two servants take somebody too |
+| **The Thorn Court's** | She swaps two as soon as the last swap's undone | Her flowers stop healing and swap |
+| **The Rime Court's** | She proposes as soon as the last proposal's over | Her maids propose too |
+| **The Coral Dominion's** | She changes the tune every round, where a singer changes it every two | Something big, every third round |
+| **The Gilded Tails'** | She puts the faces on again the round after she's found, where a fox waits three | Something big, every third round |
+| **The Velvet Houses'** | She dances with one of her court while the other pair dances too | Something big, every third round |
+| **The Umbral Court's** | She hides again the round after she's found, where a shadow waits three | Something big, every third round |
+| **The Fang Thrones'** | She leads the chase herself, so the Break that stops it is hers | Something big, every third round |
+
+All ten have a fight. They're `boss.arclight.outer.queen`, `boss.arclight.inner.queen` and so on for each court, and the dev route
+opens any of them against a dealt sister five: `/rpg/fight/boss.arclight.outer.queen?dev=1`.
+
 ## Fates and threads
 
 - **Her fate is in the pack,** from the canon's list: an ally, won over, sent home, a queen's court, or waiting for a later five.
-  Beating her reports her slot as `freed`, and her fate happens when her story's done.
-- **An ally can be called on** in Act IV: she comes as a guest does, and helps at the end of each round.
+  Beating her reports her slot as `freed`, the save keeps it, and her fate happens when her story's done.
+- **An ally can be called on** in Act IV: she comes as a guest does, and helps at the end of each round ("Allies", below).
 - **A thread** ties a Heroine to one woman her five faces: blood, debt, wrong, love, rivalry or a secret. When the two meet, that foe
   goes for her Heroine first, and the Heroine's ring starts half full. It's personal.
-- **The Dimmed** have no hook, no flirt and no thread. The narrator stops.
+- **The Dimmed** have no hook, no flirt and no thread. The narrator stops ("The Dimmed", below).
+
+## Allies
+
+| | The rule |
+|---|---|
+| **Who** | A foe the fives have beaten, whose fate in the pack is `ally` |
+| **When** | Any Act IV fight: a Queen's or the Dimmed's. Two at most, called by slot as the fight begins. The story's word, or the player, names them |
+| **What she does** | At the end of each round, as a guest does, she goes for whoever's at their head (the boss, or the toughest still standing), lands one blow of 60, as a guest's towel is, and takes the first point off her shield when it's whole |
+| **What she never does** | Take the last point or land the last blow. She starts a Break, and the Break and the win are yours |
+| **What it's worth** | A little: two allies win a Queen about two fights in a hundred more often, and half a round sooner. They're thanks, not the answer |
+
+Whoever's looking at a fight on the dev route can call anybody: `&allies=arclight.outer.lieutenant-1,nacre.outer.lieutenant-1`.
+
+## The Dimmed
+
+The Gloaming's own, in Act IV. **No hook, no flirt and no thread:** no power, no slot, nobody who loves you gains Focus, and
+nobody goes for her Heroine first. **The narrator stops:** the storyteller says nothing in their fights, from the first line to
+the last. They fight plainly, and hard, each weak to two arms and two arts the five have between them. Against a five, or ten with
+the second row and tags.
+
+| Fight | Who | Each of them |
+|---|---|---|
+| `dimmed.1` | Three | Toughness 11, shield 3 |
+| `dimmed.2` | Five, small | Toughness 7, shield 2 |
+| `dimmed.3` · hard | Two, big | Toughness 22, shield 5 |
+| `dimmed.4` · a boss | One at their head, with two | She has a boss's two turns, toughness 135 and shield 7, and at half her health raises something big every third round. The two with her: toughness 12, shield 3 |
 
 ## What a pack says about a foe
 
@@ -137,6 +193,28 @@ Every other power's boss, measured the same way, 200 fights each for the careful
 | **The Lieutenants:** Dominion, Tails, Ember, Velvet | **73%, 75%, 75% and 71%, in 7 to 8 rounds** |
 | **The Lieutenants:** Umbral, Rime, Fang, Thorn | **73%, 75%, 77% and 76%, in 8 to 9 rounds** |
 
+**Act IV**, measured on ten that play well with tags, sixty fights each, with what a five knows by the end of its first road
+(`packages/rules/battle/queens.test.ts` keeps each Queen between 62% and 90%, and the one-button player at nothing):
+
+| Fight | **Plays well** | With two allies |
+|---|---|---|
+| **The Queens:** Horde, Covenant, Dominion, Tails, Ember | **82%, 77%, 82%, 80% and 83%, in 10 to 13 rounds** | 88%, 78%, 83%, 77% and 90% |
+| **The Queens:** Velvet, Umbral, Rime, Fang, Thorn | **78%, 83%, 83%, 78% and 77%, in 8 to 12 rounds** | 87%, 78%, 85%, 78% and 82% |
+| **The Dimmed,** a five alone | **Every line-up won, in 3 to 4 rounds; the one at their head 75%, in 9** | |
+
+| A Queen's own | Toughness | Shield | Blow |
+|---|---|---|---|
+| Horde | 210 | 8 | 570 |
+| Covenant | 110 | 7 | 390 |
+| Dominion | 216 | 7 | 700 |
+| Tails | 280 | 7 | 1300, and each copy's a third of it |
+| Ember | 161 | 7 | 650 |
+| Velvet | 95 | 7 | 455 |
+| Umbral | 171 | 7 | 494 |
+| Rime | 225 | 7 | 725 |
+| Fang | 115 | 7 | 448 |
+| Thorn | 198 | 7 | 616 |
+
 - **Every road fight is won by playing well, in three or four rounds.** With one button, the pairs who dance never lose, and the faces
   win nearly four times in five.
 - **The answer is most of the fight.** Until the good player learned to lend the dared woman an Edge, the Lieutenant was a coin toss.
@@ -158,3 +236,17 @@ rule open. The owner can change any of them.
 | **A boss's second turn is a plain blow** | The question stays readable: one trick a round |
 | **The Lieutenant dares whoever can't hurt her** | It turns the dare from a gift into a question |
 | **A thread starts the Heroine's ring half full, and draws the foe to her** | It's personal for both of them |
+
+## Settled while building Act IV
+
+Calls made on 30 December 2026, with [#203](https://github.com/luismlorenzana/uma-quest/issues/203), where the canon left a Queen's
+fight, an ally's help and the Dimmed's line-ups open. The owner can change any of them.
+
+| Call | Why |
+|---|---|
+| **A Queen asks her question every round it can be asked** | "The whole fight on her hook" had to be something you can count: a Lieutenant asks every few rounds, a Queen never stops |
+| **Her court is all of her road fight, and at half health a court with no hook takes hers up** | The change at half health stays her own question, and the order you Break them in matters more than ever |
+| **A court that already has the hook gets a Lieutenant's change instead** | Dancers, a pack, shadows and faces can't ask it any harder than they do |
+| **An ally goes for whoever's at their head, and only starts a Break** | It's help you feel and can count on, and the Break and the win stay yours. Two allies are worth a couple of fights in a hundred |
+| **The Dimmed are four line-ups, the last with one at its head, and the storyteller says nothing** | They're the one fight with nothing to read but the numbers, and the silence is the point |
+| **The Dimmed fight a five or ten** | Act IV's story decides who's there. Tags are allowed whenever there's a second row |

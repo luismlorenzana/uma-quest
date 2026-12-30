@@ -102,6 +102,8 @@ export class Director {
   private readonly listeners = new Set<() => void>()
   private readonly taught: Set<string>
   private readonly lesson1: boolean
+  /** The Dimmed: the storyteller stops (docs/foes.md, "The Dimmed"). */
+  private readonly hushed: boolean
   private key = 0
   /** Whoever isn't at home: she's gone over to the other side. */
   private out: string | null = null
@@ -114,9 +116,10 @@ export class Director {
     this.real = fight
     this.taught = new Set(o.taught)
     this.lesson1 = fight.order.encounter.startsWith('first.')
+    this.hushed = fight.foes.some((f) => f.look === 'dimmed')
     const { opening, floor } = encounterOf(fight.order), her = fight.heroines[0]!.id
     const first: Cue = fight.moves.length ? 'resumed' : o.again ? 'again' : fight.foes.some((f) => f.eating) ? 'pie' : opening !== 'face' ? opening : floor === 'everybody' ? 'flooded' : floor === 'foes' ? 'wet' : 'opening'
-    this.shown = { fight, busy: false, line: o.lines.tells(first, { her }) ?? '', pops: [], says: null, title: null }
+    this.shown = { fight, busy: false, line: this.hushed ? '' : o.lines.tells(first, { her }) ?? '', pops: [], says: null, title: null }
   }
 
   readonly subscribe = (listener: () => void): (() => void) => { this.listeners.add(listener); return () => this.listeners.delete(listener) }
@@ -308,6 +311,14 @@ export class Director {
         this.follow(e, after); this.pop(e.id, String(e.amount), 'plain')
         if (!e.left) await stage.guest(false)
         return 1
+      // Act IV: an ally's help at the end of the round (docs/foes.md, "Allies").
+      case 'ally': {
+        const had = this.shown.fight.foes.find((f) => f.id === e.id)?.shield ?? 0
+        sounds.play('effect/crown.ring'); this.follow(e, after)
+        if (e.shield < had) stage.chips(e.id)
+        this.pop(e.id, `Ally ${e.amount}`, 'plain'); await stage.wait(300)
+        return 1
+      }
 
       case 'over':
         sounds.music(e.won ? 'music/won' : 'music/lost'); this.follow(e, after)
@@ -476,6 +487,7 @@ export class Director {
   private hook(cue: Cue, by: string | undefined, id?: string): void { this.tell(cue, { ...(by !== undefined && { who: by }), ...(id !== undefined && { whom: id }) }) }
   /** The storyteller's line. In a lesson she has one for everything. After that she only tells the biggest thing that happened. */
   private tell(cue: Cue, o: { her?: string | undefined; who?: string; whom?: string; left?: number } = {}): boolean {
+    if (this.hushed) return false
     if (!this.lesson1 && this.big && cue !== this.big && LINES_THAT_WAIT.has(cue)) return false
     const line = this.o.lines.tells(cue, o)
     if (line) this.set({ line })
