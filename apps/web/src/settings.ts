@@ -50,6 +50,7 @@ const world: Extension = {
   screens: [
     { path: 'world', title: 'Map', menu: false, load: () => import('./world/Map') },
     { path: 'week', title: 'Week', menu: false, load: () => import('./world/Week') },
+    { path: 'realm', title: 'The Crown’s table', menu: false, load: () => import('./world/Realm') },
   ],
 }
 const days: Extension = {

@@ -135,7 +135,7 @@ Vow isn't in Quest's docs at all: it's Life's shared table.
 |---|---|---|---|---|
 | 1 | [#167](https://github.com/luismlorenzana/uma-quest/issues/167): each castle's power besieges it its own way | The bigger mode | [siege.md](siege.md#the-power-at-the-walls) | Built |
 | 2 | [#168](https://github.com/luismlorenzana/uma-quest/issues/168): the five on the walls, their Ways and their bonds | The bigger mode, bonds | [siege.md](siege.md#the-five-on-the-walls) | Built |
-| 3 | [#169](https://github.com/luismlorenzana/uma-quest/issues/169): the Crown's table, the realm at the seat | The place you run | [realm.md](realm.md#the-crowns-table) | To build |
+| 3 | [#169](https://github.com/luismlorenzana/uma-quest/issues/169): the Crown's table, the realm at the seat | The place you run | [realm.md](realm.md#the-crowns-table) | Built |
 | 4 | [#170](https://github.com/luismlorenzana/uma-quest/issues/170): a castle's Law does what it says | The place you run | [realm.md](realm.md#a-castles-law) | To build |
 | 5 | [#171](https://github.com/luismlorenzana/uma-quest/issues/171): each five walks its own road | The fight | [road.md](road.md#each-fives-own-road) | To build |
 | 6 | [#172](https://github.com/luismlorenzana/uma-quest/issues/172): the courts at the seat | The place you run | [realm.md](realm.md#the-courts) | To build |

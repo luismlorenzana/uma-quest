@@ -17,3 +17,8 @@
 .qw-coast b { color: #872c33; margin-right: .35em; }
 .ue-root .qw-atlas :is([aria-pressed=true], [aria-current]) { background: #ffda85; color: #311621; }
 .ue-root .qw-atlas button:disabled { color: #e3c5ab; background: #372f30; }
+
+/* docs/realm.md: the Crown's table, and the map's coast. */
+.qw-crowns { margin: 0 0 .4em; font-weight: 700; }
+.qw-realm li[data-is='crowned'] b { color: #7a5a12; }
+.qw-realm li[data-is='road'] { font-style: italic; }

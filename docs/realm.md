@@ -20,14 +20,14 @@
 
 | Section | Packet | Status |
 |---|---|---|
-| [The Crown's table](#the-crowns-table) | [#169](https://github.com/luismlorenzana/uma-quest/issues/169) | To build |
+| [The Crown's table](#the-crowns-table) | [#169](https://github.com/luismlorenzana/uma-quest/issues/169) | Built |
 | [A castle's Law](#a-castles-law) | [#170](https://github.com/luismlorenzana/uma-quest/issues/170) | To build |
 | [The courts](#the-courts) | [#172](https://github.com/luismlorenzana/uma-quest/issues/172) | To build |
 
 ## The Crown's table
 
-The hall at the hub (the walk's `seat`) has a table in it, and touching it opens **the realm**. **Map** in the menu shows the same
-realm under its roads. Nothing on it costs a visit or moves the day: it's your own seat.
+The hall at the hub (the walk's `seat`) has a table in it, and the way through behind it, **The Crown's table**, opens **the realm**.
+**Map** in the menu shows the same realm under its roads. Nothing on it costs a visit or moves the day: it's your own seat.
 
 **Fifty castles, by kingdom.** Each kingdom has ten districts (`games/quest/homes.md`):
 
@@ -50,7 +50,8 @@ the end (`games/quest/player.md`, "The ten that wait"), so the count never goes 
 | | The rule |
 |---|---|
 | **Where the realm comes from** | The save only: each five's trip in the `rpg` module. No new save field. The table reads it again whenever it opens |
-| **Names** | The pack's places for the kingdoms, districts and strongholds; the map's plain numbers until it has them |
+| **Names** | The pack's places for the kingdoms, districts and strongholds (`court-1` to `court-5` and their academies in the canon's order round the Mirror Sea, `district-1` to `district-50`, ten a kingdom); the map's plain numbers until it has them |
+| **The fives** | The pack's parties, by number, each in the kingdom of its home. Without a pack, the canon's layout: fives 1 and 2 the first kingdom's, 3 and 4 the second's, and again each wave of ten. A five that's set out is in its road's kingdom |
 | **The menu's map** | The coast lists each kingdom's ten districts with the same states, in place of the plain "Seat / Border keep / Court keep" |
 | **Without 3D** | The hub lists the hall with its other doors, and the hall lists the table |
 
@@ -108,12 +109,12 @@ crown a five (`games/quest/player.md`). So the courts come to the seat.
 
 | Piece | Where |
 |---|---|
-| **The realm** | `packages/rules/battle/realm.ts`: the fifty castles read from the trips, the Laws in force, and the courts |
-| **The screens** | The table in the hall (`apps/web/src/world/`), and the menu's map |
+| **The realm** | `packages/rules/battle/realm.ts`: `realmOf`, the fifty castles read from the trips; `districtId` for the map's names. The Laws in force and the courts come with [#170](https://github.com/luismlorenzana/uma-quest/issues/170) and [#172](https://github.com/luismlorenzana/uma-quest/issues/172) |
+| **The screens** | `apps/web/src/world/Realm.tsx`: the realm list, shared by the table's screen (`/realm`, opened by the hall's way through, `withTable` in `Walk.tsx`) and the menu's map (`Map.tsx`) |
 
-**Not built yet:** all of this page ([#169](https://github.com/luismlorenzana/uma-quest/issues/169),
-[#170](https://github.com/luismlorenzana/uma-quest/issues/170), [#172](https://github.com/luismlorenzana/uma-quest/issues/172)), and
-upkeep and gathering ([#461](https://github.com/luismlorenzana/uma-platform/issues/461)).
+**Not built yet:** what each Law does ([#170](https://github.com/luismlorenzana/uma-quest/issues/170)), the courts
+([#172](https://github.com/luismlorenzana/uma-quest/issues/172)), and upkeep and gathering
+([#461](https://github.com/luismlorenzana/uma-platform/issues/461)).
 
 ## Settled while writing it
 
@@ -123,6 +124,7 @@ open. The owner can change any of them.
 | Call | Why |
 |---|---|
 | **The table is in the hall, and the map shows the same** | The canon's seat is the hall of the Empty Crown; the menu's map is where the player already looks for the realm |
+| **The table opens through a way behind it** (30 December, [#169](https://github.com/luismlorenzana/uma-quest/issues/169)) | The walk's places know people and doors, and a door is also what a phone without 3D lists, so the table is reached the same way on every phone |
 | **A kingdom's fives take its seats in number order** | The canon's eight castles a kingdom and the fives' waves (`games/quest/index.md`) give each five one castle; number order puts sister fives side by side |
 | **A Law holds in its castle's kingdom** | The canon's district lives with it, and a kingdom's roads run through its districts. The definition's first Laws ("Tolls are illegal", "Everyone gets lunch") already reached the roads |
 | **Six kinds, each once a kingdom** | Eight crownings a kingdom: with each kind counted once, every crowning is a real choice, and the last ones are the hardest |
