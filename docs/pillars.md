@@ -1,156 +1,138 @@
 # Uma Quest · the four pillars
 
-> Quest's review for M4, the pillars ([#166](https://github.com/luismlorenzana/uma-quest/issues/166), 30 December 2026): each of the
-> canon's four pillars set against this game's docs and its code. The canon is uma-canon's `games/quest/index.md` ("Four pillars", and
+> Quest's review for M4, the pillars: each of the canon's four pillars set against this game's docs and its code. The first round
+> ([#166](https://github.com/luismlorenzana/uma-quest/issues/166)) found the gaps and filed #167 to #174; this is the second round
+> ([#196](https://github.com/luismlorenzana/uma-quest/issues/196), 30 December 2026), against main as built, played with the build's
+> playthrough and screen check. The canon is uma-canon's `games/quest/index.md` ("Four pillars", and
 > "What feeds what") and `pages/index.md` ("Four pillars"); where they differ from anything here, the canon wins. The plan is
 > uma-platform's roadmap, "The pillars (M4)". The desktop page is [pillars.html](pillars.html).
 
 ## The short answer
 
-- **The fight is deep, and almost all of it plays.** The definition has the numbers, the rules package has the tests, and every road's
-  fights, bosses and hooks are reachable. What's thin is around it: a kingdom's eight fives walk one identical road, and the hardest
-  telling adds nothing.
-- **The bigger mode is precise but plain.** The siege is built, measured and reachable, but every one of the forty is the same numbers:
-  the ten powers' hooks, which every fight is built on, never reach the walls, and the five on them are five interchangeable posts.
-- **The place you run is the thinnest.** A crowned castle gives its home, its party crown and a defence, but its Law changes nothing,
-  the seat at the hub is an empty room, and the realm shows nowhere. The courts never speak.
-- **Bonds play on Life's shared road,** with Quest's own costs and perks in battle. What isn't Quest's own is the refill: Vow fills
-  exactly as the other games' bars do, and the rest day's tourney gives nothing.
-- **Eight packets, in M4, in this order:** [#167](https://github.com/luismlorenzana/uma-quest/issues/167) to
-  [#174](https://github.com/luismlorenzana/uma-quest/issues/174), below. The upkeep and gathering of the place you run are
-  uma-platform's [#461](https://github.com/luismlorenzana/uma-platform/issues/461), which files those packets.
+- **All four pillars are built and play as Quest's own.** The fight was deep already; the first round made the siege the ten powers'
+  own, gave the place you run a table, Laws, courts and stores, and put Vow on Quest's own pace.
+- **Two gaps are left worth building in M4,** both where the bigger mode and the place you run meet:
+  [#197](https://github.com/luismlorenzana/uma-quest/issues/197), a crowned castle's defence still plays as a plain fight on the wall,
+  never touching the siege's posts or the kingdom's stores; and [#198](https://github.com/luismlorenzana/uma-quest/issues/198), the
+  courts and the stewards trade in gold and never in what the kingdom keeps.
+- **What's left of the fight and bonds is the story's,** in M5: ten side by side, a pair's Herald, the Queens
+  ([#88](https://github.com/luismlorenzana/uma-quest/issues/88)), and the academies and dates at a crowned castle
+  ([#177](https://github.com/luismlorenzana/uma-quest/issues/177)).
+- **Uma Design charts all four** from `pnpm design:export`: the fight's bodies, win rates and growth; the bigger mode's waves and each
+  power's siege; Vow's costs and its refill on Quest's own tuning; and the kingdom's stores over a year.
 
-| Pillar | The canon gives | The docs | What plays | The biggest gaps |
-|---|---|---|---|---|
-| **The fight** | Party battles with shields and Breaks, on the road | Deep: [the definition](rpg/definition.md), [the ten powers](foes.md), [the road](road.md), with numbers and the bots' bands | Nearly all of it, with tests | One road for a kingdom's eight fives; the hardest telling adds nothing |
-| **The bigger mode** | The castle siege: hold the walls and the gate, and holding wins | Precise but small: [the siege](siege.md), five posts and their waves | All of it, with tests | Every siege is the same; the five on the walls are only their Ways |
-| **The place you run** | The seat at Mirrorgate, and the castles you crown and give a Law | Thin: a castle's Law is words; nothing about the seat | The crowning, the home, the party crown, the defence | Laws do nothing; the seat is an empty room; the realm shows nowhere; no courts |
-| **Bonds** | Mirrorgate, the towns and the academies, on the Crownwheel | [The week](life.md), [chapters](story.md), the definition's "Bonds in battle" | Life's shared road, Quest's costs and perks in battle, moments to talk about | Vow refills like the other games' bars; the tourney gives nothing; no academies |
+| Pillar | Its docs | What plays | The biggest gaps |
+|---|---|---|---|
+| **The fight** | **Deep:** [the definition](rpg/definition.md), [the ten powers](foes.md), [the road](road.md), with numbers and the bots' bands | All of it on the road, with tests: forty roads dealt from five, every boss's hook, the hardest telling | None in M4. Acts II to IV start from the story ([#88](https://github.com/luismlorenzana/uma-quest/issues/88)) |
+| **The bigger mode** | **Deep:** [the siege](siege.md): ten powers at the walls, the five's wall moves and bonds, the walls' ledger | The siege, measured per power (69% to 89% for a careful player, 100% with two cracks) | A crowned castle's defence is still a plain fight on the wall ([#197](https://github.com/luismlorenzana/uma-quest/issues/197)) |
+| **The place you run** | **Precise:** [the seat and the realm](realm.md), [the kingdom's stores](upkeep.md) | The Crown's table, six kinds of Law, the courts, rations and materials, fields, mines, stewards and caravans, the forge | The courts and the stewards never touch the stores; a steward never rests ([#198](https://github.com/luismlorenzana/uma-quest/issues/198)) |
+| **Bonds** | **Precise:** [the week](life.md), [chapters](story.md), the definition's "Bonds in battle" | Life's road on the Crownwheel, Vow on Quest's own pace, perks in battle and on the walls, supper for two, the tourney, a steward's word | The academies and dates at a crowned castle are slice 3's ([#177](https://github.com/luismlorenzana/uma-quest/issues/177)) |
 
 ## How it was reviewed
 
-Each pillar was read in the canon (`games/quest/index.md`, `player.md`, `hub.md`, `homes.md`, `power.md`, `battle.md` and `foes.md`, and
-the shared `pages/bonds.md` and `pages/combat.md`), then in every page of `docs/`, then in the code: `packages/rules/battle` and
-`apps/web/src`, checked for whether each rule is built, whether the game reaches it, and whether anything plays it. A doc's claim that
-something is built counted for nothing until the code showed it.
+Each pillar was read in the canon (`games/quest/index.md`, "Four pillars" and "What feeds what"; `player.md`, `hub.md`, `homes.md`,
+`power.md`, `battle.md`, `foes.md`; the shared `pages/bonds.md` and `pages/combat.md`), then in `docs/`, then in the code on main:
+`packages/rules/battle` and `apps/web/src`. The build's playthrough (the first ten minutes, 0 faults) and screen check (52 screens at
+every size, 0 faults) were run, and the dev road's jumps (`/rpg/road?dev=1&jump=siege`) to see the siege, the table and the courts in
+the preview. A doc's claim counted for nothing until the code showed it.
 
 ## The fight
 
-**The docs:** deep. The definition settles every moment of a battle with numbers (shields, Breaks, Focus, the Crown's light, statuses,
-the five Ways, sashes, Habits, big moves), [the ten powers](foes.md) gives every hook and boss with the bots' measured bands, and
-[the road](road.md) gives a road for each kingdom.
+**Built and reachable:** the whole battle; ten hooks and a road fight for each power; a road dealt for each of the forty fives from its
+kingdom's, by its side of the pair and its wave ([the road](road.md#each-fives-own-road)); a bridge and the five's own Lieutenant at every
+castle; growing, the armoury, charms and the forge; losing and trying again; the hardest telling's second trick
+([the definition](rpg/definition.md#losing-and-how-hard-it-is)); the kingdom's upkeep in every fight (hungry, supper, worn gear).
 
-| | What |
-|---|---|
-| **Built and reachable** | The whole battle; ten hooks and a road fight for each power; a road for each kingdom (three screens, a town of eight, three dungeon floors, a bridge and the five's own Lieutenant); growing, the armoury and charms; losing and trying again; threads; Kindly |
-| **Built, unreachable for now** | Ten side by side (`ten.*`) and a pair's Herald: only the story's word starts them, in Act III, with slice 3 ([#88](https://github.com/luismlorenzana/uma-quest/issues/88)) |
-| **Not built** | The hardest telling's second trick: `how-she-tells-it` hits like "as it happened". The Queens, and allies called in, are Act IV's, with slice 3 |
-| **Canon direction, not yet mechanics** | "A road is one five's trip to one castle" (`games/quest/battle.md`): forty roads, where the game has five |
+**Built, started by the story:** ten side by side and a pair's Herald (Act III). **Not built:** the Queens and allies called in
+(Act IV). Both are slice 3's.
 
-**The gaps, ranked:**
+**The gaps, ranked:** none worth an M4 packet. The dungeon is the kingdom's, the same for its eight fives, on purpose: it teaches one
+trick and one hook the same way ([the road](road.md), "Settled while building the road").
 
-1. **A kingdom's eight fives walk one identical road.** The same foes in the same places, the same eight townsfolk with the same
-   cracks, the same floors: only the Lieutenant on the throne differs. → [#171](https://github.com/luismlorenzana/uma-quest/issues/171),
-   [the road](road.md#each-fives-own-road).
-2. **The hardest telling adds nothing.** The definition promises a boss's second trick. →
-   [#173](https://github.com/luismlorenzana/uma-quest/issues/173), [the definition](rpg/definition.md#losing-and-how-hard-it-is).
-
-It already plays as Quest's own: shields and Breaks, Focus saved for one turn, a visible order, hooks as rules. Nothing in it passes a
-turn down a chain or stands on a grid (`pages/combat.md`, "Keep them apart").
+**Its own:** shields and Breaks, Focus saved for one turn, a visible order, hooks as rules. Never a light passed down a chain, never a
+grid (`pages/combat.md`, "Keep them apart").
 
 ## The bigger mode
 
-**The docs:** precise but small. [The siege](siege.md) gives five posts and how much each can take, waves shown before they land, the
-Crown's three Focus, the Healer's mend, guests, the cracks, and the bots' measured holds; then the castle taken, the crowning, a Law and
-the castle defended.
-
-| | What |
-|---|---|
-| **Built and reachable** | The siege (`siege.ts`, `Siege.tsx`), with the bridge before it and the throne room after; the crowning; the castle defended and won back |
-| **Not built** | Bonds' perks on the walls (siege.md said so); anything from the castle's power |
-| **Canon direction, not yet mechanics** | The siege as the bigger mode of a game whose foes flirt by rules (`games/quest/foes.md`): a hook is "a real mechanic", and it stops at the walls |
+**Built and reachable:** the siege at the castle's five posts, held for its rounds; each castle's power at the walls by its own hook
+([the power at the walls](siege.md#the-power-at-the-walls)); each Way's wall move and the five's lit perks
+([the five on the walls](siege.md#the-five-on-the-walls)); the cracks, the levy, and the walls' ledger of the kingdom's stores
+([the kingdom's stores](upkeep.md#the-upkeep)); the crowning and its Law.
 
 **The gaps, ranked:**
 
-1. **Every siege is the same siege.** Forty castles, ten powers, one set of waves: the cracks are the only difference. →
-   [#167](https://github.com/luismlorenzana/uma-quest/issues/167), [the power at the walls](siege.md#the-power-at-the-walls).
-2. **The five on the walls are only their Ways.** The one choice is where the Crown's Focus goes; no Gift or bond shows, and the siege
-   reports nothing to Life. → [#168](https://github.com/luismlorenzana/uma-quest/issues/168),
-   [the five on the walls](siege.md#the-five-on-the-walls).
+1. **A crowned castle's defence is still a plain fight on the wall.** When its kingdom's outer power comes back, the five fight at the
+   gate with its own HP: none of the siege's posts, hook, wall moves or the kingdom's stores. The canon's siege is a defence held for
+   its rounds, so the defence should be one. → [#197](https://github.com/luismlorenzana/uma-quest/issues/197),
+   [the castle defended](siege.md#the-castle-defended).
 
-It stays Quest's: a defence held at posts, the Crown's Focus where the line is thinnest, holding wins. Never the Farm's two fronts with
-its Leaders, and never ship stations under orders (`pages/index.md`, "Four pillars").
+**Its own:** a defence held at posts, the Crown's Focus where the line is thinnest, holding wins. Never the Farm's two fronts with its
+Leaders, never ship stations under orders (`pages/index.md`, "Four pillars").
 
 ## The place you run
 
-**The docs:** thin. [The siege](siege.md) gives a castle's Law as words on its town's board, and what a crowned castle gives (its home,
-its party crown). Nothing describes the seat, the realm or the courts. The definition's "Castles" gave each Law an effect, but nothing
-built it.
-
-| | What |
-|---|---|
-| **Built and reachable** | The crowning and its Law's words; a crowned castle's home (the inn and its sashes, a teacher for a quarter less, charms for half); its party crown once a road; its defence |
-| **Built but unreachable** | The hall of the Empty Crown is a room you can walk into at the hub, with nothing in it to do |
-| **Not built** | A Law that does anything; the realm at the seat; the menu map's fifty districts are plain numbers, the same before and after a crowning |
-| **Canon direction, not yet mechanics** | `games/quest/player.md`: your seat receives the five capital courts, which offer help, press claims and ask for promises, and command nobody; the ten crowns that wait. `games/quest/index.md`: "Castles → the realm", the district lives with its Law |
+**Built and reachable:** the Crown's table in the hall at the seat and on the menu's map ([the Crown's table](realm.md#the-crowns-table));
+six kinds of Law, each a rule in its kingdom ([a castle's Law](realm.md#a-castles-law)); an envoy from the courts each week
+([the courts](realm.md#the-courts)); two stores, rations and materials, eaten at the road's rests, taken by the walls, worn and mended
+([the upkeep](upkeep.md#the-upkeep)); the seat's fields, a mine under each kingdom's crowned castles, stewards, caravans, one action to
+gather, and the forge ([gathering](upkeep.md#gathering)).
 
 **The gaps, ranked:**
 
-1. **A castle's Law does nothing.** Forty choices with no consequence. → [#170](https://github.com/luismlorenzana/uma-quest/issues/170),
-   [a castle's Law](realm.md#a-castles-law).
-2. **The seat runs nothing, and the realm shows nowhere.** A crowned castle exists only on its own road. →
-   [#169](https://github.com/luismlorenzana/uma-quest/issues/169), [the Crown's table](realm.md#the-crowns-table).
-3. **The courts never speak.** → [#172](https://github.com/luismlorenzana/uma-quest/issues/172), [the courts](realm.md#the-courts).
-4. **No upkeep, and nothing gathered for it:** the kingdom on rations and materials for gear and weapons, fed by farming and mining.
-   That's uma-platform's [#461](https://github.com/luismlorenzana/uma-platform/issues/461), which files Quest's packets for it; the
-   realm page leaves room at the table.
+1. **The courts and the stewards trade in gold, never in the stores, and a steward never rests.** The research asks that the women run
+   the place in rotation, never punishment, and the courts' help and claims are the seat's other economy. →
+   [#198](https://github.com/luismlorenzana/uma-quest/issues/198), [the courts](realm.md#the-courts) and
+   [gathering](upkeep.md#gathering).
 
-The table, the Laws and the courts build in that order (#169 first), since the Laws and the courts are seen at the table.
+**Its own:** a seat you hold among free courts, castles crowned by oath and given a Law, a kingdom fed by fields and mines on the old
+roads. Never a mayor's desk and city budget, never a ship's rooms and ports.
 
 ## Bonds
 
-**The docs:** [the week](life.md) and [chapters](story.md) follow Life's shared road (visits, evenings, dates, festivals, tiers,
-weddings, endings), and the definition's "Bonds in battle" gives Vow's four perks and what each fight costs, with numbers. What refills
-Vow isn't in Quest's docs at all: it's Life's shared table.
+**Built and reachable:** Life's road on the Crownwheel (visits, evenings, dates, festivals, tiers, weddings, endings); Vow drawn down by
+fights and refilled on Quest's own pace ([Vow, on Quest's own pace](life.md#vow-on-quests-own-pace)); the rest day's tourney as an outing
+with whoever rides it; the four perks in battle and on the walls; supper for two on the road, and the moments every fight and siege
+tells Life; a steward's word when her five come back.
 
-| | What |
+**The gaps, ranked:** none worth an M4 packet. The academies and dates at a crowned castle's home are Act II's places and need a shared
+map change and the story's date cards: slice 3, [#177](https://github.com/luismlorenzana/uma-quest/issues/177).
+
+**Its own:** an oath renewed, which the road draws down and a night fills, on the Crownwheel's six-day week. Never the Farm's city
+days, never crew life on the Captain's Calendar.
+
+## What Uma Design charts
+
+`pnpm design:export` writes `.cache/design/design.json` from the rules (`packages/rules/battle/design.ts`), never typed by hand:
+
+| Pillar | Charts |
 |---|---|
-| **Built and reachable** | Life's whole road on the Crownwheel; Vow drawn down once a fight (1, 2, a boss 4); the four perks lit in battle; the moments a battle reports, which Life keeps to talk about |
-| **Built, not Quest's own** | The refill: Life's one table for all three games (`TUNINGS` in uma-platform's `packages/life/src/tuning.ts`). The rest day's tourney is a game that gives nothing |
-| **Canon direction, not yet mechanics** | `games/quest/power.md`: a talk, a feast or a tourney restores a little Vow, and her Ember night fills it. `games/quest/index.md`: the academies are part of the bond half; a crowned castle's home brings new places for dates |
+| **The fight** | Each Way at level 1; how often a road fight of five is won, by how it's played; HP as the Crown's level grows; skill points to learn; how much a fight teaches by the road's rank |
+| **The bigger mode** | What comes at each post, round by round; how often the walls hold by where the Crown's Focus goes; how often a careful player holds each power's siege, with no cracks and with two |
+| **Bonds** | What a fight costs in Vow; what time together gives her Vow, Quest's own against the shared table |
+| **The place you run** | The kingdom's stores over a year with a road a week (`stores-sim.ts`, the stores engine's own days) |
 
-**The gaps, ranked:**
+## The packets
 
-1. **Vow refills like the other games' bars,** and the tourney gives nothing. → [#174](https://github.com/luismlorenzana/uma-quest/issues/174),
-   [Vow, on Quest's own pace](life.md#vow-on-quests-own-pace). It needs uma-platform's
-   [#460](https://github.com/luismlorenzana/uma-platform/issues/460), each game's own bond tuning.
-2. **Bonds go dark on the walls.** Part of [#168](https://github.com/luismlorenzana/uma-quest/issues/168).
-3. **No academies, and no date at her own castle.** Life's map of Quest is the hub and three towns. The academies are Act II's, so they
-   come with slice 3 and a shared map change; a crowned castle's places for dates need the story's date cards as well. Left to M5:
-   [#177](https://github.com/luismlorenzana/uma-quest/issues/177).
+| Packet | Pillar | Spec | Status |
+|---|---|---|---|
+| [#197](https://github.com/luismlorenzana/uma-quest/issues/197): a crowned castle's defence is a siege, held from its garrison's stores | The bigger mode | [siege.md](siege.md#the-castle-defended) | To build |
+| [#198](https://github.com/luismlorenzana/uma-quest/issues/198): the courts and the stewards trade in the kingdom's stores | The place you run | [realm.md](realm.md#the-courts), [upkeep.md](upkeep.md#gathering) | To build |
 
-## The packets, in order
-
-| Order | Packet | Pillar | Spec | Status |
-|---|---|---|---|---|
-| 1 | [#167](https://github.com/luismlorenzana/uma-quest/issues/167): each castle's power besieges it its own way | The bigger mode | [siege.md](siege.md#the-power-at-the-walls) | Built |
-| 2 | [#168](https://github.com/luismlorenzana/uma-quest/issues/168): the five on the walls, their Ways and their bonds | The bigger mode, bonds | [siege.md](siege.md#the-five-on-the-walls) | Built |
-| 3 | [#169](https://github.com/luismlorenzana/uma-quest/issues/169): the Crown's table, the realm at the seat | The place you run | [realm.md](realm.md#the-crowns-table) | Built |
-| 4 | [#170](https://github.com/luismlorenzana/uma-quest/issues/170): a castle's Law does what it says | The place you run | [realm.md](realm.md#a-castles-law) | Built |
-| 5 | [#171](https://github.com/luismlorenzana/uma-quest/issues/171): each five walks its own road | The fight | [road.md](road.md#each-fives-own-road) | Built |
-| 6 | [#172](https://github.com/luismlorenzana/uma-quest/issues/172): the courts at the seat | The place you run | [realm.md](realm.md#the-courts) | Built |
-| 7 | [#173](https://github.com/luismlorenzana/uma-quest/issues/173): how she tells it, every boss's second trick | The fight | [definition](rpg/definition.md#losing-and-how-hard-it-is) | Built |
-| 8 | [#174](https://github.com/luismlorenzana/uma-quest/issues/174): Vow on Quest's own pace | Bonds | [life.md](life.md#vow-on-quests-own-pace) | Built |
-
-Then the upkeep and gathering packets uma-platform's [#461](https://github.com/luismlorenzana/uma-platform/issues/461) filed: [#175](https://github.com/luismlorenzana/uma-quest/issues/175) the kingdom's upkeep and [#176](https://github.com/luismlorenzana/uma-quest/issues/176) its gathering, both built ([the kingdom's stores](upkeep.md)).
+**The first round's,** all built: [#167](https://github.com/luismlorenzana/uma-quest/issues/167) each castle's power besieges it its own way
+· [#168](https://github.com/luismlorenzana/uma-quest/issues/168) the five on the walls · [#169](https://github.com/luismlorenzana/uma-quest/issues/169)
+the Crown's table · [#170](https://github.com/luismlorenzana/uma-quest/issues/170) a castle's Law does what it says ·
+[#171](https://github.com/luismlorenzana/uma-quest/issues/171) each five walks its own road · [#172](https://github.com/luismlorenzana/uma-quest/issues/172)
+the courts · [#173](https://github.com/luismlorenzana/uma-quest/issues/173) how she tells it · [#174](https://github.com/luismlorenzana/uma-quest/issues/174)
+Vow on Quest's own pace · [#175](https://github.com/luismlorenzana/uma-quest/issues/175) the kingdom's upkeep ·
+[#176](https://github.com/luismlorenzana/uma-quest/issues/176) its gathering.
 
 ## Left to others
 
 | What | Whose | Why |
 |---|---|---|
-| **Upkeep and gathering** for the place you run | Researched in uma-platform [#461](https://github.com/luismlorenzana/uma-platform/issues/461), built in Quest [#175](https://github.com/luismlorenzana/uma-quest/issues/175) and [#176](https://github.com/luismlorenzana/uma-quest/issues/176) ([the kingdom's stores](upkeep.md)) | Researched for all three games at once, on the owner's word of 30 December |
 | **Ten side by side, a pair's Herald, the Queens, allies called in** | Slice 3, [#88](https://github.com/luismlorenzana/uma-quest/issues/88) | Acts II to IV: built where the rules allow, started by the story |
 | **The academies as places, and dates at her crowned castle** | Slice 3, [#177](https://github.com/luismlorenzana/uma-quest/issues/177), with a shared map change | Act II's, and the date cards are the story's |
+| **The lines only the story writes** | The story lane: [#141](https://github.com/luismlorenzana/uma-quest/issues/141), [#182](https://github.com/luismlorenzana/uma-quest/issues/182), [#184](https://github.com/luismlorenzana/uma-quest/issues/184), [#194](https://github.com/luismlorenzana/uma-quest/issues/194) | Road and castle lines, laws, envoys and stewards; the game plays its own words until then |
 
 ## Settled in the review
 
@@ -160,3 +142,5 @@ Then the upkeep and gathering packets uma-platform's [#461](https://github.com/l
 | **A Law holds in its castle's kingdom, each kind once** | The canon's district lives with it, and the kingdom's roads run through its districts. Counting each kind once makes the eight crownings of a kingdom eight different choices |
 | **The courts give and ask, and never take** | `games/quest/player.md`: they can offer, press and ask, and command nobody. A no costs nothing, as everywhere in Quest |
 | **The academies wait for slice 3** | They're Act II's place, and putting them on Life's map is a shared change best made once, with the chapters that use them |
+| **The fight and bonds need no M4 packet in the second round** (30 December, [#196](https://github.com/luismlorenzana/uma-quest/issues/196)) | Everything left of either is started by the story (Acts II to IV) or is a slice 3 place; building it now would build what M5 plays |
+| **The place you run reads precise, not deep** | Its rules and numbers are written and built; its courts and stewards don't yet touch its stores, which is #198 |

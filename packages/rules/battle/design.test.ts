@@ -25,6 +25,12 @@ describe('the design export', () => {
     }
     expect(existsSync(join(root, exported.life.spec.path))).toBe(true)
   })
+  it('charts every pillar: the fight, the bigger mode, bonds on Quest’s own tuning, and the place’s stores', () => {
+    for (const pillar of ['fight', 'bigger', 'bonds', 'place']) expect(exported.charts.some(c => c.pillar === pillar), pillar).toBe(true)
+    const refill = exported.charts.find(c => c.id === 'bonds.refill')!
+    expect(refill.series.map(s => s.id)).toEqual(['quest', 'shared'])
+    expect(exported.charts.find(c => c.id === 'bigger.powers')!.x.values).toHaveLength(10)
+  })
   it('reads its numbers from the rules: the Ways, the learning, the Vow and the siege', () => {
     const chart = (id: string) => exported.charts.find(c => c.id === id)!
     expect(chart('fight.ways').series.map(s => s.id)).toEqual(['hp', 'sp', 'atk', 'mag', 'def', 'res', 'spd'])

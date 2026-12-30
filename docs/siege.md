@@ -219,6 +219,23 @@ away (the definition's "Defended", QR18). It's a fight on the castle's own wall.
 
 Careful play holds it about four times in five; with one button it always falls at the wall (`packages/rules/battle/defended.test.ts`).
 
+### The castle defended, as a siege
+
+> To build in [#197](https://github.com/luismlorenzana/uma-quest/issues/197), from the second review ([the four pillars](pillars.md)).
+> It replaces the fight on the wall above.
+
+| | The rule |
+|---|---|
+| **Where** | The crowned castle's own five posts, on [the siege's](#the-siege) rules: waves shown before they come, the Crown's Focus, holding for **6** rounds |
+| **Who comes** | Its kingdom's outer power, by its own hook ([the power at the walls](#the-power-at-the-walls)) |
+| **Who holds** | The five, with their wall moves and lit perks ([the five on the walls](#the-five-on-the-walls)). The castle's steward, if one's posted, stands with them as a guest from the start |
+| **The garrison** | When the power comes, the walls take what they need of the kingdom's stores, **4** rations and **4** materials, shown first on the ledger; every post holds **2** less for each store short ([the kingdom's stores](upkeep.md#the-upkeep)). The castle's own Law holds: the levy makes its gate sturdier |
+| **No cracks** | It's the five's own castle: nobody in town is holding a door open for the power |
+| **Held** | The power goes home for good |
+| **Lost** | Try again, or **let the gate go** and win it back in a short fight against three of them, as now. The story goes on either way |
+| **How hard** | Tuned by the bots so a careful player holds it between 3 in 5 and 9 in 10 with the garrison stocked, and never without the Crown's Focus |
+| **Paid once** | One fight to the rest of the game, `defend/<party>`, costing each of the five 4 Vow as a boss does. Trying again is free |
+
 ## Settled while building it
 
 Calls made on 29 December 2026 with [#87](https://github.com/luismlorenzana/uma-quest/issues/87), where the canon or the definition

@@ -105,6 +105,7 @@ crown a five (`games/quest/player.md`). So the courts come to the seat.
 | | The rule |
 |---|---|
 | **One at a time** | A court is owed one favour at most, and holds one promise at most. A court that holds a promise offers help, not another promise |
+| **In the kingdom's stores** (to build in [#198](https://github.com/luismlorenzana/uma-quest/issues/198)) | Help can also be **6 rations** or **4 materials** for the kingdom's stores, each as likely as the other gifts; a claim asks for **30 gold** or **4 materials** from the kingdom's stores, half and half. Granting a claim the stores can't meet is refused, and refusing it costs nothing as ever |
 | **Which ask** | Dealt from the week: a court that's owed asks its claim; otherwise help or a promise, half and half, and help is gold, a grade or a charm, a third each |
 | **The purse** | A court's gold waits for the next five to set out in its kingdom, and goes into its road's purse. A granted claim's gold is paid by that five's town when it arrives, never below nothing |
 | **The save** | The courts' state is in the `rpg` module: the week the envoy came, her ask, what's owed and what's promised. Old saves start with the next week |
