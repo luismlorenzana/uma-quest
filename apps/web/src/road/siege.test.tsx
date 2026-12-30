@@ -58,3 +58,16 @@ it('won’t give Focus at the dared post, and marks the copy holding the wrong a
   await again.draw()
   expect(host.textContent).toContain(SIEGE_WORDS.marks.copy)
 })
+
+it('makes each woman’s wall move once, asking for the post where it needs one', async () => {
+  const view = show(startSiege(five, 5, []))
+  await view.draw()
+  await act(async () => button(SIEGE_WORDS.moves.sally)!.click())
+  expect(view.now().moved).toHaveLength(1)
+  expect(button(SIEGE_WORDS.moves.sally)).toBeUndefined()
+  await act(async () => button(SIEGE_WORDS.moves.ram)!.click())
+  expect(host.textContent).toContain(SIEGE_WORDS.aim(SIEGE_WORDS.moves.ram))
+  await act(async () => (host.querySelector('[aria-label^="The gate:"]') as HTMLButtonElement).click())
+  expect(view.now().now).toHaveLength(2)
+  expect(view.now().now![1]).toMatchObject({ post: 'gate' })
+})

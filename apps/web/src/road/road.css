@@ -53,6 +53,8 @@
 .qs-num, .qs-wave { margin: 0; font-size: .85em; line-height: 1.25; }
 .qs-mark { margin: 0; font-size: .78em; font-weight: 700; line-height: 1.2; color: #7a2730; }
 .qs-post.down .qs-mark { color: #ffe9c4; }
+.qs-post > * { flex-shrink: 0; }
+.qs-post .ue-button.qs-move { min-height: 44px; padding: .2em .4em; font-size: .8em; line-height: 1.1; background: #3b2016; color: #ffedc6; border: 1px solid #936436; white-space: normal; }
 .qs-hook { margin: 0; padding: .25em .8em; border-radius: .6em; background: rgb(122 39 48 / .88); color: #ffedc6; font-size: .9em; line-height: 1.25; }
 .qs-wave { font-weight: 700; }
 .qs-focus { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2em; margin-top: auto; }

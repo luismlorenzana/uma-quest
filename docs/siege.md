@@ -13,7 +13,7 @@
 - **The cracks opened in town change the waves.** None is a proper challenge, any two make it comfortable, and all of them is a
   farce.
 - **Each castle's power besieges it its own way,** by its hook ([the power at the walls](#the-power-at-the-walls)), and **each of the
-  five holds her post as herself**, with her Way's wall move and her bonds ([the five on the walls](#the-five-on-the-walls), to build).
+  five holds her post as herself**, with her Way's wall move and her bonds ([the five on the walls](#the-five-on-the-walls)).
 - **A lost defence can be tried again, or let go while the story goes on.** The crowning comes either way.
 - **The crowning:** at the castle's seal-stone, in the hearing of the whole district, each of the five gives her word. Then you swear
   them and hold the Crown to the stone, and the castle's old five shows for a breath. The jokes stop here, and so does the narrator.
@@ -96,7 +96,7 @@ later. That's the siege's Break, and anybody can do it.
 
 | Power | Hook | At the walls | Its own answer |
 |---|---|---|---|
-| **The Iron Horde** | **The dare** | The leader dares the woman at her post: no Crown's Focus can go there this round, and she holds off 2 more | Hold it clean anyway: she's won the dare, and the Crown has 1 more Focus next round |
+| **The Iron Horde** | **The dare** | The leader dares the woman at her post: no Crown's Focus can go there this round, and she holds off 1 more | Hold it clean anyway: she's won the dare, and the Crown has 1 more Focus next round |
 | **The Brass Covenant** | **The offer** | Her collector stands with her leader, so that post comes 3 harder. A contract each round: sign, and the Crown has 2 more Focus this round. When the round ends, the collector takes 4 off the weakest post still standing, past anybody there | Sign in a round her leader's post is held clean, and nobody collects |
 | **The Coral Dominion** | **The song** | A tune for both sides, changed every two rounds: **nothing mends** (no Healer's mend that round), then **the tide's in** (what comes at the gate and the yard trade places) | Use the tune: it holds for her side too |
 | **The Gilded Tails** | **The faces** | Two posts show 1 more, and one of them is a copy: her mark holds the wrong arm, and her 1 never comes. Focus at the copy's post beyond what really comes there was aimed at her face: a tail for each point, and every tail makes her leader's post 1 harder for the rest of the siege, 3 at most | Read the wrong arm. Held clean, her faces are gone for three rounds, not two |
@@ -115,57 +115,57 @@ later. That's the siege's Break, and anybody can do it.
 | **The screen** | Her leader's mark on her post, the hook's one line over the posts, a mark on every post it touches (dared, a face, the wrong arm, wanted, carried off, proposed to, the ring, dancing, chased, traded), a hidden wave as **?** with how much comes in all, and the answer's button where it has one (**Sign**, **Throw the lunch**) |
 
 **How hard each power's siege is,** measured by bots over 500 sieges each (`packages/rules/battle/walls.test.ts` keeps every power's
-between 60% and 90% with no cracks, at 100% with all four, and at nothing without the Crown's Focus). The careful player gives the
-Crown's Focus where the most would get through, finds her when she hides, holds her leader's post clean where that ends a hook worth
-ending, cuts in on a dance, signs only when nobody will collect, throws the lunch at a chase that's going on, and lets a treasure be
-taken rather than pay three to stop it:
+between 60% and 90% with no cracks, at 100% with all four, and at nothing without the Crown's Focus). The careful player makes the
+five's wall moves ([below](#the-five-on-the-walls)), gives the Crown's Focus where the most would get through, finds her when she
+hides, holds her leader's post clean where that ends a hook worth ending, cuts in on a dance, signs only when nobody will collect,
+throws the lunch at a chase that's going on, and lets a treasure be taken rather than pay three to stop it. Nobody's bonds are lit:
 
 | Power | No cracks | Any two |
 |---|---|---|
-| **The Iron Horde** | 84% | 100% |
-| **The Brass Covenant** | 77% | 100% |
-| **The Ember Throne** | 75% | 100% |
-| **The Gilded Tails** | 67% | 100% |
-| **The Coral Dominion**, **the Umbral Court** | 65% | 100% |
-| **The Rime Court**, **the Fang Thrones**, **the Thorn Court** | 63% | 100% |
-| **The Velvet Houses** | 62% | 100% |
+| **The Covenant**, **the Dominion**, **the Ember Throne** | 89% | 100% |
+| **The Rime Court**, **the Fang Thrones** | 87% | 100% |
+| **The Gilded Tails**, **the Thorn Court** | 86% | 100% |
+| **The Velvet Houses** | 84% | 100% |
+| **The Iron Horde** | 82% | 100% |
+| **The Umbral Court** | 69% | 100% |
 
 ## The five on the walls
 
-> To build in [#168](https://github.com/luismlorenzana/uma-quest/issues/168), after [#167](https://github.com/luismlorenzana/uma-quest/issues/167).
+> Built with [#168](https://github.com/luismlorenzana/uma-quest/issues/168), after [#167](https://github.com/luismlorenzana/uma-quest/issues/167).
 
 The women on the walls are themselves. **Each has one wall move a siege, by her Way** (`games/quest/power.md`, "Five Ways, five
 parts"), and the perks her Vow lights in every fight light on the walls too.
 
-**Her wall move,** used before a wave comes, once a siege:
+**Her wall move,** made before a wave comes, once a siege. A woman carried off or admiring a ring can't make it:
 
 | Way | Move | What it does this round |
 |---|---|---|
 | **Warrior** | **Sally** | She meets the wave outside: what comes at her post is halved, rounded down |
 | **Spellblade** | **Run the wall** | She holds a neighbouring post as well: it holds off 2 more |
-| **Mage** | **Bring down the ram** | 4 less at any one post, and a hidden wave shows |
+| **Mage** | **Bring down the ram** | 4 less at any one post still standing, and a hidden wave shows |
 | **Summoner** | **Call the town** | Every guest holds off 2 more, and with no guest, one comes for the round |
-| **Healer** | **Raise the wall** | A fallen post stands again with 4, or a standing one gets 4 back, up to its most |
+| **Healer** | **Raise the wall** | Straight away: a fallen post stands again with 4, or a standing one gets 4 back, up to its most |
 
 **Neighbours:** the gate stands by both walls and the yard; each wall by the gate and the yard; the yard by all four; the throne by the
 yard.
 
-**Her bonds,** lit as in battle, by the same four levels of Vow ([the definition](rpg/definition.md#bonds-in-battle)):
+**Her bonds,** lit as in battle, by the same four levels of Vow ([the definition](rpg/definition.md#bonds-in-battle)), read once as the
+siege begins:
 
 | Lit | Perk | On the walls |
 |---|---|---|
-| **Friend**, above 0 | **Got Your Back** | Once a round, 1 of what gets past a neighbour's post comes off hers instead, if hers has more left. A Warrior or a Healer takes 2 |
+| **Friend**, above 0 | **Got Your Back** | Once a round, 1 of what gets past a neighbour's post (the one losing most) comes off hers instead, if hers has more left. A Warrior or a Healer takes 2 |
 | **Trusted**, above 25 | **Shared Break** | When her post's held clean, the Crown has 1 more Focus next round: once a round, however many do it |
 | **Dating**, above 50 | **Head Over Heels** | She holds off 1 more at her post |
-| **True Love**, above 75 | **The Crowned Strike** | Once a siege, for 3 of the Crown's Focus at her post: nothing gets past it this round, and the leader's hook ends. The Crown rings |
+| **True Love**, above 75 | **The Crowned Strike** | Once a siege, with 3 of the Crown's Focus at her post: nothing gets past it this round, and the leader's hook ends. The Crown rings |
 
 | | The rule |
 |---|---|
 | **The Crown's Focus** | 3 a round, and never more than 5 with everything that adds to it |
-| **What the siege tells Life** | Its moments, as a battle's: who covered a neighbour, who sallied or struck and stopped it in time, who held the throne on the last round. Life keeps them to talk about at supper |
-| **How hard** | The bots measure with no bonds, as for every fight; the wall moves are in their play. The bands are the power at the walls' |
-
-**Not built yet:** both sections above.
+| **What the siege tells Life** | Its moments, as a battle's: who stood in front of a neighbour (Got Your Back), who stopped it in time (a sally that met something, a Crowned Strike), and, when it's held, who held the wall and who kept the Crown on the last round. Life keeps them to talk about at supper. Trying again keeps what was said |
+| **Trying again** | Gives every wall move and the Strike back, with the same bonds |
+| **The screen** | Each woman's move on her post (tap it, then the post, where it needs one; **Cancel** to change your mind), and **Crowned Strike** on her post when it's ready |
+| **How hard** | The bots measure with no bonds lit, as for every fight, and make the wall moves: the bands are [the power at the walls](#the-power-at-the-walls)' |
 
 ## The crowning
 
@@ -200,8 +200,8 @@ the five's words are the game's own.
 used, once a road; and **a home**, opened from the crowned town's inn: the inn itself, which keeps its sashes, a teacher who teaches
 for a quarter less, and a shop with the charms for half.
 
-**Not built yet:** the home's new places for dates, which are the calendar's (with slice 3). Bonds' perks on the walls are
-[the five on the walls](#the-five-on-the-walls). What a castle's Law does in its kingdom is [the realm](realm.md#a-castles-law).
+**Not built yet:** the home's new places for dates, which are the calendar's (with slice 3,
+[#177](https://github.com/luismlorenzana/uma-quest/issues/177)). What a castle's Law does in its kingdom is [the realm](realm.md#a-castles-law).
 
 ## The castle defended
 
@@ -241,4 +241,6 @@ left something open. The owner can change any of them.
 | **Her leader's post held clean is the siege's Break** | Every hook in a fight ends at a Break, and anybody can do it; on the walls, the one thing anybody can do is hold a post |
 | **Her leader adds nothing by herself** | The bots: a leader who also pushed harder made every siege too hard to hold. Her hook is what makes her post matter |
 | **The covenant's collector, the faces' three rounds, the chase that starts from nothing, the swap's showing off** | Each tuned by the bots so care holds every power's siege between 3 in 5 and 9 in 10 |
+| **The five's wall moves, once a siege each** (30 December, [#168](https://github.com/luismlorenzana/uma-quest/issues/168)) | Each Way does one thing at the walls no other can, as in town (`games/quest/battle.md`); once a siege keeps each a choice of when |
+| **The dare's extra hold is 1** | With the wall moves in play the Horde's siege went past 9 in 10; the dare at 1 brings it to 82% |
 | **A careful player lets a treasure be taken** | Two rounds without her, with a point more of the Crown's Focus each, costs less than three points to stop it. Stopping it is still there for whoever wants her kept |

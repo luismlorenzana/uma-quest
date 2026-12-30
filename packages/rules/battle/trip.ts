@@ -7,7 +7,7 @@ import type { HeroineId } from './contracts'
 import type { Opening } from './encounters'
 import type { Sheet } from './kinds'
 import { roadClear, roadOrder, roadRefusal, roadStep, startRoad, ROAD_FIGHTS, type Road, type RoadCommand, type RoadFight } from './road'
-import { siegeRefusal, siegeStep, startSiege, type Siege, type SiegeCommand } from './siege'
+import { siegeRefusal, siegeStep, startSiege, type Perks, type Siege, type SiegeCommand } from './siege'
 import { partOf, ROADS, type Kingdom, type Part } from './roads'
 import { slotOf, SLOTS } from './powers'
 import { boutOrder, cracksIn, startTown, townRefusal, townStep, CRACKS, type CrackId, type TownCommand } from './town'
@@ -71,7 +71,7 @@ export type TripCommand =
   | { do: 'won'; fight: TripFight; vitals?: Record<HeroineId, Vitals> }
   | { do: 'lost'; fight: TripFight }
   /** At the gate, once the drawbridge's boss is beaten: the siege begins, with every crack you opened. */
-  | { do: 'besiege' }
+  | { do: 'besiege'; perks?: Readonly<Record<HeroineId, Perks>> }
   | { do: 'siege'; command: SiegeCommand }
   /** Held: into the throne room, where the Lieutenant is. */
   | { do: 'to-the-throne' }
@@ -166,7 +166,7 @@ export function tripStep(trip: Trip, c: TripCommand): Trip {
     case 'besiege': return {
       ...trip, beat: 'siege',
       siege: trip.siege ?? startSiege(road.party, road.seed + 86028121, partsOf(trip), {
-        ...(road.sheets && { sheets: road.sheets }), guests: below?.town.guest ? 1 : 0, power: slotOf(lieutenantOf(trip))!.power, lunch: !!below?.town.bag.includes('packed-lunch'),
+        ...(road.sheets && { sheets: road.sheets }), guests: below?.town.guest ? 1 : 0, power: slotOf(lieutenantOf(trip))!.power, lunch: !!below?.town.bag.includes('packed-lunch'), ...(c.perks && { perks: c.perks }),
       }),
     }
     case 'siege': return { ...trip, siege: siegeStep(trip.siege!, c.command) }

@@ -3,8 +3,8 @@
 // holds without the Crown.
 import { describe, expect, test } from 'vitest'
 import {
-  adviseSiege, POSTS, POWERS, roundOf, SIEGE, siegeRefusal, siegeStep, STAND_INS, startSiege, WALLS,
-  type Breach as Crack, type Power, type PostId, type Siege, type SiegeCommand,
+  adviseSiege, NEIGHBOURS, ON_THE_WALLS, postOf, POSTS, POWERS, roundOf, SIEGE, siegeRefusal, siegeStep, STAND_INS, startSiege, WALLS,
+  type Breach as Crack, type Perks, type Power, type PostId, type Siege, type SiegeCommand,
 } from './index'
 
 const five = STAND_INS.map((s) => s.id)
@@ -186,5 +186,103 @@ describe('each hook at the walls', () => {
     expect(r.posts[b]).toBe(s.posts[a])
     const plain = roundOf({ ...bare(s), posts: r.posts })!
     expect(r.holds[a]).toBe(plain.holds[a] + WALLS.swap.holds)
+  })
+})
+
+describe('the five on the walls', () => {
+  const sheets = STAND_INS
+  const wayOf = (id: string) => sheets.find((s) => s.id === id)!.way
+  const who = (way: string) => five.find((id) => wayOf(id) === way)!
+  const lit = (p: Partial<Perks>): Perks => ({ friend: false, trusted: false, dating: false, trueLove: false, ...p })
+  const plain = (seed = 5, perks?: Record<string, Perks>) => startSiege(five, seed, [], { ...(perks && { perks }) })
+
+  test('each Way has one wall move a siege, and a woman can’t make it twice', () => {
+    const s = plain(), warrior = who('warrior')
+    const sallied = siegeStep(s, { do: 'move', her: warrior })
+    expect(sallied.moved).toEqual([warrior])
+    expect(siegeRefusal(sallied, { do: 'move', her: warrior })).toBe('used')
+    expect(siegeRefusal(siegeStep(sallied, { do: 'hold' }), { do: 'move', her: warrior })).toBe('used')
+  })
+  test('Sally halves what comes at her post this round', () => {
+    const s = plain(), warrior = who('warrior'), at = postOf(roundOf(s)!, warrior)!
+    expect(roundOf(siegeStep(s, { do: 'move', her: warrior }))!.comes[at]).toBe(Math.floor(roundOf(s)!.comes[at] / 2))
+  })
+  test('Run the wall: a neighbouring post holds off 2 more; only a neighbour', () => {
+    const s = plain(), her = who('spellblade'), at = postOf(roundOf(s)!, her)!, n = NEIGHBOURS[at][0]!
+    expect(roundOf(siegeStep(s, { do: 'move', her, post: n }))!.holds[n]).toBe(roundOf(s)!.holds[n] + ON_THE_WALLS.run)
+    const far = POSTS.find((p) => p !== at && !NEIGHBOURS[at].includes(p))
+    if (far) expect(siegeRefusal(s, { do: 'move', her, post: far })).toBe('not-here')
+  })
+  test('Bring down the ram: 4 less at any post, and a hidden wave shows', () => {
+    const s = plain(), her = who('mage')
+    expect(roundOf(siegeStep(s, { do: 'move', her, post: 'gate' }))!.comes.gate).toBe(Math.max(0, roundOf(s)!.comes.gate - ON_THE_WALLS.ram))
+    const hiding = find('umbral', (x) => roundOf(x)!.hidden)
+    expect(roundOf(siegeStep(hiding, { do: 'move', her, post: 'gate' }))!.hidden).toBe(false)
+  })
+  test('Call the town: every guest holds off 2 more, and one comes when there’s none', () => {
+    const s = plain(), her = who('summoner')
+    const called = siegeStep(siegeStep(s, { do: 'move', her }), { do: 'hold' }), not = siegeStep(s, { do: 'hold' })
+    const through = (x: Siege) => POSTS.reduce((n, p) => n + (x.last![p]?.through ?? 0), 0)
+    expect(through(called)).toBeLessThanOrEqual(through(not))
+    expect(through(not) - through(called)).toBeLessThanOrEqual(SIEGE.guest + ON_THE_WALLS.town)
+  })
+  test('Raise the wall: a fallen post stands again with 4, a standing one gets 4 back', () => {
+    const her = who('healer'), down = { ...plain(), hold: { ...SIEGE.hold, west: 0, east: 5 } }
+    expect(siegeStep(down, { do: 'move', her, post: 'west' }).hold.west).toBe(ON_THE_WALLS.raise)
+    expect(siegeStep(down, { do: 'move', her, post: 'east' }).hold.east).toBe(Math.min(SIEGE.hold.east, 5 + ON_THE_WALLS.raise))
+    expect(siegeRefusal(plain(), { do: 'move', her, post: 'gate' })).toBe('not-here')
+  })
+  test('Head Over Heels: she holds off 1 more at her post', () => {
+    const s = plain(), her = five[0]!, at = postOf(roundOf(s)!, her)!
+    expect(roundOf(plain(5, { [her]: lit({ friend: true, trusted: true, dating: true }) }))!.holds[at]).toBe(roundOf(s)!.holds[at] + ON_THE_WALLS.dating)
+  })
+  test('Shared Break: a post held clean by a woman who trusts you gives the Crown 1 more Focus next round', () => {
+    const perks = Object.fromEntries(five.map((id) => [id, lit({ friend: true, trusted: true })]))
+    for (let seed = 1; seed < 50; seed++) {
+      const s = plain(seed, perks), r = roundOf(s)!
+      if (!POSTS.some((p) => r.comes[p] <= r.holds[p])) continue
+      const next = siegeStep(s, { do: 'hold' })
+      if (next.over) continue
+      expect(roundOf(next)!.focus).toBe(SIEGE.focus + ON_THE_WALLS.trusted)
+      return
+    }
+    throw new Error('No siege had a clean post')
+  })
+  test('Got Your Back: she takes some of what gets past a neighbour onto her own post, if hers has more left, and it’s a moment', () => {
+    const healer = who('healer'), perks = { [healer]: lit({ friend: true }) }
+    for (let seed = 1; seed < 100; seed++) {
+      const s = plain(seed, perks), r = roundOf(s)!, at = postOf(r, healer)!
+      const leaky = NEIGHBOURS[at].filter((n) => r.comes[n] > r.holds[n])
+      if (!leaky.length || r.comes[at] > r.holds[at]) continue
+      const after = siegeStep(s, { do: 'hold' }), without = siegeStep(plain(seed), { do: 'hold' })
+      expect(after.last![at]!.through).toBe(Math.min(ON_THE_WALLS.friendStrong, Math.max(...leaky.map((n) => r.comes[n] - r.holds[n]))))
+      expect(POSTS.reduce((n, p) => n + after.last![p]!.through, 0)).toBe(POSTS.reduce((n, p) => n + without.last![p]!.through, 0))
+      expect(after.moments).toContainEqual(expect.objectContaining({ kind: 'stood-in-front', by: healer }))
+      return
+    }
+    throw new Error('No siege had a neighbour leaking')
+  })
+  test('The Crowned Strike: once a siege, with 3 Focus at her post, nothing gets past it and her leader’s hook ends', () => {
+    const s = find('thorn', (x) => roundOf(x)!.hook === 'swap'), r = roundOf(s)!, her = r.posts[r.leader!]
+    const loved = { ...s, perks: { [her]: lit({ friend: true, trusted: true, dating: true, trueLove: true }) } }
+    expect(siegeRefusal(loved, { do: 'strike', her })).toBe('too-little')
+    const ready = focusAll(loved, { [r.leader!]: ON_THE_WALLS.strike })
+    const struck = siegeStep(siegeStep(ready, { do: 'strike', her }), { do: 'hold' })
+    expect(struck.last![r.leader!]!.through).toBe(0)
+    expect(struck.walls!.swap).toBeNull()
+    expect(struck.struck).toBe(her)
+    expect(siegeRefusal(struck, { do: 'strike', her })).toBe('used')
+    expect(siegeRefusal(s, { do: 'strike', her })).toBe('not-now')
+  })
+  test('a held siege tells Life who held the wall and who kept the Crown', () => {
+    const held = play(startSiege(five, 11, ['throne', 'gate', 'yard', 'below']), careful)
+    expect(held.over).toBe('held')
+    expect(held.moments?.some((m) => m.kind === 'held-the-wall' || m.kind === 'kept-the-crown')).toBe(true)
+  })
+  test('trying again keeps her bonds and what was said, and gives every move back', () => {
+    const lost = play(startSiege(five, 1, [], { perks: { [five[0]!]: lit({ friend: true }) } }), none)
+    const again = siegeStep(lost, { do: 'again' })
+    expect(again.perks).toEqual(lost.perks)
+    expect(again.moved ?? []).toEqual([])
   })
 })
