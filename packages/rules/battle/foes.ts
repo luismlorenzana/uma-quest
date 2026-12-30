@@ -19,6 +19,10 @@ export function pick(s: Fight, f: Foe): Heroine {
 }
 
 const swings = (s: Fight, f: Foe, power = 1): Intent => ({ move: 'swing', target: pick(s, f).id, power })
+/** A Queen asks her question every round it can be asked (docs/foes.md, "The Queens"); everybody else at her road's pace. */
+const due = (s: Fight, f: Foe, every: number, at = 1): boolean => f.rank === 'queen' || s.round % every === at
+/** Rounds before she hides again, or puts on another face: a Queen, the round after she's found. */
+const hidesAfter = (f: Foe): number => (f.rank === 'queen' ? 1 : HOOK.hides)
 const holds = (s: Fight, f: Foe) => s.heroines.some((h) => h.away?.by === f.id), busy = (s: Fight, f: Foe) => s.heroines.some((h) => h.dared?.by === f.id)
 /** Whoever has nothing that counts on her, or anybody if they all do. */
 function harmless(s: Fight, f: Foe, not?: HeroineId): Heroine | undefined {
@@ -42,28 +46,30 @@ const THINK: Readonly<Record<Foe['look'], (s: Fight, f: Foe) => Intent>> = {
   champion: (s, f) => (f.raised ? { move: 'hammer', power: YARD.champion.hammer } : s.round % 3 === 2 ? { move: 'raise' } : swings(s, f)),
 
   // --- the ten powers ---
-  darer: (s, f) => (s.round % 3 === 1 && !busy(s, f) ? { move: 'dare', target: pick(s, f).id } : swings(s, f)),
+  darer: (s, f) => (due(s, f, 3) && !busy(s, f) ? { move: 'dare', target: pick(s, f).id } : swings(s, f)),
   bailiff: (s, f) => swings(s, f, 1.2),
   clerk: (s, f) => {
     const friend = s.foes.filter((x) => x !== f && up(x) && !x.broken).sort((a, b) => b.atk - a.atk)[0]
-    if (friend && s.round % 3 === 1 && openTo(friend).length > 1) return { move: 'clause', on: friend.id }
-    return friend && s.round % 3 === 2 ? { move: 'offer', target: pick(s, f).id } : swings(s, f, 0.7)
+    if (friend && due(s, f, 3) && openTo(friend).length > 1) return { move: 'clause', on: friend.id }
+    return friend && due(s, f, 3, 2) ? { move: 'offer', target: pick(s, f).id } : swings(s, f, 0.7)
   },
-  dragon: (s, f) => (f.raised ? { move: 'carry', target: s.heroines.find((h) => h.id === f.aim && up(h))?.id ?? pick(s, f).id } : s.round % 4 === 1 && several(s) && !holds(s, f) ? { move: 'claim', target: pick(s, f).id } : swings(s, f, holds(s, f) ? 0.8 : 1)),
-  servant: (s, f) => swings(s, f), dancer: (s, f) => swings(s, f), chorus: (s, f) => swings(s, f), maid: (s, f) => swings(s, f), face: (s, f) => (!f.fake && !f.guise && f.seen >= HOOK.hides ? { move: 'faces' } : swings(s, f)),
+  dragon: (s, f) => (f.raised ? { move: 'carry', target: s.heroines.find((h) => h.id === f.aim && up(h))?.id ?? pick(s, f).id } : due(s, f, 4) && several(s) && !holds(s, f) ? { move: 'claim', target: pick(s, f).id } : swings(s, f, holds(s, f) ? 0.8 : 1)),
+  servant: (s, f) => swings(s, f), dancer: (s, f) => swings(s, f), chorus: (s, f) => swings(s, f), maid: (s, f) => swings(s, f), face: (s, f) => (!f.fake && !f.guise && f.seen >= hidesAfter(f) ? { move: 'faces' } : swings(s, f)),
   leader: (s, f) => ({ move: 'swing', target: s.quarry?.who ?? pick(s, f).id, power: 1 }),
   pack: (s, f) => ({ move: 'swing', target: s.quarry?.who ?? pick(s, f).id, power: 1 }),
   gardener: (s, f) => {
     const may = s.heroines.filter((h) => up(h) && !h.own), a = may[Math.floor(roll(s) * may.length)], others = may.filter((h) => h.way !== a?.way), b = others[Math.floor(roll(s) * others.length)]
-    return s.round % 3 === 1 && a && b && !s.heroines.some((h) => h.own) ? { move: 'trade', target: a.id, other: b.id } : swings(s, f)
+    return due(s, f, 3) && a && b && !s.heroines.some((h) => h.own) ? { move: 'trade', target: a.id, other: b.id } : swings(s, f)
   },
   flower: (s, f) => {
     const worst = s.foes.filter((x) => x !== f && up(x) && x.hp < x.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]
     return worst ? { move: 'tend', on: worst.id } : swings(s, f, 0.4)
   },
-  shade: (s, f) => (!f.hidden && f.seen >= HOOK.hides ? { move: 'hide' } : swings(s, f)),
-  bride: (s, f) => (f.raised ? { move: 'wed', target: s.heroines.find((h) => h.id === f.aim && up(h))?.id ?? pick(s, f).id } : !holds(s, f) && several(s) && s.round % 5 === 1 ? { move: 'propose', target: pick(s, f).id } : swings(s, f)),
-  singer: (s, f) => (s.song ? swings(s, f, 0.8) : { move: 'sing', song: Math.floor(s.round / HOOK.song) % 2 ? 'nothing-heals' : 'slow-first' }),
+  shade: (s, f) => (!f.hidden && f.seen >= hidesAfter(f) ? { move: 'hide' } : swings(s, f)),
+  bride: (s, f) => (f.raised ? { move: 'wed', target: s.heroines.find((h) => h.id === f.aim && up(h))?.id ?? pick(s, f).id } : !holds(s, f) && several(s) && due(s, f, 5) ? { move: 'propose', target: pick(s, f).id } : swings(s, f)),
+  // A Queen changes the tune every round.
+  singer: (s, f) => (f.rank === 'queen' ? { move: 'sing', song: s.song?.id === 'slow-first' ? 'nothing-heals' : 'slow-first' } : s.song ? swings(s, f, 0.8) : { move: 'sing', song: Math.floor(s.round / HOOK.song) % 2 ? 'nothing-heals' : 'slow-first' }),
+  dimmed: (s, f) => swings(s, f),
 
   // --- the first release's bosses: what each does first. `second` has the rest of her round. ---
   toll: (s, f) => (f.boss?.phase === 2 && !f.boss.tame ? hammers(s, f, BOSS.bridge.hammer) : s.round % 3 === 1 && !busy(s, f) ? { move: 'dare', target: pick(s, f).id } : swings(s, f)),
@@ -92,13 +98,25 @@ export const second = (s: Fight, f: Foe): Intent => swings(s, f, BOSS.second)
 const HOOK_MOVES: ReadonlySet<Intent['move']> = new Set(['dare', 'clause', 'offer', 'claim', 'carry', 'propose', 'wed', 'sing', 'trade', 'hide', 'faces'])
 /** The bosses whose question changes in its own way at half health. */
 const OWN_CHANGE: ReadonlySet<Foe['look']> = new Set(['toll', 'horde-lieutenant', 'covenant-lieutenant', 'horde-herald', 'brewer', 'champion'])
+/** Whoever in a court has no hook of her own: at half her health, a Queen gives them hers (docs/foes.md, "The Queens"). */
+const UNHOOKED: ReadonlySet<Foe['look']> = new Set(['hand', 'bailiff', 'servant', 'flower', 'maid'])
+/** The Queens whose court takes up her question at half health. The rest already have it, and she raises something big instead. */
+export const TAKES_UP: ReadonlySet<NonNullable<Foe['power']>> = new Set(['horde', 'covenant', 'ember', 'thorn', 'rime'])
+/** The look she thinks with: her own, or her Queen's, once her Queen's given her the question. */
+function mindOf(s: Fight, f: Foe): Foe['look'] {
+  if (!UNHOOKED.has(f.look)) return f.look
+  const queen = s.foes.find((x) => x.rank === 'queen' && x.boss?.phase === 2 && up(x) && !x.broken)
+  return queen && queen.power === f.power && TAKES_UP.has(queen.power!) ? queen.look : f.look
+}
 /** With a big move still rounds away, she only holds it. */
 export function think(s: Fight, f: Foe): Intent {
   if (f.raised > 1) return { move: 'hold', rounds: f.raised - 1 }
   // A castle defended: the ones with the ram mean every blow for the gate.
   if (f.rams && s.gate) return { move: 'ram', power: 1 }
-  // Every other power's boss keeps her hook, and at half health raises something big every third round, unless a crack took it.
-  if (f.boss?.phase === 2 && !f.boss.tame && !OWN_CHANGE.has(f.look) && (f.raised || s.round % 3 === 0)) return hammers(s, f, BOSS.raised)
-  const intent = THINK[f.look](s, f)
+  // Every other power's boss keeps her hook, and at half health raises something big every third round, unless a crack took it. A
+  // Queen whose court takes up her question doesn't.
+  const queenly = f.rank === 'queen' && TAKES_UP.has(f.power!)
+  if (f.boss?.phase === 2 && !f.boss.tame && !OWN_CHANGE.has(f.look) && !queenly && (f.raised || s.round % 3 === 0)) return hammers(s, f, BOSS.raised)
+  const intent = THINK[mindOf(s, f)](s, f)
   return HOOK_MOVES.has(intent.move) && !hooksTaught(s.order.taught) ? swings(s, f) : intent
 }

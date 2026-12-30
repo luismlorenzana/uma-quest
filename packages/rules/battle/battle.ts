@@ -4,7 +4,7 @@
 import { attacks, crownsAll, feeds, flourishes, gives, helps, shows, signs, strikes, uses } from './acts'
 import { aims, breaks, finish, grabs, heals, hurt, rings, troubles } from './blows'
 import type { Battle, BattleReport } from './contracts'
-import { encounterOf } from './encounters'
+import { encounterOf, isActFour } from './encounters'
 import { pick, second, think } from './foes'
 import { earnedHabits, WORN } from './habits'
 import { chases, collects, hooks, locks, masks, turnsOver } from './hooks'
@@ -12,8 +12,9 @@ import { sheetOf, type Way } from './kinds'
 import { hooksTaught } from './lessons'
 import { actorOf, refusal } from './moves'
 import { UPKEEP } from './upkeep'
-import { BENCH, BOND, CROWN, FOCUS, GUARD_SP, HIT, ORDER_DICE, RING, SECOND_TURN, statsOf, TELLING_CHANGE, TROUBLE, VOW_COST } from './numbers'
+import { ALLY, BENCH, BOND, CROWN, FOCUS, GUARD_SP, HIT, ORDER_DICE, RING, SECOND_TURN, statsOf, TELLING_CHANGE, TROUBLE, VOW_COST } from './numbers'
 import { foeIn, heroineIn, roll, say, share, spread, teaches, up } from './run'
+import { slotOf } from './powers'
 import { FIRST_SKILLS, SKILLS, type SkillId } from './skills'
 import { CHARMS, CHARMS_WORN } from './smith'
 import type { Fight, Foe, Heroine, Intent, Move, QuestOrder, Trouble, UnitId, Vitals } from './types'
@@ -61,7 +62,7 @@ export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
   const foes = encounter.foes(heroines, order)
   if (heroines.some((h) => h.charms.includes('wet-towel'))) foes[0]!.soaked = true
   const s: Fight = {
-    order, guest: heroines.some((h) => h.habits.includes('knows-everybody')) && order.guest ? 1 : 0, decoy: false, light: 0, out: 0, nobody: 0, clean: 0, inspired: false,
+    order, guest: heroines.some((h) => h.habits.includes('knows-everybody')) && order.guest ? 1 : 0, allies: alliesOf(order), decoy: false, light: 0, out: 0, nobody: 0, clean: 0, inspired: false,
     partyCrown: !!order.partyCrown, spare: true, first: [], late: [], found: [], quarry: null, calm: 0, song: null, lunch: order.lunch ?? 0,
     dice: order.seed | 0, round: 0, turn: 0, turns: [], upcoming: [], heroines, bench, tagged: [], foes, crown, moves: [], events: [],
     // Supper for two at the last rest is something to talk about (docs/upkeep.md).
@@ -167,7 +168,9 @@ function intends(s: Fight): void {
     if (f.boss?.phase === 1 && up(f) && f.hp < f.maxHp * (s.order.telling === 'how-she-tells-it' ? TELLING_CHANGE : 0.5)) { f.boss.phase = 2; say(s, { kind: 'changes', id: f.id }) }
     const plan = f.planned
     f.planned = null
-    f.intent = !minds(f) ? null : plan && !f.raised && !('target' in plan && !up(heroineIn(s, plan.target)!)) ? plan : think(s, f)
+    // What she read ahead for, unless whoever it was for has gone: knelt, or tagged out to the second row.
+    const meant = plan && 'target' in plan ? heroineIn(s, plan.target) : undefined
+    f.intent = !minds(f) ? null : plan && !f.raised && !('target' in plan && !(meant && up(meant))) ? plan : think(s, f)
     f.then = f.boss && f.intent ? second(s, f) : null
     // The first to aim at a Heartbreaker thinks better of it.
     const her = f.intent && 'target' in f.intent ? heroineIn(s, f.intent.target) : undefined
@@ -265,9 +268,26 @@ function settle(s: Fight): Fight {
   }
   return s
 }
-/** The end of a round: your guest, and whoever brought plasters and snacks. */
+/** Act IV's allies (docs/foes.md, "Allies"): two at most, each one of the ninety, and only in an Act IV fight. */
+export function alliesOf(order: Pick<QuestOrder, 'allies' | 'encounter'>): string[] {
+  if (!isActFour(order.encounter)) return []
+  return [...new Set(order.allies ?? [])].filter((slot) => slotOf(slot)).slice(0, ALLY.most)
+}
+/** An ally helps at the end of a round: one blow at whoever's at their head, the boss or the toughest standing, and the first point
+ * off her shield while it's whole. She starts a Break, and never lands the last blow: those are yours. */
+function allyHelps(s: Fight, slot: string): void {
+  const standing = s.foes.filter((f) => up(f) && !f.broken && !f.hidden && !f.fake)
+  const foe = standing.find((f) => f.boss) ?? [...standing].sort((a, b) => b.hp - a.hp)[0]
+  if (!foe) return
+  const amount = Math.max(0, Math.min(foe.hp - 1, Math.round(HIT.ally * spread(s))))
+  foe.hp -= amount
+  if (foe.shield > 1 && foe.shield === foe.maxShield) foe.shield--
+  say(s, { kind: 'ally', slot, id: foe.id, amount, hp: foe.hp, shield: foe.shield })
+}
+/** The end of a round: your guest, any allies, and whoever brought plasters and snacks. */
 function ends(s: Fight): void {
   if (s.guest) { s.guest--; helps(s) }
+  for (const slot of s.allies) allyHelps(s, slot)
   collects(s)
   const standing = s.heroines.filter(up)
   for (const h of standing) {

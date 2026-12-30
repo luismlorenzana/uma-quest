@@ -49,6 +49,8 @@ export interface QuestOrder extends BattleOrder {
   partners?: Readonly<Record<HeroineId, HeroineId>>
   /** What the pack says about a lead foe, by slot. */
   foes?: Readonly<Record<string, FoeSheet>>
+  /** Act IV: beaten foes whose fate is to be an ally, by slot, called on for this fight (docs/foes.md, "Allies"). */
+  allies?: readonly string[]
   /** Lunches in the bag: a pack will stop for one. */
   lunch?: number
   /** This is another try, and the first one paid: it takes no Vow. */
@@ -65,6 +67,8 @@ export type FoeLook = 'bruiser' | 'hand' | 'sergeant' | 'brewer' | 'champion'
   | 'darer' | 'bailiff' | 'clerk' | 'dragon' | 'servant' | 'dancer' | 'leader' | 'pack' | 'gardener' | 'flower' | 'shade' | 'bride' | 'maid' | 'singer' | 'chorus' | 'face'
   // The first release's bosses.
   | 'toll' | 'horde-lieutenant' | 'covenant-lieutenant' | 'notary' | 'horde-herald'
+  // The Gloaming's own: no hook, no flirt and no thread.
+  | 'dimmed'
 /** The Dominion's two tunes: the slow go first, and nothing heals. */
 export type Song = 'slow-first' | 'nothing-heals'
 
@@ -342,6 +346,8 @@ export type BattleEvent =
   | { kind: 'zapped'; id: FoeId; shield: number }
   /** Your guest's towel, at the end of a round. */
   | { kind: 'towel'; id: FoeId; amount: number; hp: number; left: number }
+  /** An ally's help at the end of a round: a blow, and a point off a shield if there's more than one left. */
+  | { kind: 'ally'; slot: string; id: FoeId; amount: number; hp: number; shield: number }
   | { kind: 'beaten'; id: FoeId; by: HeroineId }
   | { kind: 'over'; won: boolean }
 
@@ -349,6 +355,8 @@ export interface Fight {
   order: QuestOrder
   /** Rounds your guest has left, and whether she's in the way of the next blow. */
   guest: number
+  /** Act IV: whoever came to help, by slot (docs/foes.md, "Allies"). */
+  allies: string[]
   decoy: boolean
   /** What’s in the Crown, and rounds until it gathers again. */
   light: number

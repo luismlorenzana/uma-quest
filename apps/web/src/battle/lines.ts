@@ -4,6 +4,7 @@
 //   hint/<n>                        what to try after a loss
 //   heroine/<id>/battle/<when>/<n>  her own: strike, break, finisher, fall, rise, win, together
 //   foe/<slot>/<when>/<n>           a foe with a name: flirt, answered when a Break has the last word, and losing when you do
+//   foe/<slot>/ally/<n>             an ally called on in Act IV, the first time she helps (docs/foes.md, "Allies")
 import type { Library, PieceKinds } from '@luismlorenzana/uma-engine'
 import { GIFTS, type Fight, type Foe, type GiftId } from '@quest/rules/battle'
 import { endingOf, FIRST_HINT, foeName, ORDINALS, scriptOf, type Cue, type Ending } from './words'
@@ -18,7 +19,7 @@ export interface Lines {
   /** The storyteller's line for a moment, with the names filled in. Nothing when she has none. */
   tells(cue: Cue, o?: { her?: string | undefined; who?: string | undefined; whom?: string | undefined; left?: number | undefined }): string | undefined
   cry(id: string, when: When): string | undefined
-  foe(f: Pick<Foe, 'slot'>, when: FoeSays): string | undefined
+  foe(f: Pick<Foe, 'slot'>, when: FoeSays | 'ally'): string | undefined
   gift(id: GiftId | null): string
   /** Whether a new idea is worth holding the screen for. */
   teaches(key: string): boolean
@@ -60,6 +61,7 @@ export async function readLines(library: Library, fight: Fight): Promise<Written
       ...FOE_SAYS.map((when) => put(foes, `${slot}/${when}`, `foe/${slot}/${when}`)),
       library.find(`foe/${slot}`, 'foe').then((piece) => { if (piece) names.set(id, piece.data.name) }),
     ] : [])),
+    ...fight.allies.map((slot) => put(foes, `${slot}/ally`, `foe/${slot}/ally`)),
   ])
   return { teller, hints, cries, foes, names }
 }

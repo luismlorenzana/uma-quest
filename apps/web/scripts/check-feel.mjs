@@ -37,6 +37,9 @@ const walk = async (page) => {
   await page.press('.qf-body'); await page.press('.qf-body'); await page.look('who a foe is')
   // Ten side by side (QR23): the Herald and both Lieutenants, with the sister five in the second row.
   await page.go('/rpg/fight/ten.arclight?dev=1'); await page.until(HER_TURN); await page.look('ten side by side')
+  // Act IV (docs/foes.md): the Fang Queen and all of her pack, and the Dimmed with two allies called on.
+  await page.go('/rpg/fight/boss.virelai.outer.queen?dev=1'); await page.until(HER_TURN); await page.look('a Queen and her court')
+  await page.go('/rpg/fight/dimmed.4?dev=1&allies=arclight.outer.lieutenant-1,nacre.outer.lieutenant-1'); await page.until(HER_TURN); await page.look('the Dimmed, with allies')
   // A five's road (docs/road.md), with the stand-ins: a new game hasn't had a party chat yet.
   await page.go('/rpg/road?dev=1'); await page.until('.qr-choose'); await page.look('the road, before anybody sets out')
   await page.press('.qr-choose [data-main]'); await page.until('.qr [data-place="road-1"][data-ready]'); await page.look('the road out of town')

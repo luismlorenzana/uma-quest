@@ -341,6 +341,7 @@ const LOOKS: Readonly<Record<Foe['look'], string>> = {
   bruiser: 'the orc', hand: 'the toll hand', sergeant: 'the sergeant', brewer: 'the brewer', champion: 'the champion', darer: 'the one with the glove', bailiff: 'the bailiff', clerk: 'the clerk', dragon: 'the dragon', servant: 'the footwoman',
   dancer: 'the dancer', leader: 'the leader', pack: 'the wolf', gardener: 'the gardener', flower: 'the flower', shade: 'the shadow', bride: 'the bride', maid: 'the bridesmaid', singer: 'the singer', chorus: 'the alto', face: 'the fox',
   toll: 'the champion', 'horde-lieutenant': 'the Lieutenant', 'covenant-lieutenant': 'the Lieutenant', notary: 'the notary', 'horde-herald': 'the Herald',
+  dimmed: 'the Dimmed',
 }
 const BY_ID: Readonly<Record<string, string>> = { porter: 'the porter', cooper: 'the cooper' }
 /** What a foe's called when nobody's told us her name. */

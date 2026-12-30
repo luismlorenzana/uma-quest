@@ -28,6 +28,8 @@ export const HIT = {
   dry: 0.35,
   /** Your guest's towel. */
   towel: 60,
+  /** An ally's blow, at the end of each round (docs/foes.md, "Allies"). */
+  ally: 60,
   /** One hit in this many is critical, once Flourishes are taught, and how much more it does. */
   crit: { chance: 0.06, more: 1.5 },
   /** Each hit lands within this share of its number, either way. */
@@ -72,6 +74,8 @@ export const HOOK = {
   /** What a flower heals. */
   tend: 0.08,
 } as const
+/** Act IV's allies: how many can be called on for one fight. */
+export const ALLY = { most: 2 } as const
 /** A boss's second turn comes later in the round, at this share of her Speed. */
 export const SECOND_TURN = 0.45
 /** What guarding gives back of her SP. */

@@ -4,10 +4,12 @@
 // text and no names. Each chart names the spec page its numbers come from. Like bots.ts, it isn't part of the game.
 import { BOTS, rate } from './bots'
 import { catchUp, LEARNING } from './growth'
-import { WAYS, STAND_INS, type Way } from './kinds'
+import { earnedHabits } from './habits'
+import { WAYS, STAND_INS, sheetOf, type Way } from './kinds'
+import { FIRST_SKILLS, skillsOf } from './skills'
 import { LEVELS, statsAt, VOW_COST, type Stats } from './numbers'
 import { adviseFocus, adviseSiege, POSTS, SIEGE, siegeStep, startSiege, wavesOf, type PostId, type Siege } from './siege'
-import { POWERS, type Power } from './powers'
+import { POWERS, SLOTS, type Power } from './powers'
 import type { Breach } from './trip'
 import { QUEST_STORES } from './kingdom'
 import { simulateYear } from './stores-sim'
@@ -61,7 +63,23 @@ function fight(runs: number): Chart[] {
       x: { label: 'How it plays', values: bots.map(([word]) => word) }, y: { label: 'Fights won', unit: '%' },
       series: [{ id: 'won', label: 'Won', values: rates.map((r) => round(r.won * 100)) }, { id: 'rounds', label: 'Rounds to win', values: rates.map((r) => (r.won ? round(r.rounds) : null)) }],
       note: `${runs} seeded fights each, played with the real rules by the balance tests' bots.` },
+    queens(runs),
   ]
+}
+/** Act IV: each Queen against her kingdom's ten, played well, alone and with two allies called on (docs/foes.md, "The Queens"). */
+function queens(runs: number): Chart {
+  const five = STAND_INS.map((h) => h.id), sisters = five.map((_, i) => `sister-${i + 1}`), all = [...five, ...sisters]
+  const learned = Object.fromEntries(all.map((id) => [id, skillsOf(sheetOf(id).way).slice(2, 5)]))
+  const habits = Object.fromEntries(all.map((id) => [id, earnedHabits([...FIRST_SKILLS[sheetOf(id).way], ...learned[id]!])]))
+  const ten = { partners: Object.fromEntries(five.map((id, i) => [id, sisters[i]!])), learned, habits }, allies = ['arclight.outer.lieutenant-1', 'nacre.outer.lieutenant-1']
+  const queens = SLOTS.filter((s) => s.rank === 'queen')
+  return { id: 'fight.queens', pillar: 'fight', title: 'How often ten that play well beat each Queen', kind: 'bar', spec: { path: 'docs/foes.md', label: 'The Queens' },
+    x: { label: 'Queen', values: queens.map((q) => POWER_WORD[q.power]) }, y: { label: 'Fights won', unit: '%' },
+    series: [
+      { id: 'alone', label: 'Ten alone', values: queens.map((q) => round(rate(`boss.${q.id}`, BOTS.player, runs, ten).won * 100)) },
+      { id: 'allies', label: 'With two allies', values: queens.map((q) => round(rate(`boss.${q.id}`, BOTS.player, runs, { ...ten, allies }).won * 100)) },
+    ],
+    note: `${runs} seeded fights each, with what a five knows by the end of its first road, the sister five in the second row.` }
 }
 
 /** Growing: HP by the Crown's level, what each skill costs to learn, and how much a fight teaches against the road's rank. */

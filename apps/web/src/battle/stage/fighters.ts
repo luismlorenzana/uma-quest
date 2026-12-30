@@ -31,7 +31,8 @@ export const herRequest = (h: Pick<Heroine, 'id' | 'arm'>, colour?: string): Spr
 }
 export function foeRequest(f: Pick<Foe, 'id' | 'look' | 'power' | 'slot'>): SpriteRequest {
   const court = COURT[f.power ?? 'horde'], n = 1 + ([...f.id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 5)
-  const subject = f.slot ?? (LEADS.includes(f.look) ? `${court}.lieutenant-${n}` : `soldier-${n}.${court}`)
+  // The Dimmed have no power and no slot: they're drawn as themselves.
+  const subject = f.slot ?? (f.look === 'dimmed' ? `dimmed-${n}` : LEADS.includes(f.look) ? `${court}.lieutenant-${n}` : `soldier-${n}.${court}`)
   // The first one has her hands full already: a door in front of her, and a trough to pick up.
   return { game: 'quest', subject, actions: THEIRS, ...(f.look === 'bruiser' && { arms: { left: null, right: null } }) }
 }
