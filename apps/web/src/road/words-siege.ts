@@ -98,6 +98,9 @@ export const DEFENDED = {
   wonBack: 'The gate’s yours again, and so is the castle.',
   defend: 'Them, at the gate',
   holders: 'Whoever’s holding the gate',
+  /** The castle defended, as a siege (docs/siege.md). */
+  siegeHeld: { title: 'Held', text: 'They’ve gone home, and they won’t be back. The castle’s yours, and its walls know it.', go: 'Back to the town' },
+  siegeLost: { title: 'The gate’s gone, for now', letGo: 'Let the gate go, and win it back' },
 } as const
 
 export const CROWNING = {

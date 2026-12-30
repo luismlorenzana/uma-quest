@@ -10,6 +10,8 @@ import { CASTLE, SIEGE_WORDS } from './words-siege'
 
 export interface SiegeProps {
   siege: Siege
+  /** The castle defended, as a siege: its own words when it's held or lost. */
+  defence?: { held: { title: string; text: string; go: string }; letGo: string }
   name: (id: HeroineId) => string
   onSiege: (command: SiegeCommand) => void
   onStone: () => void
@@ -17,7 +19,7 @@ export interface SiegeProps {
   onHome: () => void
 }
 
-export function SiegeScreen({ siege, name, onSiege, onStone, onLetGo, onHome }: SiegeProps) {
+export function SiegeScreen({ siege, defence, name, onSiege, onStone, onLetGo, onHome }: SiegeProps) {
   const [picked, pick] = useState<PostId | null>(null)
   const [aim, aimAt] = useState<{ her: HeroineId; move: WallMove } | null>(null)
   const moveOf = (her: HeroineId): WallMove => MOVES[sheetOf(her, siege.sheets).way]
@@ -81,14 +83,14 @@ export function SiegeScreen({ siege, name, onSiege, onStone, onLetGo, onHome }: 
         {!siege.over && <button type="button" className="ue-button" data-main onClick={() => { pick(null); onSiege({ do: 'hold' }) }}>{SIEGE_WORDS.hold}</button>}
       </footer>
       {siege.over === 'held' && (
-        <Paper title={SIEGE_WORDS.held.title} text={SIEGE_WORDS.held.text}>
-          <button type="button" className="ue-button" data-main onClick={onStone}>{SIEGE_WORDS.held.go}</button>
+        <Paper title={(defence?.held ?? SIEGE_WORDS.held).title} text={(defence?.held ?? SIEGE_WORDS.held).text}>
+          <button type="button" className="ue-button" data-main onClick={onStone}>{(defence?.held ?? SIEGE_WORDS.held).go}</button>
         </Paper>
       )}
       {siege.over === 'lost' && (
         <Paper title={SIEGE_WORDS.lost.title} text={SIEGE_WORDS.lost.text(fallen(siege).includes('gate'))}>
           <button type="button" className="ue-button" data-main onClick={() => onSiege({ do: 'again' })}>{SIEGE_WORDS.lost.again}</button>
-          <button type="button" className="ue-button" onClick={onLetGo}>{SIEGE_WORDS.lost.letGo}</button>
+          <button type="button" className="ue-button" onClick={onLetGo}>{defence?.letGo ?? SIEGE_WORDS.lost.letGo}</button>
         </Paper>
       )}
     </section>

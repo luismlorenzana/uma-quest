@@ -260,7 +260,7 @@ siege.
 - **Four to six cracks a castle.** Any two make it comfortable, none is a proper challenge, and all of them is a farce.
 - **The dungeon's a crack too,** the one every road has: it comes up under the throne.
 
-**Defended.** The power comes back once, when the story says so and never while you're away. You fight on your own wall:
+**Defended.** The power comes back once, when the story says so and never while you're away. As built it's a siege at the castle's own posts, held from its garrison's stores ([the siege](https://github.com/luismlorenzana/uma-quest/blob/main/docs/siege.md#the-castle-defended)); as first written, you fought on your own wall:
 
 - Hold the gate for five to seven rounds, against waves of up to eight.
 - Everyone you invited on that road can stand on the wall. Each guest does one thing a round.

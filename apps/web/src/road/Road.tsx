@@ -148,6 +148,11 @@ export default function Road() {
   }
   const tell = (command: TripCommand) => { const order: RpgCommand = { type: 'rpg/trip', road: trip.id, command }, reply = send(order); if (!reply.ok) setLine(reply.reason) }
   const name = (id: HeroineId) => person(id)?.short ?? person(id)?.name ?? nameOfStandIn(id)
+  // The castle defended, as a siege at its own posts (docs/siege.md).
+  if (trip.beat === 'crowned' && trip.attack?.now === 'coming' && trip.guard) {
+    return <SiegeScreen siege={trip.guard} name={name} defence={{ held: DEFENDED.siegeHeld, letGo: DEFENDED.siegeLost.letGo }} onSiege={(command) => tell({ do: 'guarding', command })}
+      onStone={() => { tell({ do: 'held-it' }); setLine(DEFENDED.held) }} onLetGo={() => tell({ do: 'let-the-gate-go' })} onHome={() => go('home')} />
+  }
   if (trip.beat === 'siege' && trip.siege) {
     return <SiegeScreen siege={trip.siege} name={name} onSiege={(command) => tell({ do: 'siege', command })} onStone={() => tell({ do: 'to-the-throne' })} onLetGo={() => tell({ do: 'let-go' })} onHome={() => go('home')} />
   }
@@ -438,7 +443,8 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
       )}
       {shown?.on === 'attack' && attack?.now === 'coming' && (
         <Paper title={DEFENDED.title} text={attack.losses.defend ? DEFENDED.again : told('road/castle/defended', trip.road.seed, DEFENDED.text)}>
-          <button type="button" className="ue-button" data-main onClick={() => { show(null); fight('defend', 'face') }}>{DEFENDED.wall}</button>
+          <Ledger kept={kept} />
+          <button type="button" className="ue-button" data-main onClick={() => { show(null); tell({ do: 'guard' }) }}>{DEFENDED.wall}</button>
           {!!attack.losses.defend && <>
             <p className="qr-note">{DEFENDED.letGoNote}</p>
             <button type="button" className="ue-button" onClick={() => { tell({ do: 'let-the-gate-go' }) }}>{DEFENDED.letGo}</button>
