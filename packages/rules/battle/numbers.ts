@@ -78,8 +78,10 @@ export const SECOND_TURN = 0.45
 export const GUARD_SP = 0.08
 /** Ten side by side: what the second row gets back each round, of her HP and her SP. */
 export const BENCH = { hp: 0.06, sp: 0.1 } as const
-/** How the story's told: what it does to a foe's blows. `how-she-tells-it` gives a boss her second trick as well. */
-export const TELLINGS = { kindly: 0.67, 'as-it-happened': 1, 'how-she-tells-it': 1 } as const
+/** How the story's told: what it does to a foe's blows. `how-she-tells-it` also has a boss show her second trick sooner (`TELLING_CHANGE`). */
+export const TELLINGS = { kindly: 0.67, 'as-it-happened': 1, 'how-she-tells-it': 1.05 } as const
+/** How she tells it: a boss changes her question at this much of her health, not half (docs/rpg/definition.md). */
+export const TELLING_CHANGE = 0.75
 export type Telling = keyof typeof TELLINGS
 /** What a fight takes from each bar. Paid once for each encounter; trying again is free. */
 export const VOW_COST = { fight: 1, hard: 2, boss: 4 } as const

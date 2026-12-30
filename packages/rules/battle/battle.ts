@@ -11,7 +11,7 @@ import { chases, collects, hooks, locks, masks, turnsOver } from './hooks'
 import { sheetOf, type Way } from './kinds'
 import { hooksTaught } from './lessons'
 import { actorOf, refusal } from './moves'
-import { BENCH, BOND, CROWN, FOCUS, GUARD_SP, HIT, ORDER_DICE, RING, SECOND_TURN, statsOf, TROUBLE, VOW_COST } from './numbers'
+import { BENCH, BOND, CROWN, FOCUS, GUARD_SP, HIT, ORDER_DICE, RING, SECOND_TURN, statsOf, TELLING_CHANGE, TROUBLE, VOW_COST } from './numbers'
 import { foeIn, heroineIn, roll, say, share, spread, teaches, up } from './run'
 import { FIRST_SKILLS, SKILLS, type SkillId } from './skills'
 import { CHARMS, CHARMS_WORN } from './smith'
@@ -158,7 +158,8 @@ function intends(s: Fight): void {
   if (s.foes.some((f) => f.leader)) chases(s, (f) => pick(s, f))
   for (const f of s.foes) {
     // Half of her's gone, so she tries something else.
-    if (f.boss?.phase === 1 && up(f) && f.hp < f.maxHp / 2) { f.boss.phase = 2; say(s, { kind: 'changes', id: f.id }) }
+    // Her question changes at half her health, or at three-quarters on the hardest telling (docs/rpg/definition.md, "Losing, and how hard it is").
+    if (f.boss?.phase === 1 && up(f) && f.hp < f.maxHp * (s.order.telling === 'how-she-tells-it' ? TELLING_CHANGE : 0.5)) { f.boss.phase = 2; say(s, { kind: 'changes', id: f.id }) }
     const plan = f.planned
     f.planned = null
     f.intent = !minds(f) ? null : plan && !f.raised && !('target' in plan && !up(heroineIn(s, plan.target)!)) ? plan : think(s, f)

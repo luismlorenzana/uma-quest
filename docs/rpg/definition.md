@@ -615,10 +615,12 @@ In Act III, sister fives fight a Herald together. Each Heroine has a **partner**
   at the last fire. You lose nothing.
 - **Three ways to tell it,** changed at any campfire: **Kindly** (foes do a third less), **As It Happened**, and **How She
   Tells It** (bosses have a second trick). They change numbers and tricks, never the story or the rewards.
-- **How She Tells It, exactly** (to build in [#173](https://github.com/luismlorenzana/uma-quest/issues/173)): every boss starts with her
-  half-health question already asked, from the first round, and at half health she raises her big move every third round as well (a
-  round's warning, then everybody; a Break stops it, and the gate's crack takes it away). A boss who already raises it at half health
-  raises it every second round instead. A careful player still wins each boss at least half the time.
+- **How She Tells It, exactly** (built with [#173](https://github.com/luismlorenzana/uma-quest/issues/173)): every boss shows her second
+  trick sooner, changing her question at **three-quarters** of her health rather than half, and every foe hits **a twentieth harder**.
+  Over 120 fights a boss, the bots' careful player wins each of the sixteen road bosses between 53% and 77% of the time (against 69% to
+  79% as it happened), and one button never does (`packages/rules/battle/tellings.test.ts`). The story and the rewards are the same.
+  Starting every boss on her second question, as first written, made several easier (an early big move hands a careful five a Break)
+  and one nearly unbeatable, so it changes sooner instead.
 - **No gates by level.** Foes on a road are sized for a party that walked there. If you're stuck, the answer is a sash, a
   crack or a charm, and the narrator will drop a hint after the second loss.
 
