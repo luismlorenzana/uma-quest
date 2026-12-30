@@ -52,6 +52,37 @@ shape (three screens, a town of eight, a dungeon of three floors and a castle), 
   castle, each in its kingdom's colours: pines and grey stone in the north, sand and red roofs in the south, blue roofs on the coast.
   A phone that can't draw them plays the same fight on the flat stage.
 
+## Each five's own road
+
+> To build in [#171](https://github.com/luismlorenzana/uma-quest/issues/171), from the review ([the four pillars](pillars.md)).
+
+A road is one five's trip to one castle (`games/quest/battle.md`), and a kingdom sends eight fives: a sister pair in each of four waves
+(`games/quest/index.md`). So each five's road is dealt from its kingdom's by two things about the five, and no two of the forty are
+the same.
+
+| Dealt by | What it changes |
+|---|---|
+| **Its side of the pair:** the first of the pair (odd fives) or the second (even) | Which power talks and which plays cards. The first's talker is the kingdom's outer power and its card game the inner's, as above; the second's talker is the inner power and its card game the outer's. The second floor's junior clerk has the card game's power's hook, small |
+| **Its wave,** 1 to 4 (fives 1–10, 11–20, 21–30, 31–40) | The town: who goes for whom is turned one more step each wave, so the odds differ, and the three cracks move round their holders one step each wave, so a different person holds the gate, the yard and the throne |
+| **Both** | Its castle, its own seat in the kingdom ([the realm](realm.md#the-crowns-table)), and so its siege's power ([the power at the walls](siege.md#the-power-at-the-walls)) |
+
+**Each power as a talker.** The outer powers' are in the kingdoms' table above. The inner powers', for the second of a pair:
+
+| Power | Goes for | Can't stand |
+|---|---|---|
+| **The Brass Covenant** | Earnest | Sly |
+| **The Gilded Tails** | Bold | Deadpan |
+| **The Velvet Houses** | Sweet | Proud |
+| **The Rime Court** | Proud | Bold |
+| **The Thorn Court** | Deadpan | Earnest |
+
+| | The rule |
+|---|---|
+| **The same lessons** | Every road still teaches in the same order, and the toll gate is the same first lesson on all forty |
+| **How hard** | Every one of the forty is won by the bots' careful player, its bosses within [the ten powers](foes.md)' bands |
+| **The save** | A trip keeps its deal from when it set out. A trip from before the deal is the first of its pair in wave 1, which is the road as it was |
+| **Words** | The pack's, as now: a talker's lines are her power's, whoever's side she's on |
+
 ## Setting out
 
 | | The rule |
@@ -190,7 +221,7 @@ whoever was in the fight pays: the porter's bout costs only the one who stepped 
 | **The words** | `apps/web/src/road/words-*.ts`: the game's own stand-ins, by Way, until the story writes them |
 
 **Not built yet:** foes waving you through when you come back far stronger (one level for everybody makes it moot for now), the
-five's walking bubbles, and more than one road a five.
+five's walking bubbles, more than one road a five, and [each five's own road](#each-fives-own-road) ([#171](https://github.com/luismlorenzana/uma-quest/issues/171)).
 
 ## Settled while building the road
 

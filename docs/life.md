@@ -59,3 +59,42 @@ library without the matching splash. Signed packs need reviewed bindings and ver
 
 Sources are `pages/duality.md`, `pages/bonds.md` and `games/quest/hub.md` in uma-canon, plus
 `docs/life/definition.md` and `packages/stand-in-story/docs/pieces.md` in uma-platform.
+
+## Vow, on Quest's own pace
+
+> To build in [#174](https://github.com/luismlorenzana/uma-quest/issues/174), once uma-platform's
+> [#460](https://github.com/luismlorenzana/uma-platform/issues/460) lets a game pass its own bond tuning. From the review
+> ([the four pillars](pillars.md)).
+
+Her Vow is the oath she renews with you (`games/quest/power.md`): the road draws it down, a talk, a feast or a tourney restores a
+little, and her Ember night fills it. Today it fills from the table all three games share, so a meal or an outing fills it as much as
+anywhere. Quest's own numbers, passed through its Life setup:
+
+| Together | Shared | **Quest** |
+|---|---|---|
+| **A talk** | 10 | **5** |
+| **Her hand** | 15 | **5** |
+| **A meal** | 20 | **10** |
+| **An outing** | 25 | **10** |
+| **An introduction** | 10 | **5** |
+| **A call on the way** | 10 | **5** |
+| **When it lands** | 5 more | **5 more** |
+| **Supper, the feast** | 25 | **10** |
+| **An evening out** | 25 | **10** |
+| **A festival** | 25 | **15** |
+| **Her birthday** | 25 | **15** |
+| **"Not tonight"** | 10 | **5** |
+| **A night together** | Full | **Full** |
+| **The rest day's tourney** | Nothing | **10** to whoever rode it with you, won; **5** if she didn't place |
+
+**The tourney.** On the sixth day the short tourney asks first who rides it with you: one of the women Life offers today. Its five
+marks, low to high, are her ride. Won or not, she's had a day out with you, and it restores a little: 10 won, 5 not. It still spends no
+time, gives no tier and starts no battle. Once a rest day.
+
+**Why these numbers.** A road costs each of the five about 21 to 25 Vow (the definition's "Bonds in battle"), so one night together
+lasts about one road, and a week of talks and suppers comes close. What limits a five is going home to see her, never patience.
+
+| | The rule |
+|---|---|
+| **Older saves** | Keep their bars. Only what comes next fills by the new numbers |
+| **Never** | The bar named in a scene, or a night as a price: the same lines as every game (`pages/bonds.md`) |
