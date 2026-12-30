@@ -20,8 +20,9 @@ const GROUPS: Readonly<Record<TripFight, { look: Foe['look']; power: Power; asle
   nap: { look: 'sergeant', power: 'horde', asleep: true, watchful: false },
   wade: { look: 'sergeant', power: 'horde', asleep: false, watchful: true },
   eel: { look: 'brewer', power: 'horde', asleep: false, watchful: false },
-  bridge: { look: 'toll', power: 'horde', asleep: false, watchful: true },
-  lieutenant: { look: 'horde-lieutenant', power: 'horde', asleep: false, watchful: true },
+  // A boss waits to be faced, as the dungeon's does.
+  bridge: { look: 'toll', power: 'horde', asleep: false, watchful: false },
+  lieutenant: { look: 'horde-lieutenant', power: 'horde', asleep: false, watchful: false },
 }
 /** Who leads each power's line-up, as she's drawn. */
 const LEADS: Readonly<Record<Power, Foe['look']>> = {
