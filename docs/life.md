@@ -32,7 +32,8 @@ share the list with those walking beside you.
 
 ## The sixth day and the fairs
 
-A rest day offers a short tourney of five marks. It spends no time, gives no bond and doesn't start a battle.
+A rest day offers a short tourney. You ride it with one of the women Life offers today: it's an outing with her, one of the day's
+visits, and its five marks are the ride. It gives no tier and doesn't start a battle ([Vow's own pace](#vow-on-quests-own-pace)).
 A festival replaces ordinary visits when you choose to attend. Pick company, make up to four stops, then answer
 at dusk together. Life keeps the stalls, the party and the dusk in the save. A major festival can play her own scene.
 
@@ -67,9 +68,8 @@ Sources are `pages/duality.md`, `pages/bonds.md` and `games/quest/hub.md` in uma
 
 ## Vow, on Quest's own pace
 
-> To build in [#174](https://github.com/luismlorenzana/uma-quest/issues/174), once uma-platform's
-> [#460](https://github.com/luismlorenzana/uma-platform/issues/460) lets a game pass its own bond tuning. From the review
-> ([the four pillars](pillars.md)).
+> Built with [#174](https://github.com/luismlorenzana/uma-quest/issues/174), on uma-life 5.5.0's `tuneLife` (uma-platform's
+> [#460](https://github.com/luismlorenzana/uma-platform/issues/460)). From the review ([the four pillars](pillars.md)).
 
 Her Vow is the oath she renews with you (`games/quest/power.md`): the road draws it down, a talk, a feast or a tourney restores a
 little, and her Ember night fills it. Today it fills from the table all three games share, so a meal or an outing fills it as much as
@@ -90,16 +90,18 @@ anywhere. Quest's own numbers, passed through its Life setup:
 | **Her birthday** | 25 | **15** |
 | **"Not tonight"** | 10 | **5** |
 | **A night together** | Full | **Full** |
-| **The rest day's tourney** | Nothing | **10** to whoever rode it with you, won; **5** if she didn't place |
+| **The rest day's tourney** | Nothing | **10**, and 5 more when it lands: it's an outing with whoever rode it with you |
 
-**The tourney.** On the sixth day the short tourney asks first who rides it with you: one of the women Life offers today. Its five
-marks, low to high, are her ride. Won or not, she's had a day out with you, and it restores a little: 10 won, 5 not. It still spends no
-time, gives no tier and starts no battle. Once a rest day.
+**The tourney.** On the sixth day the short tourney asks first who rides it with you: one of the women Life offers today. Riding it is
+an outing with her, one of the day's visits, so it restores what an outing does. Its five marks, low to high, are her ride, and won or
+not she's had a day out with you: she never keeps score. It gives no tier and starts no battle. Once a rest day.
 
 **Why these numbers.** A road costs each of the five about 21 to 25 Vow (the definition's "Bonds in battle"), so one night together
 lasts about one road, and a week of talks and suppers comes close. What limits a five is going home to see her, never patience.
 
 | | The rule |
 |---|---|
-| **Older saves** | Keep their bars. Only what comes next fills by the new numbers |
+| **Older saves** | Keep their bars. Only what comes next fills by the new numbers, and nothing new goes in a save |
+| **Where** | `apps/web/src/world/vow.ts` passes `QUEST_BAR` to Life's `tuneLife('quest', …)` as the game starts (`settings.ts` imports it first); the tourney is `Week.tsx`'s, sending Life's own `life/visit` as an outing |
+| **Why the tourney is an outing** | Life's bar fills only from time together, and a ride with her is exactly that: no new kind of refill for Life to learn, and the canon's "a tourney restores a little" (`games/quest/power.md`) holds |
 | **Never** | The bar named in a scene, or a night as a price: the same lines as every game (`pages/bonds.md`) |
