@@ -1,7 +1,7 @@
 // Who's standing on the road, drawn: the five and the townsfolk from Stand-in Art's sprite sets, the foes as the fight draws them,
 // and the things you can touch as a plain card with a picture on it. A published set comes through the same door.
 import { cardFigure, setFigure, type PlaceFigure } from '@luismlorenzana/uma-stage/place'
-import { foeRequest } from '../battle/stage/fighters'
+import { drawn, foeRequest } from '../battle/stage/fighters'
 import type { Thing, Who } from './cast'
 
 const COLOURS: Readonly<Record<Thing, readonly [string, string]>> = {
@@ -22,15 +22,11 @@ function picture(thing: Thing): HTMLCanvasElement {
   else g.fillRect(14, 26, 36, 10)
   return c
 }
-type Sprites = typeof import('@luismlorenzana/uma-stand-in-art/sprites')
-let sprites: Promise<Sprites> | null = null
-const load = () => (sprites ??= import('@luismlorenzana/uma-stand-in-art/sprites'))
 
 /** Somebody on the road, by who she is. `colour` is a Heroine's own, from the pack. */
 export async function figureOf(who: Who | { kind: 'heroine'; id: string; colour?: string | undefined }): Promise<PlaceFigure> {
   if (who.kind === 'thing') return cardFigure(picture(who.thing))
-  const { loadStandInSet } = await load()
-  if (who.kind === 'heroine') return setFigure(loadStandInSet('cast', { game: 'quest', subject: who.id, actions: 'townsfolk', ...(who.colour && { theme: { main: who.colour.replace('#', '') } }) }))
-  if (who.kind === 'person') return setFigure(loadStandInSet('cast', { game: 'quest', subject: `townsfolk-${who.person}`, actions: 'townsfolk', people: 'uma' }))
-  return setFigure(loadStandInSet('foe', { ...foeRequest({ id: who.fight, look: who.look, power: who.power, slot: null }), actions: 'townsfolk' }))
+  if (who.kind === 'heroine') return setFigure(await drawn('cast', { game: 'quest', subject: who.id, actions: 'townsfolk', ...(who.colour && { theme: { main: who.colour.replace('#', '') } }) }))
+  if (who.kind === 'person') return setFigure(await drawn('cast', { game: 'quest', subject: `townsfolk-${who.person}`, actions: 'townsfolk', people: 'uma' }))
+  return setFigure(await drawn('foe', { ...foeRequest({ id: who.fight, look: who.look, power: who.power, slot: null }), actions: 'townsfolk' }))
 }

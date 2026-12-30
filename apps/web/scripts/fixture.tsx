@@ -31,8 +31,13 @@ export default function Fixture() {
     const begun = session.begin({ name: 'Check' })
     if (!begun.ok) throw new Error(begun.reason)
     const members = (await library.find('party/' + person(id)!.party, 'party'))!.data.members
+    // The wedding still starts with a pre-binding save. The offline week uses
+    // the full synthetic pack. Signed packs must supply their own reviewed cards.
+    const offline = library.layers.every(layer => layer.source === 'stand-in')
+    const cards = offline && !path.includes('wedding') ? (await import('../src/opening')).evenings : undefined
+    const dates = cards?.map(card => ({ ...card, anyDay: true as const })) ?? [{ n: 1, kind: 'quiet' as const }]
     for (const her of members) {
-      act({ type: 'life/know', heroine: her, entry: { party: person(id)!.party, dates: [{ n: 1, kind: 'quiet' }] } })
+      act({ type: 'life/know', heroine: her, entry: { party: person(id)!.party, dates } })
       await story('met', her)
     }
     const court = async (her: string) => {

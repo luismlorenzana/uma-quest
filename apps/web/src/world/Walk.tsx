@@ -7,6 +7,7 @@ import { MAPS, plainName, type LifeState } from '@luismlorenzana/uma-life'
 import type { DayPlaceProps } from '@luismlorenzana/uma-life/react'
 import { cardFigure, drawnKit, PlaceView, type PlaceDesign, type PlaceDoor } from '@luismlorenzana/uma-stage/place'
 import { fivesReady } from '../road/fives'
+import { streetPortrait } from './portrait'
 import { HOME_DOOR, ROAD_IN } from '../road/places'
 import { stops } from './places'
 import './world.css'
@@ -29,7 +30,7 @@ export default function Walk(props: DayPlaceProps) {
 }
 
 function Street({ area, people, busy, onVisit }: DayPlaceProps) {
-  const { state, place, person, settings, art, go } = useGame()
+  const { state, place, person, settings, art, files, go } = useGame()
   const day = state<LifeState>('life')!
   const designs = stops.find(group => group[0]?.id === area)!
   const [entry, enter] = useState<{ place: string; door?: string }>({ place: area })
@@ -42,10 +43,7 @@ function Street({ area, people, busy, onVisit }: DayPlaceProps) {
   })), [people, area, person])
   const figures = async (id: string) => {
     if (id === 'player') return cardFigure(null)
-    const face = new Image()
-    face.src = art.resolve({ kind: 'portrait', subject: id }).url
-    await face.decode()
-    return cardFigure(face)
+    return cardFigure(await streetPortrait({ art, files }, day, id))
   }
   return <>
     <PlaceView place={here} title={name(here.id)} walker="player" people={company} kits={kits} figures={figures}

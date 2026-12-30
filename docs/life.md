@@ -42,5 +42,13 @@ Call at the house or her local inn. Supper seats four. A date takes the evening.
 her invitation gives both answers. The little game never settles her answer. Stop at the door and pick up her morning
 on the next day. A festival takes precedence when it has been accepted. Another plan stays possible tomorrow.
 
+The relationship pane groups eligible cards by their reviewed `dateLook`. Each card keeps its own activity kind,
+number, availability and answer keys. Two cards can share a picture. An older save can recover a choice only from
+the matching reviewed card. If that binding is missing or ambiguous, use her seasonal portrait. The shared Life
+pane owns the preview and the confirmed choice. Quest keeps the numbered scene paths through the next morning.
+
+The offline pack uses invented cards with the two outings in reverse order. Check the pair by explicit look and
+selector in both directions. Signed packs need reviewed bindings and verified base and splash pairs before activation.
+
 Sources are `pages/duality.md`, `pages/bonds.md` and `games/quest/hub.md` in uma-canon, plus
 `docs/life/definition.md` and `packages/stand-in-story/docs/pieces.md` in uma-platform.

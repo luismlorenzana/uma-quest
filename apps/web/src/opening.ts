@@ -1,10 +1,22 @@
 // docs/story.md. The offline fixture uses the engine's invented material only. A signed-in pack supplies its own scenes.
 import { buildPack, memoryFiles, type Piece, type Scene } from '@luismlorenzana/uma-engine'
 import { samplePieces } from '@luismlorenzana/uma-engine/sample'
-import { CALENDAR_PIECE, DATE_KINDS, MAPS, calendarOf } from '@luismlorenzana/uma-life'
+import { CALENDAR_PIECE, MAPS, calendarOf, type DateKind } from '@luismlorenzana/uma-life'
 import { GAME } from './settings'
 
 export const FIRST = 'story/first-day/scene'
+
+// Invented offline cards only. The two outings deliberately run backwards.
+// A signed pack brings its own bindings and scene numbers.
+export const evenings = [
+  { n: 1, kind: 'table', dateLook: 'pajama' },
+  { n: 2, kind: 'walk', dateLook: 'swimsuit' },
+  { n: 3, kind: 'contest', dateLook: 'work' },
+  { n: 4, kind: 'dance', dateLook: 'night-out' },
+  { n: 5, kind: 'quiet', dateLook: 'day-out' },
+  { n: 6, kind: 'hands', dateLook: 'work' },
+  { n: 7, kind: 'night-out', dateLook: 'day-out' },
+] as const satisfies readonly { n: number; kind: DateKind; dateLook: 'pajama' | 'swimsuit' | 'work' | 'day-out' | 'night-out' }[]
 
 export function openingPieces(): Piece[] {
   const sample = samplePieces(GAME)
@@ -54,10 +66,10 @@ export function openingPieces(): Piece[] {
       beat('ending', [{ earn: 'ending' }], 'Her ending')
       for (const n of [1, 2, 3]) beat('after/' + n, [steps[1]!], 'Together ' + n)
       const house = MAPS.quest.areas[(number - 1) % MAPS.quest.areas.length]!.spots.find(s => s.table)?.id ?? 'here'
-      for (const [i, kind] of DATE_KINDS.entries()) {
-        const at = `date/${i + 1}`
+      for (const { n, ...activity } of evenings) {
+        const at = `date/${n}`
         pieces.push({ id: `heroine/${id}/${at}`, kind: 'date', source: 'stand-in', heroine: id,
-          data: { title: 'Evening ' + (i + 1), place: house, anyDay: true, kind } })
+          data: { title: 'Evening ' + n, place: house, anyDay: true, ...activity } })
         beat(at + '/together')
         beat(at + '/invite', [steps[1]!, { choice: 'answer', options: [{ id: 'stay', label: 'Stay' }, { id: 'not-tonight', label: 'Not tonight' }] }])
         beat(at + '/night', [{ door: true }])

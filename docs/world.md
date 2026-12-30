@@ -14,6 +14,8 @@ The calendar and the battle road have separate clocks.
 The first stop has a public square between the seat and the lodging, with stalls on the way down to the water.
 Look across the water from the landing. Every other stop has its own trade, landmark and room to come indoors.
 The day's people take the spots Life gives them. Tap a mark to walk up and open the same visit as the day's page.
+Each street marker asks Life what that person wears today. The engine resolves her portrait and reads signed
+files through its cache. A missing picture leaves a plain marker and the visit stays open.
 A phone without 3D lists the same doors and visits.
 
 ## Reading the map
