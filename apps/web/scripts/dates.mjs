@@ -84,11 +84,19 @@ export async function dateVisits(phone, page) {
         await page.until(card + ' .ul-main', '[data-test-error]')
         if (entry === 'visit' && !await page.has('.qw-first-visit header button')) throw new Error('First visit bypassed')
         await reach(page, card + ' .ul-looks button:nth-child(' + group + ')')
-        const kinds = card + ' .ul-kinds:not(.ul-looks) button'
-        if (group === 3 || group === 4) {
+        const looks = card + ' .ul-looks button'
+        const kinds = card + ' .ul-activities button'
+        if (await page.eval(`document.querySelectorAll('${looks}').length`) !== 5 ||
+            !await page.has(looks + ':nth-child(' + group + ')[aria-pressed=true]')) throw new Error('Wrong group selection')
+        const shared = group === 3 || group === 4
+        if (await page.eval(`document.querySelectorAll('${kinds}').length`) !== (shared ? 2 : 0))
+          throw new Error('Unexpected activity count at group ' + group)
+        if (shared) {
           const activity = await page.eval(`[...document.querySelectorAll('${kinds}')].findIndex(b => b.textContent.endsWith(' ' + ${n}))`)
           if (activity < 0) throw new Error('Missing shared-look activity ' + n)
           await reach(page, kinds + ':nth-child(' + (activity + 1) + ')')
+          if (!await page.has(kinds + ':nth-child(' + (activity + 1) + ')[aria-pressed=true]'))
+            throw new Error('Activity not selected at group ' + group)
         }
         await page.until(card + ' .date-splash')
         await pause(220)
@@ -126,13 +134,14 @@ export async function dateVisits(phone, page) {
         await pause(750)
         await read(page, '.ul-day', '.ul-fair')
         if (await page.eval(`window.questDawn(${n})`) !== stay) throw new Error('Wrong next morning at group ' + group)
-        console.log('Date visit', size, entry, group, n, 'preview, confirmation, scene, reload and invitation')
+        console.log('Date visit', size, entry, group, n, stay ? 'accepted' : 'declined')
       }
     }
     // A resolver remembers its first answer for each slot. Start a fresh library without splash coverage.
     await page.eval("sessionStorage.setItem('questMissing', '1')")
     await openVisit(page, '/fixture/date-restricted')
-    if (!await page.has('.qw-date .ul-looks button:nth-child(3):disabled')) throw new Error('Blocked group offered')
+    if (await page.eval("document.querySelectorAll('.qw-date .ul-looks button').length") !== 5 ||
+        !await page.has('.qw-date .ul-looks button:nth-child(3):disabled')) throw new Error('Blocked group missing or offered')
     await reach(page, '.qw-date .ul-looks button:nth-child(4)')
     if (await page.has('.qw-date .ul-kinds:not(.ul-looks) button')) throw new Error('Blocked activity offered')
     await reach(page, '.qw-date .ul-looks button:last-child')

@@ -42,7 +42,9 @@ Call at the house or her local inn. Supper seats four. A date takes the evening.
 her invitation gives both answers. The little game never settles her answer. Stop at the door and pick up her morning
 on the next day. A festival takes precedence when it has been accepted. Another plan stays possible tomorrow.
 
-The relationship pane groups eligible cards by their reviewed `dateLook`. Each card keeps its own activity kind,
+The relationship pane always shows five groups when choosing a date. A group with no eligible card stays disabled.
+Selecting a group previews its reviewed `dateLook`. When several cards share a group, select one activity under
+the preview before confirming. Each card keeps its own activity kind,
 number, availability and answer keys. Two cards can share a picture. An older save can recover a choice only from
 the matching reviewed card. If that binding is missing or ambiguous, use her seasonal portrait. The shared Life
 pane owns the preview and the confirmed choice. Quest keeps the numbered scene paths through the next morning.
