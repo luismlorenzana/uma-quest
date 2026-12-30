@@ -22,9 +22,11 @@ rules decide what happens. This decides how it looks, how long it takes and what
 |---|---|
 | **an event** | `follow.ts` in the rules, then a case in `director.ts`. The compiler lists what's missing |
 | **a big move** | A `Raised` in `director.ts`, and what it looks like in `FightStage`: `raises`, `holds`, `lands`, and `lets` for when it's stopped |
-| **a place** | A function that builds a `FightSet`, given to `FightStage` as `place` |
+| **a place** | A function that builds a `FightSet`, given to `FightStage` as `place`. A road's places are `stage/sets.ts`'s `setFor` |
 | **a line** | `words.ts`, under its moment. In the pack it's the story lane's |
 
 **Look at any fight:** `pnpm --filter web dev`, start a game, then `/rpg/fight/<encounter>?dev=1`, such as `first.corvenna`, `road.five`,
 `yard.eight` or `boss.bridge` (`packages/rules/battle/encounters.ts` has them all). In development `questFight` in the console is the
-director, and `questFight.stage.speed = 6` hurries it. Without `?dev=1` the address goes home, so no player lands there.
+director, and `questFight.stage.speed = 6` hurries it. Add `&place=dungeon&kingdom=sunreach` (or `road`, `town`, `castle`, and any
+kingdom) to see it in front of that place's backdrop, from `stage/sets.ts`. Without `?dev=1` the address goes home, so no player lands
+there.

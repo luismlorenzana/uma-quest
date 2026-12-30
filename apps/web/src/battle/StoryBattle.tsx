@@ -3,12 +3,14 @@
 // start, so the scene only ever hears of the win, and hears it once however fast the button's tapped.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useGame, type StoryBattleProps } from '@luismlorenzana/uma-engine/react'
-import { encounterFor, fightOf, reportOf, STAND_INS, type RpgCommand, type RpgState, type Sheet } from '@quest/rules/battle'
+import { encounterFor, fightOf, isCellarFight, kingdomOfTrip, reportOf, ROADS, STAND_INS, tripFightOf, type RpgCommand, type RpgState, type Sheet } from '@quest/rules/battle'
+import { setFor } from './stage/sets'
+import type { FightSet } from './stage/street'
 import Fight from './Fight'
 import { NOTHING_WRITTEN, readLines, type Written } from './lines'
 
 /** A fight, by the word that opened it, and whoever's in it. */
-export function Fought({ word, encounter, party, onDone, onLater }: { word: string; encounter?: string; party: readonly string[]; onDone: StoryBattleProps['onDone']; onLater?: () => void }) {
+export function Fought({ word, encounter, party, onDone, onLater, where }: { word: string; encounter?: string; party: readonly string[]; onDone: StoryBattleProps['onDone']; onLater?: () => void; where?: (() => FightSet) | undefined }) {
   const { library, person, send, state, settings, buzz, art, files } = useGame(), rpg = state<RpgState>('rpg'), running = rpg?.fight?.word === word ? rpg.fight : null
   const [written, setWritten] = useState<Written | null>(null), [sorry, setSorry] = useState(false), told = useRef(false), begun = useRef(false)
   const tell = useCallback((command: RpgCommand) => send(command), [send])
@@ -34,8 +36,11 @@ export function Fought({ word, encounter, party, onDone, onLater }: { word: stri
 
   if (sorry) return <div className="ue-center"><p>There’s nobody to fight here after all.</p><button type="button" className="ue-button" data-main onClick={() => { onDone({ encounter: word, won: true, fought: [...party], barSpent: {}, moments: [] }) }}>Go on</button></div>
   if (!running || !written) return <div className="ue-wait" role="status" aria-label="Nearly there"><i /></div>
+  // A fight on a road is fought where it is, in its kingdom's colours (QR28). Anything else is on her street.
+  const road = tripFightOf(running.word), trip = road && rpg?.trips?.[road.id], kingdom = trip && kingdomOfTrip(trip)
+  const place = where ?? (kingdom && setFor(road.fight === 'bout' ? 'town' : isCellarFight(road.fight) ? 'dungeon' : 'road', kingdom, ROADS[kingdom].trick))
   return (
-    <Fight key={`${running.word}:${running.losses}:${running.order.seed}`} running={running} written={written} person={person} pictures={{ art, files }} taught={rpg!.taught} quick={rpg!.quick} still={settings.still}
+    <Fight key={`${running.word}:${running.losses}:${running.order.seed}`} running={running} written={written} person={person} pictures={{ art, files }} taught={rpg!.taught} quick={rpg!.quick} still={settings.still} place={place || undefined}
       onMove={(move) => { tell({ type: 'rpg/move', move }) }} onFelt={(what) => { buzz(what === 'break' ? 'earned' : 'tap') }} onTaught={(what) => { tell({ type: 'rpg/taught', what: [what] }) }} onQuick={(on) => { tell({ type: 'rpg/quick', on }) }}
       onAgain={() => { tell({ type: 'rpg/again' }) }} onLater={onLater}
       onDone={() => { const report = reportOf(running); if (!report || told.current) return; told.current = true; tell({ type: 'rpg/done' }); onDone(report) }} />
