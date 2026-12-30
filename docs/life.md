@@ -47,13 +47,16 @@ number, availability and answer keys. Two cards can share a picture. An older sa
 the matching reviewed card. If that binding is missing or ambiguous, use her seasonal portrait. The shared Life
 pane owns the preview and the confirmed choice. Quest keeps the numbered scene paths through the next morning.
 
-The Date tab on her page uses the same Life picker as the evening. The early visit can begin in the second part
+Opening the first eligible afternoon visit offers the same Life picker as the Date tab and the evening.
+An ordinary visit remains a separate choice. Opening the panel or leaving it spends nothing. If confirmation
+fails, keep the player in the panel with the refusal and let them choose again. The early visit can begin in the second part
 of the day before any visit is spent. Life checks tonight's promises, her invitation and the activity's conditions
 again when the player confirms. Only a successful choice returns to the day screen to play the numbered date.
 This keeps the normal invitation, both answers and the next morning on the same path after a reload.
 
 The offline pack uses invented cards with the two outings in reverse order. Run `pnpm --filter web play --dates`
-to check every group at both phone widths. It compares the preview, the numbered activity and the restored picture,
+to check all three entries at two landscape widths and one portrait size. It rejects a stale selection and checks the ordinary visit exit.
+It compares the preview, participant, numbered activity and restored picture,
 then plays each answer through the next morning. It also closes one activity and a whole group, and opens a fresh
 library without the matching splash. Signed packs need reviewed bindings and verified base and splash pairs before activation.
 

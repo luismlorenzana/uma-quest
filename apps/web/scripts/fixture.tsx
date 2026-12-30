@@ -76,7 +76,8 @@ export default function Fixture() {
       if (path.includes('late')) {
         act({ type: 'life/turn' })
         go('home')
-      } else go('life/her/' + id)
+      } else if (path.includes('first-visit')) go('life/visit/' + id)
+      else go('life/her/' + id)
       return
     }
     if (path.includes('wedding')) {
