@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest'
 import {
-  actorOf, advise, boutOrder, canStandInTown, comesOff, CRACKS, leadKind, MANNERS, oddsOf, PEOPLE, PERSON_IDS, prepare, priceOf, ROUND, SASHES, sheetOf, STAND_INS, startRoad, startTown, step, talks, townDeed,
-  townRefusal, townStep, TOWN, volunteers, WAYS, type HeroineId, type Town, type TownCommand, type Way,
+  actorOf, advise, boutOrder, comesOff, CRACKS, leadKind, MANNERS, oddsOf, PEOPLE, PERSON_IDS, prepare, priceOf, ROUND, SASHES, sheetOf, STAND_INS, startTown, step, talks, townDeed,
+  townRefusal, townStep, volunteers, waysOf, WAYS, type HeroineId, type Town, type TownCommand, type Way,
 } from './index'
 
 const ids = STAND_INS.map((s) => s.id), by = (way: Way) => ids.find((id) => sheetOf(id).way === way)!
-const town = (more: Partial<Town> = {}): Town => ({ ...startTown({ ...startRoad(ids[0]!, 1), party: ids, gold: 65, pie: 'left' }), ...more })
+const town = (more: Partial<Town> = {}): Town => ({ ...startTown({ seed: 1, leader: ids[0]!, party: ids, gold: 65, pie: 'left' }), ...more })
 const attempt = (who: keyof typeof PEOPLE, way: Way, how: 'properly' | 'cheekily', her: HeroineId = by(way)): TownCommand => ({ do: 'try', who, her, way, how })
 /** A town where this cheeky try comes off, or doesn't. */
 const where = (works: boolean, who: keyof typeof PEOPLE, way: Way, more: Partial<Town> = {}) => { for (let seed = 1; seed < 500; seed++) { const t = town({ seed, ...more }); if (comesOff(t, who, by(way), way) === works) return t } throw new Error('No such town') }
@@ -18,13 +18,12 @@ describe('who holds what', () => {
     expect(deals.flatMap(([, d]) => (d.prize.kind === 'crack' ? [d.prize.crack] : [])).sort()).toEqual([...CRACKS].sort())
     for (const id of PERSON_IDS) { expect(Object.keys(PEOPLE[id].deals).length).toBeGreaterThan(0); expect(PEOPLE[id].likes).not.toBe(PEOPLE[id].ick); expect(MANNERS).toContain(PEOPLE[id].likes) }
   })
-  test('everybody can be reached on foot, and nobody can be walked through', () => {
-    for (const id of PERSON_IDS) {
-      const { at } = PEOPLE[id]
-      expect(canStandInTown(at)).toBe(false)
-      expect(canStandInTown({ x: at.x, z: at.z + 1.1 })).toBe(true)
-    }
-    for (const p of [TOWN.start, TOWN.stash, TOWN.cellar]) expect(canStandInTown(p)).toBe(true)
+  test('a real Heroine’s own sheet sets her Way and her odds, and the bout takes only hers', () => {
+    const her = 'heroine-x', sheet = { ...STAND_INS[0]!, id: her, way: 'mage' as const, manner: 'deadpan' as const }
+    const t = town({ party: [her, ...ids.slice(1)], sheets: [sheet] })
+    expect(waysOf(t, her)).toEqual(['mage'])
+    expect(oddsOf(t, 'barkeep', her)).toBe(85)
+    expect(boutOrder(t, her).sheets).toEqual([sheet])
   })
 })
 

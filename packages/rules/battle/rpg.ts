@@ -1,11 +1,12 @@
 // The fight in the save: Quest's slice of it. A fight is an order and its moves, so leaving halfway and coming back tomorrow opens
 // the same turn, on the same dice. However many tries it takes, the rest of the game hears of it once, when it's done.
 import { battleOrder, refuse, type Module } from '@luismlorenzana/uma-engine'
-import { again, replay, result, step } from './battle'
+import { again, replay, result, step, vitalsAfter } from './battle'
 import type { BattleReport, HeroineId, Moment } from './contracts'
-import { encounterOf } from './encounters'
+import { encounterOf, type Opening } from './encounters'
 import type { Sheet } from './kinds'
 import { refusal } from './moves'
+import { startTrip, tripFightOf, tripOrder, tripRefusal, tripStep, tripWord, type Trip, type TripCommand, type TripFight } from './trip'
 import type { Fight, Move, QuestOrder } from './types'
 
 export interface Running {
@@ -28,10 +29,18 @@ export interface RpgState {
   taught: readonly string[]
   /** Fights at twice the speed. */
   quick: boolean
+  /** Each five's road, by its id (docs/road.md). It keeps its own time, so nothing in it says what day it is. Earlier saves have
+   * none. */
+  trips?: Readonly<Record<string, Trip>>
 }
 export type RpgCommand =
   /** Opens a fight, or goes back to it when it's the one that's waiting. */
   | { type: 'rpg/begin'; word: string; encounter: string; party: readonly HeroineId[]; sheets?: readonly Sheet[] }
+  /** A five sets out on its road. If it's already on it, it carries on from where it was. */
+  | { type: 'rpg/set-out'; road: string; party: readonly HeroineId[]; sheets?: readonly Sheet[] }
+  | { type: 'rpg/trip'; road: string; command: TripCommand }
+  /** Opens a fight on a road, as the road has it, or goes back to it when it's the one that's waiting. */
+  | { type: 'rpg/road-fight'; road: string; fight: TripFight; opening: Opening }
   | { type: 'rpg/move'; move: Move }
   | { type: 'rpg/again' }
   /** Walks away from it. Nothing's paid and nothing's told. */
@@ -57,6 +66,14 @@ export function reportOf(running: Running): BattleReport | null {
 
 const known = (encounter: string): boolean => { try { encounterOf({ encounter }); return true } catch { return false } }
 const NOTHING = 'There’s nobody to fight here.'
+const NO_ROAD = 'That five isn’t on a road.'
+const everybodyWell = (order: QuestOrder): QuestOrder => { const { vitals, ...well } = order; void vitals; return well }
+const withTrip = (state: RpgState, trip: Trip): RpgState => ({ ...state, trips: { ...state.trips, [trip.id]: trip } })
+/** The road a running fight belongs to, and which fight on it, if it's one of the road's. */
+function onTheRoad(state: RpgState, word: string): { trip: Trip; fight: TripFight } | null {
+  const of = tripFightOf(word), trip = of && state.trips?.[of.id]
+  return trip ? { trip, fight: of.fight } : null
+}
 export const rpg: Module<RpgState, RpgCommand> = {
   id: 'rpg',
   version: 1,
@@ -72,6 +89,25 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const order: QuestOrder = { ...battleOrder(party, encounter, Math.floor(world.random('fight')() * 0x7fffffff), world.bond), level: state.level, ...(mine.length && { sheets: mine }) }
         return { state: { ...state, fight: { word, order, moves: [], losses: 0, spent: null, moments: [] } } }
       }
+      case 'rpg/set-out': {
+        const { road, party, sheets = [] } = command
+        if (state.trips?.[road]) return { state }
+        if (party.length !== 5 || new Set(party).size !== 5) refuse('A road takes five.', 'not-five')
+        return { state: withTrip(state, startTrip(road, party, Math.floor(world.random('road')() * 0x7fffffff), sheets)) }
+      }
+      case 'rpg/trip': {
+        const trip = state.trips?.[command.road] ?? refuse(NO_ROAD, 'no-road')
+        const why = tripRefusal(trip, command.command)
+        if (why) refuse(why === 'in-the-way' ? 'Somebody’s in the way.' : why === 'no-key' ? 'It’s locked.' : 'Not now.', why)
+        return { state: withTrip(state, tripStep(trip, command.command)) }
+      }
+      case 'rpg/road-fight': {
+        const trip = state.trips?.[command.road] ?? refuse(NO_ROAD, 'no-road'), word = tripWord(trip, command.fight)
+        if (fight?.word === word) return { state }
+        const order = tripOrder(trip, command.fight, command.opening) ?? refuse(NOTHING, 'no-fight')
+        const { bonds } = battleOrder(order.party, order.encounter, order.seed, world.bond)
+        return { state: { ...state, fight: { word, order: { ...order, bonds, level: state.level }, moves: [], losses: 0, spent: null, moments: [] } } }
+      }
       case 'rpg/move': {
         const now = fight ? fightOf(fight) : refuse(NOTHING, 'no-fight')
         if (refusal(now, command.move)) refuse('She can’t do that now.', 'not-now')
@@ -82,14 +118,24 @@ export const rpg: Module<RpgState, RpgCommand> = {
       case 'rpg/again': {
         const now = fight ? fightOf(fight) : refuse(NOTHING, 'no-fight'), report = result(now)
         if (!report || report.won) refuse('It isn’t lost.', 'not-lost')
-        return { state: { ...state, fight: { ...fight!, order: again(now), moves: [], losses: fight!.losses + 1, spent: fight!.spent ?? report!.barSpent, moments: [...fight!.moments, ...report!.moments] } } }
+        // A lost fight on a road starts again with everybody well (QR40), and the road knows it was lost.
+        const road = onTheRoad(state, fight!.word), next = again(now)
+        const after = road ? withTrip(state, tripStep(road.trip, { do: 'lost', fight: road.fight })) : state
+        return { state: { ...after, fight: { ...fight!, order: road ? everybodyWell(next) : next, moves: [], losses: fight!.losses + 1, spent: fight!.spent ?? report!.barSpent, moments: [...fight!.moments, ...report!.moments] } } }
       }
-      case 'rpg/leave': return { state: { ...state, fight: null } }
+      case 'rpg/leave': {
+        // Whoever stepped up for a bout steps down again.
+        const road = fight && onTheRoad(state, fight.word)
+        return { state: { ...(road?.fight === 'bout' ? withTrip(state, tripStep(road.trip, { do: 'step-up', her: null })) : state), fight: null } }
+      }
       case 'rpg/done': {
         const report = fight && reportOf(fight)
         if (!report) refuse('It isn’t over yet.', 'not-over')
-        const next: RpgState = { ...state, fight: null }
+        let next: RpgState = { ...state, fight: null }
         if (report!.won && !state.won?.includes(report!.encounter)) next.won = [...(state.won ?? []), report!.encounter]
+        // The road hears how it went, and how everybody is after it.
+        const road = onTheRoad(state, fight!.word)
+        if (road) next = withTrip(next, tripStep(road.trip, report!.won ? { do: 'won', fight: road.fight, vitals: vitalsAfter(fightOf(fight!)) } : { do: 'lost', fight: road.fight }))
         return { state: next, events: [{ type: 'battle/done', report: report! }] }
       }
       case 'rpg/taught': {

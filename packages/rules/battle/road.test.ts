@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
-  actorOf, advise, canStand, encounterOf, fightOrder, FOCUS, foeIn, leadKind, looking, openingOf, otherKind, prepare, refusal, replay, roadStep, sees, SKILLS, STAND_INS, startRoad, step, TOLL_ROAD,
-  type Fight, type FightId, type Heroine, type Move, type Point, type Road,
+  actorOf, advise, encounterOf, FOCUS, foeIn, leadKind, openingOf, otherKind, prepare, refusal, replay, roadClear, roadOrder, roadRefusal, roadStep, SKILLS, STAND_INS, startRoad, step,
+  talkerComesOff, talkerOdds, THE_ROAD, wayOnFrom, type Fight, type Heroine, type Move, type Road, type Sheet,
 } from './index'
 
 const ids = STAND_INS.map((s) => s.id)
@@ -106,64 +106,60 @@ describe('the third fight: skills and Guard', () => {
 })
 
 describe('the road', () => {
-  const road = (won: FightId[] = [], all = won.length > 0): Road => ({ ...startRoad('stand-in-mage', 5), won, ...(all && { party: ids }) })
-  /** Everywhere she can get to on foot, on a half-metre grid. */
-  function reach(r: Road, from: Point = TOLL_ROAD.start): Set<string> {
-    const seen = new Set<string>(), queue: [number, number][] = [[Math.round(from.x * 2), Math.round(from.z * 2)]]
-    while (queue.length) {
-      const [i, j] = queue.pop()!, key = `${i},${j}`
-      if (seen.has(key) || !canStand(r, { x: i / 2, z: j / 2 })) continue
-      seen.add(key); queue.push([i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1])
-    }
-    return seen
-  }
-  const near = (seen: Set<string>, p: Point, r = 1.3) => [...seen].some((k) => { const [i, j] = k.split(',').map(Number); return Math.hypot(i! / 2 - p.x, j! / 2 - p.z) <= r })
+  const road = (more: Partial<Road> = {}): Road => ({ ...startRoad(ids, 5), ...more })
+  /** One sheet for each of the five, all of them this Manner. */
+  const all = (manner: Sheet['manner']): Sheet[] => STAND_INS.map((s) => ({ ...s, manner }))
 
-  test('everything on it can be reached, in order', () => {
-    const start = reach(road())
-    expect(near(start, TOLL_ROAD.spots.pie)).toBe(true)
-    expect(near(start, TOLL_ROAD.fights.hands)).toBe(true)
-    expect(near(start, TOLL_ROAD.spots.fire)).toBe(false)
-    expect(near(reach(road(['hands'], false)), TOLL_ROAD.fights.gate)).toBe(false)
-    expect(near(reach(road(['hands'], false)), TOLL_ROAD.spots.fire)).toBe(true)
-    const after = reach(road(['hands']))
-    for (const p of [TOLL_ROAD.spots.chest, TOLL_ROAD.spots.fire, TOLL_ROAD.fights.gate]) expect(near(after, p)).toBe(true)
-    expect(near(reach(road(['hands', 'gate'])), { x: TOLL_ROAD.end - 1, z: 0 })).toBe(true)
+  test('three screens, four groups you can see, and two of them in the way', () => {
+    const foes = Object.values(THE_ROAD.foes)
+    expect(foes.map((f) => f.screen).sort()).toEqual([1, 2, 2])
+    expect(foes.filter((f) => f.inTheWay)).toHaveLength(2)
+    for (const f of foes) expect(() => encounterOf({ encounter: f.encounter })).not.toThrow()
   })
-  test('there is a way round behind the gate that nobody there can see', () => {
-    const after = reach(road(['hands']))
-    // All the way up behind them, and not from the front.
-    expect(near(after, { x: 71.5, z: 0 }, 0.3)).toBe(true)
-    expect(near(after, { x: 68.4, z: 0 }, 0.3)).toBe(false)
-    for (const x of [62, 64, 66, 68, 70, 72, 74, 76]) expect(sees('gate', 0, { x, z: -5.6 })).toBe(false)
-    expect(sees('gate', 0, { x: 72.5, z: 0 })).toBe(false)
-    expect(sees('gate', 0, { x: 66, z: 0 })).toBe(true)
+  test('the toll gate and the talker bar the way, and the card game can be left alone', () => {
+    let r = road()
+    expect([wayOnFrom(r, 1), wayOnFrom(r, 2), wayOnFrom(r, 3), roadClear(r)]).toEqual([false, false, true, false])
+    r = roadStep(r, { do: 'won', fight: 'toll' })
+    expect(wayOnFrom(r, 1)).toBe(true)
+    r = roadStep(roadStep(r, { do: 'open-chest' }), { do: 'pay' })
+    expect([r.talker, r.gold, roadClear(r)]).toEqual(['paid', 25 + 40 - 20, true])
+    expect(r.won).not.toContain('cards')
   })
-  test('the two in the road look away long enough to be caught out', () => {
-    expect([looking('hands', 0), looking('hands', 3.5), looking('hands', 6.1)]).toEqual([-1, 1, -1])
-    expect([sees('hands', 0, { x: 26, z: 0 }), sees('hands', 4, { x: 26, z: 0 }), sees('hands', 0, { x: 20, z: 0 })]).toEqual([true, false, false])
+  test('the talker can be paid, charmed or fought, and a charm gone wrong makes her cross', () => {
+    expect(roadRefusal(road(), { do: 'pay' })).toBe('gold')
+    const bold = road({ sheets: all('bold') }), dry = road({ sheets: all('deadpan') }), plain = road({ sheets: all('sweet') })
+    expect([talkerOdds(bold, ids[0]!), talkerOdds(plain, ids[0]!), talkerOdds(dry, ids[0]!)]).toEqual([85, 50, 25])
+    const seeds = Array.from({ length: 400 }, (_, i) => i + 1), rate = (sheets: Sheet[]) => seeds.filter((seed) => talkerComesOff(road({ seed, sheets }), ids[0]!)).length / seeds.length
+    expect(rate(all('bold'))).toBeGreaterThan(0.78)
+    expect(rate(all('deadpan'))).toBeLessThan(0.32)
+    const works = seeds.map((seed) => road({ seed, sheets: all('sweet') })).find((r) => talkerComesOff(r, ids[0]!))!, fails = seeds.map((seed) => road({ seed, sheets: all('sweet') })).find((r) => !talkerComesOff(r, ids[0]!))!
+    expect(roadStep(works, { do: 'flirt', her: ids[0]! }).talker).toBe('charmed')
+    const cross = roadStep(fails, { do: 'flirt', her: ids[0]! })
+    expect(cross.talker).toBe('cross')
+    expect(roadClear(roadStep(cross, { do: 'won', fight: 'toll' }))).toBe(false)
+    expect(roadOrder(cross, 'talker', 'behind').encounter).toBe('road.horde+caught')
+    expect(roadStep(cross, { do: 'won', fight: 'talker' })).toMatchObject({ talker: 'beaten', gold: 15 })
+    expect(roadStep(cross, { do: 'flirt', her: ids[1]! })).toBe(cross)
   })
-  test('how it opens depends on who saw whom', () => {
-    const foe = { x: 10, z: 0 }
-    expect(openingOf({ seen: false, foe, her: { x: 9, z: 0 }, facing: 1 })).toBe('behind')
-    expect(openingOf({ seen: true, foe, her: { x: 9, z: 0 }, facing: 1 })).toBe('face')
-    expect(openingOf({ seen: true, foe, her: { x: 9, z: 0 }, facing: -1 })).toBe('caught')
+  test('the pie goes to the toll gate, and somebody eats it', () => {
+    const r = roadStep(road(), { do: 'take-pie' })
+    expect(roadStep(r, { do: 'leave-pie' })).toBe(r)
+    expect(roadOrder(r, 'toll', 'behind').encounter).toBe('road.five+behind+pie')
+    expect(roadOrder(roadStep(road(), { do: 'leave-pie' }), 'toll', 'face').encounter).toBe('road.five')
+    expect(roadStep(r, { do: 'won', fight: 'toll' })).toMatchObject({ pie: 'eaten', gold: 25 })
   })
-  test('two set out, five leave the fire, and the pie goes to the gate', () => {
-    let r = startRoad('stand-in-healer', 1)
-    expect(r.party).toEqual(['stand-in-healer', 'stand-in-warrior'])
-    expect(roadStep(r, { do: 'sit-down' })).toBe(r)
-    r = roadStep(roadStep(r, { do: 'take-pie' }), { do: 'won', fight: 'hands' })
-    expect(roadStep(r, { do: 'won', fight: 'gate' })).toBe(r)
-    r = roadStep(roadStep(r, { do: 'sit-down' }), { do: 'open-chest' })
-    expect([new Set(r.party).size, r.party[0], r.gold]).toEqual([5, 'stand-in-healer', 40])
-    expect(roadStep(r, { do: 'open-chest' })).toBe(r)
-    expect(fightOrder(r, 'gate', 'behind').encounter).toBe('road.five+behind+pie')
-    expect(roadStep(r, { do: 'won', fight: 'gate' })).toMatchObject({ pie: 'eaten', gold: 65, won: ['hands', 'gate'] })
+  test('how a fight opens depends on which way she faces, and whoever’s asleep never sees you', () => {
+    const foe = { x: 10, z: 4 }
+    expect(openingOf({ foe, faces: 'left', her: { x: 11, z: 4 }, asleep: false })).toBe('behind')
+    expect(openingOf({ foe, faces: 'left', her: { x: 9, z: 4 }, asleep: false })).toBe('face')
+    expect(openingOf({ foe, faces: 'front', her: { x: 10, z: 3 }, asleep: false })).toBe('behind')
+    expect(openingOf({ foe, faces: 'front', her: { x: 10, z: 5 }, asleep: true })).toBe('behind')
   })
-  test('another try is another fight, and both can be asked for again', () => {
-    const r = startRoad('stand-in-mage', 8), again = roadStep(r, { do: 'lost', fight: 'hands' })
-    expect(fightOrder(r, 'hands', 'face')).toEqual(fightOrder(r, 'hands', 'face'))
-    expect(fightOrder(again, 'hands', 'face').seed).not.toBe(fightOrder(r, 'hands', 'face').seed)
+  test('another try is another fight, the same fight asked twice is the same, and the five’s own sheets go in', () => {
+    const r = road({ sheets: all('proud') }), again = roadStep(r, { do: 'lost', fight: 'toll' })
+    expect(roadOrder(r, 'toll', 'face')).toEqual(roadOrder(r, 'toll', 'face'))
+    expect(roadOrder(again, 'toll', 'face').seed).not.toBe(roadOrder(r, 'toll', 'face').seed)
+    expect(roadOrder(r, 'cards', 'face')).toMatchObject({ party: ids, encounter: 'road.covenant', sheets: all('proud') })
+    expect(roadStep(roadStep(r, { do: 'won', fight: 'cards' }), { do: 'won', fight: 'cards' }).gold).toBe(20)
   })
 })

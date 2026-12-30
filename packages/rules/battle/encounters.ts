@@ -39,6 +39,8 @@ export const ROAD = {
 export const CELLAR = {
   shift: { toughness: 11, shield: 3, atk: 255 },
   nap: { toughness: 19, shield: 4, atk: 280 },
+  /** The cellarmen on the second floor, up to their knees in it. */
+  wade: { toughness: 13, shield: 3, atk: 255 },
   eel: { toughness: 21, shield: 5, atk: 225, /** The eel, on anyone Soaked. */ power: 1.1, mates: { toughness: 13, shield: 3 } },
 } as const
 
@@ -117,6 +119,11 @@ const shift = (party: readonly Heroine[]): Foe[] => {
 }
 /** Two of them, asleep on a chest. */
 const nap = (party: readonly Heroine[]): Foe[] => { const arm = armsOf(party); return [tollHand('cooper', 'sergeant', party, CELLAR.nap, [arm(1), arm(3)], 38), tollHand('hand-2', 'hand', party, CELLAR.nap, [arm(2), arm(4)], 42)] }
+/** Three cellarmen in the flood. Whoever wades in after them is standing in it too. */
+const wade = (party: readonly Heroine[]): Foe[] => {
+  const arm = armsOf(party)
+  return [tollHand('hand-1', 'hand', party, CELLAR.wade, [arm(1), arm(3)], 45), tollHand('cooper', 'sergeant', party, CELLAR.wade, [arm(0), arm(2), arm(4)], 41), tollHand('hand-3', 'hand', party, CELLAR.wade, [arm(4), arm(1)], 48)]
+}
 /** The brewer, her eel, and two who've learned to stand well back. */
 const eel = (party: readonly Heroine[]): Foe[] => {
   const arm = armsOf(party), mates = { ...CELLAR.eel, ...CELLAR.eel.mates }
@@ -192,6 +199,7 @@ const ENCOUNTERS: Readonly<Record<string, Entry>> = {
   'town.bout': { allows: LESSONS, crownAt: 1, weight: 'fight', foes: bout },
   'cellar.shift': { allows: WITH_CROWN, crownAt: 1, weight: 'fight', foes: shift },
   'cellar.nap': { allows: WITH_CROWN, crownAt: 1, weight: 'fight', foes: nap },
+  'cellar.wade': { allows: WITH_CROWN, crownAt: 1, weight: 'fight', foes: wade },
   'cellar.eel': { allows: WITH_CROWN, crownAt: 1, weight: 'hard', foes: eel },
   'yard.three': { allows: EVERYTHING, crownAt: 1, weight: 'fight', foes: yard(3, YARD.three) },
   'yard.eight': { allows: EVERYTHING, crownAt: 1, weight: 'fight', foes: yard(8, YARD.eight) },
