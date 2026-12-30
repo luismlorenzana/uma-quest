@@ -808,6 +808,10 @@ something open. The owner can change any of them.
 | **Before a hook is taught, nobody uses one** | The road's power fights come before the dungeon on a first road, so their foes swing instead of daring, signing, dancing, hiding or leading a chase. On a later road they have their hooks |
 | **The brewery's junior clerk is on its second floor, with the cellarmen** | "Then a junior clerk, with one clause": the first hook, small, after the Crown on the first floor |
 | **The telling is picked at any campfire: the road's fire and the dungeon's kettle** | QR27. The save keeps it, and every fight after is told that way |
+| **A won fight pays once, by its weight: 20 skill points, 40 for a hard one, 80 for a boss** (30 December, [#148](https://github.com/luismlorenzana/uma-quest/issues/148)) | To whoever fought it, and half to the rest of the five. A first road pays each of its five 200: four fights, the brewer and the siege, which is the boss. Trying again after a loss pays nothing more |
+| **The Crown's points are the fight's Vow cost: 1, 2 or 4, and ten make a level** | So a first road (four fights, a hard one and the siege) is exactly one level. A road's rank is the level it's pitched at, by its five's wave: 1 for the first ten fives, 13 for the next ten, and so on |
+| **A road ahead of the Crown teaches it more, and one behind it less, never nothing** | A quarter more for each level the road is ahead, an eighth less for each level behind, a quarter at least. That's how a late five, walked first, catches the Crown up without a grind |
+| **Lessons and Habits are at the campfire, the kettle and the inn** | One sheet for the five: her skill points, her Way's eight skills at their prices, and the Habits she's earned. A Habit is earned by how many of her Way's skills she knows, the ones she started with included |
 
 ## Settled while building the screen
 
