@@ -95,6 +95,8 @@ const OWN_CHANGE: ReadonlySet<Foe['look']> = new Set(['toll', 'horde-lieutenant'
 /** With a big move still rounds away, she only holds it. */
 export function think(s: Fight, f: Foe): Intent {
   if (f.raised > 1) return { move: 'hold', rounds: f.raised - 1 }
+  // A castle defended: the ones with the ram mean every blow for the gate.
+  if (f.rams && s.gate) return { move: 'ram', power: 1 }
   // Every other power's boss keeps her hook, and at half health raises something big every third round, unless a crack took it.
   if (f.boss?.phase === 2 && !f.boss.tame && !OWN_CHANGE.has(f.look) && (f.raised || s.round % 3 === 0)) return hammers(s, f, BOSS.raised)
   const intent = THINK[f.look](s, f)

@@ -10,12 +10,14 @@ const FIGHTS = ['first.aldenmark', 'first.corvenna.again', 'road.two', 'road.fiv
   'boss.bridge+unarmed+late+known', 'boss.bridge.corvenna', 'boss.bridge.sunreach+late', 'boss.bridge.northmarch+known', 'boss.bridge.sylvane+unarmed',
   ...['nacre.outer', 'nacre.inner', 'cindervale.outer', 'cindervale.inner', 'far-meridian.outer', 'far-meridian.inner', 'virelai.outer', 'virelai.inner'].map((at) => `boss.${at}.lieutenant-1+known+owed`),
   // Ten side by side, with a second row that tags in and steps in.
-  'ten.arclight', 'ten.virelai.outer.herald-2,virelai.outer.lieutenant-3,virelai.inner.lieutenant-2']
+  'ten.arclight', 'ten.virelai.outer.herald-2,virelai.outer.lieutenant-3,virelai.inner.lieutenant-2',
+  // A castle defended, with its gate, and won back.
+  'defend.aldenmark', 'defend.northmarch', 'winback.sylvane']
 
 /** What's on a card, and over and under a foe. */
 const card = (h: Heroine) => ({ id: h.id, hp: h.hp, focus: h.focus, guard: h.guard, dares: h.dares, might: h.might, ward: h.ward, haste: h.haste, soaked: h.hp > 0 && h.soaked, away: h.away, dared: h.dared, offer: h.offer, signed: h.signed, cushion: h.cushion })
 const plate = (f: Foe) => ({ id: f.id, hp: f.hp, shield: f.shield, broken: f.broken > 0, weak: [...f.weak].sort(), known: [...f.known].sort(), locked: f.locked.map((c) => c.kind).sort(), hidden: f.hidden, raised: f.raised, eating: f.eating, soaked: f.soaked, might: f.might, ward: f.ward, haste: f.haste, guise: f.guise })
-const shown = (f: Fight) => ({ round: f.round, light: f.light, crown: f.crown, over: f.over, song: f.song?.id ?? null, lunch: f.lunch, heroines: f.heroines.map(card), bench: f.bench.map(card), foes: f.foes.filter((x) => x.hp > 0).map(plate) })
+const shown = (f: Fight) => ({ round: f.round, light: f.light, crown: f.crown, over: f.over, gate: f.gate, song: f.song?.id ?? null, lunch: f.lunch, heroines: f.heroines.map(card), bench: f.bench.map(card), foes: f.foes.filter((x) => x.hp > 0).map(plate) })
 
 test('played event by event, every kind of fight ends as the rules left it', () => {
   for (const [i, encounter] of FIGHTS.entries()) for (let go = 0; go < 14; go++) {

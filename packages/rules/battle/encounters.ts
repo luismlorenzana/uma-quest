@@ -26,6 +26,8 @@ export interface Encounter {
   /** The one new idea it teaches (QR33), if it's one of the lessons. A road puts it where it belongs in the order. */
   lesson?: Lesson
   foes(party: readonly Heroine[], order: Pick<QuestOrder, 'foes' | 'taught'>): Foe[]
+  /** A castle defended: hold for this many rounds, with a gate of this many of the foes' average blows. */
+  hold?: { rounds: number; gate: number }
 }
 
 /** The orc with the pub's door. She's sized to the Heroine in front of her, whoever that is: `toughness` counts that
@@ -224,6 +226,20 @@ function lieutenant(slot: string): Entry['foes'] {
   const look = LINE_UPS[power](1)[0]![1], stats = BOSS.lieutenants[power as keyof typeof BOSS.lieutenants]
   return (p, o) => bossLine(power, p, lead(slot, look, p, o, stats), 2, LINES[power].rest)
 }
+/** A castle defended (QR18; docs/rpg/definition.md, "Defended"): the kingdom's outer power comes back for it, eight of them, the
+ * second four a couple of rounds behind the first. Two in three mean their blows for the gate. Hold it six rounds. */
+export const DEFEND = { foe: { toughness: 14, shield: 5, atk: 200 }, rounds: 6, gate: 9, behind: 2, back: { toughness: 9, shield: 3, atk: 220 } } as const
+const OUTER = { aldenmark: 'horde', corvenna: 'dominion', sunreach: 'ember', northmarch: 'umbral', sylvane: 'fang' } as const satisfies Record<string, Power>
+/** A power's plain foe, as she's drawn in its road fight, with no hook of her own. */
+const plainOf = (power: Power, id: string, party: readonly Heroine[], o: { toughness: number; shield: number; atk: number }, i: number): Foe => {
+  const [, look] = LINE_UPS[power](3)[1] ?? LINE_UPS[power](3)[0]!
+  return { ...tollHand(id, look, party, o, kindsFor(party, i), 40 + ((i * 7) % 16)), power }
+}
+const defence = (power: Power): Entry['foes'] => (party) => Array.from({ length: 8 }, (_, i): Foe => ({
+  ...plainOf(power, `raider-${i + 1}`, party, DEFEND.foe, i), rams: i % 3 !== 2, eating: i >= 4 ? DEFEND.behind : 0,
+}))
+/** Let the gate go, and it's won back in a short fight: three of them, holding it. */
+const winBack = (power: Power): Entry['foes'] => (party) => [0, 1, 2].map((i) => plainOf(power, `holder-${i + 1}`, party, DEFEND.back, i))
 /** One of a ten-fight's bosses, alone, by her slot and under her own id. */
 function oneBoss(slot: string, id: string, party: readonly Heroine[], order: Pick<QuestOrder, 'foes'>): Foe {
   const { power, rank } = slotOf(slot)!, ten = (o: { toughness: number; shield: number; atk: number }) => ({ ...o, toughness: o.toughness * BOSS.ten.toughness * (rank === 'herald' ? 1 : BOSS.ten.beside), atk: o.atk * BOSS.ten.atk })
@@ -261,6 +277,11 @@ const ENCOUNTERS: Readonly<Record<string, Entry>> = {
   ...Object.fromEntries((Object.entries(BRIDGES) as [keyof typeof BRIDGES, readonly [keyof typeof BOSS.bridges, Power]][]).map(([kingdom, [outer, inner]]) => [`boss.bridge.${kingdom}`, { allows: HOOKED, crownAt: 1, weight: 'boss', foes: bridgeOf(outer, inner) }])),
   // Every Lieutenant, by her slot: `boss.arclight.outer.lieutenant-1` and the other forty-nine.
   ...Object.fromEntries(SLOTS.filter((s) => s.rank === 'lieutenant').map((s) => [`boss.${s.id}`, { allows: HOOKED, crownAt: 1, weight: 'boss', foes: lieutenant(s.id), ...(s.power === 'covenant' && { clauses: BOSS.covenant.clauses }) }])),
+  // Each crowned castle, defended once, and won back if its gate's let go.
+  ...Object.fromEntries((Object.entries(OUTER) as [string, Power][]).flatMap(([kingdom, power]) => [
+    [`defend.${kingdom}`, { allows: [...HOOKED], crownAt: 1, weight: 'boss', foes: defence(power), hold: { rounds: DEFEND.rounds, gate: DEFEND.gate } }],
+    [`winback.${kingdom}`, { allows: HOOKED, crownAt: 1, weight: 'fight', foes: winBack(power) }],
+  ])),
   'boss.arclight.outer.herald-1': { allows: HOOKED, crownAt: 1, weight: 'boss', foes: (p, o) => [lead('arclight.outer.herald-1', 'horde-herald', p, o, BOSS.herald.her)] },
   // Her own street, in Aldenmark. `.again` is another try, with the Crown there from the start.
   'first.aldenmark': { allows: ['attack'], crownAt: 2, weight: 'fight', foes: (p) => [bruiser(p[0]!)] },
@@ -307,7 +328,7 @@ export function encounterOf(order: Pick<BattleOrder, 'encounter'>): Encounter {
         ...f,
         // From behind, each has a point less for the first round.
         shield: late && !f.boss ? 0 : opening === 'behind' ? Math.max(1, f.shield - 1) : f.shield,
-        eating: tags.includes('pie') && f.id === 'hand-2' ? ROAD.pie : 0,
+        eating: tags.includes('pie') && f.id === 'hand-2' ? ROAD.pie : f.eating,
         ...(f.boss && unarmed && { boss: { ...f.boss, tame: true as const } }),
         ...(f.boss && known && { known: [...f.weak] }),
         ...(late && !f.boss && { broken: 2 }),

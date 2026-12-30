@@ -49,7 +49,7 @@ export function follow(f: Fight, e: BattleEvent, after: Fight): void {
     case 'light': f.light = e.light; return
     case 'gives': heroineIn(f, e.to)!.focus = e.focus; f.light = 0; return
     case 'knocked': f.light = 0; return
-    case 'turn': turnOf(f, id); Object.assign(her!, { focus: e.focus, guard: false, covers: false, dodges: false, riposte: false, ready: true }); return
+    case 'turn': turnOf(f, id); Object.assign(her!, { focus: e.focus, guard: false, covers: false, dodges: false, riposte: false, ready: true }); if (f.gate?.guard === id) f.gate.guard = null; return
     case 'act':
       her!.focus -= e.focus
       her!.sp -= e.sp ?? 0
@@ -97,6 +97,8 @@ export function follow(f: Fight, e: BattleEvent, after: Fight): void {
       return
     }
     case 'rests': { const b = f.bench.find((x) => x.id === e.id); if (b) Object.assign(b, { hp: e.hp, sp: e.sp }); return }
+    case 'rammed': if (f.gate) f.gate.hp = e.hp; return
+    case 'guards-gate': if (f.gate) f.gate.guard = e.id; return
     case 'kneel': Object.assign(her!, { hp: 0, focus: 0, guard: false, might: 0, ward: 0, haste: 0, dares: 0, is: {}, dared: null, offer: null, signed: null, cushion: 0, extra: 0 }); return
     case 'stand': case 'heal': her!.hp = e.hp; return
     case 'shift': unit![e.stat] = e.rounds; return

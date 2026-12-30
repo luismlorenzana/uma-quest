@@ -69,6 +69,9 @@ export function advise(s: Fight, { big: whole = false } = {}): Move | null {
   // Ten side by side: worn down, with her partner fresh behind her, she tags her in.
   const partner = s.bench.find((b) => b.id === her.partner)
   if (partner && up(partner) && her.hp < her.maxHp * 0.45 && partner.hp > partner.maxHp * 0.7 && !refusal(s, { do: 'tag' })) return { do: 'tag' }
+  // A castle defended: with the gate taking a beating and nobody on it, she guards it.
+  const rams = s.foes.filter((f) => up(f) && f.intent?.move === 'ram').length
+  if (s.gate && !s.gate.guard && rams >= 2 && s.gate.hp < s.gate.maxHp * 0.7 && !refusal(s, { do: 'guard', gate: true })) return { do: 'guard', gate: true }
   const standing = worth(s, her)
   // Only what she's been taught.
   const allows = { includes: (m: Move['do']) => teaches(s, m) }, hand = purseOf(her), mine = handsOf(her)

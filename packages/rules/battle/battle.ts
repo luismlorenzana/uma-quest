@@ -12,7 +12,7 @@ import { sheetOf, type Way } from './kinds'
 import { hooksTaught } from './lessons'
 import { actorOf, refusal } from './moves'
 import { BENCH, BOND, CROWN, FOCUS, GUARD_SP, HIT, ORDER_DICE, RING, SECOND_TURN, statsOf, TROUBLE, VOW_COST } from './numbers'
-import { foeIn, heroineIn, roll, say, share, teaches, up } from './run'
+import { foeIn, heroineIn, roll, say, share, spread, teaches, up } from './run'
 import { FIRST_SKILLS, SKILLS, type SkillId } from './skills'
 import { CHARMS, CHARMS_WORN } from './smith'
 import type { Fight, Foe, Heroine, Intent, Move, QuestOrder, Trouble, UnitId, Vitals } from './types'
@@ -61,6 +61,7 @@ export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
     order, guest: heroines.some((h) => h.habits.includes('knows-everybody')) && order.guest ? 1 : 0, decoy: false, light: 0, out: 0, nobody: 0, clean: 0, inspired: false,
     partyCrown: !!order.partyCrown, spare: true, first: [], late: [], found: [], quarry: null, calm: 0, song: null, lunch: order.lunch ?? 0,
     dice: order.seed | 0, round: 0, turn: 0, turns: [], upcoming: [], heroines, bench, tagged: [], foes, crown, moves: [], events: [], moments: [], over: null,
+    gate: encounter.hold ? gateOf(foes, encounter.hold) : null,
   }
   if (heroines.some((h) => h.gift === 'sharp-eye')) for (const f of foes) shows(s, f, f.weak.slice(0, 1))
   // It's personal: whoever's thread leads here comes in half ready.
@@ -194,6 +195,21 @@ function tags(s: Fight, her: Heroine): void {
   for (const f of s.foes) { f.intent = swap(f.intent); f.then = swap(f.then); if (f.aim === her.id) f.aim = partner.id }
   say(s, { kind: 'tag', id: her.id, partner: partner.id })
 }
+/** A castle defended: the gate, worth so many of its attackers' average blows. */
+function gateOf(foes: readonly Foe[], hold: { rounds: number; gate: number }): NonNullable<Fight['gate']> {
+  const hp = Math.round(hold.gate * (foes.reduce((n, f) => n + f.atk, 0) / Math.max(1, foes.length)))
+  return { hp, maxHp: hp, guard: null, rounds: hold.rounds }
+}
+/** A blow on the gate: half of it, if somebody standing is guarding it. At nothing, the wall's lost. */
+function rams(s: Fight, f: Foe, power: number): void {
+  const gate = s.gate
+  if (!gate) return
+  const guarded = !!gate.guard && up(heroineIn(s, gate.guard) ?? { hp: 0 })
+  const amount = Math.round(f.atk * power * spread(s) * (guarded ? HIT.guard : 1) * share(f, 'might') * (f.is.flustered ? TROUBLE.flustered : 1))
+  gate.hp = Math.max(0, gate.hp - amount)
+  say(s, { kind: 'rammed', by: f.id, amount, hp: gate.hp, guarded })
+  if (!gate.hp) finish(s, false)
+}
 /** Whoever's kneeling in the front row, her partner steps in for, if she's standing. */
 function standsIn(s: Fight): void {
   for (const her of [...s.heroines]) {
@@ -227,6 +243,7 @@ function settle(s: Fight): Fight {
       if (!up(her)) { s.turn++; continue }
       if (!her.ready) {
         Object.assign(her, { guard: false, riposte: false, covers: false, dodges: false })
+        if (s.gate?.guard === id) s.gate.guard = null
         if (her.is.dozing) { say(s, { kind: 'skip', id, why: 'dozing' }); s.turn++; continue }
         her.ready = true
         if (s.crown && !her.spent) her.focus = Math.min(FOCUS.max, her.focus + FOCUS.perTurn)
@@ -252,10 +269,12 @@ function ends(s: Fight): void {
     const worst = [...standing].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]!
     if (h.habits.includes('carries-plasters') && worst.hp < worst.maxHp) heals(s, h, worst, 0.05)
   }
+  // A castle defended: still standing when the last round ends, and it's held.
+  if (s.gate && s.gate.hp > 0 && s.round >= s.gate.rounds && !s.over) finish(s, true)
 }
 
 /** Everything else is a big move, or a hook. */
-const PLAIN: readonly NonNullable<Foe['intent']>['move'][] = ['swing', 'shove', 'tend']
+const PLAIN: readonly NonNullable<Foe['intent']>['move'][] = ['swing', 'shove', 'tend', 'ram']
 function foeTurn(s: Fight, f: Foe): void {
   const skips = (why: 'broken' | 'eating' | 'dozing' | 'flustered' | 'smitten') => say(s, { kind: 'skip', id: f.id, why })
   if (f.broken) return skips('broken')
@@ -298,6 +317,7 @@ function foeActs(s: Fight, f: Foe): void {
       for (const mate of s.foes) if (mate !== f && up(mate) && trick !== 'dark' && inIt(mate) && !mate.broken) { mate.soaked = false; mate.shield--; say(s, { kind: 'zapped', id: mate.id, shield: mate.shield }); if (!mate.shield) breaks(s, mate, f.id) }
       return
     }
+    case 'ram': return rams(s, f, now.power)
     case 'trough': case 'barrel': f.raised = 0; f.aim = null
   }
   if (!('target' in now) || !('share' in now || 'power' in now)) return
@@ -319,6 +339,7 @@ export function step(state: Fight, move: Move): Fight {
     case 'attack': attacks(s, her, move); break
     case 'skill': uses(s, her, move); break
     case 'guard':
+      if (move.gate && s.gate) { s.gate.guard = her.id; say(s, { kind: 'guards-gate', id: her.id }) }
       her.guard = true
       her.sp = Math.min(her.maxSp, her.sp + Math.round(her.maxSp * GUARD_SP))
       delete her.next.purse
