@@ -76,13 +76,13 @@ export function SiegeScreen({ siege, name, onSiege, onStone, onLetGo, onHome }: 
 
 /** The throne room, after the siege (docs/siege.md, "The castle taken"): the five's own Lieutenant, by her name in the pack, and once
  * she's beaten, the way up to the seal-stone. */
-export function ThroneRoom({ trip, line, onFace, onStone, onHome }: { trip: Trip; line: string; onFace: () => void; onStone: () => void; onHome: () => void }) {
+export function ThroneRoom({ trip, line, text, onFace, onStone, onHome }: { trip: Trip; line: string; /** The pack's words for it, or the game's own. */ text: string; onFace: () => void; onStone: () => void; onHome: () => void }) {
   const { library } = useGame()
   const slot = lieutenantOf(trip), [her, setHer] = useState<string | null>(null), won = beaten(trip, 'lieutenant')
   useEffect(() => { let live = true; void library.find(`foe/${slot}`, 'foe').then((piece) => { if (live) setHer(piece?.data.name ?? null) }); return () => { live = false } }, [library, slot])
   return (
     <section className="qt" data-won={won || undefined}>
-      <Paper title={CASTLE.throne.title} text={won ? CASTLE.throne.won : CASTLE.throne.text}>
+      <Paper title={CASTLE.throne.title} text={won ? CASTLE.throne.won : text}>
         <p className="qt-her"><b>{her ?? CASTLE.throne.nobody}</b></p>
         {!won && partsOf(trip).includes('throne') && <p className="qr-note">{CASTLE.throne.cracks.throne}</p>}
         {won

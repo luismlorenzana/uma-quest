@@ -108,8 +108,9 @@ export function cellarStep(b: Below, c: CellarCommand): Below {
   }
 }
 
-/** What anybody brings into a fight from the town: sashes and company. Charms and the armoury come from the save. */
-export const outfit = (t: Town): Pick<QuestOrder, 'sashes' | 'guest'> => ({ sashes: { ...t.sashes }, guest: t.guest })
+/** What anybody brings into a fight from the town: sashes, and whoever the five invited, who helps and is counted. Charms and the
+ * armoury come from the save. */
+export const outfit = (t: Town): Pick<QuestOrder, 'sashes' | 'guest' | 'invited'> => ({ sashes: { ...t.sashes }, guest: t.guest, ...(t.guest && { invited: 1 }) })
 const SEEDS: Readonly<Record<CellarFight, number>> = { shift: 32452843, nap: 49979687, wade: 58831231, eel: 67867967 }
 
 /** This dungeon's trick: the road's. */

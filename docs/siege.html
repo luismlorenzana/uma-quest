@@ -84,7 +84,8 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
 <section id="how-its-built">
 <h2>How it's built</h2>
 <div class="scroll"><table><tr><th>Piece</th><th>Where</th></tr><tr><td><b>The siege's rules</b></td><td><code>packages/rules/battle/siege.ts</code>: the posts, the waves (<code>wavesOf</code>), <code>siegeStep</code> and the advice the bots use</td></tr><tr><td><b>In the trip</b></td><td><code>trip.ts</code>: the drawbridge's fight at the gate (<code>castleOrder</code>, <code>beaten</code>), <code>besiege</code>, <code>siege</code>, <code>to-the-throne</code> or <code>let-go</code>, the throne room's fight (<code>lieutenantOf</code>), <code>to-the-stone</code> and <code>crown</code>. The <code>rpg</code> module tells the rest of the game about the siege once, on <code>to-the-throne</code> or <code>let-go</code></td></tr><tr><td><b>The screens</b></td><td>The bridge stands on the gate's drawbridge (<code>cast.ts</code>); <code>apps/web/src/road/Siege.tsx</code> (the siege and the throne room) and <code>Crowning.tsx</code>. The Law's words: <code>laws.ts</code></td></tr></table></div>
-<p><b>Not built yet:</b> the party crown's move once a road, the home a crowned castle gives (an inn, a teacher, a shop), and bonds' perks during a siege.</p>
+<p><b>A crowned castle gives</b> (QR19): its Law, above; <b>its party crown</b>, the five's move together, offered in their fights until it's used, once a road; and <b>a home</b>, opened from the crowned town's inn: the inn itself, which keeps its sashes, a teacher who teaches for a quarter less, and a shop with the charms for half.</p>
+<p><b>Not built yet:</b> bonds' perks during a siege, and the home's new places for dates, which are the calendar's.</p>
 </section>
 <section id="the-castle-defended">
 <h2>The castle defended</h2>

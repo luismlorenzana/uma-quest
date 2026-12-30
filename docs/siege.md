@@ -107,8 +107,11 @@ the five's words are the game's own.
 | **In the trip** | `trip.ts`: the drawbridge's fight at the gate (`castleOrder`, `beaten`), `besiege`, `siege`, `to-the-throne` or `let-go`, the throne room's fight (`lieutenantOf`), `to-the-stone` and `crown`. The `rpg` module tells the rest of the game about the siege once, on `to-the-throne` or `let-go` |
 | **The screens** | The bridge stands on the gate's drawbridge (`cast.ts`); `apps/web/src/road/Siege.tsx` (the siege and the throne room) and `Crowning.tsx`. The Law's words: `laws.ts` |
 
-**Not built yet:** the party crown's move once a road, the home a crowned castle gives (an inn, a teacher, a shop), and bonds' perks
-during a siege.
+**A crowned castle gives** (QR19): its Law, above; **its party crown**, the five's move together, offered in their fights until it's
+used, once a road; and **a home**, opened from the crowned town's inn: the inn itself, which keeps its sashes, a teacher who teaches
+for a quarter less, and a shop with the charms for half.
+
+**Not built yet:** bonds' perks during a siege, and the home's new places for dates, which are the calendar's.
 
 ## The castle defended
 

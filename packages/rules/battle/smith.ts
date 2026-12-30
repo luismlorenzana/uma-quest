@@ -22,6 +22,9 @@ export const CHARMS: Readonly<Record<Charm, { price: number }>> = {
 }
 export const CHARM_IDS = Object.keys(CHARMS) as Charm[]
 export const CHARMS_WORN = 2
+/** A crowned castle's home (QR19): its teacher teaches for a quarter less, and its shop has the kingdom's best charms for half. */
+export const HOME = { teacher: 0.75, shop: 0.5 } as const
+export const teacherPrice = (price: number): number => Math.ceil(price * HOME.teacher)
 /** Why these can't be worn, or null when they can: two each at most, and no more of a charm worn than the five have. */
 export function charmRefusal(owned: Readonly<Partial<Record<Charm, number>>>, worn: Readonly<Partial<Record<string, readonly Charm[]>>>, her: string, charms: readonly Charm[]): 'too-many' | 'not-owned' | null {
   if (charms.length > CHARMS_WORN || new Set(charms).size !== charms.length) return 'too-many'

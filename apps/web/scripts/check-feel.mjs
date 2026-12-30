@@ -75,6 +75,12 @@ const walk = async (page) => {
   // The power comes back for it once (QR18): the wall, with the gate's own HP.
   await page.until('.qr-paper'); await page.look('they’ve come back for it')
   await page.tap('To the wall'); await page.until(HER_TURN); await page.look('the castle’s wall')
+  // A crowned castle's home (QR19): its inn, its teacher and its shop.
+  await page.go('/'); await page.go('/rpg/road?dev=1&jump=crowned'); await page.until('.qr [data-place="town"][data-ready]')
+  await page.until('.qr-paper'); await page.tap('Not yet')
+  await page.eval(`document.querySelector('[aria-label="Talk to The inn"]').click()`); await page.until('.qr-shelf'); await page.look('a crowned castle’s home')
+  await page.tap('The teacher'); await page.until('.qr-lessons'); await page.look('the teacher')
+  await page.tap('Back'); await page.until('.qr-shelf'); await page.tap('The home shop'); await page.until('.qr-paper .qr-lessons'); await page.look('the home shop')
 }
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..'), dist = resolve(web, 'node_modules/.cache/feel')
