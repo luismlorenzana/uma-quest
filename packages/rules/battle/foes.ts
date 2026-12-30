@@ -3,6 +3,7 @@ import type { HeroineId } from './contracts'
 import { BOSS, CELLAR, DOOR, ROAD, YARD } from './encounters'
 import { openTo, several } from './hooks'
 import { handsOf } from './kinds'
+import { hooksTaught } from './lessons'
 import { HOOK } from './numbers'
 import { roll, up } from './run'
 import type { Fight, Foe, Heroine, Intent } from './types'
@@ -86,5 +87,11 @@ const THINK: Readonly<Record<Foe['look'], (s: Fight, f: Foe) => Intent>> = {
 const hammers = (s: Fight, f: Foe, power: number): Intent => (f.raised ? { move: 'hammer', power } : s.round % 3 === 0 ? { move: 'raise' } : swings(s, f))
 /** A boss's second turn: a plain blow. */
 export const second = (s: Fight, f: Foe): Intent => swings(s, f, BOSS.second)
+/** What a power does by its hook. Before a hook's been taught (QR33), whoever would do one just swings instead. */
+const HOOK_MOVES: ReadonlySet<Intent['move']> = new Set(['dare', 'clause', 'offer', 'claim', 'carry', 'propose', 'wed', 'sing', 'trade', 'hide', 'faces'])
 /** With a big move still rounds away, she only holds it. */
-export const think = (s: Fight, f: Foe): Intent => (f.raised > 1 ? { move: 'hold', rounds: f.raised - 1 } : THINK[f.look](s, f))
+export function think(s: Fight, f: Foe): Intent {
+  if (f.raised > 1) return { move: 'hold', rounds: f.raised - 1 }
+  const intent = THINK[f.look](s, f)
+  return HOOK_MOVES.has(intent.move) && !hooksTaught(s.order.taught) ? swings(s, f) : intent
+}

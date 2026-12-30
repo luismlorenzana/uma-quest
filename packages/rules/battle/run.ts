@@ -1,5 +1,6 @@
 // The few things every part of the fight needs: who's standing, what's been taught, what to tell the screen, and the dice.
 import { encounterOf } from './encounters'
+import { taughtBy } from './lessons'
 import { HIT, STAT } from './numbers'
 import type { BattleEvent, Body, Fight, Foe, Heroine, Move, Stat, UnitId } from './types'
 
@@ -8,8 +9,9 @@ export const up = (u: { hp: number; away?: Heroine['away'] }): boolean => u.hp >
 export const heroineIn = (s: Fight, id: UnitId): Heroine | undefined => s.heroines.find((h) => h.id === id)
 export const foeIn = (s: Fight, id: UnitId): Foe | undefined => s.foes.find((f) => f.id === id)
 export const unitIn = (s: Fight, id: UnitId): Heroine | Foe | undefined => heroineIn(s, id) ?? foeIn(s, id)
-/** Whether the player's been taught this yet. What hasn't been isn't in the fight at all. */
-export const teaches = (s: Pick<Fight, 'order'>, what: Move['do']): boolean => encounterOf(s.order).allows.includes(what)
+/** Whether the player's been taught this yet: the fight allows it, and she's that far along (QR33). What hasn't been isn't in the
+ * fight at all. */
+export const teaches = (s: Pick<Fight, 'order'>, what: Move['do']): boolean => encounterOf(s.order).allows.includes(what) && (!s.order.taught || taughtBy(s.order.taught).includes(what))
 export const say = (s: Fight, e: BattleEvent): void => { s.events.push(e) }
 /** Whether she still has a turn to come this round. */
 export const toCome = (s: Pick<Fight, 'turns' | 'turn'>, id: UnitId): boolean => s.turns.slice(s.turn + 1).includes(id)

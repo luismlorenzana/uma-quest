@@ -12,7 +12,8 @@ import { prepare, step, result } from '@quest/rules/battle'
 - **Everything about the five is in the order** (`QuestOrder`): their sheets, the Crown's level, what each has learned and wears, how
   they are, their bonds and who came along.
 - **What hasn't been taught isn't there.** An encounter's `allows` lists the moves it knows. A Gift, a ring or the Crown's light only
-  exists in a fight that lists it, so a lesson never has to hide anything.
+  exists in a fight that lists it, so a lesson never has to hide anything. On top of that, an order's `taught` (`lessons.ts`) says
+  how far the player's got, and the fight refuses anything later, a foe's hook included (QR33). The save keeps the furthest lesson.
 - **The road, the town and the cellar work the same way:** who's there as data, a small plain state, and `roadStep`, `townStep` and
   `cellarStep`. `trip.ts` is a five's road whole, as one piece of the save ([docs/road.md](../../docs/road.md)): `tripStep`,
   `tripOrder` for a fight on it, and the `rpg` module's `rpg/set-out`, `rpg/trip` and `rpg/road-fight`. Where they stand is the
