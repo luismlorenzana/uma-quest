@@ -72,9 +72,13 @@ const walk = async (page) => {
   for (let line = 0; line < 12 && !await page.has('.qk-laws'); line++) await page.press('.qk [data-main]')
   await page.until('.qk-laws'); await page.look('a Law to choose')
   await page.press('.qk-laws button'); await page.until('.qr [data-place="town"][data-ready]'); await page.look('the town, crowned')
-  // The power comes back for it once (QR18): the wall, with the gate's own HP.
+  // The power comes back for it once (QR18).
   await page.until('.qr-paper'); await page.look('they’ve come back for it')
-  await page.tap('To the wall'); await page.until(HER_TURN); await page.look('the castle’s wall')
+  // The castle defended, as a siege at its own posts (docs/siege.md).
+  await page.tap('To the wall'); await page.until('.qs'); await page.look('the castle defended')
+  for (let round = 0; round < 8 && !await page.has('.qr-paper'); round++) await page.press('.qs-foot [data-main]')
+  await page.until('.qr-paper'); await page.look('the castle defended, over')
+  if (!await page.press('.qr-paper .ue-button:not([data-main])')) await page.press('.qr-paper [data-main]')
   // A crowned castle's home (QR19): its inn, its teacher and its shop.
   await page.go('/'); await page.go('/rpg/road?dev=1&jump=crowned'); await page.until('.qr [data-place="town"][data-ready]')
   await page.until('.qr-paper'); await page.tap('Not yet')

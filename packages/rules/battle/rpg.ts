@@ -19,7 +19,7 @@ import { lawsInForce } from './realm'
 import { kingdomOf, type Kingdom } from './roads'
 import { refusal } from './moves'
 import { TELLINGS, VOW_COST, type Telling } from './numbers'
-import { kingdomOfTrip, siegeWord, startTrip, tripFightOf, tripOrder, tripRefusal, tripStep, tripWord, type Trip, type TripCommand, type TripFight } from './trip'
+import { defendWord, kingdomOfTrip, siegeWord, startTrip, tripFightOf, tripOrder, tripRefusal, tripStep, tripWord, type Trip, type TripCommand, type TripFight } from './trip'
 import type { Charm, Fight, Move, QuestOrder } from './types'
 
 export interface Running {
@@ -190,10 +190,12 @@ export const rpg: Module<RpgState, RpgCommand> = {
         // The five's bonds come to the walls as the shared contract lights them, read once as the siege begins (docs/siege.md), and the
         // walls take what they need of the kingdom's stores, weaker for each that's short (docs/upkeep.md).
         const stocked = storesOf(world), events: KingdomEvent[] = [], c = command.command
-        const book = c.do === 'besiege' && !trip.siege ? wallsLedger(stocked) : null
-        const step = c.do === 'besiege'
-          ? { do: 'besiege' as const, perks: Object.fromEntries(battleOrder(trip.road.party, siegeWord(trip), 0, world.bond).bonds.map((b) => [b.heroine, { ...b.perks }])), ...(book?.short && { short: book.short }) }
-          : c
+        const walls = (c.do === 'besiege' && !trip.siege) || (c.do === 'guard' && !trip.guard), book = walls ? wallsLedger(stocked) : null
+        const lit = () => Object.fromEntries(battleOrder(trip.road.party, siegeWord(trip), 0, world.bond).bonds.map((b) => [b.heroine, { ...b.perks }]))
+        const steward = !!(stocked as { stewards?: Record<string, string> } | undefined)?.stewards?.[trip.id]
+        const step = c.do === 'besiege' ? { do: 'besiege' as const, perks: lit(), ...(book?.short && { short: book.short }) }
+          : c.do === 'guard' ? { do: 'guard' as const, perks: lit(), ...(book?.short && { short: book.short }), ...(steward && { steward }) }
+            : c
         if (book) events.push(use(Object.fromEntries(book.rows.map((r) => [r.store, Math.min(r.have, r.need)]))))
         let stepped = tripStep(trip, step)
         // A rest on the road: the campfire, the kettle, or a night at the inn. The five eat a day's rations, or go hungry.
@@ -213,6 +215,13 @@ export const rpg: Module<RpgState, RpgCommand> = {
           const k = kingdomOfTrip(trip), done = kept(pledge.promise, trip), charm = CHARM_FOR(pledge.week)
           const promises = Object.fromEntries(Object.entries(state.courts.promises).filter(([c]) => c !== k))
           after = { ...after, courts: { ...state.courts, promises, settled: { court: k, promise: pledge.promise, kept: done, ...(done && { charm }) } }, ...(done && { owned: { ...after.owned, [charm]: (after.owned?.[charm] ?? 0) + 1 } }) }
+        }
+        // The castle defended is a fight like any other to the rest of the game, told once and paid once, as the siege is.
+        if (did === 'held-it' || (did === 'let-the-gate-go' && trip.guard)) {
+          const word = defendWord(trip), held = did === 'held-it', party = trip.road.party
+          const report: BattleReport = { encounter: word, won: held, fought: [...party], barSpent: Object.fromEntries(party.map((id) => [id, VOW_COST.boss])), moments: [...(trip.guard?.moments ?? [])] }
+          const counted = held && !after.won?.includes(word) ? paid({ ...after, won: [...(after.won ?? []), word] }, 'boss', party, party, rankOf(trip.id)) : after
+          return { state: counted, events: [...(events as never[]), { type: 'battle/done', report }] }
         }
         if (did !== 'to-the-throne' && did !== 'let-go') return { state: after, ...(events.length && { events: events as never[] }) }
         // The siege is a fight like any other to the rest of the game: told once, when it's over, and paid once, as a boss is.

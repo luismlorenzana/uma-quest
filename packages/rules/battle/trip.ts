@@ -50,6 +50,8 @@ export interface Trip {
   defence?: 'held' | 'let-go' | null
   /** A crowned castle, attacked once: the power's coming, the wall's held, or its gate was let go and won back. */
   attack?: { now: 'coming' | 'held' | 'let-go' | 'won-back'; losses: Partial<Record<DefenceFight, number>> }
+  /** The castle defended, as a siege at its own posts (docs/siege.md, "The castle defended, as a siege"). */
+  guard?: Siege | null
   /** A crowned five's party crown, used on this road: once a road (QR19). */
   crownUsed?: boolean
   /** The Law the five chose at the crowning, by the pack's id, and the kind it does. Its kingdom lives with it. */
@@ -94,6 +96,11 @@ export type TripCommand =
   | { do: 'crown'; law: string; kind?: LawKind }
   /** The power's back, the wall's lost: let the gate go, and win it back in a short fight. */
   | { do: 'let-the-gate-go' }
+  /** The power's come back for a crowned castle: the defence begins, at its posts, from its garrison's stores. */
+  | { do: 'guard'; perks?: Readonly<Record<HeroineId, Perks>>; short?: number; steward?: boolean }
+  | { do: 'guarding'; command: SiegeCommand }
+  /** The defence held: the power goes home for good. */
+  | { do: 'held-it' }
 
 export const isRoadFight = (f: string): f is RoadFight => (ROAD_FIGHTS as readonly string[]).includes(f)
 export const isCellarFight = (f: string): f is CellarFight => (CELLAR_FIGHTS as readonly string[]).includes(f)
@@ -146,7 +153,10 @@ export function tripRefusal(trip: Trip, c: TripCommand): TripWhy | null {
     case 'let-go': return beat === 'siege' && trip.siege?.over === 'lost' ? null : 'not-now'
     case 'to-the-stone': return beat !== 'throne' ? 'not-now' : beaten(trip, 'lieutenant') ? null : 'in-the-way'
     case 'crown': return beat === 'crowning' && c.law ? null : 'not-now'
-    case 'let-the-gate-go': return beat === 'crowned' && trip.attack?.now === 'coming' && trip.attack.losses.defend ? null : 'not-now'
+    case 'let-the-gate-go': return beat === 'crowned' && trip.attack?.now === 'coming' && (trip.attack.losses.defend || trip.guard?.over === 'lost') ? null : 'not-now'
+    case 'guard': return beat === 'crowned' && trip.attack?.now === 'coming' ? null : 'not-now'
+    case 'guarding': return beat !== 'crowned' || trip.attack?.now !== 'coming' || !trip.guard ? 'not-now' : siegeRefusal(trip.guard, c.command) ? 'refused' : null
+    case 'held-it': return beat === 'crowned' && trip.attack?.now === 'coming' && trip.guard?.over === 'held' ? null : 'not-now'
   }
 }
 
@@ -190,10 +200,23 @@ export function tripStep(trip: Trip, c: TripCommand): Trip {
     // Crowned, and the power will come back for it once: the next time the five are there.
     case 'crown': return { ...trip, beat: 'crowned', law: c.law, ...(c.kind && { lawKind: c.kind }), attack: { now: 'coming', losses: {} } }
     case 'let-the-gate-go': return { ...trip, attack: { ...trip.attack!, now: 'let-go' } }
+    // The castle defended, as a siege: its kingdom's outer power by its hook, no cracks (it's the five's own castle), the castle's own
+    // levy, the steward and any guest on the walls, and its garrison's stores.
+    case 'guard': return {
+      ...trip,
+      guard: trip.guard ?? startSiege(road.party, road.seed + DEFENCE_SEEDS.defend, [], {
+        ...(road.sheets && { sheets: road.sheets }), guests: (below?.town.guest ? 1 : 0) + (c.steward ? 1 : 0), power: ROADS[kingdomOfTrip(trip)].outer,
+        levy: trip.lawKind === 'levy' || !!trip.laws?.includes('levy'), ...(c.perks && { perks: c.perks }), ...(c.short && { short: c.short }),
+      }),
+    }
+    case 'guarding': return { ...trip, guard: siegeStep(trip.guard!, c.command) }
+    case 'held-it': return { ...trip, attack: { ...trip.attack!, now: 'held' } }
   }
 }
 /** The siege's name in the save, the story and the record: one for each road, so it's paid once. */
 export const siegeWord = (trip: Pick<Trip, 'id'>): string => `siege/${trip.id}`
+/** The castle defended's name in the save: one for each castle, so it's paid once. */
+export const defendWord = (trip: Pick<Trip, 'id'>): string => `defend/${trip.id}`
 /** The town before anybody's been down the hatch: the dungeon's there, untouched. */
 function startCellarless(trip: Trip): Below {
   const { road } = trip

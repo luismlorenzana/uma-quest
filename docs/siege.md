@@ -205,36 +205,28 @@ for a quarter less, and a shop with the charms for half.
 
 ## The castle defended
 
-Once a castle's crowned, its kingdom's outer power comes back for it once: the next time the five are there, never while they're
-away (the definition's "Defended", QR18). It's a fight on the castle's own wall.
+> Built with [#197](https://github.com/luismlorenzana/uma-quest/issues/197), from the second review ([the four pillars](pillars.md)): the
+> defence is the bigger mode now, where it was a fight on the wall with the gate's own HP.
 
-| | The rule |
-|---|---|
-| **The gate** | Has its own HP, nine of the attackers' average blows, shown over the fight with the round it's held after |
-| **Who comes** | Eight of the outer power, the second four two rounds behind the first. Two in three mean their blows for the gate, and show it like any other blow |
-| **Guarding it** | A Heroine guards the gate as she'd guard herself: until her next turn, what comes at it is halved |
-| **Held** | Standing when the sixth round ends. At nothing, the wall's lost |
-| **Lost** | Try again, or **let the gate go** and win it back in a short fight against three of them. The story goes on either way |
-| **Guests** | Whoever the five invited on the road stands on the wall with them, as in any fight |
-
-Careful play holds it about four times in five; with one button it always falls at the wall (`packages/rules/battle/defended.test.ts`).
-
-### The castle defended, as a siege
-
-> To build in [#197](https://github.com/luismlorenzana/uma-quest/issues/197), from the second review ([the four pillars](pillars.md)).
-> It replaces the fight on the wall above.
+Once a castle's crowned, its kingdom's outer power comes back for it once: the next time the five are there, never while they're away
+(the definition's "Defended", QR18). They hold it as a siege at the castle's own posts.
 
 | | The rule |
 |---|---|
 | **Where** | The crowned castle's own five posts, on [the siege's](#the-siege) rules: waves shown before they come, the Crown's Focus, holding for **6** rounds |
 | **Who comes** | Its kingdom's outer power, by its own hook ([the power at the walls](#the-power-at-the-walls)) |
-| **Who holds** | The five, with their wall moves and lit perks ([the five on the walls](#the-five-on-the-walls)). The castle's steward, if one's posted, stands with them as a guest from the start |
-| **The garrison** | When the power comes, the walls take what they need of the kingdom's stores, **4** rations and **4** materials, shown first on the ledger; every post holds **2** less for each store short ([the kingdom's stores](upkeep.md#the-upkeep)). The castle's own Law holds: the levy makes its gate sturdier |
+| **Who holds** | The five, with their wall moves and lit perks ([the five on the walls](#the-five-on-the-walls)). The castle's steward, if one's posted, stands with them as a guest, and so does a guest from its town |
+| **The garrison** | When the defence begins, the walls take what they need of the kingdom's stores, **4** rations and **4** materials, shown first on the ledger; every post holds **2** less for each store short ([the kingdom's stores](upkeep.md#the-upkeep)). The castle's own Law holds: the levy makes its gate sturdier |
 | **No cracks** | It's the five's own castle: nobody in town is holding a door open for the power |
 | **Held** | The power goes home for good |
-| **Lost** | Try again, or **let the gate go** and win it back in a short fight against three of them, as now. The story goes on either way |
-| **How hard** | Tuned by the bots so a careful player holds it between 3 in 5 and 9 in 10 with the garrison stocked, and never without the Crown's Focus |
-| **Paid once** | One fight to the rest of the game, `defend/<party>`, costing each of the five 4 Vow as a boss does. Trying again is free |
+| **Lost** | Try again, or **let the gate go** and win it back in a short fight against three of them. The story goes on either way |
+| **Paid once** | One fight to the rest of the game, `defend/<party>`, costing each of the five 4 Vow as a boss does, with the moments of the walls. Trying again is free |
+| **The screen** | The siege's own, with the ledger on the paper that says they've come back |
+
+**How hard,** measured by bots over 200 defences each (`packages/rules/battle/defence.test.ts` keeps each kingdom's between 60% and
+95% with the garrison stocked and no steward, and at nothing without the Crown's Focus): the Coral Dominion's 92%, the Ember Throne's
+90%, the Fang Thrones' 88%, the Iron Horde's 87%, the Umbral Court's 63%. A little easier than taking a castle, as holding your own
+should be.
 
 ## Settled while building it
 
@@ -254,6 +246,8 @@ left something open. The owner can change any of them.
 | **The Lieutenant comes after the siege, held or let go** | The siege's last round is already her push. Letting the defence go still goes on, as the canon says; the throne room is where she's faced |
 | **The five's Lieutenant is the pack's party `foe`, or dealt by its number** | The engine's party has "the foe with a name who's theirs". Dealt, the first two fives get the Horde's and the Covenant's first, as the first release's bosses were |
 | **The castle's two fights start with everybody well** | Coming up from below or through the gate is a fresh start, as the siege is |
+| **The castle defended is a siege** (30 December, [#197](https://github.com/luismlorenzana/uma-quest/issues/197)) | The canon's siege is a defence held for its rounds, and the bigger mode should be one mode: the posts, the hook, the wall moves and the stores all play in it now |
+| **Its band reaches 19 in 20** | Holding your own castle, with no cracks against you but none for you either, came out a little easier than taking one; that's how it should feel, so the band moved rather than the defence |
 | **The castle's power is the five's Lieutenant's** (30 December, [#167](https://github.com/luismlorenzana/uma-quest/issues/167)) | The throne room is hers, and the canon's hooks are real mechanics (`games/quest/foes.md`); sister fives get different sieges |
 | **Her leader's post held clean is the siege's Break** | Every hook in a fight ends at a Break, and anybody can do it; on the walls, the one thing anybody can do is hold a post |
 | **Her leader adds nothing by herself** | The bots: a leader who also pushed harder made every siege too hard to hold. Her hook is what makes her post matter |
