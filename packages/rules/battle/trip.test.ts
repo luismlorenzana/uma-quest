@@ -2,7 +2,7 @@
 import { createRules, type Save } from '@luismlorenzana/uma-engine'
 import { describe, expect, test } from 'vitest'
 import {
-  actorOf, advise, adviseFocus, cracksOf, fightOf, goldOf, lieutenantOf, prepare, rpg, STAND_INS, startTrip, step, tripOrder, tripRefusal, tripStep, tripWord, vitalsAfter,
+  actorOf, advise, adviseFocus, cracksOf, fightOf, goldOf, lieutenantOf, prepare, rpg, slotOf, STAND_INS, startTrip, step, tripOrder, tripRefusal, tripStep, tripWord, vitalsAfter,
   type Fight, type Kingdom, type PostId, type RpgCommand, type RpgState, type Trip, type TripCommand, type TripFight,
 } from './index'
 
@@ -88,6 +88,12 @@ describe('the castle', () => {
     const lost = go(gate, { do: 'lost', fight: 'bridge' })
     expect(tripOrder(lost, 'bridge', 'face')!.seed).not.toBe(tripOrder(gate, 'bridge', 'face')!.seed)
     expect(tripRefusal(win(gate, 'bridge'), { do: 'besiege' })).toBeNull()
+  })
+  test('the castle’s power is the five’s Lieutenant’s, and it comes at the walls by its own hook', () => {
+    const t = go(win(atTheGate(2), 'bridge'), { do: 'besiege' })
+    expect(t.siege!.power).toBe(slotOf(lieutenantOf(t))!.power)
+    expect(t.siege!.walls).toBeDefined()
+    expect(!!t.siege!.lunch).toBe(!!t.below?.town.bag.includes('packed-lunch'))
   })
   test('the siege brings every crack you opened; holding it takes you to the throne, and the Lieutenant to the seal-stone', () => {
     const gate = win(atTheGate(2), 'bridge')

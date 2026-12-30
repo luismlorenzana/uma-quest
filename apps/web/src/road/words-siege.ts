@@ -15,6 +15,31 @@ export const SIEGE_WORDS = {
     return hurt.length ? `${hurt.map(([post, l]) => `${(SIEGE_WORDS.posts as Record<string, string>)[post]} took ${l!.through}`).join(', ')}.` : 'Every post held. *Every* one.'
   },
   hold: 'Hold',
+  /** The power at the walls (docs/siege.md): one line for her hook, and a mark on the posts it touches. */
+  hook: {
+    dare: 'The dare: no Focus at her post. Held clean anyway, she’s won it.',
+    offer: 'The offer: sign for 2 Focus. She collects unless her post holds clean.',
+    still: 'The song: nothing mends, on either side.',
+    tide: 'The song: the tide’s in. The gate and the yard trade.',
+    faces: 'The faces: one’s a copy. Look for the wrong arm.',
+    named: (who: string) => `Treasure: she wants ${who}. 3 Focus at her post, and she drops her.`,
+    taken: (who: string) => `${who} has been carried off. She’s fine. She’ll be back.`,
+    dance: 'The dance: two posts share what gets past. Focus on either cuts in.',
+    hide: 'Hide and seek: a point of Focus at her post finds her.',
+    proposed: (who: string) => `She’s proposed to ${who}. Hold that post clean to say no.`,
+    ring: (who: string) => `${who} is admiring the ring.`,
+    chase: 'The chase: they all go where she is, and they’re getting keen.',
+    swap: 'The swap: two have traded posts.',
+    down: 'Her leader’s on the wall. Hold her post clean and her trick stops.',
+    end: ' Hold her post clean to end it.',
+  },
+  marks: {
+    leader: '♛ Her leader', dared: 'Dared', face: 'A face', copy: 'A face · wrong arm', wanted: 'Wanted', taken: 'Carried off', proposed: 'Proposed to',
+    ring: 'The ring', dancing: 'Dancing', chased: (n: number) => `Chased${n ? ` +${n}` : ''}`, traded: 'Traded',
+  },
+  hidden: (total: number) => `? coming · ${total} in all`,
+  sign: 'Sign',
+  lunch: 'Throw the lunch',
   held: { title: 'Held', text: 'The last of them went back down the hill. The walls are yours, and so is the quiet after.', go: 'To the seal-stone' },
   lost: {
     title: 'The castle’s lost, for now',

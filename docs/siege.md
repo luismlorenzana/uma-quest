@@ -12,8 +12,8 @@
   thinnest, and the five win by holding for the siege's rounds.
 - **The cracks opened in town change the waves.** None is a proper challenge, any two make it comfortable, and all of them is a
   farce.
-- **Each castle's power besieges it its own way,** by its hook, and **each of the five holds her post as herself**, with her Way's wall
-  move and her bonds ([the power at the walls](#the-power-at-the-walls) and [the five on the walls](#the-five-on-the-walls), to build).
+- **Each castle's power besieges it its own way,** by its hook ([the power at the walls](#the-power-at-the-walls)), and **each of the
+  five holds her post as herself**, with her Way's wall move and her bonds ([the five on the walls](#the-five-on-the-walls), to build).
 - **A lost defence can be tried again, or let go while the story goes on.** The crowning comes either way.
 - **The crowning:** at the castle's seal-stone, in the hearing of the whole district, each of the five gives her word. Then you swear
   them and hold the Crown to the stone, and the castle's old five shows for a breath. The jokes stop here, and so does the narrator.
@@ -82,38 +82,53 @@ each of the five 4 Vow, as a boss does. Trying again is free.
 
 ## The power at the walls
 
-> To build in [#167](https://github.com/luismlorenzana/uma-quest/issues/167), from the review ([the four pillars](pillars.md)). The
-> numbers are starting points for the bots.
+> Built with [#167](https://github.com/luismlorenzana/uma-quest/issues/167), from the review ([the four pillars](pillars.md)).
 
 Every castle is held by one power, and its siege comes as that power: **the five's Lieutenant's**, whoever's on the throne (the pack's
 party `foe`, or dealt by the five's number, [above](#the-castle-taken-in-order)). So sister fives get different sieges, and each of the
 ten powers flirts at the walls by its own rule, as it does in every fight ([the ten powers](foes.md), `games/quest/foes.md`).
 
-**Her leader.** Each round the power's leader stands at one post, never the same one two rounds running, and the wave shows where she
-is. Her post comes **2 harder**. **Hold her post clean**, with nothing getting past it that round, and her hook ends: she raises it
-again two rounds later. That's the siege's Break, and anybody can do it.
+**Her leader.** Each round the power's leader stands at one post still standing, never the same one two rounds running, and the wave
+shows where she is. **Hold her post clean**, with nothing getting past it that round, and her hook ends: she raises it again two rounds
+later. That's the siege's Break, and anybody can do it.
 
 **Her hook,** while it's up, is one rule for the round, shown on the wave before it comes, like everything else in a siege:
 
 | Power | Hook | At the walls | Its own answer |
 |---|---|---|---|
 | **The Iron Horde** | **The dare** | The leader dares the woman at her post: no Crown's Focus can go there this round, and she holds off 2 more | Hold it clean anyway: she's won the dare, and the Crown has 1 more Focus next round |
-| **The Brass Covenant** | **The offer** | A contract each round: sign, and the Crown has 2 more Focus this round. When the round ends, the collector takes 4 off the weakest post still standing, past anybody there | Sign in a round her leader's post is held clean, and nobody collects |
-| **The Coral Dominion** | **The song** | A tune for both sides, changed every two rounds: **nothing mends** (no Healer's mend, and no rush or hammer comes either) or **the tide's in** (what comes at the gate and the yard trade places) | Use the tune: it holds for her side too |
-| **The Gilded Tails** | **The faces** | Two posts show 4 more, and one of them is a copy: her mark holds the wrong arm, and she comes to nothing. Each point of the Crown's Focus put on a copy gives her another tail: every push 1 harder for the rest of the siege, 3 at most | Read the wrong arm, and leave the copy be |
-| **The Ember Throne** | **Treasure** | The leader names a woman, and next round takes her: she's off her post for two rounds, safe, and holds off nothing there (the Crown's Focus still counts). While she's away the Crown has 1 more Focus a round | 3 of the Crown's Focus at the leader's post in the round she names, and she drops her |
-| **The Velvet Houses** | **The dance** | Two posts side by side dance: half of whatever gets past either one, rounded down, comes off the other too | The Crown's Focus on both, and somebody's cut in: no dance next round |
+| **The Brass Covenant** | **The offer** | Her collector stands with her leader, so that post comes 3 harder. A contract each round: sign, and the Crown has 2 more Focus this round. When the round ends, the collector takes 4 off the weakest post still standing, past anybody there | Sign in a round her leader's post is held clean, and nobody collects |
+| **The Coral Dominion** | **The song** | A tune for both sides, changed every two rounds: **nothing mends** (no Healer's mend that round), then **the tide's in** (what comes at the gate and the yard trade places) | Use the tune: it holds for her side too |
+| **The Gilded Tails** | **The faces** | Two posts show 1 more, and one of them is a copy: her mark holds the wrong arm, and her 1 never comes. Focus at the copy's post beyond what really comes there was aimed at her face: a tail for each point, and every tail makes her leader's post 1 harder for the rest of the siege, 3 at most | Read the wrong arm. Held clean, her faces are gone for three rounds, not two |
+| **The Ember Throne** | **Treasure** | The leader names a woman, and next round takes her: she's off her post for two rounds, safe, and holds off nothing there (the Crown's Focus still counts). While she's away the Crown has 1 more Focus a round. Once she's back, nobody's named for two rounds | 3 of the Crown's Focus at the leader's post in the round she names, and she drops her: the hook's down |
+| **The Velvet Houses** | **The dance** | Two posts side by side dance: half of whatever gets past either one, rounded down, comes off the other too | The Crown's Focus on either, and somebody's cut in: no dance this round |
 | **The Umbral Court** | **Hide and seek** | The wave hides where it'll push: only her leader's post shows, and how much comes in all | A point of the Crown's Focus at her leader's post finds her, and the whole wave shows. She hides again three rounds later |
-| **The Rime Court** | **The proposal** | She proposes to a woman, with three rounds to object. If nobody does, that woman sits out the rest of the siege admiring the ring, holding off nothing at her post | A round with the proposed-to woman's own post held clean is her no. Afterwards, her leader's post held clean ends the engagement |
-| **The Fang Thrones** | **The chase** | The pack picks one post each round: 2 more there, and 1 more again for every round in a row it's picked | Throw the Packed Lunch, if the five carry one: the pack stops to eat, and there's no chase for a round. Once a siege |
-| **The Thorn Court** | **The swap** | Two women trade posts, and with them which post suits whom | Use it, or end it at her leader's post |
+| **The Rime Court** | **The proposal** | She proposes to a woman, with three rounds to object, counting this one. If nobody does, that woman sits out the rest of the siege admiring the ring, holding off nothing at her post | A round with the proposed-to woman's own post held clean is her no, and the hook's down. Afterwards, her leader's post held clean ends the engagement |
+| **The Fang Thrones** | **The chase** | The pack goes where her leader is: nothing more the first round, then 1 more for every round in a row it's gone on, 3 at most | Throw the Packed Lunch, if the five carry one: the pack stops to eat, there's no chase this round, and it starts again from nothing. Once a siege |
+| **The Thorn Court** | **The swap** | Two women trade posts, and with them which post suits whom. Each holds off 1 more there, showing off the other's moves | Use it, or end it at her leader's post |
 
 | | The rule |
 |---|---|
-| **Four rules hold, as in every fight** | She shows it first; it never takes the last woman who can hold; a held-clean leader's post ends any hook at once; and whatever she does, a lost siege can be tried again or let go |
-| **How hard** | Tuned by bots for each power: with no cracks, a careful player holds between 3 in 5 and 9 in 10; with all four cracks, every time; and a player who never places the Crown's Focus never holds |
+| **Four rules hold, as in every fight** | She shows it first; it never takes a woman from a post that's fallen; her leader's post held clean ends any hook at once, whatever it's doing; and a lost siege can be tried again or let go |
 | **The cracks** | Unchanged: each still eases its part of the castle. The throne's crack also starts the siege with her hook down for the first round |
-| **The screen** | The leader's mark on her post, the hook's mark over the wave with its one line, and the answer's button where it has one (**Sign**, **Throw the lunch**) |
+| **The Crown's Focus** | 3 a round, and never more than 5 with everything that adds to it |
+| **The screen** | Her leader's mark on her post, the hook's one line over the posts, a mark on every post it touches (dared, a face, the wrong arm, wanted, carried off, proposed to, the ring, dancing, chased, traded), a hidden wave as **?** with how much comes in all, and the answer's button where it has one (**Sign**, **Throw the lunch**) |
+
+**How hard each power's siege is,** measured by bots over 500 sieges each (`packages/rules/battle/walls.test.ts` keeps every power's
+between 60% and 90% with no cracks, at 100% with all four, and at nothing without the Crown's Focus). The careful player gives the
+Crown's Focus where the most would get through, finds her when she hides, holds her leader's post clean where that ends a hook worth
+ending, cuts in on a dance, signs only when nobody will collect, throws the lunch at a chase that's going on, and lets a treasure be
+taken rather than pay three to stop it:
+
+| Power | No cracks | Any two |
+|---|---|---|
+| **The Iron Horde** | 84% | 100% |
+| **The Brass Covenant** | 77% | 100% |
+| **The Ember Throne** | 75% | 100% |
+| **The Gilded Tails** | 67% | 100% |
+| **The Coral Dominion**, **the Umbral Court** | 65% | 100% |
+| **The Rime Court**, **the Fang Thrones**, **the Thorn Court** | 63% | 100% |
+| **The Velvet Houses** | 62% | 100% |
 
 ## The five on the walls
 
@@ -177,7 +192,7 @@ the five's words are the game's own.
 
 | Piece | Where |
 |---|---|
-| **The siege's rules** | `packages/rules/battle/siege.ts`: the posts, the waves (`wavesOf`), `siegeStep` and the advice the bots use |
+| **The siege's rules** | `packages/rules/battle/siege.ts`: the posts, the waves (`wavesOf`), the round as the wall sees it with the castle's power at it (`roundOf`, `WALLS`), `siegeStep` and the advice the bots use (`adviseFocus`, `adviseSiege`) |
 | **In the trip** | `trip.ts`: the drawbridge's fight at the gate (`castleOrder`, `beaten`), `besiege`, `siege`, `to-the-throne` or `let-go`, the throne room's fight (`lieutenantOf`), `to-the-stone` and `crown`. The `rpg` module tells the rest of the game about the siege once, on `to-the-throne` or `let-go` |
 | **The screens** | The bridge stands on the gate's drawbridge (`cast.ts`); `apps/web/src/road/Siege.tsx` (the siege and the throne room) and `Crowning.tsx`. The Law's words: `laws.ts` |
 
@@ -222,3 +237,8 @@ left something open. The owner can change any of them.
 | **The Lieutenant comes after the siege, held or let go** | The siege's last round is already her push. Letting the defence go still goes on, as the canon says; the throne room is where she's faced |
 | **The five's Lieutenant is the pack's party `foe`, or dealt by its number** | The engine's party has "the foe with a name who's theirs". Dealt, the first two fives get the Horde's and the Covenant's first, as the first release's bosses were |
 | **The castle's two fights start with everybody well** | Coming up from below or through the gate is a fresh start, as the siege is |
+| **The castle's power is the five's Lieutenant's** (30 December, [#167](https://github.com/luismlorenzana/uma-quest/issues/167)) | The throne room is hers, and the canon's hooks are real mechanics (`games/quest/foes.md`); sister fives get different sieges |
+| **Her leader's post held clean is the siege's Break** | Every hook in a fight ends at a Break, and anybody can do it; on the walls, the one thing anybody can do is hold a post |
+| **Her leader adds nothing by herself** | The bots: a leader who also pushed harder made every siege too hard to hold. Her hook is what makes her post matter |
+| **The covenant's collector, the faces' three rounds, the chase that starts from nothing, the swap's showing off** | Each tuned by the bots so care holds every power's siege between 3 in 5 and 9 in 10 |
+| **A careful player lets a treasure be taken** | Two rounds without her, with a point more of the Crown's Focus each, costs less than three points to stop it. Stopping it is still there for whoever wants her kept |

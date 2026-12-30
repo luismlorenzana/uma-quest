@@ -131,16 +131,16 @@ Vow isn't in Quest's docs at all: it's Life's shared table.
 
 ## The packets, in order
 
-| Order | Packet | Pillar | Spec |
-|---|---|---|---|
-| 1 | [#167](https://github.com/luismlorenzana/uma-quest/issues/167): each castle's power besieges it its own way | The bigger mode | [siege.md](siege.md#the-power-at-the-walls) |
-| 2 | [#168](https://github.com/luismlorenzana/uma-quest/issues/168): the five on the walls, their Ways and their bonds | The bigger mode, bonds | [siege.md](siege.md#the-five-on-the-walls) |
-| 3 | [#169](https://github.com/luismlorenzana/uma-quest/issues/169): the Crown's table, the realm at the seat | The place you run | [realm.md](realm.md#the-crowns-table) |
-| 4 | [#170](https://github.com/luismlorenzana/uma-quest/issues/170): a castle's Law does what it says | The place you run | [realm.md](realm.md#a-castles-law) |
-| 5 | [#171](https://github.com/luismlorenzana/uma-quest/issues/171): each five walks its own road | The fight | [road.md](road.md#each-fives-own-road) |
-| 6 | [#172](https://github.com/luismlorenzana/uma-quest/issues/172): the courts at the seat | The place you run | [realm.md](realm.md#the-courts) |
-| 7 | [#173](https://github.com/luismlorenzana/uma-quest/issues/173): how she tells it, every boss's second trick | The fight | [definition](rpg/definition.md#losing-and-how-hard-it-is) |
-| 8 | [#174](https://github.com/luismlorenzana/uma-quest/issues/174): Vow on Quest's own pace | Bonds | [life.md](life.md#vow-on-quests-own-pace) |
+| Order | Packet | Pillar | Spec | Status |
+|---|---|---|---|---|
+| 1 | [#167](https://github.com/luismlorenzana/uma-quest/issues/167): each castle's power besieges it its own way | The bigger mode | [siege.md](siege.md#the-power-at-the-walls) | Built |
+| 2 | [#168](https://github.com/luismlorenzana/uma-quest/issues/168): the five on the walls, their Ways and their bonds | The bigger mode, bonds | [siege.md](siege.md#the-five-on-the-walls) | To build |
+| 3 | [#169](https://github.com/luismlorenzana/uma-quest/issues/169): the Crown's table, the realm at the seat | The place you run | [realm.md](realm.md#the-crowns-table) | To build |
+| 4 | [#170](https://github.com/luismlorenzana/uma-quest/issues/170): a castle's Law does what it says | The place you run | [realm.md](realm.md#a-castles-law) | To build |
+| 5 | [#171](https://github.com/luismlorenzana/uma-quest/issues/171): each five walks its own road | The fight | [road.md](road.md#each-fives-own-road) | To build |
+| 6 | [#172](https://github.com/luismlorenzana/uma-quest/issues/172): the courts at the seat | The place you run | [realm.md](realm.md#the-courts) | To build |
+| 7 | [#173](https://github.com/luismlorenzana/uma-quest/issues/173): how she tells it, every boss's second trick | The fight | [definition](rpg/definition.md#losing-and-how-hard-it-is) | To build |
+| 8 | [#174](https://github.com/luismlorenzana/uma-quest/issues/174): Vow on Quest's own pace | Bonds | [life.md](life.md#vow-on-quests-own-pace) | To build |
 
 Then uma-platform's [#461](https://github.com/luismlorenzana/uma-platform/issues/461) files the upkeep and gathering packets.
 
