@@ -57,6 +57,8 @@ export interface Trip {
   lawKind?: LawKind
   /** The kinds of Law in force in its kingdom when the five set out (docs/realm.md, "A castle's Law"). */
   laws?: readonly LawKind[]
+  /** A court's granted claim: gold its town pays when the five arrive (docs/realm.md, "The courts"). */
+  owes?: number
 }
 export type TripCommand =
   | { do: 'road'; command: RoadCommand }
@@ -190,7 +192,7 @@ export const siegeWord = (trip: Pick<Trip, 'id'>): string => `siege/${trip.id}`
 /** The town before anybody's been down the hatch: the dungeon's there, untouched. */
 function startCellarless(trip: Trip): Below {
   const { road } = trip
-  return startCellar(startTown({ seed: road.seed, kingdom: kingdomOfTrip(trip), leader: road.party[0]!, party: road.party, gold: road.gold, pie: road.pie, sheets: road.sheets, ...(trip.laws?.length && { laws: trip.laws }), ...(road.wave && { wave: road.wave }) }))
+  return startCellar(startTown({ seed: road.seed, kingdom: kingdomOfTrip(trip), leader: road.party[0]!, party: road.party, gold: Math.max(0, road.gold - (trip.owes ?? 0)), pie: road.pie, sheets: road.sheets, ...(trip.laws?.length && { laws: trip.laws }), ...(road.wave && { wave: road.wave }) }))
 }
 
 /** Where each of the castle's bosses is fought. */

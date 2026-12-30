@@ -12,11 +12,12 @@ import { SKILLS, type SkillId } from './skills'
 import { ARMOURY, CHARMS, charmRefusal, gradeOf, gradePrice, GRADES, HOME, teacherPrice, type Armoury, type Forge } from './smith'
 import { smithPrice, type Town } from './town'
 import { LAW } from './laws'
+import { answered, CHARM_FOR, envoyOf, kept, type Courts } from './courts'
 import { lawsInForce } from './realm'
 import { kingdomOf, type Kingdom } from './roads'
 import { refusal } from './moves'
 import { TELLINGS, VOW_COST, type Telling } from './numbers'
-import { siegeWord, startTrip, tripFightOf, tripOrder, tripRefusal, tripStep, tripWord, type Trip, type TripCommand, type TripFight } from './trip'
+import { kingdomOfTrip, siegeWord, startTrip, tripFightOf, tripOrder, tripRefusal, tripStep, tripWord, type Trip, type TripCommand, type TripFight } from './trip'
 import type { Charm, Fight, Move, QuestOrder } from './types'
 
 export interface Running {
@@ -60,8 +61,12 @@ export interface RpgState {
   owned?: Readonly<Partial<Record<Charm, number>>>
   /** The charms each wears: two at most. */
   charms?: Readonly<Record<HeroineId, readonly Charm[]>>
+  /** The courts at the seat: what's been answered, owed and promised (`courts.ts`, docs/realm.md). */
+  courts?: Courts
 }
 export type RpgCommand =
+  /** This week's envoy at the Crown's table, answered (docs/realm.md, "The courts"). */
+  | { type: 'rpg/court'; week: number; yes: boolean }
   /** Opens a fight, or goes back to it when it's the one that's waiting. */
   | { type: 'rpg/begin'; word: string; encounter: string; party: readonly HeroineId[]; sheets?: readonly Sheet[]; /** Ten side by side: each one's partner. */ partners?: Readonly<Record<HeroineId, HeroineId>> }
   /** A five sets out on its road. If it's already on it, it carries on from where it was. */
@@ -159,8 +164,11 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const { road, party, sheets = [], kingdom, foe } = command
         if (state.trips?.[road]) return { state }
         if (party.length !== 5 || new Set(party).size !== 5) refuse('A road takes five.', 'not-five')
-        // The kingdom's Laws in force go with the five (docs/realm.md, "A castle's Law").
-        return { state: withTrip(state, startTrip(road, party, Math.floor(world.random('road')() * 0x7fffffff), sheets, kingdom, foe, lawsInForce(state.trips, kingdom ?? 'aldenmark'))) }
+        // The kingdom's Laws in force go with the five (docs/realm.md, "A castle's Law"), and whatever a court left in its purse.
+        const k = kingdom ?? 'aldenmark', purse = state.courts?.purse[k] ?? 0, trip = startTrip(road, party, Math.floor(world.random('road')() * 0x7fffffff), sheets, kingdom, foe, lawsInForce(state.trips, k))
+        const given = purse ? { ...trip, road: { ...trip.road, gold: trip.road.gold + Math.max(0, purse) }, ...(purse < 0 && { owes: -purse }) } : trip
+        const courts = purse && state.courts ? { ...state.courts, purse: Object.fromEntries(Object.entries(state.courts.purse).filter(([c]) => c !== k)) } : state.courts
+        return { state: { ...withTrip(state, given), ...(courts && { courts }) } }
       }
       case 'rpg/trip': {
         const trip = state.trips?.[command.road] ?? refuse(NO_ROAD, 'no-road')
@@ -170,7 +178,15 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const step = command.command.do === 'besiege'
           ? { do: 'besiege' as const, perks: Object.fromEntries(battleOrder(trip.road.party, siegeWord(trip), 0, world.bond).bonds.map((b) => [b.heroine, { ...b.perks }])) }
           : command.command
-        const after = withTrip(state, tripStep(trip, step)), { do: did } = command.command
+        let after = withTrip(state, tripStep(trip, step))
+        const { do: did } = command.command
+        // A crowning settles its kingdom's court's promise: kept, the court sends a charm; broken, nothing's lost.
+        const pledge = did === 'crown' ? state.courts?.promises[kingdomOfTrip(trip)] : undefined
+        if (pledge && state.courts) {
+          const k = kingdomOfTrip(trip), done = kept(pledge.promise, trip), charm = CHARM_FOR(pledge.week)
+          const promises = Object.fromEntries(Object.entries(state.courts.promises).filter(([c]) => c !== k))
+          after = { ...after, courts: { ...state.courts, promises, settled: { court: k, promise: pledge.promise, kept: done, ...(done && { charm }) } }, ...(done && { owned: { ...after.owned, [charm]: (after.owned?.[charm] ?? 0) + 1 } }) }
+        }
         if (did !== 'to-the-throne' && did !== 'let-go') return { state: after }
         // The siege is a fight like any other to the rest of the game: told once, when it's over, and paid once, as a boss is.
         const word = siegeWord(trip), held = did === 'to-the-throne', party = trip.road.party
@@ -268,6 +284,14 @@ export const rpg: Module<RpgState, RpgCommand> = {
         return { state: taught.length === state.taught.length ? state : { ...state, taught } }
       }
       case 'rpg/quick': return { state: { ...state, quick: command.on } }
+      case 'rpg/court': {
+        const envoy = envoyOf(state.courts, state.trips, command.week) ?? refuse('Nobody’s waiting at the table.', 'no-envoy')
+        const courts = answered(state.courts, envoy!, command.yes), { ask } = envoy!
+        // The court's gifts that are the save's: a grade of the armoury, or a charm.
+        if (command.yes && ask.kind === 'help' && ask.gift === 'grade') return { state: { ...state, courts, armoury: { ...state.armoury, [ask.grade]: Math.min(GRADES, gradeOf(state.armoury, ask.grade) + ask.grades) } } }
+        if (command.yes && ask.kind === 'help' && ask.gift === 'charm') return { state: { ...state, courts, owned: { ...state.owned, [ask.charm]: (state.owned?.[ask.charm] ?? 0) + ask.charms } } }
+        return { state: { ...state, courts } }
+      }
     }
   },
 }
