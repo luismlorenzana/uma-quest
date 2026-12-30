@@ -3,7 +3,8 @@
 // comes to that one.
 import { lazy, Suspense, useEffect, useMemo } from 'react'
 import { useGame } from '@luismlorenzana/uma-engine/react'
-import { STAND_INS } from '@quest/rules/battle'
+import { KINGDOMS, ROADS, STAND_INS } from '@quest/rules/battle'
+import { setFor, type FightPlace } from './stage/sets'
 import { Fought } from './StoryBattle'
 
 const Road = lazy(() => import('../road/Road'))
@@ -20,5 +21,9 @@ function AnyFight() {
   const party = useMemo(() => { const met = library.released(), all = met.length >= 5 ? met : STAND_INS.map((h) => h.id); return all.slice(0, !encounter || /^(first|town)\./.test(encounter) ? 1 : encounter === 'road.two' ? 2 : 5) }, [library, encounter])
   const away = !dev || !encounter
   useEffect(() => { if (away) go('home') }, [away, go])
-  return away ? null : <Fought key={encounter} word={`look:${encounter}`} encounter={encounter} party={party} onDone={() => { go('home') }} onLater={() => { go('home') }} />
+  // `&place=dungeon&kingdom=sunreach` looks at it in front of another place's backdrop.
+  const ask = (key: string) => new RegExp(`[?&]${key}=([a-z]+)`).exec(location.search)?.[1]
+  const place = ask('place') as FightPlace | undefined, kingdom = KINGDOMS.find((k) => k === ask('kingdom')) ?? 'aldenmark'
+  const where = place && ['road', 'town', 'dungeon', 'castle'].includes(place) ? setFor(place, kingdom, ROADS[kingdom].trick) : undefined
+  return away ? null : <Fought key={encounter} word={`look:${encounter}`} encounter={encounter} party={party} where={where} onDone={() => { go('home') }} onLater={() => { go('home') }} />
 }

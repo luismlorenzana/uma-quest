@@ -11,7 +11,7 @@
 
 /* Who's next. It gives way before the buttons in the corner do. */
 .qf-ribbon { position: absolute; top: max(.5em, var(--inset-top)); left: var(--edge-x); right: calc(var(--edge-x) + 164px); display: flex; align-items: center; justify-content: center; }
-.qf-ribbon > i { flex: none; margin: 0 .5em; font: 600 .74em var(--ue-body); color: var(--pale); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.qf-ribbon > i { flex: none; margin: 0 .4em; padding: .1em .5em; border-radius: .7em; background: var(--panel); font: 600 .74em var(--ue-body); color: var(--pale); }
 .qf-face { flex: 0 1 30px; min-width: 9px; height: 30px; margin-left: -2px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #4a2f3c; border: 2px solid var(--ue-accent); }
 .qf-face img { width: 28px; height: 28px; flex: none; } .qf-face b { font-size: 14px; }
 /* Hers are round. Theirs are square, so it reads without the colour. */

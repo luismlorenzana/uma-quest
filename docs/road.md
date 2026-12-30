@@ -48,6 +48,9 @@ shape (three screens, a town of eight, a dungeon of three floors and a castle), 
   round.
 - **The names of places and people are the pack's.** The game's own words stand in for the first town's people and lines, and plain
   ones for the other four, until the story writes them.
+- **Every fight is fought where it is** (QR28): the road out of town, the town, the dungeon (its floor showing its trick) or the
+  castle, each in its kingdom's colours: pines and grey stone in the north, sand and red roofs in the south, blue roofs on the coast.
+  A phone that can't draw them plays the same fight on the flat stage.
 
 ## Setting out
 
@@ -173,7 +176,7 @@ whoever was in the fight pays: the porter's bout costs only the one who stepped 
 | **The words** | `apps/web/src/road/words-*.ts`: the game's own stand-ins, by Way, until the story writes them |
 
 **Not built yet:** foes waving you through when you come back far stronger (one level for everybody makes it moot for now), the
-five's walking bubbles, the road's own fight backdrops (each fight plays on the street for now), and more than one road a five.
+five's walking bubbles, and more than one road a five.
 
 ## Settled while building the road
 
