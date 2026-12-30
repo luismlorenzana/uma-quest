@@ -7,7 +7,7 @@ import type { HeroineId, Moment } from './contracts'
 import { sheetOf, type Sheet, type Way } from './kinds'
 import { HOOKS, type Power } from './powers'
 import { LAW } from './laws'
-import { UPKEEP } from './kingdom'
+import { UPKEEP } from './upkeep'
 import { roll } from './run'
 import type { Breach as Crack } from './trip'
 
