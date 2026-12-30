@@ -4,6 +4,7 @@ import { DRAWN_PIECES, parsePlace, placesProblems, seatPeople } from '@luismlore
 import { MAPS } from '@luismlorenzana/uma-life'
 import { stops } from './places'
 import { courts } from './Map'
+import { TABLE_DOOR, TABLE_IN, withTable } from './Walk'
 
 describe('the map', () => {
   it('keeps seats and strongholds separate from courts and academies', () => {
@@ -29,5 +30,14 @@ describe('the map', () => {
         expect(seatPeople(room, 'morning', [{ id: 'guest', spot: spot.id }]).seated.get('guest')?.id).toBe(spot.id)
       }
     }
+  })
+
+  it('opens the Crown’s table from the hall at the hub, through a gap behind its table (docs/realm.md)', () => {
+    const designs = stops[0]!.map(parsePlace), hall = designs.find(d => d.id === 'seat')!
+    const tabled = parsePlace(withTable(hall))
+    expect(tabled.doors).toContainEqual(TABLE_DOOR)
+    expect(TABLE_DOOR.to.place).toBe(TABLE_IN)
+    expect(tabled.cells[0]!.slice(TABLE_DOOR.x, TABLE_DOOR.x + 2)).toBe('ff')
+    expect(placesProblems(designs.map(d => (d.id === 'seat' ? tabled : d))).filter(p => !p.includes(TABLE_IN))).toEqual([])
   })
 })

@@ -25,6 +25,7 @@ A phone without 3D lists the same doors and visits.
 Five courts each have a school and ten separate districts. The first eight district slots take fives in pairs.
 The last two are strongholds, one at the border and one at court. The court itself takes no district slot.
 Only the stops on today's roads are travel buttons. A pack supplies the names. Until then, the map numbers its seats.
+Under the roads the map shows the realm as the hall's table does: each seat's five, its road, its Law ([the realm](realm.md)).
 
 Sources in uma-canon are `games/quest/hub.md`, `games/quest/homes.md` and `games/quest/index.md`.
 The day's rules are in uma-platform's `docs/life/definition.md`.

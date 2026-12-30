@@ -1,7 +1,8 @@
-// docs/world.md. A court is separate from all ten districts.
+// docs/world.md. A court is separate from all ten districts. The coast shows the realm as the Crown's table does (docs/realm.md).
 import { useState } from 'react'
 import { useGame } from '@luismlorenzana/uma-engine/react'
 import { MAPS, plainName, type LifeCommand, type LifeState } from '@luismlorenzana/uma-life'
+import { CrownsLeft, RealmList } from './Realm'
 import './world.css'
 
 export const courts = Array.from({ length: 5 }, (_, i) => ({
@@ -16,9 +17,7 @@ export const courts = Array.from({ length: 5 }, (_, i) => ({
 export default function MapScreen() {
   const { state, place, send, go, back } = useGame()
   const day = state<LifeState>('life')
-  const [selected, select] = useState(0)
   const [error, complain] = useState('')
-  const court = courts[selected]!
   const title = (id: string) => place(id)?.name ?? plainName(id)
   const travel = (to: string) => {
     if (!day?.at) {
@@ -39,13 +38,7 @@ export default function MapScreen() {
       </button>)}
     </div>
     {error && <p role="alert">{error}</p>}
-    <div className="qw-coast">
-      <nav aria-label="Courts">{courts.map(({ id }, i) => <button key={id} type="button" aria-pressed={i === selected}
-        onClick={() => select(i)}>{title(id)}</button>)}</nav>
-      <div>
-        <h3>{title(court.school)}</h3>
-        <ol>{court.districts.map(({ id, role }, i) => <li key={id}><b>{place(id)?.name ?? i + 1}</b> {role}</li>)}</ol>
-      </div>
-    </div>
+    <CrownsLeft />
+    <RealmList />
   </section>
 }
