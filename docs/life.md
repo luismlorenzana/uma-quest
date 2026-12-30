@@ -63,6 +63,19 @@ It compares the preview, participant, numbered activity and restored picture,
 then plays each answer through the next morning. It also closes one activity and a whole group, and opens a fresh
 library without the matching splash. Signed packs need reviewed bindings and verified base and splash pairs before activation.
 
+## Evenings in the capitals and at a castle's home
+
+> To build in [#177](https://github.com/luismlorenzana/uma-quest/issues/177). The canon's dates are in the capital's inns, the
+> academy's bath-house, a town's festival and a riverbank (`pages/bonds.md`, "Dates and nights"), and a crowned castle's home
+> brings new places for dates (the definition's "A crowned castle gives").
+
+| | The rule |
+|---|---|
+| **Supper in a capital** | At its inn, as at any inn: up to **4** at the table, Vow's own pace (**10**) |
+| **Supper at a castle's home** | Once a castle in that kingdom is crowned, its home has a table too, for supper with whoever's in the capital that day, at Vow's own pace (**10**) |
+| **A date there** | Her card says where: the capital, its bath-house or its castle home are venues once they're open. The cards are the story's ([a `lane:story` issue](https://github.com/luismlorenzana/uma-quest/issues/177)); until they're written, her date that fits any day plays there as anywhere |
+| **Never** | A place you can't reach: a date's venue that isn't open is never offered, and nothing here takes a visit or an evening it didn't before |
+
 Sources are `pages/duality.md`, `pages/bonds.md` and `games/quest/hub.md` in uma-canon, plus
 `docs/life/definition.md` and `packages/stand-in-story/docs/pieces.md` in uma-platform.
 

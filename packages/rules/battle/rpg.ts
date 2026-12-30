@@ -15,6 +15,7 @@ import { smithPrice, type Town } from './town'
 import { LAW } from './laws'
 import { answered, CHARM_FOR, envoyOf, kept, type Courts } from './courts'
 import { bring, GATHER, haveOf, isWorn, UPKEEP, use, wallsLedger, type KingdomEvent } from './kingdom'
+import { capitalOf, castleHomeOf, open } from './capitals'
 import type { StoresState } from '@luismlorenzana/uma-life'
 import { lawsInForce } from './realm'
 import { kingdomOf, type Kingdom } from './roads'
@@ -191,7 +192,8 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const k = kingdom ?? 'aldenmark', purse = state.courts?.purse[k] ?? 0, trip = startTrip(road, party, Math.floor(world.random('road')() * 0x7fffffff), sheets, kingdom, foe, lawsInForce(state.trips, k))
         const given = purse ? { ...trip, road: { ...trip.road, gold: trip.road.gold + Math.max(0, purse) }, ...(purse < 0 && { owes: -purse }) } : trip
         const courts = purse && state.courts ? { ...state.courts, purse: Object.fromEntries(Object.entries(state.courts.purse).filter(([c]) => c !== k)) } : state.courts
-        return { state: { ...withTrip(state, given), ...(courts && { courts }) } }
+        // Its kingdom's capital opens in Life: its road runs to the academy there (docs/world.md).
+        return { state: { ...withTrip(state, given), ...(courts && { courts }) }, events: [open(capitalOf(k)) as never] }
       }
       case 'rpg/trip': {
         const trip = state.trips?.[command.road] ?? refuse(NO_ROAD, 'no-road')
@@ -219,6 +221,8 @@ export const rpg: Module<RpgState, RpgCommand> = {
         if (c.do === 'road' && c.command.do === 'open-chest') events.push(bring(UPKEEP.chest))
         let after = withTrip(state, stepped)
         const { do: did } = command.command
+        // A crowning opens its capital's castle home in Life (docs/life.md).
+        if (did === 'crown') events.push(open(castleHomeOf(kingdomOfTrip(trip))) as never)
         // A crowning settles its kingdom's court's promise: kept, the court sends a charm; broken, nothing's lost.
         const pledge = did === 'crown' ? state.courts?.promises[kingdomOfTrip(trip)] : undefined
         if (pledge && state.courts) {

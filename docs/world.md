@@ -27,5 +27,25 @@ The last two are strongholds, one at the border and one at court. The court itse
 Only the stops on today's roads are travel buttons. A pack supplies the names. Until then, the map numbers its seats.
 Under the roads the map shows the realm as the hall's table does: each seat's five, its road, its Law ([the realm](realm.md)).
 
+## The capitals and their academies
+
+> To build in [#177](https://github.com/luismlorenzana/uma-quest/issues/177), on Life's own areas
+> ([uma-platform#491](https://github.com/luismlorenzana/uma-platform/issues/491)). The bonds pillar is Mirrorgate, the towns and the
+> academies (`games/quest/index.md`); each kingdom's academy is in its capital (`games/quest/homes.md`), and each five's road runs to
+> its own (`games/quest/index.md`, "The fives").
+
+| | The rule |
+|---|---|
+| **Five more stops** | One a kingdom: its **capital**, with its academy, a road away from Mirrorgate like the towns. One stop a day, as every trip is |
+| **When it opens** | When one of that kingdom's fives sets out on its road, since the road runs to its academy. Until then the map shows it closed: *a road away, once a five sets out for it* |
+| **Its places** | Four: **the academy's yard**, where the trainees work; **the bath-house**; **the capital's inn**, with a table; and **the castle home**, the crowned castles' inn, with a table, which opens once a castle in that kingdom is crowned |
+| **Who's there** | The Heroines of that kingdom's fives, **2** days a week each once it's open, at its places; the rest of the week where Life always has them. Never on a day she's at home or kept elsewhere, or off |
+| **A visit there** | As anywhere: one of the day's visits, by Life's own rules and Vow's own pace ([the week](life.md)) |
+| **Names** | The pack's places (`place/capital-<kingdom>`, its four spots); the map's plain words until then |
+
+**Where it's built:** the areas are passed to Life once as the game starts (`placeLife`), each closed; the rpg module opens a capital in
+the same step a five sets out, and its castle home in the same step a castle there is crowned. The walk draws each capital like a town,
+with its own rooms.
+
 Sources in uma-canon are `games/quest/hub.md`, `games/quest/homes.md` and `games/quest/index.md`.
 The day's rules are in uma-platform's `docs/life/definition.md`.
