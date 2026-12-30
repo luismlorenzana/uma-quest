@@ -3,13 +3,14 @@
 // read it from the trips (`realmOf`); this only shows it. The hall's table opens it, and the menu's map shows the same list.
 import { useEffect, useMemo, useState } from 'react'
 import { useGame } from '@luismlorenzana/uma-engine/react'
-import { calendarOf, dateOf, plainName, type LifeState } from '@luismlorenzana/uma-life'
+import { calendarOf, dateOf, plainName, ready, type LifeState } from '@luismlorenzana/uma-life'
 import {
-  districtId, envoyOf, kingdomOf, realmOf, REALM_ORDER, type Ask, type Kingdom, type PromiseKind, type Realm, type RealmFive, type RealmSeat, type RpgCommand, type RpgState,
+  districtId, envoyOf, GATHER, kingdomOf, kingdomOfTrip, QUEST_STORES, realmOf, REALM_ORDER, type KingdomCommand, type KingdomState, type Ask, type Kingdom, type PromiseKind, type Realm, type RealmFive, type RealmSeat, type RpgCommand, type RpgState,
 } from '@quest/rules/battle'
 import { partiesOf } from '../chapters/routes'
 import { LAW_WORDS, lawText, readLaws, type Law } from '../road/laws'
 import { CHARM_WORDS, FORGE_WORDS } from '../road/words-town'
+import { UPKEEP_WORDS } from '../road/words-upkeep'
 import { sceneLines } from '../road/lines'
 import './world.css'
 
@@ -143,6 +144,38 @@ export function Envoy() {
   </section>
 }
 
+/** The kingdom's stores at the table (docs/upkeep.md, "Gathering"): what's in, what's ready, one action to gather it, and each crowned
+ * castle's steward and caravan. */
+export function KingdomStores() {
+  const { state, send, person } = useGame(), kept = state<KingdomState>('stores'), rpg = state<RpgState>('rpg')
+  const [said, say] = useState('')
+  if (!kept) return null
+  const w = UPKEEP_WORDS, waiting = ready(kept, QUEST_STORES).amounts, castles = Object.values(rpg?.trips ?? {}).filter((t) => t.beat === 'crowned')
+  const name = (id: string) => person(id)?.name ?? 'Someone'
+  const order = (c: KingdomCommand) => { const reply = send(c as never); say(reply.ok ? '' : reply.reason) }
+  return <section className="qw-envoy" aria-label={w.stores}>
+    <h3>{w.stores}</h3>
+    <p>{w.hud(Math.floor(kept.have.rations ?? 0), kept.have.materials ?? 0)} · {w.seed(kept.seed ?? 0)}</p>
+    <div className="qw-envoy-answers">
+      <span>{(waiting.rations ?? 0) + (waiting.materials ?? 0) > 0 ? w.ready(waiting.rations ?? 0, waiting.materials ?? 0) : w.nothingReady}</span>
+      <button type="button" data-main disabled={(waiting.rations ?? 0) + (waiting.materials ?? 0) === 0 && !kept.away.some((a) => a.days >= GATHER.caravan.days)} onClick={() => order({ type: 'stores/gather' })}>{w.gather}</button>
+    </div>
+    {!castles.length ? <p>{w.noCastles}</p> : <ul>{castles.map((t) => {
+      const steward = kept.stewards?.[t.id], away = steward && kept.away.find((a) => a.who.includes(steward))
+      return <li key={t.id}>
+        <b>{REALM_WORDS.five(Number(/(\d+)$/.exec(t.id)?.[1]))}</b>{' '}
+        {steward ? <>{w.stewardOf(name(steward))}{' '}
+          {away ? <i>{w.away(GATHER.caravan.days - away.days)}</i>
+            : <button type="button" onClick={() => order({ type: 'stores/caravan', kingdom: kingdomOfTrip(t), with: steward })}>{w.caravan(name(steward))}</button>}
+          {!away && <button type="button" onClick={() => order({ type: 'stores/steward', castle: t.id, her: null })}>{w.home}</button>}
+        </> : <>{w.steward}: {t.road.party.filter((id) => !Object.values(kept.stewards ?? {}).includes(id)).map((id) =>
+          <button key={id} type="button" onClick={() => order({ type: 'stores/steward', castle: t.id, her: id })}>{name(id)}</button>)}</>}
+      </li>
+    })}</ul>}
+    {said && <p role="alert">{said}</p>}
+  </section>
+}
+
 /** The Crown's table, from the hall at the hub. */
 export default function RealmScreen() {
   const { back, go } = useGame()
@@ -151,6 +184,7 @@ export default function RealmScreen() {
       <button type="button" onClick={() => go('week')}>Week</button></header>
     <CrownsLeft />
     <Envoy />
+    <KingdomStores />
     <RealmList />
   </section>
 }

@@ -119,7 +119,7 @@ crown a five (`games/quest/player.md`). So the courts come to the seat.
 | **The Laws** | `packages/rules/battle/laws.ts`: the six kinds, their numbers (`LAW`) and `lawsOffered`. Each is read where it holds: the toll gate in `road.ts` (`waved`), the shop and Scandal in `town.ts`, lunch below ground in `trip.ts` and `battle.ts` (`fed`), schooling in `rpg.ts`'s lessons, the levy in `siege.ts`. The words and the crowning's offer: `apps/web/src/road/laws.ts` and `Crowning.tsx` |
 | **The screens** | `apps/web/src/world/Realm.tsx`: the realm list, shared by the table's screen (`/realm`, opened by the hall's way through, `withTable` in `Walk.tsx`) and the menu's map (`Map.tsx`) |
 
-**Not built yet:** gathering ([#176](https://github.com/luismlorenzana/uma-quest/issues/176), [the kingdom's stores](upkeep.md)).
+The kingdom's stores, stewards and caravans sit at the same table ([the kingdom's stores](upkeep.md#gathering)).
 
 ## Settled while writing it
 

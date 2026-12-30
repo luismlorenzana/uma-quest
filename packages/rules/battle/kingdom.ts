@@ -3,8 +3,8 @@
 // keeps its own time, so its upkeep isn't the calendar's: the rpg module tells the kingdom what a rest ate, what a fight brought in
 // and what the walls took, as events the kingdom hears in the same step. Nothing here ever ends the game.
 import { refuse, type GameEvent, type HeroineId, type Module, type World } from '@luismlorenzana/uma-engine'
-import { dateOf, ledger, ready, stores, type Amounts, type StoresCommand, type StoresConfig, type StoresState } from '@luismlorenzana/uma-life'
-import { REALM_ORDER } from './realm'
+import { dateOf, ledger, stores, type Amounts, type StoresCommand, type StoresConfig, type StoresState } from '@luismlorenzana/uma-life'
+import { REALM_ORDER, SEATS } from './realm'
 import type { Kingdom } from './roads'
 import { kingdomOfTrip, type Trip } from './trip'
 import { GATHER, UPKEEP } from './upkeep'
@@ -24,7 +24,7 @@ export const QUEST_STORES: StoresConfig = {
   orders: { steady: {} },
   sources: {
     fields: { daily: { rations: GATHER.fields.daily }, cap: { rations: GATHER.fields.cap } },
-    ...Object.fromEntries(REALM_ORDER.map((k) => [mineOf(k), { daily: { materials: 1 }, cap: { materials: GATHER.mine.cap } }])),
+    ...Object.fromEntries(REALM_ORDER.map((k) => [mineOf(k), { daily: { materials: GATHER.mine.daily }, cap: { materials: SEATS } }])),
   },
   runs: Object.fromEntries(REALM_ORDER.map((k) => [caravanOf(k), { days: GATHER.caravan.days, brings: { rations: GATHER.caravan.rations, materials: GATHER.caravan.materials } }])),
 }
@@ -73,9 +73,9 @@ function grown(before: KingdomState, after: KingdomState, day: number, world: Wo
   for (const k of REALM_ORDER) {
     const castles = by[k] ?? [], id = mineOf(k)
     if (!castles.length) continue
-    // A mine opens with its kingdom's first crowning, and gives a material a day for each level.
+    // A mine opens with its kingdom's first crowning: a material a day, holding as many as it has levels.
     const depth = mineDepth(castles.length, stewardsIn(after, castles)), was = open[id] ? (before.open[id]?.materials ?? 0) : 0
-    open[id] = { materials: Math.min(GATHER.mine.cap, was + depth) }
+    open[id] = { materials: Math.min(depth, was + GATHER.mine.daily) }
   }
   return { ...after, open }
 }
@@ -100,11 +100,10 @@ export const kingdom: Module<KingdomState, KingdomCommand> = {
         return base.apply(state, { type: 'stores/send', run: caravanOf(command.kingdom), who: [command.with] }, world) as { state: KingdomState }
       }
       case 'stores/gather': {
-        const { back } = ready(state, QUEST_STORES), harvest = (state.open.fields?.rations ?? 0) > 0
+        const harvest = (state.open.fields?.rations ?? 0) > 0
         const { state: gathered } = base.apply(state, command, world) as { state: KingdomState }
-        // Each caravan brings a material more for each crowned castle in its kingdom; a harvest betters the seed.
-        const by = crownedBy(world), extra = back.reduce((n, a) => n + GATHER.caravan.perCastle * (by[a.run.replace('caravan-', '') as Kingdom]?.length ?? 0), 0)
-        return { state: { ...gathered, have: add(gathered.have, { materials: extra }), ...(harvest && { seed: Math.min(GATHER.fields.seed, (state.seed ?? 0) + 1) }) } }
+        // A harvest betters the seed.
+        return { state: { ...gathered, ...(harvest && { seed: Math.min(GATHER.fields.seed, (state.seed ?? 0) + 1) }) } }
       }
       default: return base.apply(state, command, world) as { state: KingdomState }
     }

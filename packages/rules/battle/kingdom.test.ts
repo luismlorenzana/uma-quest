@@ -148,3 +148,15 @@ describe('a run of roads', () => {
     expect(Math.min(...Object.values({ gate: 13, west: 9 }).map((h) => h - 2 * UPKEEP.short))).toBeGreaterThan(0)
   })
 })
+
+describe('the forge', () => {
+  test('raises a grade with the kingdom’s materials, two and one more for each grade it has, or refuses', async () => {
+    const { GATHER } = await import('./index')
+    const town = { ...startTrip('party/1', five, 1), beat: 'town' as const }
+    const there: Trip = { ...town, below: { town: { seed: 1, leader: five[0]!, party: five, gold: 0, pie: 'there', scandal: 0, known: [], met: [], sashes: {}, done: [], blown: [], cracks: [], key: false, weakness: false, bargain: false, tab: false, guest: false, stash: 'unknown', errand: false, bag: [], bouts: 0 }, cellar: { floor: 1, vitals: {}, tap: false, plug: 'in', chest: false, won: [], losses: {} } } as never }
+    const s = send(begin({ trips: { 'party/1': there } }, { materials: 10 }), { type: 'rpg/forge', road: 'party/1', kind: 'axe', with: 'materials' })
+    expect(rpgOf(s).armoury!.axe).toBe(2)
+    expect(storesOf(s).have.materials).toBe(10 - (GATHER.forge + 1))
+    expect(() => send(begin({ trips: { 'party/1': there } }, { materials: 1 }), { type: 'rpg/forge', road: 'party/1', kind: 'axe', with: 'materials' })).toThrow()
+  })
+})
