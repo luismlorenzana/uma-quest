@@ -131,7 +131,8 @@ function kneels(s: Fight, f: Foe, her: Heroine): void {
   if (spare) { s.spare = false; her.hp = Math.round(her.maxHp * 0.1); return say(s, { kind: 'stand', id: her.id, by: spare.id, hp: her.hp }) }
   // Whoever was after her looks for somebody else.
   for (const other of s.foes) if (other !== f || other.then) aims(s, other, her.id, undefined, her.id)
-  if (!s.heroines.some(up)) finish(s, false)
+  // With ten side by side, it isn't over while anybody in the second row can step in.
+  if (!s.heroines.some(up) && !s.bench.some(up)) finish(s, false)
 }
 
 /** She goes for the Crown. Whoever's guarding gets in the way, and takes the blow. If nobody is, she shoulders somebody aside and

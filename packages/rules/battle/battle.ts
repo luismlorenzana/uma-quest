@@ -11,11 +11,11 @@ import { chases, collects, hooks, locks, masks, turnsOver } from './hooks'
 import { sheetOf, type Way } from './kinds'
 import { hooksTaught } from './lessons'
 import { actorOf, refusal } from './moves'
-import { BOND, CROWN, FOCUS, GUARD_SP, HIT, ORDER_DICE, RING, SECOND_TURN, statsOf, TROUBLE, VOW_COST } from './numbers'
+import { BENCH, BOND, CROWN, FOCUS, GUARD_SP, HIT, ORDER_DICE, RING, SECOND_TURN, statsOf, TROUBLE, VOW_COST } from './numbers'
 import { foeIn, heroineIn, roll, say, share, teaches, up } from './run'
 import { FIRST_SKILLS, SKILLS, type SkillId } from './skills'
 import { CHARMS, CHARMS_WORN } from './smith'
-import type { Fight, Foe, Heroine, Move, QuestOrder, Trouble, UnitId, Vitals } from './types'
+import type { Fight, Foe, Heroine, Intent, Move, QuestOrder, Trouble, UnitId, Vitals } from './types'
 
 /** A deep copy. A fight is plain data, so this is all it takes. */
 const copy = <T>(value: T): T => {
@@ -34,7 +34,9 @@ export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
   const encounter = encounterOf(order), gifted = teaches({ order }, 'flourish')
   if (!order.party.length || new Set(order.party).size !== order.party.length) throw new RangeError('A fight needs different Heroines, and at least one')
   const crown = encounter.crownAt <= 1
-  const heroines = order.party.map((id, i): Heroine => {
+  const partners = order.partners ?? {}, partnerOf = Object.fromEntries(Object.entries(partners).flatMap(([a, b]) => [[a, b], [b, a]])) as Record<string, string>
+  if (Object.values(partners).some((b) => order.party.includes(b)) || new Set(Object.values(partners)).size !== Object.keys(partners).length) throw new RangeError('A partner is somebody else, in the second row')
+  const build = (id: string): Heroine => {
     const sheet = sheetOf(id, order.sheets), stats = statsOf(sheet, level), sash = order.sashes?.[id] ?? null, is = order.vitals?.[id], bond = order.bonds.find((b) => b.heroine === id)
     const skills = knows(sheet.way, sash, order.learned?.[id], !!order.guest), habits = (order.habits?.[id] ?? []).filter((h, n, all) => earnedHabits(skills).includes(h) && all.indexOf(h) === n).slice(0, WORN)
     const gift = gifted ? sheet.gift : null, perks = bond?.perks ?? { friend: false, trusted: false, dating: false, trueLove: false }
@@ -47,16 +49,18 @@ export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
       might: 0, ward: 0, haste: gift === 'good-boots' ? 3 : 0, is: {}, fancies: null, soaked: false, dares: 0,
       perks: { ...perks }, love: perks.dating ? ((bond?.bar ?? 0) > BOND.love.above ? BOND.love.more : BOND.love.less) : 0,
       ring: Math.max(0, Math.min(100, is?.ring ?? 0)), cushion: 0, mends: 0, holds: 0, showing: 0, edge: null, riposte: false, heat: false, covers: false, dodges: false,
-      extra: 0, blows: 0, grudge: null, last: null, next: charms.includes('lucky-spoon') ? { crits: 1 } : {}, had: {}, away: null, dared: null, offer: null, signed: null, own: null,
+      extra: 0, blows: 0, grudge: null, last: null, next: charms.includes('lucky-spoon') ? { crits: 1 } : {}, had: {}, away: null, dared: null, offer: null, signed: null, own: null, partner: partnerOf[id] ?? null,
       ...(is && { hp: Math.max(1, Math.min(stats.hp, is.hp)), sp: Math.max(0, Math.min(stats.sp, is.sp)) }),
     }
-  })
+  }
+  // The front row fights; the second row, when ten fight side by side, waits to be tagged in.
+  const heroines = order.party.map(build), bench = order.party.flatMap((id) => (partners[id] ? [build(partners[id]!)] : []))
   const foes = encounter.foes(heroines, order)
   if (heroines.some((h) => h.charms.includes('wet-towel'))) foes[0]!.soaked = true
   const s: Fight = {
     order, guest: heroines.some((h) => h.habits.includes('knows-everybody')) && order.guest ? 1 : 0, decoy: false, light: 0, out: 0, nobody: 0, clean: 0, inspired: false,
     partyCrown: !!order.partyCrown, spare: true, first: [], late: [], found: [], quarry: null, calm: 0, song: null, lunch: order.lunch ?? 0,
-    dice: order.seed | 0, round: 0, turn: 0, turns: [], upcoming: [], heroines, foes, crown, moves: [], events: [], moments: [], over: null,
+    dice: order.seed | 0, round: 0, turn: 0, turns: [], upcoming: [], heroines, bench, tagged: [], foes, crown, moves: [], events: [], moments: [], over: null,
   }
   if (heroines.some((h) => h.gift === 'sharp-eye')) for (const f of foes) shows(s, f, f.weak.slice(0, 1))
   // It's personal: whoever's thread leads here comes in half ready.
@@ -104,8 +108,8 @@ function nextRound(s: Fight): void {
   s.round++
   s.turn = 0
   say(s, { kind: 'round', round: s.round })
+  if (s.round > 1) { ages(s); turnsOver(s); standsIn(s) }
   const rolled = s.upcoming.length ? s.upcoming : rollOrder(s), encounter = encounterOf(s.order)
-  if (s.round > 1) { ages(s); turnsOver(s) }
   for (const f of s.foes) {
     f.back = false
     if (f.broken && --f.broken === 0 && up(f)) { f.shield = f.bare ? 1 : f.maxShield; f.back = true; say(s, { kind: 'back', id: f.id }) }
@@ -122,6 +126,8 @@ function nextRound(s: Fight): void {
   // A boss's second turn stays where it was rolled.
   s.turns = rolled.map((id, i) => ({ id, i, rank: rolled.indexOf(id) === i ? rank(id) : 3 })).sort((a, b) => a.rank - b.rank || a.i - b.i).map((x) => x.id)
   s.first = []
+  s.tagged = []
+  if (s.round > 1) rests(s)
   s.late = []
   s.upcoming = rollOrder(s)
   if (!s.crown && s.round >= encounter.crownAt) {
@@ -175,10 +181,47 @@ function intends(s: Fight): void {
   }
 }
 
+/** Ten side by side: her partner comes into the front row and takes the turn; she goes back to get her breath. Whoever meant a
+ * blow for her means it for her partner now. */
+function tags(s: Fight, her: Heroine): void {
+  const i = s.heroines.indexOf(her), j = s.bench.findIndex((b) => b.id === her.partner), partner = s.bench[j]!
+  s.heroines[i] = { ...partner, ready: false }
+  s.bench[j] = { ...her, ready: false, guard: false }
+  s.turns = s.turns.map((id, n) => (id === her.id && n >= s.turn ? partner.id : id))
+  s.upcoming = s.upcoming.map((id) => (id === her.id ? partner.id : id))
+  s.tagged.push(her.id, partner.id)
+  const swap = (i: Intent | null): Intent | null => (i && 'target' in i && i.target === her.id ? { ...i, target: partner.id } : i)
+  for (const f of s.foes) { f.intent = swap(f.intent); f.then = swap(f.then); if (f.aim === her.id) f.aim = partner.id }
+  say(s, { kind: 'tag', id: her.id, partner: partner.id })
+}
+/** Whoever's kneeling in the front row, her partner steps in for, if she's standing. */
+function standsIn(s: Fight): void {
+  for (const her of [...s.heroines]) {
+    const partner = s.bench.find((b) => b.id === her.partner)
+    if (up(her) || !partner || !up(partner)) continue
+    const i = s.heroines.indexOf(her), j = s.bench.indexOf(partner)
+    s.heroines[i] = { ...partner, ready: false }
+    s.bench[j] = { ...her, ready: false }
+    s.upcoming = s.upcoming.map((id) => (id === her.id ? partner.id : id))
+    say(s, { kind: 'tag', id: her.id, partner: partner.id })
+  }
+}
+/** The second row gets a little back each round. */
+function rests(s: Fight): void {
+  for (const b of s.bench) {
+    if (!up(b)) continue
+    b.hp = Math.min(b.maxHp, b.hp + Math.round(b.maxHp * BENCH.hp))
+    b.sp = Math.min(b.maxSp, b.sp + Math.round(b.maxSp * BENCH.sp))
+    say(s, { kind: 'rests', id: b.id, hp: b.hp, sp: b.sp })
+  }
+}
+
 /** Plays foes' turns until a Heroine must choose or it's over. */
 function settle(s: Fight): Fight {
   while (!s.over) {
     if (s.turn >= s.turns.length) { ends(s); if (!s.over) nextRound(s); continue }
+    // The whole front row's down, and the second row's still standing: the round's over, and they step in.
+    if (!s.heroines.some(up)) { s.turn = s.turns.length; continue }
     const id = s.turns[s.turn]!, her = heroineIn(s, id)
     if (her) {
       if (!up(her)) { s.turn++; continue }
@@ -271,6 +314,7 @@ export function step(state: Fight, move: Move): Fight {
   s.events = []
   s.moves.push(copy(move))
   const her = actorOf(s)!
+  if (move.do === 'tag') { tags(s, her); return settle(s) }
   switch (move.do) {
     case 'attack': attacks(s, her, move); break
     case 'skill': uses(s, her, move); break
@@ -305,7 +349,7 @@ export function result(s: Fight): BattleReport | null {
   const cost = s.order.paid ? 0 : VOW_COST[encounterOf(s.order).weight]
   const barSpent = Object.fromEntries(s.order.bonds.filter((b) => s.order.party.includes(b.heroine)).map((b) => [b.heroine, Math.min(cost, b.bar)]))
   const freed = s.over === 'won' ? s.foes.flatMap((f) => (f.slot ? [f.slot] : [])) : []
-  return { encounter: s.order.encounter, won: s.over === 'won', fought: [...s.order.party], barSpent, moments: s.moments, ...(s.found.length && s.over === 'won' && { found: s.found }), ...(freed.length && { freed }) }
+  return { encounter: s.order.encounter, won: s.over === 'won', fought: [...s.order.party, ...Object.values(s.order.partners ?? {})], barSpent, moments: s.moments, ...(s.found.length && s.over === 'won' && { found: s.found }), ...(freed.length && { freed }) }
 }
 /** The same fight again, as it began, on new dice. The Crown's there from the start of her first one, and it's already paid for. */
 export function again(s: Fight): QuestOrder {
@@ -316,6 +360,6 @@ export function again(s: Fight): QuestOrder {
 /** Quest's battle, in the shape the three games share. */
 export const questBattle: Battle<Fight, Move> = { prepare: (order) => prepare(order), step, result }
 /** How everybody is when it's over. Whoever knelt gets up again, a bit bruised. */
-export const vitalsAfter = (s: Fight): Record<string, Vitals> => Object.fromEntries(s.heroines.map((h) => [h.id, { hp: Math.max(h.hp, Math.round(h.maxHp * 0.2)), sp: h.sp, ...(h.ring && { ring: h.ring }) }]))
+export const vitalsAfter = (s: Fight): Record<string, Vitals> => Object.fromEntries([...s.heroines, ...s.bench].map((h) => [h.id, { hp: Math.max(h.hp, Math.round(h.maxHp * 0.2)), sp: h.sp, ...(h.ring && { ring: h.ring }) }]))
 /** The same order and moves, played again. */
 export const replay = (order: QuestOrder, moves: readonly Move[]): Fight => moves.reduce(step, prepare(order))

@@ -66,6 +66,9 @@ function wholly(s: Fight, her: Heroine, standing: readonly Foe[]): Move | null {
 export function advise(s: Fight, { big: whole = false } = {}): Move | null {
   const her = actorOf(s)
   if (!her) return null
+  // Ten side by side: worn down, with her partner fresh behind her, she tags her in.
+  const partner = s.bench.find((b) => b.id === her.partner)
+  if (partner && up(partner) && her.hp < her.maxHp * 0.45 && partner.hp > partner.maxHp * 0.7 && !refusal(s, { do: 'tag' })) return { do: 'tag' }
   const standing = worth(s, her)
   // Only what she's been taught.
   const allows = { includes: (m: Move['do']) => teaches(s, m) }, hand = purseOf(her), mine = handsOf(her)
