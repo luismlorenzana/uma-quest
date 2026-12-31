@@ -62,7 +62,7 @@ export const TALKER = {
   /** Whoever's on this road, by her power: the first road's is an orc. */
   titleOf: (power: string): string => ({
     horde: 'An orc with an offer', covenant: 'A clerk with an offer', dominion: 'A singer with an offer', tails: 'A fox with an offer', ember: 'A dragon’s servant with an offer',
-    velvet: 'A dancer with an offer', umbral: 'A shadow with an offer', rime: 'A bride-to-be with an offer', fang: 'One of a pack, with an offer', thorn: 'A gardener with an offer',
+    velvet: 'A dancer with an offer', umbral: 'A shadow with an offer', rime: 'A bride-to-be with an offer', fang: 'A hunter with an offer', thorn: 'A gardener with an offer',
   } as Record<string, string>)[power] ?? 'Somebody with an offer',
   text: '“This is my road,” she says. “There’s a toll. Or you can make it worth my while. Or we can do this the fun way.”',
   pay: (price: number) => `Pay ${price} gold`, flirt: 'Charm her', fight: 'Fight her',
