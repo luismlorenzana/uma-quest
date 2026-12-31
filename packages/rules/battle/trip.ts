@@ -49,6 +49,8 @@ export interface Trip {
   siege?: Siege | null
   /** How the castle's defence went: held, or lost and let go while the story went on. */
   defence?: 'held' | 'let-go' | null
+  /** A won-over foe, by slot, come to the crowned castle's home in this kingdom as the road's guest: she's in the town from the start. */
+  kitchen?: string
   /** A crowned castle, attacked once: the power's due back the next time the five are there, it's coming, the wall's held, or its gate
    * was let go and won back. */
   attack?: { now: 'due' | 'coming' | 'held' | 'let-go' | 'won-back'; losses: Partial<Record<DefenceFight, number>> }
@@ -279,8 +281,10 @@ export const defendWord = (trip: Pick<Trip, 'id'>): string => `defend/${trip.id}
 function startCellarless(trip: Trip, level = 1): Below {
   const { road } = trip
   const town = startTown({ seed: road.seed, kingdom: kingdomOfTrip(trip), leader: road.party[0]!, party: road.party, gold: Math.max(0, road.gold - (trip.owes ?? 0)), pie: road.pie, sheets: road.sheets, ...(trip.laws?.length && { laws: trip.laws }), ...(road.wave && { wave: road.wave }) })
-  // The sashes changed at the road's campfire come into town with the five.
-  return startCellar(road.sashes ? { ...town, sashes: { ...road.sashes } } : town, level)
+  // The sashes changed at the road's campfire come into town with the five, and a won-over foe come from the castle's kitchen is the
+  // road's guest already.
+  const dressed = road.sashes ? { ...town, sashes: { ...road.sashes } } : town
+  return startCellar(trip.kitchen ? { ...dressed, guest: true } : dressed, level)
 }
 
 /** Where each of the castle's bosses is fought. */

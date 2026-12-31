@@ -1,6 +1,6 @@
 // docs/story.md. One source of progress, including on older saves: receipts for finished scenes.
 import { hasPlayed, type Chapter, type Library, type Party, type StoryState } from '@luismlorenzana/uma-engine'
-import { chapterBattle, encounterFor, fightsAsTen, kingdomOf, type Kingdom } from '@quest/rules/battle'
+import { chapterBattle, encounterFor, fightsAsTen, isActFour, kingdomOf, slotOf, type Kingdom } from '@quest/rules/battle'
 
 export const firstDay = 'story/first-day/scene'
 export const opening = (id: string, part: 1 | 2) => `heroine/${id}/opening-${part}`
@@ -73,7 +73,7 @@ export const actName = (act: Chapter['act']): string => (['Before the road', 'Ac
 
 /** Who fights a chapter's battle, and where (docs/story.md, "What each chapter fights"): its five, its five's kingdom, the fight its
  * foes ask for, and the sister five in the second row when it's ten side by side. `heroine` is whoever's scene it is. */
-export async function chapterFight(library: Library, word: string, heroine: string | undefined): Promise<{ encounter: string; party: string[]; partners?: Record<string, string> } | undefined> {
+export async function chapterFight(library: Library, word: string, heroine: string | undefined): Promise<{ encounter: string; party: string[]; partners?: Record<string, string>; allies?: string[] } | undefined> {
   const at = chapterBattle(word)
   if (!at) return undefined
   const chapter = (await library.find(at.chapter, 'chapter').catch(() => undefined))?.data, parties = await partiesOf(library)
@@ -86,5 +86,13 @@ export async function chapterFight(library: Library, word: string, heroine: stri
   const encounter = encounterFor(word, five?.home, { foes: chapter?.foes ?? [], kingdom })
   const sister = five?.sister === undefined ? undefined : parties.find((p) => p.number === five.sister)
   const partners = fightsAsTen(encounter) && sister?.members.length === party.length ? Object.fromEntries(party.map((id, i) => [id, sister.members[i]!])) : undefined
-  return { encounter, party, ...(partners && { partners }) }
+  // In Act IV, the Lieutenants and Heralds the chapter names among its foes are the allies its story calls (docs/foes.md, "Allies").
+  const allies = alliesNamed(encounter, chapter?.foes ?? [])
+  return { encounter, party, ...(partners && { partners }), ...(allies.length && { allies }) }
 }
+
+/** The allies a chapter's story names: the Lieutenants and Heralds among its foes, in an Act IV fight, two at most. The rules call
+ * only those freed whose fate is `ally`. */
+export const alliesNamed = (encounter: string, foes: readonly string[]): string[] =>
+  isActFour(encounter) ? foes.filter((slot) => ['lieutenant', 'herald'].includes(slotOf(slot)?.rank ?? '')).slice(0, 2) : []
+
