@@ -132,10 +132,11 @@ const STEPS = {
     await page.go('/')
     await page.go('/rpg/road?dev=1&jump=siege')
     await arrive(page, '.qr [data-place="gate"][data-ready]')
+    // In 3D the five walk to the gate first, which takes a while on software WebGL.
     await page.eval(`document.querySelector('[aria-label="Talk to The castle’s gate"]').click()`)
-    await page.until('.qr-paper')
+    await arrive(page, '.qr-paper')
     await page.touch('.qr-paper [data-main]')
-    await page.until('.qs')
+    await arrive(page, '.qs')
     await page.at('siege')
     page.did('siege')
     await page.go('/?dev=0')
