@@ -155,7 +155,17 @@ Northmarch's 0.7 and Sylvane's 0.68. Ten that play well win 65% to 88% of the ti
 ## Fates and threads
 
 - **Her fate is in the pack,** from the canon's list: an ally, won over, sent home, a queen's court, or waiting for a later five.
-  Beating her reports her slot as `freed`, the save keeps it, and her fate happens when her story's done.
+  Beating her reports her slot as `freed`, the save keeps it with the fight she was freed in, and her fate happens when her story's
+  done: once the chapter that beat her has ended (its last scene in the receipts), or at once if she was beaten anywhere else. Then:
+
+  | Fate | What happens |
+  |---|---|
+  | `ally` | She can be called on in Act IV ("Allies", below) |
+  | `won-over` | She comes to a crowned castle's home in her kingdom as a guest for the five's next road there, once: the road's town has her as its guest from the start, in its fights and on its walls |
+  | `court` | She's gone back to her Queen's court: the Crown's table lists her among the courts' news, with no rule |
+  | `sent-home`, `waits` | Nothing more |
+
+  Her name and words are the pack's; until it has them, the game's own interface words stand in.
 - **An ally can be called on** in Act IV: she comes as a guest does, and helps at the end of each round ("Allies", below).
 - **A thread** ties a Heroine to one woman her five faces: blood, debt, wrong, love, rivalry or a secret. When the two meet, that foe
   goes for her Heroine first, and the Heroine's ring starts half full. It's personal.
@@ -166,7 +176,7 @@ Northmarch's 0.7 and Sylvane's 0.68. Ten that play well win 65% to 88% of the ti
 | | The rule |
 |---|---|
 | **Who** | A foe the fives have beaten, whose fate in the pack is `ally` |
-| **When** | Any Act IV fight: a Queen's or the Dimmed's. Two at most, called by slot as the fight begins. The story's word, or the player, names them |
+| **When** | Any Act IV fight: a Queen's or the Dimmed's. Two at most, called by slot as the fight begins. The story's word, or the player, names them: the Lieutenants and Heralds an Act IV chapter lists among its foes are the ones its story calls, and when it lists none, a short pick before the fight offers whoever's free to be called. Going without them is the default |
 | **What she does** | At the end of each round, as a guest does, she goes for whoever's at their head (the boss, or the toughest still standing), lands one blow of 60, as a guest's towel is, and takes the first point off her shield when it's whole |
 | **What she never does** | Take the last point or land the last blow. She starts a Break, and the Break and the win are yours |
 | **What it's worth** | A little: two allies win a Queen about two fights in a hundred more often, and half a round sooner. They're thanks, not the answer |
@@ -198,7 +208,9 @@ A piece of kind `foe-sheet`, id `foe-sheet/<slot>`, beside the `foe` piece that 
 | `threads` | Whose, and what kind |
 
 Until she has one, she's dealt one from her slot, always the same. **The power, the hook and the rank are in the slot itself,** so a pack
-can't get them wrong.
+can't get them wrong. The game reads every `foe-sheet` piece the pack has and passes them into each fight, story or road, and into the
+allies check and the road's guest, so the pack's sheet is hers wherever she appears; one that doesn't read right is left out, and hers
+is dealt.
 
 ## What the numbers say
 
