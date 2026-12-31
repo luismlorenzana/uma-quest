@@ -47,7 +47,11 @@ Under the roads the map shows the realm as the hall's table does: each seat's fi
 closed. What's open is read from the roads (`placesOpen`): a capital for every kingdom one of whose fives has set out, and a castle home
 for every kingdom with a crowned castle. The walk, the map and the week tell Life whatever it hasn't opened yet (`life/open`), so an
 older save catches up the first time it's looked at. The map lists a shut capital with its note, the week lists only what's open, and
-the walk draws each capital like a town, with its own rooms; a castle home's door isn't there until its crowning. The names are the
+the walk draws each capital like a town, with its own rooms; a castle home's door isn't there until its crowning. Life's morning board
+offers only open areas once uma-life does ([uma-platform#537](https://github.com/luismlorenzana/uma-platform/issues/537)); until then
+it lists a shut capital, and Set out refuses it with Life's own words. Tested in `apps/web/src/world/capitals.test.ts` (with
+[#233](https://github.com/luismlorenzana/uma-quest/issues/233)): what the roads open, the week's list, the castle home's door, the
+places, the two days a week, and a meal there costing a visit as anywhere. The names are the
 story's ([#206](https://github.com/luismlorenzana/uma-quest/issues/206)).
 
 Sources in uma-canon are `games/quest/hub.md`, `games/quest/homes.md` and `games/quest/index.md`.

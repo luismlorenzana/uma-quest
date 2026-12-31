@@ -4,7 +4,7 @@ import { useGame } from '@luismlorenzana/uma-engine/react'
 import { calendarOf, dateOf, festivalOn, MAPS, mayCallOn, nextWith, plainName, whoIsAt, type LifeState } from '@luismlorenzana/uma-life'
 import { useState } from 'react'
 import { yearLabel, type Era } from './year'
-import { openAreas } from './capitals'
+import { openAreas, useOpenedByRoads } from './capitals'
 import { Tourney } from './Tourney'
 import { tourneyToday } from './ride'
 import './world.css'
@@ -13,6 +13,8 @@ import './week.css'
 export default function Week() {
   const { state, person, place, go, back, send } = useGame()
   const day = state<LifeState>('life')!
+  // An older save opens what its roads opened, here as on the walk and the map (docs/world.md).
+  useOpenedByRoads()
   const [town, setTown] = useState(day.at ?? MAPS.quest.areas[0]!.id)
   const calendar = calendarOf('quest')
   const date = dateOf('quest', day.day)

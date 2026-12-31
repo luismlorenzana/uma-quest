@@ -72,8 +72,8 @@ library without the matching splash. Signed packs need reviewed bindings and ver
 
 | | The rule |
 |---|---|
-| **Supper in a capital** | At its inn, as at any inn: up to **4** at the table, Vow's own pace (**10**) |
-| **Supper at a castle's home** | Once a castle in that kingdom is crowned, its home has a table too, for supper with whoever's in the capital that day, at Vow's own pace (**10**) |
+| **A meal in a capital** | At its inn's table, Life's meal as at any table in every game: up to **3** with you, one of the day's visits, at Vow's own pace (**10**). The evening's supper for four is Life's, wherever it is |
+| **A meal at a castle's home** | Once a castle in that kingdom is crowned, its home has a table too, for Life's meal with up to **3** who are in the capital that day, at Vow's own pace (**10**) |
 | **A date there** | Her card says where: the capital, its bath-house or its castle home are venues once they're open. The cards are the story's ([#206](https://github.com/luismlorenzana/uma-quest/issues/206)); until they're written, her date that fits any day plays there as anywhere |
 | **Never** | A place you can't reach: a date's venue that isn't open is never offered, and nothing here takes a visit or an evening it didn't before |
 
