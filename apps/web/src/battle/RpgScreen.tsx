@@ -11,7 +11,7 @@ const Road = lazy(() => import('../road/Road'))
 
 export default function RpgScreen() {
   const { path } = useGame()
-  if (/^rpg\/road\/?$/.test(path)) return <Suspense fallback={<div className="ue-wait" role="status" aria-label="Nearly there"><i /></div>}><Road /></Suspense>
+  if (/^rpg\/road(\/free)?\/?$/.test(path)) return <Suspense fallback={<div className="ue-wait" role="status" aria-label="Nearly there"><i /></div>}><Road /></Suspense>
   return <AnyFight />
 }
 

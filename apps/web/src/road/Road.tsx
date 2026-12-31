@@ -8,7 +8,7 @@ import type { Party, StoryState } from '@luismlorenzana/uma-engine'
 import { MAPS, type LifeState } from '@luismlorenzana/uma-life'
 import { drawnKit, PlaceView, type PlaceDesign, type PlaceDoor, type PlaceStage, type PlaceViewPerson } from '@luismlorenzana/uma-stage/place'
 import {
-  ACTIONS, beaten, campOf, cracksIn, leaderOf, daysLeft, isCellarFight, isRoadFight, haveOf, healthOf, isWorn, KINGDOMS, UPKEEP, kingdomOf, kingdomOfTrip, lawKindOf, lawsInForce, lawsOffered, realmOf, seatOf, ROADS, openingOf, partsOf, patchUp, peopleOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wavesThrough, wayOnFrom,
+  ACTIONS, beaten, campOf, cracksIn, freeId, isFree, leaderOf, daysLeft, isCellarFight, isRoadFight, haveOf, healthOf, isWorn, KINGDOMS, UPKEEP, kingdomOf, kingdomOfTrip, lawKindOf, lawsInForce, lawsOffered, realmOf, seatOf, ROADS, openingOf, partsOf, patchUp, peopleOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wavesThrough, wayOnFrom,
   type HeroineId, type How, type KingdomState, type PersonId, type RealmFive, type RoadFight, type RpgCommand, type RpgState, type Telling as TellingId, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
 } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
@@ -33,7 +33,7 @@ import { CASTLE, CROWNING, DEFENDED, HOME_WORDS } from './words-siege'
 import { floorOf, roadPlaces } from './places'
 import { laterFor } from '../battle/StoryBattle'
 import { BELOW, CELLAR_CHEST, DOWN_AGAIN, FINE, GATE, LADDER, LAW, NAPPING, patched, SPENT, type BelowWords } from './words-cellar'
-import { ARRIVING, CAMPED, CHEST, COULD_HELP, FIRE, GREETED, LEADS, NOTICED, PIE, TALKER, WAVED, WON, type ByWay } from './words-road'
+import { ARRIVING, CAMPED, CHEST, COULD_HELP, FIRE, FREE, GREETED, LEADS, NOTICED, PIE, TALKER, WAVED, WON, type ByWay } from './words-road'
 import { BUBBLE_EVERY, BUBBLE_FOR, bubbleFor, couldHelp, nearest } from './walking'
 import { ARRIVING_TOWN, CELLAR_SHUT, crackSaid, DUG, folkOf, got, handedOf, INN, SCANDAL, TALK } from './words-town'
 
@@ -103,7 +103,9 @@ function entryOf(trip: Trip): Entry {
 }
 
 export default function Road() {
-  const { library, state, send, go, dev, person } = useGame()
+  const { library, state, send, go, dev, person, path } = useGame()
+  // `rpg/road/free`, from the Crown's table: the list, with the crowned roads to walk again (docs/road.md, "Free roads").
+  const freeList = /\/free\/?$/.test(path)
   const story = state<StoryState>('story'), rpg = state<RpgState>('rpg')
   const [fives, setFives] = useState<Party[] | null>(null), [chosen, choose] = useState<string | null>(null), [line, setLine] = useState('')
   const entry = useRef<Entry | null>(null), said = useRef(new Set<string>())
@@ -121,7 +123,7 @@ export default function Road() {
     if (chosen || !fives) return
     const jump = !!jumpOf()
     const ready = fives.map(roadOf), only = ready.length === 1 ? ready[0] : !ready.length && (asked || jump || begun.includes(trial)) ? trial : null
-    if (only && (ready.length === 1 || dev)) void setOut(only)
+    if (only && (ready.length === 1 || dev) && !freeList) void setOut(only)
   }, [fives]) // eslint-disable-line react-hooks/exhaustive-deps -- once, when it's known who's ready
 
   async function setOut(road: string) {
@@ -148,18 +150,41 @@ export default function Road() {
     choose(road)
   }
 
-  const trip = chosen ? rpg?.trips?.[chosen] : undefined, running = rpg?.fight
+  // The free walk is the save's `free`, never one of its trips (docs/road.md, "Free roads").
+  const trip = chosen ? (isFree({ id: chosen }) ? (rpg?.free?.id === chosen ? rpg.free : undefined) : rpg?.trips?.[chosen]) : undefined, running = rpg?.fight
+  async function walkAgain(road: string, party: readonly HeroineId[]) {
+    const id = freeId((rpg?.walks ?? 0) + 1, road), command: RpgCommand = { type: 'rpg/free-walk', road, party, sheets: await sheetsOf(library, party) }, reply = send(command)
+    if (!reply.ok) return setLine(reply.reason)
+    entry.current = null
+    choose(id)
+  }
   if (!fives || !rpg) return <div className="ue-wait" role="status" aria-label="Nearly there"><i /></div>
   // A fight from a scene is waiting: that comes first, and the title's Continue goes back to it. A fight opened only to look at
   // (`look:`, for whoever's building the game) doesn't count.
   if (running && !tripFightOf(running.word) && !running.word.startsWith('look:')) return <div className="ue-center qr-empty"><p>A fight’s waiting in the story. Finish it first.</p><button type="button" className="ue-button" data-main onClick={() => go('home')}>Back</button></div>
   if (!trip) {
+    const shortName = (id: HeroineId) => person(id)?.short ?? person(id)?.name ?? nameOfStandIn(id)
+    const crowned = Object.values(rpg.trips ?? {}).filter((t) => t.beat === 'crowned')
+    // Whoever's building the game walks the trial road again with the stand-ins.
+    const walkers = fives.length ? fives.map((f) => ({ key: f.number, members: f.members })) : dev ? [{ key: 0, members: STAND_INS.map((s) => s.id) }] : []
     const roads = [...fives.map((f) => ({ id: roadOf(f), who: f.members })), ...(dev && !fives.length ? [{ id: trial, who: STAND_INS.map((s) => s.id) }] : [])]
     return (
       <section className="qr-choose">
         <header><button type="button" className="ue-button" onClick={() => go('home')}>Back</button><h2>The road</h2></header>
         {!roads.length && <p>No five has gathered yet. A road opens once a party has had its chat round the fire.</p>}
         {roads.map((r) => <button key={r.id} type="button" className="ue-button" data-main onClick={() => void setOut(r.id)}>{rpg.trips?.[r.id] ? 'Carry on' : 'Set out'} · {r.who.map((id) => person(id)?.short ?? person(id)?.name ?? nameOfStandIn(id)).join(', ')}</button>)}
+        {chosen && isFree({ id: chosen }) && !rpg.free && <p role="status">{FREE.done}</p>}
+        {rpg.free ? <>
+          <h3>{FREE.title}</h3>
+          <button type="button" className="ue-button" data-main data-free onClick={() => { entry.current = null; choose(rpg.free!.id) }}>{FREE.carryOn(rpg.free.road.party.map(shortName).join(', '))}</button>
+          <button type="button" className="ue-button" disabled={!!running} onClick={() => { const order: RpgCommand = { type: 'rpg/free-end' }, reply = send(order); if (!reply.ok) setLine(reply.reason) }}>{FREE.end}</button>
+        </> : crowned.length > 0 && walkers.length > 0 && <>
+          <h3>{FREE.title}</h3>
+          <p>{FREE.note}</p>
+          {crowned.map((t) => <div key={t.id} className="qr-free"><b>{FREE.road(Number(/party\/(\d+)$/.exec(t.id)?.[1]) || null, shortName(t.road.party[0]!))}</b>
+            {walkers.map((f) => <button key={f.key} type="button" className="ue-button" data-free={t.id} onClick={() => void walkAgain(t.id, f.members)}>{FREE.walk(f.members.map(shortName).join(', '))}</button>)}
+          </div>)}
+        </>}
         {line && <p role="alert">{line}</p>}
       </section>
     )

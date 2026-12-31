@@ -86,6 +86,16 @@ export const GREETED: Readonly<Record<Way, (folk: string, her: string) => string
 /** Close to somebody worth talking to: who in the five could help her. */
 export const COULD_HELP = (folk: string, names: readonly string[]): string => `${folk}: ${names.join(', ')} could help`
 export const LEADS = { label: 'Who leads' } as const
+/** Free roads (docs/road.md, "Free roads"): a crowned castle's road walked again, by any five who've joined. */
+export const FREE = {
+  title: 'Free roads',
+  note: 'A crowned castle’s road, walked again as it was: its town and its dungeon, and no siege at the end.',
+  road: (five: number | null, first: string) => (five ? `Five ${five}’s road` : `${first}’s five’s road`),
+  walk: (names: string) => `Walk it · ${names}`,
+  carryOn: (names: string) => `Carry on the free walk · ${names}`,
+  end: 'Let the walk go',
+  done: 'The walk’s done: a free road ends at the dungeon’s far door.',
+} as const
 
 /** Camp at the last fire, after a loss (docs/road.md, "Losing on the road"): the five are there, rested, and the fight waits. */
 export const CAMPED = {

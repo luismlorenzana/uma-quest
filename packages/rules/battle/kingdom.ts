@@ -17,11 +17,12 @@ export type KingdomStore = typeof KINGDOM_STORES[number]
 const mineOf = (k: Kingdom): string => `mine-${k}`
 const caravanOf = (k: Kingdom): string => `caravan-${k}`
 
-/** The shared engine's config: Quest's two stores, no standing order that costs a day (the road keeps its own time), the seat's fields
- * and a mine and a caravan for each kingdom. */
+/** The shared engine's config: Quest's two stores, settled at the road's own beat (a rest eats a day's rations, `stores/settle` with
+ * the `rest` order) and never by the day, the seat's fields and a mine and a caravan for each kingdom. */
 export const QUEST_STORES: StoresConfig = {
   stores: { rations: { start: UPKEEP.start.rations, cap: UPKEEP.cap.rations }, materials: { start: UPKEEP.start.materials, cap: UPKEEP.cap.materials } },
-  orders: { steady: {} },
+  orders: { steady: {}, rest: { rations: -UPKEEP.rest } },
+  beat: true,
   sources: {
     fields: { daily: { rations: GATHER.fields.daily }, cap: { rations: GATHER.fields.cap } },
     ...Object.fromEntries(REALM_ORDER.map((k) => [mineOf(k), { daily: { materials: GATHER.mine.daily }, cap: { materials: SEATS } }])),
@@ -29,6 +30,8 @@ export const QUEST_STORES: StoresConfig = {
   runs: Object.fromEntries(REALM_ORDER.map((k) => [caravanOf(k), { days: GATHER.caravan.days, brings: { rations: GATHER.caravan.rations, materials: GATHER.caravan.materials } }])),
 }
 
+/** A rest on the road, the campfire, the kettle or a night at the inn: the `rest` order settled once (uma-life's `stores/settle`). */
+export const rest = { type: 'stores/settle', order: 'rest' } as const
 /** What the rpg module tells the kingdom: something used (never below nothing), or something brought in (never above a cap). */
 export type KingdomEvent = { type: 'kingdom/use'; amounts: Amounts } | { type: 'kingdom/bring'; amounts: Amounts }
 export const use = (amounts: Amounts): KingdomEvent => ({ type: 'kingdom/use', amounts })

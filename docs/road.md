@@ -230,6 +230,25 @@ before, or any foe on a road walked late, meets a Crown well above the road.
 | **Bubbles** | Every **7** tiles walked, one of the followers says something, in turn, never whoever leads: the game's own lines, three for each Way, until the pack has walking barks. A bubble stays **3** seconds and never takes a tap or stops a move |
 | **Who could help** | Within **1.8** tiles of somebody in town worth talking to, the screen shows who in the five could help her (whoever's Way, or sash, still has a deal with her), before a word's said |
 | **Waiting on the stage** | A floating stick under the left thumb and one button that says what it'll do, a pin on the screen's edge and a road map that fills in (no quest arrows), and the four behind walking in line |
+## Free roads
+
+> Built with [#212](https://github.com/luismlorenzana/uma-quest/issues/212), from the definition's party section ("On free roads and
+> dungeons, any five Heroines who've joined can go") and the M4 alignment audit. The road keeps its own time
+> (`games/quest/index.md`, "Three parts").
+
+| | The rule |
+|---|---|
+| **Which roads** | Any road whose five has crowned its castle. **Free roads** on the Crown's table opens the road's list with each one (and the map's **Road** shows the list whenever there's more than one five) |
+| **Who walks** | Any five who've joined: the list offers each five whose party chat is played. The rules take any five Heroines |
+| **What plays** | The road, its town and its dungeon as they were dealt (the same seed, the same powers, the Laws in force in its kingdom), foes at the road's rank. No siege, no crowning, no story scenes: the walk ends at the dungeon's far door |
+| **One at a time** | One free walk at a time. Leave it and come back to it from the list, or **Let the walk go**. It never costs a day |
+| **What it pays** | Each walk's wins pay the Crown's points at the catch-up rate (`growth.ts`), keyed by the walk, and skill points as any fight. A hard fight brings in salvage as a first walk's does. The story's record of fights won and Deed never hear of it |
+| **What it costs** | As any road: its rests eat rations (settled at the road's beat), the five go hungry without, and its fights wear the gear and cost Vow |
+| **The save** | The walk is kept apart from the five's own roads (`free`, with `walks` counting them), so the realm, the courts and the record never count it |
+
+**How much it asks,** by the year's simulation (`simulateYear(1, { free: true })`): a free walk a week beside a road a week, from the
+first crowning, leaves nobody hungry, the walls short at most twice (the first weeks, as before), the stores never full, and still
+some forty grades for the forge, against some forty-five without. The fourth season takes rations down to a few at the year's end.
 
 ## Losing on the road
 
@@ -270,8 +289,8 @@ whoever was in the fight pays: the porter's bout costs only the one who stepped 
 | **The screen** | `apps/web/src/road/Road.tsx`, at `/rpg/road`. The fights are the battle's own screen |
 | **The words** | `apps/web/src/road/words-*.ts`: the game's own stand-ins, by Way, until the story writes them |
 
-**Not built yet:** more than one road a five. The stick, the action button, the edge pin, the road map and the five walking in line
-wait on uma-stage ([Walking](#walking)).
+**Not built yet:** nothing of the road itself; a crowned road is walked again as a [free road](#free-roads). The stick, the action
+button, the edge pin, the road map and the five walking in line wait on uma-stage ([Walking](#walking)).
 
 ## Settled while building the road
 
@@ -298,3 +317,8 @@ left something open. The owner can change any of them.
 | **Sashes at the campfire come into town** | One set of sashes for the five; the town's bar is where they hang, and the road's campfire lends them for the walk |
 | **Who leads is the trip's, and swaps with a tap** (31 December, [#226](https://github.com/luismlorenzana/uma-quest/issues/226)) | The definition's "swap the leader with a tap"; kept in the trip so the walk, the greetings and the arrival lines agree after a reload |
 | **The bubbles are a line on the screen until the stage draws them over the five** | The definition's bubbles as you walk play now; the stage's own bubble over a follower comes with its walking in line |
+| **Free roads after the crowning** (31 December, [#212](https://github.com/luismlorenzana/uma-quest/issues/212), the audit's) | The first walk stays the five's own story beat |
+| **Catch-up pay, keyed by the walk** | A walk can raise the Crown's level without changing the story's records or the shared record |
+| **No siege on a free road** | The siege is the castle's once, and a crowned castle's defence already has its own |
+| **The list offers whole fives** | A five walks together, as the canon's fives do; the rules take any five, should a picker of five from many ever be wanted |
+| **The rests settle through uma-life's own beat** | uma-life 5.12's `stores/settle` with Quest's `rest` order: the road's rests are its natural beat, and the stores engine counts a short rest as it counts any |
