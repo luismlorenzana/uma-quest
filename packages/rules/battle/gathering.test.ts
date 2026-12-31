@@ -36,16 +36,16 @@ describe('the seat’s fields', () => {
 })
 
 describe('the castles’ mines and their stewards', () => {
-  test('a kingdom’s mine opens with its first crowning, a material a day, holding a level’s worth for each crowned castle, stopping until a steward comes', () => {
+  test('a kingdom’s mine opens with its first crowning, a material a day, holding two for each level, a level for each crowned castle, stopping until a steward comes', () => {
     expect(days(start(), 2, 3).open['mine-aldenmark']).toBeUndefined()
     const three = worldOf({ 'party/1': crowned(1, 'aldenmark'), 'party/2': crowned(2, 'aldenmark'), 'party/11': crowned(11, 'aldenmark') })
     expect(mineDepth(3, 0)).toBe(GATHER.mine.stops[0])
-    expect(days(start(three), 2, 5, three).open['mine-aldenmark']).toEqual({ materials: GATHER.mine.stops[0] })
+    expect(days(start(three), 2, 8, three).open['mine-aldenmark']).toEqual({ materials: GATHER.mine.holds * GATHER.mine.stops[0]! })
     expect(day(start(three), 2, three).open['mine-aldenmark']).toEqual({ materials: GATHER.mine.daily })
     const posted = act(start(three), { type: 'stores/steward', castle: 'party/1', her: five[0]! }, three)
-    expect(days(posted, 2, 5, three).open['mine-aldenmark']).toEqual({ materials: 3 })
+    expect(days(posted, 2, 5, three).open['mine-aldenmark']).toEqual({ materials: 5 })
     expect([mineDepth(7, 1), mineDepth(7, 2), mineDepth(1, 0)]).toEqual([GATHER.mine.stops[1], 7, 1])
-    expect(days(posted, 2, 20, three).open['mine-aldenmark']!.materials).toBe(3)
+    expect(days(posted, 2, 20, three).open['mine-aldenmark']!.materials).toBe(GATHER.mine.holds * 3)
   })
   test('a steward is one of her castle’s own five, stewards one castle, and can come home', () => {
     const w = worldOf({ 'party/1': crowned(1, 'aldenmark'), 'party/3': crowned(3, 'corvenna') })

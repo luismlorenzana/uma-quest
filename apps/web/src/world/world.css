@@ -29,3 +29,13 @@
 .qw-envoy-answers { display: flex; flex-wrap: wrap; gap: .5em; }
 .qw-envoy-answers button { min-height: 44px; padding: .2em .9em; border-radius: .5em; border: 1px solid #936436; background: #3b2016; color: #ffedc6; font: inherit; }
 .qw-envoy-answers button[data-main] { background: #e0ab4f; color: #2a1607; }
+
+/* docs/upkeep.md, "Posts": a crowned castle's five facilities, who keeps each, and how each stands. */
+.qw-posts { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: .35em; padding: 0; margin: .35em 0 .2em; }
+.qw-posts li { display: grid; gap: .1em; padding: .25em .4em; border-radius: .4em; background: #ecd6a8; }
+.qw-posts label { display: grid; gap: .1em; font-weight: 700; color: #7a2730; }
+.qw-posts select { min-height: 44px; border-radius: .4em; border: 1px solid #936436; background: #fff4db; color: #3b2016; font: inherit; font-weight: 400; }
+.qw-posts i { font-size: .88em; }
+.qw-posts li[data-status='resting'] { background: #e3dcc2; }
+.qw-posts li[data-status='dark'] { background: #3b2016; color: #ffedc6; }
+.qw-posts li[data-status='dark'] label { color: #ffda85; }

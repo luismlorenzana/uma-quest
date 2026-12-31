@@ -31,4 +31,16 @@ export const UPKEEP_WORDS = {
   resting: (name: string, days: number) => `${name} is resting, ${days} days more`,
   away: (days: number) => (days > 0 ? `Caravan: back in ${days} days` : 'Caravan: back, ready to gather'),
   word: (name: string) => `${name}, the castle’s steward, shows you what’s been done while you were away.`,
+  /** The castles' posts and the garrisons (docs/upkeep.md, "Posts" and "The garrisons"). */
+  facility: { granary: 'Granary', smithy: 'Smithy', watchtower: 'Watchtower', chapel: 'Chapel', barracks: 'Barracks' },
+  nobody: 'Nobody posted',
+  postOf: (facility: string) => `Who keeps the ${facility.toLowerCase()}`,
+  on: (day: number, of: number) => `Day ${day + 1} of ${of}`,
+  restingDay: 'Resting today',
+  dark: (store: string) => `Dark: no ${store.toLowerCase()}`,
+  daily: (garrisons: number, rations: number, materials: number) => {
+    const parts = [garrisons ? `the garrisons eat ${garrisons}` : '', rations || materials ? `the posts draw ${rations} rations, ${materials} materials` : ''].filter(Boolean)
+    return parts.length ? `Each day: ${parts.join(' · ')}` : ''
+  },
+  hungryGarrisons: (days: number) => `The garrisons have gone hungry ${days === 1 ? 'a day' : `${days} days`}: every castle’s defence holds less until they eat.`,
 } as const

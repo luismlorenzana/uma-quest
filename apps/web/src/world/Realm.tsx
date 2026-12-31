@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useGame } from '@luismlorenzana/uma-engine/react'
 import { calendarOf, dateOf, plainName, ready, type LifeState } from '@luismlorenzana/uma-life'
 import {
-  districtId, envoyOf, GATHER, kingdomOf, kingdomOfTrip, QUEST_STORES, realmOf, REALM_ORDER, type KingdomCommand, type KingdomState, type Ask, type Kingdom, type PromiseKind, type Realm, type RealmFive, type RealmSeat, type RpgCommand, type RpgState,
+  dailyUpkeep, districtId, envoyOf, FACILITIES, GATHER, kingdomOf, kingdomOfTrip, postStatus, QUEST_STORES, realmOf, REALM_ORDER, ROTA,
+  type KingdomCommand, type KingdomState, type Ask, type Facility, type Kingdom, type PromiseKind, type Realm, type RealmFive, type RealmSeat, type RpgCommand, type RpgState, type Trip,
 } from '@quest/rules/battle'
 import { partiesOf } from '../chapters/routes'
 import { LAW_WORDS, lawText, readLaws, type Law } from '../road/laws'
@@ -145,8 +146,31 @@ export function Envoy() {
   </section>
 }
 
-/** The kingdom's stores at the table (docs/upkeep.md, "Gathering"): what's in, what's ready, one action to gather it, and each crowned
- * castle's steward and caravan. */
+/** A crowned castle's five facilities and who keeps each (docs/upkeep.md, "Posts"): a picker of its own five who hold no other post, and
+ * how each stands: her day, her day of rest, or dark for want of its store. */
+export function CastlePosts({ castle, kept, name, order }: { castle: Trip; kept: KingdomState; name: (id: string) => string; order: (c: KingdomCommand) => void }) {
+  const w = UPKEEP_WORDS, held = new Set([...Object.values(kept.stewards ?? {}), ...Object.values(kept.posts ?? {}).flatMap((p) => Object.values(p))])
+  const line = (f: Facility) => {
+    const p = postStatus(kept, castle.id, f)
+    if (!p) return ''
+    return p.status === 'resting' ? w.restingDay : p.status === 'dark' ? w.dark(w[ROTA.draws[f]].name) : w.on(p.day, ROTA.on)
+  }
+  return <ul className="qw-posts">{FACILITIES.map((f) => {
+    const her = kept.posts?.[castle.id]?.[f], free = castle.road.party.filter((id) => id === her || (!held.has(id) && !(kept.resting?.[id] ?? 0)))
+    return <li key={f} data-status={postStatus(kept, castle.id, f)?.status ?? 'empty'}>
+      <label><span>{w.facility[f]}</span>
+        <select aria-label={w.postOf(w.facility[f])} value={her ?? ''} onChange={(e) => order({ type: 'stores/post', castle: castle.id, facility: f, her: e.target.value || null })}>
+          <option value="">{w.nobody}</option>
+          {free.map((id) => <option key={id} value={id}>{name(id)}</option>)}
+        </select>
+      </label>
+      {her && <i>{line(f)}</i>}
+    </li>
+  })}</ul>
+}
+
+/** The kingdom's stores at the table (docs/upkeep.md, "Gathering"): what's in, what's ready, one action to gather it, what each day takes,
+ * and each crowned castle's steward, caravan and posts. */
 export function KingdomStores() {
   const { state, send, person } = useGame(), kept = state<KingdomState>('stores'), rpg = state<RpgState>('rpg')
   const [said, say] = useState('')
@@ -154,9 +178,12 @@ export function KingdomStores() {
   const w = UPKEEP_WORDS, waiting = ready(kept, QUEST_STORES).amounts, castles = Object.values(rpg?.trips ?? {}).filter((t) => t.beat === 'crowned')
   const name = (id: string) => person(id)?.name ?? 'Someone'
   const order = (c: KingdomCommand) => { const reply = send(c as never); say(reply.ok ? '' : reply.reason) }
+  const upkeep = dailyUpkeep(kept, castles.length), daily = w.daily(upkeep.garrisons, upkeep.rations, upkeep.materials)
   return <section className="qw-envoy" aria-label={w.stores}>
     <h3>{w.stores}</h3>
     <p>{w.hud(Math.floor(kept.have.rations ?? 0), kept.have.materials ?? 0)} · {w.seed(kept.seed ?? 0)}</p>
+    {daily && <p>{daily}</p>}
+    {kept.hungry ? <p role="status">{w.hungryGarrisons(kept.hungry)}</p> : null}
     <div className="qw-envoy-answers">
       <span>{(waiting.rations ?? 0) + (waiting.materials ?? 0) > 0 ? w.ready(waiting.rations ?? 0, waiting.materials ?? 0) : w.nothingReady}</span>
       <button type="button" data-main disabled={(waiting.rations ?? 0) + (waiting.materials ?? 0) === 0 && !kept.away.some((a) => a.days >= GATHER.caravan.days)} onClick={() => order({ type: 'stores/gather' })}>{w.gather}</button>
@@ -169,8 +196,9 @@ export function KingdomStores() {
           {away ? <i>{w.away(GATHER.caravan.days - away.days)}</i>
             : <button type="button" onClick={() => order({ type: 'stores/caravan', kingdom: kingdomOfTrip(t), with: steward })}>{w.caravan(name(steward))}</button>}
           {!away && <button type="button" onClick={() => order({ type: 'stores/steward', castle: t.id, her: null })}>{w.home}</button>}
-        </> : <>{w.steward}: {t.road.party.filter((id) => !Object.values(kept.stewards ?? {}).includes(id) && !(kept.resting?.[id] ?? 0)).map((id) =>
+        </> : <>{w.steward}: {t.road.party.filter((id) => !Object.values(kept.stewards ?? {}).includes(id) && !(kept.resting?.[id] ?? 0) && !Object.values(kept.posts?.[t.id] ?? {}).includes(id)).map((id) =>
           <button key={id} type="button" onClick={() => order({ type: 'stores/steward', castle: t.id, her: id })}>{name(id)}</button>)}</>}
+        <CastlePosts castle={t} kept={kept} name={name} order={order} />
       </li>
     })}</ul>}
     {Object.entries(kept.resting ?? {}).length > 0 && <p>{Object.entries(kept.resting ?? {}).map(([id, n]) => w.resting(name(id), n)).join(' · ')}</p>}

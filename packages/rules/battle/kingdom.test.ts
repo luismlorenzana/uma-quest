@@ -5,7 +5,7 @@ import { createRules, type Save } from '@luismlorenzana/uma-engine'
 import type { StoresState } from '@luismlorenzana/uma-life'
 import { describe, expect, test } from 'vitest'
 import {
-  bring, daysLeft, isWorn, kingdom, prepare, rpg, STAND_INS, startTrip, UPKEEP, use, wallsLedger,
+  bring, daysLeft, garrisonMeal, isWorn, kingdom, prepare, rpg, STAND_INS, startTrip, UPKEEP, use, wallsLedger,
   type RpgCommand, type RpgState, type Trip,
 } from './index'
 
@@ -24,11 +24,13 @@ const onRoad = (more: Partial<Trip> = {}): Record<string, Trip> => ({ 'party/1':
 const trip = (s: Save) => rpgOf(s).trips!['party/1']!
 
 describe('the kingdom', () => {
-  test('starts with its two stores, kept by Life’s shared engine, and nothing drains by the day', () => {
+  test('starts with its two stores, kept by Life’s shared engine; nothing drains by the day until a castle’s crowned, and then its garrison eats', () => {
     const s = begin()
     expect(storesOf(s).have).toEqual(UPKEEP.start)
     const day = kingdom.hear!(storesOf(s), { type: 'life/day', day: 2 } as never, {} as never)
     expect(day.have).toEqual(UPKEEP.start)
+    const crowned = { read: () => ({ trips: { 'party/1': { ...startTrip('party/1', five, 1), beat: 'crowned' } } }) } as never
+    expect(kingdom.hear!(storesOf(s), { type: 'life/day', day: 2 } as never, crowned).have.rations).toBe(UPKEEP.start.rations - garrisonMeal(1))
   })
   test('hears what the road used, never below nothing, and what it brought, never above a cap', () => {
     const s = storesOf(begin())

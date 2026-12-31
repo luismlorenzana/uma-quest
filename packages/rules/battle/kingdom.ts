@@ -7,9 +7,9 @@ import { dateOf, ledger, ready, stores, type Amounts, type StoresCommand, type S
 import { REALM_ORDER, SEATS } from './realm'
 import type { Kingdom } from './roads'
 import { kingdomOfTrip, type Trip } from './trip'
-import { GATHER, UPKEEP } from './upkeep'
+import { FACILITIES, GATHER, ROTA, UPKEEP, type Facility } from './upkeep'
 
-export { GATHER, UPKEEP } from './upkeep'
+export { FACILITIES, GATHER, ROTA, UPKEEP, type Facility } from './upkeep'
 
 export const KINGDOM_STORES = ['rations', 'materials'] as const
 export type KingdomStore = typeof KINGDOM_STORES[number]
@@ -24,7 +24,7 @@ export const QUEST_STORES: StoresConfig = {
   orders: { steady: {} },
   sources: {
     fields: { daily: { rations: GATHER.fields.daily }, cap: { rations: GATHER.fields.cap } },
-    ...Object.fromEntries(REALM_ORDER.map((k) => [mineOf(k), { daily: { materials: GATHER.mine.daily }, cap: { materials: SEATS } }])),
+    ...Object.fromEntries(REALM_ORDER.map((k) => [mineOf(k), { daily: { materials: GATHER.mine.daily }, cap: { materials: GATHER.mine.holds * SEATS } }])),
   },
   runs: Object.fromEntries(REALM_ORDER.map((k) => [caravanOf(k), { days: GATHER.caravan.days, brings: { rations: GATHER.caravan.rations, materials: GATHER.caravan.materials } }])),
 }
@@ -39,12 +39,22 @@ export interface KingdomState extends StoresState {
   seed?: number; stewards?: Readonly<Record<string, HeroineId>>
   /** Caravans each steward has gone with since her last rest, and the days left of each one's rest. */
   served?: Readonly<Record<HeroineId, number>>; resting?: Readonly<Record<HeroineId, number>>
+  /** Each crowned castle's facilities and who's posted at each, by its road (docs/upkeep.md, "Posts"). */
+  posts?: Readonly<Record<string, Partial<Record<Facility, HeroineId>>>>
+  /** Days each posted woman has worked since her last rest; a day off her post is a rest. */
+  worked?: Readonly<Record<HeroineId, number>>
+  /** The facilities that came up short at the last day's end, by castle: dark until their store's back. */
+  dark?: Readonly<Record<string, readonly Facility[]>>
+  /** Days in a row the garrisons have gone hungry (docs/upkeep.md, "The garrisons"). */
+  hungry?: number
 }
 export type KingdomCommand = StoresCommand
   /** Post one of a crowned five as her castle's steward, or bring her home. */
   | { type: 'stores/steward'; castle: string; her: HeroineId | null }
   /** Send a caravan to a kingdom with a crowned castle, with one of its stewards. */
   | { type: 'stores/caravan'; kingdom: Kingdom; with: HeroineId }
+  /** Post one of a crowned castle's own five at one of its facilities, or bring her home. */
+  | { type: 'stores/post'; castle: string; facility: Facility; her: HeroineId | null }
 
 const base = stores(QUEST_STORES)
 const capOf = (id: string): number => QUEST_STORES.stores[id]?.cap ?? Number.POSITIVE_INFINITY
@@ -66,25 +76,92 @@ export function mineDepth(crowned: number, stewards: number): number {
   return stop === undefined ? crowned : stop
 }
 const stewardsIn = (state: KingdomState, castles: readonly Trip[]): number => castles.filter((t) => state.stewards?.[t.id]).length
-/** The day's end for Quest's own: the fields rest in the fourth season and grow with the seed, and each mine goes as deep as it may. */
+/** The crowned castles, in the order they set out. */
+function crownedList(world: World | undefined): Trip[] { return Object.values(crownedBy(world)).flat().sort((a, b) => orderOf(world, a.id) - orderOf(world, b.id)) }
+function orderOf(world: World | undefined, id: string): number {
+  const trips = typeof world?.read === 'function' ? world.read<{ trips?: Readonly<Record<string, Trip>> }>('rpg')?.trips : undefined
+  return Object.keys(trips ?? {}).indexOf(id)
+}
+/** The garrisons' meal at the day's end: a ration for every so many crowned castles, rounded up. */
+export const garrisonMeal = (crowned: number): number => Math.ceil(crowned / ROTA.garrison)
+/** The realm's farms: a ration a day more in the seat's fields for every so many crowned castles, rounded up. */
+export const realmFarms = (crowned: number): number => Math.ceil(crowned / GATHER.realm)
+/** How much the seat's fields hold: their own week, and a week of the realm's farms more. */
+export const fieldsCap = (crowned: number): number => GATHER.fields.cap + GATHER.week * realmFarms(crowned)
+/** The day's end for Quest's own: the seat's fields rest in the fourth season and grow with the seed, the realm's farms grow in every
+ * season, and each mine goes as deep as it may. */
 function grown(before: KingdomState, after: KingdomState, day: number, world: World | undefined): KingdomState {
-  const open = { ...after.open }
+  const open = { ...after.open }, by = crownedBy(world), crowned = Object.values(by).flat().length
   if (open.fields) {
     const winter = dateOf('quest', day).season === GATHER.fields.rest
-    open.fields = winter ? before.open.fields ?? {} : { rations: Math.min(GATHER.fields.cap, (open.fields.rations ?? 0) + (after.seed ?? 0)) }
+    const grow = (winter ? 0 : GATHER.fields.daily + (after.seed ?? 0)) + realmFarms(crowned)
+    open.fields = grow ? { rations: Math.min(fieldsCap(crowned), (before.open.fields?.rations ?? 0) + grow) } : before.open.fields ?? {}
   }
-  const by = crownedBy(world)
   for (const k of REALM_ORDER) {
     const castles = by[k] ?? [], id = mineOf(k)
     if (!castles.length) continue
-    // A mine opens with its kingdom's first crowning: a material a day, holding as many as it has levels.
+    // A mine opens with its kingdom's first crowning: a material a day, holding two for each level it has.
     const depth = mineDepth(castles.length, stewardsIn(after, castles)), was = open[id] ? (before.open[id]?.materials ?? 0) : 0
-    open[id] = { materials: Math.min(depth, was + GATHER.mine.daily) }
+    open[id] = { materials: Math.min(GATHER.mine.holds * depth, was + GATHER.mine.daily) }
   }
   return { ...after, open }
 }
+/** Who's posted where: the castle and facility of each posted woman. */
+function postsOf(state: KingdomState): Map<HeroineId, { castle: string; facility: Facility }> {
+  const at = new Map<HeroineId, { castle: string; facility: Facility }>()
+  for (const [castle, here] of Object.entries(state.posts ?? {})) for (const f of FACILITIES) { const her = here[f]; if (her) at.set(her, { castle, facility: f }) }
+  return at
+}
+/** The day's end at the seat (docs/upkeep.md, "The garrisons" and "Posts"): the garrisons eat, then each posted facility, castle by castle
+ * in the order they set out, draws its store for the day she worked it, or goes dark; a woman who's worked her three days rests the
+ * next, and a day off her post is a rest. Takes what there is, never below nothing. */
+function kept(state: KingdomState, world: World | undefined): KingdomState {
+  const castles = crownedList(world), have: Record<string, number> = { ...state.have }
+  const meal = garrisonMeal(castles.length), fed = (have.rations ?? 0) >= meal
+  if (meal) have.rations = Math.max(0, (have.rations ?? 0) - meal)
+  const worked: Record<HeroineId, number> = {}, dark: Record<string, Facility[]> = {}
+  for (const t of castles) for (const f of FACILITIES) {
+    const her = state.posts?.[t.id]?.[f]
+    if (!her) continue
+    const days = state.worked?.[her] ?? 0, store = ROTA.draws[f]
+    if (days >= ROTA.on) worked[her] = 0
+    else if ((have[store] ?? 0) >= ROTA.draw) { have[store] = (have[store] ?? 0) - ROTA.draw; worked[her] = days + 1 }
+    else { worked[her] = days; (dark[t.id] ??= []).push(f) }
+  }
+  const changed = { ...state.last?.changed }
+  for (const id of KINGDOM_STORES) { const d = (have[id] ?? 0) - (state.have[id] ?? 0); if (d) changed[id] = (changed[id] ?? 0) + d }
+  const { hungry: _h, worked: _w, dark: _d, ...rest } = state
+  return {
+    ...rest, have,
+    ...(meal && !fed && { hungry: (state.hungry ?? 0) + 1 }),
+    ...(Object.keys(worked).length && { worked }), ...(Object.keys(dark).length && { dark }),
+    ...(state.last && { last: { ...state.last, changed } }),
+  }
+}
+/** A post as the table shows it: on duty, resting her day, or dark for want of its store. */
+export type PostStatus = 'on' | 'resting' | 'dark'
+export function postStatus(state: KingdomState | undefined, castle: string, facility: Facility): { her: HeroineId; status: PostStatus; day: number } | undefined {
+  const her = state?.posts?.[castle]?.[facility]
+  if (!her) return undefined
+  const day = state?.worked?.[her] ?? 0
+  if (day >= ROTA.on) return { her, status: 'resting', day }
+  const short = (state?.have[ROTA.draws[facility]] ?? 0) < ROTA.draw
+  return { her, status: state?.dark?.[castle]?.includes(facility) && short ? 'dark' : 'on', day }
+}
+/** The facilities a castle's posts keep: posted, and not dark. A woman's day of rest keeps her post (rotation, never punishment). */
+export const keptFacilities = (state: KingdomState | undefined, castle: string): Facility[] =>
+  FACILITIES.filter((f) => { const p = postStatus(state, castle, f); return !!p && p.status !== 'dark' })
+/** What the next day's end will take: the garrisons' meal, and each store the posts working tomorrow draw. */
+export function dailyUpkeep(state: KingdomState | undefined, crowned: number): { garrisons: number; rations: number; materials: number } {
+  const draws = { rations: 0, materials: 0 }
+  for (const here of Object.values(state?.posts ?? {})) for (const f of FACILITIES) {
+    const her = here[f]
+    if (her && (state?.worked?.[her] ?? 0) < ROTA.on) draws[ROTA.draws[f]] += ROTA.draw
+  }
+  return { garrisons: garrisonMeal(crowned), ...draws }
+}
 /** The kingdom: Life's stores module with Quest's numbers, hearing what the road used and brought in, with the seat's fields, the
- * castles' mines, stewards and caravans. */
+ * castles' mines, stewards and caravans, the castles' posts and the garrisons. */
 export const kingdom: Module<KingdomState, KingdomCommand> = {
   ...base,
   start: (world) => ({ ...base.start(world), open: { fields: {} } }),
@@ -97,7 +174,24 @@ export const kingdom: Module<KingdomState, KingdomCommand> = {
         if (!castle!.road.party.includes(command.her)) return refuse('Her steward is one of its own five.')
         if (Object.values(others).includes(command.her)) return refuse('She’s a steward already.')
         if ((state.resting?.[command.her] ?? 0) > 0) return refuse('She’s resting.')
+        if (postsOf(state).has(command.her)) return refuse('She holds another post.')
         return { state: { ...state, stewards: { ...others, [command.castle]: command.her } } }
+      }
+      case 'stores/post': {
+        const castle = crownedList(world).find((t) => t.id === command.castle) ?? refuse('That castle isn’t crowned.')
+        if (!FACILITIES.includes(command.facility)) return refuse('That isn’t one of its posts.')
+        const { [command.facility]: _, ...others } = state.posts?.[command.castle] ?? {}
+        const posts = (here: Partial<Record<Facility, HeroineId>>) => {
+          const { [command.castle]: _c, ...rest } = state.posts ?? {}
+          return Object.keys(here).length ? { ...rest, [command.castle]: here } : rest
+        }
+        if (command.her === null) return { state: { ...state, posts: posts(others) } }
+        const at = postsOf(state).get(command.her)
+        if (at?.castle === command.castle && at.facility === command.facility) return { state }
+        if (!castle!.road.party.includes(command.her)) return refuse('Her post is at her own five’s castle.')
+        if (at || Object.values(state.stewards ?? {}).includes(command.her)) return refuse('She holds another post.')
+        if ((state.resting?.[command.her] ?? 0) > 0) return refuse('She’s resting.')
+        return { state: { ...state, posts: posts({ ...others, [command.facility]: command.her }) } }
       }
       case 'stores/caravan': {
         const castles = crownedBy(world)[command.kingdom] ?? []
@@ -130,7 +224,7 @@ export const kingdom: Module<KingdomState, KingdomCommand> = {
     if (e.type !== 'life/day') return after
     // A day's rest for each steward resting.
     const resting = Object.fromEntries(Object.entries(after.resting ?? {}).map(([her, n]) => [her, n - 1] as const).filter(([, n]) => n > 0))
-    return grown(opened, { ...after, ...(after.resting && { resting }) }, e.day, world)
+    return grown(opened, kept({ ...after, ...(after.resting && { resting }) }, world), e.day, world)
   },
 }
 
