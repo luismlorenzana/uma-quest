@@ -164,6 +164,8 @@ export default function Road() {
   if (!trip) {
     const shortName = (id: HeroineId) => person(id)?.short ?? person(id)?.name ?? nameOfStandIn(id)
     const crowned = Object.values(rpg.trips ?? {}).filter((t) => t.beat === 'crowned')
+    // Whoever's building the game walks the trial road again with the stand-ins.
+    const walkers = fives.length ? fives.map((f) => ({ key: f.number, members: f.members })) : dev ? [{ key: 0, members: STAND_INS.map((s) => s.id) }] : []
     const roads = [...fives.map((f) => ({ id: roadOf(f), who: f.members })), ...(dev && !fives.length ? [{ id: trial, who: STAND_INS.map((s) => s.id) }] : [])]
     return (
       <section className="qr-choose">
@@ -175,11 +177,11 @@ export default function Road() {
           <h3>{FREE.title}</h3>
           <button type="button" className="ue-button" data-main data-free onClick={() => { entry.current = null; choose(rpg.free!.id) }}>{FREE.carryOn(rpg.free.road.party.map(shortName).join(', '))}</button>
           <button type="button" className="ue-button" disabled={!!running} onClick={() => { const order: RpgCommand = { type: 'rpg/free-end' }, reply = send(order); if (!reply.ok) setLine(reply.reason) }}>{FREE.end}</button>
-        </> : crowned.length > 0 && fives.length > 0 && <>
+        </> : crowned.length > 0 && walkers.length > 0 && <>
           <h3>{FREE.title}</h3>
           <p className="qr-note">{FREE.note}</p>
           {crowned.map((t) => <div key={t.id} className="qr-free"><b>{FREE.road(Number(/(\d+)$/.exec(t.id)?.[1]))}</b>
-            {fives.map((f) => <button key={f.number} type="button" className="ue-button" data-free={t.id} onClick={() => void walkAgain(t.id, f.members)}>{FREE.walk(f.members.map(shortName).join(', '))}</button>)}
+            {walkers.map((f) => <button key={f.key} type="button" className="ue-button" data-free={t.id} onClick={() => void walkAgain(t.id, f.members)}>{FREE.walk(f.members.map(shortName).join(', '))}</button>)}
           </div>)}
         </>}
         {line && <p role="alert">{line}</p>}
