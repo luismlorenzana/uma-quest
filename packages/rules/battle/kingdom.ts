@@ -77,9 +77,10 @@ function grown(before: KingdomState, after: KingdomState, day: number, world: Wo
   for (const k of REALM_ORDER) {
     const castles = by[k] ?? [], id = mineOf(k)
     if (!castles.length) continue
-    // A mine opens with its kingdom's first crowning: a material a day, holding as many as it has levels.
+    // A mine opens with its kingdom's first crowning: a material a day, holding as many as it has levels. It keeps what it's dug:
+    // when a steward rests or comes home and it can't go as deep, it only stops growing.
     const depth = mineDepth(castles.length, stewardsIn(after, castles)), was = open[id] ? (before.open[id]?.materials ?? 0) : 0
-    open[id] = { materials: Math.min(depth, was + GATHER.mine.daily) }
+    open[id] = { materials: Math.max(was, Math.min(depth, was + GATHER.mine.daily)) }
   }
   return { ...after, open }
 }
@@ -92,7 +93,9 @@ export const kingdom: Module<KingdomState, KingdomCommand> = {
     switch (command.type) {
       case 'stores/steward': {
         const castle = Object.values(crownedBy(world)).flat().find((t) => t.id === command.castle) ?? refuse('That castle isn’t crowned.')
-        const { [command.castle]: _, ...others } = state.stewards ?? {}
+        const { [command.castle]: _, ...others } = state.stewards ?? {}, now = state.stewards?.[command.castle]
+        // You can bring her home whenever she isn't away.
+        if (now && state.away.some((a) => a.who.includes(now))) return refuse('She’s away with a caravan.')
         if (command.her === null) return { state: { ...state, stewards: others } }
         if (!castle!.road.party.includes(command.her)) return refuse('Her steward is one of its own five.')
         if (Object.values(others).includes(command.her)) return refuse('She’s a steward already.')
@@ -102,6 +105,8 @@ export const kingdom: Module<KingdomState, KingdomCommand> = {
       case 'stores/caravan': {
         const castles = crownedBy(world)[command.kingdom] ?? []
         if (!castles.some((t) => state.stewards?.[t.id] === command.with)) return refuse('A caravan goes with one of that kingdom’s stewards.')
+        // One caravan a kingdom at a time.
+        if (state.away.some((a) => a.run === caravanOf(command.kingdom))) return refuse('That kingdom’s caravan is still out.')
         const sent = base.apply(state, { type: 'stores/send', run: caravanOf(command.kingdom), who: [command.with] }, world) as { state: KingdomState }
         return { state: { ...sent.state, served: { ...state.served, [command.with]: (state.served?.[command.with] ?? 0) + 1 } } }
       }
@@ -118,6 +123,8 @@ export const kingdom: Module<KingdomState, KingdomCommand> = {
           },
         }
       }
+      // Only Gather and the kingdom's own deeds move things: Life's open, add, send and spend aren't for anybody to send here.
+      case 'stores/open': case 'stores/add': case 'stores/send': case 'stores/spend': return refuse('That isn’t done at the Crown’s table.')
       default: return base.apply(state, command, world) as { state: KingdomState }
     }
   },

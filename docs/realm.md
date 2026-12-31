@@ -98,7 +98,7 @@ crown a five (`games/quest/player.md`). So the courts come to the seat.
 
 | Ask | What she says | Yes | No |
 |---|---|---|---|
-| **Help** | The court offers the next road in its kingdom something: **30 gold** in its purse, **a grade of the armoury**, in a kind of weapon the court deals, or **a charm** | It's yours, and the court is owed one favour | Nothing happens |
+| **Help** | The court offers the next road in its kingdom something: **30 gold** in its purse, **a grade of the armoury**, in any of its eleven kinds (armour included) as the week deals it, or **a charm** | It's yours, and the court is owed one favour | Nothing happens |
 | **A claim** | Only from a court that's owed one. She asks for the favour back: **30 gold** from the next road in its kingdom, at its town | The favour's paid, and that court's next help comes doubled | The favour stands, and the court sends claims, not help, until it's paid. Nothing else changes |
 | **A promise** | She asks one thing of the next road in its kingdom, dealt from five: **open every crack** (the town's three and the way in from below), **let no post fall**, **settle the talker without a fight**, **leave the card game be**, or **bring a guest to the walls** | Kept, when that kingdom's next castle is crowned: the court sends **a charm**. Broken: nothing's lost, and the court says so | Nothing happens |
 
@@ -106,9 +106,9 @@ crown a five (`games/quest/player.md`). So the courts come to the seat.
 |---|---|
 | **One at a time** | A court is owed one favour at most, and holds one promise at most. A court that holds a promise offers help, not another promise |
 | **In the kingdom's stores** (built with [#198](https://github.com/luismlorenzana/uma-quest/issues/198)) | Help can also be **6 rations** or **4 materials** for the kingdom's stores, each of the five gifts as likely as the others (doubled after a granted claim, as every gift is); a claim asks for **30 gold** or **4 materials** from the kingdom's stores, every other week. Granting a claim the stores can't meet is refused, and refusing it costs nothing as ever |
-| **Which ask** | Dealt from the week: a court that's owed asks its claim; otherwise help or a promise, half and half, and help is gold, a grade or a charm, a third each |
+| **Which ask** | Dealt from the week: a court that's owed asks its claim; otherwise help or a promise, half and half, and help is one of the five gifts, each as likely: gold, a grade, a charm, rations or materials |
 | **The purse** | A court's gold waits for the next five to set out in its kingdom, and goes into its road's purse. A granted claim's gold is paid by that five's town when it arrives, never below nothing |
-| **The save** | The courts' state is in the `rpg` module: the week the envoy came, her ask, what's owed and what's promised. Old saves start with the next week |
+| **The save** | The courts' state is in the `rpg` module: the weeks answered, what's owed and doubled, what's promised and the purse. Her ask is dealt again from the week and that state, never saved. An answer is taken for this week only, Life's. An old save meets this week's envoy at once |
 | **Never** | A court that commands, crowns, takes a Heroine, or takes anything back that was given. A crowned castle and its Law are its five's |
 
 ## How it's built

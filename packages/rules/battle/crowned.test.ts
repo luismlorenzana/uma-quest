@@ -3,7 +3,7 @@
 import { createRules, type Save } from '@luismlorenzana/uma-engine'
 import { describe, expect, test } from 'vitest'
 import {
-  advise, castleOrder, CHARMS, fightOf, HOME, lessonPrice, outfit, prepare, refusal, rpg, skillsOf, STAND_INS, startCellar, startTown, startTrip, teacherPrice,
+  advise, castleOrder, CHARMS, fightOf, HOME, LAW, lessonPrice, outfit, prepare, refusal, rpg, skillsOf, smithPrice, STAND_INS, startCellar, startTown, startTrip, teacherPrice,
   type RpgCommand, type RpgState, type Trip, type Way,
 } from './index'
 
@@ -73,4 +73,23 @@ describe('a crowned castle’s home', () => {
     expect(slice(s).owned).toEqual({ 'spare-plaster': 1 })
     expect(slice(s).trips!['party/1']!.below!.town.gold).toBe(200 - Math.round(CHARMS['spare-plaster'].price * HOME.shop))
   })
+  test('with the Open market, a home’s half price for charms still wins where it’s lower', () => {
+    const market = crowned(), trip = slice(market).trips!['party/1']!, town = { ...trip.below!.town, laws: ['market' as const] }
+    const s = send({ ...market, state: { ...market.state, rpg: { ...slice(market), trips: { 'party/1': { ...trip, below: { ...trip.below!, town } } } } } }, { type: 'rpg/buy-charm', road: 'party/1', charm: 'spare-plaster' })
+    const half = Math.round(CHARMS['spare-plaster'].price * HOME.shop), quarter = smithPrice(town, CHARMS['spare-plaster'].price)
+    expect(half).toBeLessThan(quarter)
+    expect(slice(s).trips!['party/1']!.below!.town.gold).toBe(200 - half)
+    // In a town that isn't a crowned castle's home, the market's quarter off is what there is.
+    const away = send({ ...market, state: { ...market.state, rpg: { ...slice(market), trips: { 'party/1': { ...trip, beat: 'town', below: { ...trip.below!, town } } } } } }, { type: 'rpg/buy-charm', road: 'party/1', charm: 'spare-plaster' })
+    expect(slice(away).trips!['party/1']!.below!.town.gold).toBe(200 - quarter)
+  })
+  test('with Free schooling, a home’s teacher still wins where she’s cheaper', () => {
+    const mage = by('mage'), skill = skillsOf('mage').find((k) => lessonPrice(k, 'mage', []) !== null)!, full = lessonPrice(skill, 'mage', [])!
+    const schooled: Trip = { ...startTrip('party/2', five, 2), laws: ['schooling'] }
+    const s = crowned({ points: { [mage]: 500 } }), withRoad = { ...s, state: { ...s.state, rpg: { ...slice(s), trips: { ...slice(s).trips, 'party/2': schooled } } } }
+    const both = send(withRoad, { type: 'rpg/learn', her: mage, way: 'mage', skill, at: 'party/1', road: 'party/2' }), road = send(withRoad, { type: 'rpg/learn', her: mage, way: 'mage', skill, road: 'party/2' })
+    expect(teacherPrice(full)).toBeLessThanOrEqual(Math.ceil(full * LAW.schooling))
+    expect([slice(both).points![mage], slice(road).points![mage]]).toEqual([500 - teacherPrice(full), 500 - Math.ceil(full * LAW.schooling)])
+  })
 })
+

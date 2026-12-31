@@ -1,6 +1,7 @@
 // The courts (docs/realm.md, "The courts"; canon `games/quest/player.md`): each capital court can offer help, press a claim or ask for a
 // promise, and none can command you or crown a five. Once a five has set out, an envoy waits at the Crown's table each week, the courts
 // taking turns. Who comes and what she asks are dealt from the week; the save keeps only what was answered, owed and promised.
+import { calendarOf, dateOf } from '@luismlorenzana/uma-life'
 import { CHARM_IDS, ARMOURY, type Forge } from './smith'
 import { REALM_ORDER } from './realm'
 import type { Kingdom } from './roads'
@@ -39,6 +40,8 @@ export interface Courts {
 export const CHARM_FOR = (week: number): Charm => CHARM_IDS[((Math.floor(week) * 7 + 3) % CHARM_IDS.length + CHARM_IDS.length) % CHARM_IDS.length]!
 export const noCourts = (): Courts => ({ answered: [], owed: [], doubled: [], promises: {}, purse: {} })
 
+/** The week of a day: Life's six-day week, from its first day (docs/realm.md, "The courts"). */
+export const weekOf = (day: number): number => Math.floor((day - dateOf('quest', day).weekday) / calendarOf('quest').weekdays.length)
 /** The court whose turn it is this week, in the canon's order round the Mirror Sea. */
 export const courtOf = (week: number): Kingdom => REALM_ORDER[((Math.floor(week) % REALM_ORDER.length) + REALM_ORDER.length) % REALM_ORDER.length]!
 /** This week's envoy, or none: before any five has set out, or once she's been answered. */

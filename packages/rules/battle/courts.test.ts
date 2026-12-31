@@ -2,7 +2,8 @@
 // nothing ever lost by saying no.
 import { createRules, type Save } from '@luismlorenzana/uma-engine'
 import { describe, expect, test } from 'vitest'
-import { answered, COURT, courtOf, envoyOf, kept, kingdom, noCourts, REALM_ORDER, rpg, STAND_INS, startTrip, tripStep, type Envoy, type RpgCommand, type RpgState, type Trip } from './index'
+import { calendarOf, dateOf, life as lifeModule, type LifeState } from '@luismlorenzana/uma-life'
+import { answered, COURT, courtOf, envoyOf, kept, kingdom, noCourts, PROMISES, REALM_ORDER, rpg, STAND_INS, startTrip, tripStep, weekOf, type Envoy, type RpgCommand, type RpgState, type Trip } from './index'
 
 const five = STAND_INS.map((s) => s.id)
 const life = { id: 'life', version: 1, start: () => null, apply: () => ({ state: null }), hear: (s: null) => s,
@@ -106,3 +107,66 @@ describe('in the kingdom’s stores', () => {
     expect((refused.state['stores'] as { have: Record<string, number> }).have.materials).toBe(1)
   })
 })
+
+describe('the week she waits, and what the pages say about her ask', () => {
+  // The real Life, so the week is Life's.
+  const withLife = createRules('quest', [lifeModule, rpg, kingdom])
+  const real = (more: Partial<RpgState> = {}, day?: number): Save => {
+    const s = withLife.begin({ owner: 'me', player: { name: 'Rook' } as never, packs: [], id: 'one', seed: 'seed', at: 0 } as never)
+    return { ...s, state: { ...s.state, rpg: { ...(s.state['rpg'] as RpgState), trips: onTheRoad, ...more }, ...(day && { life: { ...(s.state['life'] as LifeState), day } }) } }
+  }
+  const lifeOf = (s: Save) => s.state['life'] as LifeState
+  test('the week is Life’s six-day week, from its first day', () => {
+    const { weekdays } = calendarOf('quest')
+    expect(weekdays).toHaveLength(6)
+    for (let d = 1; d < 60; d++) expect(weekOf(d + 1)).toBe(dateOf('quest', d + 1).weekday === 0 ? weekOf(d) + 1 : weekOf(d))
+  })
+  test('she waits this week only: an answer for any other week is refused, and an old save meets this week’s envoy at once', () => {
+    const day = 20, s = real({}, day), week = weekOf(day)
+    expect(envoyOf(noCourts(), onTheRoad, week)).not.toBeNull()
+    expect(() => withLife.send(s, { type: 'rpg/court', week: week + 1, yes: false }, 1)).toThrow()
+    expect(() => withLife.send(s, { type: 'rpg/court', week: week - 1, yes: false }, 1)).toThrow()
+    // A save from before the courts has none of their state, and this week's envoy is there.
+    const old = real({ courts: undefined }, day)
+    expect((withLife.send(old, { type: 'rpg/court', week, yes: false }, 1).state['rpg'] as RpgState).courts!.answered).toEqual([week])
+  })
+  test('nothing at the table costs a visit, an evening or any time', () => {
+    const crownedOne: Trip = { ...startTrip('party/1', five, 1, [], 'aldenmark'), beat: 'crowned' }
+    let s = real({ trips: { 'party/1': crownedOne } }, 20)
+    const was = lifeOf(s), same = () => expect([lifeOf(s).day, lifeOf(s).part, lifeOf(s).visitsLeft, lifeOf(s).evening]).toEqual([was.day, was.part, was.visitsLeft, was.evening])
+    s = withLife.send(s, { type: 'rpg/court', week: weekOf(20), yes: false }, 1); same()
+    s = withLife.send(s, { type: 'stores/steward', castle: 'party/1', her: five[0]! } as never, 1); same()
+    s = withLife.send(s, { type: 'stores/caravan', kingdom: 'aldenmark', with: five[0]! } as never, 1); same()
+    const stores = s.state['stores'] as { open: Record<string, Record<string, number>> }
+    s = { ...s, state: { ...s.state, stores: { ...stores, open: { ...stores.open, fields: { rations: 4 } } } } }
+    s = withLife.send(s, { type: 'stores/gather' } as never, 1); same()
+  })
+  test('a promise answered yes is held by the court, and while it holds one it offers help, never another promise', () => {
+    const ask = weekWhen((x) => x.ask.kind === 'promise')
+    const held = answered(noCourts(), ask, true)
+    expect(held.promises[ask.court]).toEqual({ promise: (ask.ask as { promise: string }).promise, week: ask.week })
+    expect(answered(noCourts(), ask, false).promises).toEqual({})
+    expect(PROMISES).toHaveLength(5)
+    for (let w = ask.week + REALM_ORDER.length; w < ask.week + 40 * REALM_ORDER.length; w += REALM_ORDER.length) expect(envoyOf(held, onTheRoad, w)!.ask.kind).toBe('help')
+  })
+  test('each promise’s check: every crack, no post falls and a guest at the walls', () => {
+    const base = startTrip('party/1', five, 1)
+    const town = (cracks: number, guest: boolean) => ({ cracks: ['gate', 'yard', 'throne'].slice(0, cracks), guest }) as never
+    const below = (cracks: number, eel: boolean, guest = false) => ({ town: town(cracks, guest), cellar: { won: eel ? ['eel'] : [] } }) as never
+    expect(kept('every-crack', { ...base, below: below(3, true) })).toBe(true)
+    expect(kept('every-crack', { ...base, below: below(3, false) })).toBe(false)
+    expect(kept('every-crack', { ...base, below: below(2, true) })).toBe(false)
+    const siege = (hold: Record<string, number>, over: 'held' | 'lost') => ({ over, hold }) as never
+    expect(kept('no-post-falls', { ...base, siege: siege({ gate: 2, wall: 1 }, 'held') })).toBe(true)
+    expect(kept('no-post-falls', { ...base, siege: siege({ gate: 2, wall: 0 }, 'held') })).toBe(false)
+    expect(kept('no-post-falls', { ...base, siege: siege({ gate: 2, wall: 1 }, 'lost') })).toBe(false)
+    expect(kept('guest-on-walls', { ...base, below: below(0, false, true) })).toBe(true)
+    expect(kept('guest-on-walls', { ...base, below: below(0, false, false) })).toBe(false)
+  })
+  test('a town pays a claim it can’t meet down to nothing, never below', () => {
+    const owing: Trip = { ...startTrip('party/5', five, 5), owes: 30 }
+    const there = tripStep({ ...owing, road: { ...owing.road, gold: 20, won: ['toll', 'talker'], talker: 'beaten' } }, { do: 'arrive' })
+    expect(there.below!.town.gold).toBe(0)
+  })
+})
+
