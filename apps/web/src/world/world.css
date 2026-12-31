@@ -10,6 +10,7 @@
 .qw-atlas header, .qw-roads, .qw-coast { display: flex; align-items: center; gap: .6em; margin: auto auto .65em; max-width: 58em; }
 .qw-roads { flex-wrap: wrap; }
 .qw-roads button { flex: 1 1 auto; }
+.qw-roads button small { display: block; font-size: .78em; opacity: .85; }
 .qw-coast nav { display: grid; gap: .35em; flex: 1; }
 .qw-coast > div { background: #ffedc6; color: #47241e; padding: .8em 1em; border: 4px double #936436; flex: 2; }
 .qw-coast ol { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); padding: 0; gap: .45em; margin-top: .6em; }

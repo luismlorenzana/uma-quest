@@ -14,8 +14,8 @@
     "design": "DESIGN_EXPORT=1 vitest run battle/design"
   },
   "dependencies": {
-    "@luismlorenzana/uma-engine": "3.3.6",
-    "@luismlorenzana/uma-life": "5.9.0"
+    "@luismlorenzana/uma-engine": "3.3.7",
+    "@luismlorenzana/uma-life": "5.10.0"
   },
   "devDependencies": {
     "typescript": "~5.9.3",

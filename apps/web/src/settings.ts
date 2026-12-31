@@ -1,6 +1,7 @@
 // Uma Quest's own words, and the parts it's made of. Both are docs/look.md's.
 // Quest's own Vow pace, passed to Life before the first day (docs/life.md).
 import './world/vow'
+import './world/capitals'
 import { useGame, type Extension, type GameWords } from '@luismlorenzana/uma-engine/react'
 import { lifeWith } from '@luismlorenzana/uma-life/react'
 import { createElement } from 'react'

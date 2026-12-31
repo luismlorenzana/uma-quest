@@ -1,5 +1,7 @@
 // docs/world.md. Life supplies the ids and the day's company. The kit measures a tile in metres.
 import { MAPS, type Area } from '@luismlorenzana/uma-life'
+// Quest's own areas are on Life's map before the streets are drawn from it.
+import './capitals'
 import type { PlaceDesign, PlaceProp } from '@luismlorenzana/uma-stage/place'
 
 const ground = {
@@ -76,7 +78,8 @@ function square(area: Area, index: number): PlaceDesign[] {
     ...(hub && { heights: cells.map((_, z) => z < 10 ? '1111111111000000000000000000' : '0'.repeat(28)) }),
     buildings: [
       ...rooms.map(({ id }, i) => ({ id, x: 2 + i * 10, z: 0, w: 8, d: 6, storeys: 2, door: 1, style: id === 'seat' ? 'hall' : 'shop' })),
-      { id: 'tower', x: 22, z: 0, w: 6, d: 6, storeys: index === 3 ? 4 : 2 },
+      // Three rooms take the tower's place.
+      ...(rooms.length < 3 ? [{ id: 'tower', x: 22, z: 0, w: 6, d: 6, storeys: index === 3 ? 4 : 2 }] : []),
       ...(water ? [{ id: 'sheds', x: -6, z: 7, w: 6, d: 6, storeys: 1 }] : []),
       ...(hub ? [{ id: 'islet', x: 7, z: 21, w: 6, d: 2, storeys: 2, style: 'hall' }] : []),
     ],
