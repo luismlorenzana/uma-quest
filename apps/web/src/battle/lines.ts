@@ -19,7 +19,8 @@ export interface Lines {
   /** The storyteller's line for a moment, with the names filled in. Nothing when she has none. */
   tells(cue: Cue, o?: { her?: string | undefined; who?: string | undefined; whom?: string | undefined; left?: number | undefined }): string | undefined
   cry(id: string, when: When): string | undefined
-  foe(f: Pick<Foe, 'slot'>, when: FoeSays | 'ally'): string | undefined
+  /** A named foe's line for the moment, each in turn; with `n`, the `n`th, the same one every time (a loss's, by how many before it). */
+  foe(f: Pick<Foe, 'slot'>, when: FoeSays | 'ally', n?: number): string | undefined
   gift(id: GiftId | null): string
   /** Whether a new idea is worth holding the screen for. */
   teaches(key: string): boolean
@@ -95,7 +96,10 @@ export function linesOf(fight: Fight, person: (id: string) => string | undefined
       return fill(line, { her: name(her ?? who ?? fight.heroines[0]!.id), who: who === undefined ? 'somebody' : name(who), whom: whom === undefined ? 'her' : name(whom) })
     },
     cry: (id, when) => next(`${id}/${when}`, written.cries.get(`${id}/${when}`)),
-    foe: ({ slot }, when) => (slot ? next(`${slot}/${when}`, written.foes.get(`${slot}/${when}`)) : undefined),
+    foe: ({ slot }, when, n) => {
+      const all = slot ? written.foes.get(`${slot}/${when}`) : undefined
+      return n === undefined ? (slot ? next(`${slot}/${when}`, all) : undefined) : all?.length ? all[n % all.length] : undefined
+    },
     gift: (id) => (id ? GIFTS[id].name : ''),
     teaches: (key) => LESSONS.has(key),
     ending: endingOf(fight),

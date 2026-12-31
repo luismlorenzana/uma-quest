@@ -67,7 +67,16 @@ export const TALKER = {
   cross: 'She cracked her knuckles. “Right,” she said. “The fun way.”',
   broke: 'You haven’t got enough gold.',
 } as const
+/** Camp at the last fire, after a loss (docs/road.md, "Losing on the road"): the five are there, rested, and the fight waits. */
+export const CAMPED = {
+  campfire: 'Back at the campfire. Everybody’s warm, nobody’s talking about it, and she’s still out there.',
+  start: 'Back round the fire the five set out from. The road’s still there, and so is she.',
+  kettle: 'Back at the kettle. Everybody’s mended, somebody’s made tea, and she’s still down there.',
+  inn: 'Up the ladder to the inn, a bed each, and nobody asked for the night’s money. She’s still down there.',
+} as const
+
 export const FIRE = {
+  sashes: 'The five sashes, out of somebody’s bag. Whoever wears one can do as its Way does.',
   title: 'A campfire, going nicely',
   opens: 'Somebody built it and left. It’s warm, it’s free, and it doesn’t care what day it is.',
   says: {

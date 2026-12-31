@@ -6,6 +6,7 @@ import { heroineAbout, foeAbout, intentWords, WHY, type About } from './about'
 import type { Lines } from './lines'
 import { CrownMark, Drop, Mark } from './marks'
 import { ABOUT, KIND_WORDS } from './words'
+import { LossPicture, losingLines, winnerOf } from './Losing'
 
 /** `*word*` is said louder. */
 export const loud = (line: string): ReactNode[] => line.split('*').map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part))
@@ -23,11 +24,13 @@ export interface OverlayProps {
   onAgain(): void
   onDone(): void
   onLater?: (() => void) | undefined
+  /** On the road or below: Camp at the last fire, rather than Again. */
+  onCamp?: (() => void) | undefined
 }
 /** One of your own to pick, for a skill, a Flourish or the Crown's light. */
 interface Asking { label: string; may: readonly string[]; go(id: string): void }
 
-export function Overlay({ director, lines, faces, mark, losses, quick, onMove, onQuick, onAgain, onDone, onLater }: OverlayProps) {
+export function Overlay({ director, lines, faces, mark, losses, quick, onMove, onQuick, onAgain, onDone, onLater, onCamp }: OverlayProps) {
   const shown = useSyncExternalStore(director.subscribe, director.snapshot), { fight, busy } = shown, { name } = lines
   const [focus, setFocus] = useState(0), [aimed, setAimed] = useState<string | null>(null), [open, setOpen] = useState(false), [asking, setAsking] = useState<Asking | null>(null), [note, setNote] = useState<About | null>(null), [auto, setAuto] = useState(false)
   const her = herTurn(shown), over = !busy && fight.over !== null, allows = useMemo<ReadonlySet<Move['do']>>(() => new Set(encounterOf(fight.order).allows), [fight.order])
@@ -184,7 +187,7 @@ export function Overlay({ director, lines, faces, mark, losses, quick, onMove, o
       </div>
 
       {note && !over && <aside className="qf-note" role="note"><b>{cap(note.title)}</b><p>{loud(note.text)}</p></aside>}
-      {over && <End fight={fight} lines={lines} losses={losses} onAgain={onAgain} onDone={onDone} onLater={onLater} />}
+      {over && <End fight={fight} lines={lines} losses={losses} onAgain={onAgain} onDone={onDone} onLater={onLater} onCamp={onCamp} />}
     </div>
   )
 }
@@ -318,19 +321,20 @@ function SkillRow({ id, her, why, spend, glows, onSlide, onGo, hold }: { id: Ski
   )
 }
 
-function End({ fight, lines, losses, onAgain, onDone, onLater }: { fight: Fight; lines: Lines; losses: number; onAgain(): void; onDone(): void; onLater?: (() => void) | undefined }) {
-  const won = !!result(fight)?.won, { ending } = lines, boss = fight.foes.find((f) => f.slot)
-  const [hint] = useState(() => (won ? undefined : lines.hint(fight, losses + 1))), [hers] = useState(() => (won || !boss ? undefined : lines.foe(boss, 'losing')))
+function End({ fight, lines, losses, onAgain, onDone, onLater, onCamp }: { fight: Fight; lines: Lines; losses: number; onAgain(): void; onDone(): void; onLater?: (() => void) | undefined; onCamp?: (() => void) | undefined }) {
+  const won = !!result(fight)?.won, { ending } = lines
+  // Losing is a scene: the power's picture, and two lines, hers new for the first few losses (docs/rpg/definition.md, "Losing").
+  const [hint] = useState(() => (won ? undefined : lines.hint(fight, losses + 1))), [lost] = useState(() => (won ? [] : losingLines(fight, lines, losses)))
   return (
     <div className="qf-end" data-end={won ? 'won' : 'lost'}>
       <div role="dialog" aria-label={won ? ending.won : ending.lost}>
+        {!won && <LossPicture power={winnerOf(fight)} />}
         <h2>{won ? ending.won : ending.lost}</h2>
-        {hers && <p>“{loud(hers)}”</p>}
-        {/* The opening scene picks up the win in her own words. Keep the retry advice in full. */}
-        {(!won || !fight.order.encounter.startsWith('first.')) && <p>{loud(won ? ending.wonText : ending.lostText)}</p>}
+        {won ? !fight.order.encounter.startsWith('first.') && <p>{loud(ending.wonText)}</p> : lost.map((line) => <p key={line}>{loud(line)}</p>)}
         {hint && <p className="hint">{loud(hint)}</p>}
         <div>
           {!won && onLater && <button type="button" onClick={onLater}>Come back to it later</button>}
+          {!won && onCamp && <button type="button" onClick={onCamp}>Camp at the last fire</button>}
           {won ? <button type="button" className="main" autoFocus onClick={onDone}>{ending.on}</button> : <button type="button" className="main" autoFocus onClick={onAgain}>Again, right now</button>}
         </div>
       </div>

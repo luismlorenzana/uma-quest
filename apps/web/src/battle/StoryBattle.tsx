@@ -10,8 +10,12 @@ import Fight from './Fight'
 import { NOTHING_WRITTEN, readLines, type Written } from './lines'
 import { chapterFight } from '../chapters/routes'
 
+/** Where "Come back to it later" goes after a loss (docs/rpg/definition.md, "Big moves"): from a story's fight, the title, whose Continue
+ * comes back to it; from a road's, the hub, the save's place to come back to, whose road comes back to it. */
+export const laterFor = (word: string): '' | 'home' => (tripFightOf(word) ? 'home' : '')
+
 /** A fight, by the word that opened it, and whoever's in it. */
-export function Fought({ word, encounter, party, partners, allies, onDone, onLater, where }: { word: string; encounter?: string; party: readonly string[]; partners?: Readonly<Record<string, string>>; allies?: readonly string[]; onDone: StoryBattleProps['onDone']; onLater?: () => void; where?: (() => FightSet) | undefined }) {
+export function Fought({ word, encounter, party, partners, allies, onDone, onLater, onCamp, where }: { word: string; encounter?: string; party: readonly string[]; partners?: Readonly<Record<string, string>>; allies?: readonly string[]; onDone: StoryBattleProps['onDone']; onLater?: () => void; onCamp?: () => void; where?: (() => FightSet) | undefined }) {
   const { library, person, send, state, settings, buzz, art, files } = useGame(), rpg = state<RpgState>('rpg'), running = rpg?.fight?.word === word ? rpg.fight : null
   const [written, setWritten] = useState<Written | null>(null), [sorry, setSorry] = useState(false), told = useRef(false), begun = useRef(false)
   const tell = useCallback((command: RpgCommand) => send(command), [send])
@@ -43,7 +47,7 @@ export function Fought({ word, encounter, party, partners, allies, onDone, onLat
   return (
     <Fight key={`${running.word}:${running.losses}:${running.order.seed}`} running={running} written={written} person={person} pictures={{ art, files }} taught={rpg!.taught} quick={rpg!.quick} still={settings.still} place={place || undefined}
       onMove={(move) => { tell({ type: 'rpg/move', move }) }} onFelt={(what) => { buzz(what === 'break' ? 'earned' : 'tap') }} onTaught={(what) => { tell({ type: 'rpg/taught', what: [what] }) }} onQuick={(on) => { tell({ type: 'rpg/quick', on }) }}
-      onAgain={() => { tell({ type: 'rpg/again' }) }} onLater={onLater}
+      onAgain={() => { tell({ type: 'rpg/again' }) }} onLater={onLater} onCamp={onCamp}
       onDone={() => { const report = reportOf(running); if (!report || told.current) return; told.current = true; tell({ type: 'rpg/done' }); onDone(report) }} />
   )
 }
@@ -60,5 +64,5 @@ export default function StoryBattle({ encounter, heroine, onDone }: StoryBattleP
   }, [fight, library, encounter, heroine])
   if (!fight) return <div className="ue-wait" role="status" aria-label="Opening"><i /></div>
   // The day would come straight back here, to the scene that's open. The title's Continue does it when they're ready.
-  return <Fought word={encounter} {...(fight.encounter && { encounter: fight.encounter })} party={fight.party} {...(fight.partners && { partners: fight.partners })} onDone={onDone} onLater={() => { go('') }} />
+  return <Fought word={encounter} {...(fight.encounter && { encounter: fight.encounter })} party={fight.party} {...(fight.partners && { partners: fight.partners })} onDone={onDone} onLater={() => { go(laterFor(encounter)) }} />
 }

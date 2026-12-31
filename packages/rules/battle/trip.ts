@@ -78,6 +78,8 @@ export type TripCommand =
   | { do: 'arrive' }
   /** Come back far stronger: a road or dungeon foe waves the five through (`wavesThrough`). */
   | { do: 'waved'; fight: RoadFight | CellarFight }
+  /** A fight lost on the road or below: camp at the last fire (`campOf`), rested and free, with the fight waiting. */
+  | { do: 'camp' }
   /** Down the porter's hatch, with the key. */
   | { do: 'down' }
   /** Up the ladder to the inn: a night's sleep, and everybody's well. */
@@ -142,6 +144,14 @@ export function wavesThrough(trip: Trip, fight: TripFight, level: number): boole
   return false
 }
 
+/** Where Camp takes the five after a loss (docs/road.md, "Losing on the road"): the last fire they sat at. On the road that's its campfire,
+ * or before it the fire the five set out from at the road's start; below, the kettle, or before it the inn up the ladder. */
+export function campOf(trip: Pick<Trip, 'beat' | 'road' | 'below'>): 'campfire' | 'start' | 'kettle' | 'inn' | null {
+  if (trip.beat === 'road') return trip.road.opened.includes('fire') ? 'campfire' : 'start'
+  if (trip.beat === 'dungeon') return trip.below?.cellar.kettle ? 'kettle' : 'inn'
+  return null
+}
+
 export type TripWhy = 'not-now' | 'in-the-way' | 'no-key' | 'refused'
 export function tripRefusal(trip: Trip, c: TripCommand, level = 1): TripWhy | null {
   const { beat, below } = trip
@@ -152,6 +162,7 @@ export function tripRefusal(trip: Trip, c: TripCommand, level = 1): TripWhy | nu
     case 'cellar': return beat !== 'dungeon' || !below ? 'not-now' : cellarRefusal(below, c.command, level) ? 'refused' : null
     case 'arrive': return beat !== 'road' ? 'not-now' : roadClear(trip.road) ? null : 'in-the-way'
     case 'waved': return wavesThrough(trip, c.fight, level) ? null : 'not-now'
+    case 'camp': return campOf(trip) ? null : 'not-now'
     case 'down': return beat !== 'town' ? 'not-now' : below!.town.key ? null : 'no-key'
     case 'up': return beat !== 'dungeon' ? 'not-now' : null
     case 'out': return beat !== 'dungeon' || below!.cellar.floor !== 3 ? 'not-now' : below!.cellar.won.includes('eel') ? null : 'in-the-way'
@@ -186,6 +197,13 @@ export function tripStep(trip: Trip, c: TripCommand, level = 1): Trip {
     case 'cellar': return { ...trip, below: cellarStep(below!, c.command, level) }
     // The town remembers the pie, and the gold comes along. Coming back later finds it as you left it.
     case 'arrive': return { ...trip, beat: 'town', below: below ?? startCellarless(trip, level) }
+    // Camp costs nothing and moves no day: below, everybody's well at the kettle, or up at the inn without a night's rations.
+    case 'camp': {
+      const at = campOf(trip)
+      if (at === 'kettle') return { ...trip, below: { ...below!, cellar: { ...downAgain(below!, below!.town, level).cellar, floor: 3, kettle: true } } }
+      if (at === 'inn') return { ...trip, beat: 'town', below: downAgain(below!, below!.town, level) }
+      return trip
+    }
     case 'waved': return {
       ...trip, through: [...(trip.through ?? []), c.fight],
       ...(isRoadFight(c.fight) ? { road: roadStep(road, { do: 'waved', fight: c.fight }) } : { below: { ...below!, cellar: { ...below!.cellar, won: [...below!.cellar.won, c.fight] } } }),
@@ -241,7 +259,9 @@ export const defendWord = (trip: Pick<Trip, 'id'>): string => `defend/${trip.id}
 /** The town before anybody's been down the hatch: the dungeon's there, untouched. */
 function startCellarless(trip: Trip, level = 1): Below {
   const { road } = trip
-  return startCellar(startTown({ seed: road.seed, kingdom: kingdomOfTrip(trip), leader: road.party[0]!, party: road.party, gold: Math.max(0, road.gold - (trip.owes ?? 0)), pie: road.pie, sheets: road.sheets, ...(trip.laws?.length && { laws: trip.laws }), ...(road.wave && { wave: road.wave }) }), level)
+  const town = startTown({ seed: road.seed, kingdom: kingdomOfTrip(trip), leader: road.party[0]!, party: road.party, gold: Math.max(0, road.gold - (trip.owes ?? 0)), pie: road.pie, sheets: road.sheets, ...(trip.laws?.length && { laws: trip.laws }), ...(road.wave && { wave: road.wave }) })
+  // The sashes changed at the road's campfire come into town with the five.
+  return startCellar(road.sashes ? { ...town, sashes: { ...road.sashes } } : town, level)
 }
 
 /** Where each of the castle's bosses is fought. */

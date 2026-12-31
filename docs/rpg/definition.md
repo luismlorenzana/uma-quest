@@ -156,7 +156,7 @@ A road is one party's trip to one castle. It takes 75 to 90 minutes, and it can 
 | **The talker** | One a road | A foe who'd rather make you an offer. Pay, flirt, or fight. Whoever you send decides how it goes |
 | **Something hidden** | Two or three | A path behind the waterfall, a chest nobody could have put there |
 | **A bad idea** | One | A lever, a pie on a windowsill, a horse with no owner. Your five vote. The vote is never unanimous |
-| **A campfire** | One, before the dungeon and before the throne room | Free rest, sashes, saving. The five talk |
+| **A campfire** | One, before the dungeon (the castle's fights start everybody well, so there's none before the throne room) | Free rest, sashes, saving. The five talk |
 
 **How a fight starts is up to you:**
 
@@ -615,7 +615,8 @@ In Act III, sister fives fight a Herald together. Each Heroine has a **partner**
 - **Nobody dies.** At zero HP she kneels, out of breath, and stands again after the fight.
 - **Losing is a scene.** When all five kneel, the power wins in its own way (the last column above): one picture and two
   lines, new ones for the first few times. Then **Again** puts you straight back at the start of that fight, or **Camp**
-  at the last fire. You lose nothing.
+  at the last fire. You lose nothing. (Built with [#228](https://github.com/luismlorenzana/uma-quest/issues/228): the picture is the
+  power's banner over the five until art exists, and Camp and the fires are [the road's](../road.md#losing-on-the-road).)
 - **Three ways to tell it,** changed at any campfire: **Kindly** (foes do a third less), **As It Happened**, and **How She
   Tells It** (bosses have a second trick). They change numbers and tricks, never the story or the rewards.
 - **How She Tells It, exactly** (built with [#173](https://github.com/luismlorenzana/uma-quest/issues/173)): every boss shows her second
@@ -852,7 +853,7 @@ Calls made on 26 December 2026, with [#84](https://github.com/luismlorenzana/uma
 | **Each street has its own fight to look at:** plates and a breath, a cart wheel and a run-up, an umbrella and a vanishing, a boat and a long note | The rules are one fight. The joke has to be five |
 | **A new idea holds the screen once, ever,** and the save remembers | A second Heroine's first fight shouldn't explain planks again |
 | **However many tries a fight takes, the story hears of it once,** with what the first try cost | "Paid once, and trying again is free" |
-| **After a loss there's a second button,** *Come back to it later* | Nobody should be stuck in front of a fight. It goes to the title, and Continue comes back to the fight |
+| **After a loss there's a second button,** *Come back to it later* | Nobody should be stuck in front of a fight. From a story's fight it goes to the title, and Continue comes back to the fight; from a road's it goes to the hub, the save's place to come back to, and the road comes back to the fight |
 | **A story's word with no fight behind it yet is a fight on her own street** | A scene never stops at a fight that isn't there. The road's packets give each its own |
 | **The neighbours come out to watch when she's alone, and go in when there are five of you** | There isn't room on the kerb |
 | **The first fight's lost at the trough and won on it** | So the shield, the wind-up and the Focus are all one lesson |
