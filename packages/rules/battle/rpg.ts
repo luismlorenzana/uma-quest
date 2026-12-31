@@ -2,8 +2,8 @@
 // the same turn, on the same dice. However many tries it takes, the rest of the game hears of it once, when it's done.
 import { battleOrder, refuse, type Module } from '@luismlorenzana/uma-engine'
 import { again, alliesOf, replay, result, step, vitalsAfter } from './battle'
-import { foeSheetOf } from './powers'
-import { chapterEncounter } from './story'
+import { foeSheetOf, foeSheetProblems, type FoeSheet } from './powers'
+import { chapterEncounter, kingdomOfSlot } from './story'
 import type { BattleReport, HeroineId, Moment } from './contracts'
 import { encounterOf, type Opening } from './encounters'
 import { catchUp, grown, lessonPrice, PAY, rankOf, wearRefusal } from './growth'
@@ -62,6 +62,10 @@ export interface RpgState {
   telling?: Telling
   /** Every foe beaten, by slot (docs/foes.md, "Fates and threads"). Earlier saves have none. */
   freed?: readonly string[]
+  /** The fight each was freed in, by its word: her fate holds once that fight's chapter has ended. Earlier saves have none. */
+  freedIn?: Readonly<Record<string, string>>
+  /** The won-over foes who've come to a crowned castle's home as a road's guest: once each. */
+  guested?: readonly string[]
   /** Points toward the Crown's next level (docs/rpg/definition.md, "Growing, spending and resting"). */
   toward?: number
   /** Each woman's skill points, not spent yet. */
@@ -92,16 +96,19 @@ export type RpgCommand =
   | { type: 'rpg/court'; week: number; yes: boolean }
   /** Opens a fight, or goes back to it when it's the one that's waiting. */
   | { type: 'rpg/begin'; word: string; encounter: string; party: readonly HeroineId[]; sheets?: readonly Sheet[]; /** Ten side by side: each one's partner. */ partners?: Readonly<Record<HeroineId, HeroineId>>
-    /** Act IV: beaten foes whose fate is to be an ally, called on by slot (docs/foes.md, "Allies"). */ allies?: readonly string[] }
+    /** Act IV: beaten foes whose fate is to be an ally, called on by slot (docs/foes.md, "Allies"). */ allies?: readonly string[]
+    /** The pack's foe sheets, by slot (docs/foes.md, "What a pack says about a foe"). */ foes?: Readonly<Record<string, FoeSheet>> }
   /** A five sets out on its road. If it's already on it, it carries on from where it was. */
-  | { type: 'rpg/set-out'; road: string; party: readonly HeroineId[]; sheets?: readonly Sheet[]; kingdom?: Kingdom; /** The five's own named foe, by her slot. */ foe?: string }
+  | { type: 'rpg/set-out'; road: string; party: readonly HeroineId[]; sheets?: readonly Sheet[]; kingdom?: Kingdom; /** The five's own named foe, by her slot. */ foe?: string
+    /** A won-over foe of this kingdom, come to a crowned castle's home as this road's guest (docs/foes.md, "Fates and threads"). */ guest?: string
+    /** The pack's foe sheets, by slot, for her fate. */ foes?: Readonly<Record<string, FoeSheet>> }
   | { type: 'rpg/trip'; road: string; command: TripCommand }
   /** A crowned castle's road walked again, by any five who've joined: one free walk at a time, never costing a day. */
   | { type: 'rpg/free-walk'; road: string; party: readonly HeroineId[]; sheets?: readonly Sheet[] }
   /** Lets the free walk go, wherever it's got to. */
   | { type: 'rpg/free-end' }
   /** Opens a fight on a road, as the road has it, or goes back to it when it's the one that's waiting. */
-  | { type: 'rpg/road-fight'; road: string; fight: TripFight; opening: Opening }
+  | { type: 'rpg/road-fight'; road: string; fight: TripFight; opening: Opening; /** The pack's foe sheets, by slot. */ foes?: Readonly<Record<string, FoeSheet>> }
   | { type: 'rpg/move'; move: Move }
   | { type: 'rpg/again' }
   /** Walks away from it. Nothing's paid and nothing's told. */
@@ -159,12 +166,24 @@ function told(state: RpgState, word: string, encounter: string, party: readonly 
 }
 /** Who comes when called on, in Act IV (docs/foes.md, "Allies"): somebody beaten whose fate is to be an ally. Whoever's only looking
  * at a fight can call anybody. */
-function called(state: RpgState, word: string, encounter: string, allies: readonly string[]): Pick<QuestOrder, 'allies'> {
-  const come = alliesOf({ encounter, allies: allies.filter((slot) => word.startsWith('look:') || (state.freed?.includes(slot) && foeSheetOf(slot).fate === 'ally')) })
+function called(state: RpgState, word: string, encounter: string, allies: readonly string[], foes?: Readonly<Record<string, FoeSheet>>): Pick<QuestOrder, 'allies'> {
+  // Her fate is the pack's first, and dealt only until she has one.
+  const come = alliesOf({ encounter, allies: allies.filter((slot) => word.startsWith('look:') || (state.freed?.includes(slot) && foeSheetOf(slot, foes).fate === 'ally')) })
   return come.length ? { allies: come } : {}
 }
 /** The two who forged together, if both are in this fight, for its order: the moment's told in it. */
 const forgedIn = (state: RpgState, party: readonly HeroineId[]): { forged?: readonly HeroineId[] } => (state.forged && state.forged.every((id) => party.includes(id)) ? { forged: [...state.forged] } : {})
+/** The pack's foe sheets that read right, by slot; the rest are dealt from their slot as ever. */
+function packSheets(sheets: Readonly<Record<string, FoeSheet>> | undefined): Readonly<Record<string, FoeSheet>> | undefined {
+  const fine = Object.entries(sheets ?? {}).filter(([slot, sheet]) => !foeSheetProblems(slot, sheet).length)
+  return fine.length ? Object.fromEntries(fine) : undefined
+}
+/** Whether a won-over foe may come as a road's guest in this kingdom: freed, won over by the pack's fate, of this kingdom's court, a
+ * castle crowned there, and not come before. Her chapter's having ended is the app's to know, from the receipts. */
+function mayGuest(state: RpgState, slot: string, kingdom: Kingdom, foes?: Readonly<Record<string, FoeSheet>>): boolean {
+  return !!state.freed?.includes(slot) && foeSheetOf(slot, foes).fate === 'won-over' && kingdomOfSlot(slot) === kingdom && !state.guested?.includes(slot)
+    && Object.values(state.trips ?? {}).some((t) => t.beat === 'crowned' && kingdomOfTrip(t) === kingdom)
+}
 /** The crowned road whose party crown these can still use (QR19: once a road), if there is one. */
 function crownFor(state: RpgState, party: readonly HeroineId[]): Trip | undefined {
   return Object.values(state.trips ?? {}).find((t) => t.beat === 'crowned' && !t.crownUsed && party.length > 1 && party.every((id) => t.road.party.includes(id)))
@@ -201,12 +220,12 @@ export const rpg: Module<RpgState, RpgCommand> = {
     const { fight } = state
     switch (command.type) {
       case 'rpg/begin': {
-        const { word, encounter, party, sheets = [], partners, allies = [] } = command, everybody = [...party, ...Object.values(partners ?? {})]
+        const { word, encounter, party, sheets = [], partners, allies = [] } = command, everybody = [...party, ...Object.values(partners ?? {})], foes = packSheets(command.foes)
         if (fight?.word === word) return { state }
         if (!known(encounter) || !party.length || new Set(party).size !== party.length) refuse(NOTHING, 'no-fight')
         // Each five's Gifts in five families: the pack's as written, and the dealt ones kept apart.
         const given = sheets.filter((s) => everybody.includes(s.id)), mine = [...given, ...dealtForFive(party, given), ...dealtForFive(Object.values(partners ?? {}), given)]
-        const order: QuestOrder = { ...battleOrder(party, encounter, Math.floor(world.random('fight')() * 0x7fffffff), world.bond), level: state.level, ...(mine.length && { sheets: mine }), ...(partners && { partners }), ...called(state, word, encounter, allies), ...told(state, word, encounter, everybody), ...(!word.startsWith('look:') && crownFor(state, party) && { partyCrown: true }), ...forgedIn(state, everybody) }
+        const order: QuestOrder = { ...battleOrder(party, encounter, Math.floor(world.random('fight')() * 0x7fffffff), world.bond), level: state.level, ...(mine.length && { sheets: mine }), ...(partners && { partners }), ...called(state, word, encounter, allies, foes), ...(foes && { foes }), ...told(state, word, encounter, everybody), ...(!word.startsWith('look:') && crownFor(state, party) && { partyCrown: true }), ...forgedIn(state, everybody) }
         return { state: { ...state, fight: { word, order, moves: [], losses: 0, spent: null, moments: [] } } }
       }
       case 'rpg/set-out': {
@@ -217,7 +236,10 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const k = kingdom ?? 'aldenmark', purse = state.courts?.purse[k] ?? 0, trip = startTrip(road, party, Math.floor(world.random('road')() * 0x7fffffff), [...sheets, ...dealtForFive(party, sheets)], kingdom, foe, lawsInForce(state.trips, k))
         const given = purse ? { ...trip, road: { ...trip.road, gold: trip.road.gold + Math.max(0, purse) }, ...(purse < 0 && { owes: -purse }) } : trip
         const courts = purse && state.courts ? { ...state.courts, purse: Object.fromEntries(Object.entries(state.courts.purse).filter(([c]) => c !== k)) } : state.courts
-        return { state: { ...withTrip(state, given), ...(courts && { courts }) } }
+        // A won-over foe of this kingdom can come to a crowned castle's home as this road's guest, once (docs/foes.md, "Fates and threads").
+        const guest = command.guest && mayGuest(state, command.guest, k, packSheets(command.foes)) ? command.guest : undefined
+        const kept = guest ? { ...given, kitchen: guest } : given
+        return { state: { ...withTrip(state, kept), ...(courts && { courts }), ...(guest && { guested: [...(state.guested ?? []), guest] }) } }
       }
       case 'rpg/free-walk': {
         // Any crowned castle's road, walked again as it was dealt, by any five; the siege, the crowning and the story stay the first walk's.
@@ -293,7 +315,8 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const { bonds } = battleOrder(order.party, order.encounter, order.seed, world.bond)
         // The road's upkeep comes into the fight: hungry, the two who had supper, and worn gear (docs/upkeep.md).
         const upkeep = { ...(trip.hungry && { hungry: trip.hungry * UPKEEP.hungry }), ...(trip.supper && { supper: [...trip.supper] }) }
-        return { state: { ...withTrip(state, { ...trip, resting: false }), fight: { word, order: { ...order, bonds, level: state.level, ...told(state, word, order.encounter, order.party), ...upkeep, ...(crownFor(state, order.party) && { partyCrown: true }), ...forgedIn(state, order.party) }, moves: [], losses: 0, spent: null, moments: [] } } }
+        const foes = packSheets(command.foes)
+        return { state: { ...withTrip(state, { ...trip, resting: false }), fight: { word, order: { ...order, bonds, level: state.level, ...(foes && { foes }), ...told(state, word, order.encounter, order.party), ...upkeep, ...(crownFor(state, order.party) && { partyCrown: true }), ...forgedIn(state, order.party) }, moves: [], losses: 0, spent: null, moments: [] } } }
       }
       case 'rpg/move': {
         const now = fight ? fightOf(fight) : refuse(NOTHING, 'no-fight')
@@ -336,7 +359,7 @@ export const rpg: Module<RpgState, RpgCommand> = {
         if (report!.won && !free && !state.won?.includes(report!.encounter)) next.won = [...(state.won ?? []), report!.encounter]
         // Whoever was beaten, by slot: Act IV calls on the ones whose fate is to be an ally.
         const freed = free ? [] : (report!.freed ?? []).filter((slot) => !state.freed?.includes(slot))
-        if (freed.length) next.freed = [...(state.freed ?? []), ...freed]
+        if (freed.length) next = { ...next, freed: [...(state.freed ?? []), ...freed], freedIn: { ...state.freedIn, ...Object.fromEntries(freed.map((slot) => [slot, fight!.word])) } }
         // The road hears how it went, and how everybody is after it.
         if (road) next = withTrip(next, tripStep(road.trip, report!.won ? { do: 'won', fight: road.fight, vitals: vitalsAfter(fightOf(fight!)) } : { do: 'lost', fight: road.fight }, next.level))
         // A won fight pays, once: the Crown's points by the road's rank, and skill points to whoever fought and half to the rest of the five.

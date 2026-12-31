@@ -2,8 +2,10 @@
 // far it's got, a crowned castle's Law, siege and defence, the strongholds, and the crowns still waiting in the Empty Crown. The rules
 // read it from the trips (`realmOf`); this only shows it. The hall's table opens it, and the menu's map shows the same list.
 import { useEffect, useMemo, useState } from 'react'
+import type { StoryState } from '@luismlorenzana/uma-engine'
 import { useGame } from '@luismlorenzana/uma-engine/react'
 import { plainName, ready, type LifeState } from '@luismlorenzana/uma-life'
+import { foeSheetsOf, joinedCourts, storyDone } from '../battle/fates'
 import {
   districtId, envoyOf, GATHER, weekOf, kingdomOf, kingdomOfTrip, QUEST_STORES, realmOf, REALM_ORDER, type KingdomCommand, type KingdomState, type Ask, type Kingdom, type PromiseKind, type Realm, type RealmFive, type RealmSeat, type RpgCommand, type RpgState,
 } from '@quest/rules/battle'
@@ -96,6 +98,9 @@ export const ENVOY_WORDS = {
   promised: (court: string, promise: PromiseKind) => `Promised to ${court}: ${ENVOY_WORDS.promises[promise]}.`,
   kept: (court: string) => `${court} sends a charm for a promise kept.`,
   broken: (court: string) => `A promise to ${court} wasn’t kept. Nothing’s lost.`,
+  /** A beaten foe whose fate is her Queen's court, once her story's done (docs/foes.md, "Fates and threads"). Listed, with no rule. */
+  joined: (who: string) => `${who} has gone back to her Queen’s court.`,
+  someone: 'One the fives freed',
 } as const
 
 /** The pack's envoys' lines (`envoy/<help|claim|promise>/<n>`, told), by the kind of ask: they come before the ask's own words. */
@@ -117,10 +122,24 @@ function useEnvoyLines(): Partial<Record<Ask['kind'], string[]>> {
   return lines
 }
 
+/** The names of the freed foes whose fate is their Queen's court, once their story's done. */
+function useJoined(): string[] {
+  const { state, library } = useGame(), rpg = state<RpgState>('rpg'), story = state<StoryState>('story')
+  const [names, setNames] = useState<string[]>([])
+  useEffect(() => {
+    let live = true
+    void (async () => {
+      const slots = joinedCourts(rpg, await foeSheetsOf(library), await storyDone(library, story))
+      return Promise.all(slots.map(async (slot) => (await library.find(`foe/${slot}`, 'foe').catch(() => undefined))?.data.name ?? ENVOY_WORDS.someone))
+    })().then((all) => { if (live) setNames(all) })
+    return () => { live = false }
+  }, [library, rpg?.freed, story]) // eslint-disable-line react-hooks/exhaustive-deps -- read again when somebody's freed or a scene's done
+  return names
+}
 /** This week's envoy, her ask, and what's owed and promised. */
 export function Envoy() {
   const { state, place, send } = useGame(), rpg = state<RpgState>('rpg'), life = state<LifeState>('life')
-  const [said, say] = useState(''), told = useEnvoyLines()
+  const [said, say] = useState(''), told = useEnvoyLines(), joined = useJoined()
   if (!life) return null
   const week = weekOf(life.day)
   const envoy = envoyOf(rpg?.courts, rpg?.trips, week), courts = rpg?.courts
@@ -130,6 +149,7 @@ export function Envoy() {
     ...(courts?.settled ? [courts.settled.kept ? ENVOY_WORDS.kept(name(courts.settled.court)) : ENVOY_WORDS.broken(name(courts.settled.court))] : []),
     ...(courts?.owed ?? []).map((k) => ENVOY_WORDS.owed(name(k))),
     ...Object.entries(courts?.promises ?? {}).map(([k, p]) => ENVOY_WORDS.promised(name(k as Kingdom), p!.promise)),
+    ...joined.map((who) => ENVOY_WORDS.joined(who)),
   ]
   return <section className="qw-envoy" aria-label="The courts">
     {envoy ? <>

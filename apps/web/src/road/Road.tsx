@@ -13,6 +13,7 @@ import {
 } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
 import { partiesOf } from '../chapters/routes'
+import { foeSheetsOf, kitchenGuest, storyDone, useFoeSheets } from '../battle/fates'
 import type { StoresState } from '@luismlorenzana/uma-life'
 import { Ledger, Supper } from './Upkeep'
 import { UPKEEP_WORDS } from './words-upkeep'
@@ -106,7 +107,7 @@ export default function Road() {
   const { library, state, send, go, dev, person, path } = useGame()
   // `rpg/road/free`, from the Crown's table: the list, with the crowned roads to walk again (docs/road.md, "Free roads").
   const freeList = /\/free\/?$/.test(path)
-  const story = state<StoryState>('story'), rpg = state<RpgState>('rpg')
+  const story = state<StoryState>('story'), rpg = state<RpgState>('rpg'), foes = useFoeSheets(library)
   const [fives, setFives] = useState<Party[] | null>(null), [chosen, choose] = useState<string | null>(null), [line, setLine] = useState('')
   const entry = useRef<Entry | null>(null), said = useRef(new Set<string>())
   const [laws, setLaws] = useState<Law[]>([]), [roadLines, setRoadLines] = useState<RoadLines>({}), [allFives, setAllFives] = useState<RealmFive[] | undefined>()
@@ -132,7 +133,9 @@ export default function Road() {
       // A five takes its own kingdom's road, by its home in the pack.
       const kingdom = road === trial ? asked ?? 'aldenmark' : kingdomOf(five?.home)
       // Its own named foe waits on the castle's throne: the pack's, or one dealt by its number.
-      const command: RpgCommand = { type: 'rpg/set-out', road, party, sheets: await sheetsOf(library, party), kingdom, ...(five?.foe && { foe: five.foe }) }, reply = send(command)
+      // A won-over foe of this kingdom comes to a crowned castle's home as this road's guest, once her story's done (docs/foes.md).
+      const sheets = await foeSheetsOf(library), guest = kitchenGuest(rpg, sheets, kingdom, await storyDone(library, story))
+      const command: RpgCommand = { type: 'rpg/set-out', road, party, sheets: await sheetsOf(library, party), kingdom, ...(five?.foe && { foe: five.foe }), ...(guest && { guest, foes: sheets }) }, reply = send(command)
       if (!reply.ok) return setLine(reply.reason)
     } else if (rpg.trips[road]!.beat === 'crowned' && rpg.trips[road]!.attack?.now === 'due') {
       // Back at a crowned castle's town after leaving it: the power that was due comes now (docs/siege.md, "The castle defended").
@@ -209,7 +212,7 @@ export default function Road() {
   }
   if (trip.beat === 'throne') {
     return <ThroneRoom trip={trip} line={line} text={roadLine(roadLines, 'road/castle/throne', trip.road.seed) ?? CASTLE.throne.text} onHome={() => go('home')} onStone={() => { setLine(''); tell({ do: 'to-the-stone' }) }}
-      onFace={() => { const order: RpgCommand = { type: 'rpg/road-fight', road: trip.id, fight: 'lieutenant', opening: 'face' }, reply = send(order); if (!reply.ok) setLine(reply.reason) }} />
+      onFace={() => { const order: RpgCommand = { type: 'rpg/road-fight', road: trip.id, fight: 'lieutenant', opening: 'face', ...(Object.keys(foes).length && { foes }) }, reply = send(order); if (!reply.ok) setLine(reply.reason) }} />
   }
   if (trip.beat === 'crowning') {
     // Its seat deals two kinds of Law, never one already in force in the kingdom while there are two left (docs/realm.md).
@@ -231,7 +234,7 @@ type Shown =
 interface Act { lines: readonly string[]; ticket?: string | null; bad?: boolean; then?: () => void }
 
 function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: { trip: Trip; entry: Entry; onEntry: (e: Entry) => void; line: string; setLine: (s: string) => void; said: Set<string>; law: string | undefined; roadLines: RoadLines }) {
-  const { send, go, settings, person, library, state, art, files } = useGame()
+  const { send, go, settings, person, library, state, art, files } = useGame(), foes = useFoeSheets(library)
   const day = state<LifeState>('life')!
   const rpg = state<RpgState>('rpg'), telling = rpg?.telling ?? 'as-it-happened', tellIt = (t: TellingId) => { const order: RpgCommand = { type: 'rpg/telling', telling: t }; send(order) }
   // The kingdom's stores (docs/upkeep.md).
@@ -281,7 +284,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
     if (wavesThrough(trip, f, rpg?.level ?? 1)) { if (order({ type: 'rpg/road-fight', road: trip.id, fight: f, opening }).ok) setLine(WAVED[f as keyof typeof WAVED] ?? ''); return }
     const where = stage.current?.where
     onEntry({ place: here.place, ...(where ? { at: { x: where.x, z: where.z } } : here.through ? { through: here.through } : {}) })
-    order({ type: 'rpg/road-fight', road: trip.id, fight: f, opening })
+    order({ type: 'rpg/road-fight', road: trip.id, fight: f, opening, ...(Object.keys(foes).length && { foes }) })
   }
   const enter = (e: Entry) => { setHere(e); onEntry(e) }
 

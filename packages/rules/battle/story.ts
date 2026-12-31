@@ -24,6 +24,8 @@ export function kingdomOfChapter(owner: Owner, who: string): Kingdom | undefined
   return owner === 'home' && (KINGDOMS as readonly string[]).includes(who) ? (who as Kingdom) : undefined
 }
 const courtOf = (k: Kingdom): string => SLOTS.find((s) => s.power === ROADS[k].outer)!.id.split('.')[0]!
+/** The kingdom whose court a foe's slot is of: the one whose outer power that court's outer power is. */
+export const kingdomOfSlot = (slot: string): Kingdom | undefined => KINGDOMS.find((k) => courtOf(k) === slot.split('.')[0])
 const bridgeOf = (k: Kingdom): string => (k === 'aldenmark' ? 'boss.bridge' : `boss.bridge.${k}`)
 const ofRank = (foes: readonly string[], rank: 'lieutenant' | 'herald' | 'queen') => foes.filter((f) => slotOf(f)?.rank === rank)
 /** The capital's Herald when the pack names none: the inner power's second, since the first is the pair's (docs/story.md). */
