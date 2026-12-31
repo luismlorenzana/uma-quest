@@ -8,7 +8,7 @@ import type { Party, StoryState } from '@luismlorenzana/uma-engine'
 import { MAPS, type LifeState } from '@luismlorenzana/uma-life'
 import { drawnKit, PlaceView, type PlaceDesign, type PlaceDoor, type PlaceStage, type PlaceViewPerson } from '@luismlorenzana/uma-stage/place'
 import {
-  ACTIONS, beaten, campOf, cracksIn, freeId, isFree, leaderOf, daysLeft, isCellarFight, isRoadFight, haveOf, healthOf, isWorn, KINGDOMS, UPKEEP, kingdomOf, kingdomOfTrip, lawKindOf, lawsInForce, lawsOffered, realmOf, seatOf, ROADS, openingOf, partsOf, patchUp, peopleOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wavesThrough, wayOnFrom,
+  ACTIONS, beaten, campOf, cracksIn, freeId, isFree, leaderOf, daysLeft, isCellarFight, isRoadFight, haveOf, healthOf, isWorn, KINGDOMS, UPKEEP, kingdomOf, kingdomOfTrip, lawKindOf, lawsInForce, lawsOffered, realmOf, roadPowers, seatOf, ROADS, openingOf, partsOf, patchUp, peopleOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wavesThrough, wayOnFrom,
   type HeroineId, type How, type KingdomState, type PersonId, type RealmFive, type RoadFight, type RpgCommand, type RpgState, type Telling as TellingId, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
 } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
@@ -22,7 +22,7 @@ import { standingIn, type Standing } from './cast'
 import { figureOf } from './figures'
 import { walkingFigure } from '../world/portrait'
 import { fivesReady, roadOf, sheetsOf } from './fives'
-import { readRoadLines, readTownLines, roadLine, townLinesFor, type RoadLines, type TownLines } from './lines'
+import { readRoadLines, readTownLines, roadLine, talkerLine, townLinesFor, type RoadLines, type TownLines } from './lines'
 import { Crowning } from './Crowning'
 import { Growing } from './Growing'
 import { Shop } from './Shop'
@@ -198,7 +198,7 @@ export default function Road() {
     const at = (isRoadFight(fight.fight) || isCellarFight(fight.fight)) && campOf(trip)
     const camp = at ? () => { if (send({ type: 'rpg/camp' } as RpgCommand).ok) { entry.current = campEntry(trip, at); setLine(CAMPED[at]) } } : undefined
     return <Fought key={running.word} word={running.word} encounter={running.order.encounter} party={running.order.party}
-      onDone={(report) => { if (report.won) setLine((fight.fight === 'talker' && roadLine(roadLines, 'road/talker/beaten', trip.road.seed)) || fightWon(fight.fight, BELOW[ROADS[kingdomOfTrip(trip)].trick])) }} onLater={() => go(laterFor(running.word))} {...(camp && { onCamp: camp })} />
+      onDone={(report) => { if (report.won) setLine((fight.fight === 'talker' && talkerLine(roadLines, roadPowers(trip.road).talker, 'beaten', trip.road.seed)) || fightWon(fight.fight, BELOW[ROADS[kingdomOfTrip(trip)].trick])) }} onLater={() => go(laterFor(running.word))} {...(camp && { onCamp: camp })} />
   }
   const tell = (command: TripCommand) => { const order: RpgCommand = { type: 'rpg/trip', road: trip.id, command }, reply = send(order); if (!reply.ok) setLine(reply.reason) }
   const name = (id: HeroineId) => person(id)?.short ?? person(id)?.name ?? nameOfStandIn(id)
@@ -244,7 +244,9 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
   const [townLines, setTownLines] = useState<TownLines>({})
   const stage = useRef<PlaceStage | null>(null), caught = useRef(false)
   const design = designs.find((d) => d.id === here.place)!, party = trip.road.party, sheets = trip.road.sheets, leader = leaderOf(trip)
-  const town = trip.below?.town, cellar = trip.below?.cellar, floor = floorOf(here.place), kingdom = kingdomOfTrip(trip), folk = folkOf(kingdom), below = BELOW[ROADS[kingdom].trick]
+  const town = trip.below?.town, cellar = trip.below?.cellar, floor = floorOf(here.place), kingdom = kingdomOfTrip(trip), folk = folkOf(kingdom, trip.road.wave), below = BELOW[ROADS[kingdom].trick]
+  // The talker is her power's, whoever's side she's on, and her tip names the porter's type in this town as its wave turned it.
+  const talker = roadPowers(trip.road).talker, porterType = peopleOf({ kingdom, ...(trip.road.wave && { wave: trip.road.wave }) }).porter.likes
   const name = (id: HeroineId) => person(id)?.short ?? person(id)?.name ?? nameOfStandIn(id)
   const wayOf = (id: HeroineId): Way => sheetOf(id, sheets).way, mannerOf = (id: HeroineId) => sheetOf(id, sheets).manner
   /** The pack's road line for this, the same one every time, or the game's own. */
@@ -453,8 +455,8 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
         </Paper>
       )}
       {shown?.on === 'talker' && (
-        <Paper title={TALKER.title} text={told('road/talker/offer', trip.road.seed, TALKER.text)} onClose={() => show(null)}>
-          <button type="button" className="ue-button" disabled={gold < TALKER_RULES.price} onClick={() => { if (tell({ do: 'road', command: { do: 'pay' } })) { show(null); setAct({ lines: [told('road/talker/paid', trip.road.seed, TALKER.paid)] }) } }}>{TALKER.pay(TALKER_RULES.price)}</button>
+        <Paper title={TALKER.titleOf(talker)} text={talkerLine(roadLines, talker, 'offer', trip.road.seed) ?? TALKER.text} onClose={() => show(null)}>
+          <button type="button" className="ue-button" disabled={gold < TALKER_RULES.price} onClick={() => { if (tell({ do: 'road', command: { do: 'pay' } })) { show(null); setAct({ lines: [talkerLine(roadLines, talker, 'paid', trip.road.seed) ?? TALKER.paid(porterType)] }) } }}>{TALKER.pay(TALKER_RULES.price)}</button>
           <button type="button" className="ue-button" onClick={() => show({ on: 'charm' })}>{TALKER.flirt}</button>
           <button type="button" className="ue-button" data-main onClick={() => { show(null); fight('talker', 'face') }}>{TALKER.fight}</button>
         </Paper>
@@ -466,7 +468,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
             const works = talkerComesOff(trip.road, her)
             if (!tell({ do: 'road', command: { do: 'flirt', her } })) return
             show(null)
-            setAct(works ? { lines: [told('road/talker/charmed', trip.road.seed, TALKER.charmed)] } : { lines: [told('road/talker/cross', trip.road.seed, TALKER.cross)], bad: true, then: () => fight('talker', 'caught') })
+            setAct(works ? { lines: [talkerLine(roadLines, talker, 'charmed', trip.road.seed) ?? TALKER.charmed(porterType)] } : { lines: [talkerLine(roadLines, talker, 'cross', trip.road.seed) ?? TALKER.cross], bad: true, then: () => fight('talker', 'caught') })
           }}>{name(her)} · {talkerOdds(trip.road, her)}%</button>)}
         </Paper>
       )}

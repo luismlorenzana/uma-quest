@@ -397,7 +397,8 @@ export function encounterOf(order: Pick<BattleOrder, 'encounter'>): Encounter {
   // What the castle's cracks do to its bosses (docs/siege.md, "The castle taken"): `unarmed` takes away her big move at half
   // health, `late` has everybody with her start Broken, `known` gives away her weaknesses and strikes a clause, and `owed` sends
   // one of her guards off for a drink.
-  const unarmed = tags.includes('unarmed'), late = tags.includes('late'), known = tags.includes('known'), owed = tags.includes('owed')
+  // `read`, the clerk's Read in town, has one of her weaknesses known from the start (docs/rpg/definition.md, "The first town").
+  const unarmed = tags.includes('unarmed'), late = tags.includes('late'), known = tags.includes('known'), owed = tags.includes('owed'), read = tags.includes('read')
   return {
     clauses: 0, ...found, ...(known && { clauses: Math.max(0, (found.clauses ?? 0) - 1) }), opening, floor: floorTag?.[1] ?? 'dry', trick: floorTag?.[0] ?? 'water', ...(lesson && { lesson }),
     foes: (party, o) => {
@@ -409,6 +410,7 @@ export function encounterOf(order: Pick<BattleOrder, 'encounter'>): Encounter {
         eating: tags.includes('pie') && f.id === 'hand-2' ? ROAD.pie : f.eating,
         ...(f.boss && unarmed && { boss: { ...f.boss, tame: true as const } }),
         ...(f.boss && known && { known: [...f.weak] }),
+        ...(f.boss && read && !known && { known: f.weak.slice(0, 1) }),
         ...(late && !f.boss && { broken: 2 }),
         ...(gone && f.partner === gone && { partner: null }),
         // Before a hook's been taught, nobody dances, hides, leads a chase or wears a borrowed face (QR33).

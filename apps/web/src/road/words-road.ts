@@ -59,11 +59,16 @@ export const PIE = {
 export const CHEST = 'Forty gold, and a note: “Whoever finds this, I’ve moved. Keep the chest. It’s haunted.”'
 export const TALKER = {
   title: 'An orc with an offer',
+  /** Whoever's on this road, by her power: the first road's is an orc. */
+  titleOf: (power: string): string => ({
+    horde: 'An orc with an offer', covenant: 'A clerk with an offer', dominion: 'A singer with an offer', tails: 'A fox with an offer', ember: 'A dragon’s servant with an offer',
+    velvet: 'A dancer with an offer', umbral: 'A shadow with an offer', rime: 'A bride-to-be with an offer', fang: 'One of a pack, with an offer', thorn: 'A gardener with an offer',
+  } as Record<string, string>)[power] ?? 'Somebody with an offer',
   text: '“This is my road,” she says. “There’s a toll. Or you can make it worth my while. Or we can do this the fun way.”',
   pay: (price: number) => `Pay ${price} gold`, flirt: 'Charm her', fight: 'Fight her',
   who: 'Who charms her?',
-  paid: 'She bit the coin, winked, and stepped aside. “The porter in town likes them *earnest*. You didn’t hear it from me.”',
-  charmed: 'She went pink to the tusks. “Go on, then. And tell the porter in town I said hello. She likes them *earnest*.”',
+  paid: (type: string) => `She bit the coin, winked, and stepped aside. “The porter in town likes them *${type}*. You didn’t hear it from me.”`,
+  charmed: (type: string) => `She went pink to the tusks. “Go on, then. And tell the porter in town I said hello. She likes them *${type}*.”`,
   cross: 'She cracked her knuckles. “Right,” she said. “The fun way.”',
   broke: 'You haven’t got enough gold.',
 } as const

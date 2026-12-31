@@ -282,8 +282,9 @@ function startCellarless(trip: Trip, level = 1): Below {
   const { road } = trip
   const town = startTown({ seed: road.seed, kingdom: kingdomOfTrip(trip), leader: road.party[0]!, party: road.party, gold: Math.max(0, road.gold - (trip.owes ?? 0)), pie: road.pie, sheets: road.sheets, ...(trip.laws?.length && { laws: trip.laws }), ...(road.wave && { wave: road.wave }) })
   // The sashes changed at the road's campfire come into town with the five, and a won-over foe come from the castle's kitchen is the
-  // road's guest already.
-  const dressed = road.sashes ? { ...town, sashes: { ...road.sashes } } : town
+  // road's guest already. Paid or charmed, the talker told them the porter's type, so they know it (docs/road.md, "The talker").
+  const told = road.talker === 'paid' || road.talker === 'charmed' ? { ...town, known: [...new Set([...town.known, 'porter' as const])] } : town
+  const dressed = road.sashes ? { ...told, sashes: { ...road.sashes } } : told
   return startCellar(trip.kitchen ? { ...dressed, guest: true } : dressed, level)
 }
 
@@ -307,6 +308,8 @@ export function castleOrder(trip: Trip, fight: CastleFight, opening: Opening): Q
     ...(opening === 'face' ? [] : [opening]),
     ...(fight === 'bridge' && parts.includes('gate') ? ['unarmed'] : []), ...(fight === 'bridge' && parts.includes('yard') ? ['late'] : []),
     ...(parts.includes('throne') ? ['known', ...(fight === 'lieutenant' ? ['owed'] : [])] : []),
+    // The clerk's Read: one of the bridge boss's weaknesses known from the start.
+    ...(fight === 'bridge' && below?.town.weakness && !parts.includes('throne') ? ['read'] : []),
   ]
   return {
     party: [...road.party], bonds: [], ...(below && outfit(below.town)), ...(road.sheets?.length && { sheets: road.sheets }), encounter: [id, ...tags].join('+'),
