@@ -2,7 +2,7 @@
 // there to fight her or talk, and pick who steps up in town. The rules decide everything (`@quest/rules/battle`, `trip.ts`), and the
 // save keeps it, so leaving at any moment and coming back finds it as it was. Nothing here turns the day.
 import './road.css'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useGame } from '@luismlorenzana/uma-engine/react'
 import type { Party, StoryState } from '@luismlorenzana/uma-engine'
 import { MAPS, type LifeState } from '@luismlorenzana/uma-life'
@@ -43,9 +43,10 @@ const kits = () => drawnKit('kingdom')
 const drawsIn3D = (): boolean => { try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false } }
 
 /** The same place with nothing drawn: everybody you can touch and every way out, as buttons. Nothing on the road is out of reach. */
-function FlatPlace({ place, title, people, doorName, onTalk, onDoor }: { place: PlaceDesign; title: string; people: readonly PlaceViewPerson[]; doorName: (d: PlaceDoor) => string; onTalk: (id: string) => void; onDoor: (d: PlaceDoor) => void }) {
+function FlatPlace({ place, title, people, doorName, onTalk, onDoor, children }: { place: PlaceDesign; title: string; people: readonly PlaceViewPerson[]; doorName: (d: PlaceDoor) => string; onTalk: (id: string) => void; onDoor: (d: PlaceDoor) => void; children?: ReactNode }) {
   return (
     <div role="group" aria-label={title} className="qr-flat" data-place={place.id} data-ready>
+      {children}
       {people.filter((p) => !p.quiet).map((p) => <button key={p.id} type="button" className="ue-button" aria-label={`Talk to ${p.name}`} onClick={() => onTalk(p.id)}>{p.name}</button>)}
       {place.doors.map((d) => <button key={d.id} type="button" className="ue-button" aria-label={`Go to ${doorName(d)}`} onClick={() => onDoor(d)}>{doorName(d)}</button>)}
     </div>
@@ -379,6 +380,17 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
 
   const gold = town?.gold ?? trip.road.gold, title = { road: 'The road', town: 'The town', dungeon: `${below.place} · floor ${floor ?? 1}`, gate: GATE.title }[beatHere]
   const doorName = (d: PlaceDoor) => (d.to.place === HUB ? 'Home' : d.to.place === 'town' ? 'The town' : d.to.place === 'gate' ? 'Out' : /^cellar/.test(d.to.place) ? (d.id === 'up' ? 'Up' : 'Down') : here.place === 'town' ? 'The road' : d.id === 'back' ? 'Back' : 'On')
+  // Who leads, and a tap to swap her (docs/road.md, "Walking"): on the screen's left edge, or among the buttons with nothing drawn.
+  const leads = <div className="qr-leads" role="group" aria-label={LEADS.label}>
+        {party.map((id) => <button key={id} type="button" className="ue-button" aria-pressed={id === leader}
+          onClick={() => {
+            if (id === leader) return
+            // The place view walks in again as her: from where the five stand, not the door they came by.
+            const where = stage.current?.where
+            if (where) setHere({ place: here.place, at: { x: where.x, z: where.z } })
+            tell({ do: 'lead', her: id })
+          }}>{name(id)}</button>)}
+      </div>
   return (
     <div className="qr" data-place={here.place}>
       {three
@@ -389,7 +401,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
           }}
           {...(here.through && { through: here.through })} {...(here.at && { at: here.at })}
           doorName={doorName} onDoor={onDoor} onTalk={onTalk} />
-        : <FlatPlace place={design} title={title} people={people} doorName={doorName} onTalk={onTalk} onDoor={onDoor} />}
+        : <FlatPlace place={design} title={title} people={people} doorName={doorName} onTalk={onTalk} onDoor={onDoor}>{!busy && leads}</FlatPlace>}
       <div className="qr-hud">
         <p><b>{title}</b> · Crown {rpg?.level ?? 1} · {gold} gold{town && trip.beat === 'town' && ` · ${SCANDAL[town.scandal]}`}{trip.beat === 'crowned' && ` · ${LAW.crowned}`}
           {' · '}{UPKEEP_WORDS.hud(daysLeft(kept), haveOf(kept, 'materials'))}{trip.hungry ? ` · ${UPKEEP_WORDS.hungry}` : ''}{isWorn(rpg?.wear) ? ` · ${UPKEEP_WORDS.worn}` : ''}</p>
@@ -397,16 +409,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
         {beatHere === 'dungeon' && trip.beat === 'dungeon' && <button type="button" className="ue-button" disabled={busy} onClick={patch}>Patch up</button>}
         <button type="button" className="ue-button" disabled={busy} onClick={() => go('home')}>Home</button>
       </div>
-      <div className="qr-five" role="group" aria-label={LEADS.label}>
-        {party.map((id) => <button key={id} type="button" className="ue-button" aria-pressed={id === leader} disabled={busy} aria-label={LEADS.leads(name(id))}
-          onClick={() => {
-            if (id === leader) return
-            // The place view walks in again as her: from where the five stand, not the door they came by.
-            const where = stage.current?.where
-            if (where) setHere({ place: here.place, at: { x: where.x, z: where.z } })
-            tell({ do: 'lead', her: id })
-          }}>{name(id)}</button>)}
-      </div>
+      {three && !busy && leads}
       {near && !busy && <p className="qr-near" role="status">{near}</p>}
       {bubble && !busy && <p className="qr-bubble" aria-live="polite">{name(bubble.who)}: {loud(bubble.text)}</p>}
       {line && !busy && <p className="qr-line" role="status" onClick={() => setLine('')}>{loud(line)}</p>}

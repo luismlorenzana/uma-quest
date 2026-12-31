@@ -85,7 +85,7 @@ export const GREETED: Readonly<Record<Way, (folk: string, her: string) => string
 }
 /** Close to somebody worth talking to: who in the five could help her. */
 export const COULD_HELP = (folk: string, names: readonly string[]): string => `${folk}: ${names.join(', ')} could help`
-export const LEADS = { label: 'Who leads', leads: (name: string) => `${name} leads` } as const
+export const LEADS = { label: 'Who leads' } as const
 
 /** Camp at the last fire, after a loss (docs/road.md, "Losing on the road"): the five are there, rested, and the fight waits. */
 export const CAMPED = {
