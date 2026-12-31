@@ -483,7 +483,9 @@ the next fight.
 | **Fierce** | Arm, art | Resistance |
 | **Tireless** | SP, HP | Art |
 
-**The 25 Gifts.** One line always on, and one when her ring is full. Each party gets five from five different families.
+**The 25 Gifts.** One line always on, and one when her ring is full. Each party gets five from five different families. A pack's
+sheets play as written, and its check reports a five that breaks this; a Heroine dealt a sheet from her id, whose Gift's family somebody
+in her five already has, gets the next Gift from hers whose family nobody has yet.
 
 | Family | Gift | Always | Flourish |
 |---|---|---|---|

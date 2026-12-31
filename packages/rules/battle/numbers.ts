@@ -31,7 +31,7 @@ export const HIT = {
   /** An ally's blow, at the end of each round (docs/foes.md, "Allies"). */
   ally: 60,
   /** One hit in this many is critical, once Flourishes are taught, and how much more it does. */
-  crit: { chance: 0.06, more: 1.5 },
+  crit: { chance: 1 / 16, more: 1.5 },
   /** Each hit lands within this share of its number, either way. */
   spread: 0.05,
 } as const

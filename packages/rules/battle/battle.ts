@@ -4,7 +4,7 @@
 import { attacks, crownsAll, feeds, flourishes, gives, helps, shows, signs, strikes, uses } from './acts'
 import { aims, breaks, finish, grabs, heals, hurt, rings, troubles } from './blows'
 import type { Battle, BattleReport } from './contracts'
-import { encounterOf, isActFour } from './encounters'
+import { encounterOf, isActFour, type Opening } from './encounters'
 import { pick, second, think } from './foes'
 import { earnedHabits, WORN } from './habits'
 import { chases, collects, hooks, locks, masks, turnsOver } from './hooks'
@@ -99,6 +99,21 @@ function rollOrder(s: Fight): UnitId[] {
   return s.song?.id === 'slow-first' ? order.reverse() : order
 }
 
+/** A round's turns from its rolled order. Whoever's just back goes first, then whoever's been sent on, then whoever guarded, then by
+ * Speed. In round one, whoever surprised the other. An Early Riser's up before any of them. A boss's second turn stays where it was
+ * rolled. */
+function ranked(s: Fight, rolled: readonly UnitId[], opening: Opening, back: (f: Foe) => boolean): UnitId[] {
+  const rank = (id: UnitId) => {
+    const foe = foeIn(s, id), her = heroineIn(s, id)
+    if (s.round === 1 && (her?.gift === 'early-riser' || her?.charms.includes('odd-socks'))) return -1
+    if (opening !== 'face') return (opening === 'behind') === !foe ? 0 : 4
+    return foe && back(foe) ? 0 : s.first.includes(id) ? 1 : her?.guard ? 2 : s.late.includes(id) ? 4 : 3
+  }
+  return rolled.map((id, i) => ({ id, i, rank: rolled.indexOf(id) === i ? rank(id) : 3 })).sort((a, b) => a.rank - b.rank || a.i - b.i).map((x) => x.id)
+}
+/** The next round as the ribbon shows it: its rolled order, ranked as it will be from what's known now (docs/rpg/definition.md, "This
+ * round and the next"): whoever comes back from a Break, whoever's been sent on, whoever's guarding, whoever's been sent to the back. */
+export const nextTurns = (s: Fight): UnitId[] => ranked({ ...s, round: s.round + 1 }, s.upcoming, 'face', (f) => f.broken === 1 && f.hp > 0)
 /** A round older: everything that lasts a while lasts one less. */
 function ages(s: Fight): void {
   for (const u of [...s.heroines, ...s.foes]) {
@@ -125,17 +140,7 @@ function nextRound(s: Fight): void {
     f.back = false
     if (f.broken && --f.broken === 0 && up(f)) { f.shield = f.bare ? 1 : f.maxShield; f.back = true; say(s, { kind: 'back', id: f.id }) }
   }
-  // Whoever's just back goes first, then whoever's been sent on, then whoever guarded, then by Speed. In round one, whoever
-  // surprised the other. An Early Riser's up before any of them.
-  const opening = s.round === 1 ? encounter.opening : 'face'
-  const rank = (id: UnitId) => {
-    const foe = foeIn(s, id), her = heroineIn(s, id)
-    if (s.round === 1 && (her?.gift === 'early-riser' || her?.charms.includes('odd-socks'))) return -1
-    if (opening !== 'face') return (opening === 'behind') === !foe ? 0 : 4
-    return foe?.back ? 0 : s.first.includes(id) ? 1 : her?.guard ? 2 : s.late.includes(id) ? 4 : 3
-  }
-  // A boss's second turn stays where it was rolled.
-  s.turns = rolled.map((id, i) => ({ id, i, rank: rolled.indexOf(id) === i ? rank(id) : 3 })).sort((a, b) => a.rank - b.rank || a.i - b.i).map((x) => x.id)
+  s.turns = ranked(s, rolled, s.round === 1 ? encounter.opening : 'face', (f) => f.back)
   s.first = []
   s.tagged = []
   if (s.round > 1) rests(s)

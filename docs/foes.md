@@ -129,7 +129,7 @@ opens any of them against a dealt sister five: `/rpg/fight/boss.arclight.outer.q
 **Act II:** each capital's Herald holds the academy's choices, and is fought at graduation, alone against the five. Every Herald has a
 fight by her slot, `boss.<court>.<side>.herald-<n>`. When the pack names none, the capital's is its inner power's second, since the
 first is a pair's. The Horde's has the pair's Herald's two twists, the Covenant's her notaries, and every other power's is its
-Lieutenant's shape with a Herald's numbers. A five that plays well wins each power's 69% to 84% of the time, in 6 to 13 rounds (100
+Lieutenant's shape with a Herald's numbers. A five that plays well wins each power's 69% to 87% of the time, in 6 to 13 rounds (100
 fights each, `packages/rules/battle/story.test.ts`), and one button never wins.
 
 | A Herald's own | Toughness | Shield | Blow |
@@ -150,7 +150,7 @@ fights each, `packages/rules/battle/story.test.ts`), and one button never wins.
 **Act IV:** each home's two Queens at their strongholds, together, against the home's ten, with the sister five in the second row:
 `queens.<court>.outer.queen,<court>.inner.queen`. Each asks her own question every round, as a Queen does, and neither has a court
 but the other. Each keeps a share of her own numbers, by the home: Aldenmark's 0.88, Corvenna's 0.41, Sunreach's 0.7,
-Northmarch's 0.7 and Sylvane's 0.68. Ten that play well win 67% to 83% of the time (60 fights each), and one button never wins.
+Northmarch's 0.7 and Sylvane's 0.68. Ten that play well win 65% to 88% of the time (60 fights each), and one button never wins.
 
 ## Fates and threads
 
@@ -226,8 +226,8 @@ Every other power's boss, measured the same way, 200 fights each for the careful
 
 | Fight | **Plays well** | With two allies |
 |---|---|---|
-| **The Queens:** Horde, Covenant, Dominion, Tails, Ember | **87%, 83%, 82%, 80% and 77%, in 10 to 13 rounds** | 87%, 88%, 83%, 77% and 77% |
-| **The Queens:** Velvet, Umbral, Rime, Fang, Thorn | **78%, 83%, 78%, 78% and 77%, in 8 to 12 rounds** | 87%, 78%, 82%, 78% and 82% |
+| **The Queens:** Horde, Covenant, Dominion, Tails, Ember | **77%, 88%, 82%, 80% and 77%, in 10 to 12 rounds** | 95%, 93%, 83%, 80% and 80% |
+| **The Queens:** Velvet, Umbral, Rime, Fang, Thorn | **78%, 87%, 75%, 75% and 82%, in 8 to 12 rounds** | 90%, 83%, 85%, 78% and 82% |
 | **The Dimmed,** a five alone | **Every line-up won, in 3 to 4 rounds; the one at their head 75%, in 9** | |
 
 | A Queen's own | Toughness | Shield | Blow |

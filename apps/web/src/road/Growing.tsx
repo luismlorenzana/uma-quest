@@ -11,8 +11,8 @@ import { GROWING } from './words-growing'
 import { CHARM_WORDS } from './words-town'
 import { HOME_WORDS } from './words-siege'
 
-export function Growing({ party, sheets, rpg, name, teacher, onLearn, onWear, onCharms, onClose }: {
-  party: readonly HeroineId[]; sheets?: readonly Sheet[]; rpg: RpgState; name: (id: HeroineId) => string; /** At a crowned castle's home: its teacher teaches for less. */ teacher?: boolean
+export function Growing({ party, sheets, sashes, rpg, name, teacher, onLearn, onWear, onCharms, onClose }: {
+  party: readonly HeroineId[]; sheets?: readonly Sheet[]; /** The sash each wears from the town, whose Habits are hers too. */ sashes?: Readonly<Partial<Record<HeroineId, Way>>>; rpg: RpgState; name: (id: HeroineId) => string; /** At a crowned castle's home: its teacher teaches for less. */ teacher?: boolean
   onLearn: (her: HeroineId, way: Way, skill: SkillId) => void; onWear: (her: HeroineId, way: Way, habits: readonly HabitId[]) => void
   onCharms: (her: HeroineId, charms: readonly Charm[]) => void; onClose: () => void
 }) {
@@ -39,7 +39,7 @@ export function Growing({ party, sheets, rpg, name, teacher, onLearn, onWear, on
       </ul>
       <p className="qr-note">{GROWING.habits(wearing.length, WORN)}</p>
       <div className="qr-habits">
-        {wearable(way, learned).map((h) => {
+        {wearable(way, learned, sashes?.[her] ?? null).map((h) => {
           const on = wearing.includes(h)
           return <button key={h} type="button" className="ue-button" aria-pressed={on} disabled={!on && wearing.length >= WORN}
             onClick={() => onWear(her, way, on ? wearing.filter((x) => x !== h) : [...wearing, h])}>{HABITS[h].name}<small>{HABITS[h].text}</small></button>

@@ -128,7 +128,8 @@ describe('each hook at the walls', () => {
     expect(siegeStep(s, { do: 'hold' }).walls!.tails).toBe(tails)
   })
   test('treasure: she names a woman and takes her next round, unless the Crown’s Focus at her leader’s post makes her drop her', () => {
-    const s = find('ember', (x) => { const q = roundOf(x)!; return !!q.named && x.round < SIEGE.rounds && leak(x, q.leader!) > 0 }), r = roundOf(s)!
+    // A post that stands through the round: one that falls, she never takes from (docs/siege.md, pages.test.ts).
+    const s = find('ember', (x) => { const q = roundOf(x)!; return !!q.named && x.round < SIEGE.rounds && leak(x, q.leader!) > 0 && x.hold[q.named] > leak(x, q.named) }), r = roundOf(s)!
     const after = siegeStep(s, { do: 'hold' })
     if (!after.over) {
       const t = roundOf(after)!

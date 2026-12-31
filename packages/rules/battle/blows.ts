@@ -139,7 +139,10 @@ function kneels(s: Fight, f: Foe, her: Heroine): void {
 /** She goes for the Crown. Whoever's guarding gets in the way, and takes the blow. If nobody is, she shoulders somebody aside and
  * keeps its light, as Might. */
 export function grabs(s: Fight, f: Foe): void {
-  flirtsWithYou(s, f)
+  // Given away before she came, the Crown has no light: she has nothing to take, and her turn's spent (docs/rpg/definition.md).
+  if (!s.light) return
+  // The Dimmed don't flirt (docs/foes.md, "The Dimmed").
+  if (f.look !== 'dimmed') flirtsWithYou(s, f)
   const guard = s.heroines.find((h) => up(h) && (h.guard || h.holds || h.covers))
   if (guard) {
     say(s, { kind: 'kept', id: guard.id, from: f.id })
