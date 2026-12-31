@@ -590,6 +590,9 @@ In Act III, sister fives fight a Herald together. Each Heroine has a **partner**
 
 - On her turn, tap her partner to **tag in**: the partner acts instead. It's free, once each a round.
 - The second row can't be hit, and gets back a little HP and SP each round. Focus is each woman's own.
+- Whoever kneels, her partner steps in at the next round. Somebody taken or ringed hasn't knelt: she stays in the front row, held,
+  until she's let go. Only when nobody left in the front row can act does her partner step in for her, and she's still held from the
+  second row (foes.md, "The Queens").
 - So the question becomes *who's fresh*, and ten bars of Focus make the biggest Break in the game.
 
 ## Growing, spending and resting

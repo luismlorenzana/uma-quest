@@ -30,7 +30,7 @@ function lets(f: Fight, id: UnitId): void {
 
 /** Plays one event onto `f`. `after` is the fight as the move left it. */
 export function follow(f: Fight, e: BattleEvent, after: Fight): void {
-  const id = 'id' in e && typeof e.id === 'string' ? e.id : '', her = heroineIn(f, id), foe = foeIn(f, id), unit = her ?? foe
+  const id = 'id' in e && typeof e.id === 'string' ? e.id : '', her = heroineIn(f, id) ?? f.bench.find((b) => b.id === id), foe = foeIn(f, id), unit = her ?? foe
   const now = f.round === after.round
   switch (e.kind) {
     case 'round':
@@ -122,7 +122,11 @@ export function follow(f: Fight, e: BattleEvent, after: Fight): void {
     case 'freed': her!.away = null; return
     case 'objected': Object.assign(foe!, { raised: 0, aim: null, intent: null }); return
     case 'lunch': f.lunch--; for (const x of f.foes) if (e.foes.includes(x.id)) x.eating = 1; return
-    case 'traded': case 'untraded': for (const who of e.ids) { const is = heroineIn(after, who)!; Object.assign(heroineIn(f, who)!, { skills: [...is.skills], own: copyOf(is.own) }) } return
+    case 'traded': case 'untraded': for (const who of e.ids) {
+      const is = heroineIn(after, who) ?? after.bench.find((b) => b.id === who)!, mine = heroineIn(f, who) ?? f.bench.find((b) => b.id === who)!
+      Object.assign(mine, { skills: [...is.skills], own: copyOf(is.own) })
+      if (is.swappedBy) mine.swappedBy = is.swappedBy; else delete mine.swappedBy
+    } return
     case 'song': f.song = e.song && { id: e.song, by: e.by, rounds: 2 }; if (now) f.upcoming = [...after.upcoming]; return
     case 'hides': foe!.hidden = true; return
     case 'spotted': foe!.hidden = false; return

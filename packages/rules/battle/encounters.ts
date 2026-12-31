@@ -201,11 +201,12 @@ const bridge = (party: readonly Heroine[]): Foe[] => [
 function bossLine(power: Power, party: readonly Heroine[], her: Foe, guards: number, o: { toughness: number; shield: number; atk: number }): Foe[] {
   const [first, ...rest] = LINE_UPS[power](guards + 1), lead = first![0], same = power === 'tails'
   const boss: Foe = { ...her, ...first![2], power, boss: { phase: 1 }, partner: null }
+  const ids = rest.slice(0, guards).map(([id]) => id)
+  // Whoever's paired with her lead is paired with her, and a pair of her guards dances as it does on the road.
   const kept = rest.slice(0, guards).map(([id, look, more], i): Foe => ({
     ...tollHand(id, look, party, same ? { ...o, shield: her.shield } : o, same ? her.weak : kindsFor(party, i + 1), 50 + ((i * 5) % 12)), power, ...more,
-    partner: more?.partner === lead ? 'boss' : null,
+    partner: more?.partner === lead ? 'boss' : more?.partner && ids.includes(more.partner) ? more.partner : null,
   }))
-  // Whoever's paired with her lead is paired with her.
   return [{ ...boss, partner: kept.find((f) => f.partner === 'boss')?.id ?? null }, ...kept]
 }
 /** Each kingdom's bridge, but the first town's: its outer power's champion, and somebody of its inner power doing her paperwork. */
