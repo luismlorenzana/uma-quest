@@ -21,7 +21,9 @@ import { lawsInForce } from './realm'
 import { kingdomOf, type Kingdom } from './roads'
 import { refusal } from './moves'
 import { TELLINGS, VOW_COST, type Telling } from './numbers'
-import { defendWord, kingdomOfTrip, siegeWord, startTrip, tripFightOf, tripOrder, tripRefusal, tripStep, tripWord, type Trip, type TripCommand, type TripFight } from './trip'
+import type { CellarFight } from './cellar'
+import type { RoadFight } from './road'
+import { defendWord, kingdomOfTrip, siegeWord, startTrip, tripFightOf, tripOrder, tripRefusal, tripStep, tripWord, wavesThrough, type Trip, type TripCommand, type TripFight } from './trip'
 import type { Charm, Fight, Move, QuestOrder } from './types'
 
 export interface Running {
@@ -246,6 +248,8 @@ export const rpg: Module<RpgState, RpgCommand> = {
       case 'rpg/road-fight': {
         const trip = state.trips?.[command.road] ?? refuse(NO_ROAD, 'no-road'), word = tripWord(trip, command.fight)
         if (fight?.word === word) return { state }
+        // Come back far stronger, and a road foe waves the five through: no fight, no Vow, no pay (docs/road.md, "Waved through").
+        if (wavesThrough(trip, command.fight, state.level)) return { state: withTrip(state, tripStep(trip, { do: 'waved', fight: command.fight as RoadFight | CellarFight }, state.level)) }
         const order = tripOrder(trip, command.fight, command.opening) ?? refuse(NOTHING, 'no-fight')
         const { bonds } = battleOrder(order.party, order.encounter, order.seed, world.bond)
         // The road's upkeep comes into the fight: hungry, the two who had supper, and worn gear (docs/upkeep.md).

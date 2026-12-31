@@ -81,8 +81,8 @@ export function kept(promise: PromiseKind, trip: Trip): boolean {
   switch (promise) {
     case 'every-crack': return (town?.cracks.length ?? 0) >= 3 && !!trip.below?.cellar.won.includes('eel')
     case 'no-post-falls': return trip.siege?.over === 'held' && Object.values(trip.siege.hold).every((h) => h > 0)
-    case 'talker-unfought': return trip.road.talker === 'paid' || trip.road.talker === 'charmed'
-    case 'cards-alone': return !trip.road.won.includes('cards')
+    case 'talker-unfought': return trip.road.talker === 'paid' || trip.road.talker === 'charmed' || trip.road.talker === 'waved'
+    case 'cards-alone': return !trip.road.won.includes('cards') || !!trip.through?.includes('cards')
     case 'guest-on-walls': return !!town?.guest
   }
 }

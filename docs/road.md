@@ -198,6 +198,24 @@ her skill points, her Way's eight skills at their prices (10 to 300, in any orde
 and the five's charms (two each).
 What she learns is in her next fight, and the save keeps all of it. The HUD shows the Crown's level.
 
+## Waved through
+
+> Built with [#227](https://github.com/luismlorenzana/uma-quest/issues/227), from the definition's "How a fight starts is up to you":
+> come back five levels stronger and there's no fight.
+
+A road's rank is fixed by its five's wave (1, 13, 25, 37), and the Crown's level climbs past it: a foe left standing on a road walked
+before, or any foe on a road walked late, meets a Crown well above the road.
+
+| | The rule |
+|---|---|
+| **Who waves** | A foe of the road (the toll gate, the talker, the card game) or of the dungeon (the day shift, the nappers, the cellarmen, the dungeon's boss on her floor) who's still standing where the five are |
+| **When** | The Crown's level is **5** or more above the road's rank. At 4 above she fights as ever |
+| **What happens** | No fight: walking up to her, touching her from behind, or being caught by her, she waves the five through and says something about their arms. She's settled: the way on is clear, and she's never met again |
+| **What it costs and pays** | Nothing: no Vow, no skill points, no points toward the Crown, no gold from her pockets, no salvage and no wear |
+| **Bosses never wave** | The bridge, the siege and the Lieutenant are the castle's, and are fought however strong the Crown |
+| **The courts** | A waved talker counts as settled without a fight, and a waved card game as left be ([the courts](realm.md#the-courts)) |
+| **Her line** | The game's own, one for each foe, until the pack has a line for it |
+
 ## Vow, and what a road costs
 
 Life's definition owns the bond; this is the definition's "Bonds in battle". Every fight on the road has its own name in the save
@@ -217,13 +235,12 @@ whoever was in the fight pays: the porter's bout costs only the one who stepped 
 
 | Piece | Where |
 |---|---|
-| **The rules** | `packages/rules/battle`: `road.ts` (the road), `town.ts` (the town), `cellar.ts` (the dungeon) and `trip.ts` (the road whole, as one piece of the save). The save's commands are the `rpg` module's: `rpg/set-out`, `rpg/trip` and `rpg/road-fight` |
+| **The rules** | `packages/rules/battle`: `road.ts` (the road), `town.ts` (the town), `cellar.ts` (the dungeon) and `trip.ts` (the road whole, as one piece of the save, with `wavesThrough` and `WAVED_AT` in `growth.ts`). The save's commands are the `rpg` module's: `rpg/set-out`, `rpg/trip` and `rpg/road-fight` |
 | **The places** | `apps/web/src/road/places.ts`, in uma-stage's place format, walked on its place view. `cast.ts` says who stands where, from the trip |
 | **The screen** | `apps/web/src/road/Road.tsx`, at `/rpg/road`. The fights are the battle's own screen |
 | **The words** | `apps/web/src/road/words-*.ts`: the game's own stand-ins, by Way, until the story writes them |
 
-**Not built yet:** foes waving you through when you come back far stronger (one level for everybody makes it moot for now), the
-five's walking bubbles, and more than one road a five.
+**Not built yet:** the five's walking bubbles, and more than one road a five.
 
 ## Settled while building the road
 
@@ -240,3 +257,6 @@ left something open. The owner can change any of them.
 | **Forty roads from a deal, not forty written** (30 December, [#171](https://github.com/luismlorenzana/uma-quest/issues/171)) | The canon's road is one five's trip to one castle; turning the same pieces by side and wave gives each five its own road without a new road to draw for each |
 | **The dungeon stays the kingdom's** | Its floors teach one trick and one hook the same way; a clerk with ten different hooks below would teach ten lessons at once |
 | **The ladder up from the second floor is the inn's** | The definition puts "a night back at the inn" one ladder away, and calls the shortcut back to the entrance a must |
+| **The dungeon's foes wave too** (31 December, [#227](https://github.com/luismlorenzana/uma-quest/issues/227)) | The definition's "she waves you through" is any fight that isn't a boss's; the dungeon's boss weighs as a hard fight, not a boss, so she waves on her floor |
+| **A waved foe brings nothing** | "No fight" means none of what a fight brings: a foe met for its pay could otherwise be farmed by walking past her |
+| **The talker waves before her offer** | Five levels stronger, the five are past haggling: she waves rather than make an offer |

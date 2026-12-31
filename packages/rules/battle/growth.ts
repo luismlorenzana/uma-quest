@@ -28,6 +28,8 @@ export function rankOf(road: string): number {
   const n = Number(/party\/(\d+)$/.exec(road)?.[1])
   return Number.isFinite(n) && n > 0 ? 1 + 12 * Math.floor((n - 1) / 10) : 1
 }
+/** Come back this many levels above a road's rank, and its foes wave you through (docs/road.md, "Waved through"). */
+export const WAVED_AT = 5
 /** How much a fight teaches the Crown: more on a road ahead of its level, less on one it's outgrown, and never nothing. */
 export const catchUp = (rank: number, level: number): number => (rank >= level ? 1 + (rank - level) / 4 : Math.max(0.25, 1 - (level - rank) / 8))
 /** The Crown after it's earned this many points: its level, and what's left toward the next. */

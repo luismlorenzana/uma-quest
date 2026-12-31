@@ -53,7 +53,7 @@ export function roadPowers(road: Pick<Road, 'kingdom' | 'side'>): { talker: Powe
 /** Who this road's talker goes for, and who she can't stand. */
 const tastesOf = (road: Pick<Road, 'kingdom' | 'side'>) => (road.side ? INNER_TALKERS[roadPowers(road).talker] ?? ROADS[road.kingdom ?? 'aldenmark'].talker : ROADS[road.kingdom ?? 'aldenmark'].talker)
 
-export type Talker = 'there' | 'paid' | 'charmed' | 'cross' | 'beaten'
+export type Talker = 'there' | 'paid' | 'charmed' | 'cross' | 'beaten' | 'waved'
 export interface Road {
   seed: number
   /** Whose road it is: the five's own kingdom's. Earlier trips have none, and take the first road. */
@@ -79,6 +79,8 @@ export type RoadCommand =
   /** Settling with the talker: pay her, or send somebody to charm her. */
   | { do: 'pay' } | { do: 'flirt'; her: HeroineId }
   | { do: 'won'; fight: RoadFight } | { do: 'lost'; fight: RoadFight }
+  /** Come back far stronger, and she waves the five through: settled, unfought, with nothing from her pockets. */
+  | { do: 'waved'; fight: RoadFight }
 
 export function startRoad(party: readonly HeroineId[], seed: number, sheets: readonly Sheet[] = [], kingdom: Kingdom = 'aldenmark', waved = false, deal: RoadDeal = { side: 0, wave: 0 }): Road {
   return {
@@ -118,6 +120,7 @@ export function roadRefusal(road: Road, c: RoadCommand): RoadWhy | null {
     case 'flirt': return road.talker !== 'there' ? 'done' : road.party.includes(c.her) ? null : 'not-hers'
     case 'won': return settled(road, c.fight) ? 'done' : null
     case 'lost': return settled(road, c.fight) ? 'done' : null
+    case 'waved': return settled(road, c.fight) ? 'done' : null
   }
 }
 
@@ -136,6 +139,7 @@ export function roadStep(road: Road, c: RoadCommand): Road {
       return c.fight === 'toll' && road.pie === 'taken' ? { ...after, pie: 'eaten' } : after
     }
     case 'lost': return { ...road, losses: { ...road.losses, [c.fight]: (road.losses[c.fight] ?? 0) + 1 } }
+    case 'waved': return { ...road, won: [...road.won, c.fight], ...(c.fight === 'talker' && { talker: 'waved' as const }) }
   }
 }
 
