@@ -58,7 +58,7 @@ figure svg { display: block; width: 100%; min-width: 760px; height: auto; } figu
 <section id="the-stores">
 <h2>The stores</h2>
 <div class="scroll"><table><tr><th>Store</th><th>A new game starts with</th><th>The most it holds</th><th>Its fight use</th><th>Its bond use</th></tr><tr><td><b>Rations</b></td><td>6</td><td>40</td><td>A rest keeps the five from going hungry; the walls need them</td><td>Supper for two</td></tr><tr><td><b>Materials</b> (ore, timber, hide)</td><td>4</td><td>40</td><td>Mending the gear; the walls need them; the forge</td><td>A steward's castle, and her word when you're back</td></tr></table></div>
-<p>The road keeps its own time (<code>games/quest/battle.md</code>), so its upkeep is settled at its own beats, the rests and the walls, never at the calendar's day's end. Life's stores engine still settles every calendar day; Quest's standing order costs nothing a day.</p>
+<p>The road keeps its own time (<code>games/quest/battle.md</code>), so its upkeep is settled at its own beats, the rests and the walls, never at the calendar's day's end. Quest's stores settle at that beat in Life's own engine (uma-life 5.12, <code>beat</code>): a rest settles the <code>rest</code> order, a day's rations, with <code>stores/settle</code>, and nothing is paid at the calendar's day's end (built with <a href="https://github.com/luismlorenzana/uma-quest/issues/212">#212</a>).</p>
 </section>
 <section id="the-upkeep">
 <h2>The upkeep</h2>

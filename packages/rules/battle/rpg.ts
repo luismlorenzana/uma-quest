@@ -15,7 +15,7 @@ import { ARMOURY, CHARMS, charmRefusal, gradeOf, gradePrice, GRADES, HOME, teach
 import { smithPrice, type Town } from './town'
 import { LAW } from './laws'
 import { answered, CHARM_FOR, envoyOf, kept, weekOf, type Courts } from './courts'
-import { bring, GATHER, haveOf, isWorn, UPKEEP, use, wallsLedger, type KingdomEvent } from './kingdom'
+import { bring, GATHER, haveOf, isWorn, rest as restOrder, UPKEEP, use, wallsLedger, type KingdomEvent } from './kingdom'
 import type { StoresState } from '@luismlorenzana/uma-life'
 import { lawsInForce } from './realm'
 import { kingdomOf, type Kingdom } from './roads'
@@ -23,7 +23,7 @@ import { refusal } from './moves'
 import { TELLINGS, VOW_COST, type Telling } from './numbers'
 import type { CellarFight } from './cellar'
 import type { RoadFight } from './road'
-import { campOf, defendWord, isCellarFight, isRoadFight, kingdomOfTrip, siegeWord, startTrip, tripFightOf, tripOrder, tripRefusal, tripStep, tripWord, wavesThrough, type Trip, type TripCommand, type TripFight } from './trip'
+import { campOf, defendWord, isCellarFight, isFree, freeId, isRoadFight, kingdomOfTrip, siegeWord, startTrip, tripFightOf, tripOrder, tripRefusal, tripStep, tripWord, wavesThrough, type Trip, type TripCommand, type TripFight } from './trip'
 import type { Charm, Fight, Move, QuestOrder } from './types'
 
 export interface Running {
@@ -49,6 +49,11 @@ export interface RpgState {
   /** Each five's road, by its id (docs/road.md). It keeps its own time, so nothing in it says what day it is. Earlier saves have
    * none. */
   trips?: Readonly<Record<string, Trip>>
+  /** A crowned castle's road walked again by any five who've joined (docs/road.md, "Free roads"): one at a time, kept apart from the
+   * trips so the realm and the record never count it. */
+  free?: Trip | null
+  /** Free walks set out so far, which keys each one's fights. */
+  walks?: number
   /** How far the player's been taught (QR33), the furthest lesson of any fight they've finished. Earlier saves have none. */
   lesson?: Lesson
   /** How the fights are told (QR27), picked at a campfire. Left out, as it happened. */
@@ -89,6 +94,10 @@ export type RpgCommand =
   /** A five sets out on its road. If it's already on it, it carries on from where it was. */
   | { type: 'rpg/set-out'; road: string; party: readonly HeroineId[]; sheets?: readonly Sheet[]; kingdom?: Kingdom; /** The five's own named foe, by her slot. */ foe?: string }
   | { type: 'rpg/trip'; road: string; command: TripCommand }
+  /** A crowned castle's road walked again, by any five who've joined: one free walk at a time, never costing a day. */
+  | { type: 'rpg/free-walk'; road: string; party: readonly HeroineId[]; sheets?: readonly Sheet[] }
+  /** Lets the free walk go, wherever it's got to. */
+  | { type: 'rpg/free-end' }
   /** Opens a fight on a road, as the road has it, or goes back to it when it's the one that's waiting. */
   | { type: 'rpg/road-fight'; road: string; fight: TripFight; opening: Opening }
   | { type: 'rpg/move'; move: Move }
@@ -156,7 +165,7 @@ function crownFor(state: RpgState, party: readonly HeroineId[]): Trip | undefine
 }
 /** The smith of the town this road's in, if it's in town, or a crowned castle's home shop. */
 function smithOf(state: RpgState, road: string): { trip: Trip; town: Town } {
-  const trip = state.trips?.[road] ?? refuse(NO_ROAD, 'no-road'), town = trip.beat === 'town' || trip.beat === 'crowned' ? trip.below?.town : undefined
+  const trip = tripIn(state, road) ?? refuse(NO_ROAD, 'no-road'), town = trip.beat === 'town' || trip.beat === 'crowned' ? trip.below?.town : undefined
   return { trip, town: town ?? refuse('The smith’s in town.', 'not-now') }
 }
 /** What a won fight pays (docs/rpg/definition.md, "Growing"): the Crown's points, more on a road ahead of it, and skill points. */
@@ -167,10 +176,15 @@ function paid(state: RpgState, weight: keyof typeof PAY.crown, fought: readonly 
 }
 /** The kingdom's stores, if the game has them (docs/upkeep.md). */
 const storesOf = (world: { read?: <T>(module: string) => T | undefined }): StoresState | undefined => (typeof world.read === 'function' ? world.read<StoresState>('stores') : undefined)
-const withTrip = (state: RpgState, trip: Trip): RpgState => ({ ...state, trips: { ...state.trips, [trip.id]: trip } })
+// A free walk is the state's `free`, never one of its trips; a walk out of the dungeon's far door is over.
+const withTrip = (state: RpgState, trip: Trip): RpgState => (isFree(trip)
+  ? (trip.beat === 'gate' ? { ...state, free: null } : { ...state, free: trip })
+  : { ...state, trips: { ...state.trips, [trip.id]: trip } })
+/** A trip by its id: one of the five's roads, or the free walk. */
+const tripIn = (state: RpgState, id: string): Trip | undefined => (isFree({ id }) ? (state.free?.id === id ? state.free : undefined) : state.trips?.[id])
 /** The road a running fight belongs to, and which fight on it, if it's one of the road's. */
 function onTheRoad(state: RpgState, word: string): { trip: Trip; fight: TripFight } | null {
-  const of = tripFightOf(word), trip = of && state.trips?.[of.id]
+  const of = tripFightOf(word), trip = of && tripIn(state, of.id)
   return trip ? { trip, fight: of.fight } : null
 }
 export const rpg: Module<RpgState, RpgCommand> = {
@@ -198,13 +212,28 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const courts = purse && state.courts ? { ...state.courts, purse: Object.fromEntries(Object.entries(state.courts.purse).filter(([c]) => c !== k)) } : state.courts
         return { state: { ...withTrip(state, given), ...(courts && { courts }) } }
       }
+      case 'rpg/free-walk': {
+        // Any crowned castle's road, walked again as it was dealt, by any five; the siege, the crowning and the story stay the first walk's.
+        const road = state.trips?.[command.road]
+        if (!road || road.beat !== 'crowned') refuse('Only a crowned castle’s road can be walked again.', 'not-now')
+        if (state.free) refuse('One walk at a time.', 'not-now')
+        if (command.party.length !== 5 || new Set(command.party).size !== 5) refuse('A road takes five.', 'not-five')
+        const k = kingdomOfTrip(road!), walk = (state.walks ?? 0) + 1, { party, sheets = [] } = command
+        const trip = startTrip(freeId(walk, road!.id), party, road!.road.seed, sheets, k, road!.foe, lawsInForce(state.trips, k))
+        return { state: { ...state, free: trip, walks: walk } }
+      }
+      case 'rpg/free-end': {
+        if (!state.free) refuse('There’s no walk to let go.', 'not-now')
+        if (fight && tripFightOf(fight.word)?.id === state.free!.id) refuse('Finish the fight first.', 'not-now')
+        return { state: { ...state, free: null } }
+      }
       case 'rpg/trip': {
-        const trip = state.trips?.[command.road] ?? refuse(NO_ROAD, 'no-road')
+        const trip = tripIn(state, command.road) ?? refuse(NO_ROAD, 'no-road')
         const why = tripRefusal(trip, command.command, state.level)
         if (why) refuse(why === 'in-the-way' ? 'Somebody’s in the way.' : why === 'no-key' ? 'It’s locked.' : 'Not now.', why)
         // The five's bonds come to the walls as the shared contract lights them, read once as the siege begins (docs/siege.md), and the
         // walls take what they need of the kingdom's stores, weaker for each that's short (docs/upkeep.md).
-        const stocked = storesOf(world), events: KingdomEvent[] = [], c = command.command
+        const stocked = storesOf(world), events: (KingdomEvent | typeof restOrder)[] = [], c = command.command
         const walls = (c.do === 'besiege' && !trip.siege) || (c.do === 'guard' && !trip.guard), book = walls ? wallsLedger(stocked) : null
         const lit = () => Object.fromEntries(battleOrder(trip.road.party, siegeWord(trip), 0, world.bond).bonds.map((b) => [b.heroine, { ...b.perks }]))
         const steward = !!(stocked as { stewards?: Record<string, string> } | undefined)?.stewards?.[trip.id]
@@ -219,7 +248,8 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const rest = (c.do === 'road' && c.command.do === 'sit-down') || kettle || c.do === 'up'
         if (rest) {
           const fed = haveOf(stocked, 'rations') >= UPKEEP.rest
-          if (fed) events.push(use({ rations: UPKEEP.rest }))
+          // The rest settles the kingdom's `rest` order, at the road's own beat: it takes what there is.
+          events.push(restOrder)
           stepped = { ...stepped, resting: true, hungry: fed ? 0 : Math.min(UPKEEP.hungriest, (trip.hungry ?? 0) + 1) }
         }
         // The road's chest has a little for the kingdom too.
@@ -248,7 +278,7 @@ export const rpg: Module<RpgState, RpgCommand> = {
         return { state: counted, events: [...(events as never[]), { type: 'battle/done', report }] }
       }
       case 'rpg/road-fight': {
-        const trip = state.trips?.[command.road] ?? refuse(NO_ROAD, 'no-road'), word = tripWord(trip, command.fight)
+        const trip = tripIn(state, command.road) ?? refuse(NO_ROAD, 'no-road'), word = tripWord(trip, command.fight)
         if (fight?.word === word) return { state }
         // Come back far stronger, and a road foe waves the five through: no fight, no Vow, no pay (docs/road.md, "Waved through").
         if (wavesThrough(trip, command.fight, state.level)) return { state: withTrip(state, tripStep(trip, { do: 'waved', fight: command.fight as RoadFight | CellarFight }, state.level)) }
@@ -293,15 +323,16 @@ export const rpg: Module<RpgState, RpgCommand> = {
         // What it taught stays taught.
         const learnt = furthest(state.lesson, fight!.order.taught)
         let next: RpgState = { ...state, fight: null, ...(learnt && { lesson: learnt }) }
-        if (report!.won && !state.won?.includes(report!.encounter)) next.won = [...(state.won ?? []), report!.encounter]
+        // A free walk's fights pay as the walk's, keyed by it, and never come into the story's record (docs/road.md, "Free roads").
+        const road = onTheRoad(state, fight!.word), free = !!road && isFree(road.trip)
+        if (report!.won && !free && !state.won?.includes(report!.encounter)) next.won = [...(state.won ?? []), report!.encounter]
         // Whoever was beaten, by slot: Act IV calls on the ones whose fate is to be an ally.
-        const freed = (report!.freed ?? []).filter((slot) => !state.freed?.includes(slot))
+        const freed = free ? [] : (report!.freed ?? []).filter((slot) => !state.freed?.includes(slot))
         if (freed.length) next.freed = [...(state.freed ?? []), ...freed]
         // The road hears how it went, and how everybody is after it.
-        const road = onTheRoad(state, fight!.word)
         if (road) next = withTrip(next, tripStep(road.trip, report!.won ? { do: 'won', fight: road.fight, vitals: vitalsAfter(fightOf(fight!)) } : { do: 'lost', fight: road.fight }, next.level))
         // A won fight pays, once: the Crown's points by the road's rank, and skill points to whoever fought and half to the rest of the five.
-        const first = report!.won && !state.won?.includes(report!.encounter), weight = encounterOf(fight!.order).weight
+        const first = report!.won && (free || !state.won?.includes(report!.encounter)), weight = encounterOf(fight!.order).weight
         if (first) next = paid(next, weight, report!.fought, road?.trip.road.party ?? [], road ? rankOf(road.trip.id) : 1)
         // The kingdom's upkeep (docs/upkeep.md): a road fight wears the gear a step and brings in salvage, the first time; the supper's
         // been eaten.
@@ -315,7 +346,7 @@ export const rpg: Module<RpgState, RpgCommand> = {
         return { state: next, events: [...(salvage as never[]), { type: 'battle/done', report: report! }] }
       }
       case 'rpg/supper': {
-        const trip = state.trips?.[command.road] ?? refuse(NO_ROAD, 'no-road'), [a, b] = command.with
+        const trip = tripIn(state, command.road) ?? refuse(NO_ROAD, 'no-road'), [a, b] = command.with
         if (!trip.resting || trip.supper) refuse('Supper’s at a rest, once.', 'not-now')
         if (a === b || !trip.road.party.includes(a) || !trip.road.party.includes(b)) refuse('Two of the five.', 'not-hers')
         if (haveOf(storesOf(world), 'rations') < UPKEEP.supper.rations) refuse('There’s nothing for supper.', 'short')
@@ -339,7 +370,7 @@ export const rpg: Module<RpgState, RpgCommand> = {
         // A crowned castle's home has a teacher, who teaches for a quarter less; free schooling on the road's kingdom takes a fifth off.
         // Whichever's cheaper.
         const teacher = full !== null && at && state.trips?.[at]?.beat === 'crowned' ? teacherPrice(full) : full
-        const schooled = full !== null && road && state.trips?.[road]?.laws?.includes('schooling') ? Math.ceil(full * LAW.schooling) : full
+        const schooled = full !== null && road && tripIn(state, road)?.laws?.includes('schooling') ? Math.ceil(full * LAW.schooling) : full
         const price = teacher === null || schooled === null ? null : Math.min(teacher, schooled)
         if (price === null) refuse('She can’t learn that.', 'not-hers')
         if ((state.points?.[her] ?? 0) < price!) refuse('She hasn’t the skill points for it yet.', 'points')

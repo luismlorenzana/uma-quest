@@ -145,7 +145,8 @@ A road is one party's trip to one castle. It takes 75 to 90 minutes, and it can 
 | **IV · The Queens** | The ten strongholds, then the Gloaming | Each power's hook at its worst. Then no hooks at all |
 
 - **You travel with one five at a time,** and change at any inn. A party's five fight their own story battles. On free roads
-  and dungeons, any five Heroines who've joined can go.
+  and dungeons, any five Heroines who've joined can go. (Built with [#212](https://github.com/luismlorenzana/uma-quest/issues/212):
+  [free roads](../road.md#free-roads).)
 - **No clock**. A road never costs a day and never has a deadline. What runs down is [Vow](#bonds-in-battle).
 
 ## The road

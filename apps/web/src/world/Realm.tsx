@@ -25,6 +25,7 @@ export const REALM_WORDS = {
   letGo: 'siege let go',
   defence: { coming: 'They’ll be back', held: 'Held', 'won-back': 'Won back' },
   keeps: { outer: 'Border keep · held', inner: 'Court keep · held' },
+  freeRoads: 'Free roads',
 } as const
 
 /** The fives the pack has, by number and kingdom; the canon's layout until it answers. */
@@ -182,9 +183,10 @@ export function KingdomStores() {
 
 /** The Crown's table, from the hall at the hub. */
 export default function RealmScreen() {
-  const { back, go } = useGame()
+  const { back, go, state } = useGame(), crowned = Object.values(state<RpgState>('rpg')?.trips ?? {}).some((t) => t.beat === 'crowned')
   return <section className="qw-atlas" aria-label={REALM_WORDS.title}>
     <header><button type="button" onClick={back}>Back</button><h2>{REALM_WORDS.title}</h2>
+      {crowned && <button type="button" onClick={() => go('rpg/road')}>{REALM_WORDS.freeRoads}</button>}
       <button type="button" onClick={() => go('week')}>Week</button></header>
     <CrownsLeft />
     <Envoy />

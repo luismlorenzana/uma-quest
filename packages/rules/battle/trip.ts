@@ -153,6 +153,10 @@ export function wavesThrough(trip: Trip, fight: TripFight, level: number): boole
 
 /** Who leads the five as they walk: the one they swapped to, or the first of the five. */
 export const leaderOf = (trip: Pick<Trip, 'leader' | 'road'>): HeroineId => (trip.leader && trip.road.party.includes(trip.leader) ? trip.leader : trip.road.party[0]!)
+/** A free walk (docs/road.md, "Free roads"): a crowned castle's road walked again, keyed by the walk (`free/<n>/party/<k>`), so its
+ * fights pay as a walk's, never into the story's record. */
+export const isFree = (trip: Pick<Trip, 'id'>): boolean => trip.id.startsWith('free/')
+export const freeId = (walk: number, road: string): string => `free/${walk}/${road}`
 
 /** Where Camp takes the five after a loss (docs/road.md, "Losing on the road"): the last fire they sat at. On the road that's its campfire,
  * or before it the fire the five set out from at the road's start; below, the kettle, or before it the inn up the ladder. */
@@ -181,11 +185,12 @@ export function tripRefusal(trip: Trip, c: TripCommand, level = 1): TripWhy | nu
     case 'won': case 'lost': {
       if (isRoadFight(c.fight)) return beat === 'road' && !roadRefusal(trip.road, { do: c.do, fight: c.fight }) ? null : 'not-now'
       if (c.fight === 'bout') return beat === 'town' && trip.bout ? null : 'not-now'
-      if (isCastleFight(c.fight)) return beat === CASTLE_BEAT[c.fight] && !beaten(trip, c.fight) ? null : 'not-now'
+      if (isCastleFight(c.fight)) return beat === CASTLE_BEAT[c.fight] && !beaten(trip, c.fight) && !isFree(trip) ? null : 'not-now'
       if (isDefenceFight(c.fight)) return beat === 'crowned' && trip.attack?.now === DEFENCE_WHEN[c.fight] ? null : 'not-now'
       return beat === 'dungeon' && !cellarRefusal(below!, c.do === 'won' ? { do: 'won', fight: c.fight, vitals: c.vitals ?? {} } : { do: 'lost', fight: c.fight }) ? null : 'not-now'
     }
-    case 'besiege': return beat !== 'gate' ? 'not-now' : beaten(trip, 'bridge') ? null : 'in-the-way'
+    // A free walk ends at the dungeon's far door: the siege is the castle's once.
+    case 'besiege': return beat !== 'gate' || isFree(trip) ? 'not-now' : beaten(trip, 'bridge') ? null : 'in-the-way'
     case 'siege': return beat !== 'siege' || !trip.siege ? 'not-now' : siegeRefusal(trip.siege, c.command) ? 'refused' : null
     case 'to-the-throne': return beat === 'siege' && trip.siege?.over === 'held' ? null : 'not-now'
     case 'let-go': return beat === 'siege' && trip.siege?.over === 'lost' ? null : 'not-now'
@@ -321,7 +326,7 @@ export function defenceOrder(trip: Trip, fight: DefenceFight): QuestOrder {
 export function tripOrder(trip: Trip, fight: TripFight, opening: Opening): QuestOrder | null {
   if (isRoadFight(fight)) return trip.beat === 'road' ? roadOrder(trip.road, fight, opening) : null
   if (fight === 'bout') return trip.beat === 'town' && trip.bout ? boutOrder(trip.below!.town, trip.bout) : null
-  if (isCastleFight(fight)) return trip.beat === CASTLE_BEAT[fight] && !beaten(trip, fight) ? castleOrder(trip, fight, opening) : null
+  if (isCastleFight(fight)) return trip.beat === CASTLE_BEAT[fight] && !beaten(trip, fight) && !isFree(trip) ? castleOrder(trip, fight, opening) : null
   if (isDefenceFight(fight)) return trip.beat === 'crowned' && trip.attack?.now === DEFENCE_WHEN[fight] ? defenceOrder(trip, fight) : null
   // Lunch for all: everybody starts each fight below ground a little better.
   return trip.beat === 'dungeon' ? { ...cellarOrder(trip.below!, fight, opening), ...(trip.below!.town.laws?.includes('lunch') && { fed: LAW.lunch }) } : null

@@ -37,7 +37,9 @@
 | **Materials** (ore, timber, hide) | 4 | 40 | Mending the gear; the walls need them; the forge | A steward's castle, and her word when you're back |
 
 The road keeps its own time (`games/quest/battle.md`), so its upkeep is settled at its own beats, the rests and the walls, never at the
-calendar's day's end. Life's stores engine still settles every calendar day; Quest's standing order costs nothing a day.
+calendar's day's end. Quest's stores settle at that beat in Life's own engine (uma-life 5.12, `beat`): a rest settles the `rest`
+order, a day's rations, with `stores/settle`, and nothing is paid at the calendar's day's end (built with
+[#212](https://github.com/luismlorenzana/uma-quest/issues/212)).
 
 ## The upkeep
 

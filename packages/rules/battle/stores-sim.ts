@@ -13,11 +13,11 @@ const start = (w = worldOf()): KingdomState => kingdom.start(w)
 const day = (s: KingdomState, d: number, w = worldOf()): KingdomState => kingdom.hear!(s, { type: 'life/day', day: d } as never, w)
 const act = (s: KingdomState, c: Parameters<typeof kingdom.apply>[1], w = worldOf()): KingdomState => kingdom.apply(s, c, w).state
 
-/** A year of days: a road a week, which eats nine rations and the walls' four materials, wears out a mend, and brings five back;
+/** A year of days (with `free`, a free walk a week too, once a castle's crowned): a road a week, which eats nine rations and the walls' four materials, wears out a mend, and brings five back;
  * gathering once a week; a caravan to each kingdom with a steward whenever one's home; whatever's over a reserve of materials to the
  * forge. Castles are crowned one a week. */
-export function simulateYear(roadsAWeek: number) {
-  let s = start(), trips: Record<string, Trip> = {}, hungry = 0, short = 0, forged = 0, atCap = 0, weeks = 0
+export function simulateYear(roadsAWeek: number, { free = false } = {}) {
+  let s = start(), trips: Record<string, Trip> = {}, hungry = 0, short = 0, forged = 0, atCap = 0, weeks = 0, walks = 0
   const byWeek: { rations: number; materials: number }[] = []
   for (let d = 2; d <= 120; d++) {
     const w = worldOf(trips)
@@ -25,6 +25,14 @@ export function simulateYear(roadsAWeek: number) {
     if (d % 6 !== 0) continue
     weeks++
     s = act(s, { type: 'stores/gather' }, w)
+    // With `free`, a free walk a week once a castle's crowned (docs/road.md, "Free roads"): three rests and two suppers, the chest, a mend
+    // when worn, and the dungeon's hard fight's salvage; no walls, since a free walk has no siege.
+    if (free && Object.keys(trips).length) {
+      walks++
+      const need = { rations: 3 * UPKEEP.rest + 2 * UPKEEP.supper.rations, materials: UPKEEP.mend }
+      if ((s.have.rations ?? 0) < need.rations) hungry++
+      s = { ...s, have: { rations: Math.max(0, (s.have.rations ?? 0) - need.rations + UPKEEP.chest.rations), materials: Math.max(0, (s.have.materials ?? 0) - need.materials + UPKEEP.chest.materials + UPKEEP.salvage.hard) } }
+    }
     for (let r = 0; r < roadsAWeek; r++) {
       const need = { rations: 3 * UPKEEP.rest + 2 * UPKEEP.supper.rations + UPKEEP.walls.rations, materials: UPKEEP.walls.materials + UPKEEP.mend }
       if ((s.have.rations ?? 0) < need.rations) hungry++
@@ -49,5 +57,5 @@ export function simulateYear(roadsAWeek: number) {
     if ((s.have.rations ?? 0) >= UPKEEP.cap.rations) atCap++
     byWeek.push({ rations: s.have.rations ?? 0, materials: s.have.materials ?? 0 })
   }
-  return { hungry, short, forged, atCap, weeks, have: s.have, byWeek }
+  return { hungry, short, forged, atCap, weeks, walks, have: s.have, byWeek }
 }
