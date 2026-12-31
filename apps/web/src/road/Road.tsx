@@ -399,7 +399,13 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
       </div>
       <div className="qr-five" role="group" aria-label={LEADS.label}>
         {party.map((id) => <button key={id} type="button" className="ue-button" aria-pressed={id === leader} disabled={busy} aria-label={LEADS.leads(name(id))}
-          onClick={() => { if (id !== leader) tell({ do: 'lead', her: id }) }}>{name(id)}</button>)}
+          onClick={() => {
+            if (id === leader) return
+            // The place view walks in again as her: from where the five stand, not the door they came by.
+            const where = stage.current?.where
+            if (where) setHere({ place: here.place, at: { x: where.x, z: where.z } })
+            tell({ do: 'lead', her: id })
+          }}>{name(id)}</button>)}
       </div>
       {near && !busy && <p className="qr-near" role="status">{near}</p>}
       {bubble && !busy && <p className="qr-bubble" aria-live="polite">{name(bubble.who)}: {loud(bubble.text)}</p>}
