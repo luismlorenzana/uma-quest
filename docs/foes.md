@@ -187,8 +187,9 @@ Whoever's looking at a fight on the dev route can call anybody: `&allies=arcligh
 
 The Gloaming's own, in Act IV. **No hook, no flirt and no thread:** no power, no slot, nobody who loves you gains Focus, and
 nobody goes for her Heroine first. **The narrator stops:** the storyteller says nothing in their fights, from the first line to
-the last. They fight plainly, and hard, each weak to two arms and two arts the five have between them. Against a five, or ten with
-the second row and tags.
+the last, and the end card shows the result alone. They fight plainly, and hard, each weak to two arms and two arts the five have
+between them. Against a five, or ten with the second row and tags. **They come apart:** every other foe beaten sits down where she
+is, and one of the Dimmed fades where she stood in a drift of grey motes, gone (still under reduced motion, as every move is).
 
 | Fight | Who | Each of them |
 |---|---|---|

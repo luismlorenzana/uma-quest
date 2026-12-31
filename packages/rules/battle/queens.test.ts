@@ -4,8 +4,8 @@ import { createRules, type Save } from '@luismlorenzana/uma-engine'
 import { describe, expect, test } from 'vitest'
 import { BOTS, play, type Bot } from './bots'
 import { DIMMED, encounterOf, isActFour, QUEEN } from './encounters'
-import { TAKES_UP } from './foes'
-import { advise, earnedHabits, FIRST_SKILLS, fightOf, foeSheetOf, HIT, POWERS, prepare, rpg, sheetOf, skillsOf, SLOTS, STAND_INS, step, type Fight, type QuestOrder, type RpgCommand, type RpgState } from './index'
+import { TAKES_UP, think } from './foes'
+import { advise, ARMS, ARTS, earnedHabits, FIRST_SKILLS, fightOf, foeSheetOf, HIT, POWERS, prepare, rpg, sheetOf, skillsOf, SLOTS, STAND_INS, step, type Fight, type QuestOrder, type RpgCommand, type RpgState } from './index'
 
 const five = STAND_INS.map((s) => s.id), sisters = five.map((_, i) => `sister-${i + 1}`), all = [...five, ...sisters]
 const partners = Object.fromEntries(five.map((id, i) => [id, sisters[i]!]))
@@ -61,6 +61,24 @@ describe('the Queens', () => {
 })
 
 describe('the Dimmed', () => {
+  test('each is weak to two arms and two arts the five have between them', () => {
+    const arms = new Set<string>(ARMS), arts = new Set<string>(ARTS)
+    for (const n of Object.keys(DIMMED)) {
+      const s = prepare(order(`dimmed.${n}`, { partners: {} })), theirs = new Set(s.heroines.flatMap((h) => [h.arm, h.art]))
+      for (const f of s.foes) {
+        expect(f.weak.filter((k) => arms.has(k))).toHaveLength(2)
+        expect(f.weak.filter((k) => arts.has(k))).toHaveLength(2)
+        expect(f.weak.every((k) => theirs.has(k))).toBe(true)
+      }
+    }
+  })
+  test('at half her health the one at their head raises something big every third round', () => {
+    const s = prepare(order('dimmed.4', { partners: {} })), head = s.foes.find((f) => f.boss)!
+    head.boss = { phase: 2 }
+    const on = (round: number) => think({ ...s, round }, head).move
+    expect([on(3), on(6)]).toEqual(['raise', 'raise'])
+    expect([on(4), on(5)].includes('raise')).toBe(false)
+  })
   test('no hook, no flirt and no thread: nobody on their side has a power, a slot or a thread', () => {
     for (const n of Object.keys(DIMMED)) {
       const s = prepare(order(`dimmed.${n}`))

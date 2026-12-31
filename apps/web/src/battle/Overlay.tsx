@@ -1,7 +1,7 @@
 // Everything over the stage: the turn order, the storyteller, what each foe's hiding and about to do, the cards, and her commands.
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from 'react'
 import { advise, BOND, counts, CROWN, encounterOf, FOCUS, GIFTS, giftOf, HINT_AFTER, kindsOf, nextTurns, openTo, purseOf, refusal, result, seenIntents, SKILLS, type Fight, type Foe, type Heroine, type Kind, type Move, type SkillId } from '@quest/rules/battle'
-import { herTurn, kindsNow, TROUBLE_WORDS, type Director } from './director'
+import { herTurn, isHushed, kindsNow, TROUBLE_WORDS, type Director } from './director'
 import { heroineAbout, foeAbout, intentWords, WHY, type About } from './about'
 import type { Lines } from './lines'
 import { CrownMark, Drop, Mark } from './marks'
@@ -321,16 +321,23 @@ function SkillRow({ id, her, why, spend, glows, onSlide, onGo, hold }: { id: Ski
   )
 }
 
+/** The storyteller's lines on the end card: the won line (never after the first fight's lesson), or losing's own. The Dimmed's fights
+ * end on the result alone (docs/foes.md, "The Dimmed"). */
+export function endLines(fight: Fight, won: boolean, lines: Lines, losses: number): string[] {
+  if (isHushed(fight)) return []
+  if (won) return fight.order.encounter.startsWith('first.') ? [] : [lines.ending.wonText]
+  return losingLines(fight, lines, losses)
+}
 function End({ fight, lines, losses, onAgain, onDone, onLater, onCamp }: { fight: Fight; lines: Lines; losses: number; onAgain(): void; onDone(): void; onLater?: (() => void) | undefined; onCamp?: (() => void) | undefined }) {
   const won = !!result(fight)?.won, { ending } = lines
   // Losing is a scene: the power's picture, and two lines, hers new for the first few losses (docs/rpg/definition.md, "Losing").
-  const [hint] = useState(() => (won ? undefined : lines.hint(fight, losses + 1))), [lost] = useState(() => (won ? [] : losingLines(fight, lines, losses)))
+  const [hint] = useState(() => (won ? undefined : lines.hint(fight, losses + 1))), [told] = useState(() => endLines(fight, won, lines, losses))
   return (
     <div className="qf-end" data-end={won ? 'won' : 'lost'}>
       <div role="dialog" aria-label={won ? ending.won : ending.lost}>
         {!won && <LossPicture power={winnerOf(fight)} />}
         <h2>{won ? ending.won : ending.lost}</h2>
-        {won ? !fight.order.encounter.startsWith('first.') && <p>{loud(ending.wonText)}</p> : lost.map((line) => <p key={line}>{loud(line)}</p>)}
+        {told.map((line) => <p key={line}>{loud(line)}</p>)}
         {hint && <p className="hint">{loud(hint)}</p>}
         <div>
           {!won && onLater && <button type="button" onClick={onLater}>Come back to it later</button>}

@@ -30,6 +30,8 @@ export interface Stage {
   breaks(foes: readonly string[]): Promise<void>
   back(foe: string, shield: number): Promise<void>
   beaten(foe: string): Promise<void>
+  /** One of the Dimmed, beaten: she comes apart where she stood. Nobody else ever does (docs/foes.md, "The Dimmed"). */
+  comesApart(foe: string): Promise<void>
   goes(foe: string, to: string): Promise<void>
   beckons(foe: string, at?: string): Promise<void>
   raises(foe: string, what: Raised, at?: string): Promise<void>
@@ -118,7 +120,7 @@ export class Director {
     this.real = fight
     this.taught = new Set(o.taught)
     this.lesson1 = fight.order.encounter.startsWith('first.')
-    this.hushed = fight.foes.some((f) => f.look === 'dimmed')
+    this.hushed = isHushed(fight)
     const { opening, floor } = encounterOf(fight.order), her = fight.heroines[0]!.id
     const first: Cue = fight.moves.length ? 'resumed' : o.again ? 'again' : fight.foes.some((f) => f.eating) ? 'pie' : opening !== 'face' ? opening : floor === 'everybody' ? 'flooded' : floor === 'foes' ? 'wet' : 'opening'
     this.shown = { fight, busy: false, line: this.hushed ? '' : o.lines.tells(first, { her }) ?? '', pops: [], says: null, title: null }
@@ -171,7 +173,12 @@ export class Director {
       case 'act': return this.acts(events, i, e, after)
       case 'hit': case 'chip': case 'shares': case 'spill': return this.blows(events, i, after)
       case 'break': { const all = run('break'); await this.breaks(all, after); return all.length }
-      case 'beaten': this.follow(e, after); sounds.play('effect/foe.down'); this.tell('beaten'); await stage.beaten(e.id); return 1
+      case 'beaten': {
+        this.follow(e, after); sounds.play('effect/foe.down'); this.tell('beaten')
+        // A foe is never killed: she sits down where she is. Only the Dimmed come apart.
+        if (after.foes.find((f) => f.id === e.id)?.look === 'dimmed') await stage.comesApart(e.id); else await stage.beaten(e.id)
+        return 1
+      }
 
       // --- the round ---
       case 'round': this.follow(e, after); return 1
@@ -508,6 +515,8 @@ export class Director {
   }
 }
 /** Everything the rules might pick as the biggest thing in a move. */
+/** The Dimmed's fights have no narrator, from the first line to the last, the end card's included (docs/foes.md, "The Dimmed"). */
+export const isHushed = (fight: Fight): boolean => fight.foes.some((f) => f.look === 'dimmed')
 const LINES_THAT_WAIT = new Set<Cue>(['break', 'stopped', 'many', 'kneel', 'stand', 'knocked', 'kept', 'stepped-in', 'flourish', 'found', 'miss', 'raised', 'lift', 'heave', 'fish', 'changes', 'taken', 'objected', 'unmasked', 'gone', 'collects', 'dared', 'offered', 'traded', 'song', 'lunch', 'spotted', 'beaten', 'heal', 'might', 'guard', 'gives', 'back'])
 export const herTurn = (s: Shown): Heroine | null => (s.busy ? null : actorOf(s.fight))
 /** Every kind she can hit with now. */

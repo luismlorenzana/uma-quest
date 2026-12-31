@@ -5,6 +5,7 @@ import { Director, raisedOf, type Stage } from './director'
 import { fill, foeNames, linesOf, NOTHING_WRITTEN, readLines } from './lines'
 import type { Sounds, SoundSlot } from './sound'
 import { endingOf, foeName, scriptOf, type Cue } from './words'
+import { endLines } from './Overlay'
 
 /** A stage that takes no time and writes down what it was asked for. */
 function fake() {
@@ -159,3 +160,23 @@ describe('what the pack says', () => {
     expect(linesOf(boss, () => undefined, NOTHING_WRITTEN).name('boss')).toBe('the Lieutenant')
   })
 })
+
+describe('the Dimmed on screen (docs/foes.md, "The Dimmed")', () => {
+  test('the storyteller says nothing from the first line to the last, the end card included, and each beaten one comes apart', async () => {
+    const f = await plays(order('dimmed.1'), well)
+    expect(f.said.filter(Boolean)).toEqual([])
+    const end = f.d.snapshot().fight
+    expect(endLines(end, !!result(end)?.won, linesOf(end, (id) => id), 0)).toEqual([])
+    const beaten = end.foes.filter((x) => x.hp <= 0).map((x) => x.id)
+    expect(beaten.length).toBeGreaterThan(0)
+    for (const id of beaten) expect(f.asked).toContain(`comesApart ${id}`)
+    expect(f.asked.some((a) => a.startsWith('beaten '))).toBe(false)
+  })
+  test('anybody else is never killed: she sits down where she is, and her fight’s end card has its line', async () => {
+    const f = await plays(order('road.horde'), well), end = f.d.snapshot().fight
+    expect(f.asked.some((a) => a.startsWith('beaten '))).toBe(true)
+    expect(f.asked.some((a) => a.startsWith('comesApart '))).toBe(false)
+    expect(endLines(end, !!result(end)?.won, linesOf(end, (id) => id), 0).length).toBe(1)
+  })
+})
+
