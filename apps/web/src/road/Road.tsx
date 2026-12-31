@@ -8,7 +8,7 @@ import type { Party, StoryState } from '@luismlorenzana/uma-engine'
 import { MAPS, type LifeState } from '@luismlorenzana/uma-life'
 import { drawnKit, PlaceView, type PlaceDesign, type PlaceDoor, type PlaceStage, type PlaceViewPerson } from '@luismlorenzana/uma-stage/place'
 import {
-  ACTIONS, beaten, campOf, cracksIn, daysLeft, isCellarFight, isRoadFight, haveOf, healthOf, isWorn, KINGDOMS, UPKEEP, kingdomOf, kingdomOfTrip, lawKindOf, lawsInForce, lawsOffered, realmOf, seatOf, ROADS, openingOf, partsOf, patchUp, peopleOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wavesThrough, wayOnFrom,
+  ACTIONS, beaten, campOf, cracksIn, leaderOf, daysLeft, isCellarFight, isRoadFight, haveOf, healthOf, isWorn, KINGDOMS, UPKEEP, kingdomOf, kingdomOfTrip, lawKindOf, lawsInForce, lawsOffered, realmOf, seatOf, ROADS, openingOf, partsOf, patchUp, peopleOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wavesThrough, wayOnFrom,
   type HeroineId, type How, type KingdomState, type PersonId, type RealmFive, type RoadFight, type RpgCommand, type RpgState, type Telling as TellingId, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
 } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
@@ -33,7 +33,8 @@ import { CASTLE, CROWNING, DEFENDED, HOME_WORDS } from './words-siege'
 import { floorOf, roadPlaces } from './places'
 import { laterFor } from '../battle/StoryBattle'
 import { BELOW, CELLAR_CHEST, DOWN_AGAIN, FINE, GATE, LADDER, LAW, NAPPING, patched, SPENT, type BelowWords } from './words-cellar'
-import { ARRIVING, CAMPED, CHEST, FIRE, NOTICED, PIE, TALKER, WAVED, WON, type ByWay } from './words-road'
+import { ARRIVING, CAMPED, CHEST, COULD_HELP, FIRE, GREETED, LEADS, NOTICED, PIE, TALKER, WAVED, WON, type ByWay } from './words-road'
+import { BUBBLE_EVERY, BUBBLE_FOR, bubbleFor, couldHelp, nearest } from './walking'
 import { ARRIVING_TOWN, CELLAR_SHUT, crackSaid, DUG, folkOf, got, handedOf, INN, SCANDAL, TALK } from './words-town'
 
 const HUB = MAPS.quest.areas[0]!.id
@@ -209,13 +210,15 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
   const [here, setHere] = useState<Entry>(entry), [shown, show] = useState<Shown | null>(null), [act, setAct] = useState<Act | null>(null)
   const [townLines, setTownLines] = useState<TownLines>({})
   const stage = useRef<PlaceStage | null>(null), caught = useRef(false)
-  const design = designs.find((d) => d.id === here.place)!, party = trip.road.party, sheets = trip.road.sheets
+  const design = designs.find((d) => d.id === here.place)!, party = trip.road.party, sheets = trip.road.sheets, leader = leaderOf(trip)
   const town = trip.below?.town, cellar = trip.below?.cellar, floor = floorOf(here.place), kingdom = kingdomOfTrip(trip), folk = folkOf(kingdom), below = BELOW[ROADS[kingdom].trick]
   const name = (id: HeroineId) => person(id)?.short ?? person(id)?.name ?? nameOfStandIn(id)
   const wayOf = (id: HeroineId): Way => sheetOf(id, sheets).way, mannerOf = (id: HeroineId) => sheetOf(id, sheets).manner
   /** The pack's road line for this, the same one every time, or the game's own. */
   const told = (key: string, n: number, own: string): string => roadLine(roadLines, key, n) ?? own
   const busy = !!shown || !!act, [three] = useState(drawsIn3D)
+  const [near, setNear] = useState(''), [bubble, setBubble] = useState<{ who: HeroineId; text: string } | null>(null)
+  const walked = useRef<{ last: { x: number; z: number } | null; far: number; n: number }>({ last: null, far: 0, n: 0 })
   useEffect(() => { void readTownLines(library).then(setTownLines) }, [library])
 
   // Whoever's on this beat can be touched. The rest of the road is only somewhere to walk back through.
@@ -234,7 +237,8 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
     if (said.has(here.place)) return
     said.add(here.place)
     const by: ByWay | undefined = ARRIVING[here.place] ?? (here.place === 'town' ? ARRIVING_TOWN : floor ? below.arriving?.[floor] : undefined)
-    const who = party[said.size % party.length]!
+    // Whoever leads says it: swap the leader, and somebody else has something to say coming in.
+    const who = leader
     // On the road itself the pack's line comes first, by her Manner.
     const own = ARRIVING[here.place] ? roadLine(roadLines, `road/arrive/${mannerOf(who)}`, said.size) : undefined
     if (own || by) setLine(`${name(who)}: ${own ?? by![wayOf(who)]}`)
@@ -272,6 +276,25 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
     }, 250)
     return () => window.clearInterval(watch)
   }, [busy, standing, design]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // As you walk (docs/road.md, "Walking"): every few tiles one of the followers says something, which never stops a move; and close to
+  // somebody worth talking to, who in the five could help her shows before you've said a word.
+  useEffect(() => {
+    const watch = window.setInterval(() => {
+      const you = stage.current?.where
+      if (!you) return
+      const w = walked.current
+      if (w.last) w.far += Math.hypot(you.x - w.last.x, you.z - w.last.z)
+      w.last = { x: you.x, z: you.z }
+      if (w.far >= BUBBLE_EVERY) { w.far = 0; const b = bubbleFor(party, leader, w.n++, wayOf); if (b) setBubble(b) }
+      if (!town) { setNear(''); return }
+      const folkHere = standing.flatMap((s) => (!s.quiet && s.who.kind === 'person' ? [{ ...design.spots.find((p) => p.id === s.spot)!, person: s.who.person }] : []))
+      const close = nearest(folkHere, you), helpers = close ? couldHelp(town, close.person) : []
+      setNear(close && helpers.length ? COULD_HELP(folk[close.person].name, helpers.map(name)) : '')
+    }, 250)
+    return () => window.clearInterval(watch)
+  }, [standing, design, town, leader]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!bubble) return; const t = window.setTimeout(() => setBubble(null), BUBBLE_FOR); return () => window.clearTimeout(t) }, [bubble])
 
   function nameOf(s: Standing): string {
     if (s.who.kind === 'person') return folk[s.who.person].name
@@ -359,9 +382,9 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
   return (
     <div className="qr" data-place={here.place}>
       {three
-        ? <PlaceView place={design} title={title} walker={party[0]!} people={people} kits={kits} part="day" still={settings.still} busy={busy} stage={stage}
+        ? <PlaceView place={design} title={title} walker={leader} people={people} kits={kits} part="day" still={settings.still} busy={busy} stage={stage}
           figures={async id => {
-            if (id !== party[0]) return figureOf(standing.find(s => s.id === id)?.who ?? { kind: 'thing', thing: 'chest' })
+            if (id !== leader) return figureOf(standing.find(s => s.id === id)?.who ?? { kind: 'thing', thing: 'chest' })
             return await walkingFigure({ art, files }, day, id) ?? figureOf({ kind: 'heroine', id, colour: person(id)?.colour })
           }}
           {...(here.through && { through: here.through })} {...(here.at && { at: here.at })}
@@ -374,6 +397,12 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
         {beatHere === 'dungeon' && trip.beat === 'dungeon' && <button type="button" className="ue-button" disabled={busy} onClick={patch}>Patch up</button>}
         <button type="button" className="ue-button" disabled={busy} onClick={() => go('home')}>Home</button>
       </div>
+      <div className="qr-five" role="group" aria-label={LEADS.label}>
+        {party.map((id) => <button key={id} type="button" className="ue-button" aria-pressed={id === leader} disabled={busy} aria-label={LEADS.leads(name(id))}
+          onClick={() => { if (id !== leader) tell({ do: 'lead', her: id }) }}>{name(id)}</button>)}
+      </div>
+      {near && !busy && <p className="qr-near" role="status">{near}</p>}
+      {bubble && !busy && <p className="qr-bubble" aria-live="polite">{name(bubble.who)}: {loud(bubble.text)}</p>}
       {line && !busy && <p className="qr-line" role="status" onClick={() => setLine('')}>{loud(line)}</p>}
       {act && <Acted lines={act.lines} ticket={act.ticket ?? null} bad={!!act.bad} onDone={() => { const then = act.then; setAct(null); then?.() }} />}
       {shown?.on === 'pie' && (
@@ -410,7 +439,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
         </Paper>
       )}
       {shown?.on === 'person' && town && (
-        <Townswoman town={town} who={shown.who} name={name} onTry={(her, way, how) => attempt(shown.who, her, way, how)} onClose={() => show(null)} />
+        <Townswoman town={town} who={shown.who} name={name} greeting={GREETED[wayOf(leader)](folk[shown.who].name, name(leader))} onTry={(her, way, how) => attempt(shown.who, her, way, how)} onClose={() => show(null)} />
       )}
       {shown?.on === 'person' && shown.who === 'smith' && town && (
         <div className="qr-shop"><button type="button" className="ue-button" data-main onClick={() => show({ on: 'shop' })}>{INN.shop}</button></div>

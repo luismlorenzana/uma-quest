@@ -216,6 +216,21 @@ before, or any foe on a road walked late, meets a Crown well above the road.
 | **The courts** | A waved talker counts as settled without a fight, and a waved card game as left be ([the courts](realm.md#the-courts)) |
 | **Her line** | The game's own, one for each foe, until the pack has a line for it |
 
+## Walking
+
+> From the definition's "Walking around", with [#226](https://github.com/luismlorenzana/uma-quest/issues/226). Quest's side is built.
+> The stick, the action button, the edge pin, the road map and the five walking in line are uma-stage's place view
+> ([uma-platform#538](https://github.com/luismlorenzana/uma-platform/issues/538)), pinned here once it's released.
+
+| | The rule |
+|---|---|
+| **Who leads** | One of the five leads and is the one you walk as: the first of the five until you swap her. A row of the five's names on the screen's left edge shows who leads, and a tap on another swaps her, on the road, in town and below. The save keeps it |
+| **Coming in** | Whoever leads says something as the five come into a place, once a walk: the pack's line by her Manner on the road, or the game's own by her Way |
+| **People greet her** | Talking to somebody in town, she greets whoever leads her own way, by the leader's Way: swap the leader, and the town says something else |
+| **Bubbles** | Every **7** tiles walked, one of the followers says something, in turn, never whoever leads: the game's own lines, three for each Way, until the pack has walking barks. A bubble stays **3** seconds and never takes a tap or stops a move |
+| **Who could help** | Within **1.8** tiles of somebody in town worth talking to, the screen shows who in the five could help her (whoever's Way, or sash, still has a deal with her), before a word's said |
+| **Waiting on the stage** | A floating stick under the left thumb and one button that says what it'll do, a pin on the screen's edge and a road map that fills in (no quest arrows), and the four behind walking in line |
+
 ## Losing on the road
 
 > Built with [#228](https://github.com/luismlorenzana/uma-quest/issues/228), from the definition's "Losing, and how hard it is" and its
@@ -255,7 +270,8 @@ whoever was in the fight pays: the porter's bout costs only the one who stepped 
 | **The screen** | `apps/web/src/road/Road.tsx`, at `/rpg/road`. The fights are the battle's own screen |
 | **The words** | `apps/web/src/road/words-*.ts`: the game's own stand-ins, by Way, until the story writes them |
 
-**Not built yet:** the five's walking bubbles, and more than one road a five.
+**Not built yet:** more than one road a five. The stick, the action button, the edge pin, the road map and the five walking in line
+wait on uma-stage ([Walking](#walking)).
 
 ## Settled while building the road
 
@@ -280,3 +296,5 @@ left something open. The owner can change any of them.
 | **No Camp at the castle** | The castle's fights start everybody well, so there's no fire before the throne room; the definition's campfire line says so now |
 | **Camp tells nobody of the loss** | As Again doesn't: the fight's paid once, when it's done |
 | **Sashes at the campfire come into town** | One set of sashes for the five; the town's bar is where they hang, and the road's campfire lends them for the walk |
+| **Who leads is the trip's, and swaps with a tap** (31 December, [#226](https://github.com/luismlorenzana/uma-quest/issues/226)) | The definition's "swap the leader with a tap"; kept in the trip so the walk, the greetings and the arrival lines agree after a reload |
+| **The bubbles are a line on the screen until the stage draws them over the five** | The definition's bubbles as you walk play now; the stage's own bubble over a follower comes with its walking in line |

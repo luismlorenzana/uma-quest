@@ -67,6 +67,26 @@ export const TALKER = {
   cross: 'She cracked her knuckles. “Right,” she said. “The fun way.”',
   broke: 'You haven’t got enough gold.',
 } as const
+/** Walking (docs/road.md, "Walking"): what the five say as they go, one at a time, by Way, until the pack has walking barks. */
+export const WALKING: Readonly<Record<Way, readonly string[]>> = {
+  warrior: ['Keep up. The road won’t walk itself.', 'If anything jumps out, it’s mine.', 'Nice day for hitting something.'],
+  spellblade: ['Three ways out of here already. I counted.', 'Left foot, right foot, *flourish*.', 'Somebody’s following us. Oh. It’s us.'],
+  mage: ['Whoever paved this hated corners.', 'I’ve mapped it. Mostly. Roughly.', 'These trees are *very* old. And judging us.'],
+  summoner: ['Is that a bird? Can we keep it?', 'I’m humming. I’m going to keep humming.', 'Do you think the road gets lonely?'],
+  healer: ['Everybody drink some water.', 'Blisters are a choice. Swap your socks.', 'Slow down. All five of us get there.'],
+}
+/** How the town greets whoever leads, by her Way. */
+export const GREETED: Readonly<Record<Way, (folk: string, her: string) => string>> = {
+  warrior: (folk, her) => `${folk} looks ${her} up and down, and stands a little straighter.`,
+  spellblade: (folk, her) => `${folk} watches ${her}’s hands, then her own purse, then ${her}’s hands again.`,
+  mage: (folk, her) => `${folk} lowers her voice for ${her}, as if the walls are listening.`,
+  summoner: (folk, her) => `${folk} can’t help smiling back at ${her}.`,
+  healer: (folk, her) => `${folk} asks after ${her}’s knee before ${her} has asked anything.`,
+}
+/** Close to somebody worth talking to: who in the five could help her. */
+export const COULD_HELP = (folk: string, names: readonly string[]): string => `${folk}: ${names.join(', ')} could help`
+export const LEADS = { label: 'Who leads', leads: (name: string) => `${name} leads` } as const
+
 /** Camp at the last fire, after a loss (docs/road.md, "Losing on the road"): the five are there, rested, and the fight waits. */
 export const CAMPED = {
   campfire: 'Back at the campfire. Everybody’s warm, nobody’s talking about it, and she’s still out there.',

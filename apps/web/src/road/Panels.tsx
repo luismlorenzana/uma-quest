@@ -52,11 +52,12 @@ export function Acted({ lines, ticket, bad, onDone }: { lines: readonly string[]
 }
 
 /** Somebody in town: what she's like, what she still has, and who in the five could try for it, properly or cheekily. */
-export function Townswoman({ town, who, name, onTry, onClose }: { town: Town; who: PersonId; name: (id: HeroineId) => string; onTry: (her: HeroineId, way: Way, how: How) => void; onClose: () => void }) {
+export function Townswoman({ town, who, name, greeting, onTry, onClose }: { town: Town; who: PersonId; name: (id: HeroineId) => string; greeting?: string; onTry: (her: HeroineId, way: Way, how: How) => void; onClose: () => void }) {
   const words = folkOf(town.kingdom)[who], person = peopleOf(town)[who], open = talks(town, who), offers = open ? volunteers(town, who) : []
   const known = town.known.includes(who)
   return (
     <Paper title={words.name} text={open ? words.hint : words.shy ?? words.hint} onClose={onClose}>
+      {greeting && <p className="qr-note" data-greeting>{greeting}</p>}
       {open && !offers.length && <p className="qr-note">{loud(words.done)}</p>}
       {offers.map(({ her, way }) => {
         const deal = person.deals[way]!, blown = town.blown.includes(`${who}:${way}`), odds = oddsOf(town, who, her)
