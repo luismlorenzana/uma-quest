@@ -1,7 +1,7 @@
 // What's said in the town by the bridge (docs/road.md, "The town"): the game's own lines, until the pack's townsfolk take their
 // place (`town/<action>/<how>/<n>`). Three lines a try, at most: a set-up, the try, and how it went. `{her}` is whoever stepped
 // up, and everybody here's a grown woman who can say no, and sometimes does.
-import type { Action, Charm, CrackId, Forge, GoodId, PersonId, Prize, Way } from '@quest/rules/battle'
+import { townOf, type Action, type Charm, type CrackId, type Forge, type GoodId, type Kingdom, type Manner, type PersonId, type Prize, type Way } from '@quest/rules/battle'
 import type { ByWay } from './words-road'
 
 export const DOES: Readonly<Record<Action, string>> = { challenge: 'Challenge', relieve: 'Relieve', read: 'Read', invite: 'Invite', tend: 'Tend' }
@@ -232,12 +232,31 @@ const PLAIN_TRY: Readonly<Record<Action, Lines>> = {
   invite: { properly: ['{her} did her a favour first.', 'A proper one, that took a while.', '“Well,” she said. “All right. I’ll come.”'], cheekily: ['{her} swept her off her feet.', 'Literally, for a moment.'], works: 'She was still laughing when she said yes.', fails: 'She put {her} down, and herself, carefully. “No.”' },
   tend: { properly: ['{her} asked what hurt.', 'It took a while, and some ointment.', 'She stood up straight and said thank you.'], cheekily: ['“Doctor’s orders,” said {her}.', '“Bed. Now.”'], works: 'She went, too surprised to argue.', fails: '“You’re not a doctor.” Everybody heard.' },
 }
+/** Plain names, until the story names a town's people (docs/road.md): what each of them does. */
+const PLAIN_NAME: Readonly<Record<PersonId, string>> = {
+  porter: 'The porter', barkeep: 'The barkeep', clerk: 'The clerk', smith: 'The smith', washerwoman: 'The washerwoman', mum: 'The pie seller', artist: 'The artist', guard: 'The guard',
+}
+/** A clue to her type, in a line: a town turned by kingdom and wave has its people's types turned, so the clue is the turned one's. */
+export const CLUE: Readonly<Record<Manner, string>> = {
+  bold: 'She can’t bear the ones who just stand there.',
+  sweet: 'Be kind to her, and she might cry.',
+  sly: 'The honest ones bore her. She’d rather be fooled well.',
+  proud: 'She wants somebody who carries herself as if she owns the street.',
+  earnest: 'She’d like somebody who means what she says, for once.',
+  deadpan: 'Everybody’s so *delightful*. She’d kill for somebody dull.',
+}
 const PLAIN_FOLK: Readonly<Record<PersonId, Words>> = Object.fromEntries((Object.keys(FOLK) as PersonId[]).map((who) => [who, {
-  name: FOLK[who].name, hint: PLAIN_HINT[who], done: 'She’s told you all she’s going to.', ...(FOLK[who].shy && { shy: 'She won’t talk to people the town isn’t talking about.' }),
+  name: PLAIN_NAME[who], hint: PLAIN_HINT[who], done: 'She’s told you all she’s going to.', ...(FOLK[who].shy && { shy: 'She won’t talk to people the town isn’t talking about.' }),
   ways: Object.fromEntries(Object.keys(FOLK[who].ways).map((way) => [way, PLAIN_TRY[({ warrior: 'challenge', spellblade: 'relieve', mage: 'read', summoner: 'invite', healer: 'tend' } as const)[way as Way]]])),
 }])) as Record<PersonId, Words>
-/** A town's people's words: the first town's own, and plain ones anywhere else. */
-export const folkOf = (kingdom: string | undefined): Readonly<Record<PersonId, Words>> => (!kingdom || kingdom === 'aldenmark' ? FOLK : PLAIN_FOLK)
+/** A town's people's words: the first town's own, and plain ones with plain names anywhere else. The first town as its first wave finds
+ * it has its own clues; any town turned by kingdom or wave gives each her plain line and the clue to her type as the town has it now. */
+export function folkOf(kingdom: string | undefined, wave = 0): Readonly<Record<PersonId, Words>> {
+  const first = !kingdom || kingdom === 'aldenmark'
+  if (first && !wave) return FOLK
+  const people = townOf((kingdom ?? 'aldenmark') as Kingdom, wave), base = first ? FOLK : PLAIN_FOLK
+  return Object.fromEntries((Object.keys(base) as PersonId[]).map((who) => [who, { ...base[who], hint: `${PLAIN_HINT[who]} ${CLUE[people[who].likes]}` }])) as Record<PersonId, Words>
+}
 /** The favour done: the guard's pie handed over, and who's coming up to the castle because of it. */
 export const handedOf = (kingdom: string | undefined): Three => (!kingdom || kingdom === 'aldenmark' ? HANDED : ['The guard took the parcel, and opened it, and went quiet.', 'Behind you, somebody shut up her stall and fetched her coat.', '“Right,” she said. “Let’s go up to the castle.”'])
 

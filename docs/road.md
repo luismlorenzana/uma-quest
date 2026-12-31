@@ -81,7 +81,7 @@ the same.
 | **The same lessons** | Every road still teaches in the same order, and the toll gate is the same first lesson on all forty |
 | **How hard** | Every one of the forty is won by the bots' careful player, its bosses within [the ten powers](foes.md)' bands |
 | **The save** | A trip keeps its deal from when it set out. A trip from before the deal is the first of its pair in wave 1, which is the road as it was |
-| **Words** | The pack's, as now: a talker's lines are her power's, whoever's side she's on |
+| **Words** | The pack's, as now: a talker's lines are her power's, whoever's side she's on: `road/talker/<power>/<moment>/<n>`, read before the plain `road/talker/<moment>/<n>`, and her label is her power's. The first town's people have the game's own names and lines; every other town's people have plain names and lines until the story names them. Every paper's clue is to her type as this five's town has her, turned by kingdom and wave |
 | **The dungeon** | The kingdom's, the same for every five: its trick and its second floor's clerk teach one lesson, the same way, wherever a five meets it |
 | **Where** | `dealOf` and `INNER_TALKERS` in `roads.ts`; `roadPowers` in `road.ts`; `townOf` in `town.ts`; the trip keeps the road's `side` and `wave` from `startTrip`, and the town its `wave` |
 
@@ -113,7 +113,7 @@ the foes go first. Whoever's in the way stands by the way on, and it stays shut 
 
 | You… | It costs | What comes of it |
 |---|---|---|
-| **Pay her** | 20 gold | She steps aside, and tells you the porter in town likes them earnest |
+| **Pay her** | 20 gold | She steps aside, and tells you the porter in town's type, as this five's town has her: the town's paper then knows it |
 | **Charm her** | Nothing, and one try | The town's odds: 50%, 35 more if your woman is her type (Bold), 25 less if she's the one she can't stand (Deadpan). The odds show first. It comes off, and she lets you by with the same tip. It doesn't, and she's cross: the fight opens with her first |
 | **Fight her** | A fight (`road.horde`) | Her pocket money, 15 gold |
 
