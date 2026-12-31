@@ -32,7 +32,7 @@ export class FlatStage implements Stage {
     })
     fight.foes.forEach((f, i, { length }) => {
       const is = one(f.id, length > 1 ? 0.45 - (i * 0.38) / (length - 1) : 0.33, length > 4 ? 0.77 - (i % 2) * 0.24 : 0.76 - (i % 2) * 0.09, tallOf(f), f.shield)
-      if (f.hp <= 0) { is.still = true; is.fade = f.fake ? 0 : 1; is.play?.play('down') } else if (f.broken) { is.still = true; is.play?.play('broken') }
+      if (f.hp <= 0) { is.still = true; is.fade = f.fake || f.look === 'dimmed' ? 0 : 1; is.play?.play('down') } else if (f.broken) { is.still = true; is.play?.play('broken') }
       if (f.hidden) is.fade = 0.3
     })
     this.light = fight.light
@@ -90,6 +90,8 @@ export class FlatStage implements Stage {
   }
   async back(foe: string, shield: number): Promise<void> { Object.assign(this.who(foe), { still: false, shield }); this.pose(foe, 'ready'); await this.wait(260) }
   async beaten(foe: string): Promise<void> { Object.assign(this.who(foe), { still: true, shield: 0, dx: 0, fade: 1 }); this.pose(foe, 'down'); await this.wait(260) }
+  /** One of the Dimmed comes apart: gone where she stood. */
+  async comesApart(foe: string): Promise<void> { Object.assign(this.who(foe), { still: true, shield: 0, dx: 0, fade: 0 }); await this.wait(260) }
   async goes(foe: string, to: string): Promise<void> { const is = this.who(foe); this.pose(foe, 'strike'); is.dx = (to === 'crown' ? 0.86 : this.who(to).x - 0.13) - is.x; await this.wait(280) }
   async beckons(foe: string): Promise<void> { this.pose(foe, 'cast'); await this.wait(520); this.ready(foe) }
   async raises(foe: string, what: Raised): Promise<void> { this.pose(foe, 'lift'); if (what === 'vanish') this.who(foe).fade = 0.2; await this.wait(760) }

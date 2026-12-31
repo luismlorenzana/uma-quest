@@ -85,7 +85,7 @@ export class FightStage extends Theatre implements Stage {
       if (f.hp > 0 && !f.broken && !f.guise) cover.hang(f.shield)
       if (f.look === 'bruiser' && kind === 'door') this.trough = this.makeTrough()
       if (f.broken) { a.still = true; this.show(a, 'broken') }
-      if (f.hp <= 0) { a.still = true; this.show(a, 'down'); a.figure.fade(f.fake ? 0 : 1) }
+      if (f.hp <= 0) { a.still = true; this.show(a, 'down'); a.figure.fade(f.fake || f.look === 'dimmed' ? 0 : 1) }
       if (f.hidden) this.hides(f.id, true)
     })
     // With five of yours there's no room on the kerb, so everybody else has gone in.
@@ -292,6 +292,15 @@ export class FightStage extends Theatre implements Stage {
     cover.hang(shield); cover.group.position.copy(this.coverAt(foe))
     await this.tween(220, (k) => { cover.group.position.y = 1.4 * (1 - k) }, out)
     this.shake(0.06)
+  }
+  /** One of the Dimmed, beaten: she comes apart, fading where she stood, in a drift of grey motes. Nobody else ever does. */
+  async comesApart(foe: string): Promise<void> {
+    const b = this.actor(foe)
+    this.shatter(foe)
+    this.wet.delete(foe); this.hides(foe, false); await this.lets(foe)
+    b.still = true
+    this.glow.burst([b.home.x, 1.3, b.home.z + 0.3], { colours: ['#d8d3ea', '#8a84a6'], count: 30, speed: 1.2, up: 2, gravity: -0.5, life: 1 })
+    await this.tween(520, (k) => { b.figure.fade(1 - k) }, out)
   }
   /** A foe's had enough: she sits down where she is. */
   async beaten(foe: string): Promise<void> {
