@@ -461,14 +461,14 @@ export function siegeStep(s: Siege, c: SiegeCommand): Siege {
       const shared = POSTS.some((p) => clean(p) && s.perks?.[r.posts[p]]?.trusted && p !== r.taken && p !== r.ring) ? ON_THE_WALLS.trusted : 0
       return {
         ...s, hold, last, focus: {}, round: lost || held ? s.round : s.round + 1, over: lost ? 'lost' : held ? 'held' : null,
-        ...(s.walls && { walls: wallsAfter(s, s.walls, r, through, leaderClean) }),
+        ...(s.walls && { walls: wallsAfter(s, s.walls, r, through, leaderClean, (p) => hold[p] <= 0) }),
         now: [], striking: null, ...(struck && { struck: s.striking! }), shared, ...((s.moments?.length || moments.length) && { moments: [...(s.moments ?? []), ...moments] }),
       }
     }
   }
 }
 /** What the castle's power is doing after a round. */
-function wallsAfter(s: Siege, w: Walls, r: Round, through: Partial<Record<PostId, number>>, leaderClean: boolean): Walls {
+function wallsAfter(s: Siege, w: Walls, r: Round, through: Partial<Record<PostId, number>>, leaderClean: boolean, fallen: (p: PostId) => boolean): Walls {
   const round = s.round, clean = (p: PostId) => through[p] === 0
   const next: Walls = { ...w, was: r.leader, signed: false, more: 0 }
   // The dare, held clean anyway: she's won it, and the Crown has more next round.
@@ -481,15 +481,16 @@ function wallsAfter(s: Siege, w: Walls, r: Round, through: Partial<Record<PostId
   }
   // Treasure: named this round, and taken next, unless the Crown's Focus at the leader's post made her drop her.
   if (w.taken && round >= w.taken.until) { next.taken = null; next.from = Math.max(next.from, round + 1 + WALLS.treasure.rest) }
+  // Her hook never takes a woman from a post that's fallen (docs/siege.md): if hers fell this round, the hook drops.
   if (r.hook === 'treasure' && r.named && r.leader) {
-    if ((s.focus[r.leader] ?? 0) < WALLS.treasure.drop) next.taken = { post: r.named, until: round + WALLS.treasure.away }
+    if ((s.focus[r.leader] ?? 0) < WALLS.treasure.drop && !fallen(r.named)) next.taken = { post: r.named, until: round + WALLS.treasure.away }
     else next.from = Math.max(next.from, round + WALLS.back)
   }
   // The proposal: three rounds to object, and her own post held clean is her no. Then the ring.
   const proposal = r.hook === 'proposal' && r.named ? { post: r.named, until: round + WALLS.proposal.rounds - 1 } : w.proposal
   next.proposal = proposal
   if (proposal) {
-    if (clean(proposal.post)) { next.proposal = null; next.from = round + WALLS.back }
+    if (clean(proposal.post) || fallen(proposal.post)) { next.proposal = null; next.from = round + WALLS.back }
     else if (round >= proposal.until) { next.proposal = null; next.ring = proposal.post }
   }
   // The chase goes on after the same one, unless the lunch was thrown.

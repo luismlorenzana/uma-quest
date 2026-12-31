@@ -8,7 +8,7 @@ import type { BattleReport, HeroineId, Moment } from './contracts'
 import { encounterOf, type Opening } from './encounters'
 import { catchUp, grown, lessonPrice, PAY, rankOf, wearRefusal } from './growth'
 import type { HabitId } from './habits'
-import type { Sheet, Way } from './kinds'
+import { dealtForFive, type Sheet, type Way } from './kinds'
 import { furthest, type Lesson } from './lessons'
 import { SKILLS, type SkillId } from './skills'
 import { ARMOURY, CHARMS, charmRefusal, gradeOf, gradePrice, GRADES, HOME, teacherPrice, type Armoury, type Forge } from './smith'
@@ -116,7 +116,8 @@ export type RpgCommand =
   /** She learns one of her Way's skills, for its price in her skill points. */
   | { type: 'rpg/learn'; her: HeroineId; way: Way; skill: SkillId; /** At this road's crowned castle, its teacher teaches it for less. */ at?: string; /** On this road, where free schooling may be the law. */ road?: string }
   /** What she wears from her Habits. */
-  | { type: 'rpg/wear'; her: HeroineId; way: Way; habits: readonly HabitId[] }
+  /** `road`: the road she's on, whose town lends her its sash, if it has. */
+  | { type: 'rpg/wear'; her: HeroineId; way: Way; habits: readonly HabitId[]; road?: string }
   /** At a road's smith, in town: the next grade of one kind of hit, or of armour, for the town's gold. Everybody's. */
   | { type: 'rpg/forge'; road: string; kind: Forge; /** Paid in the kingdom's materials, not the road's gold (docs/upkeep.md, "Gathering"). */ with?: 'gold' | 'materials'
     /** At a crowned castle's home, two of its own five working it together with materials (docs/upkeep.md, "Forging together"). */ together?: readonly [HeroineId, HeroineId] }
@@ -203,7 +204,8 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const { word, encounter, party, sheets = [], partners, allies = [] } = command, everybody = [...party, ...Object.values(partners ?? {})]
         if (fight?.word === word) return { state }
         if (!known(encounter) || !party.length || new Set(party).size !== party.length) refuse(NOTHING, 'no-fight')
-        const mine = sheets.filter((s) => everybody.includes(s.id))
+        // Each five's Gifts in five families: the pack's as written, and the dealt ones kept apart.
+        const given = sheets.filter((s) => everybody.includes(s.id)), mine = [...given, ...dealtForFive(party, given), ...dealtForFive(Object.values(partners ?? {}), given)]
         const order: QuestOrder = { ...battleOrder(party, encounter, Math.floor(world.random('fight')() * 0x7fffffff), world.bond), level: state.level, ...(mine.length && { sheets: mine }), ...(partners && { partners }), ...called(state, word, encounter, allies), ...told(state, word, encounter, everybody), ...(!word.startsWith('look:') && crownFor(state, party) && { partyCrown: true }), ...forgedIn(state, everybody) }
         return { state: { ...state, fight: { word, order, moves: [], losses: 0, spent: null, moments: [] } } }
       }
@@ -212,7 +214,7 @@ export const rpg: Module<RpgState, RpgCommand> = {
         if (state.trips?.[road]) return { state }
         if (party.length !== 5 || new Set(party).size !== 5) refuse('A road takes five.', 'not-five')
         // The kingdom's Laws in force go with the five (docs/realm.md, "A castle's Law"), and whatever a court left in its purse.
-        const k = kingdom ?? 'aldenmark', purse = state.courts?.purse[k] ?? 0, trip = startTrip(road, party, Math.floor(world.random('road')() * 0x7fffffff), sheets, kingdom, foe, lawsInForce(state.trips, k))
+        const k = kingdom ?? 'aldenmark', purse = state.courts?.purse[k] ?? 0, trip = startTrip(road, party, Math.floor(world.random('road')() * 0x7fffffff), [...sheets, ...dealtForFive(party, sheets)], kingdom, foe, lawsInForce(state.trips, k))
         const given = purse ? { ...trip, road: { ...trip.road, gold: trip.road.gold + Math.max(0, purse) }, ...(purse < 0 && { owes: -purse }) } : trip
         const courts = purse && state.courts ? { ...state.courts, purse: Object.fromEntries(Object.entries(state.courts.purse).filter(([c]) => c !== k)) } : state.courts
         return { state: { ...withTrip(state, given), ...(courts && { courts }) } }
@@ -383,7 +385,7 @@ export const rpg: Module<RpgState, RpgCommand> = {
         return { state: { ...state, points: { ...state.points, [her]: (state.points?.[her] ?? 0) - price! }, learned: { ...state.learned, [her]: [...mine, skill] } } }
       }
       case 'rpg/wear': {
-        const { her, way, habits } = command, why = wearRefusal(way, state.learned?.[her] ?? [], habits)
+        const { her, way, habits, road } = command, sash = (road && state.trips?.[road]?.below?.town.sashes[her]) || null, why = wearRefusal(way, state.learned?.[her] ?? [], habits, sash)
         if (why) refuse(why === 'too-many' ? 'Three at most.' : 'She hasn’t earned that one.', why)
         return { state: { ...state, habits: { ...state.habits, [her]: [...new Set(habits)] } } }
       }

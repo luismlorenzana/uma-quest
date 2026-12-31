@@ -1,6 +1,6 @@
 // Everything over the stage: the turn order, the storyteller, what each foe's hiding and about to do, the cards, and her commands.
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from 'react'
-import { advise, BOND, counts, CROWN, encounterOf, FOCUS, GIFTS, giftOf, HINT_AFTER, kindsOf, openTo, purseOf, refusal, result, seenIntents, SKILLS, type Fight, type Foe, type Heroine, type Kind, type Move, type SkillId } from '@quest/rules/battle'
+import { advise, BOND, counts, CROWN, encounterOf, FOCUS, GIFTS, giftOf, HINT_AFTER, kindsOf, nextTurns, openTo, purseOf, refusal, result, seenIntents, SKILLS, type Fight, type Foe, type Heroine, type Kind, type Move, type SkillId } from '@quest/rules/battle'
 import { herTurn, kindsNow, TROUBLE_WORDS, type Director } from './director'
 import { heroineAbout, foeAbout, intentWords, WHY, type About } from './about'
 import type { Lines } from './lines'
@@ -223,7 +223,7 @@ type Hold = ReturnType<ReturnType<typeof useHold>['hold']>
 /** This round, then the next one, fainter. Somebody Broken is on it still, crossed out, so you can see what it cost her. */
 function Ribbon({ fight, faces, name, hold }: { fight: Fight; faces: Readonly<Record<string, string>>; name(id: string): string; hold: Hold }) {
   const there = (ids: readonly string[]) => ids.filter((id) => { const h = fight.heroines.find((x) => x.id === id), f = fight.foes.find((x) => x.id === id); return h ? h.hp > 0 && !h.away : !!f && f.hp > 0 })
-  const now = there(fight.turns.slice(fight.turn)), next = there(fight.upcoming), foe = (id: string) => fight.foes.find((f) => f.id === id)
+  const now = there(fight.turns.slice(fight.turn)), next = there(nextTurns(fight)), foe = (id: string) => fight.foes.find((f) => f.id === id)
   const face = (id: string, key: string, more: string, out: boolean) => <span key={key} className={`qf-face ${foe(id) ? 'foe' : 'her'} ${more} ${out ? 'out' : ''}`}>{faces[id] && !foe(id)?.hidden ? <img src={faces[id]} alt="" /> : <b>{foe(id)?.hidden ? '?' : name(id).replace(/^the /, '').charAt(0).toUpperCase()}</b>}</span>
   return (
     <div className="qf-ribbon" role="img" aria-label={`Now ${now.map(name).join(', ')}. Next round: ${next.map(name).join(', ')}`} style={{ '--many': now.length + next.length } as never} {...hold}>

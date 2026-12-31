@@ -1,6 +1,6 @@
 // The ten kinds of hit, the five Ways and a Heroine's sheet.
 import type { HeroineId } from './contracts'
-import { GIFT_IDS, type GiftId } from './gifts'
+import { GIFT_IDS, giftOf, type GiftId } from './gifts'
 
 export const WAYS = ['warrior', 'spellblade', 'mage', 'summoner', 'healer'] as const
 export type Way = typeof WAYS[number]
@@ -50,3 +50,22 @@ export function sheetOf(id: HeroineId, sheets: readonly Sheet[] = []): Sheet {
   const deal = <T>(from: readonly T[], after: number): T => from[Math.floor(h / after) % from.length]!
   return { id, way: deal(WAYS, 1), arm: deal(ARMS, 5), art: deal(ARTS, 25), manner: deal(MANNERS, 125), gift: deal(GIFT_IDS, 750), lean: deal(LEANS, 18750) }
 }
+
+/** Each party gets five Gifts from five different families (docs/rpg/definition.md, "The 25 Gifts"). The pack's sheets play as written,
+ * and the pack's check reports a five that breaks it (`partyProblems`); a Heroine dealt a sheet from her id whose Gift's family somebody
+ * in her five has already gets the next Gift, from her own, whose family nobody has. Returns only the dealt sheets that changed, to go
+ * with the pack's. */
+export function dealtForFive(five: readonly HeroineId[], sheets: readonly Sheet[] = []): Sheet[] {
+  const written = (id: HeroineId) => sheets.find((s) => s.id === id) ?? STAND_INS.find((s) => s.id === id)
+  const families = new Set(five.flatMap((id) => { const s = written(id); return s ? [giftOf(s.gift).family] : [] }))
+  const changed: Sheet[] = []
+  for (const id of five) {
+    if (written(id)) continue
+    const own = sheetOf(id), start = GIFT_IDS.indexOf(own.gift)
+    const gift = Array.from({ length: GIFT_IDS.length }, (_, k) => GIFT_IDS[(start + k) % GIFT_IDS.length]!).find((g) => !families.has(giftOf(g).family)) ?? own.gift
+    families.add(giftOf(gift).family)
+    if (gift !== own.gift) changed.push({ ...own, gift })
+  }
+  return changed
+}
+

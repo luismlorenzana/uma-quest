@@ -522,9 +522,9 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
         </Paper>
       )}
       {shown?.on === 'growing' && rpg && (
-        <Growing party={party} sheets={sheets} rpg={rpg} name={name} {...(shown.teacher && { teacher: true })}
+        <Growing party={party} sheets={sheets} {...(town && { sashes: town.sashes })} rpg={rpg} name={name} {...(shown.teacher && { teacher: true })}
           onLearn={(her, way, skill) => { const reply = order({ type: 'rpg/learn', her, way, skill, road: trip.id, ...(shown.teacher && { at: trip.id }) }); if (!reply.ok) setLine(reply.reason) }}
-          onWear={(her, way, habits) => { const reply = order({ type: 'rpg/wear', her, way, habits }); if (!reply.ok) setLine(reply.reason) }}
+          onWear={(her, way, habits) => { const reply = order({ type: 'rpg/wear', her, way, habits, road: trip.id }); if (!reply.ok) setLine(reply.reason) }}
           onCharms={(her, charms) => { const reply = order({ type: 'rpg/charms', her, charms }); if (!reply.ok) setLine(reply.reason) }}
           onClose={() => show({ on: shown.from })} />
       )}

@@ -38,11 +38,12 @@ export function grown(level: number, toward: number, earned: number): { level: n
   while (t >= PER_LEVEL && l < LEVELS) { t -= PER_LEVEL; l++ }
   return { level: l, toward: l >= LEVELS ? 0 : t }
 }
-/** The Habits she may wear, from everything she knows of her Way. */
-export const wearable = (way: Way, learned: readonly SkillId[]): HabitId[] => earnedHabits([...FIRST_SKILLS[way], ...learned.filter((id) => SKILLS[id].way === way)])
+/** The Habits she may wear: her own Way's and her sash's, each earned by what she knows of it (docs/rpg/definition.md, "Habits"). */
+export const wearable = (way: Way, learned: readonly SkillId[], sash: Way | null = null): HabitId[] =>
+  [...new Set([way, ...(sash && sash !== way ? [sash] : [])].flatMap((w) => earnedHabits([...FIRST_SKILLS[w], ...learned.filter((id) => SKILLS[id].way === w)])))]
 /** Why she can't wear these, or null when she can: three at most, each one earned. */
-export function wearRefusal(way: Way, learned: readonly SkillId[], habits: readonly HabitId[]): 'too-many' | 'not-earned' | null {
+export function wearRefusal(way: Way, learned: readonly SkillId[], habits: readonly HabitId[], sash: Way | null = null): 'too-many' | 'not-earned' | null {
   if (new Set(habits).size > WORN) return 'too-many'
-  const may = wearable(way, learned)
+  const may = wearable(way, learned, sash)
   return habits.every((h) => Object.hasOwn(HABITS, h) && may.includes(h)) ? null : 'not-earned'
 }
