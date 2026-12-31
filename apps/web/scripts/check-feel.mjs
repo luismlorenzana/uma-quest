@@ -75,7 +75,10 @@ const walk = async (page) => {
   for (let line = 0; line < 12 && !await page.has('.qk-laws'); line++) await page.press('.qk [data-main]')
   await page.until('.qk-laws'); await page.look('a Law to choose')
   await page.press('.qk-laws button'); await page.until('.qr [data-place="town"][data-ready]'); await page.look('the town, crowned')
-  // The power comes back for it once (QR18).
+  // The power comes back for it once (QR18): the next time the five are there, never on the crowning visit.
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  if (await page.has('.qr-paper')) throw new Error('The power came back on the crowning visit')
+  await page.go('/'); await page.go('/rpg/road?dev=1'); await page.until('.qr [data-place="town"][data-ready]')
   await page.until('.qr-paper'); await page.look('they’ve come back for it')
   // The castle defended, as a siege at its own posts (docs/siege.md).
   await page.tap('To the wall'); await page.until('.qs'); await page.look('the castle defended')

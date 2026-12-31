@@ -130,6 +130,10 @@ export default function Road() {
       // Its own named foe waits on the castle's throne: the pack's, or one dealt by its number.
       const command: RpgCommand = { type: 'rpg/set-out', road, party, sheets: await sheetsOf(library, party), kingdom, ...(five?.foe && { foe: five.foe }) }, reply = send(command)
       if (!reply.ok) return setLine(reply.reason)
+    } else if (rpg.trips[road]!.beat === 'crowned' && rpg.trips[road]!.attack?.now === 'due') {
+      // Back at a crowned castle's town after leaving it: the power that was due comes now (docs/siege.md, "The castle defended").
+      const back: RpgCommand = { type: 'rpg/trip', road, command: { do: 'come-back' } }
+      send(back)
     }
     entry.current = null
     // Whoever's building the game can go straight to the campfire or the gate, before anything on the road opens.

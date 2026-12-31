@@ -49,8 +49,9 @@ export interface Trip {
   siege?: Siege | null
   /** How the castle's defence went: held, or lost and let go while the story went on. */
   defence?: 'held' | 'let-go' | null
-  /** A crowned castle, attacked once: the power's coming, the wall's held, or its gate was let go and won back. */
-  attack?: { now: 'coming' | 'held' | 'let-go' | 'won-back'; losses: Partial<Record<DefenceFight, number>> }
+  /** A crowned castle, attacked once: the power's due back the next time the five are there, it's coming, the wall's held, or its gate
+   * was let go and won back. */
+  attack?: { now: 'due' | 'coming' | 'held' | 'let-go' | 'won-back'; losses: Partial<Record<DefenceFight, number>> }
   /** The castle defended, as a siege at its own posts (docs/siege.md, "The castle defended, as a siege"). */
   guard?: Siege | null
   /** A crowned five's party crown, used on this road: once a road (QR19). */
@@ -108,6 +109,8 @@ export type TripCommand =
   | { do: 'guarding'; command: SiegeCommand }
   /** The defence held: the power goes home for good. */
   | { do: 'held-it' }
+  /** The five are back at a crowned castle's town after leaving it: the power that was due comes (docs/siege.md, "The castle defended"). */
+  | { do: 'come-back' }
 
 export const isRoadFight = (f: string): f is RoadFight => (ROAD_FIGHTS as readonly string[]).includes(f)
 export const isCellarFight = (f: string): f is CellarFight => (CELLAR_FIGHTS as readonly string[]).includes(f)
@@ -184,6 +187,7 @@ export function tripRefusal(trip: Trip, c: TripCommand, level = 1): TripWhy | nu
     case 'guard': return beat === 'crowned' && trip.attack?.now === 'coming' ? null : 'not-now'
     case 'guarding': return beat !== 'crowned' || trip.attack?.now !== 'coming' || !trip.guard ? 'not-now' : siegeRefusal(trip.guard, c.command) ? 'refused' : null
     case 'held-it': return beat === 'crowned' && trip.attack?.now === 'coming' && trip.guard?.over === 'held' ? null : 'not-now'
+    case 'come-back': return beat === 'crowned' && trip.attack?.now === 'due' ? null : 'not-now'
   }
 }
 
@@ -236,8 +240,9 @@ export function tripStep(trip: Trip, c: TripCommand, level = 1): Trip {
     case 'to-the-throne': return { ...trip, beat: 'throne', defence: 'held' }
     case 'let-go': return { ...trip, beat: 'throne', defence: 'let-go' }
     case 'to-the-stone': return { ...trip, beat: 'crowning' }
-    // Crowned, and the power will come back for it once: the next time the five are there.
-    case 'crown': return { ...trip, beat: 'crowned', law: c.law, ...(c.kind && { lawKind: c.kind }), attack: { now: 'coming', losses: {} } }
+    // Crowned, and the power's due back for it once: the next time the five are there, never on this visit and never while they're away.
+    case 'crown': return { ...trip, beat: 'crowned', law: c.law, ...(c.kind && { lawKind: c.kind }), attack: { now: 'due', losses: {} } }
+    case 'come-back': return { ...trip, attack: { ...trip.attack!, now: 'coming' } }
     case 'let-the-gate-go': return { ...trip, attack: { ...trip.attack!, now: 'let-go' } }
     // The castle defended, as a siege: its kingdom's outer power by its hook, no cracks (it's the five's own castle), the castle's own
     // levy, the steward and any guest on the walls, and its garrison's stores.
