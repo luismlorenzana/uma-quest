@@ -82,7 +82,8 @@ export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
   const hooked = hooksTaught(order.taught)
   if (hooked && foes.some((f) => f.power === 'tails')) masks(s, foes.filter((f) => f.power === 'tails'))
   // What the clerks had ready before you got here.
-  if (hooked) for (const f of foes) if (f.look === 'clerk' || f.look === 'notary') for (let i = 0; i < encounter.clauses; i++) locks(s, f, foes.find((x) => x.boss) ?? foes.find((x) => x !== f))
+  // Nobody writes on herself: the Covenant's Queen is a clerk too, and writes hers on her bailiff (docs/foes.md, "The Queens").
+  if (hooked) for (const f of foes) if (f.look === 'clerk' || f.look === 'notary') for (let i = 0; i < encounter.clauses; i++) locks(s, f, foes.find((x) => x.boss && x !== f) ?? foes.find((x) => x !== f))
   nextRound(s)
   return settle(s)
 }
@@ -219,17 +220,20 @@ function rams(s: Fight, f: Foe, power: number): void {
   say(s, { kind: 'rammed', by: f.id, amount, hp: gate.hp, guarded })
   if (!gate.hp) finish(s, false)
 }
-/** Whoever's kneeling in the front row, her partner steps in for, if she's standing. */
+/** Whoever's kneeling in the front row, her partner steps in for, if she's standing. Somebody taken hasn't knelt: she stays where
+ * she is until she's let go (docs/foes.md, "The Queens"). */
 function standsIn(s: Fight): void {
-  for (const her of [...s.heroines]) {
-    const partner = s.bench.find((b) => b.id === her.partner)
-    if (up(her) || !partner || !up(partner)) continue
+  const swap = (her: Heroine, partner: Heroine) => {
     const i = s.heroines.indexOf(her), j = s.bench.indexOf(partner)
     s.heroines[i] = { ...partner, ready: false }
     s.bench[j] = { ...her, ready: false }
     s.upcoming = s.upcoming.map((id) => (id === her.id ? partner.id : id))
     say(s, { kind: 'tag', id: her.id, partner: partner.id })
   }
+  const partnerOf = (her: Heroine) => s.bench.find((b) => b.id === her.partner && up(b))
+  for (const her of [...s.heroines]) { const partner = partnerOf(her); if (her.hp <= 0 && partner) swap(her, partner) }
+  // Nobody left in the front row who can act: whoever's held makes way for her partner too, and is still held from the second row.
+  if (!s.heroines.some(up)) for (const her of [...s.heroines]) { const partner = partnerOf(her); if (her.away && partner) swap(her, partner) }
 }
 /** The second row gets a little back each round. */
 function rests(s: Fight): void {

@@ -6,6 +6,8 @@ import { foeIn, heroineIn, roll, say, up } from './run'
 import type { Fight, Foe, Heroine, Intent, Song, UnitId } from './types'
 
 const standing = (s: Fight): Heroine[] => s.heroines.filter(up)
+/** Both rows, when ten fight side by side: whoever a foe has hold of is hers wherever she is. */
+export const bothRows = (s: Fight): Heroine[] => [...s.heroines, ...s.bench]
 /** A foe never takes the last one who can act. */
 export const several = (s: Fight): boolean => standing(s).length > 1
 
@@ -104,9 +106,10 @@ export function hooks(s: Fight, f: Foe, now: Intent): boolean {
     case 'trade': {
       const other = heroineIn(s, now.other)
       if (!at || !other || !up(other) || at.own || other.own) return true
+      // Who swapped them: it lasts until she's Broken.
       const [a, b] = [at.skills, other.skills]
-      Object.assign(at, { own: a, skills: b })
-      Object.assign(other, { own: b, skills: a })
+      Object.assign(at, { own: a, skills: b, swappedBy: f.id })
+      Object.assign(other, { own: b, skills: a, swappedBy: f.id })
       say(s, { kind: 'traded', ids: [at.id, other.id] })
       flirts(s, at)
       return true
@@ -168,15 +171,15 @@ export function letsGo(s: Fight, f: Foe, answered: boolean): void {
   for (const h of s.heroines) {
     if (h.dared?.by === f.id) { h.dared = null; if (answered) { say(s, { kind: 'answered', id: h.id, by: f.id }); rings(s, h, RING.full) } }
     if (h.offer === f.id) h.offer = null
-    if (h.away?.by === f.id) { h.away = null; say(s, { kind: 'freed', id: h.id, from: f.id }) }
   }
+  // Whoever she has hold of is let go wherever she is.
+  for (const h of bothRows(s)) if (h.away?.by === f.id) { h.away = null; say(s, { kind: 'freed', id: h.id, from: f.id }) }
   for (const friend of s.foes) strikes(s, friend, f.id)
   if (s.song?.by === f.id) hushes(s)
-  if (f.power === 'thorn' && !s.foes.some((x) => x !== f && up(x) && !x.broken && x.look === 'gardener')) {
-    const back = s.heroines.filter((h) => h.own)
-    for (const h of back) Object.assign(h, { skills: h.own!, own: null })
-    if (back.length) say(s, { kind: 'untraded', ids: back.map((h) => h.id) })
-  }
+  // A swap lasts until whoever made it is Broken. One from before swaps were signed was the gardener's.
+  const back = bothRows(s).filter((h) => h.own && (h.swappedBy === f.id || (!h.swappedBy && f.look === 'gardener')))
+  for (const h of back) { Object.assign(h, { skills: h.own!, own: null }); delete h.swappedBy }
+  if (back.length) say(s, { kind: 'untraded', ids: back.map((h) => h.id) })
   if (f.leader) Object.assign(s, { quarry: null, calm: 1 })
   if (f.power === 'tails' && !f.fake) { f.guise = null; for (const copy of s.foes) if (copy.fake) Object.assign(copy, { hp: 0, guise: null }) }
   Object.assign(f, { hidden: false, seen: 0, hoard: 0 })
@@ -187,11 +190,11 @@ export function slips(s: Fight, f: Foe, points: number): void {
   if (!f.hoard || points <= 0) return
   f.hoard = Math.max(0, f.hoard - points)
   if (f.hoard) return
-  for (const h of s.heroines) if (h.away?.by === f.id) { h.away = null; say(s, { kind: 'freed', id: h.id, from: f.id }) }
+  for (const h of bothRows(s)) if (h.away?.by === f.id) { h.away = null; say(s, { kind: 'freed', id: h.id, from: f.id }) }
 }
-/** A hit that counts, while she's proposing. */
+/** A hit that counts, while she's proposing: the bride, or a maid her Queen's given the question to. A maid raises nothing else. */
 export function objects(s: Fight, her: Heroine, f: Foe): void {
-  if (f.look !== 'bride' || !f.raised) return
+  if ((f.look !== 'bride' && f.look !== 'maid') || !f.raised) return
   Object.assign(f, { raised: 0, aim: null, intent: null })
   say(s, { kind: 'objected', id: f.id, by: her.id })
   s.moments.push({ kind: 'objected-at-a-wedding', by: her.id, foe: f.id })
@@ -233,10 +236,8 @@ export function collects(s: Fight): void {
 }
 /** At the start of one, before anybody makes up her mind. */
 export function turnsOver(s: Fight): void {
-  for (const h of s.heroines) {
-    if (h.dared && --h.dared.rounds <= 0) h.dared = null
-    if (h.away?.why === 'treasure') gains(s, h, 1, h.away.by)
-  }
+  for (const h of s.heroines) if (h.dared && --h.dared.rounds <= 0) h.dared = null
+  for (const h of bothRows(s)) if (h.away?.why === 'treasure') gains(s, h, 1, h.away.by)
   if (s.song && --s.song.rounds <= 0) hushes(s)
   for (const f of s.foes) f.seen++
 }

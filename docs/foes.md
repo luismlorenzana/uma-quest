@@ -103,18 +103,18 @@ Queen builds the whole fight on it.
 
 | Rule | |
 |---|---|
-| **Her question, every round** | A Lieutenant asks hers every few rounds. A Queen asks it every round it can be asked: as soon as whoever she caught is free, she catches somebody else. The four rules still hold: she shows it first, she never takes the last one who can act, and a Break ends it |
+| **Her question, every round** | A Lieutenant asks hers every few rounds. A Queen asks it every round it can be asked: as soon as whoever she caught is free, she catches somebody else. The four rules still hold: she shows it first, she never takes the last one who can act, and a Break ends it. Somebody she's taken or ringed in a ten-fight stays where she is: she hasn't knelt, so her partner doesn't step in for her, and the Break frees her wherever she is |
 | **All of her road fight, around her** | Her court is her power's whole road fight, each of them 1.3 times as tough, for ten. The Covenant's Queen has two notaries besides, writing clauses on her, and starts with two written |
 | **Two turns a round** | As every boss. Her second is a plain blow |
 | **At half her health** | A court with no hook of its own takes up hers, and asks it at the road's pace. A court that has the hook already can't, so that Queen raises something big every third round instead, as a Lieutenant does |
 
 | Queen | Her question, every round | At half her health |
 |---|---|---|
-| **The Iron Horde's** | She dares as soon as her last dare's over, and her two bruisers hit whoever she's dared | Her bruisers dare too |
-| **The Brass Covenant's** | She writes clauses on her bailiff while there's a weakness left to lock, then offers every round. Her notaries lock her own | Her bailiff writes and offers too |
+| **The Iron Horde's** | She dares as soon as her last dare's over, and her two bruisers hit whoever she's dared | Her bruisers dare too, each somebody nobody's daring yet |
+| **The Brass Covenant's** | She writes clauses on her bailiff while there's a weakness left to lock, then offers every round. Her notaries lock her own, and she never writes on herself | Her bailiff writes and offers too |
 | **The Ember Throne's** | She takes somebody as soon as she's put the last one down | Her two servants take somebody too |
-| **The Thorn Court's** | She swaps two as soon as the last swap's undone | Her flowers stop healing and swap |
-| **The Rime Court's** | She proposes as soon as the last proposal's over | Her maids propose too |
+| **The Thorn Court's** | She swaps two as soon as the last swap's undone | Her flowers stop healing and swap. A swap lasts until whoever made it is Broken |
+| **The Rime Court's** | She proposes as soon as the last proposal's over | Her maids propose too, and one hit a proposing maid is weak to stops her wedding |
 | **The Coral Dominion's** | She changes the tune every round, where a singer changes it every two | Something big, every third round |
 | **The Gilded Tails'** | She puts the faces on again the round after she's found, where a fox waits three | Something big, every third round |
 | **The Velvet Houses'** | She dances with one of her court while the other pair dances too | Something big, every third round |
@@ -226,8 +226,8 @@ Every other power's boss, measured the same way, 200 fights each for the careful
 
 | Fight | **Plays well** | With two allies |
 |---|---|---|
-| **The Queens:** Horde, Covenant, Dominion, Tails, Ember | **82%, 77%, 82%, 80% and 83%, in 10 to 13 rounds** | 88%, 78%, 83%, 77% and 90% |
-| **The Queens:** Velvet, Umbral, Rime, Fang, Thorn | **78%, 83%, 83%, 78% and 77%, in 8 to 12 rounds** | 87%, 78%, 85%, 78% and 82% |
+| **The Queens:** Horde, Covenant, Dominion, Tails, Ember | **87%, 83%, 82%, 80% and 77%, in 10 to 13 rounds** | 87%, 88%, 83%, 77% and 77% |
+| **The Queens:** Velvet, Umbral, Rime, Fang, Thorn | **78%, 83%, 78%, 78% and 77%, in 8 to 12 rounds** | 87%, 78%, 82%, 78% and 82% |
 | **The Dimmed,** a five alone | **Every line-up won, in 3 to 4 rounds; the one at their head 75%, in 9** | |
 
 | A Queen's own | Toughness | Shield | Blow |
@@ -235,7 +235,7 @@ Every other power's boss, measured the same way, 200 fights each for the careful
 | Horde | 210 | 8 | 570 |
 | Covenant | 110 | 7 | 390 |
 | Dominion | 216 | 7 | 700 |
-| Tails | 280 | 7 | 1300, and each copy's a third of it |
+| Tails | 280 | 7 | 1300. Her copies are her court's faces, and each blows a third of what one of them does (300 × 0.35) |
 | Ember | 161 | 7 | 650 |
 | Velvet | 95 | 7 | 455 |
 | Umbral | 171 | 7 | 494 |

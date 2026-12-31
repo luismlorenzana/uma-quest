@@ -1,7 +1,7 @@
 // How each foe thinks: what she means to do this round, shown before she does it.
 import type { HeroineId } from './contracts'
 import { BOSS, CELLAR, DOOR, ROAD, YARD } from './encounters'
-import { openTo, several } from './hooks'
+import { bothRows, openTo, several } from './hooks'
 import { handsOf } from './kinds'
 import { hooksTaught } from './lessons'
 import { HOOK } from './numbers'
@@ -10,10 +10,14 @@ import type { Fight, Foe, Heroine, Intent } from './types'
 
 /** Whoever's daring them all, or somebody at random. She won't aim at whoever she's Smitten with, and somebody Loud is hard to
  * miss. */
-export function pick(s: Fight, f: Foe): Heroine {
-  const tied = s.heroines.find((h) => h.id === f.thread && up(h))
+export function pick(s: Fight, f: Foe, but?: (h: Heroine) => boolean): Heroine {
+  // A Queen's court goes for whoever she's dared (docs/foes.md, "The Queens").
+  const queen = s.foes.find((x) => x !== f && x.rank === 'queen' && x.power === f.power && up(x))
+  const dared = queen && s.heroines.find((h) => up(h) && h.dared?.by === queen.id && h.id !== f.fancies && (!but || but(h)))
+  if (dared) return dared
+  const tied = s.heroines.find((h) => h.id === f.thread && up(h) && (!but || but(h)))
   if (tied && f.thread !== f.fancies && roll(s) < 0.5) return tied
-  const all = s.heroines.filter(up), may = all.filter((h) => h.id !== f.fancies), standing = may.length ? may : all
+  const every = s.heroines.filter(up), all = but && every.some(but) ? every.filter(but) : every, may = all.filter((h) => h.id !== f.fancies), standing = may.length ? may : all
   const heard = standing.flatMap((h) => (h.gift === 'loud' ? [h, h] : [h]))
   return standing.find((h) => h.dares) ?? heard[Math.floor(roll(s) * heard.length)]!
 }
@@ -23,7 +27,7 @@ const swings = (s: Fight, f: Foe, power = 1): Intent => ({ move: 'swing', target
 const due = (s: Fight, f: Foe, every: number, at = 1): boolean => f.rank === 'queen' || s.round % every === at
 /** Rounds before she hides again, or puts on another face: a Queen, the round after she's found. */
 const hidesAfter = (f: Foe): number => (f.rank === 'queen' ? 1 : HOOK.hides)
-const holds = (s: Fight, f: Foe) => s.heroines.some((h) => h.away?.by === f.id), busy = (s: Fight, f: Foe) => s.heroines.some((h) => h.dared?.by === f.id)
+const holds = (s: Fight, f: Foe) => bothRows(s).some((h) => h.away?.by === f.id), busy = (s: Fight, f: Foe) => s.heroines.some((h) => h.dared?.by === f.id)
 /** Whoever has nothing that counts on her, or anybody if they all do. */
 function harmless(s: Fight, f: Foe, not?: HeroineId): Heroine | undefined {
   const open = openTo(f), may = s.heroines.filter((h) => up(h) && h.id !== not)
@@ -46,7 +50,8 @@ const THINK: Readonly<Record<Foe['look'], (s: Fight, f: Foe) => Intent>> = {
   champion: (s, f) => (f.raised ? { move: 'hammer', power: YARD.champion.hammer } : s.round % 3 === 2 ? { move: 'raise' } : swings(s, f)),
 
   // --- the ten powers ---
-  darer: (s, f) => (due(s, f, 3) && !busy(s, f) ? { move: 'dare', target: pick(s, f).id } : swings(s, f)),
+  // Somebody nobody's daring yet, so a court that's taken up her dare never takes over hers.
+  darer: (s, f) => (due(s, f, 3) && !busy(s, f) ? { move: 'dare', target: pick(s, f, (h) => !h.dared).id } : swings(s, f)),
   bailiff: (s, f) => swings(s, f, 1.2),
   clerk: (s, f) => {
     const friend = s.foes.filter((x) => x !== f && up(x) && !x.broken).sort((a, b) => b.atk - a.atk)[0]

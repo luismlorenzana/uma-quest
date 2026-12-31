@@ -140,8 +140,9 @@ export interface Heroine extends Omit<Sheet, 'gift'>, Body {
   /** A contract in front of her, and one she's signed this round. */
   offer: FoeId | null
   signed: FoeId | null
-  /** Her own skills, while somebody else has them. */
+  /** Her own skills, while somebody else has them, and the foe who swapped them, whose Break swaps them back. */
   own: SkillId[] | null
+  swappedBy?: FoeId
 }
 /** What's waiting for her next hit, attack, heal or turn. */
 export interface Next { sure?: true; heavy?: true; arms?: true; wide?: true; crits?: number; heals?: true; purse?: true }
