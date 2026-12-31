@@ -204,8 +204,10 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const walls = (c.do === 'besiege' && !trip.siege) || (c.do === 'guard' && !trip.guard), book = walls ? wallsLedger(stocked) : null
         const lit = () => Object.fromEntries(battleOrder(trip.road.party, siegeWord(trip), 0, world.bond).bonds.map((b) => [b.heroine, { ...b.perks }]))
         const steward = !!(stocked as { stewards?: Record<string, string> } | undefined)?.stewards?.[trip.id]
+        // Hungry garrisons hold less, as a store short at the walls does (docs/upkeep.md, "The garrisons").
+        const garrisons = c.do === 'guard' && !trip.guard && (stocked as { hungry?: number } | undefined)?.hungry ? 1 : 0
         const step = c.do === 'besiege' ? { do: 'besiege' as const, perks: lit(), ...(book?.short && { short: book.short }) }
-          : c.do === 'guard' ? { do: 'guard' as const, perks: lit(), ...(book?.short && { short: book.short }), ...(steward && { steward }) }
+          : c.do === 'guard' ? { do: 'guard' as const, perks: lit(), ...((book?.short || garrisons) && { short: (book?.short ?? 0) + garrisons }), ...(steward && { steward }) }
             : c
         if (book) events.push(use(Object.fromEntries(book.rows.map((r) => [r.store, Math.min(r.have, r.need)]))))
         let stepped = tripStep(trip, step)
