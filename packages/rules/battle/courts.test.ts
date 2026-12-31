@@ -116,6 +116,7 @@ describe('the week she waits, and what the pages say about her ask', () => {
     return { ...s, state: { ...s.state, rpg: { ...(s.state['rpg'] as RpgState), trips: onTheRoad, ...more }, ...(day && { life: { ...(s.state['life'] as LifeState), day } }) } }
   }
   const lifeOf = (s: Save) => s.state['life'] as LifeState
+  const sendL = (s: Save, c: RpgCommand | object): Save => withLife.send(s, c as never, 1)
   test('the week is Life’s six-day week, from its first day', () => {
     const { weekdays } = calendarOf('quest')
     expect(weekdays).toHaveLength(6)
@@ -124,22 +125,22 @@ describe('the week she waits, and what the pages say about her ask', () => {
   test('she waits this week only: an answer for any other week is refused, and an old save meets this week’s envoy at once', () => {
     const day = 20, s = real({}, day), week = weekOf(day)
     expect(envoyOf(noCourts(), onTheRoad, week)).not.toBeNull()
-    expect(() => withLife.send(s, { type: 'rpg/court', week: week + 1, yes: false }, 1)).toThrow()
-    expect(() => withLife.send(s, { type: 'rpg/court', week: week - 1, yes: false }, 1)).toThrow()
+    expect(() => sendL(s, { type: 'rpg/court', week: week + 1, yes: false })).toThrow()
+    expect(() => sendL(s, { type: 'rpg/court', week: week - 1, yes: false })).toThrow()
     // A save from before the courts has none of their state, and this week's envoy is there.
     const old = real({ courts: undefined }, day)
-    expect((withLife.send(old, { type: 'rpg/court', week, yes: false }, 1).state['rpg'] as RpgState).courts!.answered).toEqual([week])
+    expect((sendL(old, { type: 'rpg/court', week, yes: false }).state['rpg'] as RpgState).courts!.answered).toEqual([week])
   })
   test('nothing at the table costs a visit, an evening or any time', () => {
     const crownedOne: Trip = { ...startTrip('party/1', five, 1, [], 'aldenmark'), beat: 'crowned' }
     let s = real({ trips: { 'party/1': crownedOne } }, 20)
     const was = lifeOf(s), same = () => expect([lifeOf(s).day, lifeOf(s).part, lifeOf(s).visitsLeft, lifeOf(s).evening]).toEqual([was.day, was.part, was.visitsLeft, was.evening])
-    s = withLife.send(s, { type: 'rpg/court', week: weekOf(20), yes: false }, 1); same()
-    s = withLife.send(s, { type: 'stores/steward', castle: 'party/1', her: five[0]! } as never, 1); same()
-    s = withLife.send(s, { type: 'stores/caravan', kingdom: 'aldenmark', with: five[0]! } as never, 1); same()
+    s = sendL(s, { type: 'rpg/court', week: weekOf(20), yes: false }); same()
+    s = sendL(s, { type: 'stores/steward', castle: 'party/1', her: five[0]! }); same()
+    s = sendL(s, { type: 'stores/caravan', kingdom: 'aldenmark', with: five[0]! }); same()
     const stores = s.state['stores'] as { open: Record<string, Record<string, number>> }
     s = { ...s, state: { ...s.state, stores: { ...stores, open: { ...stores.open, fields: { rations: 4 } } } } }
-    s = withLife.send(s, { type: 'stores/gather' } as never, 1); same()
+    s = sendL(s, { type: 'stores/gather' }); same()
   })
   test('a promise answered yes is held by the court, and while it holds one it offers help, never another promise', () => {
     const ask = weekWhen((x) => x.ask.kind === 'promise')

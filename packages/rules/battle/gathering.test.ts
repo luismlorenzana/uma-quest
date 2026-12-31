@@ -96,8 +96,8 @@ describe('what the rules refuse, as the pages do', () => {
   })
   test('only Gather and the kingdom’s own deeds move things: Life’s open, add, send and spend are refused', () => {
     const s = start(two)
-    for (const c of [{ type: 'stores/open', source: 'mine-aldenmark' }, { type: 'stores/add', amounts: { materials: 8 } }, { type: 'stores/send', run: 'caravan-aldenmark', who: [five[0]!] }, { type: 'stores/spend', amounts: { rations: 1 } }] as const)
-      expect(() => act(s, c, two)).toThrow(/Crown’s table/)
+    const generic: Parameters<typeof kingdom.apply>[1][] = [{ type: 'stores/open', source: 'mine-aldenmark' }, { type: 'stores/add', amounts: { materials: 8 } }, { type: 'stores/send', run: 'caravan-aldenmark', who: [five[0]!] }, { type: 'stores/spend', amounts: { rations: 1 } }]
+    for (const c of generic) expect(() => act(s, c, two)).toThrow(/Crown’s table/)
   })
   test('a steward is one of that crowned castle’s own five', () => {
     const others = ['other-1', 'other-2', 'other-3', 'other-4', 'other-5']
