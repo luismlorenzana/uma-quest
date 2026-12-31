@@ -209,7 +209,8 @@ for a quarter less, and a shop with the charms for half.
 > defence is the bigger mode now, where it was a fight on the wall with the gate's own HP.
 
 Once a castle's crowned, its kingdom's outer power comes back for it once: the next time the five are there, never while they're away
-(the definition's "Defended", QR18). They hold it as a siege at the castle's own posts.
+(the definition's "Defended", QR18). The crowning leaves it due, so nothing comes on the crowning visit; it comes the first time the five
+arrive at that town again, back from Home or setting out once more. A save from before this with the attack already coming keeps it. They hold it as a siege at the castle's own posts.
 
 | | The rule |
 |---|---|

@@ -60,8 +60,23 @@ describe('the wall', () => {
 describe('once crowned, attacked once', () => {
   const go = (t: Trip, ...cs: TripCommand[]) => cs.reduce((x, c) => { const next = tripStep(x, c); if (next === x) throw new Error(`Refused ${JSON.stringify(c)}: ${tripRefusal(x, c)}`); return next }, t)
   const crowned = (): Trip => ({ ...startTrip('party/1', five, 4, [], 'sylvane'), beat: 'crowning' as const, castle: { won: ['bridge', 'lieutenant'], losses: {} } })
-  test('the power’s coming once the castle’s crowned, and the wall can be held', () => {
+  test('crowned, the power’s due: nothing comes on the crowning visit, and it comes the next time the five are there', () => {
     const t = go(crowned(), { do: 'crown', law: 'law/1' })
+    expect(t.attack).toEqual({ now: 'due', losses: {} })
+    for (const f of ['defend', 'winback'] as const) expect(tripOrder(t, f, 'face')).toBeNull()
+    for (const c of [{ do: 'guard' }, { do: 'let-the-gate-go' }, { do: 'lost', fight: 'defend' }] as const) expect(tripRefusal(t, c)).toBe('not-now')
+    const back = go(t, { do: 'come-back' })
+    expect(back.attack).toEqual({ now: 'coming', losses: {} })
+    // Coming back again changes nothing, and once it's held or won back it never comes again.
+    expect(tripRefusal(back, { do: 'come-back' })).toBe('not-now')
+    const held = go(back, { do: 'won', fight: 'defend' })
+    expect(tripRefusal(held, { do: 'come-back' })).toBe('not-now')
+    expect(tripOrder(held, 'defend', 'face')).toBeNull()
+    // An older save with an attack already coming keeps it.
+    expect(tripOrder({ ...t, attack: { now: 'coming', losses: {} } }, 'defend', 'face')!.encounter).toBe('defend.sylvane')
+  })
+  test('the power’s coming once the five are back at the castle they crowned, and the wall can be held', () => {
+    const t = go(crowned(), { do: 'crown', law: 'law/1' }, { do: 'come-back' })
     expect(t.attack).toEqual({ now: 'coming', losses: {} })
     expect(tripOrder(t, 'defend', 'face')!.encounter).toBe('defend.sylvane')
     expect(tripOrder(t, 'winback', 'face')).toBeNull()
@@ -71,7 +86,7 @@ describe('once crowned, attacked once', () => {
     expect(tripOrder(held, 'defend', 'face')).toBeNull()
   })
   test('a lost wall can be tried again, or its gate let go and won back in a short fight; the story goes on either way', () => {
-    const t = go(crowned(), { do: 'crown', law: 'law/1' })
+    const t = go(crowned(), { do: 'crown', law: 'law/1' }, { do: 'come-back' })
     expect(tripRefusal(t, { do: 'let-the-gate-go' })).toBe('not-now')
     const lost = go(t, { do: 'lost', fight: 'defend' })
     expect(tripOrder(lost, 'defend', 'face')!.seed).not.toBe(tripOrder(t, 'defend', 'face')!.seed)
