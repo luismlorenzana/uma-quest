@@ -339,12 +339,12 @@ function foeActs(s: Fight, f: Foe): void {
       return
     case 'eel': {
       f.raised = 0
-      // Whatever the floor has, the boss uses it on whoever's in it: the eel on anybody wet, and the same in every dungeon. In the dark
-      // the dark is her trick already.
-      const { trick } = encounterOf(s.order), inIt = (u: Heroine | Foe) => (trick === 'water' ? u.soaked : trick === 'rum' ? !!u.is.tipsy : trick === 'heat' ? !!u.is.unbuckled : trick === 'spores' ? !!u.is.dozing : false)
+      // Whatever the floor has, the boss uses it on whoever's in it: the eel on anybody wet, and the same in every dungeon. In the dark,
+      // being in it is being hidden (docs/road.md, "The dungeon").
+      const { trick } = encounterOf(s.order), inIt = (u: Heroine | Foe) => (trick === 'water' ? u.soaked : trick === 'rum' ? !!u.is.tipsy : trick === 'heat' ? !!u.is.unbuckled : trick === 'spores' ? !!u.is.dozing : 'hidden' in u && u.hidden)
       for (const her of s.heroines) if (up(her) && !s.over) { const wet = inIt(her); hurt(s, f, her, { power: now.power * (wet ? 1 : HIT.dry), art: true, everyone: true }); her.soaked = false }
       // It isn't on anybody's side.
-      for (const mate of s.foes) if (mate !== f && up(mate) && trick !== 'dark' && inIt(mate) && !mate.broken) { mate.soaked = false; mate.shield--; say(s, { kind: 'zapped', id: mate.id, shield: mate.shield }); if (!mate.shield) breaks(s, mate, f.id) }
+      for (const mate of s.foes) if (mate !== f && up(mate) && inIt(mate) && !mate.broken) { mate.soaked = false; mate.shield--; say(s, { kind: 'zapped', id: mate.id, shield: mate.shield }); if (!mate.shield) breaks(s, mate, f.id) }
       return
     }
     case 'ram': return rams(s, f, now.power)

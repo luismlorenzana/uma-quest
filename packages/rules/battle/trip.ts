@@ -128,13 +128,13 @@ export const partsOf = (trip: Pick<Trip, 'below' | 'road'>): Breach[] => cracksO
 export const goldOf = (trip: Pick<Trip, 'road' | 'below'>): number => trip.below?.town.gold ?? trip.road.gold
 
 export type TripWhy = 'not-now' | 'in-the-way' | 'no-key' | 'refused'
-export function tripRefusal(trip: Trip, c: TripCommand): TripWhy | null {
+export function tripRefusal(trip: Trip, c: TripCommand, level = 1): TripWhy | null {
   const { beat, below } = trip
   switch (c.do) {
     case 'road': return beat !== 'road' ? 'not-now' : roadRefusal(trip.road, c.command) ? 'refused' : null
     // A crowned town's home shop still takes the town's gold and sells food for the road, and its inn still has the sashes.
     case 'town': return !below || (beat !== 'town' && !(beat === 'crowned' && (c.command.do === 'spend' || c.command.do === 'buy' || c.command.do === 'sash'))) ? 'not-now' : townRefusal(below.town, c.command) ? 'refused' : null
-    case 'cellar': return beat !== 'dungeon' || !below ? 'not-now' : cellarRefusal(below, c.command) ? 'refused' : null
+    case 'cellar': return beat !== 'dungeon' || !below ? 'not-now' : cellarRefusal(below, c.command, level) ? 'refused' : null
     case 'arrive': return beat !== 'road' ? 'not-now' : roadClear(trip.road) ? null : 'in-the-way'
     case 'down': return beat !== 'town' ? 'not-now' : below!.town.key ? null : 'no-key'
     case 'up': return beat !== 'dungeon' ? 'not-now' : null
@@ -160,17 +160,18 @@ export function tripRefusal(trip: Trip, c: TripCommand): TripWhy | null {
   }
 }
 
-export function tripStep(trip: Trip, c: TripCommand): Trip {
-  if (tripRefusal(trip, c)) return trip
+/** `level` is the Crown's, which everybody's well at below (docs/road.md, "The dungeon"). */
+export function tripStep(trip: Trip, c: TripCommand, level = 1): Trip {
+  if (tripRefusal(trip, c, level)) return trip
   const { road, below } = trip
   switch (c.do) {
     case 'road': return { ...trip, road: roadStep(road, c.command) }
     case 'town': return { ...trip, below: { ...below!, town: townStep(below!.town, c.command) } }
-    case 'cellar': return { ...trip, below: cellarStep(below!, c.command) }
+    case 'cellar': return { ...trip, below: cellarStep(below!, c.command, level) }
     // The town remembers the pie, and the gold comes along. Coming back later finds it as you left it.
-    case 'arrive': return { ...trip, beat: 'town', below: below ?? startCellarless(trip) }
-    case 'down': return { ...trip, beat: 'dungeon', below: downAgain(below!, below!.town) }
-    case 'up': return { ...trip, beat: 'town', below: downAgain(below!, below!.town) }
+    case 'arrive': return { ...trip, beat: 'town', below: below ?? startCellarless(trip, level) }
+    case 'down': return { ...trip, beat: 'dungeon', below: downAgain(below!, below!.town, level) }
+    case 'up': return { ...trip, beat: 'town', below: downAgain(below!, below!.town, level) }
     case 'out': return { ...trip, beat: 'gate' }
     case 'step-up': return { ...trip, bout: c.her }
     case 'won': case 'lost': {
@@ -184,7 +185,7 @@ export function tripStep(trip: Trip, c: TripCommand): Trip {
         const castle = trip.castle ?? { won: [], losses: {} }, f = c.fight
         return { ...trip, castle: c.do === 'won' ? { ...castle, won: [...castle.won, f] } : { ...castle, losses: { ...castle.losses, [f]: (castle.losses[f] ?? 0) + 1 } } }
       }
-      return { ...trip, below: cellarStep(below!, c.do === 'won' ? { do: 'won', fight: c.fight, vitals: c.vitals ?? {} } : { do: 'lost', fight: c.fight }) }
+      return { ...trip, below: cellarStep(below!, c.do === 'won' ? { do: 'won', fight: c.fight, vitals: c.vitals ?? {} } : { do: 'lost', fight: c.fight }, level) }
     }
     // The castle's power is the five's Lieutenant's, and comes at the walls by its own hook (docs/siege.md, "The power at the walls").
     case 'besiege': return {
@@ -218,9 +219,9 @@ export const siegeWord = (trip: Pick<Trip, 'id'>): string => `siege/${trip.id}`
 /** The castle defended's name in the save: one for each castle, so it's paid once. */
 export const defendWord = (trip: Pick<Trip, 'id'>): string => `defend/${trip.id}`
 /** The town before anybody's been down the hatch: the dungeon's there, untouched. */
-function startCellarless(trip: Trip): Below {
+function startCellarless(trip: Trip, level = 1): Below {
   const { road } = trip
-  return startCellar(startTown({ seed: road.seed, kingdom: kingdomOfTrip(trip), leader: road.party[0]!, party: road.party, gold: Math.max(0, road.gold - (trip.owes ?? 0)), pie: road.pie, sheets: road.sheets, ...(trip.laws?.length && { laws: trip.laws }), ...(road.wave && { wave: road.wave }) }))
+  return startCellar(startTown({ seed: road.seed, kingdom: kingdomOfTrip(trip), leader: road.party[0]!, party: road.party, gold: Math.max(0, road.gold - (trip.owes ?? 0)), pie: road.pie, sheets: road.sheets, ...(trip.laws?.length && { laws: trip.laws }), ...(road.wave && { wave: road.wave }) }), level)
 }
 
 /** Where each of the castle's bosses is fought. */

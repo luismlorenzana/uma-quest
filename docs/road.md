@@ -44,8 +44,8 @@ shape (three screens, a town of eight, a dungeon of three floors and a castle), 
   them to different parts of the castle.
 - **Each dungeon teaches its trick on the first floor, twists it on the second and has its boss use it on the third.** The first
   floor's switch puts the trick on their end of the room (in the dark, it lights the lamps); on the second, everybody's in it unless
-  you clear it; and the boss's big move hits whoever's in it hardest. Below the first floor the dark hides them again every other
-  round.
+  you clear it; and the boss's big move hits whoever's in it hardest. In the dark, being in it is being hidden, so her big move
+  takes a point of shield off each of her own who's hidden. Below the first floor the dark hides them again every other round.
 - **The names of places and people are the pack's.** The game's own words stand in for the first town's people and lines, and plain
   ones for the other four, until the story writes them.
 - **Every fight is fought where it is** (QR28): the road out of town, the town, the dungeon (its floor showing its trick) or the
@@ -168,7 +168,7 @@ anybody standing in it ([QR38](rpg/definition.md#the-calls)).
 
 | | The rule |
 |---|---|
-| **How everybody is** | HP and SP carry from fight to fight. Whoever knelt in a won fight gets up at a fifth of her health ([QR40](rpg/definition.md#the-calls)) |
+| **How everybody is** | HP and SP carry from fight to fight. Whoever knelt in a won fight gets up at a fifth of her health ([QR40](rpg/definition.md#the-calls)). Everybody's well, wherever this page says so, is full health and SP at the Crown's level |
 | **Patch up** | One button: the Healer's SP first (or whoever wears her sash), then the stout, the pie and the packed lunch, only when somebody's badly hurt |
 | **Losing** | The same fight again, at once, with everybody well. Or **Come back to it later** |
 | **Free rest** | The kettle on the third floor. The ladder up to the inn is a night's sleep too: everybody's well, and whoever's settled stays settled |

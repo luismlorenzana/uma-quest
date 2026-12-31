@@ -5,7 +5,7 @@ import { createRules, type Save } from '@luismlorenzana/uma-engine'
 import type { StoresState } from '@luismlorenzana/uma-life'
 import { describe, expect, test } from 'vitest'
 import {
-  bring, daysLeft, isWorn, kingdom, prepare, rpg, STAND_INS, startTrip, UPKEEP, use, wallsLedger,
+  bring, daysLeft, isWorn, kingdom, prepare, rpg, STAND_INS, startCellar, startTown, startTrip, UPKEEP, use, wallsLedger,
   type RpgCommand, type RpgState, type Trip,
 } from './index'
 
@@ -51,6 +51,17 @@ describe('on the road', () => {
     const her = prepare(order).heroines[0]!
     expect(her.hp).toBe(her.maxHp - Math.round(UPKEEP.hungry * her.maxHp))
     expect(trip(fight).resting).toBe(false)
+  })
+  test('the kettle is one rest a visit to its floor: a second sit before a fight eats nothing more', () => {
+    const b = startCellar(startTown({ seed: 1, leader: five[0]!, party: five, gold: 40, pie: 'there' }))
+    const kettle: RpgCommand = { type: 'rpg/trip', road: 'party/1', command: { do: 'cellar', command: { do: 'sit-down' } } }
+    let s = send(begin({ trips: onRoad({ beat: 'dungeon', below: { ...b, cellar: { ...b.cellar, floor: 3, won: ['shift', 'nap', 'wade'] } } }) }), kettle)
+    expect(storesOf(s).have.rations).toBe(UPKEEP.start.rations - UPKEEP.rest)
+    s = send(s, kettle)
+    expect(storesOf(s).have.rations).toBe(UPKEEP.start.rations - UPKEEP.rest)
+    // Up the ladder and down again is a new visit, and a night at the inn is a rest of its own.
+    s = send(s, { type: 'rpg/trip', road: 'party/1', command: { do: 'up' } })
+    expect(storesOf(s).have.rations).toBe(UPKEEP.start.rations - 2 * UPKEEP.rest)
   })
   test('supper for two at a rest: a day’s rations more, a little more Focus in the next fight, and something to talk about', () => {
     let s = send(begin({ trips: onRoad() }), { type: 'rpg/trip', road: 'party/1', command: { do: 'road', command: { do: 'sit-down' } } })
