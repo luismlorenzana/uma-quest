@@ -3,9 +3,9 @@
 // read it from the trips (`realmOf`); this only shows it. The hall's table opens it, and the menu's map shows the same list.
 import { useEffect, useMemo, useState } from 'react'
 import { useGame } from '@luismlorenzana/uma-engine/react'
-import { calendarOf, dateOf, plainName, ready, type LifeState } from '@luismlorenzana/uma-life'
+import { plainName, ready, type LifeState } from '@luismlorenzana/uma-life'
 import {
-  districtId, envoyOf, GATHER, kingdomOf, kingdomOfTrip, QUEST_STORES, realmOf, REALM_ORDER, type KingdomCommand, type KingdomState, type Ask, type Kingdom, type PromiseKind, type Realm, type RealmFive, type RealmSeat, type RpgCommand, type RpgState,
+  districtId, envoyOf, GATHER, weekOf, kingdomOf, kingdomOfTrip, QUEST_STORES, realmOf, REALM_ORDER, type KingdomCommand, type KingdomState, type Ask, type Kingdom, type PromiseKind, type Realm, type RealmFive, type RealmSeat, type RpgCommand, type RpgState,
 } from '@quest/rules/battle'
 import { partiesOf } from '../chapters/routes'
 import { LAW_WORDS, lawText, readLaws, type Law } from '../road/laws'
@@ -121,7 +121,7 @@ export function Envoy() {
   const { state, place, send } = useGame(), rpg = state<RpgState>('rpg'), life = state<LifeState>('life')
   const [said, say] = useState(''), told = useEnvoyLines()
   if (!life) return null
-  const week = Math.floor((life.day - dateOf('quest', life.day).weekday) / calendarOf('quest').weekdays.length)
+  const week = weekOf(life.day)
   const envoy = envoyOf(rpg?.courts, rpg?.trips, week), courts = rpg?.courts
   const name = (k: Kingdom) => { const id = `court-${REALM_ORDER.indexOf(k) + 1}`; return place(id)?.name ?? plainName(id) }
   const answer = (yes: boolean) => { const c: RpgCommand = { type: 'rpg/court', week, yes }, reply = send(c); say(reply.ok ? '' : reply.reason) }
@@ -163,11 +163,13 @@ export function KingdomStores() {
     </div>
     {!castles.length ? <p>{w.noCastles}</p> : <ul>{castles.map((t) => {
       const steward = kept.stewards?.[t.id], away = steward && kept.away.find((a) => a.who.includes(steward))
+      // One caravan a kingdom at a time (docs/upkeep.md, "Gathering").
+      const out = kept.away.some((a) => a.run === `caravan-${kingdomOfTrip(t)}`)
       return <li key={t.id}>
         <b>{REALM_WORDS.five(Number(/(\d+)$/.exec(t.id)?.[1]))}</b>{' '}
         {steward ? <>{w.stewardOf(name(steward))}{' '}
           {away ? <i>{w.away(GATHER.caravan.days - away.days)}</i>
-            : <button type="button" onClick={() => order({ type: 'stores/caravan', kingdom: kingdomOfTrip(t), with: steward })}>{w.caravan(name(steward))}</button>}
+            : !out && <button type="button" onClick={() => order({ type: 'stores/caravan', kingdom: kingdomOfTrip(t), with: steward })}>{w.caravan(name(steward))}</button>}
           {!away && <button type="button" onClick={() => order({ type: 'stores/steward', castle: t.id, her: null })}>{w.home}</button>}
         </> : <>{w.steward}: {t.road.party.filter((id) => !Object.values(kept.stewards ?? {}).includes(id) && !(kept.resting?.[id] ?? 0)).map((id) =>
           <button key={id} type="button" onClick={() => order({ type: 'stores/steward', castle: t.id, her: id })}>{name(id)}</button>)}</>}

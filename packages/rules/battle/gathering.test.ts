@@ -72,6 +72,52 @@ describe('caravans', () => {
   })
 })
 
+describe('what the rules refuse, as the pages do', () => {
+  const two = worldOf({ 'party/1': crowned(1, 'aldenmark'), 'party/2': crowned(2, 'aldenmark'), 'party/11': crowned(11, 'aldenmark') })
+  test('a mine keeps what it’s dug: when its steward comes home it only stops growing', () => {
+    const posted = days(act(start(two), { type: 'stores/steward', castle: 'party/1', her: five[0]! }, two), 2, 6, two)
+    expect(posted.open['mine-aldenmark']).toEqual({ materials: 3 })
+    const home = act(posted, { type: 'stores/steward', castle: 'party/1', her: null }, two)
+    expect(mineDepth(3, 0)).toBe(GATHER.mine.stops[0])
+    expect(days(home, 8, 5, two).open['mine-aldenmark']).toEqual({ materials: 3 })
+  })
+  test('one caravan a kingdom at a time, and a steward who’s away can’t be brought home or replaced', () => {
+    let s = act(act(start(two), { type: 'stores/steward', castle: 'party/1', her: five[0]! }, two), { type: 'stores/steward', castle: 'party/2', her: five[1]! }, two)
+    s = act(s, { type: 'stores/caravan', kingdom: 'aldenmark', with: five[0]! }, two)
+    expect(() => act(s, { type: 'stores/caravan', kingdom: 'aldenmark', with: five[1]! }, two)).toThrow(/still out/)
+    expect(() => act(s, { type: 'stores/steward', castle: 'party/1', her: null }, two)).toThrow(/away/)
+    expect(() => act(s, { type: 'stores/steward', castle: 'party/1', her: five[2]! }, two)).toThrow(/away/)
+    // Her friend at the other castle isn't away, and can come home.
+    expect(act(s, { type: 'stores/steward', castle: 'party/2', her: null }, two).stewards).toEqual({ 'party/1': five[0] })
+    // Back and gathered, she can come home, and the kingdom can send again.
+    s = act(days(s, 2, GATHER.caravan.days, two), { type: 'stores/gather' }, two)
+    expect(act(s, { type: 'stores/caravan', kingdom: 'aldenmark', with: five[0]! }, two).away).toHaveLength(1)
+    expect(act(s, { type: 'stores/steward', castle: 'party/1', her: null }, two).stewards).toEqual({ 'party/2': five[1] })
+  })
+  test('only Gather and the kingdom’s own deeds move things: Life’s open, add, send and spend are refused', () => {
+    const s = start(two)
+    const generic: Parameters<typeof kingdom.apply>[1][] = [{ type: 'stores/open', source: 'mine-aldenmark' }, { type: 'stores/add', amounts: { materials: 8 } }, { type: 'stores/send', run: 'caravan-aldenmark', who: [five[0]!] }, { type: 'stores/spend', amounts: { rations: 1 } }]
+    for (const c of generic) expect(() => act(s, c, two)).toThrow(/Crown’s table/)
+  })
+  test('a steward is one of that crowned castle’s own five', () => {
+    const others = ['other-1', 'other-2', 'other-3', 'other-4', 'other-5']
+    const w = worldOf({ 'party/1': { ...startTrip('party/1', others, 1, [], 'aldenmark'), beat: 'crowned' } })
+    expect(() => act(start(w), { type: 'stores/steward', castle: 'party/1', her: five[0]! }, w)).toThrow(/own five/)
+    expect(act(start(w), { type: 'stores/steward', castle: 'party/1', her: others[0]! }, w).stewards).toEqual({ 'party/1': others[0] })
+  })
+  test('a caravan is back after six days, not five, with its own two rations and two materials, measured with the fields and mine empty', () => {
+    const w = worldOf({ 'party/1': crowned(1, 'aldenmark') })
+    let s = act(act(start(w), { type: 'stores/steward', castle: 'party/1', her: five[0]! }, w), { type: 'stores/caravan', kingdom: 'aldenmark', with: five[0]! }, w)
+    const empty = (x: KingdomState): KingdomState => ({ ...x, open: Object.fromEntries(Object.keys(x.open).map((id) => [id, {}])) })
+    s = days(s, 2, GATHER.caravan.days - 1, w)
+    expect(() => act(empty(s), { type: 'stores/gather' }, w)).toThrow()
+    s = empty(day(s, 1 + GATHER.caravan.days, w))
+    const before = s.have, after = act(s, { type: 'stores/gather' }, w)
+    expect([after.have.rations! - before.rations!, after.have.materials! - before.materials!]).toEqual([GATHER.caravan.rations, GATHER.caravan.materials])
+    expect([GATHER.caravan.days, GATHER.caravan.rations, GATHER.caravan.materials]).toEqual([6, 2, 2])
+  })
+})
+
 describe('a year', () => {
   const year = simulateYear
   test('with a road a week the fields and the castles keep the five fed and the walls stocked, and the stores never sit full', () => {

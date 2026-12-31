@@ -70,7 +70,7 @@ player who never buys goes hungry and short, and plays on: the walls hold less, 
 | **Stewards** | Post one of a crowned five as her castle's steward, one a castle, and one castle each. She counts for her kingdom's mine, a caravan can go with her, and when the five come back to her castle's town she has a word for you (the pack's `road/castle/steward/<n>`, or the game's own). Bring her home whenever she isn't away |
 | **Caravans** | Sent from the table to a kingdom with a crowned castle, with one of its stewards, one a kingdom at a time. Back after **6** days with **2** rations and **2** materials. Never fails |
 | **A steward's rest** (built with [#198](https://github.com/luismlorenzana/uma-quest/issues/198)) | Home from her **3**rd caravan, a steward wants a rest: she comes home for **6** days (the table says so), and another of her five can take her place meanwhile. Rested, she can be posted again. Her mine keeps what it's dug; only its stops wait for a steward |
-| **Gather** | One action at the Crown's table: the fields, every mine and every caravan that's back |
+| **Gather** | One action at the Crown's table: the fields, every mine and every caravan that's back. Nothing else brings anything in: the kingdom's rules refuse Life's own open, add, send and spend |
 | **The forge** | At a smith, a grade can be raised with materials instead of gold: **2**, and one more for each grade the kind already has |
 
 **How much it brings,** by the simulation in `packages/rules/battle/gathering.test.ts`: a year of 120 days, a castle crowned a week,

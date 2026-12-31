@@ -14,7 +14,7 @@ import { SKILLS, type SkillId } from './skills'
 import { ARMOURY, CHARMS, charmRefusal, gradeOf, gradePrice, GRADES, HOME, teacherPrice, type Armoury, type Forge } from './smith'
 import { smithPrice, type Town } from './town'
 import { LAW } from './laws'
-import { answered, CHARM_FOR, envoyOf, kept, type Courts } from './courts'
+import { answered, CHARM_FOR, envoyOf, kept, weekOf, type Courts } from './courts'
 import { bring, GATHER, haveOf, isWorn, UPKEEP, use, wallsLedger, type KingdomEvent } from './kingdom'
 import type { StoresState } from '@luismlorenzana/uma-life'
 import { lawsInForce } from './realm'
@@ -387,6 +387,9 @@ export const rpg: Module<RpgState, RpgCommand> = {
       }
       case 'rpg/quick': return { state: { ...state, quick: command.on } }
       case 'rpg/court': {
+        // She waits this week, Life's, and no other.
+        const today = world.read<{ day?: number }>('life')?.day
+        if (today !== undefined && command.week !== weekOf(today)) refuse('Nobody’s waiting at the table.', 'no-envoy')
         const envoy = envoyOf(state.courts, state.trips, command.week) ?? refuse('Nobody’s waiting at the table.', 'no-envoy')
         const { ask } = envoy!
         // A claim on the kingdom's materials is granted only from what's there; refusing it costs nothing, as ever.
