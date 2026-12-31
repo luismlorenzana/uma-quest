@@ -8,10 +8,13 @@ import { CAPITAL_AREAS, placesOpen, type RpgState } from '@quest/rules/battle'
 
 placeLife('quest', {}, { areas: CAPITAL_AREAS })
 
-/** Tells Life whatever the roads have opened and it hasn't. */
+/** What to tell Life: each place the roads have opened that it hasn't. */
+export const opensFor = (trips: RpgState['trips'], opened: readonly string[] | undefined): LifeCommand[] =>
+  placesOpen(trips).filter((place) => !opened?.includes(place) && mayOpen('quest', place)).map((place) => ({ type: 'life/open', place }))
+/** Tells Life whatever the roads have opened and it hasn't: the walk, the map and the week each do. */
 export function useOpenedByRoads(): void {
   const { state, send } = useGame(), trips = state<RpgState>('rpg')?.trips, opened = state<LifeState>('life')?.opened
-  useEffect(() => { for (const place of placesOpen(trips)) if (!opened?.includes(place) && mayOpen('quest', place)) { const opens: LifeCommand = { type: 'life/open', place }; send(opens) } }, [trips, opened, send])
+  useEffect(() => { for (const opens of opensFor(trips, opened)) send(opens) }, [trips, opened, send])
 }
 /** The areas you can go to today: the shared ones, and whichever of Quest's own are open. */
 export const openAreas = (opened: readonly string[] | undefined) => MAPS.quest.areas.filter((a) => isOpen('quest', a.id, opened ? [...opened] : []))
