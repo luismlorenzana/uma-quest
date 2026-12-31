@@ -54,6 +54,8 @@ export interface RpgState {
   free?: Trip | null
   /** Free walks set out so far, which keys each one's fights. */
   walks?: number
+  /** Two who forged together at their castle's home, and haven't fought together since: the next fight they're both in tells it. */
+  forged?: readonly [HeroineId, HeroineId] | null
   /** How far the player's been taught (QR33), the furthest lesson of any fight they've finished. Earlier saves have none. */
   lesson?: Lesson
   /** How the fights are told (QR27), picked at a campfire. Left out, as it happened. */
@@ -116,7 +118,8 @@ export type RpgCommand =
   /** What she wears from her Habits. */
   | { type: 'rpg/wear'; her: HeroineId; way: Way; habits: readonly HabitId[] }
   /** At a road's smith, in town: the next grade of one kind of hit, or of armour, for the town's gold. Everybody's. */
-  | { type: 'rpg/forge'; road: string; kind: Forge; /** Paid in the kingdom's materials, not the road's gold (docs/upkeep.md, "Gathering"). */ with?: 'gold' | 'materials' }
+  | { type: 'rpg/forge'; road: string; kind: Forge; /** Paid in the kingdom's materials, not the road's gold (docs/upkeep.md, "Gathering"). */ with?: 'gold' | 'materials'
+    /** At a crowned castle's home, two of its own five working it together with materials (docs/upkeep.md, "Forging together"). */ together?: readonly [HeroineId, HeroineId] }
   /** At a road's smith, in town: a charm, for the town's gold. The five keep it. */
   | { type: 'rpg/buy-charm'; road: string; charm: Charm }
   /** What she wears of the five's charms: two at most. */
@@ -159,6 +162,8 @@ function called(state: RpgState, word: string, encounter: string, allies: readon
   const come = alliesOf({ encounter, allies: allies.filter((slot) => word.startsWith('look:') || (state.freed?.includes(slot) && foeSheetOf(slot).fate === 'ally')) })
   return come.length ? { allies: come } : {}
 }
+/** The two who forged together, if both are in this fight, for its order: the moment's told in it. */
+const forgedIn = (state: RpgState, party: readonly HeroineId[]): { forged?: readonly HeroineId[] } => (state.forged && state.forged.every((id) => party.includes(id)) ? { forged: [...state.forged] } : {})
 /** The crowned road whose party crown these can still use (QR19: once a road), if there is one. */
 function crownFor(state: RpgState, party: readonly HeroineId[]): Trip | undefined {
   return Object.values(state.trips ?? {}).find((t) => t.beat === 'crowned' && !t.crownUsed && party.length > 1 && party.every((id) => t.road.party.includes(id)))
@@ -199,7 +204,7 @@ export const rpg: Module<RpgState, RpgCommand> = {
         if (fight?.word === word) return { state }
         if (!known(encounter) || !party.length || new Set(party).size !== party.length) refuse(NOTHING, 'no-fight')
         const mine = sheets.filter((s) => everybody.includes(s.id))
-        const order: QuestOrder = { ...battleOrder(party, encounter, Math.floor(world.random('fight')() * 0x7fffffff), world.bond), level: state.level, ...(mine.length && { sheets: mine }), ...(partners && { partners }), ...called(state, word, encounter, allies), ...told(state, word, encounter, everybody), ...(!word.startsWith('look:') && crownFor(state, party) && { partyCrown: true }) }
+        const order: QuestOrder = { ...battleOrder(party, encounter, Math.floor(world.random('fight')() * 0x7fffffff), world.bond), level: state.level, ...(mine.length && { sheets: mine }), ...(partners && { partners }), ...called(state, word, encounter, allies), ...told(state, word, encounter, everybody), ...(!word.startsWith('look:') && crownFor(state, party) && { partyCrown: true }), ...forgedIn(state, everybody) }
         return { state: { ...state, fight: { word, order, moves: [], losses: 0, spent: null, moments: [] } } }
       }
       case 'rpg/set-out': {
@@ -286,7 +291,7 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const { bonds } = battleOrder(order.party, order.encounter, order.seed, world.bond)
         // The road's upkeep comes into the fight: hungry, the two who had supper, and worn gear (docs/upkeep.md).
         const upkeep = { ...(trip.hungry && { hungry: trip.hungry * UPKEEP.hungry }), ...(trip.supper && { supper: [...trip.supper] }) }
-        return { state: { ...withTrip(state, { ...trip, resting: false }), fight: { word, order: { ...order, bonds, level: state.level, ...told(state, word, order.encounter, order.party), ...upkeep, ...(crownFor(state, order.party) && { partyCrown: true }) }, moves: [], losses: 0, spent: null, moments: [] } } }
+        return { state: { ...withTrip(state, { ...trip, resting: false }), fight: { word, order: { ...order, bonds, level: state.level, ...told(state, word, order.encounter, order.party), ...upkeep, ...(crownFor(state, order.party) && { partyCrown: true }), ...forgedIn(state, order.party) }, moves: [], losses: 0, spent: null, moments: [] } } }
       }
       case 'rpg/move': {
         const now = fight ? fightOf(fight) : refuse(NOTHING, 'no-fight')
@@ -322,7 +327,8 @@ export const rpg: Module<RpgState, RpgCommand> = {
         if (!report) refuse('It isn’t over yet.', 'not-over')
         // What it taught stays taught.
         const learnt = furthest(state.lesson, fight!.order.taught)
-        let next: RpgState = { ...state, fight: null, ...(learnt && { lesson: learnt }) }
+        // Forging together is told once: the fight that carried it has told Life.
+        let next: RpgState = { ...state, fight: null, ...(learnt && { lesson: learnt }), ...(fight!.order.forged && { forged: null }) }
         // A free walk's fights pay as the walk's, keyed by it, and never come into the story's record (docs/road.md, "Free roads").
         const road = onTheRoad(state, fight!.word), free = !!road && isFree(road.trip)
         if (report!.won && !free && !state.won?.includes(report!.encounter)) next.won = [...(state.won ?? []), report!.encounter]
@@ -387,10 +393,18 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const grade = gradeOf(state.armoury, kind), price = smithPrice(town, gradePrice(grade + 1))
         if (grade >= GRADES) refuse('That’s as good as it gets.', 'done')
         // The forge takes the kingdom's materials too: so many, and one more for each grade it has.
+        // Forging together, at a crowned castle's home: two of its own five, the raise in materials and nothing more, and a moment they
+        // shared, told in the next fight they're both in (docs/upkeep.md, "Forging together").
+        const pair = command.together
+        if (pair) {
+          if (trip.beat !== 'crowned') refuse('Forging together’s at a crowned castle’s home.', 'not-now')
+          if (command.with !== 'materials') refuse('Forging together takes the kingdom’s materials.', 'not-now')
+          if (pair[0] === pair[1] || !pair.every((id) => trip.road.party.includes(id))) refuse('Two of the castle’s own five.', 'not-hers')
+        }
         if (command.with === 'materials') {
           const need = GATHER.forge + grade
           if (haveOf(storesOf(world), 'materials') < need) refuse('Not enough materials.', 'short')
-          return { state: { ...state, armoury: { ...state.armoury, [kind]: grade + 1 } }, events: [use({ materials: need }) as never] }
+          return { state: { ...state, armoury: { ...state.armoury, [kind]: grade + 1 }, ...(pair && { forged: [pair[0], pair[1]] as const }) }, events: [use({ materials: need }) as never] }
         }
         if (town.gold < price) refuse('Not enough gold.', 'gold')
         return { state: { ...withTrip(state, tripStep(trip, { do: 'town', command: { do: 'spend', gold: price } })), armoury: { ...state.armoury, [kind]: grade + 1 } } }

@@ -120,10 +120,12 @@ describe('what the rules refuse, as the pages do', () => {
 
 describe('a year', () => {
   const year = simulateYear
-  test('with a road a week the fields and the castles keep the five fed and the walls stocked, and the stores never sit full', () => {
+  test('with a road a week and every castle’s defence, the fields and the castles keep the five fed and the walls stocked, and the stores never sit full', () => {
     const r = year(1)
-    expect(r.hungry).toBeLessThanOrEqual(2)
-    expect(r.short).toBeLessThanOrEqual(2)
+    expect(r.defended).toBeGreaterThan(10)
+    expect(r.shortDefending).toBe(0)
+    expect(r.hungry).toBeLessThanOrEqual(1)
+    expect(r.short).toBeLessThanOrEqual(3)
     expect(r.atCap / r.weeks).toBeLessThan(0.25)
     expect(r.forged).toBeGreaterThan(0)
     expect(r.have.rations).toBeLessThanOrEqual(UPKEEP.cap.rations)

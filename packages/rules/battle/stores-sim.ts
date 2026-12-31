@@ -13,11 +13,15 @@ const start = (w = worldOf()): KingdomState => kingdom.start(w)
 const day = (s: KingdomState, d: number, w = worldOf()): KingdomState => kingdom.hear!(s, { type: 'life/day', day: d } as never, w)
 const act = (s: KingdomState, c: Parameters<typeof kingdom.apply>[1], w = worldOf()): KingdomState => kingdom.apply(s, c, w).state
 
-/** A year of days (with `free`, a free walk a week too, once a castle's crowned): a road a week, which eats nine rations and the walls' four materials, wears out a mend, and brings five back;
+/** A year of days (with `free`, a free walk a week too, once a castle's crowned): each crowned castle's defence when the next road from
+ * its kingdom sets out (its walls take 4 and 4); a road a week, which eats nine rations and the walls' four materials, wears out a mend, and brings five back;
  * gathering once a week; a caravan to each kingdom with a steward whenever one's home; whatever's over a reserve of materials to the
  * forge. Castles are crowned one a week. */
 export function simulateYear(roadsAWeek: number, { free = false } = {}) {
-  let s = start(), trips: Record<string, Trip> = {}, hungry = 0, short = 0, forged = 0, atCap = 0, weeks = 0, walks = 0
+  let s = start(), trips: Record<string, Trip> = {}, hungry = 0, short = 0, forged = 0, atCap = 0, weeks = 0, walks = 0, defended = 0, shortDefending = 0
+  const KINGDOMS = ['aldenmark', 'corvenna', 'sunreach', 'northmarch', 'sylvane'] as const, kingdomOf = (n: number) => KINGDOMS[Math.floor(((n - 1) % 10) / 2)]!
+  // Each crowned castle's defence, still to come: its walls take theirs when the next road from its kingdom sets out.
+  const coming = new Set<number>()
   const byWeek: { rations: number; materials: number }[] = []
   for (let d = 2; d <= 120; d++) {
     const w = worldOf(trips)
@@ -26,20 +30,29 @@ export function simulateYear(roadsAWeek: number, { free = false } = {}) {
     weeks++
     s = act(s, { type: 'stores/gather' }, w)
     // With `free`, a free walk a week once a castle's crowned (docs/road.md, "Free roads"): three rests and two suppers, the chest, a mend
-    // when worn, and the dungeon's hard fight's salvage; no walls, since a free walk has no siege.
-    if (free && Object.keys(trips).length) {
+    // when worn, and the dungeon's hard fight's salvage; no walls, since a free walk has no siege. A careful player walks only when the
+    // stores feed it and the next road too.
+    const walk = { rations: 3 * UPKEEP.rest + 2 * UPKEEP.supper.rations, materials: UPKEEP.mend }
+    const next = 3 * UPKEEP.rest + 2 * UPKEEP.supper.rations + UPKEEP.walls.rations
+    if (free && Object.keys(trips).length && (s.have.rations ?? 0) >= walk.rations + next) {
       walks++
-      const need = { rations: 3 * UPKEEP.rest + 2 * UPKEEP.supper.rations, materials: UPKEEP.mend }
+      const need = walk
       if ((s.have.rations ?? 0) < need.rations) hungry++
       s = { ...s, have: { rations: Math.max(0, (s.have.rations ?? 0) - need.rations + UPKEEP.chest.rations), materials: Math.max(0, (s.have.materials ?? 0) - need.materials + UPKEEP.chest.materials + UPKEEP.salvage.hard) } }
     }
     for (let r = 0; r < roadsAWeek; r++) {
+      const n = Object.keys(trips).length + 1
+      // The next road from a kingdom brings its five back to each crowned castle there: the power comes back, and the walls take theirs.
+      for (const c of [...coming].filter((c) => n <= 40 && kingdomOf(c) === kingdomOf(n))) {
+        coming.delete(c); defended++
+        if ((s.have.rations ?? 0) < UPKEEP.walls.rations || (s.have.materials ?? 0) < UPKEEP.walls.materials) shortDefending++
+        s = { ...s, have: { rations: Math.max(0, (s.have.rations ?? 0) - UPKEEP.walls.rations), materials: Math.max(0, (s.have.materials ?? 0) - UPKEEP.walls.materials) } }
+      }
       const need = { rations: 3 * UPKEEP.rest + 2 * UPKEEP.supper.rations + UPKEEP.walls.rations, materials: UPKEEP.walls.materials + UPKEEP.mend }
       if ((s.have.rations ?? 0) < need.rations) hungry++
       if ((s.have.materials ?? 0) < need.materials) short++
       s = { ...s, have: { rations: Math.max(0, (s.have.rations ?? 0) - need.rations + UPKEEP.chest.rations), materials: Math.max(0, (s.have.materials ?? 0) - need.materials + UPKEEP.chest.materials + UPKEEP.salvage.hard + 2 * UPKEEP.salvage.boss) } }
-      const n = Object.keys(trips).length + 1
-      if (n <= 40) trips = { ...trips, [`party/${n}`]: crowned(n, (['aldenmark', 'corvenna', 'sunreach', 'northmarch', 'sylvane'] as const)[Math.floor(((n - 1) % 10) / 2)]) }
+      if (n <= 40) { trips = { ...trips, [`party/${n}`]: crowned(n, kingdomOf(n)) }; coming.add(n) }
     }
     const w2 = worldOf(trips)
     // A steward for the next castle without one: one of its five who isn't a steward already or resting.
@@ -57,5 +70,5 @@ export function simulateYear(roadsAWeek: number, { free = false } = {}) {
     if ((s.have.rations ?? 0) >= UPKEEP.cap.rations) atCap++
     byWeek.push({ rations: s.have.rations ?? 0, materials: s.have.materials ?? 0 })
   }
-  return { hungry, short, forged, atCap, weeks, walks, have: s.have, byWeek }
+  return { hungry, short, forged, atCap, weeks, walks, defended, shortDefending, have: s.have, byWeek }
 }

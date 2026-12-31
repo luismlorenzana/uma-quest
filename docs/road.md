@@ -246,9 +246,10 @@ before, or any foe on a road walked late, meets a Crown well above the road.
 | **What it costs** | As any road: its rests eat rations (settled at the road's beat), the five go hungry without, and its fights wear the gear and cost Vow |
 | **The save** | The walk is kept apart from the five's own roads (`free`, with `walks` counting them), so the realm, the courts and the record never count it |
 
-**How much it asks,** by the year's simulation (`simulateYear(1, { free: true })`): a free walk a week beside a road a week, from the
-first crowning, leaves nobody hungry, the walls short at most twice (the first weeks, as before), the stores never full, and still
-some forty grades for the forge, against some forty-five without. The fourth season takes rations down to a few at the year's end.
+**How much it asks,** by the year's simulation (`simulateYear(1, { free: true })`, every crowned castle's defence charged): a free walk
+a week beside a road a week, from the first crowning, whenever the stores can feed it and the next road too (seventeen walks in the
+year), leaves the five hungry three times and the walls short four, the stores never full, and some thirty grades for the forge,
+against some thirty-five without. The fourth season empties the rations by the year's end, as it does without the walks.
 
 ## Losing on the road
 

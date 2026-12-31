@@ -34,7 +34,7 @@
 | Store | A new game starts with | The most it holds | Its fight use | Its bond use |
 |---|---|---|---|---|
 | **Rations** | 6 | 40 | A rest keeps the five from going hungry; the walls need them | Supper for two |
-| **Materials** (ore, timber, hide) | 4 | 40 | Mending the gear; the walls need them; the forge | A steward's castle, and her word when you're back |
+| **Materials** (ore, timber, hide) | 4 | 40 | Mending the gear; the walls need them; the forge | [Forging together](#forging-together) at a crowned castle's home, a moment two of its five share; a steward's castle, and her word when you're back |
 
 The road keeps its own time (`games/quest/battle.md`), so its upkeep is settled at its own beats, the rests and the walls, never at the
 calendar's day's end. Quest's stores settle at that beat in Life's own engine (uma-life 5.12, `beat`): a rest settles the `rest`
@@ -74,20 +74,38 @@ player who never buys goes hungry and short, and plays on: the walls hold less, 
 | **A steward's rest** (built with [#198](https://github.com/luismlorenzana/uma-quest/issues/198)) | Home from her **3**rd caravan, a steward wants a rest: she comes home for **6** days (the table says so), and another of her five can take her place meanwhile. Rested, she can be posted again. Her mine keeps what it's dug; only its stops wait for a steward |
 | **Gather** | One action at the Crown's table: the fields, every mine and every caravan that's back. Nothing else brings anything in: the kingdom's rules refuse Life's own open, add, send and spend |
 | **The forge** | At a smith, a grade can be raised with materials instead of gold: **2**, and one more for each grade the kind already has |
+| **Forging together** | At a crowned castle's home, two of its own five can work that raise together ([below](#forging-together)) |
 
 **How much it brings,** by the simulation in `packages/rules/battle/gathering.test.ts`: a year of 120 days, a castle crowned a week,
-stewards posted and caravans sent as they come, gathering once a week. With a road a week nobody goes hungry, the walls are short at
-most twice (in the first weeks, before the mines), the stores are never full, and what's over a reserve goes to the forge (some thirty
-grades in the year). With three roads a week the gathering can't keep up alone, and the shop makes up the rest; nothing ends.
+stewards posted and caravans sent as they come, gathering once a week, and each crowned castle's defence taking its walls' 4 and 4
+when the next road from its kingdom sets out (measured again with [#213](https://github.com/luismlorenzana/uma-quest/issues/213)). With
+a road a week, fifteen defences in the year, the five go hungry once, the walls are short three times (in the first weeks, before the
+mines) and never at a defence, the stores are never full, and what's over a reserve goes to the forge (some thirty-five grades in the
+year). The fourth season, with the fields resting, takes the rations down to nothing by the year's end. With three roads a week the
+gathering can't keep up alone, and the shop makes up the rest; nothing ends.
 
 **Not built:** Life's gifts from the harvest. A gift in Life costs nothing and fills no bar, and paying for one from the stores would
 make it a price, which the canon's bonds never are (`pages/bonds.md`).
+
+## Forging together
+
+> Built with [#213](https://github.com/luismlorenzana/uma-quest/issues/213), from the alignment audit: rule 1 of uma-platform's
+> `docs/ecosystem/place.md` gives every store a bond use and a fight use, and materials had none in play.
+
+| | The rule |
+|---|---|
+| **Where** | A crowned castle's home shop, at its forge (the inn's **The home shop**) |
+| **Who** | Two of that castle's own five: **Two at the forge** picks them, and the materials raise becomes **Raise together** |
+| **What it costs** | The raise and nothing more: **2** materials, and one more for each grade the kind already has |
+| **What it gives** | The grade, as any raise, and a moment the two shared (`shared-forge`, as supper for two's `shared-supper`), told in the next fight they're both in, so Life keeps it to talk about. Told once |
+| **Never** | A gift: the canon's gifts never fill the bar (`pages/bonds.md`). A shared moment is how rations already reach bonds |
 
 ## How it's built
 
 | Piece | Where |
 |---|---|
-| **The kingdom** | `packages/rules/battle/kingdom.ts`: `QUEST_STORES` for Life's `stores` engine and `kingdom`, the engine's module hearing the road's `kingdom/use` and `kingdom/bring` |
+| **The kingdom** | `packages/rules/battle/kingdom.ts`: `QUEST_STORES` for Life's `stores` engine and `kingdom`, the engine's module, hearing the road's takes and finds as uma-life 5.12's own `stores/take` and `stores/add` events (`use` and `bring`), and its rests as `stores/settle` |
+| **Forging together** | `rpg.ts`: `rpg/forge` with `together`, and `forged` until the next fight they're both in; `battle.ts` tells the `shared-forge` moment. The home shop's **Two at the forge** (`Shop.tsx`) |
 | **The numbers** | `packages/rules/battle/upkeep.ts`: `UPKEEP`, every number, apart so the siege and the battle read them without the module |
 | **On the road** | `rpg.ts`: the rests, the chest, salvage and wear when a fight's done, the siege's ledger, and `rpg/supper`, `rpg/mend` and `rpg/provision`. `battle.ts` and `blows.ts`: hungry, supper and worn gear in a fight. `siege.ts`: the walls' shortfall (`weak`) |
 | **The screens** | The road's line (days, materials, hungry, worn), **Supper for two** after a rest, the smith's **Provisions** and mending (`Shop.tsx`), and the walls' ledger at the gate (`Upkeep.tsx`) |
@@ -111,3 +129,8 @@ open. The owner can change any of them.
 | **A mine holds as many as its levels** | At a level's worth of materials a day, a year's mines would have finished the armoury on their own; holding a level's worth keeps a week's gathering in proportion |
 | **A caravan goes with a steward** | The research's choice is where and whom to send; a steward is the castle's own, so posting her is what opens the road home |
 | **Ordinary fights bring in no materials** | With a material a fight, the stores filled to their caps with nothing to spend them on; a hard fight or a boss is worth it, and the forge spends more once gathering comes |
+| **A shared moment, not a gift** (31 December, [#213](https://github.com/luismlorenzana/uma-quest/issues/213), the audit's) | Quest's own page refuses gifts paid from the stores (`pages/bonds.md`: a gift never fills the bar), and a shared moment is how rations already reach bonds |
+| **At the castle's home** | That's where a crowned five comes back, and where its steward is |
+| **The defence charged on the next road from its kingdom** | That's when play brings the five back to it |
+| **Told in the next fight they're both in** | Life hears moments only from a fight's report, as supper for two's; a fight without one of the two isn't theirs to tell |
+| **The road's takes and finds are Life's own events** | uma-life 5.12 takes what there is and counts a short store as settling does, so Quest's own copy of it went |
