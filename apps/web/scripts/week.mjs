@@ -1,7 +1,8 @@
 // docs/life.md. A phone-sized week starting after courtship, in the offline build only.
 const tick = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-export async function week(page) {
+/** `picture(route)` keeps a picture of the screen for the atlas, when the run records (scripts/check-play.mjs). */
+export async function week(page, picture = async () => {}) {
   const life = () => page.eval('window.questCheck()')
   await page.go('/fixture')
   const initial = await page.until('.ul-day[data-setting]', '.ul-fair', '[data-test-error]')
@@ -16,6 +17,7 @@ export async function week(page) {
     if (await page.has('.ul-fair:not(.ul-at-fair, .ul-at-dusk)')) {
       await page.touch('.ul-fair:not(.ul-at-fair, .ul-at-dusk) .ul-main')
       await page.until('.ul-booths')
+      await picture('festival')
       for (let i = 0; i < 4; i++) await page.touch('.ul-booths button:enabled')
       await page.touch('.ul-at-fair .ul-main')
       await page.touch('.ul-picks button')
@@ -75,6 +77,7 @@ export async function week(page) {
       } else if (!stayed) {
         await page.touch('.ul-evening .ul-card:not(.ul-many) .ul-main')
         await page.until('.ue-scene')
+        await picture('date')
         await read(page, '.ul-skips button')
         await page.touch('.ul-skips button')
         await page.until('.ue-choices button', '.ue-tap')
@@ -96,7 +99,7 @@ export async function week(page) {
 }
 
 // The calendar and visits use the real rules. Skip only the empty days between appointments.
-export async function weddings(page) {
+export async function weddings(page, picture = async () => {}) {
   await page.go('/fixture/wedding')
   if (await page.until('.qd-days', '[data-test-error]') === '[data-test-error]')
     throw new Error(await page.eval('document.querySelector("[data-test-error]").innerText'))
@@ -131,6 +134,7 @@ export async function weddings(page) {
   if (week.day !== day + 7 || !week.played.includes('heroine/' + one + '/ending')) throw new Error('Her ending or week is missing')
   await page.touch('[data-ending="' + one + '"]')
   await page.until('.ue-tap')
+  await picture('ending')
   await read(page, '.ue-journal')
   await later(0)
   if ((await check()).played.length !== week.played.length) throw new Error('Replay wrote a receipt')

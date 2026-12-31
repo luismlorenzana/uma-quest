@@ -42,3 +42,22 @@ uma-platform's `node tools/design/sync.mjs push` reads it from there.
 - **Where it's built:** `packages/rules/battle/design.ts`, and its test (`battle/design.test.ts`) holds every chart to its shape
   and its spec page to a file that exists. A packet that changes a number changes the chart with it; one that adds a mechanic
   worth seeing adds its chart there.
+
+## Uma Design's screens
+
+> Built with [#253](https://github.com/luismlorenzana/uma-quest/issues/253), from uma-platform's pillars call U1: Uma Design shows
+> every one of the atlas's 26 screens (uma-platform's `docs/atlas/routes.json`) for each game.
+
+uma-platform's design sync plays Quest the way CI does, `pnpm --filter web play --record <folder>`, and then its week's pass with
+`--week`; each keeps a picture of every screen it reaches, named by the atlas's route. Pictures show art, so they stay out of git.
+
+| How it's reached | Its routes |
+|---|---|
+| **uma-kit's playthrough**, from the title with a new save | `title`, `new-game`, `scene`, `fight`, `her`, `album`, `day`, `calendar`, `evening`, `journal`, `light`, `settings`, `menu`, `messages` and `road` (her road, on her page) |
+| **Quest's own steps** (`apps/web/scripts/check-play.mjs`) | `travel` (the Map), `hub`, `place` (a town walked into), `chapters`, `chapters-hers` (her own chapter, more of `chapters`), `sheet` (**Battle** on her page: how she fights), `party` (the road's list, `rpg/road/free`: who fights), `run` (the road walked) and `siege` (the builder's link, `rpg/road?dev=1&jump=siege`, which walks the stand-ins' road to the walls; then `?dev=0` takes the builder's marks off) |
+| **The week's pass** (`apps/web/scripts/week.mjs`), after the playthrough so its pictures join the record | `festival`, `date` and `ending` (her ending, replayed from the journal) |
+
+**How she fights,** the **Battle** tab on her page (`apps/web/src/battle/HerBattle.tsx`), as the Farm has it: her Way and the kinds
+she hits with, her post and move on the walls ([the siege](siege.md#the-five-on-the-walls)), the skills she knows, the Habits and
+charms she wears, and her skill points still to spend. It reads her sheet from the pack, or the game's own stand-in sheet, and the
+save. `scripts/atlas-routes.test.mjs` keeps every route named, and only atlas routes or more of one.

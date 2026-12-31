@@ -8,7 +8,7 @@
 // place of the invented scene (src/opening.ts), which is what the live site plays until it has an API. `--record` keeps a picture of every
 // screen, for the atlas, and of the whole first fight. Keep those out of git: they show private art. What it all means: uma-platform's
 // docs/ux.md, "The playthrough".
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as checks from '@luismlorenzana/uma-kit/checks'
@@ -57,7 +57,7 @@ const STEPS = {
   async more(page) {
     await page.go('/world')
     await page.until('.qw-roads')
-    await page.at('map')
+    await page.at('travel')
     await page.touch('.qw-coast nav button:last-child')
     await page.until('.qw-coast nav button:last-child[aria-pressed=true]')
     await page.touch('.qw-roads button:first-child')
@@ -72,7 +72,7 @@ const STEPS = {
     page.did('hub')
     await page.touch('.qw-map')
     await page.until('.qw-roads [aria-current]:first-child')
-    page.did('map')
+    page.did('travel')
     // Only the next day opens a second road. Let the evening play in full.
     await page.touch('.qw-roads [aria-current]')
     for (let step = 0; step < 60 && !await page.has('.ul-towns'); step++) {
@@ -86,11 +86,11 @@ const STEPS = {
     await page.touch('.qw-roads button:nth-child(2):enabled')
     await page.until(`[data-place][data-ready]:not([data-place="${street}"])`)
     if (await page.has('.ul-ribbon [aria-expanded=true]')) await page.touch('.ul-ribbon button')
-    await page.at('town')
+    await page.at('place')
     const town = await page.eval('document.querySelector("[data-place]").dataset.place')
     await page.touch('[data-place] button[aria-label^="Go to"]')
     await arrive(page, `[data-place][data-ready]:not([data-place="${town}"])`)
-    page.did('town')
+    page.did('place')
     await page.go('/menu')
     await page.tap('Chapters')
     await page.until('[data-five]')
@@ -110,9 +110,35 @@ const STEPS = {
     await page.tap('Chapter')
     await page.touch('.qc-page button')
     await page.until('.ue-scene')
-    await page.at('chapter')
+    await page.at('chapters-hers')
     await readChapter(page)
-    page.did('chapter')
+    page.did('chapters-hers')
+    // How she fights, on her page (uma-platform's pillars call U1).
+    await page.go('/life/her/' + members[1])
+    await page.tap('Battle')
+    await page.until('.qb-her')
+    await page.at('sheet')
+    page.did('sheet')
+    // Who fights: the road's list, which offers each five that's ready and every crowned road to walk again (docs/road.md).
+    await page.go('/rpg/road/free')
+    await page.until('.qr-choose [data-main]')
+    await page.at('party')
+    page.did('party')
+    await page.touch('.qr-choose [data-main]')
+    await arrive(page, '.qr [data-place^="road-"][data-ready]')
+    await page.at('run')
+    page.did('run')
+    // The siege comes at the end of a road: the builder's link walks the stand-ins' road there, and the builder's marks come off again.
+    await page.go('/')
+    await page.go('/rpg/road?dev=1&jump=siege')
+    await arrive(page, '.qr [data-place="gate"][data-ready]')
+    await page.eval(`document.querySelector('[aria-label="Talk to The castle’s gate"]').click()`)
+    await page.until('.qr-paper')
+    await page.touch('.qr-paper [data-main]')
+    await page.until('.qs')
+    await page.at('siege')
+    page.did('siege')
+    await page.go('/?dev=0')
   },
   async fight(page, how) {
     // A record has all of the fight: each of her turns, and both the ways it ends.
@@ -205,8 +231,16 @@ else {
     },
   }
   await build({ root: web, mode: 'phone-check', plugins: packs && !process.argv.includes('--week') ? [] : [fixture], logLevel: 'warn', build: { outDir: dist, emptyOutDir: true } })
-  if ((!packs || process.argv.includes('--week')) && !only) {
+  /** The week and the weddings on the fixture, or the date visits: a phone of their own. With `--record`, the festival, a date and her
+   * ending are kept as pictures for the atlas, after the playthrough, which clears the folder it's given. */
+  async function weekPass() {
     const phone = await openGame({ dist, packs, still: true, threeD: true })
+    const picture = async (route) => {
+      if (!record) return
+      await new Promise((done) => setTimeout(done, 400))
+      mkdirSync(record, { recursive: true })
+      writeFileSync(join(record, `${route}.webp`), Buffer.from(await phone.shot('webp'), 'base64'))
+    }
     try {
       const controls = { ...phone.page, touch: async selector => {
         await phone.page.until(selector)
@@ -214,13 +248,17 @@ else {
       } }
       if (dates) await dateVisits(phone, controls)
       else {
-        if (!process.argv.includes('--wedding')) await week(controls)
-        if (!process.argv.includes('--week')) await weddings(controls)
+        if (!process.argv.includes('--wedding')) await week(controls, picture)
+        if (!process.argv.includes('--week')) await weddings(controls, picture)
       }
       if (phone.trouble.length) throw new Error(phone.trouble[0])
     } finally { await phone.close() }
   }
-  if (dates || process.argv.includes('--week') || process.argv.includes('--wedding')) process.exit(0)
+  const weekToo = (!packs || process.argv.includes('--week')) && !only
+  if (dates || process.argv.includes('--week') || process.argv.includes('--wedding')) {
+    if (weekToo) await weekPass()
+    process.exit(0)
+  }
   // The door checks need the moving camera and marks. CI uses Chrome's software renderer.
   let run = 0
   const options = { dist, record, packs, tell, only, threeD: true, notYet: NOT_YET, ...STEPS }
@@ -239,4 +277,6 @@ else {
     const file = join(record, 'run.json'), run = JSON.parse(readFileSync(file, 'utf8'))
     writeFileSync(file, `${JSON.stringify({ ...run, routes: run.routes.filter(({ id }) => !id.startsWith('fight-')) }, null, 1)}\n`)
   }
+  // The week and the weddings, after the playthrough so their pictures stay in its record.
+  if (weekToo) await weekPass()
 }
