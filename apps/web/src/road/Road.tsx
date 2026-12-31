@@ -8,7 +8,7 @@ import type { Party, StoryState } from '@luismlorenzana/uma-engine'
 import { MAPS, type LifeState } from '@luismlorenzana/uma-life'
 import { drawnKit, PlaceView, type PlaceDesign, type PlaceDoor, type PlaceStage, type PlaceViewPerson } from '@luismlorenzana/uma-stage/place'
 import {
-  ACTIONS, beaten, cracksIn, daysLeft, haveOf, healthOf, isWorn, KINGDOMS, UPKEEP, kingdomOf, kingdomOfTrip, lawKindOf, lawsInForce, lawsOffered, realmOf, seatOf, ROADS, openingOf, partsOf, patchUp, peopleOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wayOnFrom,
+  ACTIONS, beaten, cracksIn, daysLeft, haveOf, healthOf, isWorn, KINGDOMS, UPKEEP, kingdomOf, kingdomOfTrip, lawKindOf, lawsInForce, lawsOffered, realmOf, seatOf, ROADS, openingOf, partsOf, patchUp, peopleOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wavesThrough, wayOnFrom,
   type HeroineId, type How, type KingdomState, type PersonId, type RealmFive, type RoadFight, type RpgCommand, type RpgState, type Telling as TellingId, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
 } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
@@ -32,7 +32,7 @@ import { SiegeScreen, ThroneRoom } from './Siege'
 import { CASTLE, CROWNING, DEFENDED, HOME_WORDS } from './words-siege'
 import { floorOf, roadPlaces } from './places'
 import { BELOW, CELLAR_CHEST, DOWN_AGAIN, FINE, GATE, LADDER, LAW, NAPPING, patched, SPENT, type BelowWords } from './words-cellar'
-import { ARRIVING, CHEST, FIRE, NOTICED, PIE, TALKER, WON, type ByWay } from './words-road'
+import { ARRIVING, CHEST, FIRE, NOTICED, PIE, TALKER, WAVED, WON, type ByWay } from './words-road'
 import { ARRIVING_TOWN, CELLAR_SHUT, crackSaid, DUG, folkOf, got, handedOf, INN, SCANDAL, TALK } from './words-town'
 
 const HUB = MAPS.quest.areas[0]!.id
@@ -223,6 +223,8 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
   const order = (command: RpgCommand) => send(command)
   const tell = (command: TripCommand): boolean => { const reply = order({ type: 'rpg/trip', road: trip.id, command }); if (!reply.ok) setLine(reply.reason); return reply.ok }
   const fight = (f: TripFight, opening: 'face' | 'behind' | 'caught') => {
+    // Come back far stronger, and she waves the five through instead: her line, and the way's clear (docs/road.md, "Waved through").
+    if (wavesThrough(trip, f, rpg?.level ?? 1)) { if (order({ type: 'rpg/road-fight', road: trip.id, fight: f, opening }).ok) setLine(WAVED[f as keyof typeof WAVED] ?? ''); return }
     const where = stage.current?.where
     onEntry({ place: here.place, ...(where ? { at: { x: where.x, z: where.z } } : here.through ? { through: here.through } : {}) })
     order({ type: 'rpg/road-fight', road: trip.id, fight: f, opening })
@@ -262,7 +264,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
     if (!s || s.quiet || busy) return
     const { who } = s
     if (who.kind === 'foe') {
-      if (who.fight === 'talker' && trip.road.talker === 'there') return show({ on: 'talker' })
+      if (who.fight === 'talker' && trip.road.talker === 'there' && !wavesThrough(trip, 'talker', rpg?.level ?? 1)) return show({ on: 'talker' })
       const spot = design.spots.find((p) => p.id === s.spot)!, you = stage.current?.where ?? { x: spot.x + 0.5, z: spot.z + 1.5 }
       return fight(who.fight, openingOf({ foe: { x: spot.x + 0.5, z: spot.z + 0.5 }, faces: spot.faces ?? 'front', her: you, asleep: who.asleep }))
     }

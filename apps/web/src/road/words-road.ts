@@ -40,6 +40,14 @@ export const NOTICED: Readonly<Record<RoadFight | 'shift' | 'wade', string>> = {
   shift: '“Oi! *Tasting’s* on Thursdays!”', wade: '“Mind the puddle! It’s *ours!*”',
 }
 
+/** Said by a foe who waves the five through, come back far stronger (docs/road.md, "Waved through"): something about their arms. */
+export const WAVED: Readonly<Record<RoadFight | 'shift' | 'nap' | 'wade' | 'eel', string>> = {
+  toll: '“…You know what? Toll’s waived. For arms like those.”', talker: '“Forget the offer. Arms like that don’t need to buy anything.”',
+  cards: '“Deal you in? *No.* Walk on, and mind those arms on your way.”', shift: '“Nobody saw nothing. Lovely arms, by the way.”',
+  nap: '*(One opens an eye, sees those arms, and very carefully goes back to sleep.)*', wade: '“After you. Mind the puddle. And *those* arms.”',
+  eel: '*(It takes one look at those arms and sinks out of the way.)*',
+}
+
 export const PIE = {
   title: 'A pie, on a windowsill',
   text: 'It’s still warm. There’s nobody about. You put it to the vote.',

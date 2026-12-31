@@ -2,11 +2,12 @@
 // bridge, the dungeon under it, the castle's gate and its siege, and the crowning at its seal-stone. It keeps its own time:
 // nothing here knows what day it is. Every fight on it is paid once in Vow, as any fight is, and trying again is free. Pure: a
 // command it won't take returns the same.
-import { cellarOrder, cellarRefusal, cellarStep, downAgain, outfit, startCellar, CELLAR_FIGHTS, type Below, type CellarCommand, type CellarFight } from './cellar'
+import { cellarOrder, cellarRefusal, cellarStep, downAgain, outfit, startCellar, CELLAR_FIGHTS, FLOORS, type Below, type CellarCommand, type CellarFight } from './cellar'
 import type { HeroineId } from './contracts'
 import type { Opening } from './encounters'
 import type { Sheet } from './kinds'
-import { roadClear, roadOrder, roadRefusal, roadStep, startRoad, ROAD_FIGHTS, type Road, type RoadCommand, type RoadFight } from './road'
+import { rankOf, WAVED_AT } from './growth'
+import { roadClear, roadOrder, roadRefusal, roadStep, settled, startRoad, ROAD_FIGHTS, type Road, type RoadCommand, type RoadFight } from './road'
 import { siegeRefusal, siegeStep, startSiege, type Perks, type Siege, type SiegeCommand } from './siege'
 import { dealOf, partOf, ROADS, type Kingdom, type Part } from './roads'
 import { slotOf, SLOTS } from './powers'
@@ -66,6 +67,8 @@ export interface Trip {
   hungry?: number
   resting?: boolean
   supper?: readonly [HeroineId, HeroineId] | null
+  /** The foes who waved the five through, come back far stronger (docs/road.md, "Waved through"): settled, never fought. */
+  through?: readonly (RoadFight | CellarFight)[]
 }
 export type TripCommand =
   | { do: 'road'; command: RoadCommand }
@@ -73,6 +76,8 @@ export type TripCommand =
   | { do: 'cellar'; command: CellarCommand }
   /** Into town, once the road's clear. */
   | { do: 'arrive' }
+  /** Come back far stronger: a road or dungeon foe waves the five through (`wavesThrough`). */
+  | { do: 'waved'; fight: RoadFight | CellarFight }
   /** Down the porter's hatch, with the key. */
   | { do: 'down' }
   /** Up the ladder to the inn: a night's sleep, and everybody's well. */
@@ -127,6 +132,16 @@ export function cracksOf(trip: Pick<Trip, 'below' | 'road'>): Crack[] {
 export const partsOf = (trip: Pick<Trip, 'below' | 'road'>): Breach[] => cracksOf(trip).flatMap((c) => (c === 'below' ? ['below' as const] : partOf(kingdomOfTrip(trip), c) ?? []))
 export const goldOf = (trip: Pick<Trip, 'road' | 'below'>): number => trip.below?.town.gold ?? trip.road.gold
 
+/** Whether this foe waves the five through rather than fight (docs/road.md, "Waved through"): one of the road's or the dungeon's, still
+ * standing where the five are, with the Crown five levels or more above the road's rank. The castle's fights are its bosses, and
+ * bosses never wave. */
+export function wavesThrough(trip: Trip, fight: TripFight, level: number): boolean {
+  if (level < rankOf(trip.id) + WAVED_AT) return false
+  if (isRoadFight(fight)) return trip.beat === 'road' && !settled(trip.road, fight)
+  if (isCellarFight(fight)) return trip.beat === 'dungeon' && !!trip.below && FLOORS[trip.below.cellar.floor].fights.includes(fight) && !trip.below.cellar.won.includes(fight)
+  return false
+}
+
 export type TripWhy = 'not-now' | 'in-the-way' | 'no-key' | 'refused'
 export function tripRefusal(trip: Trip, c: TripCommand, level = 1): TripWhy | null {
   const { beat, below } = trip
@@ -136,6 +151,7 @@ export function tripRefusal(trip: Trip, c: TripCommand, level = 1): TripWhy | nu
     case 'town': return !below || (beat !== 'town' && !(beat === 'crowned' && (c.command.do === 'spend' || c.command.do === 'buy' || c.command.do === 'sash'))) ? 'not-now' : townRefusal(below.town, c.command) ? 'refused' : null
     case 'cellar': return beat !== 'dungeon' || !below ? 'not-now' : cellarRefusal(below, c.command, level) ? 'refused' : null
     case 'arrive': return beat !== 'road' ? 'not-now' : roadClear(trip.road) ? null : 'in-the-way'
+    case 'waved': return wavesThrough(trip, c.fight, level) ? null : 'not-now'
     case 'down': return beat !== 'town' ? 'not-now' : below!.town.key ? null : 'no-key'
     case 'up': return beat !== 'dungeon' ? 'not-now' : null
     case 'out': return beat !== 'dungeon' || below!.cellar.floor !== 3 ? 'not-now' : below!.cellar.won.includes('eel') ? null : 'in-the-way'
@@ -170,6 +186,10 @@ export function tripStep(trip: Trip, c: TripCommand, level = 1): Trip {
     case 'cellar': return { ...trip, below: cellarStep(below!, c.command, level) }
     // The town remembers the pie, and the gold comes along. Coming back later finds it as you left it.
     case 'arrive': return { ...trip, beat: 'town', below: below ?? startCellarless(trip, level) }
+    case 'waved': return {
+      ...trip, through: [...(trip.through ?? []), c.fight],
+      ...(isRoadFight(c.fight) ? { road: roadStep(road, { do: 'waved', fight: c.fight }) } : { below: { ...below!, cellar: { ...below!.cellar, won: [...below!.cellar.won, c.fight] } } }),
+    }
     case 'down': return { ...trip, beat: 'dungeon', below: downAgain(below!, below!.town, level) }
     case 'up': return { ...trip, beat: 'town', below: downAgain(below!, below!.town, level) }
     case 'out': return { ...trip, beat: 'gate' }
