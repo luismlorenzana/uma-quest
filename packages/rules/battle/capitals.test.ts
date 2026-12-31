@@ -2,13 +2,14 @@
 // step a five sets out, its castle home in the same step a castle there is crowned.
 import { isOpen, mayOpen, placeLife } from '@luismlorenzana/uma-life'
 import { describe, expect, test } from 'vitest'
-import { CAPITAL, CAPITAL_AREAS, capitalOf, castleHomeOf, kingdomOfFive, placesOpen, REALM_ORDER, rpg, STAND_INS, startTrip, type RpgState } from './index'
+import { CAPITAL, CAPITAL_AREAS, CAPITAL_ORDER, capitalOf, castleHomeOf, kingdomOfFive, placesOpen, REALM_ORDER, rpg, STAND_INS, startTrip, type RpgState } from './index'
 
 const five = STAND_INS.map((s) => s.id)
 const world = { random: () => () => 0.5, bond: () => undefined, read: () => undefined } as never
 
 describe('the capitals', () => {
   test('one a kingdom, four places each, closed until opened, the castle home closed past that', () => {
+    expect(CAPITAL_ORDER).toEqual(REALM_ORDER)
     expect(CAPITAL_AREAS.map((a) => a.id)).toEqual(REALM_ORDER.map(capitalOf))
     for (const a of CAPITAL_AREAS) {
       expect(a.closed).toBe(true)
