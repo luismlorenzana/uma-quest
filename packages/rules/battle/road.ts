@@ -3,10 +3,11 @@
 // rather make an offer. The state is small and plain, and a command the rules won't take changes nothing.
 import type { HeroineId } from './contracts'
 import type { Opening } from './encounters'
-import { sheetOf, type Manner, type Sheet } from './kinds'
+import { sheetOf, type Manner, type Sheet, type Way } from './kinds'
 import type { Power } from './powers'
 import { INNER_TALKERS, ROADS, type Kingdom, type RoadDeal } from './roads'
 import { roll } from './run'
+import { SASHES } from './town'
 import type { QuestOrder } from './types'
 
 export interface Point { x: number; z: number }
@@ -73,6 +74,8 @@ export interface Road {
    * the town. A road from before the deal is the first of its pair in the first wave. */
   side?: 0 | 1
   wave?: number
+  /** Sashes changed at the road's campfire (docs/rpg/definition.md, "Sashes"): they come into its fights, and into town. */
+  sashes?: Partial<Record<HeroineId, Way>>
 }
 export type RoadCommand =
   | { do: 'take-pie' } | { do: 'leave-pie' } | { do: 'open-chest' } | { do: 'sit-down' }
@@ -81,6 +84,8 @@ export type RoadCommand =
   | { do: 'won'; fight: RoadFight } | { do: 'lost'; fight: RoadFight }
   /** Come back far stronger, and she waves the five through: settled, unfought, with nothing from her pockets. */
   | { do: 'waved'; fight: RoadFight }
+  /** A sash, at the campfire: one sash, one woman, and never her own Way; `her: null` takes it back. */
+  | { do: 'sash'; way: Way; her: HeroineId | null }
 
 export function startRoad(party: readonly HeroineId[], seed: number, sheets: readonly Sheet[] = [], kingdom: Kingdom = 'aldenmark', waved = false, deal: RoadDeal = { side: 0, wave: 0 }): Road {
   return {
@@ -110,7 +115,7 @@ export function talkerComesOff(road: Pick<Road, 'seed' | 'sheets' | 'kingdom'>, 
   return roll(s) * 100 < talkerOdds(road, her)
 }
 
-export type RoadWhy = 'done' | 'gold' | 'not-hers' | 'too-soon'
+export type RoadWhy = 'done' | 'gold' | 'not-hers' | 'too-soon' | 'nothing-there'
 export function roadRefusal(road: Road, c: RoadCommand): RoadWhy | null {
   switch (c.do) {
     case 'take-pie': case 'leave-pie': return road.pie === 'there' ? null : 'done'
@@ -121,6 +126,7 @@ export function roadRefusal(road: Road, c: RoadCommand): RoadWhy | null {
     case 'won': return settled(road, c.fight) ? 'done' : null
     case 'lost': return settled(road, c.fight) ? 'done' : null
     case 'waved': return settled(road, c.fight) ? 'done' : null
+    case 'sash': return !SASHES.includes(c.way) ? 'nothing-there' : c.her === null ? null : !road.party.includes(c.her) || sheetOf(c.her, road.sheets).way === c.way ? 'not-hers' : null
   }
 }
 
@@ -140,6 +146,12 @@ export function roadStep(road: Road, c: RoadCommand): Road {
     }
     case 'lost': return { ...road, losses: { ...road.losses, [c.fight]: (road.losses[c.fight] ?? 0) + 1 } }
     case 'waved': return { ...road, won: [...road.won, c.fight], ...(c.fight === 'talker' && { talker: 'waved' as const }) }
+    case 'sash': {
+      const sashes = Object.fromEntries(Object.entries(road.sashes ?? {}).filter(([her, way]) => way !== c.way && her !== c.her)) as NonNullable<Road['sashes']>
+      const next = c.her ? { ...sashes, [c.her]: c.way } : sashes
+      const { sashes: _, ...rest } = road
+      return Object.keys(next).length ? { ...rest, sashes: next } : rest
+    }
   }
 }
 
@@ -157,7 +169,7 @@ export function roadOrder(road: Road, fight: RoadFight, opening: Opening): Quest
   const how = fight === 'talker' && road.talker === 'cross' ? 'caught' : opening
   const tags = [...(how === 'face' ? [] : [how]), ...(fight === 'toll' && road.pie === 'taken' ? ['pie'] : [])]
   return {
-    party: [...road.party], bonds: [], ...(road.sheets?.length && { sheets: road.sheets }), encounter: [roadEncounter(road, fight), ...tags].join('+'),
+    party: [...road.party], bonds: [], ...(road.sashes && { sashes: { ...road.sashes } }), ...(road.sheets?.length && { sheets: road.sheets }), encounter: [roadEncounter(road, fight), ...tags].join('+'),
     seed: (road.seed + SEEDS[fight] + (road.losses[fight] ?? 0) * 104729) | 0,
   }
 }

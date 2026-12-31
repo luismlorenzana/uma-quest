@@ -30,6 +30,7 @@ export interface FightProps {
   onDone(): void
   /** Leaves it where it is, for another day. */
   onLater?: (() => void) | undefined
+  onCamp?: (() => void) | undefined
   /** Where it's fought, when that isn't her street (QR28). */
   place?: (() => FightSet) | undefined
 }
@@ -91,7 +92,7 @@ export default function Fight(p: FightProps) {
   return (
     <div className="qf" data-still={p.still || undefined}>
       <div ref={box} className="qf-stage" aria-hidden />
-      {ready ? <Overlay {...ready} mark={mark} losses={p.running.losses} quick={p.quick} onMove={p.onMove} onQuick={p.onQuick} onAgain={p.onAgain} onDone={p.onDone} onLater={p.onLater} /> : <p className="qf-wait" role="status">Everybody’s finding a place to stand…</p>}
+      {ready ? <Overlay {...ready} mark={mark} losses={p.running.losses} quick={p.quick} onMove={p.onMove} onQuick={p.onQuick} onAgain={p.onAgain} onDone={p.onDone} onLater={p.onLater} onCamp={p.onCamp} /> : <p className="qf-wait" role="status">Everybody’s finding a place to stand…</p>}
     </div>
   )
 }

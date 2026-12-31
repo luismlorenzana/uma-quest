@@ -8,7 +8,7 @@ import type { Party, StoryState } from '@luismlorenzana/uma-engine'
 import { MAPS, type LifeState } from '@luismlorenzana/uma-life'
 import { drawnKit, PlaceView, type PlaceDesign, type PlaceDoor, type PlaceStage, type PlaceViewPerson } from '@luismlorenzana/uma-stage/place'
 import {
-  ACTIONS, beaten, cracksIn, daysLeft, haveOf, healthOf, isWorn, KINGDOMS, UPKEEP, kingdomOf, kingdomOfTrip, lawKindOf, lawsInForce, lawsOffered, realmOf, seatOf, ROADS, openingOf, partsOf, patchUp, peopleOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wavesThrough, wayOnFrom,
+  ACTIONS, beaten, campOf, cracksIn, daysLeft, isCellarFight, isRoadFight, haveOf, healthOf, isWorn, KINGDOMS, UPKEEP, kingdomOf, kingdomOfTrip, lawKindOf, lawsInForce, lawsOffered, realmOf, seatOf, ROADS, openingOf, partsOf, patchUp, peopleOf, roundPrice, sheetOf, SASHES, STAND_INS, STASH_GOLD, settled, talkerComesOff, talkerOdds, TALKER as TALKER_RULES, townDeed, townRefusal, townStep, tripFightOf, wavesThrough, wayOnFrom,
   type HeroineId, type How, type KingdomState, type PersonId, type RealmFive, type RoadFight, type RpgCommand, type RpgState, type Telling as TellingId, type TownCommand, type Trip, type TripCommand, type TripFight, type Way,
 } from '@quest/rules/battle'
 import { loud } from '../battle/Overlay'
@@ -31,8 +31,9 @@ import { Acted, Paper, Telling, Townswoman } from './Panels'
 import { SiegeScreen, ThroneRoom } from './Siege'
 import { CASTLE, CROWNING, DEFENDED, HOME_WORDS } from './words-siege'
 import { floorOf, roadPlaces } from './places'
+import { laterFor } from '../battle/StoryBattle'
 import { BELOW, CELLAR_CHEST, DOWN_AGAIN, FINE, GATE, LADDER, LAW, NAPPING, patched, SPENT, type BelowWords } from './words-cellar'
-import { ARRIVING, CHEST, FIRE, NOTICED, PIE, TALKER, WAVED, WON, type ByWay } from './words-road'
+import { ARRIVING, CAMPED, CHEST, FIRE, NOTICED, PIE, TALKER, WAVED, WON, type ByWay } from './words-road'
 import { ARRIVING_TOWN, CELLAR_SHUT, crackSaid, DUG, folkOf, got, handedOf, INN, SCANDAL, TALK } from './words-town'
 
 const HUB = MAPS.quest.areas[0]!.id
@@ -75,6 +76,22 @@ const jumpOf = (): keyof typeof JUMPS | undefined => /[?&]jump=(fire|town|gate|s
 
 /** Where you are on it: a place, and how you came in. */
 interface Entry { place: string; through?: string; at?: { x: number; z: number } }
+/** The sashes, at any inn or campfire (docs/rpg/definition.md, "Sashes"): one sash, one woman, and never her own Way. */
+function Sashes({ party, name, wayOf, worn, onSash, note = INN.sashes }: { party: readonly HeroineId[]; name: (id: HeroineId) => string; wayOf: (id: HeroineId) => Way; worn: Readonly<Partial<Record<HeroineId, Way>>>; onSash: (way: Way, her: HeroineId | null) => void; note?: string }) {
+  return <>
+    <p className="qr-note">{note}</p>
+    {SASHES.map((way) => <div key={way} className="qr-sash"><b>{way}</b>{party.map((her) => {
+      const on = worn[her] === way
+      return <button key={her} type="button" className="ue-button" aria-pressed={on} disabled={wayOf(her) === way} onClick={() => onSash(way, on ? null : her)}>{name(her)}</button>
+    })}</div>)}
+  </>
+}
+/** Where Camp puts the five: by the fire they sat at, or the road's start, or the inn up the ladder. */
+function campEntry(trip: Trip, at: NonNullable<ReturnType<typeof campOf>>): Entry {
+  const [place, spot] = ({ campfire: ['road-3', 'fire'], start: ['road-1', null], kettle: ['cellar-3', 'kettle'], inn: ['town', 'inn'] } as const)[at]
+  const s = spot && roadPlaces(HUB, kingdomOfTrip(trip)).find((d) => d.id === place)?.spots.find((p) => p.id === spot)
+  return { place, ...(s && { at: { x: s.x + 0.5, z: s.z + 1.5 } }) }
+}
 /** Where a road's beat starts, when you come back to it. */
 function entryOf(trip: Trip): Entry {
   if (trip.beat === 'town' || trip.beat === 'crowned') return { place: 'town' }
@@ -143,8 +160,11 @@ export default function Road() {
   }
   const fight = running && tripFightOf(running.word)
   if (running && fight?.id === trip.id) {
+    // Lost on the road or below, the five can camp at the last fire instead (docs/road.md, "Losing on the road").
+    const at = (isRoadFight(fight.fight) || isCellarFight(fight.fight)) && campOf(trip)
+    const camp = at ? () => { if (send({ type: 'rpg/camp' } as RpgCommand).ok) { entry.current = campEntry(trip, at); setLine(CAMPED[at]) } } : undefined
     return <Fought key={running.word} word={running.word} encounter={running.order.encounter} party={running.order.party}
-      onDone={(report) => { if (report.won) setLine((fight.fight === 'talker' && roadLine(roadLines, 'road/talker/beaten', trip.road.seed)) || fightWon(fight.fight, BELOW[ROADS[kingdomOfTrip(trip)].trick])) }} onLater={() => go('home')}/>
+      onDone={(report) => { if (report.won) setLine((fight.fight === 'talker' && roadLine(roadLines, 'road/talker/beaten', trip.road.seed)) || fightWon(fight.fight, BELOW[ROADS[kingdomOfTrip(trip)].trick])) }} onLater={() => go(laterFor(running.word))} {...(camp && { onCamp: camp })} />
   }
   const tell = (command: TripCommand) => { const order: RpgCommand = { type: 'rpg/trip', road: trip.id, command }, reply = send(order); if (!reply.ok) setLine(reply.reason) }
   const name = (id: HeroineId) => person(id)?.short ?? person(id)?.name ?? nameOfStandIn(id)
@@ -385,6 +405,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
         <Paper title={FIRE.title} text={FIRE.opens} says={party.map((id, i) => ({ who: name(id), text: told(`road/fire/${mannerOf(id)}`, i, FIRE.says[wayOf(id)]) }))} after={FIRE.closes}>
           <Telling now={telling} onTell={tellIt} />
           <button type="button" className="ue-button" onClick={() => show({ on: 'growing', from: 'fire' })}>{GROWING.open}</button>
+          <Sashes party={party} name={name} wayOf={wayOf} worn={trip.road.sashes ?? {}} note={FIRE.sashes} onSash={(way, her) => tell({ do: 'road', command: { do: 'sash', way, her } })} />
           <button type="button" className="ue-button" data-main onClick={() => { tell({ do: 'road', command: { do: 'sit-down' } }); show(null) }}>{FIRE.go}</button>
         </Paper>
       )}
@@ -416,11 +437,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
           {trip.beat === 'town' && <button type="button" className="ue-button" disabled={!town.scandal || town.gold < roundPrice(town)} onClick={() => { if (tell({ do: 'town', command: { do: 'round' } })) { show(null); setAct({ lines: [INN.rounded] }) } }}>{INN.round} · {roundPrice(town)} gold</button>}
           {trip.beat === 'town' && town.scandal >= 3 && <button type="button" className="ue-button" onClick={() => { if (tell({ do: 'town', command: { do: 'wash-up' } })) { show(null); setAct({ lines: [INN.washed] }) } }}>{INN.wash}</button>}
           <button type="button" className="ue-button" onClick={() => show({ on: 'growing', from: 'inn' })}>{GROWING.open}</button>
-          <p className="qr-note">{INN.sashes}</p>
-          {SASHES.map((way) => <div key={way} className="qr-sash"><b>{way}</b>{party.map((her) => {
-            const on = town.sashes[her] === way
-            return <button key={her} type="button" className="ue-button" aria-pressed={on} disabled={wayOf(her) === way} onClick={() => tell({ do: 'town', command: { do: 'sash', way, her: on ? null : her } })}>{name(her)}</button>
-          })}</div>)}
+          <Sashes party={party} name={name} wayOf={wayOf} worn={town.sashes} onSash={(way, her) => tell({ do: 'town', command: { do: 'sash', way, her } })} />
         </Paper>
       )}
       {shown?.on === 'plug' && (
@@ -433,6 +450,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
         <Paper title={below.kettle.title} text={below.kettle.opens} says={party.map((id) => ({ who: name(id), text: below.kettle.says[wayOf(id)] }))} after={below.kettle.closes}>
           <Telling now={telling} onTell={tellIt} />
           <button type="button" className="ue-button" onClick={() => show({ on: 'growing', from: 'kettle' })}>{GROWING.open}</button>
+          {town && <Sashes party={party} name={name} wayOf={wayOf} worn={town.sashes} note={FIRE.sashes} onSash={(way, her) => tell({ do: 'cellar', command: { do: 'sash', way, her } })} />}
           <button type="button" className="ue-button" data-main onClick={() => { tell({ do: 'cellar', command: { do: 'sit-down' } }); show(null) }}>{below.kettle.go}</button>
         </Paper>
       )}

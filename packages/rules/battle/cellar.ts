@@ -35,6 +35,8 @@ export interface Cellar {
   losses: Partial<Record<CellarFight, number>>
   /** They've sat at the kettle since the last fight on this floor: one rest a visit (docs/upkeep.md, "A rest"). */
   rested: boolean
+  /** They've sat at the kettle at all: it's the last fire below, where Camp takes them (docs/road.md, "Losing on the road"). */
+  kettle?: true
 }
 /** The cellar, and everything you brought down from the town. */
 export interface Below { town: Town; cellar: Cellar }
@@ -102,7 +104,7 @@ export function cellarStep(b: Below, c: CellarCommand, level = 1): Below {
     case 'leave-plug': return set({ plug: 'left' })
     case 'open-chest': return set({ chest: true }, { gold: town.gold + CELLAR_GOLD, bag: [...town.bag, 'stout'] })
     case 'patch-up': return patchUp(b, level)!.below
-    case 'sit-down': return set({ rested: true, vitals: allFresh(town, level) })
+    case 'sit-down': return set({ rested: true, kettle: true, vitals: allFresh(town, level) })
     case 'go': return set({ floor: c.floor, rested: false })
     case 'won': return set({ won: [...cellar.won, c.fight], vitals: { ...cellar.vitals, ...c.vitals }, rested: false })
     // They put you to bed, and somebody made soup.

@@ -132,3 +132,5 @@
 .qf-gate { position: absolute; z-index: 2; top: calc(max(.5em, var(--inset-top)) + 40px); right: var(--edge-x); display: grid; gap: 2px; width: 132px; padding: .25em .6em .3em; border-radius: .6em; background: var(--panel); color: var(--pale); font-size: .8em; }
 .qf-gate span { height: 8px; border-radius: 4px; background: #3a2a24; overflow: hidden; }
 .qf-gate i { display: block; height: 100%; background: #e0b04a; }
+/* docs/rpg/definition.md, "Losing": the power's banner over the five, a stand-in until art exists. */
+.qf-loss { display: block; width: min(13em, 60%); margin: 0 auto .3em; }

@@ -23,7 +23,7 @@ import { refusal } from './moves'
 import { TELLINGS, VOW_COST, type Telling } from './numbers'
 import type { CellarFight } from './cellar'
 import type { RoadFight } from './road'
-import { defendWord, kingdomOfTrip, siegeWord, startTrip, tripFightOf, tripOrder, tripRefusal, tripStep, tripWord, wavesThrough, type Trip, type TripCommand, type TripFight } from './trip'
+import { campOf, defendWord, isCellarFight, isRoadFight, kingdomOfTrip, siegeWord, startTrip, tripFightOf, tripOrder, tripRefusal, tripStep, tripWord, wavesThrough, type Trip, type TripCommand, type TripFight } from './trip'
 import type { Charm, Fight, Move, QuestOrder } from './types'
 
 export interface Running {
@@ -95,6 +95,8 @@ export type RpgCommand =
   | { type: 'rpg/again' }
   /** Walks away from it. Nothing's paid and nothing's told. */
   | { type: 'rpg/leave' }
+  /** A fight lost on the road or below: camp at the last fire instead of trying again, with the fight waiting (docs/road.md). */
+  | { type: 'rpg/camp' }
   | { type: 'rpg/done' }
   | { type: 'rpg/taught'; what: readonly string[] }
   | { type: 'rpg/quick'; on: boolean }
@@ -270,6 +272,15 @@ export const rpg: Module<RpgState, RpgCommand> = {
         const road = onTheRoad(state, fight!.word), next = again(now)
         const after = road ? withTrip(state, tripStep(road.trip, { do: 'lost', fight: road.fight }, state.level)) : state
         return { state: { ...after, fight: { ...fight!, order: road ? everybodyWell(next) : next, moves: [], losses: fight!.losses + 1, spent: fight!.spent ?? report!.barSpent, moments: [...fight!.moments, ...report!.moments] } } }
+      }
+      case 'rpg/camp': {
+        // Lost on the road or below: the road knows it was lost, the five are at the last fire, rested, and the fight waits for them.
+        const now = fight ? fightOf(fight) : refuse(NOTHING, 'no-fight'), report = result(now)
+        if (!report || report.won) refuse('It isn’t lost.', 'not-lost')
+        const road = onTheRoad(state, fight!.word)
+        if (!road || !(isRoadFight(road.fight) || isCellarFight(road.fight)) || !campOf(road.trip)) refuse('There’s no fire to camp at.', 'not-now')
+        const lost = tripStep(road!.trip, { do: 'lost', fight: road!.fight }, state.level)
+        return { state: { ...withTrip(state, tripStep(lost, { do: 'camp' }, state.level)), fight: null } }
       }
       case 'rpg/leave': {
         // Whoever stepped up for a bout steps down again.

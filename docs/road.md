@@ -216,6 +216,21 @@ before, or any foe on a road walked late, meets a Crown well above the road.
 | **The courts** | A waved talker counts as settled without a fight, and a waved card game as left be ([the courts](realm.md#the-courts)) |
 | **Her line** | The game's own, one for each foe, until the pack has a line for it |
 
+## Losing on the road
+
+> Built with [#228](https://github.com/luismlorenzana/uma-quest/issues/228), from the definition's "Losing, and how hard it is" and its
+> campfire.
+
+| | The rule |
+|---|---|
+| **The scene** | When all five kneel, the card shows the power's banner planted over the five, in its two colours (a stand-in until art exists), and two lines: the named foe's own (the pack's `foe/<slot>/losing/<n>`), a different one for each of the first **3** losses, then only the power's own. The same loss always shows the same line |
+| **Again** | Straight back to the start of that fight, everybody well |
+| **Camp at the last fire** | On the road and below (never the castle's fights, which start everybody well): the five leave the fight and stand at the last fire they sat at, rested, and the fight waits for them where it was. The road knows it was lost. It's free: no rations, no night, no day |
+| **The last fire** | On the road, its campfire once the five have sat at it, and before that the fire they set out from at the road's start (the party chat's). Below, the kettle once they've sat at it, and before that the inn up the ladder |
+| **Come back to it later** | From a road's fight, the hub: the road brings the fight back when the five come back to it. From a story's fight, the title, and Continue brings it back |
+| **The hint, and the glow** | After the second loss the narrator drops a hint (the pack's, or the power's own), and from the second loss the right move glows |
+| **Sashes** | At the inn, at the road's campfire and at the kettle: one sash, one woman, and never her own Way. A sash changed at the campfire comes into the road's fights and into town |
+
 ## Vow, and what a road costs
 
 Life's definition owns the bond; this is the definition's "Bonds in battle". Every fight on the road has its own name in the save
@@ -260,3 +275,8 @@ left something open. The owner can change any of them.
 | **The dungeon's foes wave too** (31 December, [#227](https://github.com/luismlorenzana/uma-quest/issues/227)) | The definition's "she waves you through" is any fight that isn't a boss's; the dungeon's boss weighs as a hard fight, not a boss, so she waves on her floor |
 | **A waved foe brings nothing** | "No fight" means none of what a fight brings: a foe met for its pay could otherwise be farmed by walking past her |
 | **The talker waves before her offer** | Five levels stronger, the five are past haggling: she waves rather than make an offer |
+| **Camp is the last fire you sat at, and the road's start before it** (31 December, [#228](https://github.com/luismlorenzana/uma-quest/issues/228)) | The road's campfire comes after the fights in the way, so a last fire only once sat at would leave most losses with nowhere to camp; the five set out from their own fire, the party chat's, so the road's start is one |
+| **Below, the inn is the last fire before the kettle** | The definition puts a night at the inn one ladder away; Camp gives it without the night's rations, as "you lose nothing" says |
+| **No Camp at the castle** | The castle's fights start everybody well, so there's no fire before the throne room; the definition's campfire line says so now |
+| **Camp tells nobody of the loss** | As Again doesn't: the fight's paid once, when it's done |
+| **Sashes at the campfire come into town** | One set of sashes for the five; the town's bar is where they hang, and the road's campfire lends them for the walk |
