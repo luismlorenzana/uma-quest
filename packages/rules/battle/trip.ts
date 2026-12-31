@@ -70,6 +70,8 @@ export interface Trip {
   supper?: readonly [HeroineId, HeroineId] | null
   /** The foes who waved the five through, come back far stronger (docs/road.md, "Waved through"): settled, never fought. */
   through?: readonly (RoadFight | CellarFight)[]
+  /** Who leads the five as they walk, and whom people greet (docs/road.md, "Walking"): the first of the five until she's swapped. */
+  leader?: HeroineId
 }
 export type TripCommand =
   | { do: 'road'; command: RoadCommand }
@@ -81,6 +83,8 @@ export type TripCommand =
   | { do: 'waved'; fight: RoadFight | CellarFight }
   /** A fight lost on the road or below: camp at the last fire (`campOf`), rested and free, with the fight waiting. */
   | { do: 'camp' }
+  /** Swap who leads, with a tap: any of the five, wherever they're walking. */
+  | { do: 'lead'; her: HeroineId }
   /** Down the porter's hatch, with the key. */
   | { do: 'down' }
   /** Up the ladder to the inn: a night's sleep, and everybody's well. */
@@ -147,6 +151,9 @@ export function wavesThrough(trip: Trip, fight: TripFight, level: number): boole
   return false
 }
 
+/** Who leads the five as they walk: the one they swapped to, or the first of the five. */
+export const leaderOf = (trip: Pick<Trip, 'leader' | 'road'>): HeroineId => (trip.leader && trip.road.party.includes(trip.leader) ? trip.leader : trip.road.party[0]!)
+
 /** Where Camp takes the five after a loss (docs/road.md, "Losing on the road"): the last fire they sat at. On the road that's its campfire,
  * or before it the fire the five set out from at the road's start; below, the kettle, or before it the inn up the ladder. */
 export function campOf(trip: Pick<Trip, 'beat' | 'road' | 'below'>): 'campfire' | 'start' | 'kettle' | 'inn' | null {
@@ -166,6 +173,7 @@ export function tripRefusal(trip: Trip, c: TripCommand, level = 1): TripWhy | nu
     case 'arrive': return beat !== 'road' ? 'not-now' : roadClear(trip.road) ? null : 'in-the-way'
     case 'waved': return wavesThrough(trip, c.fight, level) ? null : 'not-now'
     case 'camp': return campOf(trip) ? null : 'not-now'
+    case 'lead': return !trip.road.party.includes(c.her) ? 'refused' : leaderOf(trip) === c.her ? 'refused' : null
     case 'down': return beat !== 'town' ? 'not-now' : below!.town.key ? null : 'no-key'
     case 'up': return beat !== 'dungeon' ? 'not-now' : null
     case 'out': return beat !== 'dungeon' || below!.cellar.floor !== 3 ? 'not-now' : below!.cellar.won.includes('eel') ? null : 'in-the-way'
@@ -208,6 +216,7 @@ export function tripStep(trip: Trip, c: TripCommand, level = 1): Trip {
       if (at === 'inn') return { ...trip, beat: 'town', below: downAgain(below!, below!.town, level) }
       return trip
     }
+    case 'lead': return { ...trip, leader: c.her }
     case 'waved': return {
       ...trip, through: [...(trip.through ?? []), c.fight],
       ...(isRoadFight(c.fight) ? { road: roadStep(road, { do: 'waved', fight: c.fight }) } : { below: { ...below!, cellar: { ...below!.cellar, won: [...below!.cellar.won, c.fight] } } }),
