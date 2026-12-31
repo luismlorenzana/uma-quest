@@ -3,11 +3,12 @@
 // start, so the scene only ever hears of the win, and hears it once however fast the button's tapped.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useGame, type StoryBattleProps } from '@luismlorenzana/uma-engine/react'
-import { encounterFor, fightOf, isCastleFight, isCellarFight, isDefenceFight, kingdomOfTrip, reportOf, ROADS, STAND_INS, tripFightOf, type RpgCommand, type RpgState, type Sheet } from '@quest/rules/battle'
+import { chapterBattle, encounterFor, fightOf, isCastleFight, isCellarFight, isDefenceFight, kingdomOfTrip, reportOf, ROADS, STAND_INS, tripFightOf, type RpgCommand, type RpgState, type Sheet } from '@quest/rules/battle'
 import { setFor } from './stage/sets'
 import type { FightSet } from './stage/street'
 import Fight from './Fight'
 import { NOTHING_WRITTEN, readLines, type Written } from './lines'
+import { chapterFight } from '../chapters/routes'
 
 /** A fight, by the word that opened it, and whoever's in it. */
 export function Fought({ word, encounter, party, partners, allies, onDone, onLater, where }: { word: string; encounter?: string; party: readonly string[]; partners?: Readonly<Record<string, string>>; allies?: readonly string[]; onDone: StoryBattleProps['onDone']; onLater?: () => void; where?: (() => FightSet) | undefined }) {
@@ -48,7 +49,16 @@ export function Fought({ word, encounter, party, partners, allies, onDone, onLat
 }
 
 export default function StoryBattle({ encounter, heroine, onDone }: StoryBattleProps) {
-  const { go } = useGame(), [party] = useState(() => [heroine ?? STAND_INS[0]!.id])
+  const { go, library } = useGame()
+  // A chapter's fight is its five's, with the fight its foes ask for (docs/story.md); anything else is whoever's scene it is.
+  const [fight, setFight] = useState<{ encounter?: string; party: string[]; partners?: Record<string, string> } | null>(() => (chapterBattle(encounter) ? null : { party: [heroine ?? STAND_INS[0]!.id] }))
+  useEffect(() => {
+    if (fight) return
+    let live = true
+    void chapterFight(library, encounter, heroine).catch(() => undefined).then((found) => { if (live) setFight(found ?? { party: [heroine ?? STAND_INS[0]!.id] }) })
+    return () => { live = false }
+  }, [fight, library, encounter, heroine])
+  if (!fight) return <div className="ue-wait" role="status" aria-label="Opening"><i /></div>
   // The day would come straight back here, to the scene that's open. The title's Continue does it when they're ready.
-  return <Fought word={encounter} party={party} onDone={onDone} onLater={() => { go('') }} />
+  return <Fought word={encounter} {...(fight.encounter && { encounter: fight.encounter })} party={fight.party} {...(fight.partners && { partners: fight.partners })} onDone={onDone} onLater={() => { go('') }} />
 }
