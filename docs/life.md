@@ -32,8 +32,9 @@ share the list with those walking beside you.
 
 ## The sixth day and the fairs
 
-A rest day offers a short tourney. You ride it with one of the women Life offers today: it's an outing with her, one of the day's
-visits, and its five marks are the ride. It gives no tier and doesn't start a battle ([Vow's own pace](#vow-on-quests-own-pace)).
+A rest day offers a short tourney. You ride it with one of the women Life offers where you are: at home before you set out, in your
+town after. It's an outing with her, the whole morning or afternoon as any outing is in Life, and its five marks are the ride. It gives
+no tier and doesn't start a battle, and it's once a rest day ([Vow's own pace](#vow-on-quests-own-pace)).
 A festival replaces ordinary visits when you choose to attend. Pick company, make up to four stops, then answer
 at dusk together. Life keeps the stalls, the party and the dusk in the save. A major festival can play her own scene.
 
@@ -103,11 +104,14 @@ anywhere. Quest's own numbers, passed through its Life setup:
 | **Her birthday** | 25 | **15** |
 | **"Not tonight"** | 10 | **5** |
 | **A night together** | Full | **Full** |
-| **The rest day's tourney** | Nothing | **10**, and 5 more when it lands: it's an outing with whoever rode it with you |
+| **The rest day's tourney** | Nothing | **10**: an outing |
 
-**The tourney.** On the sixth day the short tourney asks first who rides it with you: one of the women Life offers today. Riding it is
-an outing with her, one of the day's visits, so it restores what an outing does. Its five marks, low to high, are her ride, and won or
-not she's had a day out with you: she never keeps score. It gives no tier and starts no battle. Once a rest day.
+**The tourney.** On the sixth day the short tourney asks first who rides it with you: one of the women Life offers where you are, at
+home before you set out and in your town after. Nobody elsewhere is listed. Riding it is an outing with her, so it's the whole morning or
+afternoon and restores what an outing does; with a visit of the part already spent, the tourney says to ride in the afternoon. Its five
+marks, low to high, are her ride, and won or not she's had a day out with you: she never keeps score, so nothing more comes of how it
+goes. It gives no tier and starts no battle. Once a rest day: the outing names the tourney as its piece, so Life's save notes the day it
+was ridden, as it does for any piece, and neither reopening the Week nor the afternoon's fresh visits offers another ride.
 
 **Why these numbers.** A road costs each of the five about 21 to 25 Vow (the definition's "Bonds in battle"), so one night together
 lasts about one road, and a week of talks and suppers comes close. What limits a five is going home to see her, never patience.
@@ -115,6 +119,6 @@ lasts about one road, and a week of talks and suppers comes close. What limits a
 | | The rule |
 |---|---|
 | **Older saves** | Keep their bars. Only what comes next fills by the new numbers, and nothing new goes in a save |
-| **Where** | `QUEST_BAR` is in `packages/rules/battle/vow.ts` (where the design export reads it too); `apps/web/src/world/vow.ts` passes it to Life's `tuneLife('quest', …)` as the game starts (`settings.ts` imports it first); the tourney is `Week.tsx`'s, sending Life's own `life/visit` as an outing |
+| **Where** | `QUEST_BAR` is in `packages/rules/battle/vow.ts` (where the design export reads it too); `apps/web/src/world/vow.ts` passes it to Life's `tuneLife('quest', …)` as the game starts (`settings.ts` imports it first); the tourney is the Week's (`world/Tourney.tsx`, its rules in `world/ride.ts`), sending Life's own `life/visit` as an outing with no destination |
 | **Why the tourney is an outing** | Life's bar fills only from time together, and a ride with her is exactly that: no new kind of refill for Life to learn, and the canon's "a tourney restores a little" (`games/quest/power.md`) holds |
 | **Never** | The bar named in a scene, or a night as a price: the same lines as every game (`pages/bonds.md`) |
