@@ -281,7 +281,43 @@ const dimmed = (n: keyof typeof DIMMED): Entry['foes'] => (party) => {
   return [...head, ...Array.from({ length: line.many }, (_, i) => tollHand(`dimmed-${i + 1}`, 'dimmed', party, line.foe, kindsFor(party, i + 1), 44 + ((i * 7) % 14)))]
 }
 /** Act IV's fights, where an ally can be called on (docs/foes.md, "Allies"). */
-export const isActFour = (encounter: string): boolean => /^(boss\.[a-z-]+\.(outer|inner)\.queen|dimmed\.\d+)(\+|$)/.test(encounter)
+export const isActFour = (encounter: string): boolean => /^(boss\.[a-z-]+\.(outer|inner)\.queen|dimmed\.\d+|queens\.[^+]+)(\+|$)/.test(encounter)
+
+/** Every Herald alone against a five, by her slot (docs/foes.md, "The Heralds"): the capital's, fought at graduation. The Horde's
+ * has the pair's Herald's two twists, the Covenant's her notaries, and every other power's is its Lieutenant's shape with a Herald's
+ * numbers. `her` is tuned by bots. */
+export const HERALD = {
+  her: {
+    horde: { toughness: 172, shield: 9, atk: 523 }, covenant: { toughness: 195, shield: 7, atk: 410 }, dominion: { toughness: 248, shield: 8, atk: 280 }, tails: { toughness: 135, shield: 8, atk: 402 },
+    ember: { toughness: 224, shield: 8, atk: 365 }, velvet: { toughness: 192, shield: 8, atk: 268 }, umbral: { toughness: 120, shield: 8, atk: 221 }, rime: { toughness: 115, shield: 8, atk: 435 },
+    fang: { toughness: 105, shield: 8, atk: 332 }, thorn: { toughness: 140, shield: 8, atk: 360 },
+  },
+} as const satisfies { her: Record<Power, { toughness: number; shield: number; atk: number }> }
+function heraldAlone(slot: string): Entry['foes'] {
+  const power = slotOf(slot)!.power
+  if (power === 'horde') return (p, o) => [lead(slot, 'horde-herald', p, o, HERALD.her.horde)]
+  if (power === 'covenant') return (p, o) => [lead(slot, 'covenant-lieutenant', p, o, HERALD.her.covenant), notary(1, p), notary(2, p)]
+  const look = LINE_UPS[power](1)[0]![1]
+  return (p, o) => bossLine(power, p, lead(slot, look, p, o, HERALD.her[power]), 2, LINES[power].rest)
+}
+/** A home's two Queens together at their strongholds, against ten (docs/foes.md, "Two Queens"): each her own question every round,
+ * and no court but each other. `together` is what each keeps of her own numbers, by the home's outer power. Tuned by bots. */
+export const QUEENS = {
+  together: { horde: 0.88, dominion: 0.41, ember: 0.7, umbral: 0.7, fang: 0.68 },
+} as const satisfies { together: Partial<Record<Power, number>> }
+function queensOf(id: string): Entry | undefined {
+  const slots = /^queens\.([a-z.-]+),([a-z.-]+)$/.exec(id)?.slice(1) ?? []
+  const both = slots.map((s) => slotOf(s))
+  if (both.length !== 2 || both.some((q) => q?.rank !== 'queen') || both[0]!.id === both[1]!.id) return undefined
+  const k = (QUEENS.together as Partial<Record<Power, number>>)[both[0]!.power] ?? (QUEENS.together as Partial<Record<Power, number>>)[both[1]!.power] ?? 0.6
+  return {
+    allows: [...HOOKED, 'tag'], crownAt: 1, weight: 'boss',
+    foes: (p, o) => both.map((q, i): Foe => {
+      const [, look, more] = LINE_UPS[q!.power](1)[0]!, own = QUEEN.her[q!.power]
+      return { ...lead(q!.id, look, p, o, { ...own, toughness: own.toughness * k, atk: own.atk * k }, `queen-${i + 1}`), ...more, partner: null, fake: false }
+    }),
+  }
+}
 
 /** Ten side by side (QR23): a pair's Herald with both its fives' Lieutenants, `ten.<herald>,<lieutenant>,<lieutenant>` by slot, or
  * `ten.<court>` for a court's first pair. They're sized for ten, and the second row's tags are allowed. */
@@ -312,6 +348,8 @@ const ENCOUNTERS: Readonly<Record<string, Entry>> = {
   ...Object.fromEntries((Object.entries(BRIDGES) as [keyof typeof BRIDGES, readonly [keyof typeof BOSS.bridges, Power]][]).map(([kingdom, [outer, inner]]) => [`boss.bridge.${kingdom}`, { allows: HOOKED, crownAt: 1, weight: 'boss', foes: bridgeOf(outer, inner) }])),
   // Every Lieutenant, by her slot: `boss.arclight.outer.lieutenant-1` and the other forty-nine.
   ...Object.fromEntries(SLOTS.filter((s) => s.rank === 'lieutenant').map((s) => [`boss.${s.id}`, { allows: HOOKED, crownAt: 1, weight: 'boss', foes: lieutenant(s.id), ...(s.power === 'covenant' && { clauses: BOSS.covenant.clauses }) }])),
+  // Every Herald alone, by her slot: the capital's at graduation. The pair's, below, is the first release's own.
+  ...Object.fromEntries(SLOTS.filter((s) => s.rank === 'herald').map((s) => [`boss.${s.id}`, { allows: HOOKED, crownAt: 1, weight: 'boss', foes: heraldAlone(s.id), ...(s.power === 'covenant' && { clauses: BOSS.covenant.clauses }) }])),
   // Every Queen, by her slot, at her stronghold: `boss.arclight.outer.queen` and the other nine. Against ten, so tags are allowed.
   ...Object.fromEntries(SLOTS.filter((s) => s.rank === 'queen').map((s) => [`boss.${s.id}`, { allows: [...HOOKED, 'tag'], crownAt: 1, weight: 'boss', foes: queen(s.id), ...(s.power === 'covenant' && { clauses: BOSS.covenant.clauses }) }])),
   // The Dimmed, by line-up.
@@ -345,12 +383,12 @@ const FLOOR_TAGS: Readonly<Record<string, readonly [Trick, 'foes' | 'everybody']
 /** The one new idea each teaching fight brings, in the definition's order ("One new idea a fight"). */
 function lessonOf(id: string): Lesson | undefined {
   if (id.startsWith('first.')) return 'street'
-  if (id.startsWith('boss.') || id.startsWith('ten.') || id.startsWith('dimmed.')) return 'all'
+  if (id.startsWith('boss.') || id.startsWith('ten.') || id.startsWith('dimmed.') || id.startsWith('queens.')) return 'all'
   return ({ 'road.two': 'road', 'road.five': 'five', 'cellar.shift': 'crown', 'cellar.wade': 'hook' } as const satisfies Record<string, Lesson>)[id as 'road.two']
 }
 export function encounterOf(order: Pick<BattleOrder, 'encounter'>): Encounter {
   const [id = '', ...tags] = order.encounter.split('+')
-  const found = Object.hasOwn(ENCOUNTERS, id) ? ENCOUNTERS[id] : tenOf(id)
+  const found = Object.hasOwn(ENCOUNTERS, id) ? ENCOUNTERS[id] : tenOf(id) ?? queensOf(id)
   if (!found) throw new RangeError(`No encounter ${order.encounter}`)
   const opening = tags.includes('behind') ? 'behind' : tags.includes('caught') ? 'caught' : 'face', lesson = lessonOf(id)
   // A floor tag is its trick's: `wet` only their end of the room, `flooded` (or `rum-all`, `hot-all`…) everybody.

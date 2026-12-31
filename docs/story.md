@@ -45,6 +45,53 @@ The saved scene receipts decide which part comes next. A chapter left open resum
 All five complete opens the gathering and then the shared chat. After the chat the ordinary day continues.
 Going through a chapter leaves the relationship ladder to the rewards in the pack.
 
+## The four acts
+
+Every chapter after the opening plays when its requirements are met, **never on a date** (the canon's `games/quest/index.md`, "The
+story"). A chapter is the pack's: released from the book where the story lane has accepted one, golden everywhere else, and the game
+reads both the same way ([#88](https://github.com/luismlorenzana/uma-quest/issues/88)).
+
+| Act | Chapters, in the order they open | Whose |
+|---|---|---|
+| **Before the road** | The party chat, once its gathering is played | Each five |
+| **I · The spring roads** | The road to the academy, then the five's Lieutenant on it | Each five |
+| **II · The academy** | Training, the board's first job and its second, then graduation | Each five, then its home: graduation waits for every five of the home |
+| **III · The castle** | The pair's Herald, then each five's crowning | The pair, then each five |
+| **IV · The seals** | Each home's two Queens, then the breach, then the finale | Each home, once all its fives are crowned; then the game, once every home is done |
+| **The ending** | The ending, then the true ending | The game |
+
+| Rule | |
+|---|---|
+| **What opens it** | Everything its `after` names is done: a scene that ended, or a chapter whose last scene has. Nothing else, and no day |
+| **Where it's played** | **The story**, at the top of Chapters: every chapter open now, a begun one first, then by act, each five's before its pair's, home's and the game's |
+| **One after another** | A chapter plays its scenes in order, by itself, from the one you start to its last. It never runs on into the next chapter |
+| **Left halfway** | It resumes at its next scene, and comes first on the list |
+| **Chats** | Free, as the story opens them: Life's chats, which open as a five finishes each chapter |
+| **The ending** | `story/ending` plays like any chapter, once the finale's done: the Veil sealed by the forty new fives |
+| **The true ending** | Never on the list. The shell offers it, after the ending, once every side of the shared record is lit in all three games ("The two sides", below) |
+
+## What each chapter fights
+
+Every chapter with a fight has two: `road`, an ordinary fight on the way, and `objective`, the one that matters. Which they are comes
+from the chapter's own foe slots and its five's kingdom (`packages/rules/battle/story.ts`); where the pack names no slot, the game
+deals the one the register would.
+
+| Chapter | Its road fight | Its objective |
+|---|---|---|
+| **The road** (I) | The kingdom's outer power, as its road fight | The kingdom's bridge |
+| **The Lieutenant** (I) | Her power's road fight | The five's own Lieutenant, by her slot |
+| **The board's first job** (II) | The inner power's road fight | The outer power's, caught on the way |
+| **The board's second** (II) | The outer power's road fight | The inner power's, caught: it isn't what it said |
+| **Graduation** (II, the home's) | The inner power's road fight | The capital's Herald, alone against the five ([the Heralds](foes.md#the-capitals-heralds)) |
+| **The pair's Herald** (III) | The outer power's road fight | Ten side by side: the pair's Herald and both fives' Lieutenants, the sister five in the second row |
+| **The crowning** (III) | The kingdom's bridge | The castle held while the five swear: its defence |
+| **The node** (IV, the home's) | The inner power's road fight | The home's two Queens together, as ten ([two Queens](foes.md#two-queens)) |
+| **The finale** (IV, the game's) | The Dimmed | The game's last foe, by her slot; with none, the Dimmed with one at their head |
+
+Quiet chapters (training, the breach, the ending) have no fight. The five who fight a chapter's battle is its own cast; a pair's or a
+home's is its first five, and a ten-fight's second row is that five's sister five. The game's own chapters are fought by the five of
+whoever's scene it is. Each fight pays and costs as any fight of its weight does, and its address counts once toward Deed.
+
 ## Together
 
 The Week page shows a wedding when Life says it is ready. Walk together to open her own scene. The choice to wait
@@ -72,6 +119,12 @@ Discovery follows uma-platform's `docs/life/definition.md`.
 See the canon, `pages/soul.md` (the six sides), and the Platform contract for the shared record. In the first release:
 
 - **Heart** follows the closest bond. Each earned tier adds one fifth. True Love with any one companion fills it. The player can choose whom to get close to.
-- **Deed** takes three different battle wins. Each distinct battle address reported by the story counts once, for a third. A loss, a retreat and another win at the same address add nothing. The quest log keeps the addresses when a fight concludes. Saves from before it started counting keep their bonds and begin counting victories with the next win.
+- **Deed** is battles, dungeons and crownings (the canon's `pages/soul.md`), a third each:
+  - **Battles:** three different battles won. Each distinct battle address counts once, a ninth each. A loss, a retreat and another win at the same address add nothing.
+  - **A dungeon:** any five's dungeon cleared, its boss beaten.
+  - **A crowning:** any castle crowned.
+
+  The quest log keeps the addresses when a fight concludes, and the roads keep their dungeons and crownings, so an older save counts
+  what it has already done.
 
 The shared shell keeps the best progress for the signed-in account. It waits for a free moment at home to offer a side scene. The true ending requires the ordinary ending here and both sides from all three games.

@@ -15,11 +15,13 @@ describe('the two sides in docs/story.md', () => {
     expect(sides.free({ ...save({}), state: { life: { evening: {} }, rpg: {} } })).toBe(false)
   })
 
-  it('counts distinct wins, stops at three and tolerates a restored save', () => {
-    expect(sides.deed(save({}, undefined))).toBe(0)
-    expect(sides.deed(save({}, ['a', 'a']))).toBeCloseTo(1 / 3)
-    const saved = save({}, ['a', 'b', 'c'])
-    expect(sides.deed(JSON.parse(JSON.stringify(saved)))).toBe(1)
-    expect(sides.deed(save({}, ['a', 'b', 'c', 'd']))).toBe(1)
+  it('counts battles, a dungeon and a crowning, a third each, and tolerates a restored save', () => {
+    const at = (beat: string) => ({ 'party/1': { beat } })
+    const saved = (won?: unknown, trips?: unknown) => ({ state: { life: { bonds: {} }, rpg: { won, trips, fight: null } } }) as unknown as Parameters<typeof sides.deed>[0]
+    expect(sides.deed(saved(undefined))).toBe(0)
+    expect(sides.deed(saved(['a', 'a']))).toBeCloseTo(1 / 9, 2)
+    expect(sides.deed(saved(['a', 'b', 'c', 'd']))).toBeCloseTo(1 / 3, 2)
+    expect(sides.deed(saved(['a', 'b', 'c'], at('throne')))).toBeCloseTo(2 / 3, 2)
+    expect(sides.deed(JSON.parse(JSON.stringify(saved(['a', 'b', 'c'], at('crowned')))))).toBe(1)
   })
 })

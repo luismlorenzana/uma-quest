@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useGame } from '@luismlorenzana/uma-engine/react'
 import type { Party, StoryState } from '@luismlorenzana/uma-engine'
-import { complete, finale, nextPart, opening, partiesOf } from './routes'
+import { actName, chaptersOf, complete, finale, nextInChapter, nextPart, opening, openChapters, partiesOf, type StoryChapter } from './routes'
 import './chapters.css'
 
 function useChapter() {
@@ -10,7 +10,7 @@ function useChapter() {
   const story = state<StoryState>('story')!
   const [error, fail] = useState(''), [waiting, wait] = useState(false)
   const starting = useRef(false)
-  async function read(scene: string, who: string) {
+  async function read(scene: string, who: string | undefined) {
     if (starting.current) return
     starting.current = true
     wait(true)
@@ -38,9 +38,17 @@ export function HerChapter({ heroine }: { heroine: string }) {
   </div>
 }
 
+/** The story's chapters that are open now, each five's first (docs/story.md, "The four acts"). */
+function useStory(): StoryChapter[] | undefined {
+  const { library } = useGame(), [chapters, setChapters] = useState<StoryChapter[]>()
+  useEffect(() => { let live = true; void chaptersOf(library).then((c) => { if (live) setChapters(c) }, () => { if (live) setChapters([]) }); return () => { live = false } }, [library])
+  return chapters
+}
+
 export default function Chapters() {
   const { library, person, go, back, path } = useGame()
   const { story, read, error, waiting } = useChapter()
+  const chapters = useStory(), open = chapters ? openChapters(chapters, story) : []
   const [parties, setParties] = useState<Party[]>()
   const [failed, setFailed] = useState(false)
   const [tryAgain, retry] = useState(0)
@@ -59,6 +67,15 @@ export default function Chapters() {
     {failed && <button type="button" className="ue-button" onClick={() => { setFailed(false); retry(n => n + 1) }}>Retry</button>}
     {!parties && !failed && <p role="status">Opening…</p>}
     {parties?.length === 0 && <p>No chapters yet.</p>}
+    {!party && open.length > 0 && <>
+      <h3>The story</h3>
+      <div className="qc-list" data-story>
+        {open.map((c) => <button type="button" key={c.id} data-open={c.id} disabled={waiting} onClick={() => void read(c.scene, c.heroine)}>
+          <b>{c.title}</b><small>{actName(c.act)}{c.begun ? ' · Go on' : ''}</small>
+        </button>)}
+      </div>
+      <h3>Every five</h3>
+    </>}
     <div className="qc-list">
       {party ? party.members.map(id => <button type="button" key={id} data-chapter={id} disabled={waiting}
         onClick={() => void read(nextPart(story, id), id)}>
@@ -78,15 +95,19 @@ export function Together({ children }: { children: React.ReactNode }) {
   const number = last?.heroine && person(last.heroine)?.party
   // The shared player only chains to an unread second part. Replays still include the fight.
   const replay = last?.heroine && last.scene === opening(last.heroine, 1) && complete(story!, last.heroine)
-  const check = !story?.run && !!last && (replay || (!!number && /\/(opening-2|gathering|gathering\/scene)$/.test(last.scene)))
+  // A chapter of the story goes on to its next scene by itself (docs/story.md, "The four acts").
+  const inChapter = !!last && /^(party|pair|home|story)\//.test(last.scene) && !/\/(gathering|chat)(\/scene)?$/.test(last.scene)
+  const check = !story?.run && !!last && (replay || inChapter || (!!number && /\/(opening-2|gathering|gathering\/scene)$/.test(last.scene)))
   const [passed, pass] = useState<typeof last>()
   const [blocked, stop] = useState(false)
   useEffect(() => {
     if (!check || !story || !last || !view.ready || passed === last || blocked) return
     let current = true
     void (async () => {
-      const party = !replay && await library.find(`party/${number}`, 'party')
-      const next = replay ? { scene: opening(last.heroine!, 2), heroine: last.heroine! } : party && await finale(library, story, party.data)
+      const party = !replay && !inChapter && await library.find(`party/${number}`, 'party')
+      const next = replay ? { scene: opening(last.heroine!, 2), heroine: last.heroine! }
+        : inChapter ? nextInChapter(await chaptersOf(library), story, last.scene)
+          : party && await finale(library, story, party.data)
       if (!current) return
       if (!next) return pass(last)
       const reply = await session.play(next.scene, next.heroine)
@@ -94,7 +115,7 @@ export function Together({ children }: { children: React.ReactNode }) {
       else if (current) stop(true)
     })().catch(() => { if (current) stop(true) })
     return () => { current = false }
-  }, [check, replay, story, last, view.ready, number, library, go, passed, blocked, session])
+  }, [check, replay, inChapter, story, last, view.ready, number, library, go, passed, blocked, session])
   if (blocked) return <div className="ue-center"><button type="button" className="ue-button" onClick={() => stop(false)}>Try again</button></div>
   if (check && passed !== last) return <div className="ue-wait" role="status" aria-label="Opening"><i /></div>
   return children

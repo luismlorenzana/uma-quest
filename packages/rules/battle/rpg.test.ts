@@ -74,7 +74,7 @@ describe('a fight in the save', () => {
 
 describe('which fight a story means', () => {
   test('her opening is her own kingdom’s, and a word nobody’s made a fight for is still a fight', () => {
-    for (const home of KINGDOMS) for (const word of ['opening', 'party/7/road/road']) for (const id of [encounterFor(word, home)]) {
+    for (const home of KINGDOMS) for (const word of ['opening', 'party/7/somewhere/road']) for (const id of [encounterFor(word, home)]) {
       expect(encounterOf({ encounter: id }).allows).toContain('attack')
       const s = prepare({ party: ['anyone'], bonds: [], encounter: id, seed: 1 })
       expect(step(s, advise(s)!)).not.toBe(s)
@@ -82,6 +82,8 @@ describe('which fight a story means', () => {
     expect(encounterFor('opening', 'northmarch')).toBe('first.northmarch')
     expect(encounterFor('opening', undefined)).toBe('first.aldenmark')
     expect(encounterFor('road.five', 'northmarch')).toBe('road.five')
+    // A chapter's fight is its own (docs/story.md, "What each chapter fights").
+    expect(encounterFor('party/7/road/road', 'place/northmarch', { kingdom: 'northmarch' })).toBe('road.umbral')
   })
 })
 

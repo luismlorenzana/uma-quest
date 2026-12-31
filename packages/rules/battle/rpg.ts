@@ -3,6 +3,7 @@
 import { battleOrder, refuse, type Module } from '@luismlorenzana/uma-engine'
 import { again, alliesOf, replay, result, step, vitalsAfter } from './battle'
 import { foeSheetOf } from './powers'
+import { chapterEncounter } from './story'
 import type { BattleReport, HeroineId, Moment } from './contracts'
 import { encounterOf, type Opening } from './encounters'
 import { catchUp, grown, lessonPrice, PAY, rankOf, wearRefusal } from './growth'
@@ -388,8 +389,12 @@ export const rpg: Module<RpgState, RpgCommand> = {
 /** Which fight a story means. `opening` is her own street's, and the first foe on it is her own kingdom's (docs/rpg/definition.md,
  * "The first fight"). One nobody's made yet is a fight on her street too, with the Crown there from the start, so no scene ever
  * stops at a fight that isn't there. */
-export function encounterFor(word: string, home: string | undefined): string {
+/** The encounter a story's word means: an encounter's own id, a chapter's fight (docs/story.md, "What each chapter fights") read from
+ * its foes and its five's kingdom, or her opening's street. */
+export function encounterFor(word: string, home: string | undefined, chapter?: { foes?: readonly string[]; kingdom?: Kingdom }): string {
   if (known(word)) return word
+  const fought = chapterEncounter(word, chapter?.foes, chapter?.kingdom)
+  if (fought && known(fought)) return fought
   const kingdom = kingdomOf(home)
   return word === 'opening' ? `first.${kingdom}` : `first.${kingdom}.again`
 }

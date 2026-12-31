@@ -11,3 +11,4 @@
 .qc-list small { color: #832735; white-space: nowrap; font-weight: 700; }
 .qc-page { padding: 1em; }
 .qc-page button { min-height: 44px; }
+.qc-book h3 { max-width: 56em; margin: .5em auto .35em; font-size: 1em; }

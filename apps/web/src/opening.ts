@@ -25,7 +25,7 @@ export function openingPieces(): Piece[] {
   const scene = original.data as Scene
   const lead = original.heroine!
   const actor = sample.find(p => p.id === `person/${lead}`)!.data as { name: string }
-  const pieces: Piece[] = sample.filter(p => p.kind !== 'scene' && p.id !== `person/${lead}`)
+  const pieces: Piece[] = sample.filter(p => p.kind !== 'scene' && p.id !== `person/${lead}`), fives = new Map<number, string[]>()
   const add = (id: string, steps: Scene['steps'], cast: string[], heroine?: string, title = scene.title) => {
     pieces.push({ id, kind: 'scene', source: 'stand-in', ...(heroine && { heroine }), data: { ...scene, cast, steps, title } })
   }
@@ -46,7 +46,9 @@ export function openingPieces(): Piece[] {
   pieces.push({ id: 'release/parties', kind: 'release', source: 'stand-in', data: { parties: [1, 2] } })
   for (const number of [1, 2, 3]) {
     const members = Array.from({ length: 5 }, (_, i) => number === 1 && i === 0 ? lead : `visitor-${number}-${i + 1}`)
-    pieces.push({ id: `party/${number}`, kind: 'party', source: 'stand-in', data: { number, members } })
+    // The first two are a pair from one home, as the golden campaign's are (docs/story.md, "The four acts").
+    const pair = number < 3 ? { pair: 1, sister: 3 - number, home: 'place/aldenmark' } : {}
+    pieces.push({ id: `party/${number}`, kind: 'party', source: 'stand-in', data: { number, members, ...pair } })
     for (const [i, id] of members.entries()) {
       const name = id === lead ? actor.name : `Guest ${(number - 1) * 5 + i + 1}`
       pieces.push({ id: `person/${id}`, kind: 'person', source: 'stand-in', data: { ...actor, name, short: name, party: number } })
@@ -82,7 +84,34 @@ export function openingPieces(): Piece[] {
     }
     add(`heroine/${members[0]}/gathering`, steps.slice(0, 1), members, members[0])
     add(`party/${number}/chat/scene`, steps.slice(2, 3), members)
+    fives.set(number, members)
   }
+  // The story's chapters for the first pair, its home and the game, in the golden campaign's shape: invented words, real requirements.
+  const chapter = (id: string, act: 0 | 1 | 2 | 3 | 4 | 5, fights: boolean, after: string[], cast: string[], title: string) => {
+    const parts = fights ? (['hook', 'road', 'choice', 'fight', 'camp', 'end'] as const) : (['scene'] as const)
+    for (const part of parts) {
+      const battle = part === 'road' ? `${id}/road` : part === 'fight' ? `${id}/objective` : undefined
+      add(`${id}/${part}`, battle ? [steps[0]!, { battle }] : steps.slice(0, 1), cast.length ? cast : scene.cast, cast[0], title)
+    }
+    pieces.push({ id, kind: 'chapter', source: 'stand-in', data: { title, act, steps: parts.map((kind) => ({ kind, scene: `${id}/${kind}` })), after, cast, foes: [], journal: 'It was done.', thread: 'They went home.' } })
+  }
+  for (const n of [1, 2]) {
+    const five = fives.get(n)!, own = (id: string) => `party/${n}/${id}`
+    if (!pieces.some((p) => p.id === own('chat') && p.kind === 'chapter')) pieces.push({ id: own('chat'), kind: 'chapter', source: 'stand-in', data: { title: 'Round the fire', act: 0, steps: [{ kind: 'scene', scene: own('chat/scene') }], after: [`heroine/${five[0]}/gathering`], cast: five, foes: [], journal: 'They talked.', thread: 'The road opened.' } })
+    chapter(own('road'), 1, true, [own('chat')], five, 'The road out')
+    chapter(own('lieutenant'), 1, true, [own('road')], five, 'Somebody with a name')
+    chapter(own('training'), 2, false, [own('lieutenant')], five, 'Learning it')
+    chapter(own('board-1'), 2, true, [own('training')], five, 'A job off the board')
+    chapter(own('board-2'), 2, true, [own('board-1')], five, 'Another job')
+  }
+  chapter('home/aldenmark/graduation', 2, true, ['party/1/board-2', 'party/2/board-2'], fives.get(1)!, 'The last day')
+  chapter('pair/1/herald', 3, true, ['home/aldenmark/graduation'], fives.get(1)!, 'Two roads, one foe')
+  for (const n of [1, 2]) chapter(`party/${n}/crowning`, 3, true, ['pair/1/herald'], fives.get(n)!, 'Sworn')
+  chapter('home/aldenmark/node', 4, true, ['party/1/crowning', 'party/2/crowning'], fives.get(1)!, 'The stronghold')
+  chapter('story/breach', 4, false, ['home/aldenmark/node'], [], 'All at once')
+  chapter('story/finale', 4, true, ['story/breach'], [], 'Everybody')
+  chapter('story/ending', 5, false, ['story/finale'], [], 'Afterwards')
+  chapter('story/true-ending', 5, false, ['story/ending'], [], 'After that')
   return pieces
 }
 

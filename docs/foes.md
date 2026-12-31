@@ -124,6 +124,34 @@ Queen builds the whole fight on it.
 All ten have a fight. They're `boss.arclight.outer.queen`, `boss.arclight.inner.queen` and so on for each court, and the dev route
 opens any of them against a dealt sister five: `/rpg/fight/boss.arclight.outer.queen?dev=1`.
 
+### The capitals' Heralds
+
+**Act II:** each capital's Herald holds the academy's choices, and is fought at graduation, alone against the five. Every Herald has a
+fight by her slot, `boss.<court>.<side>.herald-<n>`. When the pack names none, the capital's is its inner power's second, since the
+first is a pair's. The Horde's has the pair's Herald's two twists, the Covenant's her notaries, and every other power's is its
+Lieutenant's shape with a Herald's numbers. A five that plays well wins each power's 69% to 84% of the time, in 6 to 13 rounds (100
+fights each, `packages/rules/battle/story.test.ts`), and one button never wins.
+
+| A Herald's own | Toughness | Shield | Blow |
+|---|---|---|---|
+| Horde | 172 | 9 | 523 |
+| Covenant | 195 | 7 | 410 |
+| Dominion | 248 | 8 | 280 |
+| Tails | 135 | 8 | 402 |
+| Ember | 224 | 8 | 365 |
+| Velvet | 192 | 8 | 268 |
+| Umbral | 120 | 8 | 221 |
+| Rime | 115 | 8 | 435 |
+| Fang | 105 | 8 | 332 |
+| Thorn | 140 | 8 | 360 |
+
+### Two Queens
+
+**Act IV:** each home's two Queens at their strongholds, together, against the home's ten, with the sister five in the second row:
+`queens.<court>.outer.queen,<court>.inner.queen`. Each asks her own question every round, as a Queen does, and neither has a court
+but the other. Each keeps a share of her own numbers, by the home: Aldenmark's 0.88, Corvenna's 0.41, Sunreach's 0.7,
+Northmarch's 0.7 and Sylvane's 0.68. Ten that play well win 67% to 83% of the time (60 fights each), and one button never wins.
+
 ## Fates and threads
 
 - **Her fate is in the pack,** from the canon's list: an ally, won over, sent home, a queen's court, or waiting for a later five.
