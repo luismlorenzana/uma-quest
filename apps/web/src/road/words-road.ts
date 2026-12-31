@@ -90,7 +90,7 @@ export const LEADS = { label: 'Who leads' } as const
 export const FREE = {
   title: 'Free roads',
   note: 'A crowned castle’s road, walked again as it was: its town and its dungeon, and no siege at the end.',
-  road: (five: number) => `Five ${five}’s road`,
+  road: (five: number | null, first: string) => (five ? `Five ${five}’s road` : `${first}’s five’s road`),
   walk: (names: string) => `Walk it · ${names}`,
   carryOn: (names: string) => `Carry on the free walk · ${names}`,
   end: 'Let the walk go',

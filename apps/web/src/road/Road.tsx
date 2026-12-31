@@ -122,7 +122,7 @@ export default function Road() {
     const jump = !!jumpOf()
     const ready = fives.map(roadOf), only = ready.length === 1 ? ready[0] : !ready.length && (asked || jump || begun.includes(trial)) ? trial : null
     // A crowned road stops at the list: its free road is offered there.
-    if (only && (ready.length === 1 || dev) && rpg?.trips?.[only]?.beat !== 'crowned') void setOut(only)
+    if (only && (ready.length === 1 || dev) && (jump || rpg?.trips?.[only]?.beat !== 'crowned')) void setOut(only)
   }, [fives]) // eslint-disable-line react-hooks/exhaustive-deps -- once, when it's known who's ready
 
   async function setOut(road: string) {
@@ -179,8 +179,8 @@ export default function Road() {
           <button type="button" className="ue-button" disabled={!!running} onClick={() => { const order: RpgCommand = { type: 'rpg/free-end' }, reply = send(order); if (!reply.ok) setLine(reply.reason) }}>{FREE.end}</button>
         </> : crowned.length > 0 && walkers.length > 0 && <>
           <h3>{FREE.title}</h3>
-          <p className="qr-note">{FREE.note}</p>
-          {crowned.map((t) => <div key={t.id} className="qr-free"><b>{FREE.road(Number(/(\d+)$/.exec(t.id)?.[1]))}</b>
+          <p>{FREE.note}</p>
+          {crowned.map((t) => <div key={t.id} className="qr-free"><b>{FREE.road(Number(/party\/(\d+)$/.exec(t.id)?.[1]) || null, shortName(t.road.party[0]!))}</b>
             {walkers.map((f) => <button key={f.key} type="button" className="ue-button" data-free={t.id} onClick={() => void walkAgain(t.id, f.members)}>{FREE.walk(f.members.map(shortName).join(', '))}</button>)}
           </div>)}
         </>}
