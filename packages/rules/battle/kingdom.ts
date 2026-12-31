@@ -32,10 +32,11 @@ export const QUEST_STORES: StoresConfig = {
 
 /** A rest on the road, the campfire, the kettle or a night at the inn: the `rest` order settled once (uma-life's `stores/settle`). */
 export const rest = { type: 'stores/settle', order: 'rest' } as const
-/** What the rpg module tells the kingdom: something used (never below nothing), or something brought in (never above a cap). */
-export type KingdomEvent = { type: 'kingdom/use'; amounts: Amounts } | { type: 'kingdom/bring'; amounts: Amounts }
-export const use = (amounts: Amounts): KingdomEvent => ({ type: 'kingdom/use', amounts })
-export const bring = (amounts: Amounts): KingdomEvent => ({ type: 'kingdom/bring', amounts })
+/** What the rpg module tells the kingdom, as uma-life's own events: something taken (what there is, the rest counted short), or
+ * something brought in (to each store's cap). */
+export type KingdomEvent = { type: 'stores/take'; amounts: Amounts } | { type: 'stores/add'; amounts: Amounts }
+export const use = (amounts: Amounts): KingdomEvent => ({ type: 'stores/take', amounts })
+export const bring = (amounts: Amounts): KingdomEvent => ({ type: 'stores/add', amounts })
 
 /** The kingdom's state: the shared engine's, with Quest's own: the seed's steps and each castle's steward, by its road. */
 export interface KingdomState extends StoresState {
@@ -50,12 +51,6 @@ export type KingdomCommand = StoresCommand
   | { type: 'stores/caravan'; kingdom: Kingdom; with: HeroineId }
 
 const base = stores(QUEST_STORES)
-const capOf = (id: string): number => QUEST_STORES.stores[id]?.cap ?? Number.POSITIVE_INFINITY
-const add = (have: Readonly<Record<string, number>>, amounts: Amounts, sign = 1): Record<string, number> => {
-  const next = { ...have }
-  for (const [id, n] of Object.entries(amounts)) if (QUEST_STORES.stores[id] && n > 0) next[id] = sign < 0 ? Math.max(0, (next[id] ?? 0) - n) : Math.min(capOf(id), (next[id] ?? 0) + n)
-  return next
-}
 /** The crowned castles, by kingdom, from the rpg module's trips. */
 function crownedBy(world: World | undefined): Partial<Record<Kingdom, Trip[]>> {
   const trips = typeof world?.read === 'function' ? world.read<{ trips?: Readonly<Record<string, Trip>> }>('rpg')?.trips : undefined
@@ -133,7 +128,6 @@ export const kingdom: Module<KingdomState, KingdomCommand> = {
   },
   hear(state, event: GameEvent, world) {
     const e = event as unknown as KingdomEvent | { type: 'life/day'; day: number }
-    if (e.type === 'kingdom/use' || e.type === 'kingdom/bring') return { ...state, have: add(state.have, e.amounts, e.type === 'kingdom/use' ? -1 : 1) }
     // A save from before the fields had them opens them.
     const opened: KingdomState = state.open.fields ? state : { ...state, open: { ...state.open, fields: {} } }
     const after = (base.hear ? base.hear(opened, event, world) : opened) as KingdomState

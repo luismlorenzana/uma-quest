@@ -17,6 +17,9 @@ export const UPKEEP_WORDS = {
   row: (name: string, have: number, need: number) => `${name}: ${have} of ${need}`,
   short: (n: number) => `Short: every post holds ${n} less.`,
   forge: (n: number) => `Raise · ${n} materials`,
+  /** Forging together, at a crowned castle's home (docs/upkeep.md). */
+  together: 'Two at the forge',
+  forgeTogether: (n: number) => `Raise together · ${n} materials`,
   /** Gathering, at the Crown's table (docs/upkeep.md, "Gathering"). */
   stores: 'The kingdom’s stores',
   ready: (rations: number, materials: number) => `Ready to gather: ${rations} rations, ${materials} materials`,

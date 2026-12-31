@@ -19,6 +19,8 @@ export interface QuestOrder extends BattleOrder {
   /** The kingdom's upkeep (docs/upkeep.md): how much of her health everybody starts down, hungry; the two who had supper; worn gear. */
   hungry?: number
   supper?: readonly HeroineId[]
+  /** Two who forged together at their castle's home (docs/upkeep.md, "Forging together"): a moment they shared, told in this fight. */
+  forged?: readonly HeroineId[]
   worn?: boolean
   /** The Crown's level, which is everybody's. */
   level?: number

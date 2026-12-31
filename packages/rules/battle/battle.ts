@@ -66,7 +66,10 @@ export function prepare(order: QuestOrder, level = order.level ?? 1): Fight {
     partyCrown: !!order.partyCrown, spare: true, first: [], late: [], found: [], quarry: null, calm: 0, song: null, lunch: order.lunch ?? 0,
     dice: order.seed | 0, round: 0, turn: 0, turns: [], upcoming: [], heroines, bench, tagged: [], foes, crown, moves: [], events: [],
     // Supper for two at the last rest is something to talk about (docs/upkeep.md).
-    moments: order.supper?.length === 2 ? [{ kind: 'shared-supper', by: order.supper[0]!, whom: order.supper[1]! }] : [], over: null,
+    moments: [
+      ...(order.supper?.length === 2 ? [{ kind: 'shared-supper', by: order.supper[0]!, whom: order.supper[1]! }] : []),
+      ...(order.forged?.length === 2 ? [{ kind: 'shared-forge', by: order.forged[0]!, whom: order.forged[1]! }] : []),
+    ], over: null,
     gate: encounter.hold ? gateOf(foes, encounter.hold) : null,
   }
   if (heroines.some((h) => h.gift === 'sharp-eye')) for (const f of foes) shows(s, f, f.weak.slice(0, 1))

@@ -486,7 +486,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
         <Shop town={town} rpg={rpg} {...(shown.home && { home: true })} onClose={() => show(null)}
           onBuy={(good) => tell({ do: 'town', command: { do: 'buy', good } })}
           onCharm={(charm) => { const reply = order({ type: 'rpg/buy-charm', road: trip.id, charm }); if (!reply.ok) setLine(reply.reason) }}
-          onForge={(kind, pay) => { const reply = order({ type: 'rpg/forge', road: trip.id, kind, ...(pay && { with: pay }) }); if (!reply.ok) setLine(reply.reason) }}
+          name={name} onForge={(kind, pay, together) => { const reply = order({ type: 'rpg/forge', road: trip.id, kind, ...(pay && { with: pay }), ...(together && { together }) }); if (!reply.ok) setLine(reply.reason) }}
           stores={{ rations: haveOf(kept, 'rations'), materials: haveOf(kept, 'materials') }}
           onProvision={(store) => { const reply = order({ type: 'rpg/provision', road: trip.id, [store]: 1 }); if (!reply.ok) setLine(reply.reason) }}
           onMend={() => { const reply = order({ type: 'rpg/mend', road: trip.id }); if (!reply.ok) setLine(reply.reason) }} />
