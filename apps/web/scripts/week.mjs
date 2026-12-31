@@ -38,8 +38,8 @@ export async function week(page) {
         await page.until('.qd-days')
       }
       if (await page.has('.qd-ring')) {
-        // The tourney asks who rides with you (docs/life.md, "Vow, on Quest's own pace"). A ride is one of the day's visits, so the
-        // week's own walk leaves it be, and only checks it asks.
+        // The tourney asks who rides with you (docs/life.md, "Vow, on Quest's own pace"). A ride is an outing, the whole morning, so
+        // the week's own walk leaves it be and only checks it asks; world/tourney.test.tsx rides it.
         await page.until('.qd-ring [data-rider], .qd-ring [role="status"]')
         rest = true
       }

@@ -1,15 +1,17 @@
 // docs/life.md. Open from the map. Trips, visits and supper promises all go through the shared rules.
 import type { StoryState } from '@luismlorenzana/uma-engine'
 import { useGame } from '@luismlorenzana/uma-engine/react'
-import { calendarOf, dateOf, festivalOn, MAPS, mayCallOn, nextWith, plainName, whoIsAt, type LifeCommand, type LifeState } from '@luismlorenzana/uma-life'
+import { calendarOf, dateOf, festivalOn, MAPS, mayCallOn, nextWith, plainName, whoIsAt, type LifeState } from '@luismlorenzana/uma-life'
 import { useState } from 'react'
-import { marksOn, yearLabel, type Era } from './year'
+import { yearLabel, type Era } from './year'
 import { openAreas } from './capitals'
+import { Tourney } from './Tourney'
+import { tourneyToday } from './ride'
 import './world.css'
 import './week.css'
 
 export default function Week() {
-  const { state, person, place, go, back } = useGame()
+  const { state, person, place, go, back, send } = useGame()
   const day = state<LifeState>('life')!
   const [town, setTown] = useState(day.at ?? MAPS.quest.areas[0]!.id)
   const calendar = calendarOf('quest')
@@ -45,7 +47,7 @@ export default function Week() {
       })}
     </nav>
     {fair && !day.at && day.part === 'first' && !day.fair && <button type="button" onClick={() => go('home')}>{fair.name}</button>}
-    {calendar.rest === date.weekday && !day.fair && !day.evening && <Tourney key={day.day} day={day.day} riders={roster.filter(id => mayCallOn(day, 'quest', id, setting ? home : undefined))} name={names} to={setting ? home : undefined} />}
+    {tourneyToday(day) && <Tourney key={day.day} life={day} send={send} name={names} />}
     {setting && <div className="qw-roads">{openAreas(day.opened).map(({ id }) =>
       <button type="button" key={id} aria-pressed={town === id} onClick={() => setTown(id)}>{townName(id)}</button>)}</div>}
     <div className="qd-seats">
@@ -80,29 +82,5 @@ export default function Week() {
           <button key={id} type="button" data-walk={id} onClick={() => visit(id)}>{names(id)}</button>)}
       </section>}
     </div>
-  </section>
-}
-
-/** The sixth day's tourney (docs/life.md, "Vow, on Quest's own pace"): ride it with one of the women Life offers today. It's an outing
- * with her, one of the day's visits, and restores what an outing does in Quest; the five marks, low to high, are the ride. */
-function Tourney({ day, riders, name, to }: { day: number; riders: readonly string[]; name: (id: string) => string; to: string | undefined }) {
-  const { send } = useGame()
-  const marks = marksOn(day)
-  const [rider, ride] = useState<string | null>(null)
-  const [why, refused] = useState('')
-  const [taken, take] = useState(0)
-  const [miss, missed] = useState(false)
-  if (!rider) return <section className="qd-ring" aria-label="Tourney">
-    <b role="status">{riders.length ? 'Who rides with you?' : 'Nobody’s free to ride today'}</b>
-    {riders.map(id => <button key={id} type="button" data-rider={id} onClick={() => {
-      const outing: LifeCommand = { type: 'life/visit', with: [id], as: 'outing', ...(to && { to }) }, reply = send(outing)
-      if (reply.ok) ride(id); else refused(reply.reason)
-    }}>{name(id)}</button>)}
-    {why && <p role="alert">{why}</p>}
-  </section>
-  return <section className="qd-ring" aria-label="Tourney">
-    <b role="status">{taken === 5 ? `Won, with ${name(rider)}` : miss ? 'Try again' : 'Low to high'}</b>
-    {marks.map(n => <button key={n} type="button" data-mark={n} aria-pressed={n <= taken} disabled={n <= taken}
-      onClick={() => { const hit = n === taken + 1; take(hit ? n : 0); missed(!hit) }}>{n}</button>)}
   </section>
 }
