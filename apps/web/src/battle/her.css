@@ -1,0 +1,7 @@
+/* How she fights, on her page: her Way, her hits, what she knows and wears, and her post on the walls. */
+.qb-her { display: grid; gap: .35em; padding: .2em 0 1em; line-height: 1.35; }
+.qb-her h3 { margin: 0; font: 700 1.15em var(--ue-display); }
+.qb-her h4 { margin: .5em 0 0; font-size: .95em; }
+.qb-her p { margin: 0; }
+.qb-her ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .25em; }
+.qb-her li b { margin-right: .35em; }

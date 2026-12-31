@@ -123,7 +123,8 @@ export default function Road() {
   useEffect(() => {
     if (chosen || !fives) return
     const jump = !!jumpOf()
-    const ready = fives.map(roadOf), only = ready.length === 1 ? ready[0] : !ready.length && (asked || jump || begun.includes(trial)) ? trial : null
+    // A builder's jump is the stand-ins' road's, whoever else is ready.
+    const ready = fives.map(roadOf), only = dev && jump ? trial : ready.length === 1 ? ready[0] : !ready.length && (asked || jump || begun.includes(trial)) ? trial : null
     if (only && (ready.length === 1 || dev) && !freeList) void setOut(only)
   }, [fives]) // eslint-disable-line react-hooks/exhaustive-deps -- once, when it's known who's ready
 
