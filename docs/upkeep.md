@@ -43,7 +43,7 @@ calendar's day's end. Life's stores engine still settles every calendar day; Que
 
 | | The rule |
 |---|---|
-| **A rest** | The campfire on the road, the kettle below, or a night at the inn (the ladder up). The five eat **1** ration |
+| **A rest** | The campfire on the road, the kettle below, or a night at the inn (the ladder up). The five eat **1** ration. The kettle is one rest a visit to its floor: sitting again before the next fight eats nothing more |
 | **Days left** | Rations, a day a rest, on the road's line at the top |
 | **Hungry** | A rest with nothing to eat: every fight after it starts with everybody **a tenth** of her health down, two tenths after two rests in a row. The next rest with rations ends it |
 | **Supper for two** | At a rest, once, before the next fight: pick two of the five. **1** ration more; each starts the next fight with **1** more Focus, and Life hears it as something they shared |

@@ -327,8 +327,8 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
 
   const patch = () => {
     if (!trip.below) return
-    const healer = party.find((id) => wayOf(id) === 'healer') ?? party.find((id) => town?.sashes[id] === 'healer'), done = patchUp(trip.below)
-    if (!done) return setLine(party.every((id) => healthOf(trip.below!, id) >= 0.9) ? FINE : SPENT)
+    const healer = party.find((id) => wayOf(id) === 'healer') ?? party.find((id) => town?.sashes[id] === 'healer'), done = patchUp(trip.below, rpg?.level)
+    if (!done) return setLine(party.every((id) => healthOf(trip.below!, id, rpg?.level) >= 0.9) ? FINE : SPENT)
     if (tell({ do: 'cellar', command: { do: 'patch-up' } })) setLine(patched(healer ? name(healer) : 'Somebody', done.mends, done.ate))
   }
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
-  actorOf, advise, cellarOrder, cellarRefusal, cellarStep, counts, downAgain, flooded, FLOORS, handsOf, healthOf, leadKind, patchUp, prepare, refusal, replay, result, startCellar, startTown, STAND_INS, step, vitalsAfter, wayOn,
+  actorOf, advise, cellarOrder, cellarRefusal, cellarStep, counts, downAgain, flooded, FLOORS, handsOf, healthOf, leadKind, patchUp, prepare, refusal, replay, result, sheetOf, startCellar, startTown, STAND_INS, statsOf, step, vitalsAfter, wayOn,
   type Below, type CellarFight, type Fight, type Floor, type Heroine, type Move, type QuestOrder, type Town,
 } from './index'
 
@@ -140,6 +140,47 @@ describe('getting through it', () => {
     expect(cellarStep(worn, { do: 'sit-down' })).toBe(worn)
     expect(cellarStep({ ...worn, cellar: { ...worn.cellar, floor: 3 } }, { do: 'sit-down' }).cellar).toMatchObject({ rested: true })
     expect(healthOf(cellarStep({ ...worn, cellar: { ...worn.cellar, floor: 3 } }, { do: 'sit-down' }), healer)).toBe(1)
+  })
+  test('everybody’s well is full health and SP at the Crown’s level: going down, the kettle, the ladder and a lost fight', () => {
+    const at5 = (id: string) => { const { hp, sp } = statsOf(sheetOf(id), 5); return { hp, sp } }
+    const full = (b: Below) => { for (const id of ids) expect(b.cellar.vitals[id]).toEqual(at5(id)) }
+    const worn = (more: Partial<Below['cellar']> = {}) => below({ won: ['shift', 'nap'], vitals: Object.fromEntries(ids.map((id) => [id, { hp: 9, sp: 1 }])), ...more })
+    full(startCellar(town(), 5))
+    full(downAgain(worn(), town(), 5))
+    full(cellarStep(worn({ floor: 3 }), { do: 'sit-down' }, 5))
+    full(cellarStep(worn(), { do: 'lost', fight: 'wade' }, 5))
+    // And the fight they walk into starts them full, never at level 1's health.
+    const f = prepare({ ...cellarOrder(startCellar(town(), 5), 'shift', 'face'), level: 5 })
+    for (const h of f.heroines) expect([h.hp, h.sp]).toEqual([h.maxHp, h.maxSp])
+    for (const id of ids) expect(healthOf(startCellar(town(), 5), id, 5)).toBe(1)
+  })
+  test('in the dark, the boss’s big move hits the hidden hardest: her own hidden mates lose a point of shield, the found ones don’t', () => {
+    const s = prepare(order('cellar.eel+dark-all')), brewer = s.foes.find((f) => f.look === 'brewer')!, [hidden, found] = s.foes.filter((f) => f !== brewer)
+    Object.assign(hidden!, { hidden: true }); Object.assign(found!, { hidden: false })
+    const before = [hidden!.shield, found!.shield]
+    Object.assign(brewer, { intent: { move: 'eel', power: 1 }, then: null, raised: 1 })
+    let after = s
+    for (let n = 0; n < 30 && !after.over && !after.events.some((e) => e.kind === 'zapped'); n++) after = step(after, { do: 'guard' })
+    const now = (id: string) => after.foes.find((f) => f.id === id)!
+    expect(now(hidden!.id).shield).toBe(before[0]! - 1)
+    expect(now(found!.id).shield).toBe(before[1])
+  })
+  test('below the first floor the dark hides them again every other round, and on the first floor it doesn’t', () => {
+    const hidesOn = (encounter: string) => {
+      let s = prepare(order(encounter))
+      const seen: number[] = []
+      for (let n = 0; n < 60 && !s.over && s.round < 5; n++) {
+        const round = s.round
+        for (const f of s.foes) f.hidden = false
+        s = step(s, { do: 'guard' })
+        if (s.round > round && s.foes.some((f) => f.hp > 0 && !f.broken && f.hidden)) seen.push(s.round)
+      }
+      return seen
+    }
+    const below = hidesOn('cellar.wade+dark-all')
+    expect(below.length).toBeGreaterThan(0)
+    expect(below.every((r) => r % 2 === 1)).toBe(true)
+    expect(hidesOn('cellar.shift+dark')).toEqual([])
   })
   test('the tap, the plug, the chest and the steps only work where and when they should', () => {
     const b = below()

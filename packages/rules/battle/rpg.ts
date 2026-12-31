@@ -196,7 +196,7 @@ export const rpg: Module<RpgState, RpgCommand> = {
       }
       case 'rpg/trip': {
         const trip = state.trips?.[command.road] ?? refuse(NO_ROAD, 'no-road')
-        const why = tripRefusal(trip, command.command)
+        const why = tripRefusal(trip, command.command, state.level)
         if (why) refuse(why === 'in-the-way' ? 'Somebody’s in the way.' : why === 'no-key' ? 'It’s locked.' : 'Not now.', why)
         // The five's bonds come to the walls as the shared contract lights them, read once as the siege begins (docs/siege.md), and the
         // walls take what they need of the kingdom's stores, weaker for each that's short (docs/upkeep.md).
@@ -208,9 +208,11 @@ export const rpg: Module<RpgState, RpgCommand> = {
           : c.do === 'guard' ? { do: 'guard' as const, perks: lit(), ...(book?.short && { short: book.short }), ...(steward && { steward }) }
             : c
         if (book) events.push(use(Object.fromEntries(book.rows.map((r) => [r.store, Math.min(r.have, r.need)]))))
-        let stepped = tripStep(trip, step)
-        // A rest on the road: the campfire, the kettle, or a night at the inn. The five eat a day's rations, or go hungry.
-        const rest = (c.do === 'road' && c.command.do === 'sit-down') || (c.do === 'cellar' && c.command.do === 'sit-down') || c.do === 'up'
+        let stepped = tripStep(trip, step, state.level)
+        // A rest on the road: the campfire, the kettle, or a night at the inn. The five eat a day's rations, or go hungry. The kettle is
+        // one rest a visit to its floor: sitting again before a fight eats nothing more (docs/upkeep.md, "A rest").
+        const kettle = c.do === 'cellar' && c.command.do === 'sit-down' && !trip.below?.cellar.rested
+        const rest = (c.do === 'road' && c.command.do === 'sit-down') || kettle || c.do === 'up'
         if (rest) {
           const fed = haveOf(stocked, 'rations') >= UPKEEP.rest
           if (fed) events.push(use({ rations: UPKEEP.rest }))
@@ -262,7 +264,7 @@ export const rpg: Module<RpgState, RpgCommand> = {
         if (!report || report.won) refuse('It isn’t lost.', 'not-lost')
         // A lost fight on a road starts again with everybody well (QR40), and the road knows it was lost.
         const road = onTheRoad(state, fight!.word), next = again(now)
-        const after = road ? withTrip(state, tripStep(road.trip, { do: 'lost', fight: road.fight })) : state
+        const after = road ? withTrip(state, tripStep(road.trip, { do: 'lost', fight: road.fight }, state.level)) : state
         return { state: { ...after, fight: { ...fight!, order: road ? everybodyWell(next) : next, moves: [], losses: fight!.losses + 1, spent: fight!.spent ?? report!.barSpent, moments: [...fight!.moments, ...report!.moments] } } }
       }
       case 'rpg/leave': {
@@ -282,7 +284,7 @@ export const rpg: Module<RpgState, RpgCommand> = {
         if (freed.length) next.freed = [...(state.freed ?? []), ...freed]
         // The road hears how it went, and how everybody is after it.
         const road = onTheRoad(state, fight!.word)
-        if (road) next = withTrip(next, tripStep(road.trip, report!.won ? { do: 'won', fight: road.fight, vitals: vitalsAfter(fightOf(fight!)) } : { do: 'lost', fight: road.fight }))
+        if (road) next = withTrip(next, tripStep(road.trip, report!.won ? { do: 'won', fight: road.fight, vitals: vitalsAfter(fightOf(fight!)) } : { do: 'lost', fight: road.fight }, next.level))
         // A won fight pays, once: the Crown's points by the road's rank, and skill points to whoever fought and half to the rest of the five.
         const first = report!.won && !state.won?.includes(report!.encounter), weight = encounterOf(fight!.order).weight
         if (first) next = paid(next, weight, report!.fought, road?.trip.road.party ?? [], road ? rankOf(road.trip.id) : 1)
