@@ -92,7 +92,7 @@ const walk = async (page) => {
   await page.tap('The teacher'); await page.until('.qr-lessons'); await page.look('the teacher')
   await page.tap('Back'); await page.until('.qr-shelf'); await page.tap('The home shop'); await page.until('.qr-paper .qr-lessons'); await page.look('the home shop')
   // Free roads (docs/road.md): the crowned road on the list, walked again from its start.
-  await page.go('/'); await page.go('/rpg/road?dev=1'); await page.until('.qr-choose [data-free]'); await page.look('free roads')
+  await page.go('/'); await page.go('/rpg/road/free?dev=1'); await page.until('.qr-choose [data-free]'); await page.look('free roads')
   await page.press('.qr-choose [data-free]'); await page.until('.qr [data-place^="road-"][data-ready]'); await page.look('a free road')
   // The capitals (docs/world.md): a five on its road has opened its kingdom's capital, and it's on the Map.
   await page.go('/world'); await page.until('.qw-atlas [data-stop="capital-aldenmark"]'); await page.look('the Map, with a capital open')

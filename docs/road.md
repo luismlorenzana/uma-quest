@@ -238,7 +238,7 @@ before, or any foe on a road walked late, meets a Crown well above the road.
 
 | | The rule |
 |---|---|
-| **Which roads** | Any road whose five has crowned its castle. **Free roads** on the road's list, opened from the map's **Road** or the Crown's table, shows each one |
+| **Which roads** | Any road whose five has crowned its castle. **Free roads** on the Crown's table opens the road's list with each one (and the map's **Road** shows the list whenever there's more than one five) |
 | **Who walks** | Any five who've joined: the list offers each five whose party chat is played. The rules take any five Heroines |
 | **What plays** | The road, its town and its dungeon as they were dealt (the same seed, the same powers, the Laws in force in its kingdom), foes at the road's rank. No siege, no crowning, no story scenes: the walk ends at the dungeon's far door |
 | **One at a time** | One free walk at a time. Leave it and come back to it from the list, or **Let the walk go**. It never costs a day |

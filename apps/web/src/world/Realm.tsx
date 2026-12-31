@@ -186,7 +186,7 @@ export default function RealmScreen() {
   const { back, go, state } = useGame(), crowned = Object.values(state<RpgState>('rpg')?.trips ?? {}).some((t) => t.beat === 'crowned')
   return <section className="qw-atlas" aria-label={REALM_WORDS.title}>
     <header><button type="button" onClick={back}>Back</button><h2>{REALM_WORDS.title}</h2>
-      {crowned && <button type="button" onClick={() => go('rpg/road')}>{REALM_WORDS.freeRoads}</button>}
+      {crowned && <button type="button" onClick={() => go('rpg/road/free')}>{REALM_WORDS.freeRoads}</button>}
       <button type="button" onClick={() => go('week')}>Week</button></header>
     <CrownsLeft />
     <Envoy />

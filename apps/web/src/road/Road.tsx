@@ -103,7 +103,9 @@ function entryOf(trip: Trip): Entry {
 }
 
 export default function Road() {
-  const { library, state, send, go, dev, person } = useGame()
+  const { library, state, send, go, dev, person, path } = useGame()
+  // `rpg/road/free`, from the Crown's table: the list, with the crowned roads to walk again (docs/road.md, "Free roads").
+  const freeList = /\/free\/?$/.test(path)
   const story = state<StoryState>('story'), rpg = state<RpgState>('rpg')
   const [fives, setFives] = useState<Party[] | null>(null), [chosen, choose] = useState<string | null>(null), [line, setLine] = useState('')
   const entry = useRef<Entry | null>(null), said = useRef(new Set<string>())
@@ -121,8 +123,7 @@ export default function Road() {
     if (chosen || !fives) return
     const jump = !!jumpOf()
     const ready = fives.map(roadOf), only = ready.length === 1 ? ready[0] : !ready.length && (asked || jump || begun.includes(trial)) ? trial : null
-    // A crowned road stops at the list: its free road is offered there.
-    if (only && (ready.length === 1 || dev) && (jump || rpg?.trips?.[only]?.beat !== 'crowned')) void setOut(only)
+    if (only && (ready.length === 1 || dev) && !freeList) void setOut(only)
   }, [fives]) // eslint-disable-line react-hooks/exhaustive-deps -- once, when it's known who's ready
 
   async function setOut(road: string) {
