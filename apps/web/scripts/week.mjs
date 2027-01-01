@@ -9,11 +9,17 @@ export async function week(page, picture = async () => {}) {
   if (initial === '[data-test-error]') throw new Error(await page.eval('document.querySelector("[data-test-error]").innerText'))
   const { day: start, party, walker, years } = await life()
   if (!years?.before || !years.after || !years.afterWhen) throw new Error('Missing calendar counts')
-  let wager = false, stayed = false, supper = false, fair = false, town = false, rest = false
+  let wager = false, stayed = false, supper = false, fair = false, town = false, rest = false, board = false
   for (let day = start; day < start + 6; day++) {
     console.log('Day', day)
     await page.until('.ul-day[data-setting]', '.ul-fair:not(.ul-at-fair, .ul-at-dusk)', '.ul-fair')
     if ((await life()).day !== day) throw new Error('Expected the next morning')
+    if (day === start && await page.has('.ul-towns')) {
+      // Life's morning board offers only the towns that are open: a capital no five has set out for isn't there (docs/world.md).
+      const { areas, open } = await life(), towns = await page.eval('document.querySelectorAll(".ul-town").length')
+      if (!(open < areas) || towns !== open) throw new Error('The morning board offered a shut capital: ' + JSON.stringify({ areas, open, towns }))
+      board = true
+    }
     if (await page.has('.ul-fair:not(.ul-at-fair, .ul-at-dusk)')) {
       await page.touch('.ul-fair:not(.ul-at-fair, .ul-at-dusk) .ul-main')
       await page.until('.ul-booths')
@@ -93,9 +99,9 @@ export async function week(page, picture = async () => {}) {
     if ((await life()).day !== day + 1) throw new Error('The night did not turn')
   }
   const after = await life()
-  if (!wager || !supper || !stayed || !fair || !town || !rest || !after.played.some(s => s.endsWith('/morning')))
-    throw new Error('Week missed a stop: ' + JSON.stringify({ wager, supper, stayed, fair, town, rest, morning: !!after.morning, parts: after.played.map(s => s.split('/').at(-1)).slice(-9) }))
-  console.log('Week: six days, pack year, town, visible wager, supper, date, night, morning, fair and rest day')
+  if (!wager || !supper || !stayed || !fair || !town || !rest || !board || !after.played.some(s => s.endsWith('/morning')))
+    throw new Error('Week missed a stop: ' + JSON.stringify({ wager, supper, stayed, fair, town, rest, board, morning: !!after.morning, parts: after.played.map(s => s.split('/').at(-1)).slice(-9) }))
+  console.log('Week: six days, pack year, open towns only, town, visible wager, supper, date, night, morning, fair and rest day')
 }
 
 // The calendar and visits use the real rules. Skip only the empty days between appointments.
@@ -149,6 +155,10 @@ export async function weddings(page, picture = async () => {}) {
   }
   // Set out alone first. The visit happens in town.
   await page.eval('window.map()')
+  await page.until('[data-stop]')
+  // The map lists every capital, and the shut ones shut (docs/world.md).
+  const listed = await page.eval('[document.querySelectorAll("[data-stop]").length, document.querySelectorAll("[data-stop][data-shut]").length]')
+  if (listed[0] !== after.areas || listed[1] !== after.areas - after.open) throw new Error('The map missed a shut capital: ' + JSON.stringify({ listed, areas: after.areas, open: after.open }))
   await page.touch('[data-stop="' + after.area + '"]')
   await page.until('.qw-map')
   await page.touch('.ue-menu-button')

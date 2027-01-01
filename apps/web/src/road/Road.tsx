@@ -34,8 +34,8 @@ import { CASTLE, CROWNING, DEFENDED, HOME_WORDS } from './words-siege'
 import { floorOf, roadPlaces } from './places'
 import { laterFor } from '../battle/StoryBattle'
 import { BELOW, CELLAR_CHEST, DOWN_AGAIN, FINE, GATE, LADDER, LAW, NAPPING, patched, SPENT, type BelowWords } from './words-cellar'
-import { ARRIVING, CAMPED, CHEST, COULD_HELP, FIRE, FREE, GREETED, LEADS, NOTICED, PIE, TALKER, WAVED, WON, type ByWay } from './words-road'
-import { BUBBLE_EVERY, BUBBLE_FOR, bubbleFor, couldHelp, nearest } from './walking'
+import { ARRIVING, BUTTON, CAMPED, CHEST, COULD_HELP, FIRE, FREE, GREETED, LEADS, NOTICED, PIE, TALKER, WAVED, WON, type ByWay } from './words-road'
+import { BUBBLE_EVERY, BUBBLE_FOR, bubbleFor, buttonFor, couldHelp, followersOf, pinFor, seenOn } from './walking'
 import { ARRIVING_TOWN, CELLAR_SHUT, crackSaid, DUG, folkOf, got, handedOf, INN, SCANDAL, TALK } from './words-town'
 
 const HUB = MAPS.quest.areas[0]!.id
@@ -253,7 +253,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
   /** The pack's road line for this, the same one every time, or the game's own. */
   const told = (key: string, n: number, own: string): string => roadLine(roadLines, key, n) ?? own
   const busy = !!shown || !!act, [three] = useState(drawsIn3D)
-  const [near, setNear] = useState(''), [bubble, setBubble] = useState<{ who: HeroineId; text: string } | null>(null)
+  const [nearBy, setNearBy] = useState<string | null>(null), [bubble, setBubble] = useState<{ who: HeroineId; text: string } | null>(null)
   const walked = useRef<{ last: { x: number; z: number } | null; far: number; n: number }>({ last: null, far: 0, n: 0 })
   useEffect(() => { void readTownLines(library).then(setTownLines) }, [library])
 
@@ -313,8 +313,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
     return () => window.clearInterval(watch)
   }, [busy, standing, design]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // As you walk (docs/road.md, "Walking"): every few tiles one of the followers says something, which never stops a move; and close to
-  // somebody worth talking to, who in the five could help her shows before you've said a word.
+  // As you walk (docs/road.md, "Walking"): every few tiles one of the followers says something over her head, which never stops a move.
   useEffect(() => {
     const watch = window.setInterval(() => {
       const you = stage.current?.where
@@ -323,13 +322,17 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
       if (w.last) w.far += Math.hypot(you.x - w.last.x, you.z - w.last.z)
       w.last = { x: you.x, z: you.z }
       if (w.far >= BUBBLE_EVERY) { w.far = 0; const b = bubbleFor(party, leader, w.n++, wayOf); if (b) setBubble(b) }
-      if (!town) { setNear(''); return }
-      const folkHere = standing.flatMap((s) => (!s.quiet && s.who.kind === 'person' ? [{ ...design.spots.find((p) => p.id === s.spot)!, person: s.who.person }] : []))
-      const close = nearest(folkHere, you), helpers = close ? couldHelp(town, close.person) : []
-      setNear(close && helpers.length ? COULD_HELP(folk[close.person].name, helpers.map(name)) : '')
     }, 250)
     return () => window.clearInterval(watch)
-  }, [standing, design, town, leader]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [leader]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Within reach of somebody in town worth talking to (the place view says who), who in the five could help her shows before you've
+  // said a word, and keeps up with the town as it changes.
+  const near = useMemo(() => {
+    const s = nearBy ? standing.find((x) => x.id === nearBy) : undefined
+    if (!town || !s || s.quiet || s.who.kind !== 'person') return ''
+    const helpers = couldHelp(town, s.who.person)
+    return helpers.length ? COULD_HELP(folk[s.who.person].name, helpers.map(name)) : ''
+  }, [nearBy, standing, town]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!bubble) return; const t = window.setTimeout(() => setBubble(null), BUBBLE_FOR); return () => window.clearTimeout(t) }, [bubble])
 
   function nameOf(s: Standing): string {
@@ -426,14 +429,21 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
             tell({ do: 'lead', her: id })
           }}>{name(id)}</button>)}
       </div>
+  // The four behind walk in line, the bubble's over whoever says it, one button says what it'll do, and the pin and the road map find
+  // the way (docs/road.md, "Walking").
+  const followers = useMemo(() => followersOf(party, leader), [party, leader])
+  const pin = pinFor(trip, here.place), seen = seenOn(trip, said, here.place)
   return (
-    <div className="qr" data-place={here.place}>
+    <div className="qr" data-place={here.place} data-three={three || undefined}>
       {three
         ? <PlaceView place={design} title={title} walker={leader} people={people} kits={kits} part="day" still={settings.still} busy={busy} stage={stage}
           figures={async id => {
-            if (id !== leader) return figureOf(standing.find(s => s.id === id)?.who ?? { kind: 'thing', thing: 'chest' })
+            if (!party.includes(id)) return figureOf(standing.find(s => s.id === id)?.who ?? { kind: 'thing', thing: 'chest' })
             return await walkingFigure({ art, files }, day, id) ?? figureOf({ kind: 'heroine', id, colour: person(id)?.colour })
           }}
+          followers={followers} bubble={bubble && { who: bubble.who, text: bubble.text.replaceAll('*', '') }} stick
+          actionName={(t) => { if ('door' in t) return doorName(t.door); const s = standing.find((x) => x.id === t.person); return s ? buttonFor(s, trip, rpg?.level ?? 1) : BUTTON.talk }}
+          {...(pin && { pin })} mapped={{ places: designs, seen, here: here.place }} onNear={setNearBy}
           {...(here.through && { through: here.through })} {...(here.at && { at: here.at })}
           doorName={doorName} onDoor={onDoor} onTalk={onTalk} />
         : <FlatPlace place={design} title={title} people={people} doorName={doorName} onTalk={onTalk} onDoor={onDoor}>{!busy && leads}</FlatPlace>}
@@ -446,7 +456,7 @@ function Walking({ trip, entry, onEntry, line, setLine, said, law, roadLines }: 
       </div>
       {three && !busy && leads}
       {near && !busy && <p className="qr-near" role="status">{near}</p>}
-      {bubble && !busy && <p className="qr-bubble" aria-live="polite">{name(bubble.who)}: {loud(bubble.text)}</p>}
+      {!three && bubble && !busy && <p className="qr-bubble" aria-live="polite">{name(bubble.who)}: {loud(bubble.text)}</p>}
       {line && !busy && <p className="qr-line" role="status" onClick={() => setLine('')}>{loud(line)}</p>}
       {act && <Acted lines={act.lines} ticket={act.ticket ?? null} bad={!!act.bad} onDone={() => { const then = act.then; setAct(null); then?.() }} />}
       {shown?.on === 'pie' && (

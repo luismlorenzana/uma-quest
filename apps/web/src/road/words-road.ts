@@ -91,6 +91,10 @@ export const GREETED: Readonly<Record<Way, (folk: string, her: string) => string
 /** Close to somebody worth talking to: who in the five could help her. */
 export const COULD_HELP = (folk: string, names: readonly string[]): string => `${folk}: ${names.join(', ')} could help`
 export const LEADS = { label: 'Who leads' } as const
+/** What the one button on the right says it'll do, for whoever or whatever is within reach (the definition's "Walking around"). */
+export const BUTTON = {
+  talk: 'Talk', fight: 'Bad idea', open: 'Open', climb: 'Climb', look: 'Look', sit: 'Sit down', in: 'Go in', dig: 'Dig', turn: 'Turn it', read: 'Read',
+} as const
 /** Free roads (docs/road.md, "Free roads"): a crowned castle's road walked again, by any five who've joined. */
 export const FREE = {
   title: 'Free roads',
