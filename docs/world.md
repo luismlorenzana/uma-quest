@@ -2,7 +2,8 @@
 
 ## The short answer
 
-Pick a stop at the start of the day. Tap the ground to walk, a door to go through it or a woman to call on her.
+Pick a stop at the start of the day. Tap the ground to walk, or drag the stick under your left thumb; tap a door to go through it
+or a woman to call on her, or the one button on the right for whoever or whichever door is within reach.
 Open Map to see the whole coast. The ribbon folds the day's news out of the way.
 
 ## A day on foot
@@ -48,10 +49,11 @@ closed. What's open is read from the roads (`placesOpen`): a capital for every k
 for every kingdom with a crowned castle. The walk, the map and the week tell Life whatever it hasn't opened yet (`life/open`), so an
 older save catches up the first time it's looked at. The map lists a shut capital with its note, the week lists only what's open, and
 the walk draws each capital like a town, with its own rooms; a castle home's door isn't there until its crowning. Life's morning board
-offers only open areas once uma-life does ([uma-platform#537](https://github.com/luismlorenzana/uma-platform/issues/537)); until then
-it lists a shut capital, and Set out refuses it with Life's own words. Tested in `apps/web/src/world/capitals.test.ts` (with
+offers only open areas, and starts on an open one (uma-life 5.13,
+[uma-platform#537](https://github.com/luismlorenzana/uma-platform/issues/537)). Tested in `apps/web/src/world/capitals.test.ts` (with
 [#233](https://github.com/luismlorenzana/uma-quest/issues/233)): what the roads open, the week's list, the castle home's door, the
-places, the two days a week, and a meal there costing a visit as anywhere. The names are the
+places, the two days a week, and a meal there costing a visit as anywhere; and on a phone-sized week (`apps/web/scripts/week.mjs`),
+the morning board without a shut capital and the map with each one shut. The names are the
 story's ([#206](https://github.com/luismlorenzana/uma-quest/issues/206)).
 
 Sources in uma-canon are `games/quest/hub.md`, `games/quest/homes.md` and `games/quest/index.md`.

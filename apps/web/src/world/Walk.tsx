@@ -57,7 +57,7 @@ function Street({ area, people, busy, onVisit }: DayPlaceProps) {
   }
   return <>
     <PlaceView place={here} title={name(here.id)} walker="player" people={company} kits={kits} figures={figures}
-      part={day.part === 'first' ? 'morning' : 'day'} still={settings.still} busy={busy}
+      part={day.part === 'first' ? 'morning' : 'day'} still={settings.still} busy={busy} stick
       {...(entry.door && { through: entry.door })}
       doorName={d => (d.to.place === ROAD_IN ? 'The road' : d.to.place === TABLE_IN ? 'The Crown’s table' : name(d.to.place))}
       onDoor={d => (d.to.place === ROAD_IN ? go('rpg/road') : d.to.place === TABLE_IN ? go('realm') : enter(d.to))}

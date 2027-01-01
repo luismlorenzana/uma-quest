@@ -3,6 +3,7 @@
 import { Picture, useGame } from '@luismlorenzana/uma-engine/react'
 import { exactArt } from '@luismlorenzana/uma-life'
 import { decoded, walkingFigure } from '../src/world/portrait'
+import { openAreas } from '../src/world/capitals'
 import type { StoryState } from '@luismlorenzana/uma-engine'
 import { MAPS, placeOf, nextWith, type LifeState, type LifeCommand, type DateOffer } from '@luismlorenzana/uma-life'
 import { useEffect, useRef, useState } from 'react'
@@ -105,6 +106,7 @@ export default function Fixture() {
         day: life().day, people: [id, other], area: placeOf(life(), 'quest', id).area,
         tiers: [id, other].map(her => life().bonds[her]?.tier),
         played: (session.view().save!.state.story as StoryState).played.map(p => p.scene),
+        areas: MAPS.quest.areas.length, open: openAreas(life().opened).length,
       })
       const later = (days: number) => {
         for (let i = 0; i < days; i++) act({ type: 'life/quiet-day' })
@@ -142,6 +144,7 @@ export default function Fixture() {
       const s = life()
       return { years: card?.data.years, day: s.day, part: s.part, town: s.at, debt: s.owes, night: s.evening?.stage, dates: s.bonds[id]?.dates,
         morning: !!s.morning, fair: s.fair?.stops.length, date: s.bonds[id]?.night, beside: s.beside, id, walker, party: members,
+        areas: MAPS.quest.areas.length, open: openAreas(s.opened).length,
         played: (session.view().save!.state.story as StoryState).played.map(r => r.scene) }
     }
     Object.assign(window, { questCheck: view })

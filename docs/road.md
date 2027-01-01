@@ -218,18 +218,22 @@ before, or any foe on a road walked late, meets a Crown well above the road.
 
 ## Walking
 
-> From the definition's "Walking around", with [#226](https://github.com/luismlorenzana/uma-quest/issues/226). Quest's side is built.
-> The stick, the action button, the edge pin, the road map and the five walking in line are uma-stage's place view
-> ([uma-platform#538](https://github.com/luismlorenzana/uma-platform/issues/538)), pinned here once it's released.
+> From the definition's "Walking around", with [#226](https://github.com/luismlorenzana/uma-quest/issues/226). All of it is built: the
+> stick, the one button, the edge pin, the road map and the five walking in line are uma-stage's place view (1.2.0,
+> [uma-platform#538](https://github.com/luismlorenzana/uma-platform/issues/538)); what each says and points at is Quest's
+> (`apps/web/src/road/walking.ts`, tested in `walking.test.ts`).
 
 | | The rule |
 |---|---|
 | **Who leads** | One of the five leads and is the one you walk as: the first of the five until you swap her. A row of the five's names on the screen's left edge shows who leads, and a tap on another swaps her, on the road, in town and below. The save keeps it |
 | **Coming in** | Whoever leads says something as the five come into a place, once a walk: the pack's line by her Manner on the road, or the game's own by her Way |
 | **People greet her** | Talking to somebody in town, she greets whoever leads her own way, by the leader's Way: swap the leader, and the town says something else |
-| **Bubbles** | Every **7** tiles walked, one of the followers says something, in turn, never whoever leads: the game's own lines, three for each Way, until the pack has walking barks. A bubble stays **3** seconds and never takes a tap or stops a move |
-| **Who could help** | Within **1.8** tiles of somebody in town worth talking to, the screen shows who in the five could help her (whoever's Way, or sash, still has a deal with her), before a word's said |
-| **Waiting on the stage** | A floating stick under the left thumb and one button that says what it'll do, a pin on the screen's edge and a road map that fills in (no quest arrows), and the four behind walking in line |
+| **The four behind** | Walk in line on the leader's trail, in the five's order, stop when she stops and come through a door with her. Swap the leader and the line closes up behind the new one |
+| **Bubbles** | Every **7** tiles walked, one of the followers says something over her head, in turn, never whoever leads: the game's own lines, three for each Way, until the pack has walking barks. A bubble stays **3** seconds and never takes a tap or stops a move. Without 3D it's a line on the screen |
+| **Who could help** | Within reach (the place view's **1.75** tiles) of somebody in town worth talking to, the screen shows who in the five could help her (whoever's Way, or sash, still has a deal with her), before a word's said |
+| **The stick and the button** | Drag under the left thumb and she walks the way it points; a tap still goes where it's tapped. One button on the right, for whoever or whatever's nearest within reach, says what it'll do: *Talk* to somebody, or a foe with an offer or one who'd wave you through; *Bad idea* for any other fight; *Open* a chest or the hatch; *Climb* the ladder; *Sit down* at a fire or the kettle; *Go in* to the inn; *Dig* at the well; *Turn it* for the tap; *Read* the Law; *Look* at the rest. A door's button says where it goes. Nobody quiet gets one. The capitals' walk has the stick and the button too |
+| **The pin** | A pin on the screen's edge while the way on is off the screen, and nothing on the ground: on the road the next screen's way (the town's on the third); in town the cellar's hatch once the key's found (finding it is the town's to do), and the inn once the castle's crowned; below, the way down or out; at the gate, the gate |
+| **The road map** | A Map button opens the road's places seen so far, laid out by their doors, with the five in the one they're in. It fills in as far as the trip has got, so a reload keeps it, and with every place walked into |
 ## Free roads
 
 > Built with [#212](https://github.com/luismlorenzana/uma-quest/issues/212), from the definition's party section ("On free roads and
@@ -290,8 +294,7 @@ whoever was in the fight pays: the porter's bout costs only the one who stepped 
 | **The screen** | `apps/web/src/road/Road.tsx`, at `/rpg/road`. The fights are the battle's own screen |
 | **The words** | `apps/web/src/road/words-*.ts`: the game's own stand-ins, by Way, until the story writes them |
 
-**Not built yet:** nothing of the road itself; a crowned road is walked again as a [free road](#free-roads). The stick, the action
-button, the edge pin, the road map and the five walking in line wait on uma-stage ([Walking](#walking)).
+**Not built yet:** nothing of the road itself; a crowned road is walked again as a [free road](#free-roads).
 
 ## Settled while building the road
 
@@ -317,7 +320,10 @@ left something open. The owner can change any of them.
 | **Camp tells nobody of the loss** | As Again doesn't: the fight's paid once, when it's done |
 | **Sashes at the campfire come into town** | One set of sashes for the five; the town's bar is where they hang, and the road's campfire lends them for the walk |
 | **Who leads is the trip's, and swaps with a tap** (31 December, [#226](https://github.com/luismlorenzana/uma-quest/issues/226)) | The definition's "swap the leader with a tap"; kept in the trip so the walk, the greetings and the arrival lines agree after a reload |
-| **The bubbles are a line on the screen until the stage draws them over the five** | The definition's bubbles as you walk play now; the stage's own bubble over a follower comes with its walking in line |
+| **The bubbles are over whoever says them, and a line on the screen without 3D** | The definition's bubbles as you walk; a phone without 3D has no one to put them over |
+| **The button's words are verbs, a door's its way** (31 December, [#226](https://github.com/luismlorenzana/uma-quest/issues/226)) | The definition's *Talk, Open, Climb, Bad idea*, one for each thing on the road; a door already says where it goes |
+| **The pin points the way on, never at a thing to find** | The definition's "one thing to find" is the screen's own: the town's pin waits for the key, so it never gives the cellar away |
+| **The map fills in from the trip** | The trip says how far the five have got; a walk's own steps alone would be lost on a reload |
 | **Free roads after the crowning** (31 December, [#212](https://github.com/luismlorenzana/uma-quest/issues/212), the audit's) | The first walk stays the five's own story beat |
 | **Catch-up pay, keyed by the walk** | A walk can raise the Crown's level without changing the story's records or the shared record |
 | **No siege on a free road** | The siege is the castle's once, and a crowned castle's defence already has its own |
